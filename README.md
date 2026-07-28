@@ -1,0 +1,33 @@
+# Uralte Zauber
+
+Uralte Zauber is an unofficial, reimagining of Electroblob's Wizardry for Minecraft 1.7.10.
+
+<!--
+[![modrinth](images/badges/modrinth.png)](https://modrinth.com/mod/uralte-zauber)
+[![curse](images/badges/curse.png)](https://www.curseforge.com/minecraft/mc-mods/uralte-zauber)
+[![67](images/badges/67.png)](https://67.fentanylsolutions.org/mod/uralte-zauber)
+[![maven](images/badges/maven.png)](https://maven.fentanylsolutions.org/#/releases/org/fentanylsolutions/uraltezauber/UralteZauber)
+-->
+
+## Dependencies
+
+* [GTNHLib](https://github.com/GTNewHorizons/GTNHLib)
+* [FentLib](https://github.com/JackOfNoneTrades/FentLib)
+* [UniMixins](https://github.com/LegacyModdingMC/UniMixins)
+
+## Building
+
+`./gradlew build`
+
+## Credits
+
+* Electroblob, creator of [Electroblob's Wizardry](https://github.com/Electroblob77/Wizardry)
+* The [Electroblob's Wizardry Redux](https://github.com/Binaris00/ElectroblobsWizardryRedux) team
+* The [GTNewHorizons](https://github.com/GTNewHorizons) community and build tooling
+
+Uralte Zauber is an unofficial project and is not affiliated with or endorsed by
+Electroblob or the Wizardry Redux team.
+
+## License
+
+`GPL-3.0-only`

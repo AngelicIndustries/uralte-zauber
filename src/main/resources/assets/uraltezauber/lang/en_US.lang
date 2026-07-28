@@ -1,0 +1,4 @@
+uraltezauber.config.gameplay=Gameplay
+uraltezauber.config.gameplay.enableSpellDiscovery=Enable spell discovery
+uraltezauber.config.debug=Debug
+uraltezauber.config.debug.debugMode=Enable debug mode

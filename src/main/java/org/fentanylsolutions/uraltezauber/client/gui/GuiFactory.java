@@ -1,0 +1,26 @@
+package org.fentanylsolutions.uraltezauber.client.gui;
+
+import net.minecraft.client.gui.GuiScreen;
+
+import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.config.DebugConfig;
+import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
+
+import com.gtnewhorizon.gtnhlib.config.ConfigException;
+import com.gtnewhorizon.gtnhlib.config.SimpleGuiConfig;
+import com.gtnewhorizon.gtnhlib.config.SimpleGuiFactory;
+
+public class GuiFactory implements SimpleGuiFactory {
+
+    @Override
+    public Class<? extends GuiScreen> mainConfigGuiClass() {
+        return ConfigGui.class;
+    }
+
+    public static final class ConfigGui extends SimpleGuiConfig {
+
+        public ConfigGui(GuiScreen parent) throws ConfigException {
+            super(parent, UralteZauber.MODID, UralteZauber.MODNAME, true, GameplayConfig.class, DebugConfig.class);
+        }
+    }
+}
