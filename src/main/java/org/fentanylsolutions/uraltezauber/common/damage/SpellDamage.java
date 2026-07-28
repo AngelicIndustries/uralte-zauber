@@ -1,0 +1,100 @@
+package org.fentanylsolutions.uraltezauber.common.damage;
+
+import java.util.Objects;
+
+import net.minecraft.entity.Entity;
+import net.minecraft.util.DamageSource;
+import net.minecraft.util.ResourceLocation;
+
+import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
+import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
+import org.fentanylsolutions.uraltezauber.common.ownership.SpellOwnership;
+import org.fentanylsolutions.uraltezauber.common.ownership.SpellRelations;
+import org.fentanylsolutions.uraltezauber.common.protection.SpellProtections;
+import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
+
+public final class SpellDamage {
+
+    public static final String DIRECT_DAMAGE_TYPE = "uraltezauber.magic";
+    public static final String INDIRECT_DAMAGE_TYPE = "uraltezauber.indirectMagic";
+
+    public static DamageSource directSource(ResourceLocation spellId, Entity caster, SpellDamageType type) {
+        return directSource(spellId, caster, type, false);
+    }
+
+    public static DamageSource directSource(ResourceLocation spellId, Entity caster, SpellDamageType type,
+        boolean retaliatory) {
+        OwnerIdentity owner = SpellOwnership.resolve(caster);
+        Entity source = owner.getEntity() == null ? caster : owner.getEntity();
+        return new DirectSpellDamageSource(spellId, source, owner.getId(), type, retaliatory);
+    }
+
+    public static DamageSource indirectSource(ResourceLocation spellId, Entity immediateSource, Entity caster,
+        SpellDamageType type) {
+        return indirectSource(spellId, immediateSource, caster, type, false);
+    }
+
+    public static DamageSource indirectSource(ResourceLocation spellId, Entity immediateSource, Entity caster,
+        SpellDamageType type, boolean retaliatory) {
+        OwnerIdentity owner = SpellOwnership.resolve(caster);
+        Entity trueSource = owner.getEntity() == null ? caster : owner.getEntity();
+        return new IndirectSpellDamageSource(
+            spellId,
+            Objects.requireNonNull(immediateSource, "immediateSource"),
+            trueSource,
+            owner.getId(),
+            type,
+            retaliatory);
+    }
+
+    public static boolean attackDirect(ResourceLocation spellId, Entity caster, Entity target, float amount,
+        SpellDamageType type) {
+        return attackDirect(spellId, caster, target, amount, type, false);
+    }
+
+    public static boolean attackDirect(ResourceLocation spellId, Entity caster, Entity target, float amount,
+        SpellDamageType type, boolean retaliatory) {
+        OwnerIdentity owner = SpellOwnership.resolve(caster);
+        Entity source = owner.getEntity() == null ? caster : owner.getEntity();
+        DamageSource damage = new DirectSpellDamageSource(spellId, source, owner.getId(), type, retaliatory);
+        return attack(owner, target, damage, amount);
+    }
+
+    public static boolean attackIndirect(ResourceLocation spellId, Entity immediateSource, Entity caster, Entity target,
+        float amount, SpellDamageType type) {
+        return attackIndirect(spellId, immediateSource, caster, target, amount, type, false);
+    }
+
+    public static boolean attackIndirect(ResourceLocation spellId, Entity immediateSource, Entity caster, Entity target,
+        float amount, SpellDamageType type, boolean retaliatory) {
+        OwnerIdentity owner = SpellOwnership.resolve(caster);
+        Entity trueSource = owner.getEntity() == null ? caster : owner.getEntity();
+        DamageSource damage = new IndirectSpellDamageSource(
+            spellId,
+            Objects.requireNonNull(immediateSource, "immediateSource"),
+            trueSource,
+            owner.getId(),
+            type,
+            retaliatory);
+        return attack(owner, target, damage, amount);
+    }
+
+    private static boolean attack(OwnerIdentity owner, Entity target, DamageSource source, float amount) {
+        Objects.requireNonNull(target, "target");
+        if (target.worldObj == null || target.worldObj.isRemote
+            || amount <= 0
+            || Float.isNaN(amount)
+            || Float.isInfinite(amount)) {
+            return false;
+        }
+        if (!GameplayConfig.allowFriendlyFire && SpellRelations.isAllied(owner, SpellOwnership.resolve(target))) {
+            return false;
+        }
+        if (!SpellProtections.canDamage(owner, target)) {
+            return false;
+        }
+        return target.attackEntityFrom(source, amount);
+    }
+
+    private SpellDamage() {}
+}

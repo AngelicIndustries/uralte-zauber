@@ -1,4 +1,9 @@
 uraltezauber.config.gameplay=Gameplay
 uraltezauber.config.gameplay.enableSpellDiscovery=Enable spell discovery
+uraltezauber.config.gameplay.allowFriendlyFire=Allow friendly fire
+uraltezauber.config.gameplay.respectServerUtilitiesTeams=Respect ServerUtilities teams
+uraltezauber.config.gameplay.respectServerUtilitiesClaims=Respect ServerUtilities claims
 uraltezauber.config.debug=Debug
 uraltezauber.config.debug.debugMode=Enable debug mode
+death.attack.uraltezauber.magic=%1$s was slain by %2$s's magic
+death.attack.uraltezauber.indirectMagic=%1$s was struck down by %2$s's spell

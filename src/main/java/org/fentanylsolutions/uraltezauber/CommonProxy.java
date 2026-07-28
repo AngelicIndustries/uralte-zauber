@@ -2,6 +2,7 @@ package org.fentanylsolutions.uraltezauber;
 
 import net.minecraftforge.common.MinecraftForge;
 
+import org.fentanylsolutions.uraltezauber.common.compat.CompatManager;
 import org.fentanylsolutions.uraltezauber.common.network.PacketPlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellEventHandler;
@@ -33,6 +34,7 @@ public class CommonProxy {
     public void init(FMLInitializationEvent event) {
         SpellDataManager.loadInitialSnapshot();
         UralteZauberNetwork.init();
+        CompatManager.init();
         MinecraftForge.EVENT_BUS.register(PlayerSpellEventHandler.INSTANCE);
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()

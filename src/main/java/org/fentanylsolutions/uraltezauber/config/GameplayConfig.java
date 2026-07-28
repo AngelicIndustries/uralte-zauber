@@ -13,5 +13,17 @@ public final class GameplayConfig {
     @Config.DefaultBoolean(true)
     public static boolean enableSpellDiscovery = true;
 
+    @Config.Comment("Allow spells to damage their caster and entities considered allied to their caster.")
+    @Config.DefaultBoolean(false)
+    public static boolean allowFriendlyFire = false;
+
+    @Config.Comment("Treat ServerUtilities team members and allies as spell allies when ServerUtilities is installed.")
+    @Config.DefaultBoolean(true)
+    public static boolean respectServerUtilitiesTeams = true;
+
+    @Config.Comment("Respect ServerUtilities PvP, safe-spawn, and claim permissions when ServerUtilities is installed.")
+    @Config.DefaultBoolean(true)
+    public static boolean respectServerUtilitiesClaims = true;
+
     private GameplayConfig() {}
 }

@@ -16,6 +16,9 @@ Uralte Zauber is an unofficial, reimagining of Electroblob's Wizardry for Minecr
 * [FentLib](https://github.com/JackOfNoneTrades/FentLib)
 * [UniMixins](https://github.com/LegacyModdingMC/UniMixins)
 
+Optional [ServerUtilities](https://github.com/GTNewHorizons/ServerUtilities) integration makes spells respect its
+teams, PvP settings, safe spawn, and claimed-chunk permissions.
+
 ## Building
 
 `./gradlew build`

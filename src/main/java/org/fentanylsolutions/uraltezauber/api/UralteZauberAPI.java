@@ -1,0 +1,31 @@
+package org.fentanylsolutions.uraltezauber.api;
+
+import net.minecraft.util.ResourceLocation;
+
+import org.fentanylsolutions.uraltezauber.api.ownership.AllianceProvider;
+import org.fentanylsolutions.uraltezauber.api.protection.SpellProtectionProvider;
+import org.fentanylsolutions.uraltezauber.common.ownership.SpellRelations;
+import org.fentanylsolutions.uraltezauber.common.protection.SpellProtections;
+
+/**
+ * Stable registration entry points for add-ons and optional integrations.
+ */
+public final class UralteZauberAPI {
+
+    /**
+     * Registers a directional alliance provider. Provider IDs must be unique.
+     */
+    public static void registerAllianceProvider(ResourceLocation id, AllianceProvider provider) {
+        SpellRelations.registerProvider(id, provider);
+    }
+
+    /**
+     * Registers a protection provider. Every provider must allow an action for
+     * that action to proceed.
+     */
+    public static void registerProtectionProvider(ResourceLocation id, SpellProtectionProvider provider) {
+        SpellProtections.registerProvider(id, provider);
+    }
+
+    private UralteZauberAPI() {}
+}
