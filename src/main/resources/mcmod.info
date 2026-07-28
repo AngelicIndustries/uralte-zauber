@@ -13,8 +13,8 @@
 		"logoFile": "",
 		"screenshots": [],
 		"parent": "",
-		"requiredMods": ["Baubles|Expanded", "gtnhlib", "fentlib"],
-		"dependencies": ["Baubles|Expanded", "gtnhlib", "fentlib"],
+		"requiredMods": ["Baubles|Expanded", "modularui2", "gtnhlib", "fentlib"],
+		"dependencies": ["Baubles|Expanded", "modularui2", "gtnhlib", "fentlib"],
 		"dependants": [],
 		"useDependencyInformation": false
 	}]

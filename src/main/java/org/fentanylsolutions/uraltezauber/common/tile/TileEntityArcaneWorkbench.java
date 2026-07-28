@@ -16,10 +16,22 @@ import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.api.workbench.WandBindingResult;
 import org.fentanylsolutions.uraltezauber.api.workbench.WandBindingResult.Status;
 import org.fentanylsolutions.uraltezauber.api.workbench.WandSpellBinding;
+import org.fentanylsolutions.uraltezauber.common.gui.ArcaneWorkbenchGui;
+import org.fentanylsolutions.uraltezauber.common.gui.ArcaneWorkbenchItemHandler;
 import org.fentanylsolutions.uraltezauber.common.protection.BlockInteractions;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 
-public final class TileEntityArcaneWorkbench extends TileEntity implements IInventory {
+import com.cleanroommc.modularui.api.IGuiHolder;
+import com.cleanroommc.modularui.factory.PosGuiData;
+import com.cleanroommc.modularui.screen.ModularPanel;
+import com.cleanroommc.modularui.screen.ModularScreen;
+import com.cleanroommc.modularui.screen.UISettings;
+import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+
+public final class TileEntityArcaneWorkbench extends TileEntity implements IInventory, IGuiHolder<PosGuiData> {
 
     public static final int FIRST_BOOK_SLOT = 0;
     public static final int BOOK_SLOT_COUNT = 8;
@@ -32,6 +44,22 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
     private static final String SLOT_TAG = "Slot";
 
     private final ItemStack[] inventory = new ItemStack[INVENTORY_SIZE];
+    private final ArcaneWorkbenchItemHandler itemHandler = new ArcaneWorkbenchItemHandler(this);
+
+    @Override
+    public ModularPanel buildUI(PosGuiData guiData, PanelSyncManager syncManager, UISettings settings) {
+        return ArcaneWorkbenchGui.build(this, guiData, syncManager, settings);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public ModularScreen createScreen(PosGuiData guiData, ModularPanel mainPanel) {
+        return ArcaneWorkbenchGui.createScreen(mainPanel);
+    }
+
+    public ArcaneWorkbenchItemHandler getItemHandler() {
+        return itemHandler;
+    }
 
     public WandBindingResult applySpellBooks(EntityPlayer player) {
         WandBindingResult accessFailure = validateServerAccess(player);

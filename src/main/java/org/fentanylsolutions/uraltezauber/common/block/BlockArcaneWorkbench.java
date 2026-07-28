@@ -17,6 +17,8 @@ import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityArcaneWorkbench;
 
+import com.cleanroommc.modularui.factory.GuiFactories;
+
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
@@ -46,7 +48,15 @@ public final class BlockArcaneWorkbench extends BlockContainer {
         if (!(tile instanceof TileEntityArcaneWorkbench workbench)) {
             return false;
         }
-        return world.isRemote || workbench.canPlayerUse(player);
+        if (world.isRemote) {
+            return true;
+        }
+        if (!workbench.canPlayerUse(player)) {
+            return false;
+        }
+        GuiFactories.tileEntity()
+            .open(player, workbench);
+        return true;
     }
 
     @Override
