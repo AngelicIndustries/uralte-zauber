@@ -3,14 +3,23 @@ package org.fentanylsolutions.uraltezauber;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 
+import org.fentanylsolutions.uraltezauber.client.input.WandControls;
 import org.fentanylsolutions.uraltezauber.common.network.NetworkProtocol;
 import org.fentanylsolutions.uraltezauber.common.network.PacketPlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 
+import cpw.mods.fml.common.event.FMLInitializationEvent;
+
 @SuppressWarnings("unused")
 public class ClientProxy extends CommonProxy {
+
+    @Override
+    public void init(FMLInitializationEvent event) {
+        super.init(event);
+        WandControls.init();
+    }
 
     @Override
     public void handleServerHello(int protocolVersion, String spellDataHash) {

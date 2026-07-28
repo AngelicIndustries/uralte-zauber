@@ -7,11 +7,12 @@ import org.fentanylsolutions.uraltezauber.UralteZauber;
 
 public final class NetworkProtocol {
 
-    public static final int VERSION = 2;
+    public static final int VERSION = 3;
 
     static final int SERVER_HELLO_PACKET_ID = 0;
     static final int CLIENT_HELLO_PACKET_ID = 1;
     static final int CAST_HELD_WAND_PACKET_ID = 2;
+    static final int CYCLE_HELD_WAND_PACKET_ID = 3;
     static final int PLAYER_SPELL_DATA_PACKET_ID = 32;
 
     private static final int SHA_256_HEX_LENGTH = 64;

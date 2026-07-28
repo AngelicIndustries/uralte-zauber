@@ -12,6 +12,8 @@ public interface WandItem {
 
     int getManaCapacity(ItemStack stack);
 
+    int getSpellSlotCount(ItemStack stack);
+
     SpellTier getTier(ItemStack stack);
 
     default SpellModifiers getSpellModifiers(ItemStack stack) {

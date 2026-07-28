@@ -42,6 +42,11 @@ public final class ItemNoviceWand extends Item implements WandItem {
     }
 
     @Override
+    public int getSpellSlotCount(ItemStack stack) {
+        return GameplayConfig.baseWandSpellSlots;
+    }
+
+    @Override
     public SpellTier getTier(ItemStack stack) {
         return SpellTier.NOVICE;
     }
@@ -61,13 +66,14 @@ public final class ItemNoviceWand extends Item implements WandItem {
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack stack, EntityPlayer player, List<String> tooltip, boolean advanced) {
         int capacity = getManaCapacity(stack);
+        int slotCount = getSpellSlotCount(stack);
         tooltip.add(
             StatCollector
                 .translateToLocalFormatted("item.uraltezauber.wand.mana", WandData.getMana(stack, capacity), capacity));
         tooltip.add(
             StatCollector.translateToLocalFormatted(
                 "item.uraltezauber.wand.spell",
-                WandData.getSelectedSpell(stack)
+                WandData.getSelectedSpell(stack, slotCount)
                     .toString()));
     }
 }

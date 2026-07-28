@@ -6,9 +6,12 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import java.util.List;
+
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.util.Constants.NBT;
 
@@ -17,15 +20,23 @@ import org.junit.Test;
 public class WandDataTest {
 
     private static final int CAPACITY = 700;
+    private static final int SLOT_COUNT = 5;
     private static final String STATE_KEY = "uraltezauber:wand";
-    private static final ResourceLocation OTHER_SPELL = new ResourceLocation("addon", "other_spell");
+    private static final ResourceLocation SECOND_SPELL = new ResourceLocation("addon", "second_spell");
+    private static final ResourceLocation THIRD_SPELL = new ResourceLocation("addon", "third_spell");
 
     @Test
-    public void untouchedStackIsFullAndUsesDefaultSpellWithoutNbt() {
+    public void untouchedStackHasImplicitDefaultLayoutWithoutNbt() {
         ItemStack stack = stack();
+        List<ResourceLocation> spells = WandData.getSpells(stack, SLOT_COUNT);
 
         assertEquals(CAPACITY, WandData.getMana(stack, CAPACITY));
-        assertEquals(WandData.DEFAULT_SPELL, WandData.getSelectedSpell(stack));
+        assertEquals(WandData.DEFAULT_SPELL, spells.get(0));
+        assertEquals(WandData.EMPTY_SPELL, spells.get(1));
+        assertEquals(SLOT_COUNT, spells.size());
+        assertEquals(1, WandData.getInstalledSpellCount(stack, SLOT_COUNT));
+        assertEquals(0, WandData.getSelectedSlot(stack, SLOT_COUNT));
+        assertEquals(WandData.DEFAULT_SPELL, WandData.getSelectedSpell(stack, SLOT_COUNT));
         assertNull(stack.getTagCompound());
     }
 
@@ -33,50 +44,93 @@ public class WandDataTest {
     public void depletedManaIsClampedAndStoredSparsely() {
         ItemStack stack = stack();
 
-        WandData.setMana(stack, CAPACITY, 450);
+        WandData.setMana(stack, CAPACITY, SLOT_COUNT, 450);
         NBTTagCompound state = state(stack);
         assertEquals(WandData.DATA_VERSION, state.getInteger("v"));
         assertEquals(450, state.getInteger("mana"));
-        assertFalse(state.hasKey("spell"));
-        assertEquals(
-            2,
-            state.func_150296_c()
-                .size());
+        assertFalse(state.hasKey("slots"));
+        assertFalse(state.hasKey("selected"));
 
-        WandData.setMana(stack, CAPACITY, -10);
+        WandData.setMana(stack, CAPACITY, SLOT_COUNT, -10);
         assertEquals(0, WandData.getMana(stack, CAPACITY));
-        WandData.setMana(stack, CAPACITY, CAPACITY + 10);
+        WandData.setMana(stack, CAPACITY, SLOT_COUNT, CAPACITY + 10);
         assertNull(stack.getTagCompound());
     }
 
     @Test
-    public void selectionUsesStableStringIdsAndDefaultSelectionIsOmitted() {
+    public void slotsStoreOnlyDifferencesFromTheDefaultLayout() {
         ItemStack stack = stack();
 
-        WandData.setSelectedSpell(stack, CAPACITY, OTHER_SPELL);
-        assertEquals(OTHER_SPELL, WandData.getSelectedSpell(stack));
-        assertEquals(OTHER_SPELL.toString(), state(stack).getString("spell"));
-        assertFalse(state(stack).hasKey("mana"));
+        WandData.setSpell(stack, CAPACITY, SLOT_COUNT, 2, THIRD_SPELL);
+        NBTTagList storedSlots = state(stack).getTagList("slots", NBT.TAG_COMPOUND);
+        assertEquals(1, storedSlots.tagCount());
+        assertEquals(
+            2,
+            storedSlots.getCompoundTagAt(0)
+                .getInteger("i"));
+        assertEquals(
+            THIRD_SPELL.toString(),
+            storedSlots.getCompoundTagAt(0)
+                .getString("id"));
 
-        WandData.setSelectedSpell(stack, CAPACITY, WandData.DEFAULT_SPELL);
+        WandData.setSpell(stack, CAPACITY, SLOT_COUNT, 2, WandData.EMPTY_SPELL);
         assertNull(stack.getTagCompound());
     }
 
     @Test
-    public void canonicalWritesPruneUnknownStateWithoutRemovingOtherItemData() {
+    public void selectionAndCyclingSkipEmptySlotsAndWrap() {
+        ItemStack stack = stack();
+        WandData.setSpell(stack, CAPACITY, SLOT_COUNT, 2, THIRD_SPELL);
+        WandData.setSpell(stack, CAPACITY, SLOT_COUNT, 4, SECOND_SPELL);
+
+        assertTrue(WandData.cycleSelectedSpell(stack, CAPACITY, SLOT_COUNT, 1));
+        assertEquals(2, WandData.getSelectedSlot(stack, SLOT_COUNT));
+        assertEquals(THIRD_SPELL, WandData.getSelectedSpell(stack, SLOT_COUNT));
+
+        assertTrue(WandData.cycleSelectedSpell(stack, CAPACITY, SLOT_COUNT, 1));
+        assertEquals(4, WandData.getSelectedSlot(stack, SLOT_COUNT));
+        assertTrue(WandData.cycleSelectedSpell(stack, CAPACITY, SLOT_COUNT, 1));
+        assertEquals(0, WandData.getSelectedSlot(stack, SLOT_COUNT));
+
+        assertTrue(WandData.cycleSelectedSpell(stack, CAPACITY, SLOT_COUNT, -1));
+        assertEquals(4, WandData.getSelectedSlot(stack, SLOT_COUNT));
+        assertThrows(IllegalArgumentException.class, () -> WandData.cycleSelectedSpell(stack, CAPACITY, SLOT_COUNT, 0));
+    }
+
+    @Test
+    public void clearingSelectedSlotChoosesFirstInstalledSpell() {
+        ItemStack stack = stack();
+        WandData.setSpell(stack, CAPACITY, SLOT_COUNT, 1, SECOND_SPELL);
+        assertTrue(WandData.selectSpell(stack, CAPACITY, SLOT_COUNT, 1));
+
+        WandData.setSpell(stack, CAPACITY, SLOT_COUNT, 1, WandData.EMPTY_SPELL);
+
+        assertEquals(0, WandData.getSelectedSlot(stack, SLOT_COUNT));
+        assertEquals(WandData.DEFAULT_SPELL, WandData.getSelectedSpell(stack, SLOT_COUNT));
+        assertFalse(WandData.selectSpell(stack, CAPACITY, SLOT_COUNT, 1));
+        assertFalse(WandData.selectSpell(stack, CAPACITY, SLOT_COUNT, SLOT_COUNT));
+    }
+
+    @Test
+    public void canonicalWritesPruneUnknownAndOutOfRangeSlotsWithoutRemovingOtherData() {
         ItemStack stack = stack();
         NBTTagCompound root = new NBTTagCompound();
         NBTTagCompound state = new NBTTagCompound();
+        NBTTagList slots = new NBTTagList();
+        slots.appendTag(slot(1, SECOND_SPELL.toString()));
+        slots.appendTag(slot(99, THIRD_SPELL.toString()));
+        slots.appendTag(slot(2, "Bad ID"));
         state.setInteger("v", WandData.DATA_VERSION);
-        state.setInteger("mana", 300);
+        state.setTag("slots", slots);
         state.setString("junk", "remove me");
         root.setTag(STATE_KEY, state);
         root.setString("displayOwner", "keep me");
         stack.setTagCompound(root);
 
-        WandData.sanitize(stack, CAPACITY);
+        WandData.sanitize(stack, CAPACITY, SLOT_COUNT);
 
-        assertEquals(300, WandData.getMana(stack, CAPACITY));
+        NBTTagList canonicalSlots = state(stack).getTagList("slots", NBT.TAG_COMPOUND);
+        assertEquals(1, canonicalSlots.tagCount());
         assertFalse(state(stack).hasKey("junk"));
         assertEquals(
             "keep me",
@@ -85,39 +139,54 @@ public class WandDataTest {
     }
 
     @Test
-    public void unsupportedOrMalformedStateReadsAsDefaultsAndCanBeCleaned() {
+    public void legacySelectionMigratesIntoFirstSlotAndPreservesMana() {
         ItemStack stack = stack();
         NBTTagCompound root = new NBTTagCompound();
-        NBTTagCompound state = new NBTTagCompound();
-        state.setInteger("v", WandData.DATA_VERSION + 1);
-        state.setInteger("mana", 1);
-        state.setString("spell", "Bad ID");
-        root.setTag(STATE_KEY, state);
+        NBTTagCompound legacy = new NBTTagCompound();
+        legacy.setInteger("v", 1);
+        legacy.setInteger("mana", 300);
+        legacy.setString("spell", SECOND_SPELL.toString());
+        root.setTag(STATE_KEY, legacy);
+        stack.setTagCompound(root);
+
+        assertEquals(300, WandData.getMana(stack, CAPACITY));
+        assertEquals(SECOND_SPELL, WandData.getSelectedSpell(stack, SLOT_COUNT));
+
+        WandData.sanitize(stack, CAPACITY, SLOT_COUNT);
+        assertEquals(WandData.DATA_VERSION, state(stack).getInteger("v"));
+        assertFalse(state(stack).hasKey("spell"));
+        assertEquals(
+            SECOND_SPELL,
+            WandData.getSpells(stack, SLOT_COUNT)
+                .get(0));
+    }
+
+    @Test
+    public void unsupportedStateReadsAsDefaultsAndCanBeCleaned() {
+        ItemStack stack = stack();
+        NBTTagCompound root = new NBTTagCompound();
+        NBTTagCompound future = new NBTTagCompound();
+        future.setInteger("v", WandData.DATA_VERSION + 1);
+        future.setInteger("mana", 1);
+        root.setTag(STATE_KEY, future);
         stack.setTagCompound(root);
 
         assertEquals(CAPACITY, WandData.getMana(stack, CAPACITY));
-        assertEquals(WandData.DEFAULT_SPELL, WandData.getSelectedSpell(stack));
+        assertEquals(WandData.DEFAULT_SPELL, WandData.getSelectedSpell(stack, SLOT_COUNT));
 
-        WandData.sanitize(stack, CAPACITY);
+        WandData.sanitize(stack, CAPACITY, SLOT_COUNT);
         assertNull(stack.getTagCompound());
-
-        state = new NBTTagCompound();
-        state.setInteger("v", WandData.DATA_VERSION);
-        state.setString("spell", "Bad ID");
-        root.setTag(STATE_KEY, state);
-        stack.setTagCompound(root);
-        assertEquals(WandData.DEFAULT_SPELL, WandData.getSelectedSpell(stack));
     }
 
     @Test
     public void consumptionIsAtomicAtTheStorageBoundary() {
         ItemStack stack = stack();
 
-        assertTrue(WandData.consumeMana(stack, CAPACITY, 5));
+        assertTrue(WandData.consumeMana(stack, CAPACITY, SLOT_COUNT, 5));
         assertEquals(695, WandData.getMana(stack, CAPACITY));
-        assertFalse(WandData.consumeMana(stack, CAPACITY, 700));
+        assertFalse(WandData.consumeMana(stack, CAPACITY, SLOT_COUNT, 700));
         assertEquals(695, WandData.getMana(stack, CAPACITY));
-        assertThrows(IllegalArgumentException.class, () -> WandData.consumeMana(stack, CAPACITY, -1));
+        assertThrows(IllegalArgumentException.class, () -> WandData.consumeMana(stack, CAPACITY, SLOT_COUNT, -1));
     }
 
     private static ItemStack stack() {
@@ -130,5 +199,12 @@ public class WandDataTest {
                 .hasKey(STATE_KEY, NBT.TAG_COMPOUND));
         return stack.getTagCompound()
             .getCompoundTag(STATE_KEY);
+    }
+
+    private static NBTTagCompound slot(int index, String spellId) {
+        NBTTagCompound slot = new NBTTagCompound();
+        slot.setInteger("i", index);
+        slot.setString("id", spellId);
+        return slot;
     }
 }

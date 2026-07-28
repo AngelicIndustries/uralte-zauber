@@ -45,8 +45,15 @@ public final class SpellCasting {
         if (capacity <= 0) {
             throw new IllegalStateException("Wand mana capacity must be positive");
         }
-        WandData.sanitize(stack, capacity);
-        ResourceLocation spellId = WandData.getSelectedSpell(stack);
+        int slotCount = wand.getSpellSlotCount(stack);
+        if (slotCount <= 0) {
+            throw new IllegalStateException("Wand spell slot count must be positive");
+        }
+        WandData.sanitize(stack, capacity, slotCount);
+        ResourceLocation spellId = WandData.getSelectedSpell(stack, slotCount);
+        if (WandData.EMPTY_SPELL.equals(spellId)) {
+            return SpellCastResult.NO_SPELL;
+        }
         SpellDefinition definition = SpellDataManager.current()
             .get(spellId);
         if (definition != null && definition.getTier()
@@ -61,12 +68,12 @@ public final class SpellCasting {
 
             @Override
             public boolean reserve(int amount) {
-                return WandData.consumeMana(stack, capacity, amount);
+                return WandData.consumeMana(stack, capacity, slotCount, amount);
             }
 
             @Override
             public void refund() {
-                WandData.setMana(stack, capacity, originalMana);
+                WandData.setMana(stack, capacity, slotCount, originalMana);
             }
         };
         SpellCastResult result = cast(caster, spellId, SpellCastSource.WAND, wand.getSpellModifiers(stack), payment);

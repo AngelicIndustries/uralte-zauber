@@ -4,6 +4,7 @@ import net.minecraftforge.common.MinecraftForge;
 
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.command.CommandCastSpell;
+import org.fentanylsolutions.uraltezauber.common.command.CommandWand;
 import org.fentanylsolutions.uraltezauber.common.compat.CompatManager;
 import org.fentanylsolutions.uraltezauber.common.entity.ModEntities;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
@@ -55,6 +56,7 @@ public class CommonProxy {
 
     public void serverStarting(FMLServerStartingEvent event) {
         event.registerServerCommand(new CommandCastSpell());
+        event.registerServerCommand(new CommandWand());
     }
 
     public void handleServerHello(int protocolVersion, String spellDataHash) {

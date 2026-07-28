@@ -48,6 +48,11 @@ public final class UralteZauberNetwork {
             NetworkProtocol.CAST_HELD_WAND_PACKET_ID,
             Side.SERVER);
         CHANNEL.registerMessage(
+            PacketCycleHeldWand.Handler.class,
+            PacketCycleHeldWand.class,
+            NetworkProtocol.CYCLE_HELD_WAND_PACKET_ID,
+            Side.SERVER);
+        CHANNEL.registerMessage(
             PacketPlayerSpellData.Handler.class,
             PacketPlayerSpellData.class,
             NetworkProtocol.PLAYER_SPELL_DATA_PACKET_ID,
@@ -63,6 +68,13 @@ public final class UralteZauberNetwork {
 
     public static void requestHeldWandCast() {
         CHANNEL.sendToServer(new PacketCastHeldWand(NetworkProtocol.VERSION));
+    }
+
+    public static void requestHeldWandCycle(int direction) {
+        if (Math.abs(direction) != 1) {
+            throw new IllegalArgumentException("Cycle direction must be -1 or 1");
+        }
+        CHANNEL.sendToServer(new PacketCycleHeldWand(NetworkProtocol.VERSION, direction));
     }
 
     public static void syncPlayerData(EntityPlayer player) {
