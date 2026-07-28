@@ -1,8 +1,10 @@
 package org.fentanylsolutions.uraltezauber.common.network;
 
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 
 import cpw.mods.fml.common.FMLCommonHandler;
@@ -33,6 +35,11 @@ public final class UralteZauberNetwork {
             PacketClientHello.class,
             NetworkProtocol.CLIENT_HELLO_PACKET_ID,
             Side.SERVER);
+        CHANNEL.registerMessage(
+            PacketPlayerSpellData.Handler.class,
+            PacketPlayerSpellData.class,
+            NetworkProtocol.PLAYER_SPELL_DATA_PACKET_ID,
+            Side.CLIENT);
         FMLCommonHandler.instance()
             .bus()
             .register(new UralteZauberNetwork());
@@ -40,6 +47,16 @@ public final class UralteZauberNetwork {
 
     public static void sendClientHello(String spellDataHash) {
         CHANNEL.sendToServer(new PacketClientHello(NetworkProtocol.VERSION, spellDataHash));
+    }
+
+    public static void syncPlayerData(EntityPlayer player) {
+        if (!(player instanceof EntityPlayerMP) || player.worldObj == null || player.worldObj.isRemote) {
+            return;
+        }
+        PlayerSpellData data = PlayerSpellData.get(player);
+        if (data != null) {
+            CHANNEL.sendTo(new PacketPlayerSpellData(data), (EntityPlayerMP) player);
+        }
     }
 
     @SubscribeEvent

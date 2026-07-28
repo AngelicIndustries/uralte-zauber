@@ -1,0 +1,72 @@
+package org.fentanylsolutions.uraltezauber.common.player;
+
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraftforge.event.entity.EntityEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+
+import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
+
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.TickEvent;
+
+public final class PlayerSpellEventHandler {
+
+    public static final PlayerSpellEventHandler INSTANCE = new PlayerSpellEventHandler();
+
+    @SubscribeEvent
+    public void onEntityConstructing(EntityEvent.EntityConstructing event) {
+        if (event.entity instanceof EntityPlayer player) {
+            PlayerSpellData.register(player);
+        }
+    }
+
+    @SubscribeEvent
+    public void onPlayerClone(PlayerEvent.Clone event) {
+        PlayerSpellData original = PlayerSpellData.get(event.original);
+        PlayerSpellData clone = PlayerSpellData.getOrCreate(event.entityPlayer);
+        if (original != null) {
+            clone.copyDurableFrom(original);
+        }
+    }
+
+    @SubscribeEvent
+    public void onPlayerLogin(cpw.mods.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent event) {
+        sync(event.player);
+    }
+
+    @SubscribeEvent
+    public void onPlayerRespawn(cpw.mods.fml.common.gameevent.PlayerEvent.PlayerRespawnEvent event) {
+        sync(event.player);
+    }
+
+    @SubscribeEvent
+    public void onPlayerChangedDimension(cpw.mods.fml.common.gameevent.PlayerEvent.PlayerChangedDimensionEvent event) {
+        sync(event.player);
+    }
+
+    @SubscribeEvent
+    public void onPlayerLogout(cpw.mods.fml.common.gameevent.PlayerEvent.PlayerLoggedOutEvent event) {
+        PlayerSpellData data = PlayerSpellData.get(event.player);
+        if (data != null) {
+            data.clearTransientState();
+        }
+    }
+
+    @SubscribeEvent
+    public void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase == TickEvent.Phase.END) {
+            PlayerSpellData data = PlayerSpellData.get(event.player);
+            if (data != null) {
+                data.tick();
+            }
+        }
+    }
+
+    private static void sync(EntityPlayer player) {
+        if (player.worldObj != null && !player.worldObj.isRemote) {
+            UralteZauberNetwork.syncPlayerData(player);
+        }
+    }
+
+    private PlayerSpellEventHandler() {}
+}

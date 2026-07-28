@@ -1,9 +1,12 @@
 package org.fentanylsolutions.uraltezauber;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.entity.player.EntityPlayer;
 
 import org.fentanylsolutions.uraltezauber.common.network.NetworkProtocol;
+import org.fentanylsolutions.uraltezauber.common.network.PacketPlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
+import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 
 @SuppressWarnings("unused")
@@ -20,6 +23,23 @@ public class ClientProxy extends CommonProxy {
                     UralteZauber.LOG.error(rejection);
                 }
                 UralteZauberNetwork.sendClientHello(clientHash);
+            });
+    }
+
+    @Override
+    public void handlePlayerSpellData(PacketPlayerSpellData message) {
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> {
+                if (message.getProtocolVersion() != NetworkProtocol.VERSION) {
+                    UralteZauber.LOG
+                        .error("Ignoring player spell data for incompatible protocol {}", message.getProtocolVersion());
+                    return;
+                }
+                EntityPlayer player = Minecraft.getMinecraft().thePlayer;
+                if (player != null) {
+                    PlayerSpellData.getOrCreate(player)
+                        .readSyncData(message.getData(), SpellDataManager.current());
+                }
             });
     }
 }

@@ -1,0 +1,229 @@
+package org.fentanylsolutions.uraltezauber.common.player;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
+import net.minecraft.nbt.NBTTagString;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.common.util.Constants.NBT;
+
+import org.fentanylsolutions.uraltezauber.api.spell.SpellAvailability;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellSnapshot;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellType;
+import org.fentanylsolutions.uraltezauber.api.spell.property.SpellProperties;
+import org.junit.Test;
+
+public class PlayerSpellDataTest {
+
+    private static final ResourceLocation FIRST = id("first");
+    private static final ResourceLocation SECOND = id("second");
+
+    @Test
+    public void loadPrunesUnknownMalformedAndNonLiveEntries() {
+        SpellSnapshot snapshot = snapshot(10);
+        UUID ally = UUID.fromString("e02d513e-bfd4-4b0d-a4d7-36e4d81ec821");
+        NBTTagCompound input = new NBTTagCompound();
+        input.setInteger("version", PlayerSpellData.DATA_VERSION);
+        input.setTag("discovered", stringList(FIRST.toString(), "other:missing", FIRST.toString(), "Bad ID"));
+        input.setTag("allies", allies(ally, new UUID(0, 0)));
+        input.setTag("cooldowns", cooldowns(FIRST, 4, SECOND, -2, id("missing"), 10));
+        input.setTag(
+            "recent",
+            stringList(
+                id("spell_9").toString(),
+                id("spell_8").toString(),
+                id("spell_7").toString(),
+                id("spell_6").toString(),
+                id("spell_5").toString(),
+                id("spell_4").toString(),
+                id("spell_3").toString(),
+                id("spell_2").toString(),
+                id("spell_1").toString()));
+        input.setString("activeSpell", SECOND.toString());
+        input.setInteger("activeTicks", 7);
+
+        PlayerSpellData data = new PlayerSpellData();
+        data.readSyncData(input, snapshot);
+
+        assertEquals(
+            1,
+            data.getDiscoveredSpells()
+                .size());
+        assertTrue(data.isDiscovered(FIRST));
+        assertEquals(
+            1,
+            data.getAllies()
+                .size());
+        assertTrue(data.isAllied(ally));
+        assertEquals(4, data.getCooldown(FIRST));
+        assertEquals(0, data.getCooldown(SECOND));
+        assertEquals(
+            PlayerSpellData.RECENT_SPELL_LIMIT,
+            data.getRecentSpells()
+                .size());
+        assertEquals(SECOND, data.getActiveSpell());
+        assertEquals(7, data.getActiveTicks());
+    }
+
+    @Test
+    public void persistentPayloadIsSparseAndExcludesTransientCastingState() {
+        PlayerSpellData empty = new PlayerSpellData();
+        NBTTagCompound emptyTag = empty.writePersistentData();
+        assertEquals(
+            1,
+            emptyTag.func_150296_c()
+                .size());
+        assertEquals(PlayerSpellData.DATA_VERSION, emptyTag.getInteger("version"));
+
+        PlayerSpellData populated = new PlayerSpellData();
+        NBTTagCompound sync = new NBTTagCompound();
+        sync.setInteger("version", PlayerSpellData.DATA_VERSION);
+        sync.setTag("discovered", stringList(FIRST.toString()));
+        sync.setString("activeSpell", SECOND.toString());
+        sync.setInteger("activeTicks", 3);
+        populated.readSyncData(sync, snapshot(2));
+
+        NBTTagCompound persistent = populated.writePersistentData();
+        assertTrue(persistent.hasKey("discovered", NBT.TAG_LIST));
+        assertFalse(persistent.hasKey("activeSpell"));
+        assertFalse(persistent.hasKey("activeTicks"));
+    }
+
+    @Test
+    public void durableCopyKeepsProgressButClearsContinuousCast() {
+        PlayerSpellData source = new PlayerSpellData();
+        NBTTagCompound sync = new NBTTagCompound();
+        sync.setInteger("version", PlayerSpellData.DATA_VERSION);
+        sync.setTag("discovered", stringList(FIRST.toString()));
+        sync.setTag("cooldowns", cooldowns(FIRST, 2));
+        sync.setString("activeSpell", SECOND.toString());
+        sync.setInteger("activeTicks", 20);
+        source.readSyncData(sync, snapshot(2));
+        source.tick();
+
+        PlayerSpellData clone = new PlayerSpellData();
+        clone.copyDurableFrom(source);
+
+        assertTrue(clone.isDiscovered(FIRST));
+        assertEquals(1, clone.getCooldown(FIRST));
+        assertNull(clone.getActiveSpell());
+        assertEquals(0, clone.getActiveTicks());
+    }
+
+    @Test
+    public void unsupportedVersionResetsInsteadOfRetainingOldState() {
+        PlayerSpellData data = new PlayerSpellData();
+        NBTTagCompound valid = new NBTTagCompound();
+        valid.setInteger("version", PlayerSpellData.DATA_VERSION);
+        valid.setTag("discovered", stringList(FIRST.toString()));
+        data.readPersistentData(valid, snapshot(1));
+        assertTrue(data.isDiscovered(FIRST));
+
+        NBTTagCompound future = new NBTTagCompound();
+        future.setInteger("version", PlayerSpellData.DATA_VERSION + 1);
+        future.setTag("discovered", stringList(FIRST.toString()));
+        data.readPersistentData(future, snapshot(1));
+
+        assertTrue(
+            data.getDiscoveredSpells()
+                .isEmpty());
+    }
+
+    @Test
+    public void serializedCollectionsHaveDeterministicOrder() {
+        PlayerSpellData first = new PlayerSpellData();
+        NBTTagCompound firstInput = new NBTTagCompound();
+        firstInput.setInteger("version", PlayerSpellData.DATA_VERSION);
+        firstInput.setTag("discovered", stringList(SECOND.toString(), FIRST.toString()));
+        first.readPersistentData(firstInput, snapshot(2));
+
+        PlayerSpellData second = new PlayerSpellData();
+        NBTTagCompound secondInput = new NBTTagCompound();
+        secondInput.setInteger("version", PlayerSpellData.DATA_VERSION);
+        secondInput.setTag("discovered", stringList(FIRST.toString(), SECOND.toString()));
+        second.readPersistentData(secondInput, snapshot(2));
+
+        assertEquals(
+            first.writePersistentData()
+                .toString(),
+            second.writePersistentData()
+                .toString());
+    }
+
+    private static NBTTagList stringList(String... values) {
+        NBTTagList list = new NBTTagList();
+        for (String value : values) {
+            list.appendTag(new NBTTagString(value));
+        }
+        return list;
+    }
+
+    private static NBTTagList allies(UUID... values) {
+        NBTTagList list = new NBTTagList();
+        for (UUID value : values) {
+            NBTTagCompound entry = new NBTTagCompound();
+            entry.setLong("most", value.getMostSignificantBits());
+            entry.setLong("least", value.getLeastSignificantBits());
+            list.appendTag(entry);
+        }
+        return list;
+    }
+
+    private static NBTTagList cooldowns(Object... values) {
+        NBTTagList list = new NBTTagList();
+        for (int index = 0; index < values.length; index += 2) {
+            NBTTagCompound entry = new NBTTagCompound();
+            entry.setString("spell", values[index].toString());
+            entry.setInteger("ticks", (Integer) values[index + 1]);
+            list.appendTag(entry);
+        }
+        return list;
+    }
+
+    private static SpellSnapshot snapshot(int size) {
+        List<SpellDefinition> definitions = new ArrayList<>();
+        definitions.add(definition(FIRST));
+        if (size > 1) {
+            definitions.add(definition(SECOND));
+        }
+        for (int index = 2; index < size; index++) {
+            definitions.add(definition(id("spell_" + index)));
+        }
+        return SpellSnapshot.create(definitions);
+    }
+
+    private static SpellDefinition definition(ResourceLocation id) {
+        Map<SpellAvailability, Boolean> availability = new EnumMap<>(SpellAvailability.class);
+        for (SpellAvailability source : SpellAvailability.values()) {
+            availability.put(source, true);
+        }
+        return new SpellDefinition(
+            id,
+            id,
+            availability,
+            SpellTier.NOVICE,
+            SpellElement.MAGIC,
+            SpellType.UTILITY,
+            0,
+            0,
+            0,
+            SpellProperties.empty());
+    }
+
+    private static ResourceLocation id(String path) {
+        return new ResourceLocation("uraltezauber", path);
+    }
+}

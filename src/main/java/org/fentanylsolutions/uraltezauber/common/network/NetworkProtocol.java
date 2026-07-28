@@ -11,6 +11,7 @@ public final class NetworkProtocol {
 
     static final int SERVER_HELLO_PACKET_ID = 0;
     static final int CLIENT_HELLO_PACKET_ID = 1;
+    static final int PLAYER_SPELL_DATA_PACKET_ID = 32;
 
     private static final int SHA_256_HEX_LENGTH = 64;
 
