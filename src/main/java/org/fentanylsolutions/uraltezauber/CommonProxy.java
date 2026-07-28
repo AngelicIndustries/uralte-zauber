@@ -1,5 +1,6 @@
 package org.fentanylsolutions.uraltezauber;
 
+import net.minecraft.util.MovingObjectPosition;
 import net.minecraftforge.common.MinecraftForge;
 
 import org.fentanylsolutions.uraltezauber.common.block.ModBlocks;
@@ -8,6 +9,7 @@ import org.fentanylsolutions.uraltezauber.common.command.CommandCastSpell;
 import org.fentanylsolutions.uraltezauber.common.command.CommandSpellBook;
 import org.fentanylsolutions.uraltezauber.common.command.CommandWand;
 import org.fentanylsolutions.uraltezauber.common.compat.CompatManager;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
 import org.fentanylsolutions.uraltezauber.common.entity.ModEntities;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.network.PacketPlayerSpellData;
@@ -70,4 +72,8 @@ public class CommonProxy {
     public void handlePlayerSpellData(PacketPlayerSpellData message) {}
 
     public void playWorkbenchFeedback(float pitch) {}
+
+    public void spawnMagicMissileTrail(EntityMagicMissile missile) {}
+
+    public void spawnMagicMissileImpact(EntityMagicMissile missile, MovingObjectPosition impact) {}
 }

@@ -12,6 +12,7 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
+import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
 import org.fentanylsolutions.uraltezauber.api.ownership.ISpellOwned;
 import org.fentanylsolutions.uraltezauber.common.damage.SpellDamage;
@@ -29,6 +30,7 @@ public final class EntityMagicMissile extends EntityThrowable
     private static final String DAMAGE_KEY = "damage";
     private static final String MAX_DISTANCE_KEY = "maxDistance";
     private static final String DISTANCE_KEY = "distance";
+    private static final String HIT_SOUND = "uraltezauber:entity.magic_missile.hit";
 
     private UUID ownerId;
     private Entity ownerEntity;
@@ -68,7 +70,7 @@ public final class EntityMagicMissile extends EntityThrowable
         if (!worldObj.isRemote && distanceTraveled >= maxDistance) {
             setDead();
         } else if (worldObj.isRemote) {
-            worldObj.spawnParticle("witchMagic", posX, posY, posZ, 0, 0, 0);
+            UralteZauber.proxy.spawnMagicMissileTrail(this);
         }
     }
 
@@ -81,6 +83,7 @@ public final class EntityMagicMissile extends EntityThrowable
     protected void onImpact(MovingObjectPosition impact) {
         if (!worldObj.isRemote) {
             if (impact.entityHit != null) {
+                playSound(HIT_SOUND, 1, 1.2F / (rand.nextFloat() * 0.2F + 0.9F));
                 SpellDamage.attackIndirect(
                     SpellIds.MAGIC_MISSILE,
                     this,
@@ -91,9 +94,7 @@ public final class EntityMagicMissile extends EntityThrowable
             }
             setDead();
         } else {
-            for (int index = 0; index < 8; index++) {
-                worldObj.spawnParticle("witchMagic", posX, posY, posZ, 0, 0, 0);
-            }
+            UralteZauber.proxy.spawnMagicMissileImpact(this, impact);
             setDead();
         }
     }

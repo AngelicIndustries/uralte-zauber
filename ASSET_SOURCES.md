@@ -29,6 +29,8 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/blocks/arcane_workbench_side.png` | `common/src/main/resources/assets/ebwizardry/textures/block/arcane_workbench_side.png` | Namespace/path only |
 | `textures/blocks/arcane_workbench_bottom.png` | `common/src/main/resources/assets/ebwizardry/textures/block/arcane_workbench_bottom.png` | Namespace/path only |
 | `textures/entity/arcane_workbench_rune.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/arcane_workbench_rune.png` | Namespace/path only |
+| `textures/entity/magic_missile.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/magic_missile.png` | Namespace/path only |
+| `textures/blocks/particle/sparkle_0.png` through `textures/blocks/particle/sparkle_10.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/sparkle_0.png` through `common/src/main/resources/assets/ebwizardry/textures/particle/sparkle_10.png` | Namespace plus 1.7 block-atlas path |
 | `textures/spells/arc.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/arc.png` | Namespace/path only |
 | `textures/spells/flame_ray.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/flame_ray.png` | Namespace/path only |
 | `textures/spells/freeze.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/freeze.png` | Namespace/path only |
@@ -38,4 +40,5 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/spells/none.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/none.png` | Namespace/path only |
 | `textures/spells/summon_zombie.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/summon_zombie.png` | Namespace/path only |
 | `textures/spells/telekinesis.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/telekinesis.png` | Namespace/path only |
+| `sounds/magic.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/magic.ogg` | Namespace/path only |
 | `sounds/spellbind.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/spellbind.ogg` | Namespace/path only |

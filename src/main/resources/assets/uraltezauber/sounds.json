@@ -4,5 +4,19 @@
     "sounds": [
       "uraltezauber:spellbind"
     ]
+  },
+  "entity.magic_missile.hit": {
+    "category": "neutral",
+    "sounds": [
+      "minecraft:damage/hit1",
+      "minecraft:damage/hit2",
+      "minecraft:damage/hit3"
+    ]
+  },
+  "spell.magic_missile": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:magic"
+    ]
   }
 }

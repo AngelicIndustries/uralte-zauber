@@ -4,9 +4,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.common.MinecraftForge;
 
 import org.fentanylsolutions.uraltezauber.client.input.WandControls;
+import org.fentanylsolutions.uraltezauber.client.particle.MagicMissileEffects;
+import org.fentanylsolutions.uraltezauber.client.render.RenderMagicMissile;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenchRenderer;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
 import org.fentanylsolutions.uraltezauber.common.network.NetworkProtocol;
 import org.fentanylsolutions.uraltezauber.common.network.PacketPlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
@@ -15,6 +19,7 @@ import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityArcaneWorkbench;
 
 import cpw.mods.fml.client.registry.ClientRegistry;
+import cpw.mods.fml.client.registry.RenderingRegistry;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 
 @SuppressWarnings("unused")
@@ -24,6 +29,8 @@ public class ClientProxy extends CommonProxy {
     public void init(FMLInitializationEvent event) {
         super.init(event);
         WandControls.init();
+        MinecraftForge.EVENT_BUS.register(MagicMissileEffects.INSTANCE);
+        RenderingRegistry.registerEntityRenderingHandler(EntityMagicMissile.class, new RenderMagicMissile());
         ClientRegistry
             .bindTileEntitySpecialRenderer(TileEntityArcaneWorkbench.class, new TileEntityArcaneWorkbenchRenderer());
     }
@@ -67,5 +74,15 @@ public class ClientProxy extends CommonProxy {
                 PositionedSoundRecord.func_147674_a(
                     new ResourceLocation(UralteZauber.MODID, "block.arcane_workbench.bind_spell"),
                     pitch));
+    }
+
+    @Override
+    public void spawnMagicMissileTrail(EntityMagicMissile missile) {
+        MagicMissileEffects.spawnTrail(missile);
+    }
+
+    @Override
+    public void spawnMagicMissileImpact(EntityMagicMissile missile, net.minecraft.util.MovingObjectPosition impact) {
+        MagicMissileEffects.spawnImpact(missile, impact);
     }
 }

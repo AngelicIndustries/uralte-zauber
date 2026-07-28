@@ -1,0 +1,90 @@
+package org.fentanylsolutions.uraltezauber.client.particle;
+
+import java.util.Random;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.IIcon;
+import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.Vec3;
+import net.minecraftforge.client.event.TextureStitchEvent;
+
+import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
+
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+
+@SideOnly(Side.CLIENT)
+public final class MagicMissileEffects {
+
+    public static final MagicMissileEffects INSTANCE = new MagicMissileEffects();
+
+    private static final int SPARKLE_FRAME_COUNT = 11;
+    private static final double SPARKLE_SPREAD = 0.03;
+    private static final IIcon[] SPARKLE_ICONS = new IIcon[SPARKLE_FRAME_COUNT];
+
+    @SubscribeEvent
+    public void onTextureStitch(TextureStitchEvent.Pre event) {
+        if (event.map.getTextureType() != 0) {
+            return;
+        }
+        for (int frame = 0; frame < SPARKLE_FRAME_COUNT; frame++) {
+            SPARKLE_ICONS[frame] = event.map.registerIcon(UralteZauber.MODID + ":particle/sparkle_" + frame);
+        }
+    }
+
+    public static void spawnTrail(EntityMagicMissile missile) {
+        if (SPARKLE_ICONS[0] == null) {
+            return;
+        }
+        spawnSparkle(missile, missile.posX, missile.posY, missile.posZ);
+        if (missile.ticksExisted > 1) {
+            spawnSparkle(
+                missile,
+                missile.posX - missile.motionX / 2,
+                missile.posY - missile.motionY / 2,
+                missile.posZ - missile.motionZ / 2);
+        }
+    }
+
+    public static void spawnImpact(EntityMagicMissile missile, MovingObjectPosition impact) {
+        double x = missile.posX;
+        double y = missile.posY;
+        double z = missile.posZ;
+        float fadeRed = 1;
+        float fadeGreen = 1;
+        float fadeBlue = 0.65f;
+        if (impact.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK && impact.hitVec != null) {
+            Vec3 hit = impact.hitVec;
+            x = hit.xCoord + net.minecraft.util.Facing.offsetsXForSide[impact.sideHit] * 0.15;
+            y = hit.yCoord + net.minecraft.util.Facing.offsetsYForSide[impact.sideHit] * 0.15;
+            z = hit.zCoord + net.minecraft.util.Facing.offsetsZForSide[impact.sideHit] * 0.15;
+            fadeRed = 0.85f;
+            fadeGreen = 0.5f;
+            fadeBlue = 0.8f;
+        }
+        Minecraft.getMinecraft().effectRenderer
+            .addEffect(new EntityMagicFlashFX(missile.worldObj, x, y, z, 1, 1, 0.65f, fadeRed, fadeGreen, fadeBlue));
+    }
+
+    private static void spawnSparkle(EntityMagicMissile missile, double x, double y, double z) {
+        Random random = missile.worldObj.rand;
+        double particleX = x + (random.nextDouble() * 2 - 1) * SPARKLE_SPREAD;
+        double particleY = y + (random.nextDouble() * 2 - 1) * SPARKLE_SPREAD;
+        double particleZ = z + (random.nextDouble() * 2 - 1) * SPARKLE_SPREAD;
+        Minecraft.getMinecraft().effectRenderer.addEffect(
+            new EntityMagicSparkleFX(
+                missile.worldObj,
+                particleX,
+                particleY,
+                particleZ,
+                particleX - x,
+                particleY - y,
+                particleZ - z,
+                20 + random.nextInt(10),
+                SPARKLE_ICONS));
+    }
+
+    private MagicMissileEffects() {}
+}
