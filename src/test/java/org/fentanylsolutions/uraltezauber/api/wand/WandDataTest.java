@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import java.util.Arrays;
 import java.util.List;
 
 import net.minecraft.init.Items;
@@ -109,6 +110,34 @@ public class WandDataTest {
         assertEquals(WandData.DEFAULT_SPELL, WandData.getSelectedSpell(stack, SLOT_COUNT));
         assertFalse(WandData.selectSpell(stack, CAPACITY, SLOT_COUNT, 1));
         assertFalse(WandData.selectSpell(stack, CAPACITY, SLOT_COUNT, SLOT_COUNT));
+    }
+
+    @Test
+    public void replacingLayoutUsesOneValidatedCanonicalWrite() {
+        ItemStack stack = stack();
+        WandData.setMana(stack, CAPACITY, SLOT_COUNT, 300);
+        WandData.setSpell(stack, CAPACITY, SLOT_COUNT, 2, THIRD_SPELL);
+        WandData.selectSpell(stack, CAPACITY, SLOT_COUNT, 2);
+
+        WandData.setSpells(
+            stack,
+            CAPACITY,
+            SLOT_COUNT,
+            Arrays.asList(SECOND_SPELL, WandData.EMPTY_SPELL, THIRD_SPELL, WandData.EMPTY_SPELL, WandData.EMPTY_SPELL));
+
+        assertEquals(300, WandData.getMana(stack, CAPACITY));
+        assertEquals(2, WandData.getSelectedSlot(stack, SLOT_COUNT));
+        assertEquals(THIRD_SPELL, WandData.getSelectedSpell(stack, SLOT_COUNT));
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> WandData.setSpells(stack, CAPACITY, SLOT_COUNT, Arrays.asList(SECOND_SPELL)));
+        assertThrows(
+            NullPointerException.class,
+            () -> WandData.setSpells(
+                stack,
+                CAPACITY,
+                SLOT_COUNT,
+                Arrays.asList(SECOND_SPELL, null, THIRD_SPELL, WandData.EMPTY_SPELL, WandData.EMPTY_SPELL)));
     }
 
     @Test

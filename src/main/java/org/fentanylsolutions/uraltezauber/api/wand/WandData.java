@@ -114,6 +114,22 @@ public final class WandData {
         writeCanonicalState(stack, capacity, getMana(stack, capacity), spells, selected);
     }
 
+    public static void setSpells(ItemStack stack, int capacity, int slotCount, List<ResourceLocation> spellIds) {
+        requireStack(stack);
+        requireCapacity(capacity);
+        requireSlotCount(slotCount);
+        Objects.requireNonNull(spellIds, "spellIds");
+        if (spellIds.size() != slotCount) {
+            throw new IllegalArgumentException("Spell layout size must match the wand's spell slot count");
+        }
+        List<ResourceLocation> spells = new ArrayList<>(slotCount);
+        for (ResourceLocation spellId : spellIds) {
+            spells.add(Objects.requireNonNull(spellId, "spellId"));
+        }
+        List<ResourceLocation> current = readSpells(stack, slotCount);
+        writeCanonicalState(stack, capacity, getMana(stack, capacity), spells, readSelectedSlot(stack, current));
+    }
+
     public static boolean selectSpell(ItemStack stack, int capacity, int slotCount, int slot) {
         requireStack(stack);
         requireCapacity(capacity);
