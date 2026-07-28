@@ -68,4 +68,6 @@ public class CommonProxy {
     }
 
     public void handlePlayerSpellData(PacketPlayerSpellData message) {}
+
+    public void playWorkbenchFeedback(float pitch) {}
 }

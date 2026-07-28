@@ -16,6 +16,7 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.util.Constants.NBT;
 
+import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.junit.Test;
 
 public class WandDataTest {
@@ -56,6 +57,18 @@ public class WandDataTest {
         assertEquals(0, WandData.getMana(stack, CAPACITY));
         WandData.setMana(stack, CAPACITY, SLOT_COUNT, CAPACITY + 10);
         assertNull(stack.getTagCompound());
+    }
+
+    @Test
+    public void manaBarUsesWizardryPinkToPurpleGradient() {
+        WandItem wand = testWand();
+        ItemStack stack = stack();
+
+        assertEquals(WandItem.FULL_MANA_BAR_COLOR, wand.getManaBarColor(stack));
+        WandData.setMana(stack, CAPACITY, SLOT_COUNT, 0);
+        assertEquals(WandItem.EMPTY_MANA_BAR_COLOR, wand.getManaBarColor(stack));
+        WandData.setMana(stack, CAPACITY, SLOT_COUNT, CAPACITY / 2);
+        assertEquals(0xc65cf1, wand.getManaBarColor(stack));
     }
 
     @Test
@@ -220,6 +233,26 @@ public class WandDataTest {
 
     private static ItemStack stack() {
         return new ItemStack(Items.stick);
+    }
+
+    private static WandItem testWand() {
+        return new WandItem() {
+
+            @Override
+            public int getManaCapacity(ItemStack stack) {
+                return CAPACITY;
+            }
+
+            @Override
+            public int getSpellSlotCount(ItemStack stack) {
+                return SLOT_COUNT;
+            }
+
+            @Override
+            public SpellTier getTier(ItemStack stack) {
+                return SpellTier.NOVICE;
+            }
+        };
     }
 
     private static NBTTagCompound state(ItemStack stack) {

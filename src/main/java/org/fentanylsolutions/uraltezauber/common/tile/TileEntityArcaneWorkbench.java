@@ -9,7 +9,11 @@ import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.network.NetworkManager;
+import net.minecraft.network.Packet;
+import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.AxisAlignedBB;
 
 import org.fentanylsolutions.uraltezauber.api.mana.ManaSourceItem;
 import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookItem;
@@ -48,6 +52,7 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
 
     private final ItemStack[] inventory = new ItemStack[INVENTORY_SIZE];
     private final ArcaneWorkbenchItemHandler itemHandler = new ArcaneWorkbenchItemHandler(this);
+    private int renderTicks;
 
     @Override
     public ModularPanel buildUI(PosGuiData guiData, PanelSyncManager syncManager, UISettings settings) {
@@ -62,6 +67,36 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
 
     public ArcaneWorkbenchItemHandler getItemHandler() {
         return itemHandler;
+    }
+
+    @Override
+    public void updateEntity() {
+        if (worldObj != null && worldObj.isRemote) {
+            renderTicks++;
+        }
+    }
+
+    public int getRenderTicks() {
+        return renderTicks;
+    }
+
+    @Override
+    public Packet getDescriptionPacket() {
+        NBTTagCompound compound = new NBTTagCompound();
+        writeToNBT(compound);
+        return new S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 0, compound);
+    }
+
+    @Override
+    public void onDataPacket(NetworkManager network, S35PacketUpdateTileEntity packet) {
+        readFromNBT(packet.func_148857_g());
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public AxisAlignedBB getRenderBoundingBox() {
+        return AxisAlignedBB
+            .getBoundingBox(xCoord - 0.4, yCoord, zCoord - 0.4, xCoord + 1.4, yCoord + 2.25, zCoord + 1.4);
     }
 
     public WandBindingResult applySpellBooks(EntityPlayer player) {

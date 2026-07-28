@@ -1,0 +1,8 @@
+{
+  "block.arcane_workbench.bind_spell": {
+    "category": "block",
+    "sounds": [
+      "uraltezauber:spellbind"
+    ]
+  }
+}

@@ -13,6 +13,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellTranslations;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 
 import cpw.mods.fml.relauncher.Side;
@@ -25,7 +26,7 @@ public final class ItemNoviceWand extends Item implements WandItem {
         setFull3D();
         setCreativeTab(CreativeTabs.tabTools);
         setUnlocalizedName("uraltezauber.novice_wand");
-        setTextureName("minecraft:stick");
+        setTextureName("uraltezauber:wand_novice");
     }
 
     @Override
@@ -73,7 +74,6 @@ public final class ItemNoviceWand extends Item implements WandItem {
         tooltip.add(
             StatCollector.translateToLocalFormatted(
                 "item.uraltezauber.wand.spell",
-                WandData.getSelectedSpell(stack, slotCount)
-                    .toString()));
+                SpellTranslations.displayName(WandData.getSelectedSpell(stack, slotCount))));
     }
 }

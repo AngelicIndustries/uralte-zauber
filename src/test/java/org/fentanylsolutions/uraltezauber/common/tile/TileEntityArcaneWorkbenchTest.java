@@ -9,6 +9,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
 
 import org.fentanylsolutions.uraltezauber.api.workbench.WandBindingResult.Status;
@@ -98,6 +99,22 @@ public class TileEntityArcaneWorkbenchTest {
         new TileEntityArcaneWorkbench().writeToNBT(compound);
 
         assertFalse(compound.hasKey("Items"));
+    }
+
+    @Test
+    public void descriptionPacketIncludesVisibleInventory() {
+        TileEntityArcaneWorkbench server = new TileEntityArcaneWorkbench();
+        server.setInventorySlotContents(TileEntityArcaneWorkbench.WAND_SLOT, new ItemStack(TEST_ITEM));
+
+        S35PacketUpdateTileEntity packet = (S35PacketUpdateTileEntity) server.getDescriptionPacket();
+        NBTTagList items = packet.func_148857_g()
+            .getTagList("Items", 10);
+
+        assertEquals(1, items.tagCount());
+        assertEquals(
+            TileEntityArcaneWorkbench.WAND_SLOT,
+            items.getCompoundTagAt(0)
+                .getByte("Slot") & 255);
     }
 
     @Test

@@ -15,6 +15,7 @@ import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookData;
 import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookItem;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellTranslations;
 
 public final class ItemSpellBook extends Item implements SpellBookItem {
 
@@ -22,7 +23,7 @@ public final class ItemSpellBook extends Item implements SpellBookItem {
         setMaxStackSize(16);
         setCreativeTab(CreativeTabs.tabMisc);
         setUnlocalizedName("uraltezauber.spell_book");
-        setTextureName("minecraft:book_enchanted");
+        setTextureName("uraltezauber:spell_book");
     }
 
     public ItemStack createStack(ResourceLocation spellId) {
@@ -34,6 +35,17 @@ public final class ItemSpellBook extends Item implements SpellBookItem {
     @Override
     public ResourceLocation getSpellId(ItemStack stack) {
         return SpellBookData.getSpellId(stack);
+    }
+
+    @Override
+    public String getItemStackDisplayName(ItemStack stack) {
+        ResourceLocation spellId = getSpellId(stack);
+        if (spellId == null) {
+            return super.getItemStackDisplayName(stack);
+        }
+        return StatCollector.translateToLocalFormatted(
+            "item.uraltezauber.spell_book.bound.name",
+            SpellTranslations.displayName(spellId));
     }
 
     @Override
@@ -56,15 +68,19 @@ public final class ItemSpellBook extends Item implements SpellBookItem {
             tooltip.add(StatCollector.translateToLocal("item.uraltezauber.spell_book.invalid"));
             return;
         }
-        tooltip.add(StatCollector.translateToLocalFormatted("item.uraltezauber.spell_book.spell", spellId));
+        tooltip.add(
+            StatCollector.translateToLocalFormatted(
+                "item.uraltezauber.spell_book.spell",
+                SpellTranslations.displayName(spellId)));
         SpellDefinition definition = SpellDataManager.current()
             .get(spellId);
         if (definition != null) {
             tooltip.add(
                 StatCollector.translateToLocalFormatted(
                     "item.uraltezauber.spell_book.tier",
-                    definition.getTier()
-                        .getSerializedName()));
+                    StatCollector.translateToLocal(
+                        "tier.uraltezauber." + definition.getTier()
+                            .getSerializedName())));
         }
     }
 }

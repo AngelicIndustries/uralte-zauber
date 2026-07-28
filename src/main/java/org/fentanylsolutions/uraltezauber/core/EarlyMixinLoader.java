@@ -7,6 +7,7 @@ import java.util.Set;
 import org.fentanylsolutions.fentlib.core.FentEarlyMixinLoader;
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 
+import cpw.mods.fml.relauncher.FMLLaunchHandler;
 import cpw.mods.fml.relauncher.IFMLLoadingPlugin;
 
 @SuppressWarnings("unused")
@@ -20,6 +21,7 @@ public class EarlyMixinLoader extends FentEarlyMixinLoader {
 
     @Override
     public List<String> getMixins(Set<String> loadedCoreMods) {
-        return Collections.emptyList();
+        return FMLLaunchHandler.side()
+            .isClient() ? Collections.singletonList("MixinRenderItem") : Collections.emptyList();
     }
 }

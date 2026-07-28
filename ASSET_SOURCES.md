@@ -11,10 +11,31 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 
 | Uralte Zauber path | Upstream path | Changes |
 | --- | --- | --- |
-| `textures/gui/container/arcane_workbench.png` | `common/src/main/resources/assets/ebwizardry/textures/gui/container/arcane_workbench.png` | Namespace/path; composited the upstream rune backdrop beneath its transparent rune mask for stable MUI rendering |
+| `textures/gui/container/arcane_workbench.png` | `common/src/main/resources/assets/ebwizardry/textures/gui/container/arcane_workbench.png` | Namespace/path only |
 | `textures/gui/container/empty_slot_crystal.png` | `common/src/main/resources/assets/minecraft/textures/item/empty_slot_crystal.png` | Namespace/path only |
 | `textures/gui/container/empty_slot_upgrade.png` | `common/src/main/resources/assets/minecraft/textures/item/empty_slot_upgrade.png` | Namespace/path only |
+| `textures/gui/container/element_icon_earth.png` | `common/src/main/resources/assets/ebwizardry/textures/gui/container/element_icon_earth.png` | Namespace/path only |
+| `textures/gui/container/element_icon_fire.png` | `common/src/main/resources/assets/ebwizardry/textures/gui/container/element_icon_fire.png` | Namespace/path only |
+| `textures/gui/container/element_icon_healing.png` | `common/src/main/resources/assets/ebwizardry/textures/gui/container/element_icon_healing.png` | Namespace/path only |
+| `textures/gui/container/element_icon_ice.png` | `common/src/main/resources/assets/ebwizardry/textures/gui/container/element_icon_ice.png` | Namespace/path only |
+| `textures/gui/container/element_icon_lightning.png` | `common/src/main/resources/assets/ebwizardry/textures/gui/container/element_icon_lightning.png` | Namespace/path only |
+| `textures/gui/container/element_icon_magic.png` | `common/src/main/resources/assets/ebwizardry/textures/gui/container/element_icon_magic.png` | Namespace/path only |
+| `textures/gui/container/element_icon_necromancy.png` | `common/src/main/resources/assets/ebwizardry/textures/gui/container/element_icon_necromancy.png` | Namespace/path only |
+| `textures/gui/container/element_icon_sorcery.png` | `common/src/main/resources/assets/ebwizardry/textures/gui/container/element_icon_sorcery.png` | Namespace/path only |
 | `textures/items/magic_crystal.png` | `common/src/main/resources/assets/ebwizardry/textures/item/magic_crystal.png` | Namespace/path only |
+| `textures/items/spell_book.png` | `common/src/main/resources/assets/ebwizardry/textures/item/spell_book.png` | Namespace/path only |
+| `textures/items/wand_novice.png` | `common/src/main/resources/assets/ebwizardry/textures/item/wand_novice.png` | Namespace/path only |
 | `textures/blocks/arcane_workbench_top.png` | `common/src/main/resources/assets/ebwizardry/textures/block/arcane_workbench_top.png` | Namespace/path only |
 | `textures/blocks/arcane_workbench_side.png` | `common/src/main/resources/assets/ebwizardry/textures/block/arcane_workbench_side.png` | Namespace/path only |
 | `textures/blocks/arcane_workbench_bottom.png` | `common/src/main/resources/assets/ebwizardry/textures/block/arcane_workbench_bottom.png` | Namespace/path only |
+| `textures/entity/arcane_workbench_rune.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/arcane_workbench_rune.png` | Namespace/path only |
+| `textures/spells/arc.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/arc.png` | Namespace/path only |
+| `textures/spells/flame_ray.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/flame_ray.png` | Namespace/path only |
+| `textures/spells/freeze.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/freeze.png` | Namespace/path only |
+| `textures/spells/heal.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/heal.png` | Namespace/path only |
+| `textures/spells/ignite.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/ignite.png` | Namespace/path only |
+| `textures/spells/magic_missile.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/magic_missile.png` | Namespace/path only |
+| `textures/spells/none.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/none.png` | Namespace/path only |
+| `textures/spells/summon_zombie.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/summon_zombie.png` | Namespace/path only |
+| `textures/spells/telekinesis.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/telekinesis.png` | Namespace/path only |
+| `sounds/spellbind.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/spellbind.ogg` | Namespace/path only |

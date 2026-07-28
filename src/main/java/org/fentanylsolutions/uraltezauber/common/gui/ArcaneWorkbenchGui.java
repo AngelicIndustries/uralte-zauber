@@ -1,6 +1,10 @@
 package org.fentanylsolutions.uraltezauber.common.gui;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.BooleanSupplier;
+import java.util.function.IntSupplier;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
@@ -8,11 +12,16 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookItem;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellTranslations;
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityArcaneWorkbench;
+import org.lwjgl.opengl.GL11;
 
 import com.cleanroommc.modularui.api.IPanelHandler;
 import com.cleanroommc.modularui.api.drawable.IDrawable;
@@ -22,6 +31,8 @@ import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.ModularScreen;
 import com.cleanroommc.modularui.screen.UISettings;
+import com.cleanroommc.modularui.screen.viewport.GuiContext;
+import com.cleanroommc.modularui.theme.WidgetTheme;
 import com.cleanroommc.modularui.utils.Alignment;
 import com.cleanroommc.modularui.value.sync.BooleanSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
@@ -52,9 +63,14 @@ public final class ArcaneWorkbenchGui {
     private static final int WAND_X = 79;
     private static final int WAND_Y = 63;
     private static final int BOOK_RADIUS = 42;
+    private static final int ANIMATION_DURATION = 20;
 
     private static final UITexture WORKBENCH_BACKGROUND = texture(0, 0, PANEL_WIDTH, PANEL_HEIGHT, true);
+    private static final UITexture RUNE_BACKGROUND = texture(320, 0, 100, 100, true);
+    private static final UITexture SPELLBIND_HALO = texture(320, 100, 156, 156, true);
     private static final UITexture BOOK_SLOT_BACKGROUND = texture(0, 220, 36, 36, true);
+    private static final UITexture BOOK_SLOT_GLOW = texture(36, 220, 36, 36, true);
+    private static final UITexture AUXILIARY_SLOT_GLOW = texture(420, 0, 32, 32, true);
     private static final UITexture INFO_PANEL_BOTTOM = infoTexture(214, INFO_PANEL_BORDER);
     private static final UITexture PROGRESSION_BAR_BACKGROUND = texture(176, 223, 131, 3, false);
     private static final UITexture EMPTY_CRYSTAL_SLOT = standaloneTexture("empty_slot_crystal");
@@ -65,6 +81,7 @@ public final class ArcaneWorkbenchGui {
     private static final UITexture CLEAR_BUTTON = texture(72, 236, 16, 16, true);
     private static final UITexture CLEAR_BUTTON_DISABLED = texture(88, 236, 16, 16, true);
     private static final UITexture CLEAR_BUTTON_HOVERED = texture(104, 236, 16, 16, true);
+    private static final Map<SpellElement, UITexture> ELEMENT_ICONS = elementIcons();
 
     public static ModularPanel build(TileEntityArcaneWorkbench workbench, PosGuiData guiData,
         PanelSyncManager syncManager, UISettings settings) {
@@ -79,8 +96,14 @@ public final class ArcaneWorkbenchGui {
         syncManager.registerServerSyncedAction(CLEAR_ACTION, packet -> workbench.clearWand(guiData.getPlayer()));
 
         ArcaneWorkbenchItemHandler itemHandler = workbench.getItemHandler();
+        int[] animationTimer = { 0 };
         ModularPanel panel = new ModularPanel("arcane_workbench").size(PANEL_WIDTH, PANEL_HEIGHT)
-            .background(WORKBENCH_BACKGROUND);
+            .background(new AnimatedWorkbenchBackground(() -> animationTimer[0]));
+        panel.onUpdateListener(ignored -> {
+            if (animationTimer[0] > 0) {
+                animationTimer[0]--;
+            }
+        }, true);
         BooleanSyncValue wandPresent = new BooleanSyncValue(() -> hasWand(itemHandler));
         syncManager.syncValue("wand_present", wandPresent);
         IPanelHandler infoPanel = syncManager
@@ -89,8 +112,14 @@ public final class ArcaneWorkbenchGui {
         trackWorkbenchState(syncManager, workbench, guiData);
 
         for (int slot = 0; slot < TileEntityArcaneWorkbench.BOOK_SLOT_COUNT; slot++) {
+            int inventorySlot = TileEntityArcaneWorkbench.FIRST_BOOK_SLOT + slot;
             Widget<?> background = BOOK_SLOT_BACKGROUND.asWidget()
-                .size(36);
+                .size(36)
+                .overlay(
+                    new FadingTexture(
+                        BOOK_SLOT_GLOW,
+                        () -> animationTimer[0],
+                        () -> itemHandler.getStackInSlot(inventorySlot) != null));
             trackBookPosition(background, itemHandler, slot, -9);
             panel.child(background);
         }
@@ -105,6 +134,13 @@ public final class ArcaneWorkbenchGui {
             panel.child(bookSlot);
         }
 
+        panel.child(
+            new FadingTexture(
+                AUXILIARY_SLOT_GLOW,
+                () -> animationTimer[0],
+                () -> itemHandler.getStackInSlot(TileEntityArcaneWorkbench.CRYSTAL_SLOT) != null).asWidget()
+                    .pos(5, 93)
+                    .size(32));
         panel.child(
             itemSlot(
                 itemHandler,
@@ -121,6 +157,13 @@ public final class ArcaneWorkbenchGui {
                 "gui.uraltezauber.arcane_workbench.slot.wand",
                 false).pos(WAND_X, WAND_Y));
         panel.child(
+            new FadingTexture(
+                AUXILIARY_SLOT_GLOW,
+                () -> animationTimer[0],
+                () -> itemHandler.getStackInSlot(TileEntityArcaneWorkbench.UPGRADE_SLOT) != null).asWidget()
+                    .pos(139, 9)
+                    .size(32));
+        panel.child(
             itemSlot(
                 itemHandler,
                 TileEntityArcaneWorkbench.UPGRADE_SLOT,
@@ -135,7 +178,8 @@ public final class ArcaneWorkbenchGui {
             "gui.uraltezauber.arcane_workbench.apply",
             itemHandler,
             APPLY_BUTTON,
-            APPLY_BUTTON_HOVERED).pos(152, 113);
+            APPLY_BUTTON_HOVERED,
+            () -> triggerAnimation(animationTimer, 1.0f)).pos(152, 113);
         trackButtonState(applyButton, itemHandler, APPLY_BUTTON, APPLY_BUTTON_DISABLED, APPLY_BUTTON_HOVERED);
         panel.child(applyButton);
         ButtonWidget<?> clearButton = actionButton(
@@ -144,7 +188,8 @@ public final class ArcaneWorkbenchGui {
             "gui.uraltezauber.arcane_workbench.clear",
             itemHandler,
             CLEAR_BUTTON,
-            CLEAR_BUTTON_HOVERED).pos(152, 94);
+            CLEAR_BUTTON_HOVERED,
+            () -> triggerAnimation(animationTimer, 0.8f)).pos(152, 94);
         trackButtonState(clearButton, itemHandler, CLEAR_BUTTON, CLEAR_BUTTON_DISABLED, CLEAR_BUTTON_HOVERED);
         panel.child(clearButton);
         panel.child(
@@ -181,10 +226,11 @@ public final class ArcaneWorkbenchGui {
     }
 
     private static ButtonWidget<?> actionButton(PanelSyncManager syncManager, String action, String tooltipKey,
-        ArcaneWorkbenchItemHandler itemHandler, UITexture normal, UITexture hovered) {
+        ArcaneWorkbenchItemHandler itemHandler, UITexture normal, UITexture hovered, Runnable feedback) {
         ButtonWidget<?> button = new ButtonWidget<>().size(16)
             .background(normal)
             .hoverBackground(hovered)
+            .clickSound(feedback)
             .onMousePressed(mouseButton -> {
                 if (mouseButton != 0 || !hasWand(itemHandler)) {
                     return false;
@@ -195,6 +241,11 @@ public final class ArcaneWorkbenchGui {
         button.tooltip()
             .addLine(IKey.lang(tooltipKey));
         return button;
+    }
+
+    private static void triggerAnimation(int[] animationTimer, float pitch) {
+        animationTimer[0] = ANIMATION_DURATION;
+        UralteZauber.proxy.playWorkbenchFeedback(pitch);
     }
 
     private static void trackBookPosition(Widget<?> widget, ArcaneWorkbenchItemHandler itemHandler, int slot,
@@ -312,11 +363,15 @@ public final class ArcaneWorkbenchGui {
         for (int slot = 0; slot < spellSlots; slot++) {
             int spellSlot = slot;
             info.child(
+                new ElementIconDrawable(itemHandler, spellSlot).asWidget()
+                    .pos(INFO_PANEL_BORDER, 53 + slot * 10)
+                    .size(8));
+            info.child(
                 IKey.dynamic(() -> spellLine(itemHandler, spellSlot))
                     .asWidget()
                     .shadow(true)
-                    .pos(INFO_PANEL_BORDER, 53 + slot * 10)
-                    .size(INFO_PANEL_WIDTH - 2 * INFO_PANEL_BORDER, 9));
+                    .pos(INFO_PANEL_BORDER + 12, 53 + slot * 10)
+                    .size(INFO_PANEL_WIDTH - 2 * INFO_PANEL_BORDER - 12, 9));
         }
         return info;
     }
@@ -364,8 +419,7 @@ public final class ArcaneWorkbenchGui {
 
     private static String spellLine(ArcaneWorkbenchItemHandler itemHandler, int slot) {
         ResourceLocation spellId = previewSpell(itemHandler, slot);
-        String name = spellDisplayName(spellId);
-        return EnumChatFormatting.LIGHT_PURPLE + "\u279c " + EnumChatFormatting.WHITE + name;
+        return EnumChatFormatting.WHITE + spellDisplayName(spellId);
     }
 
     private static ResourceLocation previewSpell(ArcaneWorkbenchItemHandler itemHandler, int slot) {
@@ -385,11 +439,7 @@ public final class ArcaneWorkbenchGui {
     }
 
     private static String spellDisplayName(ResourceLocation spellId) {
-        String key = "spell." + spellId.getResourceDomain()
-            + "."
-            + spellId.getResourcePath()
-                .replace('/', '.');
-        return StatCollector.canTranslate(key) ? StatCollector.translateToLocal(key) : spellId.toString();
+        return SpellTranslations.displayName(spellId);
     }
 
     private static UITexture texture(int x, int y, int width, int height, boolean nonOpaque) {
@@ -418,6 +468,94 @@ public final class ArcaneWorkbenchGui {
             .imageSize(16, 16)
             .nonOpaque()
             .build();
+    }
+
+    private static Map<SpellElement, UITexture> elementIcons() {
+        Map<SpellElement, UITexture> icons = new EnumMap<>(SpellElement.class);
+        for (SpellElement element : SpellElement.values()) {
+            icons.put(
+                element,
+                UITexture.builder()
+                    .location(UralteZauber.MODID, "gui/container/element_icon_" + element.getSerializedName())
+                    .imageSize(8, 8)
+                    .nonOpaque()
+                    .build());
+        }
+        return icons;
+    }
+
+    private static final class AnimatedWorkbenchBackground implements IDrawable {
+
+        private final IntSupplier timer;
+
+        private AnimatedWorkbenchBackground(IntSupplier timer) {
+            this.timer = timer;
+        }
+
+        @Override
+        @SideOnly(Side.CLIENT)
+        public void draw(GuiContext context, int x, int y, int width, int height, WidgetTheme widgetTheme) {
+            RUNE_BACKGROUND.draw(context, x + 38, y + 22, 100, 100, widgetTheme);
+            int remaining = timer.getAsInt();
+            if (remaining > 0) {
+                float progress = Math.min(1, (remaining + context.getPartialTicks()) / ANIMATION_DURATION);
+                float scale = (float) (1 - Math.pow(1 - progress, 1.4));
+                GL11.glPushMatrix();
+                GL11.glTranslatef(x + 88, y + 72, 0);
+                GL11.glScalef(scale, scale, 1);
+                SPELLBIND_HALO.draw(context, -78, -78, 156, 156, widgetTheme);
+                GL11.glPopMatrix();
+            }
+            WORKBENCH_BACKGROUND.draw(context, x, y, width, height, widgetTheme);
+            GL11.glColor4f(1, 1, 1, 1);
+        }
+    }
+
+    private static final class FadingTexture implements IDrawable {
+
+        private final UITexture texture;
+        private final IntSupplier timer;
+        private final BooleanSupplier visible;
+
+        private FadingTexture(UITexture texture, IntSupplier timer, BooleanSupplier visible) {
+            this.texture = texture;
+            this.timer = timer;
+            this.visible = visible;
+        }
+
+        @Override
+        @SideOnly(Side.CLIENT)
+        public void draw(GuiContext context, int x, int y, int width, int height, WidgetTheme widgetTheme) {
+            if (!visible.getAsBoolean() || timer.getAsInt() <= 0) {
+                return;
+            }
+            float opacity = Math.min(1, (timer.getAsInt() + context.getPartialTicks()) / ANIMATION_DURATION);
+            GL11.glColor4f(1, 1, 1, opacity);
+            texture.draw(x, y, width, height);
+            GL11.glColor4f(1, 1, 1, 1);
+        }
+    }
+
+    private static final class ElementIconDrawable implements IDrawable {
+
+        private final ArcaneWorkbenchItemHandler itemHandler;
+        private final int slot;
+
+        private ElementIconDrawable(ArcaneWorkbenchItemHandler itemHandler, int slot) {
+            this.itemHandler = itemHandler;
+            this.slot = slot;
+        }
+
+        @Override
+        @SideOnly(Side.CLIENT)
+        public void draw(GuiContext context, int x, int y, int width, int height, WidgetTheme widgetTheme) {
+            ResourceLocation spellId = previewSpell(itemHandler, slot);
+            SpellDefinition definition = SpellDataManager.current()
+                .get(spellId);
+            SpellElement element = definition == null ? SpellElement.MAGIC : definition.getElement();
+            ELEMENT_ICONS.get(element)
+                .draw(context, x, y, width, height, widgetTheme);
+        }
     }
 
     private ArcaneWorkbenchGui() {}
