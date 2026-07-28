@@ -2,6 +2,7 @@ package org.fentanylsolutions.uraltezauber;
 
 import net.minecraftforge.common.MinecraftForge;
 
+import org.fentanylsolutions.uraltezauber.common.block.ModBlocks;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.command.CommandCastSpell;
 import org.fentanylsolutions.uraltezauber.common.command.CommandSpellBook;
@@ -35,6 +36,7 @@ public class CommonProxy {
             throw new IllegalStateException("Unable to register Uralte Zauber configuration", exception);
         }
         ModItems.register();
+        ModBlocks.register();
         ModEntities.register();
         BuiltInSpellBehaviors.register();
         SpellDataManager.prepare(event.getModConfigurationDirectory());

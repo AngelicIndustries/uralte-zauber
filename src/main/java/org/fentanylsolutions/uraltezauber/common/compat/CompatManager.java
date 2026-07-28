@@ -5,6 +5,7 @@ import net.minecraft.util.ResourceLocation;
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.UralteZauberAPI;
 import org.fentanylsolutions.uraltezauber.api.ownership.AllianceProvider;
+import org.fentanylsolutions.uraltezauber.api.protection.BlockInteractionProvider;
 import org.fentanylsolutions.uraltezauber.api.protection.SpellProtectionProvider;
 
 import cpw.mods.fml.common.Loader;
@@ -28,7 +29,8 @@ public final class CompatManager {
             ResourceLocation id = new ResourceLocation(UralteZauber.MODID, SERVER_UTILITIES_MODID);
             UralteZauberAPI.registerAllianceProvider(id, (AllianceProvider) compat);
             UralteZauberAPI.registerProtectionProvider(id, (SpellProtectionProvider) compat);
-            UralteZauber.LOG.info("Enabled ServerUtilities team and claim compatibility");
+            UralteZauberAPI.registerBlockInteractionProvider(id, (BlockInteractionProvider) compat);
+            UralteZauber.LOG.info("Enabled ServerUtilities team, claim, and block interaction compatibility");
         } catch (ReflectiveOperationException | ClassCastException exception) {
             throw new IllegalStateException("Unable to initialize ServerUtilities compatibility", exception);
         }

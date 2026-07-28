@@ -51,6 +51,17 @@ public class ServerUtilitiesCompatTest {
         }
     }
 
+    @Test
+    public void interactionIntegrationCanBeDisabledBySyncedGameplayConfig() {
+        boolean previous = GameplayConfig.respectServerUtilitiesClaims;
+        GameplayConfig.respectServerUtilitiesClaims = false;
+        try {
+            assertTrue(new ServerUtilitiesCompat(() -> null).canInteract(null, null, 1, 2, 3));
+        } finally {
+            GameplayConfig.respectServerUtilitiesClaims = previous;
+        }
+    }
+
     private static final class TestUniverse extends Universe {
 
         private final Map<UUID, ForgePlayer> testPlayers = new HashMap<>();

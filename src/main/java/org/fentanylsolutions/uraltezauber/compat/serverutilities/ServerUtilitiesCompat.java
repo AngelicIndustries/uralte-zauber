@@ -8,6 +8,7 @@ import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.api.ownership.AllianceProvider;
 import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
+import org.fentanylsolutions.uraltezauber.api.protection.BlockInteractionProvider;
 import org.fentanylsolutions.uraltezauber.api.protection.SpellProtectionProvider;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 
@@ -15,7 +16,8 @@ import serverutils.data.ClaimedChunks;
 import serverutils.lib.data.ForgePlayer;
 import serverutils.lib.data.Universe;
 
-public final class ServerUtilitiesCompat implements AllianceProvider, SpellProtectionProvider {
+public final class ServerUtilitiesCompat
+    implements AllianceProvider, SpellProtectionProvider, BlockInteractionProvider {
 
     private final Supplier<Universe> universeSupplier;
 
@@ -60,6 +62,14 @@ public final class ServerUtilitiesCompat implements AllianceProvider, SpellProte
             return !isKnownPlayer(owner);
         }
         return player.worldObj == world && !ClaimedChunks.blockBlockEditing(player, x, y, z, 0);
+    }
+
+    @Override
+    public boolean canInteract(EntityPlayer player, World world, int x, int y, int z) {
+        if (!GameplayConfig.respectServerUtilitiesClaims) {
+            return true;
+        }
+        return player.worldObj == world && !ClaimedChunks.blockBlockInteractions(player, x, y, z, 0);
     }
 
     private EntityPlayer resolvePlayerOwner(OwnerIdentity owner) {

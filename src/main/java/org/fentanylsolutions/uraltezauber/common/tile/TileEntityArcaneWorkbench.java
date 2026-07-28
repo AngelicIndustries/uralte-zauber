@@ -1,0 +1,249 @@
+package org.fentanylsolutions.uraltezauber.common.tile;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.inventory.IInventory;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
+import net.minecraft.tileentity.TileEntity;
+
+import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookItem;
+import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.api.workbench.WandBindingResult;
+import org.fentanylsolutions.uraltezauber.api.workbench.WandBindingResult.Status;
+import org.fentanylsolutions.uraltezauber.api.workbench.WandSpellBinding;
+import org.fentanylsolutions.uraltezauber.common.protection.BlockInteractions;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
+
+public final class TileEntityArcaneWorkbench extends TileEntity implements IInventory {
+
+    public static final int FIRST_BOOK_SLOT = 0;
+    public static final int BOOK_SLOT_COUNT = 8;
+    public static final int CRYSTAL_SLOT = 8;
+    public static final int WAND_SLOT = 9;
+    public static final int UPGRADE_SLOT = 10;
+    public static final int INVENTORY_SIZE = 11;
+
+    private static final String ITEMS_TAG = "Items";
+    private static final String SLOT_TAG = "Slot";
+
+    private final ItemStack[] inventory = new ItemStack[INVENTORY_SIZE];
+
+    public WandBindingResult applySpellBooks(EntityPlayer player) {
+        WandBindingResult accessFailure = validateServerAccess(player);
+        if (accessFailure != null) {
+            return accessFailure;
+        }
+
+        ItemStack wandStack = inventory[WAND_SLOT];
+        int spellSlots = getSpellSlotCount(wandStack);
+        if (spellSlots > BOOK_SLOT_COUNT) {
+            return WandBindingResult.failure(Status.SLOT_COUNT_MISMATCH, -1, null);
+        }
+        List<ItemStack> books = new ArrayList<>(spellSlots);
+        for (int slot = 0; slot < spellSlots; slot++) {
+            books.add(inventory[FIRST_BOOK_SLOT + slot]);
+        }
+        WandBindingResult result = WandSpellBinding.apply(wandStack, books, SpellDataManager.current());
+        if (result.isSuccess()) {
+            markChanged();
+        }
+        return result;
+    }
+
+    public WandBindingResult clearWand(EntityPlayer player) {
+        WandBindingResult accessFailure = validateServerAccess(player);
+        if (accessFailure != null) {
+            return accessFailure;
+        }
+        WandBindingResult result = WandSpellBinding.clear(inventory[WAND_SLOT]);
+        if (result.isSuccess()) {
+            markChanged();
+        }
+        return result;
+    }
+
+    public boolean canPlayerUse(EntityPlayer player) {
+        if (player == null || worldObj == null
+            || worldObj.getTileEntity(xCoord, yCoord, zCoord) != this
+            || player.getDistanceSq(xCoord + 0.5, yCoord + 0.5, zCoord + 0.5) > 64.0) {
+            return false;
+        }
+        return worldObj.isRemote || BlockInteractions.canInteract(player, worldObj, xCoord, yCoord, zCoord);
+    }
+
+    @Override
+    public int getSizeInventory() {
+        return INVENTORY_SIZE;
+    }
+
+    @Override
+    public ItemStack getStackInSlot(int slot) {
+        return isValidSlot(slot) ? inventory[slot] : null;
+    }
+
+    @Override
+    public ItemStack decrStackSize(int slot, int amount) {
+        if (!isValidSlot(slot) || inventory[slot] == null || amount <= 0) {
+            return null;
+        }
+        ItemStack removed;
+        if (inventory[slot].stackSize <= amount) {
+            removed = inventory[slot];
+            inventory[slot] = null;
+        } else {
+            removed = inventory[slot].splitStack(amount);
+            if (inventory[slot].stackSize == 0) {
+                inventory[slot] = null;
+            }
+        }
+        markChanged();
+        return removed;
+    }
+
+    @Override
+    public ItemStack getStackInSlotOnClosing(int slot) {
+        if (!isValidSlot(slot)) {
+            return null;
+        }
+        ItemStack stack = inventory[slot];
+        inventory[slot] = null;
+        if (stack != null) {
+            markChanged();
+        }
+        return stack;
+    }
+
+    @Override
+    public void setInventorySlotContents(int slot, ItemStack stack) {
+        if (!isValidSlot(slot)) {
+            return;
+        }
+        if (stack != null && stack.stackSize <= 0) {
+            stack = null;
+        }
+        inventory[slot] = stack;
+        if (stack != null && stack.stackSize > getSlotLimit(slot)) {
+            stack.stackSize = getSlotLimit(slot);
+        }
+        markChanged();
+    }
+
+    @Override
+    public String getInventoryName() {
+        return "container.uraltezauber.arcane_workbench";
+    }
+
+    @Override
+    public boolean hasCustomInventoryName() {
+        return false;
+    }
+
+    @Override
+    public int getInventoryStackLimit() {
+        return 64;
+    }
+
+    public int getSlotLimit(int slot) {
+        return slot == CRYSTAL_SLOT ? getInventoryStackLimit() : 1;
+    }
+
+    @Override
+    public boolean isUseableByPlayer(EntityPlayer player) {
+        return canPlayerUse(player);
+    }
+
+    @Override
+    public void openInventory() {}
+
+    @Override
+    public void closeInventory() {}
+
+    @Override
+    public boolean isItemValidForSlot(int slot, ItemStack stack) {
+        if (!isValidSlot(slot) || stack == null || stack.stackSize <= 0) {
+            return false;
+        }
+        if (slot >= FIRST_BOOK_SLOT && slot < FIRST_BOOK_SLOT + BOOK_SLOT_COUNT) {
+            int wandSlots = getSpellSlotCount(inventory[WAND_SLOT]);
+            return stack.getItem() instanceof SpellBookItem && slot - FIRST_BOOK_SLOT < wandSlots;
+        }
+        if (slot == WAND_SLOT) {
+            return stack.getItem() instanceof WandItem;
+        }
+        // Crystal and upgrade semantics arrive with their respective systems.
+        return false;
+    }
+
+    @Override
+    public void readFromNBT(NBTTagCompound compound) {
+        super.readFromNBT(compound);
+        Arrays.fill(inventory, null);
+        NBTTagList items = compound.getTagList(ITEMS_TAG, 10);
+        for (int index = 0; index < items.tagCount(); index++) {
+            NBTTagCompound itemTag = items.getCompoundTagAt(index);
+            int slot = itemTag.getByte(SLOT_TAG) & 255;
+            if (!isValidSlot(slot)) {
+                continue;
+            }
+            ItemStack stack = ItemStack.loadItemStackFromNBT(itemTag);
+            if (stack != null && stack.stackSize > 0) {
+                stack.stackSize = Math.min(stack.stackSize, getSlotLimit(slot));
+                inventory[slot] = stack;
+            }
+        }
+    }
+
+    @Override
+    public void writeToNBT(NBTTagCompound compound) {
+        super.writeToNBT(compound);
+        NBTTagList items = new NBTTagList();
+        for (int slot = 0; slot < inventory.length; slot++) {
+            ItemStack stack = inventory[slot];
+            if (stack == null || stack.stackSize <= 0) {
+                continue;
+            }
+            NBTTagCompound itemTag = new NBTTagCompound();
+            itemTag.setByte(SLOT_TAG, (byte) slot);
+            stack.writeToNBT(itemTag);
+            items.appendTag(itemTag);
+        }
+        if (items.tagCount() == 0) {
+            compound.removeTag(ITEMS_TAG);
+        } else {
+            compound.setTag(ITEMS_TAG, items);
+        }
+    }
+
+    private WandBindingResult validateServerAccess(EntityPlayer player) {
+        if (worldObj == null || worldObj.isRemote) {
+            return WandBindingResult.failure(Status.WRONG_SIDE, -1, null);
+        }
+        if (!canPlayerUse(player)) {
+            return WandBindingResult.failure(Status.ACCESS_DENIED, -1, null);
+        }
+        return null;
+    }
+
+    private int getSpellSlotCount(ItemStack stack) {
+        if (stack == null || !(stack.getItem() instanceof WandItem wand)) {
+            return 0;
+        }
+        return Math.max(0, wand.getSpellSlotCount(stack));
+    }
+
+    private void markChanged() {
+        markDirty();
+        if (worldObj != null) {
+            worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+        }
+    }
+
+    private static boolean isValidSlot(int slot) {
+        return slot >= 0 && slot < INVENTORY_SIZE;
+    }
+}

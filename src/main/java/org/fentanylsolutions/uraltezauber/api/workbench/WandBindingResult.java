@@ -17,7 +17,9 @@ public final class WandBindingResult {
         UNKNOWN_SPELL,
         BOOK_DISABLED,
         WAND_DISABLED,
-        TIER_TOO_LOW
+        TIER_TOO_LOW,
+        WRONG_SIDE,
+        ACCESS_DENIED
     }
 
     private final Status status;

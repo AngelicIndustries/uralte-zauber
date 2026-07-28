@@ -3,10 +3,12 @@ package org.fentanylsolutions.uraltezauber.api;
 import net.minecraft.util.ResourceLocation;
 
 import org.fentanylsolutions.uraltezauber.api.ownership.AllianceProvider;
+import org.fentanylsolutions.uraltezauber.api.protection.BlockInteractionProvider;
 import org.fentanylsolutions.uraltezauber.api.protection.SpellProtectionProvider;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.ownership.SpellRelations;
+import org.fentanylsolutions.uraltezauber.common.protection.BlockInteractions;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellProtections;
 
 /**
@@ -27,6 +29,14 @@ public final class UralteZauberAPI {
      */
     public static void registerProtectionProvider(ResourceLocation id, SpellProtectionProvider provider) {
         SpellProtections.registerProvider(id, provider);
+    }
+
+    /**
+     * Registers a block interaction provider. Every provider must allow an
+     * interaction for that interaction to proceed.
+     */
+    public static void registerBlockInteractionProvider(ResourceLocation id, BlockInteractionProvider provider) {
+        BlockInteractions.registerProvider(id, provider);
     }
 
     /**
