@@ -1,5 +1,6 @@
 package org.fentanylsolutions.uraltezauber;
 
+import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.config.DebugConfig;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 
@@ -20,10 +21,13 @@ public class CommonProxy {
         } catch (ConfigException exception) {
             throw new IllegalStateException("Unable to register Uralte Zauber configuration", exception);
         }
+        SpellDataManager.prepare(event.getModConfigurationDirectory());
         UralteZauber.LOG.info("I am {} at version {}", UralteZauber.MODNAME, Tags.VERSION);
     }
 
-    public void init(FMLInitializationEvent event) {}
+    public void init(FMLInitializationEvent event) {
+        SpellDataManager.loadInitialSnapshot();
+    }
 
     public void postInit(FMLPostInitializationEvent event) {}
 

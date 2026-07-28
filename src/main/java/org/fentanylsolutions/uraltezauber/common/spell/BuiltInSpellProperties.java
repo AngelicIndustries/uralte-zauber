@@ -1,0 +1,68 @@
+package org.fentanylsolutions.uraltezauber.common.spell;
+
+import net.minecraft.util.ResourceLocation;
+
+import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.api.spell.property.SpellPropertyCodecs;
+import org.fentanylsolutions.uraltezauber.api.spell.property.SpellPropertyKey;
+import org.fentanylsolutions.uraltezauber.api.spell.property.SpellPropertyRegistry;
+
+public final class BuiltInSpellProperties {
+
+    public static final SpellPropertyKey<Double> DAMAGE = nonNegativeDouble("damage");
+    public static final SpellPropertyKey<Double> RANGE = nonNegativeDouble("range");
+    public static final SpellPropertyKey<Integer> BURN_DURATION = nonNegativeInteger("burn_duration");
+    public static final SpellPropertyKey<Integer> EFFECT_DURATION = nonNegativeInteger("effect_duration");
+    public static final SpellPropertyKey<Integer> EFFECT_STRENGTH = nonNegativeInteger("effect_strength");
+    public static final SpellPropertyKey<Integer> MINION_LIFETIME = nonNegativeInteger("minion_lifetime");
+    public static final SpellPropertyKey<Integer> MINION_COUNT = positiveInteger("minion_count");
+    public static final SpellPropertyKey<Double> SUMMON_RADIUS = nonNegativeDouble("summon_radius");
+    public static final SpellPropertyKey<Double> HEALTH = nonNegativeDouble("health");
+
+    public static SpellPropertyRegistry createRegistry() {
+        SpellPropertyRegistry registry = new SpellPropertyRegistry();
+        registry.register(DAMAGE);
+        registry.register(RANGE);
+        registry.register(BURN_DURATION);
+        registry.register(EFFECT_DURATION);
+        registry.register(EFFECT_STRENGTH);
+        registry.register(MINION_LIFETIME);
+        registry.register(MINION_COUNT);
+        registry.register(SUMMON_RADIUS);
+        registry.register(HEALTH);
+        return registry;
+    }
+
+    private static SpellPropertyKey<Double> nonNegativeDouble(String path) {
+        return new SpellPropertyKey<>(
+            id(path),
+            Double.class,
+            SpellPropertyCodecs.DOUBLE,
+            value -> value >= 0,
+            "a non-negative finite number");
+    }
+
+    private static SpellPropertyKey<Integer> nonNegativeInteger(String path) {
+        return new SpellPropertyKey<>(
+            id(path),
+            Integer.class,
+            SpellPropertyCodecs.INTEGER,
+            value -> value >= 0,
+            "a non-negative integer");
+    }
+
+    private static SpellPropertyKey<Integer> positiveInteger(String path) {
+        return new SpellPropertyKey<>(
+            id(path),
+            Integer.class,
+            SpellPropertyCodecs.INTEGER,
+            value -> value > 0,
+            "a positive integer");
+    }
+
+    private static ResourceLocation id(String path) {
+        return new ResourceLocation(UralteZauber.MODID, path);
+    }
+
+    private BuiltInSpellProperties() {}
+}

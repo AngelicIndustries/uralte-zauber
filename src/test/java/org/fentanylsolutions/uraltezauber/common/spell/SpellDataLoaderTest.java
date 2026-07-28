@@ -1,0 +1,140 @@
+package org.fentanylsolutions.uraltezauber.common.spell;
+
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+
+import net.minecraft.util.ResourceLocation;
+
+import org.fentanylsolutions.uraltezauber.api.spell.SpellAvailability;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellSnapshot;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
+import org.fentanylsolutions.uraltezauber.api.spell.property.SpellPropertyRegistry;
+import org.junit.Assert;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+
+public class SpellDataLoaderTest {
+
+    @Rule
+    public final TemporaryFolder temporaryFolder = new TemporaryFolder();
+
+    @Test
+    public void loadsVerticalSliceDefinitions() throws Exception {
+        SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
+
+        Assert.assertEquals(9, snapshot.size());
+        SpellDefinition magicMissile = snapshot.require(id("magic_missile"));
+        Assert.assertEquals(SpellTier.NOVICE, magicMissile.getTier());
+        Assert.assertEquals(SpellElement.MAGIC, magicMissile.getElement());
+        Assert.assertEquals(5, magicMissile.getManaCost());
+        Assert.assertEquals(
+            Double.valueOf(3),
+            magicMissile.getBaseProperties()
+                .require(BuiltInSpellProperties.DAMAGE));
+        Assert.assertEquals(
+            Double.valueOf(18),
+            magicMissile.getBaseProperties()
+                .require(BuiltInSpellProperties.RANGE));
+        Assert.assertTrue(magicMissile.isAvailableFrom(SpellAvailability.WANDS));
+
+        SpellDefinition flameRay = snapshot.require(id("flame_ray"));
+        Assert.assertEquals(SpellTier.APPRENTICE, flameRay.getTier());
+        Assert.assertEquals(0, flameRay.getCooldownTicks());
+    }
+
+    @Test
+    public void canonicalHashDoesNotDependOnOverrideDirectory() throws Exception {
+        SpellSnapshot first = load(temporaryFolder.newFolder("first"));
+        SpellSnapshot second = load(temporaryFolder.newFolder("second"));
+
+        Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
+        Assert.assertEquals(first.getHash(), second.getHash());
+        Assert.assertEquals("05d99e0f126ad5ed622013b0b23256ca783b0068f78c3208972d2045a5d43a3c", first.getHash());
+    }
+
+    @Test
+    public void appliesSparseBalanceAndAvailabilityOverrides() throws Exception {
+        File directory = temporaryFolder.newFolder("overrides");
+        write(new File(directory, "magic_missile.json"), """
+            {
+              "cost": 7,
+              "enabled": {
+                "trades": false
+              },
+              "base_properties": {
+                "damage": 4.5
+              }
+            }
+            """);
+
+        SpellDefinition definition = load(directory).require(id("magic_missile"));
+
+        Assert.assertEquals(7, definition.getManaCost());
+        Assert.assertFalse(definition.isAvailableFrom(SpellAvailability.TRADES));
+        Assert.assertTrue(definition.isAvailableFrom(SpellAvailability.WANDS));
+        Assert.assertEquals(
+            Double.valueOf(4.5),
+            definition.getBaseProperties()
+                .require(BuiltInSpellProperties.DAMAGE));
+        Assert.assertEquals(
+            Double.valueOf(18),
+            definition.getBaseProperties()
+                .require(BuiltInSpellProperties.RANGE));
+    }
+
+    @Test
+    public void rejectsIdentityOverrides() throws Exception {
+        File directory = temporaryFolder.newFolder("identity");
+        write(new File(directory, "magic_missile.json"), "{\"behavior\":\"test:replacement\"}");
+
+        IllegalArgumentException exception = Assert.assertThrows(IllegalArgumentException.class, () -> load(directory));
+
+        Assert.assertTrue(
+            exception.getMessage(),
+            exception.getMessage()
+                .contains("Unknown spell override"));
+    }
+
+    @Test
+    public void rejectsUnknownSpellAndPropertyOverrides() throws Exception {
+        File unknownSpellDirectory = temporaryFolder.newFolder("unknown-spell");
+        write(new File(unknownSpellDirectory, "not_registered.json"), "{\"cost\":1}");
+        Assert.assertThrows(IllegalArgumentException.class, () -> load(unknownSpellDirectory));
+
+        File unknownPropertyDirectory = temporaryFolder.newFolder("unknown-property");
+        write(new File(unknownPropertyDirectory, "magic_missile.json"), "{\"base_properties\":{\"typo_damage\":4}}");
+        Assert.assertThrows(IllegalArgumentException.class, () -> load(unknownPropertyDirectory));
+    }
+
+    @Test
+    public void rejectsDuplicateDefinitions() throws Exception {
+        SpellDefinition definition = load(temporaryFolder.newFolder("duplicate-source")).require(id("heal"));
+
+        IllegalArgumentException exception = Assert.assertThrows(
+            IllegalArgumentException.class,
+            () -> SpellSnapshot.create(java.util.Arrays.asList(definition, definition)));
+
+        Assert.assertTrue(
+            exception.getMessage(),
+            exception.getMessage()
+                .contains("Duplicate spell ID"));
+    }
+
+    private static SpellSnapshot load(File overrideDirectory) {
+        SpellPropertyRegistry registry = BuiltInSpellProperties.createRegistry();
+        registry.freeze();
+        return new SpellDataLoader(SpellDataLoaderTest.class.getClassLoader(), registry).load(overrideDirectory);
+    }
+
+    private static ResourceLocation id(String path) {
+        return new ResourceLocation("uraltezauber", path);
+    }
+
+    private static void write(File file, String value) throws Exception {
+        Files.write(file.toPath(), value.getBytes(StandardCharsets.UTF_8));
+    }
+}

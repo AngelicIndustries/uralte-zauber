@@ -4,6 +4,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.fentanylsolutions.uraltezauber.config.DebugConfig;
 
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.SidedProxy;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
@@ -16,7 +18,8 @@ import cpw.mods.fml.common.event.FMLServerStartingEvent;
     version = Tags.VERSION,
     name = UralteZauber.MODNAME,
     acceptedMinecraftVersions = "[1.7.10]",
-    dependencies = "required-after:gtnhlib@[0.11.30,);required-after:fentlib@[0.0.53,)",
+    dependencies = "required-after:Baubles|Expanded@[2.2.21-GTNH,);required-after:gtnhlib@[0.11.30,);"
+        + "required-after:fentlib@[0.0.53,)",
     guiFactory = UralteZauber.MODGROUP + "." + UralteZauber.MODID + ".client.gui.GuiFactory",
     customProperties = { @Mod.CustomProperty(k = "license", v = "GPL-3.0-only"),
         @Mod.CustomProperty(k = "issueTrackerUrl", v = "https://github.com/JackOfNoneTrades/uralte-zauber/issues"),
@@ -37,6 +40,7 @@ public class UralteZauber {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
+        failIfOriginalWizardryIsLoaded();
         environmentDebugMode = System.getenv("MCMODDING_DEBUG_MODE") != null;
         LOG.info("MCMODDING_DEBUG_MODE env var: {}", environmentDebugMode);
         proxy.preInit(event);
@@ -66,6 +70,14 @@ public class UralteZauber {
     public static void debug(String message) {
         if (isDebugMode()) {
             LOG.info("DEBUG: {}", message);
+        }
+    }
+
+    private static void failIfOriginalWizardryIsLoaded() {
+        if (Loader.isModLoaded("wizardry")) {
+            String message = "Uralte Zauber replaces Electroblob's Wizardry; remove the original 'wizardry' mod.";
+            FMLCommonHandler.instance()
+                .raiseException(new IllegalStateException(message), message, true);
         }
     }
 }

@@ -11,6 +11,7 @@ Uralte Zauber is an unofficial, reimagining of Electroblob's Wizardry for Minecr
 
 ## Dependencies
 
+* [Baubles Expanded](https://github.com/GTNewHorizons/Baubles-Expanded)
 * [GTNHLib](https://github.com/GTNewHorizons/GTNHLib)
 * [FentLib](https://github.com/JackOfNoneTrades/FentLib)
 * [UniMixins](https://github.com/LegacyModdingMC/UniMixins)

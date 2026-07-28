@@ -1,0 +1,42 @@
+package org.fentanylsolutions.uraltezauber.common.spell;
+
+import java.util.Locale;
+import java.util.regex.Pattern;
+
+import net.minecraft.util.ResourceLocation;
+
+import org.fentanylsolutions.uraltezauber.UralteZauber;
+
+public final class SpellIds {
+
+    private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");
+    private static final Pattern PATH = Pattern.compile("[a-z0-9_./-]+");
+
+    public static ResourceLocation parse(String value) {
+        if (value == null || value.isEmpty()) {
+            throw new IllegalArgumentException("Resource ID must not be empty");
+        }
+        String normalized = value.indexOf(':') < 0 ? UralteZauber.MODID + ":" + value : value;
+        if (!normalized.equals(normalized.toLowerCase(Locale.ROOT))) {
+            throw new IllegalArgumentException("Resource ID must be lowercase: " + value);
+        }
+        int separator = normalized.indexOf(':');
+        if (separator <= 0 || separator != normalized.lastIndexOf(':') || separator == normalized.length() - 1) {
+            throw new IllegalArgumentException("Invalid resource ID: " + value);
+        }
+        String namespace = normalized.substring(0, separator);
+        String path = normalized.substring(separator + 1);
+        if (!NAMESPACE.matcher(namespace)
+            .matches()
+            || !PATH.matcher(path)
+                .matches()
+            || path.startsWith("/")
+            || path.endsWith("/")
+            || path.contains("..")) {
+            throw new IllegalArgumentException("Invalid resource ID: " + value);
+        }
+        return new ResourceLocation(namespace, path);
+    }
+
+    private SpellIds() {}
+}

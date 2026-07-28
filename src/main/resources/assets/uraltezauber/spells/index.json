@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "spells": [
+    "uraltezauber:none",
+    "uraltezauber:magic_missile",
+    "uraltezauber:ignite",
+    "uraltezauber:freeze",
+    "uraltezauber:arc",
+    "uraltezauber:summon_zombie",
+    "uraltezauber:heal",
+    "uraltezauber:telekinesis",
+    "uraltezauber:flame_ray"
+  ]
+}
