@@ -1,5 +1,6 @@
 package org.fentanylsolutions.uraltezauber;
 
+import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.config.DebugConfig;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
@@ -27,9 +28,14 @@ public class CommonProxy {
 
     public void init(FMLInitializationEvent event) {
         SpellDataManager.loadInitialSnapshot();
+        UralteZauberNetwork.init();
     }
 
     public void postInit(FMLPostInitializationEvent event) {}
 
     public void serverStarting(FMLServerStartingEvent event) {}
+
+    public void handleServerHello(int protocolVersion, String spellDataHash) {
+        throw new IllegalStateException("Received a server handshake on the physical server");
+    }
 }

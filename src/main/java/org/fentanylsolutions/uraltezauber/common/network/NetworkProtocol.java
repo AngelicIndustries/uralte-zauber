@@ -1,0 +1,55 @@
+package org.fentanylsolutions.uraltezauber.common.network;
+
+import java.util.Locale;
+import java.util.Objects;
+
+import org.fentanylsolutions.uraltezauber.UralteZauber;
+
+public final class NetworkProtocol {
+
+    public static final int VERSION = 1;
+
+    static final int SERVER_HELLO_PACKET_ID = 0;
+    static final int CLIENT_HELLO_PACKET_ID = 1;
+
+    private static final int SHA_256_HEX_LENGTH = 64;
+
+    public static String rejectionReason(int remoteVersion, String remoteSpellDataHash, String localSpellDataHash) {
+        Objects.requireNonNull(localSpellDataHash, "localSpellDataHash");
+        if (remoteVersion != VERSION) {
+            return String.format(
+                Locale.ROOT,
+                "%s network protocol mismatch (expected: %d, received: %d).",
+                UralteZauber.MODNAME,
+                VERSION,
+                remoteVersion);
+        }
+        if (!isSha256(remoteSpellDataHash)) {
+            return UralteZauber.MODNAME + " received a malformed spell-data hash.";
+        }
+        if (!remoteSpellDataHash.equals(localSpellDataHash)) {
+            return String.format(
+                Locale.ROOT,
+                "%s spell data does not match (expected: %s, received: %s).",
+                UralteZauber.MODNAME,
+                localSpellDataHash,
+                remoteSpellDataHash);
+        }
+        return null;
+    }
+
+    private static boolean isSha256(String hash) {
+        if (hash == null || hash.length() != SHA_256_HEX_LENGTH) {
+            return false;
+        }
+        for (int index = 0; index < hash.length(); index++) {
+            char character = hash.charAt(index);
+            if (!(character >= '0' && character <= '9') && !(character >= 'a' && character <= 'f')) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private NetworkProtocol() {}
+}
