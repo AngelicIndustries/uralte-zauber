@@ -4,6 +4,8 @@ import java.util.Objects;
 
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 
 import org.fentanylsolutions.uraltezauber.api.spell.ResolvedSpellProfile;
@@ -14,6 +16,9 @@ import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastResult;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
+import org.fentanylsolutions.uraltezauber.api.wand.WandData;
+import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 
@@ -26,11 +31,54 @@ public final class SpellCasting {
     }
 
     public static SpellCastResult castCommand(EntityLivingBase caster, ResourceLocation spellId) {
-        return cast(caster, spellId, SpellCastSource.COMMAND, SpellModifiers.empty());
+        return cast(caster, spellId, SpellCastSource.COMMAND, SpellModifiers.empty(), null);
+    }
+
+    public static SpellCastResult castHeldWand(EntityPlayerMP caster) {
+        Objects.requireNonNull(caster, "caster");
+        ItemStack stack = caster.getHeldItem();
+        if (stack == null || !(stack.getItem() instanceof WandItem wand)) {
+            return SpellCastResult.INVALID_CASTING_ITEM;
+        }
+
+        int capacity = wand.getManaCapacity(stack);
+        if (capacity <= 0) {
+            throw new IllegalStateException("Wand mana capacity must be positive");
+        }
+        WandData.sanitize(stack, capacity);
+        ResourceLocation spellId = WandData.getSelectedSpell(stack);
+        SpellDefinition definition = SpellDataManager.current()
+            .get(spellId);
+        if (definition != null && definition.getTier()
+            .ordinal()
+            > wand.getTier(stack)
+                .ordinal()) {
+            return SpellCastResult.TIER_TOO_LOW;
+        }
+
+        int originalMana = WandData.getMana(stack, capacity);
+        CastPayment payment = new CastPayment() {
+
+            @Override
+            public boolean reserve(int amount) {
+                return WandData.consumeMana(stack, capacity, amount);
+            }
+
+            @Override
+            public void refund() {
+                WandData.setMana(stack, capacity, originalMana);
+            }
+        };
+        SpellCastResult result = cast(caster, spellId, SpellCastSource.WAND, wand.getSpellModifiers(stack), payment);
+        if (result.isSuccess()) {
+            caster.inventory.markDirty();
+            caster.inventoryContainer.detectAndSendChanges();
+        }
+        return result;
     }
 
     private static SpellCastResult cast(EntityLivingBase caster, ResourceLocation spellId, SpellCastSource source,
-        SpellModifiers modifiers) {
+        SpellModifiers modifiers, CastPayment payment) {
         Objects.requireNonNull(caster, "caster");
         Objects.requireNonNull(spellId, "spellId");
         Objects.requireNonNull(source, "source");
@@ -60,14 +108,34 @@ public final class SpellCasting {
         }
 
         ResolvedSpellProfile profile = ResolvedSpellProfile.resolve(definition, modifiers);
-        if (!behavior.cast(new SpellCastContext(caster, profile, source))) {
+        if (payment != null && !payment.reserve(profile.getManaCost())) {
+            return SpellCastResult.INSUFFICIENT_MANA;
+        }
+
+        boolean succeeded = false;
+        try {
+            succeeded = behavior.cast(new SpellCastContext(caster, profile, source));
+        } finally {
+            if (!succeeded && payment != null) {
+                payment.refund();
+            }
+        }
+        if (!succeeded) {
             return SpellCastResult.FAILED;
         }
 
         if (playerData != null) {
             playerData.recordSuccessfulCast(spellId, profile.getCooldownTicks());
+            UralteZauberNetwork.syncPlayerData((EntityPlayer) caster);
         }
         return SpellCastResult.SUCCESS;
+    }
+
+    private interface CastPayment {
+
+        boolean reserve(int amount);
+
+        void refund();
     }
 
     private SpellCasting() {}

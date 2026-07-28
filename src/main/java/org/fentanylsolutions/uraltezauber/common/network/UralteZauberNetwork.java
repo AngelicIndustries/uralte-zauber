@@ -1,5 +1,8 @@
 package org.fentanylsolutions.uraltezauber.common.network;
 
+import java.util.Queue;
+import java.util.concurrent.ArrayBlockingQueue;
+
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 
@@ -10,13 +13,17 @@ import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent;
+import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.common.network.NetworkRegistry;
 import cpw.mods.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import cpw.mods.fml.relauncher.Side;
 
 public final class UralteZauberNetwork {
 
+    private static final int MAX_QUEUED_SERVER_TASKS = 4096;
+    private static final int MAX_SERVER_TASKS_PER_TICK = 1024;
     private static final SimpleNetworkWrapper CHANNEL = NetworkRegistry.INSTANCE.newSimpleChannel(UralteZauber.MODID);
+    private static final Queue<Runnable> SERVER_TASKS = new ArrayBlockingQueue<>(MAX_QUEUED_SERVER_TASKS);
 
     private static boolean initialized;
 
@@ -36,6 +43,11 @@ public final class UralteZauberNetwork {
             NetworkProtocol.CLIENT_HELLO_PACKET_ID,
             Side.SERVER);
         CHANNEL.registerMessage(
+            PacketCastHeldWand.Handler.class,
+            PacketCastHeldWand.class,
+            NetworkProtocol.CAST_HELD_WAND_PACKET_ID,
+            Side.SERVER);
+        CHANNEL.registerMessage(
             PacketPlayerSpellData.Handler.class,
             PacketPlayerSpellData.class,
             NetworkProtocol.PLAYER_SPELL_DATA_PACKET_ID,
@@ -47,6 +59,10 @@ public final class UralteZauberNetwork {
 
     public static void sendClientHello(String spellDataHash) {
         CHANNEL.sendToServer(new PacketClientHello(NetworkProtocol.VERSION, spellDataHash));
+    }
+
+    public static void requestHeldWandCast() {
+        CHANNEL.sendToServer(new PacketCastHeldWand(NetworkProtocol.VERSION));
     }
 
     public static void syncPlayerData(EntityPlayer player) {
@@ -68,6 +84,26 @@ public final class UralteZauberNetwork {
                     SpellDataManager.current()
                         .getHash()),
                 player);
+        }
+    }
+
+    @SubscribeEvent
+    public void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.START) {
+            return;
+        }
+        for (int index = 0; index < MAX_SERVER_TASKS_PER_TICK; index++) {
+            Runnable task = SERVER_TASKS.poll();
+            if (task == null) {
+                return;
+            }
+            task.run();
+        }
+    }
+
+    static void enqueueServerTask(Runnable task) {
+        if (!SERVER_TASKS.offer(task)) {
+            UralteZauber.debug("Dropped a server network task because the bounded queue is full");
         }
     }
 

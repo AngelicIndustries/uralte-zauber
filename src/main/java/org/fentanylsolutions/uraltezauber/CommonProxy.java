@@ -6,6 +6,7 @@ import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.command.CommandCastSpell;
 import org.fentanylsolutions.uraltezauber.common.compat.CompatManager;
 import org.fentanylsolutions.uraltezauber.common.entity.ModEntities;
+import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.network.PacketPlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellEventHandler;
@@ -31,6 +32,7 @@ public class CommonProxy {
         } catch (ConfigException exception) {
             throw new IllegalStateException("Unable to register Uralte Zauber configuration", exception);
         }
+        ModItems.register();
         ModEntities.register();
         BuiltInSpellBehaviors.register();
         SpellDataManager.prepare(event.getModConfigurationDirectory());

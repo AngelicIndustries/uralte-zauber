@@ -20,16 +20,23 @@ public class SpellCastSourceTest {
 
     @Test
     public void commandCastingUsesDefinitionAvailability() {
-        assertTrue(SpellCastSource.COMMAND.isEnabledFor(definition(true)));
-        assertFalse(SpellCastSource.COMMAND.isEnabledFor(definition(false)));
+        assertTrue(SpellCastSource.COMMAND.isEnabledFor(definition(true, true)));
+        assertFalse(SpellCastSource.COMMAND.isEnabledFor(definition(false, true)));
     }
 
-    private static SpellDefinition definition(boolean commandsEnabled) {
+    @Test
+    public void wandCastingUsesDefinitionAvailability() {
+        assertTrue(SpellCastSource.WAND.isEnabledFor(definition(true, true)));
+        assertFalse(SpellCastSource.WAND.isEnabledFor(definition(true, false)));
+    }
+
+    private static SpellDefinition definition(boolean commandsEnabled, boolean wandsEnabled) {
         Map<SpellAvailability, Boolean> availability = new EnumMap<>(SpellAvailability.class);
         for (SpellAvailability source : SpellAvailability.values()) {
             availability.put(source, true);
         }
         availability.put(SpellAvailability.COMMANDS, commandsEnabled);
+        availability.put(SpellAvailability.WANDS, wandsEnabled);
         ResourceLocation id = new ResourceLocation("uraltezauber", "test");
         return new SpellDefinition(
             id,

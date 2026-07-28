@@ -25,5 +25,10 @@ public final class GameplayConfig {
     @Config.DefaultBoolean(true)
     public static boolean respectServerUtilitiesClaims = true;
 
+    @Config.Comment("Maximum mana stored by a novice wand.")
+    @Config.DefaultInt(700)
+    @Config.RangeInt(min = 1, max = 1_000_000)
+    public static int noviceWandManaCapacity = 700;
+
     private GameplayConfig() {}
 }

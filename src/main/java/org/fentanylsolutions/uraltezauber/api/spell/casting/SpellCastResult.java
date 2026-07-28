@@ -4,8 +4,11 @@ public enum SpellCastResult {
 
     SUCCESS(true, "success"),
     WRONG_SIDE(false, "wrong_side"),
+    INVALID_CASTING_ITEM(false, "invalid_casting_item"),
     UNKNOWN_SPELL(false, "unknown_spell"),
     SOURCE_DISABLED(false, "source_disabled"),
+    TIER_TOO_LOW(false, "tier_too_low"),
+    INSUFFICIENT_MANA(false, "insufficient_mana"),
     ON_COOLDOWN(false, "on_cooldown"),
     UNREGISTERED_BEHAVIOR(false, "unregistered_behavior"),
     FAILED(false, "failed");

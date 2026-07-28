@@ -6,10 +6,11 @@ import java.util.regex.Pattern;
 import net.minecraft.util.ResourceLocation;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 
 public final class SpellIds {
 
-    public static final ResourceLocation MAGIC_MISSILE = new ResourceLocation(UralteZauber.MODID, "magic_missile");
+    public static final ResourceLocation MAGIC_MISSILE = WandData.DEFAULT_SPELL;
 
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");
     private static final Pattern PATH = Pattern.compile("[a-z0-9_./-]+");
