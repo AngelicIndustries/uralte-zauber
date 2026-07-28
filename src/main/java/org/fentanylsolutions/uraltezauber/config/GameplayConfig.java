@@ -35,5 +35,10 @@ public final class GameplayConfig {
     @Config.RangeInt(min = 1, max = 16)
     public static int baseWandSpellSlots = 5;
 
+    @Config.Comment("Mana restored by each magic crystal consumed in an Arcane Workbench.")
+    @Config.DefaultInt(100)
+    @Config.RangeInt(min = 1, max = 1_000_000)
+    public static int manaPerMagicCrystal = 100;
+
     private GameplayConfig() {}
 }

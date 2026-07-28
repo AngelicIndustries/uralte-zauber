@@ -9,7 +9,6 @@ import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.IIcon;
@@ -25,6 +24,9 @@ import cpw.mods.fml.relauncher.SideOnly;
 public final class BlockArcaneWorkbench extends BlockContainer {
 
     private final Random dropRandom = new Random();
+    private IIcon topIcon;
+    private IIcon sideIcon;
+    private IIcon bottomIcon;
 
     BlockArcaneWorkbench() {
         super(Material.rock);
@@ -76,14 +78,21 @@ public final class BlockArcaneWorkbench extends BlockContainer {
     @Override
     @SideOnly(Side.CLIENT)
     public IIcon getIcon(int side, int metadata) {
-        return Blocks.enchanting_table.getIcon(side, metadata);
+        if (side == 1) {
+            return topIcon;
+        }
+        if (side == 0) {
+            return bottomIcon;
+        }
+        return sideIcon;
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister register) {
-        // The temporary model deliberately reuses vanilla enchanting-table
-        // textures until the original asset set has replacements.
+        topIcon = register.registerIcon("uraltezauber:arcane_workbench_top");
+        sideIcon = register.registerIcon("uraltezauber:arcane_workbench_side");
+        bottomIcon = register.registerIcon("uraltezauber:arcane_workbench_bottom");
     }
 
     private void dropInventory(World world, int x, int y, int z, TileEntityArcaneWorkbench workbench) {

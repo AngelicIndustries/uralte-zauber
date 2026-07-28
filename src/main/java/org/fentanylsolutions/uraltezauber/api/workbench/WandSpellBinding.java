@@ -19,9 +19,11 @@ import org.fentanylsolutions.uraltezauber.api.workbench.WandBindingResult.Status
  * Authoritative spell-binding rules shared by workbench implementations.
  *
  * <p>
- * Callers must invoke mutation methods on the logical server. All inputs are
- * validated before the wand is changed, so a rejected operation cannot leave a
- * partially-written spell layout.
+ * Callers must invoke mutation methods on the logical server. Like Wizardry
+ * 1.12, Apply processes each occupied book socket independently: compatible
+ * books update their matching wand slots, while malformed, unknown, disabled,
+ * or over-tier books are ignored. Empty sockets preserve the spell already
+ * bound to that slot.
  * </p>
  */
 public final class WandSpellBinding {
@@ -49,28 +51,25 @@ public final class WandSpellBinding {
                 continue;
             }
             if (!(bookStack.getItem() instanceof SpellBookItem spellBook)) {
-                return WandBindingResult.failure(Status.INVALID_BOOK, slot, null);
+                continue;
             }
 
             ResourceLocation spellId = spellBook.getSpellId(bookStack);
             if (spellId == null || WandData.EMPTY_SPELL.equals(spellId)) {
-                return WandBindingResult.failure(Status.INVALID_BOOK, slot, spellId);
+                continue;
             }
             SpellDefinition definition = spellSnapshot.get(spellId);
             if (definition == null) {
-                return WandBindingResult.failure(Status.UNKNOWN_SPELL, slot, spellId);
-            }
-            if (!definition.isAvailableFrom(SpellAvailability.BOOK)) {
-                return WandBindingResult.failure(Status.BOOK_DISABLED, slot, spellId);
+                continue;
             }
             if (!definition.isAvailableFrom(SpellAvailability.WANDS)) {
-                return WandBindingResult.failure(Status.WAND_DISABLED, slot, spellId);
+                continue;
             }
             if (definition.getTier()
                 .ordinal()
                 > wand.getTier(wandStack)
                     .ordinal()) {
-                return WandBindingResult.failure(Status.TIER_TOO_LOW, slot, spellId);
+                continue;
             }
             replacement.set(slot, spellId);
         }

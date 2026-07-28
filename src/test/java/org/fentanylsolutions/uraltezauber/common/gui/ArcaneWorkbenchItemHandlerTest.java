@@ -35,6 +35,11 @@ public class ArcaneWorkbenchItemHandlerTest {
             assertEquals(1, handler.getStackInSlot(0).stackSize);
             assertSame(books, handler.insertItem(TileEntityArcaneWorkbench.CRYSTAL_SLOT, books, false));
             assertNull(handler.getStackInSlot(TileEntityArcaneWorkbench.CRYSTAL_SLOT));
+
+            ItemStack crystals = new ItemStack(ModItems.MAGIC_CRYSTAL, 3);
+            assertNull(handler.insertItem(TileEntityArcaneWorkbench.CRYSTAL_SLOT, crystals, false));
+            assertEquals(3, handler.getStackInSlot(TileEntityArcaneWorkbench.CRYSTAL_SLOT).stackSize);
+            assertEquals(3, crystals.stackSize);
         } finally {
             GameplayConfig.baseWandSpellSlots = previousSlots;
         }

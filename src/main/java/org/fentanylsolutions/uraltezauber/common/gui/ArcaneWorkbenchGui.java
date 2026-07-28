@@ -1,19 +1,31 @@
 package org.fentanylsolutions.uraltezauber.common.gui;
 
-import java.util.Locale;
+import java.util.List;
+
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.StatCollector;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
-import org.fentanylsolutions.uraltezauber.api.workbench.WandBindingResult;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
+import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookItem;
+import org.fentanylsolutions.uraltezauber.api.wand.WandData;
+import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityArcaneWorkbench;
 
+import com.cleanroommc.modularui.api.IPanelHandler;
+import com.cleanroommc.modularui.api.drawable.IDrawable;
 import com.cleanroommc.modularui.api.drawable.IKey;
-import com.cleanroommc.modularui.drawable.GuiTextures;
+import com.cleanroommc.modularui.drawable.UITexture;
 import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.ModularScreen;
 import com.cleanroommc.modularui.screen.UISettings;
+import com.cleanroommc.modularui.utils.Alignment;
+import com.cleanroommc.modularui.value.sync.BooleanSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
-import com.cleanroommc.modularui.value.sync.StringSyncValue;
+import com.cleanroommc.modularui.widget.Widget;
 import com.cleanroommc.modularui.widgets.ButtonWidget;
 import com.cleanroommc.modularui.widgets.SlotGroupWidget;
 import com.cleanroommc.modularui.widgets.slot.ItemSlot;
@@ -26,83 +38,126 @@ public final class ArcaneWorkbenchGui {
 
     private static final String BOOK_GROUP = "workbench_books";
     private static final String WAND_GROUP = "workbench_wand";
+    private static final String CRYSTAL_GROUP = "workbench_crystal";
     private static final String RESERVED_GROUP = "workbench_reserved";
     private static final String APPLY_ACTION = "apply";
     private static final String CLEAR_ACTION = "clear";
-    private static final String READY_KEY = "gui.uraltezauber.arcane_workbench.result.ready";
+
+    private static final int PANEL_WIDTH = 176;
+    private static final int PANEL_HEIGHT = 220;
+    private static final int INFO_TEXTURE_WIDTH = 144;
+    private static final int INFO_PANEL_WIDTH = 123;
+    private static final int INFO_PANEL_BORDER = 6;
+    private static final int INFO_PANEL_Y_OFFSET = 8;
+    private static final int WAND_X = 79;
+    private static final int WAND_Y = 63;
+    private static final int BOOK_RADIUS = 42;
+
+    private static final UITexture WORKBENCH_BACKGROUND = texture(0, 0, PANEL_WIDTH, PANEL_HEIGHT, true);
+    private static final UITexture BOOK_SLOT_BACKGROUND = texture(0, 220, 36, 36, true);
+    private static final UITexture INFO_PANEL_BOTTOM = infoTexture(214, INFO_PANEL_BORDER);
+    private static final UITexture PROGRESSION_BAR_BACKGROUND = texture(176, 223, 131, 3, false);
+    private static final UITexture EMPTY_CRYSTAL_SLOT = standaloneTexture("empty_slot_crystal");
+    private static final UITexture EMPTY_UPGRADE_SLOT = standaloneTexture("empty_slot_upgrade");
+    private static final UITexture APPLY_BUTTON = texture(72, 220, 16, 16, true);
+    private static final UITexture APPLY_BUTTON_DISABLED = texture(88, 220, 16, 16, true);
+    private static final UITexture APPLY_BUTTON_HOVERED = texture(104, 220, 16, 16, true);
+    private static final UITexture CLEAR_BUTTON = texture(72, 236, 16, 16, true);
+    private static final UITexture CLEAR_BUTTON_DISABLED = texture(88, 236, 16, 16, true);
+    private static final UITexture CLEAR_BUTTON_HOVERED = texture(104, 236, 16, 16, true);
 
     public static ModularPanel build(TileEntityArcaneWorkbench workbench, PosGuiData guiData,
         PanelSyncManager syncManager, UISettings settings) {
         settings.canInteractWith(workbench::canPlayerUse);
         syncManager.registerSlotGroup(WAND_GROUP, 1, 10);
+        syncManager.registerSlotGroup(CRYSTAL_GROUP, 1, 15);
         syncManager.registerSlotGroup(BOOK_GROUP, TileEntityArcaneWorkbench.BOOK_SLOT_COUNT, 20);
-        syncManager.registerSlotGroup(RESERVED_GROUP, 2, false);
+        syncManager.registerSlotGroup(RESERVED_GROUP, 1, false);
         syncManager.bindPlayerInventory(guiData.getPlayer());
 
-        String[] resultKey = { READY_KEY };
-        syncManager.syncValue("result", new StringSyncValue(() -> resultKey[0], value -> resultKey[0] = value));
-        syncManager.registerServerSyncedAction(
-            APPLY_ACTION,
-            packet -> resultKey[0] = resultKey(workbench.applySpellBooks(guiData.getPlayer())));
-        syncManager.registerServerSyncedAction(
-            CLEAR_ACTION,
-            packet -> resultKey[0] = resultKey(workbench.clearWand(guiData.getPlayer())));
+        syncManager.registerServerSyncedAction(APPLY_ACTION, packet -> workbench.applyWand(guiData.getPlayer()));
+        syncManager.registerServerSyncedAction(CLEAR_ACTION, packet -> workbench.clearWand(guiData.getPlayer()));
 
         ArcaneWorkbenchItemHandler itemHandler = workbench.getItemHandler();
-        ModularPanel panel = new ModularPanel("arcane_workbench").size(176, 222)
-            .background(GuiTextures.MC_BACKGROUND);
-        panel.child(
-            IKey.lang("container.uraltezauber.arcane_workbench")
-                .asWidget()
-                .pos(7, 7)
-                .size(162, 10));
-        panel.child(
-            IKey.lang("gui.uraltezauber.arcane_workbench.spell_books")
-                .asWidget()
-                .pos(16, 20)
-                .size(144, 10));
+        ModularPanel panel = new ModularPanel("arcane_workbench").size(PANEL_WIDTH, PANEL_HEIGHT)
+            .background(WORKBENCH_BACKGROUND);
+        BooleanSyncValue wandPresent = new BooleanSyncValue(() -> hasWand(itemHandler));
+        syncManager.syncValue("wand_present", wandPresent);
+        IPanelHandler infoPanel = syncManager
+            .syncedPanel("wand_info", true, (infoSyncManager, handler) -> buildWandInfoPanel(panel, itemHandler));
+        wandPresent.changeListener(() -> updateWandInfoPanel(syncManager, wandPresent, infoPanel));
+        trackWorkbenchState(syncManager, workbench, guiData);
 
         for (int slot = 0; slot < TileEntityArcaneWorkbench.BOOK_SLOT_COUNT; slot++) {
-            panel.child(
-                itemSlot(
-                    itemHandler,
-                    TileEntityArcaneWorkbench.FIRST_BOOK_SLOT + slot,
-                    BOOK_GROUP,
-                    "gui.uraltezauber.arcane_workbench.slot.spell_book",
-                    false).pos(16 + slot * 18, 31));
+            Widget<?> background = BOOK_SLOT_BACKGROUND.asWidget()
+                .size(36);
+            trackBookPosition(background, itemHandler, slot, -9);
+            panel.child(background);
+        }
+        for (int slot = 0; slot < TileEntityArcaneWorkbench.BOOK_SLOT_COUNT; slot++) {
+            ItemSlot bookSlot = itemSlot(
+                itemHandler,
+                TileEntityArcaneWorkbench.FIRST_BOOK_SLOT + slot,
+                BOOK_GROUP,
+                "gui.uraltezauber.arcane_workbench.slot.spell_book",
+                false);
+            trackBookPosition(bookSlot, itemHandler, slot, 0);
+            panel.child(bookSlot);
         }
 
         panel.child(
             itemSlot(
                 itemHandler,
                 TileEntityArcaneWorkbench.CRYSTAL_SLOT,
-                RESERVED_GROUP,
+                CRYSTAL_GROUP,
                 "gui.uraltezauber.arcane_workbench.slot.crystal",
-                true).pos(52, 57));
+                false).background(EMPTY_CRYSTAL_SLOT)
+                    .pos(12, 100));
         panel.child(
             itemSlot(
                 itemHandler,
                 TileEntityArcaneWorkbench.WAND_SLOT,
                 WAND_GROUP,
                 "gui.uraltezauber.arcane_workbench.slot.wand",
-                false).pos(79, 57));
+                false).pos(WAND_X, WAND_Y));
         panel.child(
             itemSlot(
                 itemHandler,
                 TileEntityArcaneWorkbench.UPGRADE_SLOT,
                 RESERVED_GROUP,
                 "gui.uraltezauber.arcane_workbench.slot.upgrade",
-                true).pos(106, 57));
+                true).background(EMPTY_UPGRADE_SLOT)
+                    .pos(146, 16));
 
-        panel.child(actionButton(syncManager, APPLY_ACTION, "gui.uraltezauber.arcane_workbench.apply").pos(12, 83));
-        panel.child(actionButton(syncManager, CLEAR_ACTION, "gui.uraltezauber.arcane_workbench.clear").pos(92, 83));
+        ButtonWidget<?> applyButton = actionButton(
+            syncManager,
+            APPLY_ACTION,
+            "gui.uraltezauber.arcane_workbench.apply",
+            itemHandler,
+            APPLY_BUTTON,
+            APPLY_BUTTON_HOVERED).pos(152, 113);
+        trackButtonState(applyButton, itemHandler, APPLY_BUTTON, APPLY_BUTTON_DISABLED, APPLY_BUTTON_HOVERED);
+        panel.child(applyButton);
+        ButtonWidget<?> clearButton = actionButton(
+            syncManager,
+            CLEAR_ACTION,
+            "gui.uraltezauber.arcane_workbench.clear",
+            itemHandler,
+            CLEAR_BUTTON,
+            CLEAR_BUTTON_HOVERED).pos(152, 94);
+        trackButtonState(clearButton, itemHandler, CLEAR_BUTTON, CLEAR_BUTTON_DISABLED, CLEAR_BUTTON_HOVERED);
+        panel.child(clearButton);
         panel.child(
-            IKey.lang(() -> resultKey[0])
+            IKey.lang("container.uraltezauber.arcane_workbench")
                 .asWidget()
-                .scale(0.75F)
-                .pos(12, 106)
-                .size(152, 24));
-        panel.child(SlotGroupWidget.playerInventory(7, true));
+                .pos(7, 6)
+                .size(162, 10));
+        panel.child(
+            IKey.lang("container.inventory")
+                .asWidget()
+                .pos(7, 126)
+                .size(162, 10));
+        panel.child(SlotGroupWidget.playerInventory(7, true, (index, slot) -> slot.background(IDrawable.NONE)));
         return panel;
     }
 
@@ -118,28 +173,251 @@ public final class ArcaneWorkbenchGui {
         if (reserved) {
             modularSlot.canPut(false);
         }
-        ItemSlot itemSlot = new ItemSlot().slot(modularSlot);
+        ItemSlot itemSlot = new ItemSlot().slot(modularSlot)
+            .background(IDrawable.NONE);
         itemSlot.tooltip()
             .addLine(IKey.lang(tooltipKey));
         return itemSlot;
     }
 
-    private static ButtonWidget<?> actionButton(PanelSyncManager syncManager, String action, String labelKey) {
-        return new ButtonWidget<>().size(72, 18)
-            .overlay(IKey.lang(labelKey))
+    private static ButtonWidget<?> actionButton(PanelSyncManager syncManager, String action, String tooltipKey,
+        ArcaneWorkbenchItemHandler itemHandler, UITexture normal, UITexture hovered) {
+        ButtonWidget<?> button = new ButtonWidget<>().size(16)
+            .background(normal)
+            .hoverBackground(hovered)
             .onMousePressed(mouseButton -> {
-                if (mouseButton != 0) {
+                if (mouseButton != 0 || !hasWand(itemHandler)) {
                     return false;
                 }
                 syncManager.callSyncedAction(action);
                 return true;
             });
+        button.tooltip()
+            .addLine(IKey.lang(tooltipKey));
+        return button;
     }
 
-    private static String resultKey(WandBindingResult result) {
-        return "gui.uraltezauber.arcane_workbench.result." + result.getStatus()
-            .name()
-            .toLowerCase(Locale.ROOT);
+    private static void trackBookPosition(Widget<?> widget, ArcaneWorkbenchItemHandler itemHandler, int slot,
+        int offset) {
+        int[] previousLayoutCount = { -1 };
+        updateBookPosition(widget, itemHandler, slot, offset, previousLayoutCount);
+        widget.onUpdateListener(
+            ignored -> updateBookPosition(widget, itemHandler, slot, offset, previousLayoutCount),
+            true);
+    }
+
+    private static void updateBookPosition(Widget<?> widget, ArcaneWorkbenchItemHandler itemHandler, int slot,
+        int offset, int[] previousLayoutCount) {
+        int layoutCount = bookLayoutCount(itemHandler);
+        boolean enabled = slot < layoutCount;
+        widget.setEnabled(enabled);
+        if (!enabled || previousLayoutCount[0] == layoutCount) {
+            return;
+        }
+        previousLayoutCount[0] = layoutCount;
+        double angle = slot * Math.PI * 2 / layoutCount;
+        int x = WAND_X + Math.round((float) (BOOK_RADIUS * Math.sin(angle)));
+        int y = WAND_Y + Math.round((float) (-BOOK_RADIUS * Math.cos(angle)));
+        widget.pos(x + offset, y + offset);
+        widget.scheduleResize();
+    }
+
+    private static int bookLayoutCount(ArcaneWorkbenchItemHandler itemHandler) {
+        ItemStack wandStack = itemHandler.getStackInSlot(TileEntityArcaneWorkbench.WAND_SLOT);
+        if (wandStack == null || !(wandStack.getItem() instanceof WandItem wand)) {
+            return 0;
+        }
+        return Math.max(0, Math.min(TileEntityArcaneWorkbench.BOOK_SLOT_COUNT, wand.getSpellSlotCount(wandStack)));
+    }
+
+    private static void trackButtonState(ButtonWidget<?> button, ArcaneWorkbenchItemHandler itemHandler,
+        UITexture normal, UITexture disabled, UITexture hovered) {
+        updateButtonState(button, itemHandler, normal, disabled, hovered);
+        button.onUpdateListener(ignored -> updateButtonState(button, itemHandler, normal, disabled, hovered), true);
+    }
+
+    private static void updateButtonState(ButtonWidget<?> button, ArcaneWorkbenchItemHandler itemHandler,
+        UITexture normal, UITexture disabled, UITexture hovered) {
+        boolean active = hasWand(itemHandler);
+        button.background(active ? normal : disabled);
+        button.hoverBackground(active ? hovered : disabled);
+    }
+
+    private static void updateWandInfoPanel(PanelSyncManager syncManager, BooleanSyncValue wandPresent,
+        IPanelHandler infoPanel) {
+        if (!syncManager.isClient()) {
+            return;
+        }
+        if (wandPresent.getBoolValue() && !infoPanel.isPanelOpen()) {
+            infoPanel.openPanel();
+        } else if (!wandPresent.getBoolValue() && infoPanel.isPanelOpen()) {
+            infoPanel.closePanel();
+        }
+    }
+
+    private static void trackWorkbenchState(PanelSyncManager syncManager, TileEntityArcaneWorkbench workbench,
+        PosGuiData guiData) {
+        syncManager.onServerTick(() -> workbench.returnInactiveBooks(guiData.getPlayer()));
+    }
+
+    private static ModularPanel buildWandInfoPanel(ModularPanel parent, ArcaneWorkbenchItemHandler itemHandler) {
+        int spellSlots = Math.max(1, bookLayoutCount(itemHandler));
+        int panelHeight = 59 + spellSlots * 10;
+        ModularPanel info = new ModularPanel("wand_info").size(INFO_PANEL_WIDTH, panelHeight)
+            .relative(parent)
+            .leftRel(1)
+            .top(INFO_PANEL_Y_OFFSET)
+            .background(IDrawable.NONE);
+        info.child(
+            infoTexture(0, panelHeight - INFO_PANEL_BORDER).asWidget()
+                .pos(0, 0)
+                .size(INFO_PANEL_WIDTH, panelHeight - INFO_PANEL_BORDER));
+        info.child(
+            INFO_PANEL_BOTTOM.asWidget()
+                .pos(0, panelHeight - INFO_PANEL_BORDER)
+                .size(INFO_PANEL_WIDTH, INFO_PANEL_BORDER));
+        info.child(
+            IKey.dynamic(() -> wandDisplayName(itemHandler))
+                .style(EnumChatFormatting.WHITE)
+                .asWidget()
+                .shadow(true)
+                .pos(INFO_PANEL_BORDER, 6)
+                .size(INFO_PANEL_WIDTH - 2 * INFO_PANEL_BORDER, 9));
+        info.child(
+            IKey.lang("container.uraltezauber.arcane_workbench.mana", () -> wandManaArguments(itemHandler))
+                .style(EnumChatFormatting.BLUE)
+                .asWidget()
+                .shadow(true)
+                .pos(INFO_PANEL_BORDER, 20)
+                .size(INFO_PANEL_WIDTH - 2 * INFO_PANEL_BORDER, 9));
+        info.child(
+            IKey.dynamic(() -> wandTierName(itemHandler))
+                .style(EnumChatFormatting.WHITE)
+                .asWidget()
+                .shadow(true)
+                .pos(INFO_PANEL_BORDER, 34)
+                .size((INFO_PANEL_WIDTH - 2 * INFO_PANEL_BORDER) / 2, 9));
+        info.child(
+            IKey.dynamic(() -> nextWandTierName(itemHandler))
+                .style(EnumChatFormatting.DARK_GRAY)
+                .asWidget()
+                .shadow(true)
+                .textAlign(Alignment.CenterRight)
+                .pos(INFO_PANEL_WIDTH / 2, 34)
+                .size(INFO_PANEL_WIDTH / 2 - INFO_PANEL_BORDER, 9));
+        info.child(
+            PROGRESSION_BAR_BACKGROUND.asWidget()
+                .pos(INFO_PANEL_BORDER, 45)
+                .size(INFO_PANEL_WIDTH - 2 * INFO_PANEL_BORDER, 3));
+        for (int slot = 0; slot < spellSlots; slot++) {
+            int spellSlot = slot;
+            info.child(
+                IKey.dynamic(() -> spellLine(itemHandler, spellSlot))
+                    .asWidget()
+                    .shadow(true)
+                    .pos(INFO_PANEL_BORDER, 53 + slot * 10)
+                    .size(INFO_PANEL_WIDTH - 2 * INFO_PANEL_BORDER, 9));
+        }
+        return info;
+    }
+
+    private static boolean hasWand(ArcaneWorkbenchItemHandler itemHandler) {
+        ItemStack stack = itemHandler.getStackInSlot(TileEntityArcaneWorkbench.WAND_SLOT);
+        return stack != null && stack.getItem() instanceof WandItem;
+    }
+
+    private static String wandDisplayName(ArcaneWorkbenchItemHandler itemHandler) {
+        ItemStack stack = itemHandler.getStackInSlot(TileEntityArcaneWorkbench.WAND_SLOT);
+        return stack == null ? "" : stack.getDisplayName();
+    }
+
+    private static Object[] wandManaArguments(ArcaneWorkbenchItemHandler itemHandler) {
+        ItemStack stack = itemHandler.getStackInSlot(TileEntityArcaneWorkbench.WAND_SLOT);
+        if (stack == null || !(stack.getItem() instanceof WandItem wand)) {
+            return new Object[] { 0, 0 };
+        }
+        int capacity = wand.getManaCapacity(stack);
+        return new Object[] { WandData.getMana(stack, capacity), capacity };
+    }
+
+    private static String wandTierName(ArcaneWorkbenchItemHandler itemHandler) {
+        SpellTier tier = wandTier(itemHandler);
+        return tier == null ? "" : translateTier(tier);
+    }
+
+    private static String nextWandTierName(ArcaneWorkbenchItemHandler itemHandler) {
+        SpellTier tier = wandTier(itemHandler);
+        if (tier == null || tier.ordinal() + 1 >= SpellTier.values().length) {
+            return "";
+        }
+        return translateTier(SpellTier.values()[tier.ordinal() + 1]);
+    }
+
+    private static SpellTier wandTier(ArcaneWorkbenchItemHandler itemHandler) {
+        ItemStack stack = itemHandler.getStackInSlot(TileEntityArcaneWorkbench.WAND_SLOT);
+        return stack != null && stack.getItem() instanceof WandItem wand ? wand.getTier(stack) : null;
+    }
+
+    private static String translateTier(SpellTier tier) {
+        return StatCollector.translateToLocal("tier.uraltezauber." + tier.getSerializedName());
+    }
+
+    private static String spellLine(ArcaneWorkbenchItemHandler itemHandler, int slot) {
+        ResourceLocation spellId = previewSpell(itemHandler, slot);
+        String name = spellDisplayName(spellId);
+        return EnumChatFormatting.LIGHT_PURPLE + "\u279c " + EnumChatFormatting.WHITE + name;
+    }
+
+    private static ResourceLocation previewSpell(ArcaneWorkbenchItemHandler itemHandler, int slot) {
+        ItemStack book = itemHandler.getStackInSlot(TileEntityArcaneWorkbench.FIRST_BOOK_SLOT + slot);
+        if (book != null && book.getItem() instanceof SpellBookItem spellBook) {
+            ResourceLocation spellId = spellBook.getSpellId(book);
+            if (spellId != null) {
+                return spellId;
+            }
+        }
+        ItemStack wandStack = itemHandler.getStackInSlot(TileEntityArcaneWorkbench.WAND_SLOT);
+        if (wandStack == null || !(wandStack.getItem() instanceof WandItem wand)) {
+            return WandData.EMPTY_SPELL;
+        }
+        List<ResourceLocation> spells = WandData.getSpells(wandStack, wand.getSpellSlotCount(wandStack));
+        return slot < spells.size() ? spells.get(slot) : WandData.EMPTY_SPELL;
+    }
+
+    private static String spellDisplayName(ResourceLocation spellId) {
+        String key = "spell." + spellId.getResourceDomain()
+            + "."
+            + spellId.getResourcePath()
+                .replace('/', '.');
+        return StatCollector.canTranslate(key) ? StatCollector.translateToLocal(key) : spellId.toString();
+    }
+
+    private static UITexture texture(int x, int y, int width, int height, boolean nonOpaque) {
+        UITexture.Builder builder = UITexture.builder()
+            .location(UralteZauber.MODID, "gui/container/arcane_workbench")
+            .imageSize(512, 512)
+            .subAreaXYWH(x, y, width, height);
+        if (nonOpaque) {
+            builder.nonOpaque();
+        }
+        return builder.build();
+    }
+
+    private static UITexture infoTexture(int y, int height) {
+        return UITexture.builder()
+            .location(UralteZauber.MODID, "gui/container/arcane_workbench")
+            .imageSize(512, 512)
+            .subAreaXYWH(176, y, INFO_TEXTURE_WIDTH, height)
+            .adaptable(INFO_PANEL_BORDER, 0)
+            .build();
+    }
+
+    private static UITexture standaloneTexture(String path) {
+        return UITexture.builder()
+            .location(UralteZauber.MODID, "gui/container/" + path)
+            .imageSize(16, 16)
+            .nonOpaque()
+            .build();
     }
 
     private ArcaneWorkbenchGui() {}

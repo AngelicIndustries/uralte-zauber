@@ -72,26 +72,49 @@ public class WandSpellBindingTest {
     }
 
     @Test
-    public void invalidLaterBookLeavesTheEntireWandUntouched() {
+    public void incompatibleLaterBookDoesNotBlockCompatibleSlots() {
         ItemStack wand = wand();
-        ItemStack before = wand.copy();
 
         WandBindingResult result = WandSpellBinding
             .apply(wand, Arrays.asList(book(NOVICE), book(APPRENTICE), null), snapshot());
 
-        assertEquals(Status.TIER_TOO_LOW, result.getStatus());
-        assertEquals(1, result.getSlot());
-        assertEquals(APPRENTICE, result.getSpellId());
-        assertTrue(ItemStack.areItemStacksEqual(before, wand));
+        assertEquals(Status.SUCCESS, result.getStatus());
+        assertEquals(1, result.getChangedSlots());
+        assertEquals(
+            Arrays.asList(NOVICE, WandData.EMPTY_SPELL, WandData.EMPTY_SPELL),
+            WandData.getSpells(wand, SLOT_COUNT));
     }
 
     @Test
-    public void availabilityAndRegistryFailuresAreSpecificAndAtomic() {
-        assertFailure(Status.BOOK_DISABLED, book(BOOK_DISABLED));
-        assertFailure(Status.WAND_DISABLED, book(WAND_DISABLED));
-        assertFailure(Status.UNKNOWN_SPELL, book(UNKNOWN));
-        assertFailure(Status.INVALID_BOOK, new ItemStack(new Item()));
-        assertFailure(Status.INVALID_BOOK, new ItemStack(BOOK));
+    public void invalidBooksAreSkippedWithoutBlockingCompatibleSlots() {
+        assertSkipped(book(WAND_DISABLED));
+        assertSkipped(book(UNKNOWN));
+        assertSkipped(new ItemStack(new Item()));
+        assertSkipped(new ItemStack(BOOK));
+    }
+
+    @Test
+    public void bookAvailabilityDoesNotDisableBindingAnExistingBook() {
+        ItemStack wand = wand();
+
+        WandBindingResult result = WandSpellBinding
+            .apply(wand, Arrays.asList(book(BOOK_DISABLED), null, null), snapshot());
+
+        assertEquals(Status.SUCCESS, result.getStatus());
+        assertEquals(
+            Arrays.asList(BOOK_DISABLED, WandData.EMPTY_SPELL, WandData.EMPTY_SPELL),
+            WandData.getSpells(wand, SLOT_COUNT));
+    }
+
+    @Test
+    public void onlySkippedBooksReportNoChangesWithoutWriting() {
+        ItemStack wand = wand();
+
+        WandBindingResult result = WandSpellBinding
+            .apply(wand, Arrays.asList(book(APPRENTICE), book(UNKNOWN), null), snapshot());
+
+        assertEquals(Status.NO_CHANGES, result.getStatus());
+        assertNull(wand.getTagCompound());
     }
 
     @Test
@@ -144,16 +167,17 @@ public class WandSpellBindingTest {
                 .getStatus());
     }
 
-    private static void assertFailure(Status expected, ItemStack failingBook) {
+    private static void assertSkipped(ItemStack skippedBook) {
         ItemStack wand = wand();
-        ItemStack before = wand.copy();
 
         WandBindingResult result = WandSpellBinding
-            .apply(wand, Arrays.asList(book(NOVICE), failingBook, null), snapshot());
+            .apply(wand, Arrays.asList(book(NOVICE), skippedBook, null), snapshot());
 
-        assertEquals(expected, result.getStatus());
-        assertEquals(1, result.getSlot());
-        assertTrue(ItemStack.areItemStacksEqual(before, wand));
+        assertEquals(Status.SUCCESS, result.getStatus());
+        assertEquals(1, result.getChangedSlots());
+        assertEquals(
+            Arrays.asList(NOVICE, WandData.EMPTY_SPELL, WandData.EMPTY_SPELL),
+            WandData.getSpells(wand, SLOT_COUNT));
     }
 
     private static ItemStack wand() {

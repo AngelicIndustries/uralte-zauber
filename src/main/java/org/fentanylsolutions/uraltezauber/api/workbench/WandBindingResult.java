@@ -3,7 +3,7 @@ package org.fentanylsolutions.uraltezauber.api.workbench;
 import net.minecraft.util.ResourceLocation;
 
 /**
- * Result of an atomic wand spell-binding operation.
+ * Result of a wand spell-binding operation.
  */
 public final class WandBindingResult {
 

@@ -11,10 +11,13 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
 
+import org.fentanylsolutions.uraltezauber.api.mana.ManaSourceItem;
 import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookItem;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.api.workbench.WandBindingResult;
 import org.fentanylsolutions.uraltezauber.api.workbench.WandBindingResult.Status;
+import org.fentanylsolutions.uraltezauber.api.workbench.WandRechargeResult;
+import org.fentanylsolutions.uraltezauber.api.workbench.WandRecharging;
 import org.fentanylsolutions.uraltezauber.api.workbench.WandSpellBinding;
 import org.fentanylsolutions.uraltezauber.common.gui.ArcaneWorkbenchGui;
 import org.fentanylsolutions.uraltezauber.common.gui.ArcaneWorkbenchItemHandler;
@@ -83,6 +86,18 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
         return result;
     }
 
+    /**
+     * Mirrors the 1.12 workbench Apply action: bind spell books first, then
+     * consume crystals to recharge the same wand.
+     */
+    public void applyWand(EntityPlayer player) {
+        WandBindingResult bindingResult = applySpellBooks(player);
+        if (bindingResult.getStatus() == Status.WRONG_SIDE || bindingResult.getStatus() == Status.ACCESS_DENIED) {
+            return;
+        }
+        rechargeWand(player);
+    }
+
     public WandBindingResult clearWand(EntityPlayer player) {
         WandBindingResult accessFailure = validateServerAccess(player);
         if (accessFailure != null) {
@@ -93,6 +108,49 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
             markChanged();
         }
         return result;
+    }
+
+    public WandRechargeResult rechargeWand(EntityPlayer player) {
+        WandRechargeResult accessFailure = validateRechargeServerAccess(player);
+        if (accessFailure != null) {
+            return accessFailure;
+        }
+        WandRechargeResult result = WandRecharging.recharge(inventory[WAND_SLOT], inventory[CRYSTAL_SLOT]);
+        if (result.isSuccess()) {
+            if (inventory[CRYSTAL_SLOT].stackSize <= 0) {
+                inventory[CRYSTAL_SLOT] = null;
+            }
+            markChanged();
+        }
+        return result;
+    }
+
+    /**
+     * Returns books from slots which the current wand can no longer expose.
+     * This follows the 1.12 container behavior and prevents inaccessible
+     * persistent inventory entries when a wand is removed or loses slots.
+     */
+    public void returnInactiveBooks(EntityPlayer player) {
+        if (player == null || worldObj == null || worldObj.isRemote || !canPlayerUse(player)) {
+            return;
+        }
+        int activeSlots = Math.min(BOOK_SLOT_COUNT, getSpellSlotCount(inventory[WAND_SLOT]));
+        boolean changed = false;
+        for (int slot = activeSlots; slot < BOOK_SLOT_COUNT; slot++) {
+            ItemStack book = inventory[FIRST_BOOK_SLOT + slot];
+            if (book == null) {
+                continue;
+            }
+            inventory[FIRST_BOOK_SLOT + slot] = null;
+            if (!player.inventory.addItemStackToInventory(book) && book.stackSize > 0) {
+                player.dropPlayerItemWithRandomChoice(book, false);
+            }
+            changed = true;
+        }
+        if (changed) {
+            player.inventory.markDirty();
+            markChanged();
+        }
     }
 
     public boolean canPlayerUse(EntityPlayer player) {
@@ -203,7 +261,10 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
         if (slot == WAND_SLOT) {
             return stack.getItem() instanceof WandItem;
         }
-        // Crystal and upgrade semantics arrive with their respective systems.
+        if (slot == CRYSTAL_SLOT) {
+            return stack.getItem() instanceof ManaSourceItem source && source.getManaValue(stack) > 0;
+        }
+        // Upgrade semantics arrive with the wand upgrade system.
         return false;
     }
 
@@ -253,6 +314,16 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
         }
         if (!canPlayerUse(player)) {
             return WandBindingResult.failure(Status.ACCESS_DENIED, -1, null);
+        }
+        return null;
+    }
+
+    private WandRechargeResult validateRechargeServerAccess(EntityPlayer player) {
+        if (worldObj == null || worldObj.isRemote) {
+            return WandRechargeResult.failure(WandRechargeResult.Status.WRONG_SIDE);
+        }
+        if (!canPlayerUse(player)) {
+            return WandRechargeResult.failure(WandRechargeResult.Status.ACCESS_DENIED);
         }
         return null;
     }
