@@ -3,8 +3,10 @@ package org.fentanylsolutions.uraltezauber.common.player;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -24,6 +26,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellSnapshot;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellType;
 import org.fentanylsolutions.uraltezauber.api.spell.property.SpellProperties;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.junit.Test;
 
 public class PlayerSpellDataTest {
@@ -161,6 +164,29 @@ public class PlayerSpellDataTest {
                 .toString(),
             second.writePersistentData()
                 .toString());
+    }
+
+    @Test
+    public void successfulCastUpdatesDiscoveryCooldownAndRecentsTogether() throws Exception {
+        Field currentField = SpellDataManager.class.getDeclaredField("current");
+        currentField.setAccessible(true);
+        Object previous = currentField.get(null);
+        currentField.set(null, snapshot(2));
+        try {
+            PlayerSpellData data = new PlayerSpellData();
+
+            data.recordSuccessfulCast(FIRST, 7);
+
+            assertTrue(data.isDiscovered(FIRST));
+            assertEquals(7, data.getCooldown(FIRST));
+            assertEquals(
+                FIRST,
+                data.getRecentSpells()
+                    .get(0));
+            assertThrows(IllegalArgumentException.class, () -> data.recordSuccessfulCast(SECOND, -1));
+        } finally {
+            currentField.set(null, previous);
+        }
     }
 
     private static NBTTagList stringList(String... values) {

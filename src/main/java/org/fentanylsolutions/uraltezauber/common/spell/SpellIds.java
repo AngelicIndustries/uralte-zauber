@@ -9,6 +9,8 @@ import org.fentanylsolutions.uraltezauber.UralteZauber;
 
 public final class SpellIds {
 
+    public static final ResourceLocation MAGIC_MISSILE = new ResourceLocation(UralteZauber.MODID, "magic_missile");
+
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");
     private static final Pattern PATH = Pattern.compile("[a-z0-9_./-]+");
 

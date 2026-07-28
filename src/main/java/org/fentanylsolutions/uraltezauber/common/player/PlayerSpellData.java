@@ -167,12 +167,31 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
 
     public void recordRecentSpell(ResourceLocation spellId) {
         requireKnownSpell(spellId);
+        addRecentSpell(spellId);
+        syncOwner();
+    }
+
+    public void recordSuccessfulCast(ResourceLocation spellId, int cooldownTicks) {
+        requireKnownSpell(spellId);
+        if (cooldownTicks < 0) {
+            throw new IllegalArgumentException("cooldownTicks must be non-negative");
+        }
+        discoveredSpells.add(spellId);
+        if (cooldownTicks > 0) {
+            cooldowns.put(spellId, cooldownTicks);
+        } else {
+            cooldowns.remove(spellId);
+        }
+        addRecentSpell(spellId);
+        syncOwner();
+    }
+
+    private void addRecentSpell(ResourceLocation spellId) {
         recentSpells.remove(spellId);
         recentSpells.addFirst(spellId);
         while (recentSpells.size() > RECENT_SPELL_LIMIT) {
             recentSpells.removeLast();
         }
-        syncOwner();
     }
 
     public ResourceLocation getActiveSpell() {

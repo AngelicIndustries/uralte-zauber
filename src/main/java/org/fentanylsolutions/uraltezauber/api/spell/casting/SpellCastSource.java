@@ -1,0 +1,19 @@
+package org.fentanylsolutions.uraltezauber.api.spell.casting;
+
+import org.fentanylsolutions.uraltezauber.api.spell.SpellAvailability;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
+
+public enum SpellCastSource {
+
+    COMMAND(SpellAvailability.COMMANDS);
+
+    private final SpellAvailability availability;
+
+    SpellCastSource(SpellAvailability availability) {
+        this.availability = availability;
+    }
+
+    public boolean isEnabledFor(SpellDefinition definition) {
+        return definition.isAvailableFrom(availability);
+    }
+}
