@@ -17,6 +17,16 @@ public final class GameplayConfig {
     @Config.DefaultBoolean(false)
     public static boolean allowFriendlyFire = false;
 
+    @Config.Comment("Allow Telekinesis to disarm whitelisted living entities. PvP, alliance, and protection rules apply.")
+    @Config.DefaultBoolean(true)
+    public static boolean allowTelekineticDisarmament = true;
+
+    @Config.Comment({ "Living entities Telekinesis may disarm.",
+        "Entries may be 1.7 entity names or fully qualified Java class names. Class names include subclasses." })
+    @Config.DefaultStringList({ "Player", "Zombie", "PigZombie", "Skeleton", "VillagerGolem", "Enderman" })
+    public static String[] telekinesisDisarmWhitelist = { "Player", "Zombie", "PigZombie", "Skeleton", "VillagerGolem",
+        "Enderman" };
+
     @Config.Comment("Allow spells cast by players to place, break, or transform blocks.")
     @Config.DefaultBoolean(true)
     public static boolean playerBlockDamage = true;

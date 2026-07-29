@@ -91,7 +91,8 @@ public final class RayCasting {
         MovingObjectPosition closest = null;
         double closestDistance = origin.distanceTo(end);
         for (Entity candidate : candidates) {
-            if (candidate == null || !candidate.canBeCollidedWith()) {
+            if (candidate == null || candidate.isDead
+                || candidate instanceof EntityLivingBase living && living.deathTime > 0) {
                 continue;
             }
             float border = candidate.getCollisionBorderSize();

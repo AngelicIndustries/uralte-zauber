@@ -51,5 +51,11 @@
       "uraltezauber:summon1",
       "uraltezauber:summon2"
     ]
+  },
+  "spell.telekinesis": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:conjure"
+    ]
   }
 }

@@ -7,6 +7,7 @@ import static org.junit.Assert.assertSame;
 import java.util.Arrays;
 import java.util.Collections;
 
+import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.monster.EntityZombie;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
@@ -18,7 +19,7 @@ import org.junit.Test;
 public class RayCastingTest {
 
     @Test
-    public void selectsNearestCollidableEntityAlongRay() {
+    public void selectsNearestEntityAlongRay() {
         EntityZombie near = zombieAt(2, 0, 0);
         EntityZombie far = zombieAt(5, 0, 0);
 
@@ -28,6 +29,19 @@ public class RayCastingTest {
             Arrays.asList(far, near));
 
         assertSame(near, hit.entityHit);
+    }
+
+    @Test
+    public void includesNonCollidableItemEntitiesLikeOfficialRayTracer() {
+        EntityItem item = new EntityItem((World) null);
+        item.setPosition(4, 1, 0);
+
+        MovingObjectPosition hit = RayCasting.nearestEntityHit(
+            Vec3.createVectorHelper(0, 1, 0),
+            Vec3.createVectorHelper(10, 1, 0),
+            Collections.singletonList(item));
+
+        assertSame(item, hit.entityHit);
     }
 
     @Test

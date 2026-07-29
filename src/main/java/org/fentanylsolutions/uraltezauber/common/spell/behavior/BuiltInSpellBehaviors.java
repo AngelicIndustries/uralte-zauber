@@ -12,6 +12,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.ARC, new ArcBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.SUMMON_ZOMBIE, new SummonZombieBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.HEAL, new HealBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.TELEKINESIS, new TelekinesisBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

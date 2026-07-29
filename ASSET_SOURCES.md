@@ -50,6 +50,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `sounds/arc1.ogg` through `sounds/arc3.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/arc1.ogg` through `common/src/main/resources/assets/ebwizardry/sounds/arc3.ogg` | Namespace/path only |
 | `sounds/heal.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/heal.ogg` | Namespace/path only |
 | `sounds/summon1.ogg`, `sounds/summon2.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/summon1.ogg`, `common/src/main/resources/assets/ebwizardry/sounds/summon2.ogg` | Namespace/path only |
+| `sounds/conjure.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/conjure.ogg` | Namespace/path only |
 | `sounds/select.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/select.ogg` | Namespace/path only |
 | `sounds/spellbind.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/spellbind.ogg` | Namespace/path only |
 | `textures/gui/potion_icons/frost.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/frost.png` | Namespace/path only |

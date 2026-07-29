@@ -22,6 +22,7 @@ public class EarlyMixinLoader extends FentEarlyMixinLoader {
     @Override
     public List<String> getMixins(Set<String> loadedCoreMods) {
         List<String> mixins = new ArrayList<>();
+        mixins.add("MixinEntityIronGolem");
         mixins.add("MixinPotion");
         if (FMLLaunchHandler.side()
             .isClient()) {
