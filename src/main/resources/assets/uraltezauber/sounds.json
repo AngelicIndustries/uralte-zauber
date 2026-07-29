@@ -38,5 +38,11 @@
       "uraltezauber:arc2",
       "uraltezauber:arc3"
     ]
+  },
+  "spell.heal": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:heal"
+    ]
   }
 }

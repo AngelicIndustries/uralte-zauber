@@ -33,6 +33,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/entity/arcane_workbench_rune.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/arcane_workbench_rune.png` | Namespace/path only |
 | `textures/entity/magic_missile.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/magic_missile.png` | Namespace/path only |
 | `textures/blocks/particle/sparkle_0.png` through `textures/blocks/particle/sparkle_10.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/sparkle_0.png` through `common/src/main/resources/assets/ebwizardry/textures/particle/sparkle_10.png` | Namespace plus 1.7 block-atlas path |
+| `textures/particle/buff.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/buff.png` | Namespace/path only |
 | `textures/blocks/particle/lightning_0_0.png` through `textures/blocks/particle/lightning_7_3.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/lightning_0_0.png` through `common/src/main/resources/assets/ebwizardry/textures/particle/lightning_7_3.png` | Namespace plus 1.7 block-atlas path |
 | `textures/spells/arc.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/arc.png` | Namespace/path only |
 | `textures/spells/flame_ray.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/flame_ray.png` | Namespace/path only |
@@ -46,6 +47,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `sounds/magic.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/magic.ogg` | Namespace/path only |
 | `sounds/ice.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/ice.ogg` | Namespace/path only |
 | `sounds/arc1.ogg` through `sounds/arc3.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/arc1.ogg` through `common/src/main/resources/assets/ebwizardry/sounds/arc3.ogg` | Namespace/path only |
+| `sounds/heal.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/heal.ogg` | Namespace/path only |
 | `sounds/select.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/select.ogg` | Namespace/path only |
 | `sounds/spellbind.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/spellbind.ogg` | Namespace/path only |
 | `textures/gui/potion_icons/frost.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/frost.png` | Namespace/path only |

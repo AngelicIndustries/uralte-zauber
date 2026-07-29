@@ -85,4 +85,6 @@ public class CommonProxy {
 
     public void handleSpellRayEffect(ResourceLocation effectId, Vec3 origin, Vec3 direction, double distance,
         int targetEntityId) {}
+
+    public void handleSpellEntityEffect(ResourceLocation effectId, int entityId) {}
 }

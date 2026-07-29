@@ -2,16 +2,20 @@ package org.fentanylsolutions.uraltezauber;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 
+import org.fentanylsolutions.uraltezauber.client.entity.EntityHealBuffFX;
 import org.fentanylsolutions.uraltezauber.client.entity.EntityLightningArcFX;
 import org.fentanylsolutions.uraltezauber.client.gui.WandHud;
 import org.fentanylsolutions.uraltezauber.client.input.WandControls;
+import org.fentanylsolutions.uraltezauber.client.particle.HealEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MagicMissileEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.RaySpellEffects;
+import org.fentanylsolutions.uraltezauber.client.render.RenderHealBuff;
 import org.fentanylsolutions.uraltezauber.client.render.RenderLightningArc;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicMissile;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenchRenderer;
@@ -21,6 +25,7 @@ import org.fentanylsolutions.uraltezauber.common.network.PacketPlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityArcaneWorkbench;
 import org.fentanylsolutions.uraltezauber.config.ClientConfig;
 
@@ -53,6 +58,7 @@ public class ClientProxy extends CommonProxy {
         MinecraftForge.EVENT_BUS.register(MagicMissileEffects.INSTANCE);
         RenderingRegistry.registerEntityRenderingHandler(EntityMagicMissile.class, new RenderMagicMissile());
         RenderingRegistry.registerEntityRenderingHandler(EntityLightningArcFX.class, new RenderLightningArc());
+        RenderingRegistry.registerEntityRenderingHandler(EntityHealBuffFX.class, new RenderHealBuff());
         ClientRegistry
             .bindTileEntitySpecialRenderer(TileEntityArcaneWorkbench.class, new TileEntityArcaneWorkbenchRenderer());
     }
@@ -113,5 +119,19 @@ public class ClientProxy extends CommonProxy {
         int targetEntityId) {
         Minecraft.getMinecraft()
             .func_152344_a(() -> RaySpellEffects.spawn(effectId, origin, direction, distance, targetEntityId));
+    }
+
+    @Override
+    public void handleSpellEntityEffect(ResourceLocation effectId, int entityId) {
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> {
+                if (!SpellIds.HEAL.equals(effectId) || Minecraft.getMinecraft().theWorld == null) {
+                    return;
+                }
+                Entity entity = Minecraft.getMinecraft().theWorld.getEntityByID(entityId);
+                if (entity instanceof net.minecraft.entity.EntityLivingBase living) {
+                    HealEffects.spawn(living);
+                }
+            });
     }
 }

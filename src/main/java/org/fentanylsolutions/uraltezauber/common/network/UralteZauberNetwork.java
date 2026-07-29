@@ -3,6 +3,7 @@ package org.fentanylsolutions.uraltezauber.common.network;
 import java.util.Queue;
 import java.util.concurrent.ArrayBlockingQueue;
 
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.ResourceLocation;
@@ -64,6 +65,11 @@ public final class UralteZauberNetwork {
             PacketSpellRayEffect.class,
             NetworkProtocol.SPELL_RAY_EFFECT_PACKET_ID,
             Side.CLIENT);
+        CHANNEL.registerMessage(
+            PacketSpellEntityEffect.Handler.class,
+            PacketSpellEntityEffect.class,
+            NetworkProtocol.SPELL_ENTITY_EFFECT_PACKET_ID,
+            Side.CLIENT);
         FMLCommonHandler.instance()
             .bus()
             .register(new UralteZauberNetwork());
@@ -96,6 +102,20 @@ public final class UralteZauberNetwork {
                 origin.yCoord + direction.yCoord * midpoint,
                 origin.zCoord + direction.zCoord * midpoint,
                 Math.max(32, trace.getDistance() + 16)));
+    }
+
+    public static void sendSpellEntityEffect(ResourceLocation effectId, EntityLivingBase entity) {
+        if (entity.worldObj == null || entity.worldObj.isRemote) {
+            return;
+        }
+        CHANNEL.sendToAllAround(
+            new PacketSpellEntityEffect(effectId, entity.getEntityId()),
+            new NetworkRegistry.TargetPoint(
+                entity.worldObj.provider.dimensionId,
+                entity.posX,
+                entity.posY,
+                entity.posZ,
+                32));
     }
 
     public static void syncPlayerData(EntityPlayer player) {
