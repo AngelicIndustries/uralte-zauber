@@ -50,6 +50,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private static final String UUID_LEAST_KEY = "least";
     private static final String ACTIVE_SPELL_KEY = "activeSpell";
     private static final String ACTIVE_TICKS_KEY = "activeTicks";
+    private static final String SCROLL_COOLDOWN_KEY = "scrollCooldown";
 
     private final Set<ResourceLocation> discoveredSpells = new LinkedHashSet<>();
     private final Set<UUID> allies = new LinkedHashSet<>();
@@ -59,6 +60,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private EntityPlayer player;
     private ResourceLocation activeSpell;
     private int activeTicks;
+    private int scrollCooldownTicks;
 
     public static void register(EntityPlayer player) {
         if (get(player) == null) {
@@ -185,6 +187,21 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         syncIfChanged(previous == null ? ticks > 0 : previous != ticks);
     }
 
+    public int getScrollCooldown() {
+        return scrollCooldownTicks;
+    }
+
+    /**
+     * Transient cooldown shared by all bound spell scrolls, matching the
+     * item-wide vanilla cooldown used by Wizardry 1.12.
+     */
+    public void setScrollCooldown(int ticks) {
+        int replacement = Math.max(0, ticks);
+        boolean changed = scrollCooldownTicks != replacement;
+        scrollCooldownTicks = replacement;
+        syncIfChanged(changed);
+    }
+
     public List<ResourceLocation> getRecentSpells() {
         return Collections.unmodifiableList(new ArrayList<>(recentSpells));
     }
@@ -253,6 +270,9 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         if (activeSpell != null && activeTicks < Integer.MAX_VALUE) {
             activeTicks++;
         }
+        if (scrollCooldownTicks > 0) {
+            scrollCooldownTicks--;
+        }
     }
 
     public void copyDurableFrom(PlayerSpellData source) {
@@ -280,6 +300,9 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
             data.setString(ACTIVE_SPELL_KEY, activeSpell.toString());
             data.setInteger(ACTIVE_TICKS_KEY, activeTicks);
         }
+        if (scrollCooldownTicks > 0) {
+            data.setInteger(SCROLL_COOLDOWN_KEY, scrollCooldownTicks);
+        }
         return data;
     }
 
@@ -304,6 +327,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
             activeSpell = syncedActiveSpell;
             activeTicks = Math.max(0, data.getInteger(ACTIVE_TICKS_KEY));
         }
+        scrollCooldownTicks = Math.max(0, data.getInteger(SCROLL_COOLDOWN_KEY));
     }
 
     private void reset() {
@@ -313,6 +337,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         recentSpells.clear();
         activeSpell = null;
         activeTicks = 0;
+        scrollCooldownTicks = 0;
     }
 
     void clearTransientState() {

@@ -127,7 +127,7 @@ public final class SpellForfeits {
         Objects.requireNonNull(source, "source");
         if (!GameplayConfig.enableSpellDiscovery || GameplayConfig.unknownSpellForfeitChance <= 0
             || player.capabilities.isCreativeMode
-            || source != SpellCastSource.WAND
+            || (source != SpellCastSource.WAND && source != SpellCastSource.SCROLL)
             || PlayerSpellData.getOrCreate(player)
                 .isDiscovered(definition.getId())
             || !hasForfeit(definition.getElement())) {
@@ -137,7 +137,8 @@ public final class SpellForfeits {
             .nextDouble() < GameplayConfig.unknownSpellForfeitChance;
     }
 
-    public static void apply(EntityPlayerMP player, SpellDefinition definition) {
+    public static void apply(EntityPlayerMP player, SpellDefinition definition, SpellCastSource source) {
+        Objects.requireNonNull(source, "source");
         SpellTier tier = adjustTier(
             definition.getTier(),
             player.getRNG()
@@ -157,7 +158,9 @@ public final class SpellForfeits {
         player.addChatMessage(
             new ChatComponentTranslation(
                 "message.uraltezauber.forfeit." + forfeit.translationKey(),
-                new ChatComponentTranslation("item.uraltezauber.wand.generic")));
+                new ChatComponentTranslation(
+                    source == SpellCastSource.SCROLL ? "item.uraltezauber.spell_scroll.generic"
+                        : "item.uraltezauber.wand.generic")));
     }
 
     static SpellTier adjustTier(SpellTier tier, float roll) {

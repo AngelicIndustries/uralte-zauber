@@ -11,14 +11,15 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
+import org.fentanylsolutions.uraltezauber.api.spell.SpellContainerItem;
 import org.fentanylsolutions.uraltezauber.api.spell.event.SpellDiscoverEvent;
-import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookItem;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 
 public final class ItemIdentificationScroll extends Item {
 
     ItemIdentificationScroll() {
+        setMaxStackSize(16);
         setCreativeTab(CreativeTabs.tabMisc);
         setUnlocalizedName("uraltezauber.identification_scroll");
         setTextureName("uraltezauber:identification_scroll");
@@ -34,10 +35,10 @@ public final class ItemIdentificationScroll extends Item {
         for (int offset = 1; offset <= 9; offset++) {
             int slot = Math.floorMod(currentSlot + offset, 9);
             ItemStack candidate = player.inventory.getStackInSlot(slot);
-            if (candidate == null || !(candidate.getItem() instanceof SpellBookItem book)) {
+            if (candidate == null || !(candidate.getItem() instanceof SpellContainerItem spellContainer)) {
                 continue;
             }
-            ResourceLocation spellId = book.getSpellId(candidate);
+            ResourceLocation spellId = spellContainer.getSpellId(candidate);
             if (spellId == null || data.isDiscovered(spellId)) {
                 continue;
             }

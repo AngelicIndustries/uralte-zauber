@@ -32,7 +32,7 @@ public class TileEntityArcaneWorkbenchTest {
         assertEquals(11, workbench.getSizeInventory());
         assertEquals(1, workbench.getSlotLimit(TileEntityArcaneWorkbench.FIRST_BOOK_SLOT));
         assertEquals(64, workbench.getSlotLimit(TileEntityArcaneWorkbench.CRYSTAL_SLOT));
-        assertEquals(1, workbench.getSlotLimit(TileEntityArcaneWorkbench.WAND_SLOT));
+        assertEquals(64, workbench.getSlotLimit(TileEntityArcaneWorkbench.WAND_SLOT));
         assertEquals(1, workbench.getSlotLimit(TileEntityArcaneWorkbench.UPGRADE_SLOT));
     }
 
@@ -44,6 +44,7 @@ public class TileEntityArcaneWorkbenchTest {
             TileEntityArcaneWorkbench workbench = new TileEntityArcaneWorkbench();
             ItemStack wand = new ItemStack(ModItems.NOVICE_WAND);
             ItemStack book = new ItemStack(ModItems.SPELL_BOOK);
+            ItemStack blankScrolls = new ItemStack(ModItems.BLANK_SCROLL, 4);
 
             assertTrue(workbench.isItemValidForSlot(TileEntityArcaneWorkbench.WAND_SLOT, wand));
             assertFalse(workbench.isItemValidForSlot(0, book));
@@ -52,6 +53,15 @@ public class TileEntityArcaneWorkbenchTest {
             assertFalse(workbench.isItemValidForSlot(5, book));
             assertFalse(workbench.isItemValidForSlot(TileEntityArcaneWorkbench.CRYSTAL_SLOT, book));
             assertFalse(workbench.isItemValidForSlot(TileEntityArcaneWorkbench.UPGRADE_SLOT, book));
+            assertTrue(workbench.isItemValidForSlot(TileEntityArcaneWorkbench.CENTER_SLOT, blankScrolls));
+            workbench.setInventorySlotContents(TileEntityArcaneWorkbench.CENTER_SLOT, blankScrolls);
+            assertTrue(workbench.isItemValidForSlot(0, book));
+            assertFalse(workbench.isItemValidForSlot(1, book));
+            assertFalse(
+                workbench.isItemValidForSlot(
+                    TileEntityArcaneWorkbench.CENTER_SLOT,
+                    ModItems.SPELL_SCROLL
+                        .createStack(new net.minecraft.util.ResourceLocation("uraltezauber", "magic_missile"))));
         } finally {
             GameplayConfig.baseWandSpellSlots = previousSlots;
         }
@@ -71,7 +81,7 @@ public class TileEntityArcaneWorkbenchTest {
         assertEquals(3, items.tagCount());
         assertEquals(1, findSlot(items, 0).getByte("Count"));
         assertEquals(33, findSlot(items, TileEntityArcaneWorkbench.CRYSTAL_SLOT).getByte("Count"));
-        assertEquals(1, findSlot(items, TileEntityArcaneWorkbench.WAND_SLOT).getByte("Count"));
+        assertEquals(4, findSlot(items, TileEntityArcaneWorkbench.WAND_SLOT).getByte("Count"));
     }
 
     @Test

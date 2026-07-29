@@ -20,6 +20,8 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookItem;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.api.workbench.ArcaneWorkbenchItem;
+import org.fentanylsolutions.uraltezauber.common.item.ItemBlankScroll;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellTranslations;
@@ -96,7 +98,8 @@ public final class ArcaneWorkbenchGui {
         syncManager.registerSlotGroup(RESERVED_GROUP, 1, false);
         syncManager.bindPlayerInventory(guiData.getPlayer());
 
-        syncManager.registerServerSyncedAction(APPLY_ACTION, packet -> workbench.applyWand(guiData.getPlayer()));
+        syncManager
+            .registerServerSyncedAction(APPLY_ACTION, packet -> workbench.applyWorkbenchItem(guiData.getPlayer()));
         syncManager.registerServerSyncedAction(CLEAR_ACTION, packet -> workbench.clearWand(guiData.getPlayer()));
 
         ArcaneWorkbenchItemHandler itemHandler = workbench.getItemHandler();
@@ -168,7 +171,7 @@ public final class ArcaneWorkbenchGui {
                 itemHandler,
                 TileEntityArcaneWorkbench.WAND_SLOT,
                 WAND_GROUP,
-                "gui.uraltezauber.arcane_workbench.slot.wand",
+                "gui.uraltezauber.arcane_workbench.slot.centre",
                 false).pos(WAND_X, WAND_Y));
         panel.child(
             new FadingTexture(
@@ -190,21 +193,31 @@ public final class ArcaneWorkbenchGui {
             syncManager,
             APPLY_ACTION,
             "gui.uraltezauber.arcane_workbench.apply",
-            itemHandler,
+            () -> canApply(itemHandler),
             APPLY_BUTTON,
             APPLY_BUTTON_HOVERED,
             () -> triggerAnimation(animationTimer, 1.0f)).pos(152, 113);
-        trackButtonState(applyButton, itemHandler, APPLY_BUTTON, APPLY_BUTTON_DISABLED, APPLY_BUTTON_HOVERED);
+        trackButtonState(
+            applyButton,
+            () -> canApply(itemHandler),
+            APPLY_BUTTON,
+            APPLY_BUTTON_DISABLED,
+            APPLY_BUTTON_HOVERED);
         panel.child(applyButton);
         ButtonWidget<?> clearButton = actionButton(
             syncManager,
             CLEAR_ACTION,
             "gui.uraltezauber.arcane_workbench.clear",
-            itemHandler,
+            () -> hasWand(itemHandler),
             CLEAR_BUTTON,
             CLEAR_BUTTON_HOVERED,
             () -> triggerAnimation(animationTimer, 0.8f)).pos(152, 94);
-        trackButtonState(clearButton, itemHandler, CLEAR_BUTTON, CLEAR_BUTTON_DISABLED, CLEAR_BUTTON_HOVERED);
+        trackButtonState(
+            clearButton,
+            () -> hasWand(itemHandler),
+            CLEAR_BUTTON,
+            CLEAR_BUTTON_DISABLED,
+            CLEAR_BUTTON_HOVERED);
         panel.child(clearButton);
         panel.child(
             IKey.lang("container.uraltezauber.arcane_workbench")
@@ -240,13 +253,13 @@ public final class ArcaneWorkbenchGui {
     }
 
     private static ButtonWidget<?> actionButton(PanelSyncManager syncManager, String action, String tooltipKey,
-        ArcaneWorkbenchItemHandler itemHandler, UITexture normal, UITexture hovered, Runnable feedback) {
+        BooleanSupplier active, UITexture normal, UITexture hovered, Runnable feedback) {
         ButtonWidget<?> button = new ButtonWidget<>().size(16)
             .background(normal)
             .hoverBackground(hovered)
             .clickSound(feedback)
             .onMousePressed(mouseButton -> {
-                if (mouseButton != 0 || !hasWand(itemHandler)) {
+                if (mouseButton != 0 || !active.getAsBoolean()) {
                     return false;
                 }
                 syncManager.callSyncedAction(action);
@@ -288,24 +301,26 @@ public final class ArcaneWorkbenchGui {
     }
 
     private static int bookLayoutCount(ArcaneWorkbenchItemHandler itemHandler) {
-        ItemStack wandStack = itemHandler.getStackInSlot(TileEntityArcaneWorkbench.WAND_SLOT);
-        if (wandStack == null || !(wandStack.getItem() instanceof WandItem wand)) {
+        ItemStack centreStack = itemHandler.getStackInSlot(TileEntityArcaneWorkbench.CENTER_SLOT);
+        if (centreStack == null || !(centreStack.getItem() instanceof ArcaneWorkbenchItem workbenchItem)) {
             return 0;
         }
-        return Math.max(0, Math.min(TileEntityArcaneWorkbench.BOOK_SLOT_COUNT, wand.getSpellSlotCount(wandStack)));
+        return Math.max(
+            0,
+            Math.min(TileEntityArcaneWorkbench.BOOK_SLOT_COUNT, workbenchItem.getWorkbenchSpellSlotCount(centreStack)));
     }
 
-    private static void trackButtonState(ButtonWidget<?> button, ArcaneWorkbenchItemHandler itemHandler,
-        UITexture normal, UITexture disabled, UITexture hovered) {
-        updateButtonState(button, itemHandler, normal, disabled, hovered);
-        button.onUpdateListener(ignored -> updateButtonState(button, itemHandler, normal, disabled, hovered), true);
+    private static void trackButtonState(ButtonWidget<?> button, BooleanSupplier active, UITexture normal,
+        UITexture disabled, UITexture hovered) {
+        updateButtonState(button, active, normal, disabled, hovered);
+        button.onUpdateListener(ignored -> updateButtonState(button, active, normal, disabled, hovered), true);
     }
 
-    private static void updateButtonState(ButtonWidget<?> button, ArcaneWorkbenchItemHandler itemHandler,
-        UITexture normal, UITexture disabled, UITexture hovered) {
-        boolean active = hasWand(itemHandler);
-        button.background(active ? normal : disabled);
-        button.hoverBackground(active ? hovered : disabled);
+    private static void updateButtonState(ButtonWidget<?> button, BooleanSupplier active, UITexture normal,
+        UITexture disabled, UITexture hovered) {
+        boolean enabled = active.getAsBoolean();
+        button.background(enabled ? normal : disabled);
+        button.hoverBackground(enabled ? hovered : disabled);
     }
 
     private static void updateWandInfoPanel(PanelSyncManager syncManager, BooleanSyncValue wandPresent,
@@ -391,6 +406,11 @@ public final class ArcaneWorkbenchGui {
     private static boolean hasWand(ArcaneWorkbenchItemHandler itemHandler) {
         ItemStack stack = itemHandler.getStackInSlot(TileEntityArcaneWorkbench.WAND_SLOT);
         return stack != null && stack.getItem() instanceof WandItem;
+    }
+
+    private static boolean canApply(ArcaneWorkbenchItemHandler itemHandler) {
+        ItemStack stack = itemHandler.getStackInSlot(TileEntityArcaneWorkbench.CENTER_SLOT);
+        return stack != null && (stack.getItem() instanceof WandItem || stack.getItem() instanceof ItemBlankScroll);
     }
 
     private static String wandDisplayName(ArcaneWorkbenchItemHandler itemHandler) {

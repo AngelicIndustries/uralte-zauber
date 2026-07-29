@@ -6,6 +6,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
 public enum SpellCastSource {
 
     COMMAND(SpellAvailability.COMMANDS),
+    SCROLL(SpellAvailability.SCROLL),
     WAND(SpellAvailability.WANDS);
 
     private final SpellAvailability availability;

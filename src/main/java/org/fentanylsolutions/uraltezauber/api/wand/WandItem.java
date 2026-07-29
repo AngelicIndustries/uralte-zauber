@@ -4,11 +4,12 @@ import net.minecraft.item.ItemStack;
 
 import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
+import org.fentanylsolutions.uraltezauber.api.workbench.ArcaneWorkbenchItem;
 
 /**
  * Casting contract for wand items supplied by Uralte Zauber or an add-on.
  */
-public interface WandItem {
+public interface WandItem extends ArcaneWorkbenchItem {
 
     int FULL_MANA_BAR_COLOR = 0xff8bfe;
     int EMPTY_MANA_BAR_COLOR = 0x8e2ee4;
@@ -16,6 +17,11 @@ public interface WandItem {
     int getManaCapacity(ItemStack stack);
 
     int getSpellSlotCount(ItemStack stack);
+
+    @Override
+    default int getWorkbenchSpellSlotCount(ItemStack stack) {
+        return getSpellSlotCount(stack);
+    }
 
     SpellTier getTier(ItemStack stack);
 

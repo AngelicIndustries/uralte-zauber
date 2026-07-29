@@ -65,4 +65,20 @@ public class ArcaneWorkbenchItemHandlerTest {
         assertNull(handler.getStackInSlot(TileEntityArcaneWorkbench.WAND_SLOT));
         assertFalse(handler.isItemValid(TileEntityArcaneWorkbench.CRYSTAL_SLOT, wand));
     }
+
+    @Test
+    public void blankScrollStacksFitTheCentreButBoundScrollsCannotBeInserted() {
+        TileEntityArcaneWorkbench workbench = new TileEntityArcaneWorkbench();
+        ArcaneWorkbenchItemHandler handler = workbench.getItemHandler();
+        ItemStack blanks = new ItemStack(ModItems.BLANK_SCROLL, 8);
+
+        assertNull(handler.insertItem(TileEntityArcaneWorkbench.CENTER_SLOT, blanks, false));
+        assertEquals(8, handler.getStackInSlot(TileEntityArcaneWorkbench.CENTER_SLOT).stackSize);
+
+        handler.extractItem(TileEntityArcaneWorkbench.CENTER_SLOT, 8, false);
+        ItemStack bound = ModItems.SPELL_SCROLL
+            .createStack(new net.minecraft.util.ResourceLocation("uraltezauber", "magic_missile"));
+        assertSame(bound, handler.insertItem(TileEntityArcaneWorkbench.CENTER_SLOT, bound, false));
+        assertNull(handler.getStackInSlot(TileEntityArcaneWorkbench.CENTER_SLOT));
+    }
 }

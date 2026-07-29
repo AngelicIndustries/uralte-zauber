@@ -1,5 +1,6 @@
 package org.fentanylsolutions.uraltezauber.client.render;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemRenderer;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
@@ -11,7 +12,7 @@ import net.minecraft.util.IIcon;
 import net.minecraft.util.ResourceLocation;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
-import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.api.workbench.ArcaneWorkbenchItem;
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityArcaneWorkbench;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
@@ -27,12 +28,14 @@ public final class TileEntityArcaneWorkbenchRenderer extends TileEntitySpecialRe
     private static final ResourceLocation RUNE_TEXTURE = new ResourceLocation(
         UralteZauber.MODID,
         "textures/entity/arcane_workbench_rune.png");
+    private static final ResourceLocation ITEM_GLINT_TEXTURE = new ResourceLocation(
+        "textures/misc/enchanted_item_glint.png");
 
     @Override
     public void renderTileEntityAt(TileEntity tileEntity, double x, double y, double z, float partialTicks) {
         TileEntityArcaneWorkbench workbench = (TileEntityArcaneWorkbench) tileEntity;
-        ItemStack wand = workbench.getStackInSlot(TileEntityArcaneWorkbench.WAND_SLOT);
-        if (wand == null || !(wand.getItem() instanceof WandItem)) {
+        ItemStack centre = workbench.getStackInSlot(TileEntityArcaneWorkbench.CENTER_SLOT);
+        if (centre == null || !(centre.getItem() instanceof ArcaneWorkbenchItem)) {
             return;
         }
 
@@ -41,7 +44,7 @@ public final class TileEntityArcaneWorkbenchRenderer extends TileEntitySpecialRe
             GL11.glTranslatef((float) x + 0.5f, (float) y + 1.5f, (float) z + 0.5f);
             GL11.glRotatef(180, 0, 0, 1);
             renderRune(workbench, partialTicks);
-            renderFloatingItems(workbench, wand, x, z, partialTicks);
+            renderFloatingItems(workbench, centre, x, z, partialTicks);
         } finally {
             GL11.glColor4f(1, 1, 1, 1);
             GL11.glPopMatrix();
@@ -86,7 +89,7 @@ public final class TileEntityArcaneWorkbenchRenderer extends TileEntitySpecialRe
         }
     }
 
-    private void renderFloatingItems(TileEntityArcaneWorkbench workbench, ItemStack wand, double x, double z,
+    private void renderFloatingItems(TileEntityArcaneWorkbench workbench, ItemStack centre, double x, double z,
         float partialTicks) {
         boolean blending = GL11.glIsEnabled(GL11.GL_BLEND);
         boolean culling = GL11.glIsEnabled(GL11.GL_CULL_FACE);
@@ -101,7 +104,7 @@ public final class TileEntityArcaneWorkbenchRenderer extends TileEntitySpecialRe
             GL11.glEnable(GL11.GL_CULL_FACE);
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-            renderWand(workbench, wand, partialTicks);
+            renderCentreItem(workbench, centre, partialTicks);
             renderOrbitingBooks(workbench, viewAngle, partialTicks);
         } finally {
             setEnabled(GL11.GL_BLEND, blending);
@@ -113,7 +116,7 @@ public final class TileEntityArcaneWorkbenchRenderer extends TileEntitySpecialRe
         }
     }
 
-    private void renderWand(TileEntityArcaneWorkbench workbench, ItemStack wand, float partialTicks) {
+    private void renderCentreItem(TileEntityArcaneWorkbench workbench, ItemStack centre, float partialTicks) {
         GL11.glPushMatrix();
         try {
             GL11.glRotatef(90, 1, 0, 0);
@@ -121,7 +124,7 @@ public final class TileEntityArcaneWorkbenchRenderer extends TileEntitySpecialRe
             float bob = 0.56f + 0.05f * (float) Math.sin((workbench.getRenderTicks() + partialTicks) / 15.0);
             GL11.glTranslatef(0, 0, bob);
             GL11.glScalef(0.75f, 0.75f, 0.75f);
-            renderItemIcon(wand);
+            renderItemIcon(centre);
         } finally {
             GL11.glPopMatrix();
         }
@@ -191,8 +194,54 @@ public final class TileEntityArcaneWorkbenchRenderer extends TileEntitySpecialRe
                 icon.getIconWidth(),
                 icon.getIconHeight(),
                 0.0625f);
+            if (stack.hasEffect(pass)) {
+                renderEnchantmentGlint();
+                bindTexture(TextureMap.locationItemsTexture);
+            }
         }
         GL11.glColor4f(1, 1, 1, 1);
+    }
+
+    private void renderEnchantmentGlint() {
+        boolean lighting = GL11.glIsEnabled(GL11.GL_LIGHTING);
+        boolean blending = GL11.glIsEnabled(GL11.GL_BLEND);
+        int blendSource = GL11.glGetInteger(GL11.GL_BLEND_SRC);
+        int blendDestination = GL11.glGetInteger(GL11.GL_BLEND_DST);
+        int depthFunction = GL11.glGetInteger(GL11.GL_DEPTH_FUNC);
+
+        try {
+            GL11.glDepthFunc(GL11.GL_EQUAL);
+            GL11.glDisable(GL11.GL_LIGHTING);
+            GL11.glEnable(GL11.GL_BLEND);
+            GL11.glBlendFunc(GL11.GL_SRC_COLOR, GL11.GL_ONE);
+            bindTexture(ITEM_GLINT_TEXTURE);
+
+            float brightness = 0.76f;
+            GL11.glColor4f(0.5f * brightness, 0.25f * brightness, 0.8f * brightness, 1);
+            GL11.glMatrixMode(GL11.GL_TEXTURE);
+            renderGlintLayer(3000, 1, -50);
+            renderGlintLayer(4873, -1, 10);
+        } finally {
+            GL11.glMatrixMode(GL11.GL_MODELVIEW);
+            GL11.glDepthFunc(depthFunction);
+            setEnabled(GL11.GL_LIGHTING, lighting);
+            setEnabled(GL11.GL_BLEND, blending);
+            GL11.glBlendFunc(blendSource, blendDestination);
+            GL11.glColor4f(1, 1, 1, 1);
+        }
+    }
+
+    private static void renderGlintLayer(long period, int direction, float rotation) {
+        GL11.glPushMatrix();
+        try {
+            GL11.glScalef(0.125f, 0.125f, 0.125f);
+            float offset = (float) (Minecraft.getSystemTime() % period) / period * 8;
+            GL11.glTranslatef(direction * offset, 0, 0);
+            GL11.glRotatef(rotation, 0, 0, 1);
+            ItemRenderer.renderItemIn2D(Tessellator.instance, 0, 0, 1, 1, 256, 256, 0.0625f);
+        } finally {
+            GL11.glPopMatrix();
+        }
     }
 
     private static void setEnabled(int capability, boolean enabled) {

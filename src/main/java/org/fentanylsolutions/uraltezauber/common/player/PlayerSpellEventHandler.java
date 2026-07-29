@@ -50,7 +50,7 @@ public final class PlayerSpellEventHandler {
     @SubscribeEvent
     public void onPlayerLogout(cpw.mods.fml.common.gameevent.PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.player instanceof net.minecraft.entity.player.EntityPlayerMP player) {
-            SpellCasting.stopContinuousHeldWand(player);
+            SpellCasting.stopContinuousHeldItem(player);
         }
         PlayerSpellData data = PlayerSpellData.get(event.player);
         if (data != null) {
@@ -78,7 +78,7 @@ public final class PlayerSpellEventHandler {
 
     private static void stopContinuousCast(EntityPlayer player) {
         if (player instanceof net.minecraft.entity.player.EntityPlayerMP serverPlayer) {
-            SpellCasting.stopContinuousHeldWand(serverPlayer);
+            SpellCasting.stopContinuousHeldItem(serverPlayer);
         }
     }
 

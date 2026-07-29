@@ -14,17 +14,28 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.ResourceLocation;
 
 import org.fentanylsolutions.uraltezauber.api.mana.ManaSourceItem;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellAvailability;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
 import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookItem;
+import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.api.workbench.ArcaneWorkbenchItem;
+import org.fentanylsolutions.uraltezauber.api.workbench.ScrollBindingCosts;
 import org.fentanylsolutions.uraltezauber.api.workbench.WandBindingResult;
 import org.fentanylsolutions.uraltezauber.api.workbench.WandBindingResult.Status;
 import org.fentanylsolutions.uraltezauber.api.workbench.WandRechargeResult;
 import org.fentanylsolutions.uraltezauber.api.workbench.WandRecharging;
 import org.fentanylsolutions.uraltezauber.api.workbench.WandSpellBinding;
+import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.gui.ArcaneWorkbenchGui;
 import org.fentanylsolutions.uraltezauber.common.gui.ArcaneWorkbenchItemHandler;
+import org.fentanylsolutions.uraltezauber.common.item.ItemBlankScroll;
+import org.fentanylsolutions.uraltezauber.common.item.ItemSpellScroll;
+import org.fentanylsolutions.uraltezauber.common.item.ModItems;
+import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.protection.BlockInteractions;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 
@@ -44,6 +55,7 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
     public static final int BOOK_SLOT_COUNT = 8;
     public static final int CRYSTAL_SLOT = 8;
     public static final int WAND_SLOT = 9;
+    public static final int CENTER_SLOT = WAND_SLOT;
     public static final int UPGRADE_SLOT = 10;
     public static final int INVENTORY_SIZE = 11;
 
@@ -131,6 +143,66 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
             return;
         }
         rechargeWand(player);
+    }
+
+    public void applyWorkbenchItem(EntityPlayer player) {
+        if (inventory[CENTER_SLOT] == null) {
+            return;
+        }
+        if (inventory[CENTER_SLOT].getItem() instanceof WandItem) {
+            applyWand(player);
+        } else if (inventory[CENTER_SLOT].getItem() instanceof ItemBlankScroll) {
+            bindScroll(player);
+        }
+    }
+
+    public boolean bindScroll(EntityPlayer player) {
+        if (worldObj == null || worldObj.isRemote || !canPlayerUse(player)) {
+            return false;
+        }
+        ItemStack blankScrolls = inventory[CENTER_SLOT];
+        ItemStack bookStack = inventory[FIRST_BOOK_SLOT];
+        ItemStack crystalStack = inventory[CRYSTAL_SLOT];
+        if (blankScrolls == null || !(blankScrolls.getItem() instanceof ItemBlankScroll)
+            || bookStack == null
+            || !(bookStack.getItem() instanceof SpellBookItem spellBook)
+            || crystalStack == null
+            || !(crystalStack.getItem() instanceof ManaSourceItem manaSource)) {
+            return false;
+        }
+        ResourceLocation spellId = spellBook.getSpellId(bookStack);
+        SpellDefinition definition = spellId == null ? null
+            : SpellDataManager.current()
+                .get(spellId);
+        if (definition == null || WandData.EMPTY_SPELL.equals(spellId)
+            || !definition.isAvailableFrom(SpellAvailability.SCROLL)
+            || !SpellDiscovery.isVisibleTo(player, spellId)) {
+            return false;
+        }
+
+        int manaPerCrystal = manaSource.getManaValue(crystalStack);
+        if (manaPerCrystal <= 0) {
+            return false;
+        }
+        long totalCost = ScrollBindingCosts.totalMana(
+            definition.getManaCost(),
+            blankScrolls.stackSize,
+            SpellCasting.isContinuousSpell(spellId),
+            ItemSpellScroll.CASTING_TIME);
+        int crystalsRequired = ScrollBindingCosts.sourceItemsRequired(totalCost, manaPerCrystal);
+        if (crystalStack.stackSize < crystalsRequired) {
+            return false;
+        }
+
+        ItemStack output = ModItems.SPELL_SCROLL.createStack(spellId);
+        output.stackSize = blankScrolls.stackSize;
+        inventory[CENTER_SLOT] = output;
+        crystalStack.stackSize -= crystalsRequired;
+        if (crystalStack.stackSize <= 0) {
+            inventory[CRYSTAL_SLOT] = null;
+        }
+        markChanged();
+        return true;
     }
 
     public WandBindingResult clearWand(EntityPlayer player) {
@@ -248,8 +320,8 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
             stack = null;
         }
         inventory[slot] = stack;
-        if (stack != null && stack.stackSize > getSlotLimit(slot)) {
-            stack.stackSize = getSlotLimit(slot);
+        if (stack != null) {
+            stack.stackSize = Math.min(stack.stackSize, Math.min(getSlotLimit(slot), stack.getMaxStackSize()));
         }
         markChanged();
     }
@@ -270,7 +342,7 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
     }
 
     public int getSlotLimit(int slot) {
-        return slot == CRYSTAL_SLOT ? getInventoryStackLimit() : 1;
+        return slot == CRYSTAL_SLOT || slot == CENTER_SLOT ? getInventoryStackLimit() : 1;
     }
 
     @Override
@@ -290,11 +362,12 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
             return false;
         }
         if (slot >= FIRST_BOOK_SLOT && slot < FIRST_BOOK_SLOT + BOOK_SLOT_COUNT) {
-            int wandSlots = getSpellSlotCount(inventory[WAND_SLOT]);
-            return stack.getItem() instanceof SpellBookItem && slot - FIRST_BOOK_SLOT < wandSlots;
+            int spellSlots = getSpellSlotCount(inventory[CENTER_SLOT]);
+            return stack.getItem() instanceof SpellBookItem && slot - FIRST_BOOK_SLOT < spellSlots;
         }
-        if (slot == WAND_SLOT) {
-            return stack.getItem() instanceof WandItem;
+        if (slot == CENTER_SLOT) {
+            return stack.getItem() instanceof ArcaneWorkbenchItem workbenchItem
+                && workbenchItem.canPlaceInArcaneWorkbench(stack);
         }
         if (slot == CRYSTAL_SLOT) {
             return stack.getItem() instanceof ManaSourceItem source && source.getManaValue(stack) > 0;
@@ -316,7 +389,7 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
             }
             ItemStack stack = ItemStack.loadItemStackFromNBT(itemTag);
             if (stack != null && stack.stackSize > 0) {
-                stack.stackSize = Math.min(stack.stackSize, getSlotLimit(slot));
+                stack.stackSize = Math.min(stack.stackSize, Math.min(getSlotLimit(slot), stack.getMaxStackSize()));
                 inventory[slot] = stack;
             }
         }
@@ -364,10 +437,10 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
     }
 
     private int getSpellSlotCount(ItemStack stack) {
-        if (stack == null || !(stack.getItem() instanceof WandItem wand)) {
+        if (stack == null || !(stack.getItem() instanceof ArcaneWorkbenchItem workbenchItem)) {
             return 0;
         }
-        return Math.max(0, wand.getSpellSlotCount(stack));
+        return Math.max(0, workbenchItem.getWorkbenchSpellSlotCount(stack));
     }
 
     private void markChanged() {

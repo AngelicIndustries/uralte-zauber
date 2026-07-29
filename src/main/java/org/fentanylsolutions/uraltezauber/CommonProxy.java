@@ -12,6 +12,7 @@ import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.command.CommandCastSpell;
 import org.fentanylsolutions.uraltezauber.common.command.CommandDiscoverSpell;
 import org.fentanylsolutions.uraltezauber.common.command.CommandSpellBook;
+import org.fentanylsolutions.uraltezauber.common.command.CommandSpellScroll;
 import org.fentanylsolutions.uraltezauber.common.command.CommandWand;
 import org.fentanylsolutions.uraltezauber.common.compat.CompatManager;
 import org.fentanylsolutions.uraltezauber.common.effect.FrostEffectHandler;
@@ -74,6 +75,7 @@ public class CommonProxy {
         event.registerServerCommand(new CommandCastSpell());
         event.registerServerCommand(new CommandDiscoverSpell());
         event.registerServerCommand(new CommandSpellBook());
+        event.registerServerCommand(new CommandSpellScroll());
         event.registerServerCommand(new CommandWand());
     }
 

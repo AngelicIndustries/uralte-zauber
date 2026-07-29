@@ -100,12 +100,15 @@ public class PlayerSpellDataTest {
         sync.setTag("discovered", stringList(FIRST.toString()));
         sync.setString("activeSpell", SECOND.toString());
         sync.setInteger("activeTicks", 3);
+        sync.setInteger("scrollCooldown", 9);
         populated.readSyncData(sync, snapshot(2));
 
         NBTTagCompound persistent = populated.writePersistentData();
         assertTrue(persistent.hasKey("discovered", NBT.TAG_LIST));
         assertFalse(persistent.hasKey("activeSpell"));
         assertFalse(persistent.hasKey("activeTicks"));
+        assertFalse(persistent.hasKey("scrollCooldown"));
+        assertEquals(9, populated.getScrollCooldown());
     }
 
     @Test
@@ -127,6 +130,22 @@ public class PlayerSpellDataTest {
         assertEquals(1, clone.getCooldown(FIRST));
         assertNull(clone.getActiveSpell());
         assertEquals(0, clone.getActiveTicks());
+        assertEquals(0, clone.getScrollCooldown());
+    }
+
+    @Test
+    public void scrollCooldownIsSharedTransientAndTicksOnBothSides() {
+        PlayerSpellData data = new PlayerSpellData();
+        NBTTagCompound sync = new NBTTagCompound();
+        sync.setInteger("version", PlayerSpellData.DATA_VERSION);
+        sync.setInteger("scrollCooldown", 3);
+        data.readSyncData(sync, snapshot(2));
+
+        assertEquals(3, data.getScrollCooldown());
+        data.tick();
+        assertEquals(2, data.getScrollCooldown());
+        data.setScrollCooldown(-4);
+        assertEquals(0, data.getScrollCooldown());
     }
 
     @Test

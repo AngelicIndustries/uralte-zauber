@@ -28,6 +28,8 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/items/spell_book.png` | `common/src/main/resources/assets/ebwizardry/textures/item/spell_book.png` | Namespace/path only |
 | `textures/items/spell_book_bookmark.png` | Derived from `common/src/main/resources/assets/ebwizardry/textures/item/spell_book.png` | Gold bookmark pixels extracted as a neutral luminance mask for runtime element tinting |
 | `textures/items/identification_scroll.png` | `common/src/main/resources/assets/ebwizardry/textures/item/identification_scroll.png` | Namespace/path only |
+| `textures/items/scroll.png` | `common/src/main/resources/assets/ebwizardry/textures/item/scroll.png` | Namespace/path only |
+| `textures/items/blank_scroll.png` | `common/src/main/resources/assets/ebwizardry/textures/item/blank_scroll.png` | Namespace/path only |
 | `textures/items/wand_novice.png` | `common/src/main/resources/assets/ebwizardry/textures/item/wand_novice.png` | Namespace/path only |
 | `textures/items/wand_apprentice.png` | `common/src/main/resources/assets/ebwizardry/textures/item/wand_apprentice.png` | Namespace/path only |
 | `textures/blocks/arcane_workbench_top.png` | `common/src/main/resources/assets/ebwizardry/textures/block/arcane_workbench_top.png` | Namespace/path only |
