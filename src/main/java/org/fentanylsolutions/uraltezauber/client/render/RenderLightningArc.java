@@ -19,6 +19,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public final class RenderLightningArc extends Render {
 
+    private static final int FULL_BRIGHTNESS = 0xF000F0;
     private static final double MAX_SEGMENT_LENGTH = 0.6;
     private static final double VERTEX_JITTER = 0.18;
     private static final float FORK_CHANCE = 0.3F;
@@ -100,6 +101,7 @@ public final class RenderLightningArc extends Render {
         double halfWidth, float red, float green, float blue, float alpha) {
         Tessellator tessellator = Tessellator.instance;
         tessellator.startDrawingQuads();
+        tessellator.setBrightness(FULL_BRIGHTNESS);
         tessellator.setColorRGBA_F(red, green, blue, alpha);
         for (int index = 0; index < points.size() - 1; index++) {
             drawRibbon(tessellator, points.get(index), points.get(index + 1), renderX, renderY, renderZ, halfWidth);

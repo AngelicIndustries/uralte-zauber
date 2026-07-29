@@ -12,6 +12,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 public final class EntityHealBuffFX extends Entity {
 
     public static final int LIFETIME = 15;
+    private static final int FULL_BRIGHTNESS = 0xF000F0;
     private static final double RISE_SPEED = 0.162;
 
     private final EntityLivingBase target;
@@ -47,6 +48,11 @@ public final class EntityHealBuffFX extends Entity {
     @Override
     public boolean isInRangeToRenderDist(double distance) {
         return true;
+    }
+
+    @Override
+    public int getBrightnessForRender(float partialTicks) {
+        return FULL_BRIGHTNESS;
     }
 
     @Override

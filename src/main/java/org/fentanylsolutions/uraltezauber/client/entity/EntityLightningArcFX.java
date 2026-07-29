@@ -12,6 +12,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 public final class EntityLightningArcFX extends Entity {
 
     private static final int LIFETIME = 3;
+    private static final int FULL_BRIGHTNESS = 0xF000F0;
 
     private final Entity target;
     private final Vec3 fixedEnd;
@@ -52,6 +53,11 @@ public final class EntityLightningArcFX extends Entity {
     @Override
     public boolean isInRangeToRenderDist(double distance) {
         return true;
+    }
+
+    @Override
+    public int getBrightnessForRender(float partialTicks) {
+        return FULL_BRIGHTNESS;
     }
 
     @Override

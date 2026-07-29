@@ -17,11 +17,14 @@ import cpw.mods.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public final class RenderHealBuff extends Render {
 
+    private static final int FULL_BRIGHTNESS = 0xF000F0;
     private static final ResourceLocation TEXTURE = new ResourceLocation(
         UralteZauber.MODID,
         "textures/particle/buff.png");
     private static final float RADIUS = 0.6F;
     private static final float HALF_HEIGHT = 0.42F;
+    private static final float HALO_SCALE = 1.08F;
+    private static final float CORE_SCALE = 0.985F;
 
     public RenderHealBuff() {
         shadowSize = 0;
@@ -79,21 +82,49 @@ public final class RenderHealBuff extends Render {
     private static void drawHelix(EntityHealBuffFX effect, float progress, float alpha) {
         float lowerV = 0.875F - 0.125F * MathHelper.floor_float(progress * 8 - 0.000001F);
         float upperV = lowerV + 0.125F;
-        float xRadius = effect.isMirrored() ? -RADIUS : RADIUS;
+        float visibleAlpha = Math.max(0, alpha);
+
+        drawHelixLayer(
+            effect,
+            lowerV,
+            upperV,
+            RADIUS * HALO_SCALE,
+            HALF_HEIGHT * HALO_SCALE,
+            1,
+            0.65F,
+            0.08F,
+            visibleAlpha * 0.35F);
+        drawHelixLayer(effect, lowerV, upperV, RADIUS, HALF_HEIGHT, 1, 1, 0.3F, visibleAlpha * 0.85F);
+        drawHelixLayer(
+            effect,
+            lowerV,
+            upperV,
+            RADIUS * CORE_SCALE,
+            HALF_HEIGHT * CORE_SCALE,
+            1,
+            1,
+            0.8F,
+            visibleAlpha * 0.65F);
+    }
+
+    private static void drawHelixLayer(EntityHealBuffFX effect, float lowerV, float upperV, float radius,
+        float halfHeight, float red, float green, float blue, float alpha) {
+        float xRadius = effect.isMirrored() ? -radius : radius;
 
         Tessellator tessellator = Tessellator.instance;
         tessellator.startDrawing(GL11.GL_TRIANGLE_STRIP);
-        tessellator.setColorRGBA_F(1, 1, 0.3F, Math.max(0, alpha));
-        tessellator.addVertexWithUV(-xRadius, -HALF_HEIGHT, -RADIUS, 0, upperV);
-        tessellator.addVertexWithUV(-xRadius, HALF_HEIGHT, -RADIUS, 0, lowerV);
-        tessellator.addVertexWithUV(xRadius, -HALF_HEIGHT, -RADIUS, 0.25, upperV);
-        tessellator.addVertexWithUV(xRadius, HALF_HEIGHT, -RADIUS, 0.25, lowerV);
-        tessellator.addVertexWithUV(xRadius, -HALF_HEIGHT, RADIUS, 0.5, upperV);
-        tessellator.addVertexWithUV(xRadius, HALF_HEIGHT, RADIUS, 0.5, lowerV);
-        tessellator.addVertexWithUV(-xRadius, -HALF_HEIGHT, RADIUS, 0.75, upperV);
-        tessellator.addVertexWithUV(-xRadius, HALF_HEIGHT, RADIUS, 0.75, lowerV);
-        tessellator.addVertexWithUV(-xRadius, -HALF_HEIGHT, -RADIUS, 1, upperV);
-        tessellator.addVertexWithUV(-xRadius, HALF_HEIGHT, -RADIUS, 1, lowerV);
+        tessellator.setBrightness(FULL_BRIGHTNESS);
+        tessellator.setColorRGBA_F(red, green, blue, alpha);
+        tessellator.addVertexWithUV(-xRadius, -halfHeight, -radius, 0, upperV);
+        tessellator.addVertexWithUV(-xRadius, halfHeight, -radius, 0, lowerV);
+        tessellator.addVertexWithUV(xRadius, -halfHeight, -radius, 0.25, upperV);
+        tessellator.addVertexWithUV(xRadius, halfHeight, -radius, 0.25, lowerV);
+        tessellator.addVertexWithUV(xRadius, -halfHeight, radius, 0.5, upperV);
+        tessellator.addVertexWithUV(xRadius, halfHeight, radius, 0.5, lowerV);
+        tessellator.addVertexWithUV(-xRadius, -halfHeight, radius, 0.75, upperV);
+        tessellator.addVertexWithUV(-xRadius, halfHeight, radius, 0.75, lowerV);
+        tessellator.addVertexWithUV(-xRadius, -halfHeight, -radius, 1, upperV);
+        tessellator.addVertexWithUV(-xRadius, halfHeight, -radius, 1, lowerV);
         tessellator.draw();
     }
 
