@@ -43,6 +43,16 @@ public class RayCastingTest {
     }
 
     @Test
+    public void aimAssistExpandsLivingTargetsOnlyWhenRequested() {
+        EntityZombie target = zombieAt(4, 0, 0.9);
+        Vec3 origin = Vec3.createVectorHelper(0, 1, 0);
+        Vec3 end = Vec3.createVectorHelper(10, 1, 0);
+
+        assertNull(RayCasting.nearestEntityHit(origin, end, Collections.singletonList(target)));
+        assertSame(target, RayCasting.nearestEntityHit(origin, end, Collections.singletonList(target), 0.6F).entityHit);
+    }
+
+    @Test
     public void visualOffsetStillTerminatesAtAuthoritativeHitPoint() {
         EntityZombie caster = zombieAt(0, 0, 0);
         Vec3 targetOrigin = Vec3.createVectorHelper(0, caster.getEyeHeight(), 0);

@@ -7,10 +7,12 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 
+import org.fentanylsolutions.uraltezauber.client.entity.EntityLightningArcFX;
 import org.fentanylsolutions.uraltezauber.client.gui.WandHud;
 import org.fentanylsolutions.uraltezauber.client.input.WandControls;
 import org.fentanylsolutions.uraltezauber.client.particle.MagicMissileEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.RaySpellEffects;
+import org.fentanylsolutions.uraltezauber.client.render.RenderLightningArc;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicMissile;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenchRenderer;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
@@ -50,6 +52,7 @@ public class ClientProxy extends CommonProxy {
         WandHud.init();
         MinecraftForge.EVENT_BUS.register(MagicMissileEffects.INSTANCE);
         RenderingRegistry.registerEntityRenderingHandler(EntityMagicMissile.class, new RenderMagicMissile());
+        RenderingRegistry.registerEntityRenderingHandler(EntityLightningArcFX.class, new RenderLightningArc());
         ClientRegistry
             .bindTileEntitySpecialRenderer(TileEntityArcaneWorkbench.class, new TileEntityArcaneWorkbenchRenderer());
     }
@@ -106,8 +109,9 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
-    public void handleSpellRayEffect(ResourceLocation effectId, Vec3 origin, Vec3 direction, double distance) {
+    public void handleSpellRayEffect(ResourceLocation effectId, Vec3 origin, Vec3 direction, double distance,
+        int targetEntityId) {
         Minecraft.getMinecraft()
-            .func_152344_a(() -> RaySpellEffects.spawn(effectId, origin, direction, distance));
+            .func_152344_a(() -> RaySpellEffects.spawn(effectId, origin, direction, distance, targetEntityId));
     }
 }

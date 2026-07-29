@@ -3,9 +3,11 @@ package org.fentanylsolutions.uraltezauber.common.damage;
 import java.util.Objects;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.monster.EntityCreeper;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.ResourceLocation;
 
+import org.fentanylsolutions.uraltezauber.api.damage.ISpellDamageSource;
 import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
 import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 import org.fentanylsolutions.uraltezauber.common.ownership.SpellOwnership;
@@ -110,7 +112,15 @@ public final class SpellDamage {
         if (!canAffect(owner, target)) {
             return false;
         }
-        return target.attackEntityFrom(source, amount);
+        boolean damaged = target.attackEntityFrom(source, amount);
+        if (damaged && source instanceof ISpellDamageSource spellSource
+            && spellSource.getSpellDamageType() == SpellDamageType.SHOCK
+            && target instanceof EntityCreeper creeper
+            && !creeper.getPowered()) {
+            creeper.getDataWatcher()
+                .updateObject(17, Byte.valueOf((byte) 1));
+        }
+        return damaged;
     }
 
     private SpellDamage() {}

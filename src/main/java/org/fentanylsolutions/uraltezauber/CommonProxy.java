@@ -83,5 +83,6 @@ public class CommonProxy {
 
     public void spawnMagicMissileImpact(EntityMagicMissile missile, MovingObjectPosition impact) {}
 
-    public void handleSpellRayEffect(ResourceLocation effectId, Vec3 origin, Vec3 direction, double distance) {}
+    public void handleSpellRayEffect(ResourceLocation effectId, Vec3 origin, Vec3 direction, double distance,
+        int targetEntityId) {}
 }

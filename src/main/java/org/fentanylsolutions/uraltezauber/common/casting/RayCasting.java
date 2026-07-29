@@ -21,17 +21,25 @@ public final class RayCasting {
     private static final double SEARCH_PADDING = 1;
 
     public static SpellRayTrace trace(EntityLivingBase caster, double range) {
-        return trace(caster, range, false, true);
+        return trace(caster, range, false, true, 0);
     }
 
     public static SpellRayTrace trace(EntityLivingBase caster, double range, boolean hitLiquids,
         boolean ignoreUncollidables) {
+        return trace(caster, range, hitLiquids, ignoreUncollidables, 0);
+    }
+
+    public static SpellRayTrace trace(EntityLivingBase caster, double range, boolean hitLiquids,
+        boolean ignoreUncollidables, float aimAssist) {
         Objects.requireNonNull(caster, "caster");
         if (caster.worldObj == null || caster.worldObj.isRemote) {
             throw new IllegalArgumentException("Spell rays can only be traced in a server world");
         }
         if (!Double.isFinite(range) || range <= 0) {
             throw new IllegalArgumentException("Spell ray range must be a positive finite number");
+        }
+        if (!Float.isFinite(aimAssist) || aimAssist < 0) {
+            throw new IllegalArgumentException("Aim assist must be a non-negative finite number");
         }
 
         Vec3 direction = caster.getLookVec()
@@ -53,9 +61,9 @@ public final class RayCasting {
                 Math.max(origin.xCoord, end.xCoord),
                 Math.max(origin.yCoord, end.yCoord),
                 Math.max(origin.zCoord, end.zCoord))
-            .expand(SEARCH_PADDING, SEARCH_PADDING, SEARCH_PADDING);
+            .expand(SEARCH_PADDING + aimAssist, SEARCH_PADDING + aimAssist, SEARCH_PADDING + aimAssist);
         List<Entity> candidates = world.getEntitiesWithinAABBExcludingEntity(caster, search);
-        MovingObjectPosition entityHit = nearestEntityHit(origin, entityEnd, candidates);
+        MovingObjectPosition entityHit = nearestEntityHit(origin, entityEnd, candidates, aimAssist);
         MovingObjectPosition hit = entityHit == null ? blockHit : entityHit;
         double distance = hit == null || hit.hitVec == null ? range : origin.distanceTo(hit.hitVec);
         return new SpellRayTrace(origin, direction, hit, distance);
@@ -75,6 +83,11 @@ public final class RayCasting {
     }
 
     static MovingObjectPosition nearestEntityHit(Vec3 origin, Vec3 end, Iterable<? extends Entity> candidates) {
+        return nearestEntityHit(origin, end, candidates, 0);
+    }
+
+    static MovingObjectPosition nearestEntityHit(Vec3 origin, Vec3 end, Iterable<? extends Entity> candidates,
+        float aimAssist) {
         MovingObjectPosition closest = null;
         double closestDistance = origin.distanceTo(end);
         for (Entity candidate : candidates) {
@@ -82,7 +95,9 @@ public final class RayCasting {
                 continue;
             }
             float border = candidate.getCollisionBorderSize();
-            AxisAlignedBB bounds = candidate.boundingBox.expand(border, border, border);
+            float fuzziness = candidate instanceof EntityLivingBase ? aimAssist : 0;
+            AxisAlignedBB bounds = candidate.boundingBox
+                .expand(border + fuzziness, border + fuzziness, border + fuzziness);
             MovingObjectPosition intercept;
             if (bounds.isVecInside(origin)) {
                 intercept = new MovingObjectPosition(candidate, origin);

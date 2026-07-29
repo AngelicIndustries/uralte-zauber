@@ -1,10 +1,12 @@
 package org.fentanylsolutions.uraltezauber.client.particle;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
+import org.fentanylsolutions.uraltezauber.client.entity.EntityLightningArcFX;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 
 import cpw.mods.fml.relauncher.Side;
@@ -16,12 +18,21 @@ public final class RaySpellEffects {
     private static final double PARTICLE_SPACING = 0.85;
     private static final double PARTICLE_JITTER = 0.1;
 
-    public static void spawn(ResourceLocation effectId, Vec3 origin, Vec3 direction, double distance) {
+    public static void spawn(ResourceLocation effectId, Vec3 origin, Vec3 direction, double distance,
+        int targetEntityId) {
         Minecraft minecraft = Minecraft.getMinecraft();
         World world = minecraft.theWorld;
-        if (world == null || !SpellIds.FREEZE.equals(effectId) || MagicMissileEffects.sparkleIcons()[0] == null) {
+        if (world == null) {
             return;
         }
+        if (SpellIds.ARC.equals(effectId)) {
+            spawnArc(minecraft, world, origin, direction, distance, targetEntityId);
+        } else if (SpellIds.FREEZE.equals(effectId) && MagicMissileEffects.sparkleIcons()[0] != null) {
+            spawnFreeze(minecraft, world, origin, direction, distance);
+        }
+    }
+
+    private static void spawnFreeze(Minecraft minecraft, World world, Vec3 origin, Vec3 direction, double distance) {
         for (double position = PARTICLE_SPACING; position <= distance; position += PARTICLE_SPACING) {
             double x = origin.xCoord + position * direction.xCoord
                 + PARTICLE_JITTER * (world.rand.nextDouble() * 2 - 1);
@@ -48,6 +59,48 @@ public final class RaySpellEffects {
                     brightness + 0.1F,
                     1));
             world.spawnParticle("snowshovel", x, y, z, 0, 0, 0);
+        }
+    }
+
+    private static void spawnArc(Minecraft minecraft, World world, Vec3 origin, Vec3 direction, double distance,
+        int targetEntityId) {
+        Entity target = targetEntityId < 0 ? null : world.getEntityByID(targetEntityId);
+        Vec3 end = origin
+            .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
+        world.spawnEntityInWorld(new EntityLightningArcFX(world, origin, end, target));
+        if (MagicMissileEffects.lightningIcons()[0] == null) {
+            return;
+        }
+
+        double centerX = target == null ? end.xCoord : target.posX;
+        double centerY = target == null ? end.yCoord : target.posY + target.height / 2;
+        double centerZ = target == null ? end.zCoord : target.posZ;
+        for (int index = 0; index < 8; index++) {
+            double x = centerX + world.rand.nextDouble() - 0.5;
+            double y = centerY + world.rand.nextDouble() - 0.5;
+            double z = centerZ + world.rand.nextDouble() - 0.5;
+            minecraft.effectRenderer.addEffect(
+                new EntityMagicSparkleFX(
+                    world,
+                    x,
+                    y,
+                    z,
+                    0,
+                    0,
+                    0,
+                    3,
+                    MagicMissileEffects.lightningIcons(),
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1).scale(1.4F));
+
+            x = centerX + world.rand.nextDouble() - 0.5;
+            y = centerY + world.rand.nextDouble() - 0.5;
+            z = centerZ + world.rand.nextDouble() - 0.5;
+            world.spawnParticle("largesmoke", x, y, z, 0, 0, 0);
         }
     }
 

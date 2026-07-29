@@ -26,6 +26,7 @@ public final class PacketSpellRayEffect implements IMessage {
     private double directionY;
     private double directionZ;
     private double distance;
+    private int targetEntityId;
 
     @SuppressWarnings("unused")
     public PacketSpellRayEffect() {}
@@ -42,6 +43,9 @@ public final class PacketSpellRayEffect implements IMessage {
         directionY = direction.yCoord;
         directionZ = direction.zCoord;
         distance = trace.getDistance();
+        targetEntityId = trace.getHit() != null && trace.getHit().entityHit != null
+            ? trace.getHit().entityHit.getEntityId()
+            : -1;
     }
 
     @Override
@@ -55,6 +59,7 @@ public final class PacketSpellRayEffect implements IMessage {
         directionY = buffer.readDouble();
         directionZ = buffer.readDouble();
         distance = buffer.readDouble();
+        targetEntityId = buffer.readInt();
     }
 
     @Override
@@ -68,6 +73,7 @@ public final class PacketSpellRayEffect implements IMessage {
         buffer.writeDouble(directionY);
         buffer.writeDouble(directionZ);
         buffer.writeDouble(distance);
+        buffer.writeInt(targetEntityId);
     }
 
     ResourceLocation validatedEffectId() {
@@ -101,6 +107,10 @@ public final class PacketSpellRayEffect implements IMessage {
         return distance;
     }
 
+    int targetEntityId() {
+        return targetEntityId;
+    }
+
     private static boolean finite(double... values) {
         for (double value : values) {
             if (!Double.isFinite(value)) {
@@ -116,7 +126,12 @@ public final class PacketSpellRayEffect implements IMessage {
         public IMessage onMessage(PacketSpellRayEffect message, MessageContext context) {
             ResourceLocation id = message.validatedEffectId();
             if (id != null) {
-                UralteZauber.proxy.handleSpellRayEffect(id, message.origin(), message.direction(), message.distance());
+                UralteZauber.proxy.handleSpellRayEffect(
+                    id,
+                    message.origin(),
+                    message.direction(),
+                    message.distance(),
+                    message.targetEntityId());
             }
             return null;
         }

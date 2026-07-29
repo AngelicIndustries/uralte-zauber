@@ -67,6 +67,11 @@ final class EntityMagicSparkleFX extends EntityFX {
         return 1;
     }
 
+    EntityMagicSparkleFX scale(float multiplier) {
+        particleScale *= multiplier;
+        return this;
+    }
+
     private static float mix(float first, float second, float proportion) {
         return first + (second - first) * proportion;
     }

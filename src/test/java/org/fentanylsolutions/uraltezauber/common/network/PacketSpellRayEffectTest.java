@@ -19,6 +19,7 @@ public class PacketSpellRayEffectTest {
 
         assertEquals(SpellIds.FREEZE, packet.validatedEffectId());
         assertEquals(10, packet.distance(), 0);
+        assertEquals(-1, packet.targetEntityId());
     }
 
     @Test

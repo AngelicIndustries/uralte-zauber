@@ -13,6 +13,7 @@ public final class SpellIds {
     public static final ResourceLocation MAGIC_MISSILE = WandData.DEFAULT_SPELL;
     public static final ResourceLocation IGNITE = id("ignite");
     public static final ResourceLocation FREEZE = id("freeze");
+    public static final ResourceLocation ARC = id("arc");
     public static final ResourceLocation NONE = WandData.EMPTY_SPELL;
 
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");

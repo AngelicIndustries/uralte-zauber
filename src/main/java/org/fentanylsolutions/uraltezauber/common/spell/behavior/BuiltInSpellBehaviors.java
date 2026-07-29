@@ -9,6 +9,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.MAGIC_MISSILE, new MagicMissileBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.IGNITE, new IgniteBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.FREEZE, new FreezeBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.ARC, new ArcBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

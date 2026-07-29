@@ -30,5 +30,13 @@
     "sounds": [
       "uraltezauber:ice"
     ]
+  },
+  "spell.arc": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:arc1",
+      "uraltezauber:arc2",
+      "uraltezauber:arc3"
+    ]
   }
 }
