@@ -14,12 +14,15 @@ import org.fentanylsolutions.uraltezauber.client.gui.WandHud;
 import org.fentanylsolutions.uraltezauber.client.input.WandControls;
 import org.fentanylsolutions.uraltezauber.client.particle.HealEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MagicMissileEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.MinionEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.RaySpellEffects;
 import org.fentanylsolutions.uraltezauber.client.render.RenderHealBuff;
 import org.fentanylsolutions.uraltezauber.client.render.RenderLightningArc;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicMissile;
+import org.fentanylsolutions.uraltezauber.client.render.RenderZombieMinion;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenchRenderer;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityZombieMinion;
 import org.fentanylsolutions.uraltezauber.common.network.NetworkProtocol;
 import org.fentanylsolutions.uraltezauber.common.network.PacketPlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
@@ -57,6 +60,7 @@ public class ClientProxy extends CommonProxy {
         WandHud.init();
         MinecraftForge.EVENT_BUS.register(MagicMissileEffects.INSTANCE);
         RenderingRegistry.registerEntityRenderingHandler(EntityMagicMissile.class, new RenderMagicMissile());
+        RenderingRegistry.registerEntityRenderingHandler(EntityZombieMinion.class, new RenderZombieMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntityLightningArcFX.class, new RenderLightningArc());
         RenderingRegistry.registerEntityRenderingHandler(EntityHealBuffFX.class, new RenderHealBuff());
         ClientRegistry
@@ -112,6 +116,11 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void spawnMagicMissileImpact(EntityMagicMissile missile, net.minecraft.util.MovingObjectPosition impact) {
         MagicMissileEffects.spawnImpact(missile, impact);
+    }
+
+    @Override
+    public void spawnMinionAmbientParticle(EntityZombieMinion minion) {
+        MinionEffects.spawnAmbient(minion);
     }
 
     @Override

@@ -1,0 +1,113 @@
+package org.fentanylsolutions.uraltezauber.common.minion;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.MathHelper;
+import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.Vec3;
+import net.minecraft.world.World;
+
+/**
+ * Finds visible floor spaces around a caster before a summoning spell commits.
+ */
+public final class MinionSpawnFinder {
+
+    public static List<SpawnPosition> find(EntityLivingBase caster, int horizontalRange, int count) {
+        if (horizontalRange < 0 || count <= 0) {
+            return Collections.emptyList();
+        }
+
+        World world = caster.worldObj;
+        int originX = MathHelper.floor_double(caster.posX);
+        int originY = MathHelper.floor_double(caster.boundingBox.minY);
+        int originZ = MathHelper.floor_double(caster.posZ);
+        int verticalRange = Math.max(1, horizontalRange * 2);
+        Vec3 origin = Vec3.createVectorHelper(caster.posX, caster.boundingBox.minY + 0.5, caster.posZ);
+        List<SpawnPosition> candidates = new ArrayList<>();
+
+        for (int offsetX = -horizontalRange; offsetX <= horizontalRange; offsetX++) {
+            for (int offsetZ = -horizontalRange; offsetZ <= horizontalRange; offsetZ++) {
+                int x = originX + offsetX;
+                int z = originZ + offsetZ;
+                Integer y = nearestFloor(world, x, originY, z, verticalRange);
+                if (y == null) {
+                    continue;
+                }
+                Vec3 destination = Vec3.createVectorHelper(x + 0.5, y + 0.5, z + 0.5);
+                Vec3 rayOrigin = Vec3.createVectorHelper(origin.xCoord, origin.yCoord, origin.zCoord);
+                MovingObjectPosition obstruction = world.func_147447_a(rayOrigin, destination, false, true, false);
+                if (obstruction == null) {
+                    AxisAlignedBB bounds = AxisAlignedBB.getBoundingBox(x + 0.2, y, z + 0.2, x + 0.8, y + 1.8, z + 0.8);
+                    if (world.checkNoEntityCollision(bounds) && world.getCollidingBoundingBoxes(caster, bounds)
+                        .isEmpty() && !world.isAnyLiquid(bounds)) {
+                        candidates.add(new SpawnPosition(x, y, z));
+                    }
+                }
+            }
+        }
+
+        Collections.shuffle(candidates, world.rand);
+        if (candidates.size() > count) {
+            return new ArrayList<>(candidates.subList(0, count));
+        }
+        return candidates;
+    }
+
+    private static Integer nearestFloor(World world, int x, int originY, int z, int range) {
+        for (int distance = 0; distance <= range; distance++) {
+            int down = originY - distance;
+            if (isFloorSpace(world, x, down, z)) {
+                return down;
+            }
+            if (distance > 0) {
+                int up = originY + distance;
+                if (isFloorSpace(world, x, up, z)) {
+                    return up;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean isFloorSpace(World world, int x, int y, int z) {
+        return y > 0 && y < world.getHeight() - 1
+            && World.doesBlockHaveSolidTopSurface(world, x, y - 1, z)
+            && !world.getBlock(x, y, z)
+                .getMaterial()
+                .blocksMovement()
+            && !world.getBlock(x, y + 1, z)
+                .getMaterial()
+                .blocksMovement();
+    }
+
+    public static final class SpawnPosition {
+
+        private final int x;
+        private final int y;
+        private final int z;
+
+        private SpawnPosition(int x, int y, int z) {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+        }
+
+        public int x() {
+            return x;
+        }
+
+        public int y() {
+            return y;
+        }
+
+        public int z() {
+            return z;
+        }
+    }
+
+    private MinionSpawnFinder() {}
+}

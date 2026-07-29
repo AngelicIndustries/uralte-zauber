@@ -44,5 +44,12 @@
     "sounds": [
       "uraltezauber:heal"
     ]
+  },
+  "spell.summon_zombie": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:summon1",
+      "uraltezauber:summon2"
+    ]
   }
 }

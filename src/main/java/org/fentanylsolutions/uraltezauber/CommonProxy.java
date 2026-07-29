@@ -14,6 +14,7 @@ import org.fentanylsolutions.uraltezauber.common.compat.CompatManager;
 import org.fentanylsolutions.uraltezauber.common.effect.FrostEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.ModPotions;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityZombieMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.ModEntities;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.network.PacketPlayerSpellData;
@@ -82,6 +83,8 @@ public class CommonProxy {
     public void spawnMagicMissileTrail(EntityMagicMissile missile) {}
 
     public void spawnMagicMissileImpact(EntityMagicMissile missile, MovingObjectPosition impact) {}
+
+    public void spawnMinionAmbientParticle(EntityZombieMinion minion) {}
 
     public void handleSpellRayEffect(ResourceLocation effectId, Vec3 origin, Vec3 direction, double distance,
         int targetEntityId) {}

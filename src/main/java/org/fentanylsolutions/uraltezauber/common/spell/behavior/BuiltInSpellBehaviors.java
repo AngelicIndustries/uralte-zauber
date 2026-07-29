@@ -10,6 +10,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.IGNITE, new IgniteBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.FREEZE, new FreezeBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.ARC, new ArcBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.SUMMON_ZOMBIE, new SummonZombieBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.HEAL, new HealBehavior());
     }
 
