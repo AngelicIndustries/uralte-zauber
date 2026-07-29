@@ -4,6 +4,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.event.entity.EntityEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 
+import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -36,16 +37,21 @@ public final class PlayerSpellEventHandler {
 
     @SubscribeEvent
     public void onPlayerRespawn(cpw.mods.fml.common.gameevent.PlayerEvent.PlayerRespawnEvent event) {
+        stopContinuousCast(event.player);
         sync(event.player);
     }
 
     @SubscribeEvent
     public void onPlayerChangedDimension(cpw.mods.fml.common.gameevent.PlayerEvent.PlayerChangedDimensionEvent event) {
+        stopContinuousCast(event.player);
         sync(event.player);
     }
 
     @SubscribeEvent
     public void onPlayerLogout(cpw.mods.fml.common.gameevent.PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.player instanceof net.minecraft.entity.player.EntityPlayerMP player) {
+            SpellCasting.stopContinuousHeldWand(player);
+        }
         PlayerSpellData data = PlayerSpellData.get(event.player);
         if (data != null) {
             data.clearTransientState();
@@ -55,6 +61,7 @@ public final class PlayerSpellEventHandler {
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
+            SpellCasting.validateContinuousHeldWand(event.player);
             PlayerSpellData data = PlayerSpellData.get(event.player);
             if (data != null) {
                 data.tick();
@@ -65,6 +72,12 @@ public final class PlayerSpellEventHandler {
     private static void sync(EntityPlayer player) {
         if (player.worldObj != null && !player.worldObj.isRemote) {
             UralteZauberNetwork.syncPlayerData(player);
+        }
+    }
+
+    private static void stopContinuousCast(EntityPlayer player) {
+        if (player instanceof net.minecraft.entity.player.EntityPlayerMP serverPlayer) {
+            SpellCasting.stopContinuousHeldWand(serverPlayer);
         }
     }
 

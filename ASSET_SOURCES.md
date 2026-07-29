@@ -27,6 +27,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/items/spell_book.png` | `common/src/main/resources/assets/ebwizardry/textures/item/spell_book.png` | Namespace/path only |
 | `textures/items/spell_book_bookmark.png` | Derived from `common/src/main/resources/assets/ebwizardry/textures/item/spell_book.png` | Gold bookmark pixels extracted as a neutral luminance mask for runtime element tinting |
 | `textures/items/wand_novice.png` | `common/src/main/resources/assets/ebwizardry/textures/item/wand_novice.png` | Namespace/path only |
+| `textures/items/wand_apprentice.png` | `common/src/main/resources/assets/ebwizardry/textures/item/wand_apprentice.png` | Namespace/path only |
 | `textures/blocks/arcane_workbench_top.png` | `common/src/main/resources/assets/ebwizardry/textures/block/arcane_workbench_top.png` | Namespace/path only |
 | `textures/blocks/arcane_workbench_side.png` | `common/src/main/resources/assets/ebwizardry/textures/block/arcane_workbench_side.png` | Namespace/path only |
 | `textures/blocks/arcane_workbench_bottom.png` | `common/src/main/resources/assets/ebwizardry/textures/block/arcane_workbench_bottom.png` | Namespace/path only |
@@ -36,6 +37,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/blocks/particle/sparkle_0.png` through `textures/blocks/particle/sparkle_10.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/sparkle_0.png` through `common/src/main/resources/assets/ebwizardry/textures/particle/sparkle_10.png` | Namespace plus 1.7 block-atlas path |
 | `textures/particle/buff.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/buff.png` | Namespace/path only |
 | `textures/blocks/particle/lightning_0_0.png` through `textures/blocks/particle/lightning_7_3.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/lightning_0_0.png` through `common/src/main/resources/assets/ebwizardry/textures/particle/lightning_7_3.png` | Namespace plus 1.7 block-atlas path |
+| `textures/blocks/particle/flame_0_0.png` through `textures/blocks/particle/flame_3_7.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/flame_0_0.png` through `common/src/main/resources/assets/ebwizardry/textures/particle/flame_3_7.png` | Namespace plus 1.7 block-atlas path |
 | `textures/spells/arc.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/arc.png` | Namespace/path only |
 | `textures/spells/flame_ray.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/flame_ray.png` | Namespace/path only |
 | `textures/spells/freeze.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/freeze.png` | Namespace/path only |
@@ -51,6 +53,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `sounds/heal.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/heal.ogg` | Namespace/path only |
 | `sounds/summon1.ogg`, `sounds/summon2.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/summon1.ogg`, `common/src/main/resources/assets/ebwizardry/sounds/summon2.ogg` | Namespace/path only |
 | `sounds/conjure.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/conjure.ogg` | Namespace/path only |
+| `sounds/flames_start.ogg`, `sounds/flames_loop.ogg`, `sounds/flames_end.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/flames_start.ogg`, `common/src/main/resources/assets/ebwizardry/sounds/flames_loop.ogg`, `common/src/main/resources/assets/ebwizardry/sounds/flames_end.ogg` | Namespace/path only |
 | `sounds/select.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/select.ogg` | Namespace/path only |
 | `sounds/spellbind.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/spellbind.ogg` | Namespace/path only |
 | `textures/gui/potion_icons/frost.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/frost.png` | Namespace/path only |

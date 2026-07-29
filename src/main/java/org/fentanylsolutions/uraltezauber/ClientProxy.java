@@ -8,10 +8,12 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 
+import org.fentanylsolutions.uraltezauber.client.audio.ContinuousSpellSounds;
 import org.fentanylsolutions.uraltezauber.client.entity.EntityHealBuffFX;
 import org.fentanylsolutions.uraltezauber.client.entity.EntityLightningArcFX;
 import org.fentanylsolutions.uraltezauber.client.gui.WandHud;
 import org.fentanylsolutions.uraltezauber.client.input.WandControls;
+import org.fentanylsolutions.uraltezauber.client.particle.FlameRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HealEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MagicMissileEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MinionEffects;
@@ -58,7 +60,9 @@ public class ClientProxy extends CommonProxy {
         super.init(event);
         WandControls.init();
         WandHud.init();
+        ContinuousSpellSounds.init();
         MinecraftForge.EVENT_BUS.register(MagicMissileEffects.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(FlameRayEffects.INSTANCE);
         RenderingRegistry.registerEntityRenderingHandler(EntityMagicMissile.class, new RenderMagicMissile());
         RenderingRegistry.registerEntityRenderingHandler(EntityZombieMinion.class, new RenderZombieMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntityLightningArcFX.class, new RenderLightningArc());
@@ -142,5 +146,11 @@ public class ClientProxy extends CommonProxy {
                     HealEffects.spawn(living);
                 }
             });
+    }
+
+    @Override
+    public void handleContinuousCastState(int casterEntityId, ResourceLocation spellId, boolean casting) {
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> ContinuousSpellSounds.INSTANCE.setCasting(casterEntityId, spellId, casting));
     }
 }

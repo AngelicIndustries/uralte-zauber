@@ -57,5 +57,23 @@
     "sounds": [
       "uraltezauber:conjure"
     ]
+  },
+  "spell.flame_ray.start": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:flames_start"
+    ]
+  },
+  "spell.flame_ray.loop": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:flames_loop"
+    ]
+  },
+  "spell.flame_ray.end": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:flames_end"
+    ]
   }
 }

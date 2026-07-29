@@ -7,6 +7,7 @@ import cpw.mods.fml.common.registry.GameRegistry;
 public final class ModItems {
 
     public static final Item NOVICE_WAND = new ItemNoviceWand();
+    public static final Item APPRENTICE_WAND = new ItemApprenticeWand();
     public static final ItemSpellBook SPELL_BOOK = new ItemSpellBook();
     public static final Item MAGIC_CRYSTAL = new ItemMagicCrystal();
 
@@ -18,6 +19,7 @@ public final class ModItems {
         }
         registered = true;
         GameRegistry.registerItem(NOVICE_WAND, "novice_wand");
+        GameRegistry.registerItem(APPRENTICE_WAND, "apprentice_wand");
         GameRegistry.registerItem(SPELL_BOOK, "spell_book");
         GameRegistry.registerItem(MAGIC_CRYSTAL, "magic_crystal");
     }
