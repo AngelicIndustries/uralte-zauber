@@ -39,7 +39,89 @@ public class WandDataTest {
         assertEquals(1, WandData.getInstalledSpellCount(stack, SLOT_COUNT));
         assertEquals(0, WandData.getSelectedSlot(stack, SLOT_COUNT));
         assertEquals(WandData.DEFAULT_SPELL, WandData.getSelectedSpell(stack, SLOT_COUNT));
+        assertEquals(0, WandData.getSelectedCooldown(stack, SLOT_COUNT));
+        assertEquals(0, WandData.getSelectedMaximumCooldown(stack, SLOT_COUNT));
         assertNull(stack.getTagCompound());
+    }
+
+    @Test
+    public void cooldownsBelongToPhysicalSlotsAndStoreTheirInitialMaximum() {
+        ItemStack stack = stack();
+        WandData.setSpell(stack, CAPACITY, SLOT_COUNT, 1, SECOND_SPELL);
+
+        WandData.setCooldown(stack, CAPACITY, SLOT_COUNT, 1, 12);
+
+        assertEquals(0, WandData.getCooldown(stack, SLOT_COUNT, 0));
+        assertEquals(12, WandData.getCooldown(stack, SLOT_COUNT, 1));
+        assertEquals(12, WandData.getMaximumCooldown(stack, SLOT_COUNT, 1));
+        assertEquals(SLOT_COUNT, state(stack).getIntArray("cooldown").length);
+        assertEquals(SLOT_COUNT, state(stack).getIntArray("maxCooldown").length);
+
+        WandData.selectSpell(stack, CAPACITY, SLOT_COUNT, 1);
+        assertEquals(12, WandData.getSelectedCooldown(stack, SLOT_COUNT));
+        assertEquals(12, WandData.getSelectedMaximumCooldown(stack, SLOT_COUNT));
+    }
+
+    @Test
+    public void cooldownsTickIndependentlyAndFinishedSnapshotsArePruned() {
+        ItemStack stack = stack();
+        WandData.setCooldown(stack, CAPACITY, SLOT_COUNT, 0, 1);
+        WandData.setCooldown(stack, CAPACITY, SLOT_COUNT, 2, 3);
+
+        assertTrue(WandData.decrementCooldowns(stack, CAPACITY, SLOT_COUNT));
+        assertEquals(0, WandData.getCooldown(stack, SLOT_COUNT, 0));
+        assertEquals(0, WandData.getMaximumCooldown(stack, SLOT_COUNT, 0));
+        assertEquals(2, WandData.getCooldown(stack, SLOT_COUNT, 2));
+        assertEquals(3, WandData.getMaximumCooldown(stack, SLOT_COUNT, 2));
+
+        assertTrue(WandData.decrementCooldowns(stack, CAPACITY, SLOT_COUNT));
+        assertTrue(WandData.decrementCooldowns(stack, CAPACITY, SLOT_COUNT));
+        assertFalse(WandData.decrementCooldowns(stack, CAPACITY, SLOT_COUNT));
+        assertNull(stack.getTagCompound());
+    }
+
+    @Test
+    public void rebindingClearsChangedSlotCooldownsWithoutTouchingUnchangedSlots() {
+        ItemStack stack = stack();
+        WandData.setSpell(stack, CAPACITY, SLOT_COUNT, 1, SECOND_SPELL);
+        WandData.setSpell(stack, CAPACITY, SLOT_COUNT, 2, THIRD_SPELL);
+        WandData.setCooldown(stack, CAPACITY, SLOT_COUNT, 1, 8);
+        WandData.setCooldown(stack, CAPACITY, SLOT_COUNT, 2, 9);
+
+        WandData.setSpells(
+            stack,
+            CAPACITY,
+            SLOT_COUNT,
+            Arrays
+                .asList(WandData.DEFAULT_SPELL, THIRD_SPELL, THIRD_SPELL, WandData.EMPTY_SPELL, WandData.EMPTY_SPELL));
+
+        assertEquals(0, WandData.getCooldown(stack, SLOT_COUNT, 1));
+        assertEquals(9, WandData.getCooldown(stack, SLOT_COUNT, 2));
+
+        WandData.setSpell(stack, CAPACITY, SLOT_COUNT, 2, WandData.EMPTY_SPELL);
+        assertEquals(0, WandData.getCooldown(stack, SLOT_COUNT, 2));
+    }
+
+    @Test
+    public void malformedCooldownArraysAreClampedAndCanonicalized() {
+        ItemStack stack = stack();
+        NBTTagCompound root = new NBTTagCompound();
+        NBTTagCompound stored = new NBTTagCompound();
+        stored.setInteger("v", WandData.DATA_VERSION);
+        stored.setIntArray("cooldown", new int[] { -2, 6, 4, 99, 100 });
+        stored.setIntArray("maxCooldown", new int[] { 20, 2, 8 });
+        root.setTag(STATE_KEY, stored);
+        stack.setTagCompound(root);
+
+        assertEquals(0, WandData.getCooldown(stack, SLOT_COUNT, 0));
+        assertEquals(6, WandData.getCooldown(stack, SLOT_COUNT, 1));
+        assertEquals(6, WandData.getMaximumCooldown(stack, SLOT_COUNT, 1));
+        assertEquals(4, WandData.getCooldown(stack, SLOT_COUNT, 2));
+        assertEquals(8, WandData.getMaximumCooldown(stack, SLOT_COUNT, 2));
+
+        WandData.sanitize(stack, CAPACITY, 3);
+        assertEquals(3, state(stack).getIntArray("cooldown").length);
+        assertEquals(3, state(stack).getIntArray("maxCooldown").length);
     }
 
     @Test
@@ -237,6 +319,30 @@ public class WandDataTest {
             SECOND_SPELL,
             WandData.getSpells(stack, SLOT_COUNT)
                 .get(0));
+    }
+
+    @Test
+    public void versionTwoLayoutMigratesWithoutInventingCooldowns() {
+        ItemStack stack = stack();
+        NBTTagCompound root = new NBTTagCompound();
+        NBTTagCompound previous = new NBTTagCompound();
+        NBTTagList slots = new NBTTagList();
+        slots.appendTag(slot(1, SECOND_SPELL.toString()));
+        previous.setInteger("v", 2);
+        previous.setInteger("mana", 321);
+        previous.setInteger("selected", 1);
+        previous.setTag("slots", slots);
+        root.setTag(STATE_KEY, previous);
+        stack.setTagCompound(root);
+
+        assertEquals(321, WandData.getMana(stack, CAPACITY));
+        assertEquals(SECOND_SPELL, WandData.getSelectedSpell(stack, SLOT_COUNT));
+        assertEquals(0, WandData.getSelectedCooldown(stack, SLOT_COUNT));
+
+        WandData.sanitize(stack, CAPACITY, SLOT_COUNT);
+        assertEquals(WandData.DATA_VERSION, state(stack).getInteger("v"));
+        assertFalse(state(stack).hasKey("cooldown"));
+        assertFalse(state(stack).hasKey("maxCooldown"));
     }
 
     @Test

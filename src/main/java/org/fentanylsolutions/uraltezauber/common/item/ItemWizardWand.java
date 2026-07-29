@@ -3,6 +3,7 @@ package org.fentanylsolutions.uraltezauber.common.item;
 import java.util.List;
 
 import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.EnumAction;
@@ -67,6 +68,13 @@ abstract class ItemWizardWand extends Item implements WandItem {
     @Override
     public int getMaxItemUseDuration(ItemStack stack) {
         return 72_000;
+    }
+
+    @Override
+    public void onUpdate(ItemStack stack, World world, Entity entity, int slot, boolean isHeld) {
+        if (!GameplayConfig.wandsMustBeHeldToDecrementCooldown || isHeld) {
+            WandData.decrementCooldowns(stack, getManaCapacity(stack), getSpellSlotCount(stack));
+        }
     }
 
     @Override

@@ -153,6 +153,7 @@ public final class SpellCasting {
             throw new IllegalStateException("Wand capacity and spell slot count must be positive");
         }
         WandData.sanitize(stack, capacity, slotCount);
+        int selectedSlot = WandData.getSelectedSlot(stack, slotCount);
         ResourceLocation spellId = WandData.getSelectedSpell(stack, slotCount);
         if (WandData.EMPTY_SPELL.equals(spellId)) {
             return SpellCastResult.NO_SPELL;
@@ -181,8 +182,7 @@ public final class SpellCasting {
             return SpellCastResult.TIER_TOO_LOW;
         }
 
-        PlayerSpellData playerData = PlayerSpellData.getOrCreate(caster);
-        if (playerData.getCooldown(spellId) > 0) {
+        if (!caster.capabilities.isCreativeMode && WandData.getCooldown(stack, slotCount, selectedSlot) > 0) {
             return SpellCastResult.ON_COOLDOWN;
         }
         SpellBehavior behavior = BEHAVIORS.get(definition.getBehaviorId());
@@ -195,7 +195,7 @@ public final class SpellCasting {
             return SpellCastResult.INSUFFICIENT_MANA;
         }
         if (SpellForfeits.shouldForfeit(caster, definition, SpellCastSource.WAND)) {
-            if (!WandData.consumeMana(stack, capacity, slotCount, profile.getManaCost())) {
+            if (!consumeWandMana(caster, stack, capacity, slotCount, profile.getManaCost())) {
                 return SpellCastResult.INSUFFICIENT_MANA;
             }
             SpellForfeits.apply(caster, definition, SpellCastSource.WAND);
@@ -208,7 +208,7 @@ public final class SpellCasting {
         UUID playerId = caster.getUniqueID();
         WandCastSession existing = ACTIVE_WAND_CASTS.get(playerId);
         if (existing != null) {
-            if (existing.stack == stack && existing.spellId.equals(spellId)) {
+            if (existing.stack == stack && existing.selectedSlot == selectedSlot && existing.spellId.equals(spellId)) {
                 return SpellCastResult.SUCCESS;
             }
             finishWandCast(caster, existing);
@@ -227,6 +227,7 @@ public final class SpellCasting {
                 wand,
                 capacity,
                 slotCount,
+                selectedSlot,
                 spellId,
                 profile,
                 behavior);
@@ -239,6 +240,7 @@ public final class SpellCasting {
             wand,
             capacity,
             slotCount,
+            selectedSlot,
             spellId,
             profile,
             behavior,
@@ -276,6 +278,7 @@ public final class SpellCasting {
                 session.wand,
                 session.capacity,
                 session.slotCount,
+                session.selectedSlot,
                 session.spellId,
                 session.profile,
                 session.behavior);
@@ -305,7 +308,7 @@ public final class SpellCasting {
 
         int payment = distributedManaCost(tickProfile.getManaCost(), session.castingTick);
         int originalMana = WandData.getMana(session.stack, session.capacity);
-        if (!WandData.consumeMana(session.stack, session.capacity, session.slotCount, payment)) {
+        if (!consumeWandMana(caster, session.stack, session.capacity, session.slotCount, payment)) {
             finishWandCast(caster, session);
             caster.clearItemInUse();
             sendFailure(caster, SpellCastResult.INSUFFICIENT_MANA);
@@ -335,7 +338,7 @@ public final class SpellCasting {
                     caster,
                     session.profile.getModifiers()));
             PlayerSpellData data = PlayerSpellData.getOrCreate(caster);
-            data.recordSuccessfulCast(session.spellId, 0);
+            data.recordSuccessfulCast(session.spellId);
             SpellDiscovery.discover(caster, session.spellId, SpellDiscoverEvent.Source.CASTING);
             data.startContinuousCast(session.spellId);
             UralteZauberNetwork.sendContinuousCastState(caster, session.spellId, true);
@@ -531,15 +534,17 @@ public final class SpellCasting {
     }
 
     private static SpellCastResult castPreparedWand(EntityPlayerMP caster, ItemStack stack, WandItem wand, int capacity,
-        int slotCount, ResourceLocation spellId, ResolvedSpellProfile profile, SpellBehavior behavior) {
+        int slotCount, int selectedSlot, ResourceLocation spellId, ResolvedSpellProfile profile,
+        SpellBehavior behavior) {
         if (!caster.isEntityAlive() || caster.getHeldItem() != stack
             || stack.getItem() != wand
+            || WandData.getSelectedSlot(stack, slotCount) != selectedSlot
             || !spellId.equals(WandData.getSelectedSpell(stack, slotCount))) {
             return SpellCastResult.INVALID_CASTING_ITEM;
         }
 
         int originalMana = WandData.getMana(stack, capacity);
-        if (!WandData.consumeMana(stack, capacity, slotCount, profile.getManaCost())) {
+        if (!consumeWandMana(caster, stack, capacity, slotCount, profile.getManaCost())) {
             return SpellCastResult.INSUFFICIENT_MANA;
         }
         boolean succeeded = false;
@@ -556,8 +561,11 @@ public final class SpellCasting {
 
         MinecraftForge.EVENT_BUS.post(
             new SpellCastEvent.Post(SpellCastSource.WAND, profile.getDefinition(), caster, profile.getModifiers()));
+        if (!caster.capabilities.isCreativeMode) {
+            WandData.setCooldown(stack, capacity, slotCount, selectedSlot, profile.getCooldownTicks());
+        }
         PlayerSpellData data = PlayerSpellData.getOrCreate(caster);
-        data.recordSuccessfulCast(spellId, profile.getCooldownTicks());
+        data.recordSuccessfulCast(spellId);
         SpellDiscovery.discover(caster, spellId, SpellDiscoverEvent.Source.CASTING);
         UralteZauberNetwork.syncPlayerData(caster);
         caster.inventory.markDirty();
@@ -602,9 +610,7 @@ public final class SpellCasting {
 
         PlayerSpellData playerData = caster instanceof EntityPlayer ? PlayerSpellData.getOrCreate((EntityPlayer) caster)
             : null;
-        if (playerData != null
-            && (source == SpellCastSource.SCROLL ? playerData.getScrollCooldown() : playerData.getCooldown(spellId))
-                > 0) {
+        if (playerData != null && source == SpellCastSource.SCROLL && playerData.getScrollCooldown() > 0) {
             return SpellCastResult.ON_COOLDOWN;
         }
 
@@ -643,7 +649,7 @@ public final class SpellCasting {
                     playerData.setScrollCooldown(profile.getCooldownTicks());
                 }
             } else {
-                playerData.recordSuccessfulCast(spellId, profile.getCooldownTicks());
+                playerData.recordSuccessfulCast(spellId);
             }
             SpellDiscovery.discover(
                 (EntityPlayer) caster,
@@ -680,7 +686,8 @@ public final class SpellCasting {
             || session.stack.getItem() != session.wand) {
             return false;
         }
-        return session.spellId.equals(WandData.getSelectedSpell(session.stack, session.slotCount));
+        return session.selectedSlot == WandData.getSelectedSlot(session.stack, session.slotCount)
+            && session.spellId.equals(WandData.getSelectedSpell(session.stack, session.slotCount));
     }
 
     private static boolean isScrollSessionValid(EntityPlayerMP caster, ContinuousScrollSession session,
@@ -710,7 +717,14 @@ public final class SpellCasting {
                 session.castingTick));
         session.continuousBehavior.finishCasting(session.context(caster));
         PlayerSpellData data = PlayerSpellData.getOrCreate(caster);
-        data.setCooldown(session.spellId, session.profile.getCooldownTicks());
+        if (!caster.capabilities.isCreativeMode) {
+            WandData.setCooldown(
+                session.stack,
+                session.capacity,
+                session.slotCount,
+                session.selectedSlot,
+                session.profile.getCooldownTicks());
+        }
         data.clearContinuousCast();
         UralteZauberNetwork.sendContinuousCastState(caster, session.spellId, false);
         caster.inventory.markDirty();
@@ -757,6 +771,14 @@ public final class SpellCasting {
         caster.inventoryContainer.detectAndSendChanges();
     }
 
+    private static boolean consumeWandMana(EntityPlayerMP caster, ItemStack stack, int capacity, int slotCount,
+        int amount) {
+        if (WandData.getMana(stack, capacity) < amount) {
+            return false;
+        }
+        return caster.capabilities.isCreativeMode || WandData.consumeMana(stack, capacity, slotCount, amount);
+    }
+
     private static void sendFailure(EntityPlayer player, SpellCastResult result) {
         player.addChatMessage(
             new net.minecraft.util.ChatComponentTranslation("message.uraltezauber.cast." + result.getSerializedName()));
@@ -768,6 +790,7 @@ public final class SpellCasting {
         private final WandItem wand;
         private final int capacity;
         private final int slotCount;
+        private final int selectedSlot;
         private final ResourceLocation spellId;
         private final ResolvedSpellProfile profile;
         private final SpellBehavior behavior;
@@ -777,12 +800,13 @@ public final class SpellCasting {
         private int castingTick;
         private boolean started;
 
-        private WandCastSession(ItemStack stack, WandItem wand, int capacity, int slotCount, ResourceLocation spellId,
-            ResolvedSpellProfile profile, SpellBehavior behavior, int chargeTicks) {
+        private WandCastSession(ItemStack stack, WandItem wand, int capacity, int slotCount, int selectedSlot,
+            ResourceLocation spellId, ResolvedSpellProfile profile, SpellBehavior behavior, int chargeTicks) {
             this.stack = stack;
             this.wand = wand;
             this.capacity = capacity;
             this.slotCount = slotCount;
+            this.selectedSlot = selectedSlot;
             this.spellId = spellId;
             this.profile = profile;
             this.behavior = behavior;

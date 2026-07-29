@@ -71,6 +71,10 @@ public final class GameplayConfig {
     @Config.RangeInt(min = 1, max = 16)
     public static int baseWandSpellSlots = 5;
 
+    @Config.Comment("Only tick a wand's spell cooldowns while that wand is held.")
+    @Config.DefaultBoolean(false)
+    public static boolean wandsMustBeHeldToDecrementCooldown = false;
+
     @Config.Comment("Mana restored by each magic crystal consumed in an Arcane Workbench.")
     @Config.DefaultInt(100)
     @Config.RangeInt(min = 1, max = 1_000_000)

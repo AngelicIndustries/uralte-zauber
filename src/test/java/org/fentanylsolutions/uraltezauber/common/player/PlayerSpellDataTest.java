@@ -3,7 +3,6 @@ package org.fentanylsolutions.uraltezauber.common.player;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import java.lang.reflect.Field;
@@ -37,7 +36,7 @@ public class PlayerSpellDataTest {
     private static final ResourceLocation SECOND = id("second");
 
     @Test
-    public void loadPrunesUnknownMalformedAndNonLiveEntries() {
+    public void loadPrunesUnknownMalformedAndObsoleteEntries() {
         SpellSnapshot snapshot = snapshot(10);
         UUID ally = UUID.fromString("e02d513e-bfd4-4b0d-a4d7-36e4d81ec821");
         NBTTagCompound input = new NBTTagCompound();
@@ -74,8 +73,9 @@ public class PlayerSpellDataTest {
             data.getAllies()
                 .size());
         assertTrue(data.isAllied(ally));
-        assertEquals(4, data.getCooldown(FIRST));
-        assertEquals(0, data.getCooldown(SECOND));
+        assertFalse(
+            data.writeSyncData()
+                .hasKey("cooldowns"));
         assertEquals(
             PlayerSpellData.RECENT_SPELL_LIMIT,
             data.getRecentSpells()
@@ -112,7 +112,7 @@ public class PlayerSpellDataTest {
     }
 
     @Test
-    public void durableCopyKeepsProgressButClearsContinuousCast() {
+    public void durableCopyKeepsProgressButClearsTransientAndObsoleteState() {
         PlayerSpellData source = new PlayerSpellData();
         NBTTagCompound sync = new NBTTagCompound();
         sync.setInteger("version", PlayerSpellData.DATA_VERSION);
@@ -127,7 +127,9 @@ public class PlayerSpellDataTest {
         clone.copyDurableFrom(source);
 
         assertTrue(clone.isDiscovered(FIRST));
-        assertEquals(1, clone.getCooldown(FIRST));
+        assertFalse(
+            clone.writePersistentData()
+                .hasKey("cooldowns"));
         assertNull(clone.getActiveSpell());
         assertEquals(0, clone.getActiveTicks());
         assertEquals(0, clone.getScrollCooldown());
@@ -176,7 +178,7 @@ public class PlayerSpellDataTest {
 
             assertTrue(data.isDiscovered(SpellIds.MAGIC_MISSILE));
             assertFalse(data.discover(SpellIds.MAGIC_MISSILE));
-            data.recordSuccessfulCast(SpellIds.MAGIC_MISSILE, 0);
+            data.recordSuccessfulCast(SpellIds.MAGIC_MISSILE);
 
             assertFalse(
                 data.writePersistentData()
@@ -237,15 +239,16 @@ public class PlayerSpellDataTest {
         try {
             PlayerSpellData data = new PlayerSpellData();
 
-            data.recordSuccessfulCast(FIRST, 7);
+            data.recordSuccessfulCast(FIRST);
 
             assertFalse(data.isDiscovered(FIRST));
-            assertEquals(7, data.getCooldown(FIRST));
             assertEquals(
                 FIRST,
                 data.getRecentSpells()
                     .get(0));
-            assertThrows(IllegalArgumentException.class, () -> data.recordSuccessfulCast(SECOND, -1));
+            assertFalse(
+                data.writePersistentData()
+                    .hasKey("cooldowns"));
         } finally {
             currentField.set(null, previous);
         }

@@ -5,11 +5,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Deque;
-import java.util.Iterator;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -42,10 +39,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private static final String VERSION_KEY = "version";
     private static final String DISCOVERED_KEY = "discovered";
     private static final String ALLIES_KEY = "allies";
-    private static final String COOLDOWNS_KEY = "cooldowns";
     private static final String RECENT_KEY = "recent";
-    private static final String SPELL_KEY = "spell";
-    private static final String TICKS_KEY = "ticks";
     private static final String UUID_MOST_KEY = "most";
     private static final String UUID_LEAST_KEY = "least";
     private static final String ACTIVE_SPELL_KEY = "activeSpell";
@@ -54,7 +48,6 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
 
     private final Set<ResourceLocation> discoveredSpells = new LinkedHashSet<>();
     private final Set<UUID> allies = new LinkedHashSet<>();
-    private final Map<ResourceLocation, Integer> cooldowns = new LinkedHashMap<>();
     private final Deque<ResourceLocation> recentSpells = new ArrayDeque<>();
 
     private EntityPlayer player;
@@ -167,26 +160,6 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         return changed;
     }
 
-    public Map<ResourceLocation, Integer> getCooldowns() {
-        return Collections.unmodifiableMap(cooldowns);
-    }
-
-    public int getCooldown(ResourceLocation spellId) {
-        Integer ticks = cooldowns.get(spellId);
-        return ticks == null ? 0 : ticks;
-    }
-
-    public void setCooldown(ResourceLocation spellId, int ticks) {
-        requireKnownSpell(spellId);
-        Integer previous;
-        if (ticks <= 0) {
-            previous = cooldowns.remove(spellId);
-        } else {
-            previous = cooldowns.put(spellId, ticks);
-        }
-        syncIfChanged(previous == null ? ticks > 0 : previous != ticks);
-    }
-
     public int getScrollCooldown() {
         return scrollCooldownTicks;
     }
@@ -212,16 +185,8 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         syncOwner();
     }
 
-    public void recordSuccessfulCast(ResourceLocation spellId, int cooldownTicks) {
+    public void recordSuccessfulCast(ResourceLocation spellId) {
         requireKnownSpell(spellId);
-        if (cooldownTicks < 0) {
-            throw new IllegalArgumentException("cooldownTicks must be non-negative");
-        }
-        if (cooldownTicks > 0) {
-            cooldowns.put(spellId, cooldownTicks);
-        } else {
-            cooldowns.remove(spellId);
-        }
         addRecentSpell(spellId);
         syncOwner();
     }
@@ -256,17 +221,6 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     }
 
     public void tick() {
-        Iterator<Map.Entry<ResourceLocation, Integer>> iterator = cooldowns.entrySet()
-            .iterator();
-        while (iterator.hasNext()) {
-            Map.Entry<ResourceLocation, Integer> entry = iterator.next();
-            int remaining = entry.getValue() - 1;
-            if (remaining <= 0) {
-                iterator.remove();
-            } else {
-                entry.setValue(remaining);
-            }
-        }
         if (activeSpell != null && activeTicks < Integer.MAX_VALUE) {
             activeTicks++;
         }
@@ -280,7 +234,6 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         reset();
         discoveredSpells.addAll(source.discoveredSpells);
         allies.addAll(source.allies);
-        cooldowns.putAll(source.cooldowns);
         recentSpells.addAll(source.recentSpells);
     }
 
@@ -289,7 +242,6 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         data.setInteger(VERSION_KEY, DATA_VERSION);
         setTagIfNotEmpty(data, DISCOVERED_KEY, writeSpellList(discoveredSpells));
         setTagIfNotEmpty(data, ALLIES_KEY, writeAllies());
-        setTagIfNotEmpty(data, COOLDOWNS_KEY, writeCooldowns());
         setTagIfNotEmpty(data, RECENT_KEY, writeSpellList(recentSpells));
         return data;
     }
@@ -316,7 +268,6 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
 
         readSpellSet(data.getTagList(DISCOVERED_KEY, NBT.TAG_STRING), spells, discoveredSpells);
         readAllies(data.getTagList(ALLIES_KEY, NBT.TAG_COMPOUND));
-        readCooldowns(data.getTagList(COOLDOWNS_KEY, NBT.TAG_COMPOUND), spells);
         readRecent(data.getTagList(RECENT_KEY, NBT.TAG_STRING), spells);
     }
 
@@ -333,7 +284,6 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private void reset() {
         discoveredSpells.clear();
         allies.clear();
-        cooldowns.clear();
         recentSpells.clear();
         activeSpell = null;
         activeTicks = 0;
@@ -375,25 +325,6 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         return result;
     }
 
-    private NBTTagList writeCooldowns() {
-        List<Map.Entry<ResourceLocation, Integer>> sorted = new ArrayList<>(cooldowns.entrySet());
-        sorted.sort(
-            Comparator.comparing(
-                entry -> entry.getKey()
-                    .toString()));
-        NBTTagList result = new NBTTagList();
-        for (Map.Entry<ResourceLocation, Integer> cooldown : sorted) {
-            NBTTagCompound entry = new NBTTagCompound();
-            entry.setString(
-                SPELL_KEY,
-                cooldown.getKey()
-                    .toString());
-            entry.setInteger(TICKS_KEY, cooldown.getValue());
-            result.appendTag(entry);
-        }
-        return result;
-    }
-
     private static NBTTagList writeSpellList(Iterable<ResourceLocation> spells) {
         List<ResourceLocation> sorted = new ArrayList<>();
         spells.forEach(sorted::add);
@@ -430,18 +361,6 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
             UUID ally = new UUID(entry.getLong(UUID_MOST_KEY), entry.getLong(UUID_LEAST_KEY));
             if (ally.getMostSignificantBits() != 0 || ally.getLeastSignificantBits() != 0) {
                 allies.add(ally);
-            }
-        }
-    }
-
-    private void readCooldowns(NBTTagList list, SpellSnapshot spells) {
-        int limit = Math.min(list.tagCount(), spells.size());
-        for (int index = 0; index < limit; index++) {
-            NBTTagCompound entry = list.getCompoundTagAt(index);
-            ResourceLocation spell = readKnownSpell(entry.getString(SPELL_KEY), spells);
-            int ticks = entry.getInteger(TICKS_KEY);
-            if (spell != null && ticks > 0) {
-                cooldowns.put(spell, ticks);
             }
         }
     }

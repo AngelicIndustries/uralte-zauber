@@ -25,11 +25,12 @@ import org.fentanylsolutions.uraltezauber.UralteZauber;
  */
 public final class WandData {
 
-    public static final int DATA_VERSION = 2;
+    public static final int DATA_VERSION = 3;
     public static final ResourceLocation DEFAULT_SPELL = new ResourceLocation(UralteZauber.MODID, "magic_missile");
     public static final ResourceLocation EMPTY_SPELL = new ResourceLocation(UralteZauber.MODID, "none");
 
     private static final int LEGACY_DATA_VERSION = 1;
+    private static final int PREVIOUS_DATA_VERSION = 2;
     private static final String STATE_KEY = UralteZauber.MODID + ":wand";
     private static final String VERSION_KEY = "v";
     private static final String MANA_KEY = "mana";
@@ -38,6 +39,8 @@ public final class WandData {
     private static final String SLOT_INDEX_KEY = "i";
     private static final String SLOT_SPELL_KEY = "id";
     private static final String SELECTED_SLOT_KEY = "selected";
+    private static final String COOLDOWN_KEY = "cooldown";
+    private static final String MAX_COOLDOWN_KEY = "maxCooldown";
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");
     private static final Pattern PATH = Pattern.compile("[a-z0-9_./-]+");
 
@@ -56,7 +59,8 @@ public final class WandData {
         requireCapacity(capacity);
         requireSlotCount(slotCount);
         List<ResourceLocation> spells = readSpells(stack, slotCount);
-        writeCanonicalState(stack, capacity, mana, spells, readSelectedSlot(stack, spells));
+        Cooldowns cooldowns = readCooldowns(stack, slotCount);
+        writeCanonicalState(stack, capacity, mana, spells, readSelectedSlot(stack, spells), cooldowns);
     }
 
     public static boolean consumeMana(ItemStack stack, int capacity, int slotCount, int amount) {
@@ -71,7 +75,8 @@ public final class WandData {
             return false;
         }
         List<ResourceLocation> spells = readSpells(stack, slotCount);
-        writeCanonicalState(stack, capacity, mana - amount, spells, readSelectedSlot(stack, spells));
+        Cooldowns cooldowns = readCooldowns(stack, slotCount);
+        writeCanonicalState(stack, capacity, mana - amount, spells, readSelectedSlot(stack, spells), cooldowns);
         return true;
     }
 
@@ -110,8 +115,13 @@ public final class WandData {
         requireSlot(slot, slotCount);
         List<ResourceLocation> spells = readSpells(stack, slotCount);
         int selected = readSelectedSlot(stack, spells);
+        Cooldowns cooldowns = readCooldowns(stack, slotCount);
+        ResourceLocation previous = spells.get(slot);
         spells.set(slot, Objects.requireNonNull(spellId, "spellId"));
-        writeCanonicalState(stack, capacity, getMana(stack, capacity), spells, selected);
+        if (!previous.equals(spellId)) {
+            cooldowns.clear(slot);
+        }
+        writeCanonicalState(stack, capacity, getMana(stack, capacity), spells, selected, cooldowns);
     }
 
     public static void setSpells(ItemStack stack, int capacity, int slotCount, List<ResourceLocation> spellIds) {
@@ -127,7 +137,20 @@ public final class WandData {
             spells.add(Objects.requireNonNull(spellId, "spellId"));
         }
         List<ResourceLocation> current = readSpells(stack, slotCount);
-        writeCanonicalState(stack, capacity, getMana(stack, capacity), spells, readSelectedSlot(stack, current));
+        Cooldowns cooldowns = readCooldowns(stack, slotCount);
+        for (int slot = 0; slot < slotCount; slot++) {
+            if (!current.get(slot)
+                .equals(spells.get(slot))) {
+                cooldowns.clear(slot);
+            }
+        }
+        writeCanonicalState(
+            stack,
+            capacity,
+            getMana(stack, capacity),
+            spells,
+            readSelectedSlot(stack, current),
+            cooldowns);
     }
 
     public static boolean selectSpell(ItemStack stack, int capacity, int slotCount, int slot) {
@@ -138,7 +161,7 @@ public final class WandData {
             return false;
         }
         List<ResourceLocation> spells = readSpells(stack, slotCount);
-        writeCanonicalState(stack, capacity, getMana(stack, capacity), spells, slot);
+        writeCanonicalState(stack, capacity, getMana(stack, capacity), spells, slot, readCooldowns(stack, slotCount));
         return true;
     }
 
@@ -152,8 +175,94 @@ public final class WandData {
         List<ResourceLocation> spells = readSpells(stack, slotCount);
         int selected = readSelectedSlot(stack, spells);
         int candidate = Math.floorMod(selected + direction, slotCount);
-        writeCanonicalState(stack, capacity, getMana(stack, capacity), spells, candidate);
+        writeCanonicalState(
+            stack,
+            capacity,
+            getMana(stack, capacity),
+            spells,
+            candidate,
+            readCooldowns(stack, slotCount));
         return candidate != selected;
+    }
+
+    public static int getCooldown(ItemStack stack, int slotCount, int slot) {
+        requireStack(stack);
+        requireSlotCount(slotCount);
+        requireSlot(slot, slotCount);
+        return readCooldowns(stack, slotCount).current[slot];
+    }
+
+    public static int getSelectedCooldown(ItemStack stack, int slotCount) {
+        return getCooldown(stack, slotCount, getSelectedSlot(stack, slotCount));
+    }
+
+    public static int getMaximumCooldown(ItemStack stack, int slotCount, int slot) {
+        requireStack(stack);
+        requireSlotCount(slotCount);
+        requireSlot(slot, slotCount);
+        return readCooldowns(stack, slotCount).maximum[slot];
+    }
+
+    public static int getSelectedMaximumCooldown(ItemStack stack, int slotCount) {
+        return getMaximumCooldown(stack, slotCount, getSelectedSlot(stack, slotCount));
+    }
+
+    /**
+     * Sets both the remaining and initial cooldown for one physical spell slot.
+     * A non-positive value clears both values.
+     */
+    public static void setCooldown(ItemStack stack, int capacity, int slotCount, int slot, int ticks) {
+        requireStack(stack);
+        requireCapacity(capacity);
+        requireSlotCount(slotCount);
+        requireSlot(slot, slotCount);
+        Cooldowns cooldowns = readCooldowns(stack, slotCount);
+        int normalized = Math.max(0, ticks);
+        cooldowns.current[slot] = normalized;
+        cooldowns.maximum[slot] = normalized;
+        List<ResourceLocation> spells = readSpells(stack, slotCount);
+        writeCanonicalState(
+            stack,
+            capacity,
+            getMana(stack, capacity),
+            spells,
+            readSelectedSlot(stack, spells),
+            cooldowns);
+    }
+
+    /**
+     * Decrements every active slot cooldown once. Finished entries are removed
+     * together with their maximum snapshot so idle wands return to minimal NBT.
+     *
+     * @return whether any cooldown changed
+     */
+    public static boolean decrementCooldowns(ItemStack stack, int capacity, int slotCount) {
+        requireStack(stack);
+        requireCapacity(capacity);
+        requireSlotCount(slotCount);
+        Cooldowns cooldowns = readCooldowns(stack, slotCount);
+        boolean changed = false;
+        for (int slot = 0; slot < slotCount; slot++) {
+            if (cooldowns.current[slot] <= 0) {
+                continue;
+            }
+            cooldowns.current[slot]--;
+            if (cooldowns.current[slot] == 0) {
+                cooldowns.maximum[slot] = 0;
+            }
+            changed = true;
+        }
+        if (changed) {
+            List<ResourceLocation> spells = readSpells(stack, slotCount);
+            writeCanonicalState(
+                stack,
+                capacity,
+                getMana(stack, capacity),
+                spells,
+                readSelectedSlot(stack, spells),
+                cooldowns);
+        }
+        return changed;
     }
 
     /**
@@ -164,7 +273,13 @@ public final class WandData {
         requireCapacity(capacity);
         requireSlotCount(slotCount);
         List<ResourceLocation> spells = readSpells(stack, slotCount);
-        writeCanonicalState(stack, capacity, getMana(stack, capacity), spells, readSelectedSlot(stack, spells));
+        writeCanonicalState(
+            stack,
+            capacity,
+            getMana(stack, capacity),
+            spells,
+            readSelectedSlot(stack, spells),
+            readCooldowns(stack, slotCount));
     }
 
     private static List<ResourceLocation> readSpells(ItemStack stack, int slotCount) {
@@ -201,6 +316,26 @@ public final class WandData {
         return normalizeSelectedSlot(spells, selected);
     }
 
+    private static Cooldowns readCooldowns(ItemStack stack, int slotCount) {
+        Cooldowns result = new Cooldowns(slotCount);
+        NBTTagCompound state = getReadableState(stack);
+        if (state == null || state.getInteger(VERSION_KEY) != DATA_VERSION) {
+            return result;
+        }
+        int[] storedCurrent = state.getIntArray(COOLDOWN_KEY);
+        int[] storedMaximum = state.getIntArray(MAX_COOLDOWN_KEY);
+        for (int slot = 0; slot < slotCount; slot++) {
+            int current = slot < storedCurrent.length ? Math.max(0, storedCurrent[slot]) : 0;
+            if (current == 0) {
+                continue;
+            }
+            int maximum = slot < storedMaximum.length ? Math.max(0, storedMaximum[slot]) : 0;
+            result.current[slot] = current;
+            result.maximum[slot] = Math.max(current, maximum);
+        }
+        return result;
+    }
+
     private static int normalizeSelectedSlot(List<ResourceLocation> spells, int selected) {
         return selected >= 0 && selected < spells.size() ? selected : 0;
     }
@@ -212,11 +347,12 @@ public final class WandData {
         }
         NBTTagCompound state = root.getCompoundTag(STATE_KEY);
         int version = state.getInteger(VERSION_KEY);
-        return version == DATA_VERSION || version == LEGACY_DATA_VERSION ? state : null;
+        return version == DATA_VERSION || version == PREVIOUS_DATA_VERSION || version == LEGACY_DATA_VERSION ? state
+            : null;
     }
 
     private static void writeCanonicalState(ItemStack stack, int capacity, int mana, List<ResourceLocation> spells,
-        int selected) {
+        int selected, Cooldowns cooldowns) {
         int clampedMana = clamp(mana, 0, capacity);
         int normalizedSelected = normalizeSelectedSlot(spells, selected);
         NBTTagList storedSlots = new NBTTagList();
@@ -233,8 +369,9 @@ public final class WandData {
         boolean defaultMana = clampedMana == capacity;
         boolean defaultSlots = storedSlots.tagCount() == 0;
         boolean defaultSelection = normalizedSelected == 0;
+        boolean defaultCooldowns = cooldowns.isEmpty();
         NBTTagCompound root = stack.getTagCompound();
-        if (defaultMana && defaultSlots && defaultSelection) {
+        if (defaultMana && defaultSlots && defaultSelection && defaultCooldowns) {
             removeState(stack, root);
             return;
         }
@@ -253,6 +390,10 @@ public final class WandData {
         }
         if (!defaultSelection) {
             state.setInteger(SELECTED_SLOT_KEY, normalizedSelected);
+        }
+        if (!defaultCooldowns) {
+            state.setIntArray(COOLDOWN_KEY, cooldowns.current);
+            state.setIntArray(MAX_COOLDOWN_KEY, cooldowns.maximum);
         }
         root.setTag(STATE_KEY, state);
     }
@@ -334,6 +475,31 @@ public final class WandData {
 
     private static int clamp(int value, int minimum, int maximum) {
         return Math.max(minimum, Math.min(value, maximum));
+    }
+
+    private static final class Cooldowns {
+
+        private final int[] current;
+        private final int[] maximum;
+
+        private Cooldowns(int slotCount) {
+            current = new int[slotCount];
+            maximum = new int[slotCount];
+        }
+
+        private void clear(int slot) {
+            current[slot] = 0;
+            maximum[slot] = 0;
+        }
+
+        private boolean isEmpty() {
+            for (int value : current) {
+                if (value > 0) {
+                    return false;
+                }
+            }
+            return true;
+        }
     }
 
     private WandData() {}

@@ -16,6 +16,7 @@ uraltezauber.config.gameplay.respectServerUtilitiesClaims=Respect ServerUtilitie
 uraltezauber.config.gameplay.noviceWandManaCapacity=Novice wand mana capacity
 uraltezauber.config.gameplay.apprenticeWandManaCapacity=Apprentice wand mana capacity
 uraltezauber.config.gameplay.baseWandSpellSlots=Base wand spell slots
+uraltezauber.config.gameplay.wandsMustBeHeldToDecrementCooldown=Wands must be held to decrement cooldown
 uraltezauber.config.gameplay.manaPerMagicCrystal=Mana per magic crystal
 uraltezauber.config.debug=Debug
 uraltezauber.config.debug.debugMode=Enable debug mode

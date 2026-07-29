@@ -14,12 +14,10 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent.ElementType;
 import net.minecraftforge.common.MinecraftForge;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
-import org.fentanylsolutions.uraltezauber.api.spell.ResolvedSpellProfile;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.client.audio.WandChargeEffects;
-import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellTranslations;
@@ -243,9 +241,19 @@ public final class WandHud extends Gui {
     private void renderHud(Minecraft minecraft, EntityPlayer player, ItemStack stack, WandItem wand,
         List<ResourceLocation> spells, int selectedSlot, int x, int y, float partialTicks, boolean textLayer) {
         ResourceLocation selectedSpell = spells.get(selectedSlot);
-        int cooldown = getCooldown(player, selectedSpell);
+        int cooldown = WandData.getCooldown(stack, spells.size(), selectedSlot);
         if (!textLayer) {
-            renderBackground(minecraft, player, stack, wand, selectedSpell, cooldown, x, y, partialTicks);
+            renderBackground(
+                minecraft,
+                player,
+                stack,
+                selectedSpell,
+                spells.size(),
+                selectedSlot,
+                cooldown,
+                x,
+                y,
+                partialTicks);
             return;
         }
 
@@ -257,8 +265,9 @@ public final class WandHud extends Gui {
         renderSpellNames(minecraft.fontRenderer, x, y, previousName, selectedName, nextName, partialTicks);
     }
 
-    private void renderBackground(Minecraft minecraft, EntityPlayer player, ItemStack stack, WandItem wand,
-        ResourceLocation selectedSpell, int cooldown, int x, int y, float partialTicks) {
+    private void renderBackground(Minecraft minecraft, EntityPlayer player, ItemStack stack,
+        ResourceLocation selectedSpell, int slotCount, int selectedSlot, int cooldown, int x, int y,
+        float partialTicks) {
         ResourceLocation spellIcon = isDiscovered(player, selectedSpell) ? spellIcon(selectedSpell)
             : UNKNOWN_SPELL_ICON;
 
@@ -284,7 +293,7 @@ public final class WandHud extends Gui {
         if (player.capabilities.isCreativeMode) {
             return;
         }
-        int maximumCooldown = getMaximumCooldown(stack, wand, selectedSpell);
+        int maximumCooldown = WandData.getMaximumCooldown(stack, slotCount, selectedSlot);
         float progress = maximumCooldown <= 0 ? 1
             : clamp((maximumCooldown - cooldown + partialTicks) / maximumCooldown, 0, 1);
         int length = (int) (progress * COOLDOWN_LENGTH);
@@ -385,19 +394,6 @@ public final class WandHud extends Gui {
 
     private static ResourceLocation adjacentSpell(List<ResourceLocation> spells, int selectedSlot, int direction) {
         return spells.get(Math.floorMod(selectedSlot + direction, spells.size()));
-    }
-
-    private static int getCooldown(EntityPlayer player, ResourceLocation spell) {
-        PlayerSpellData data = PlayerSpellData.get(player);
-        return data == null ? 0 : data.getCooldown(spell);
-    }
-
-    private static int getMaximumCooldown(ItemStack stack, WandItem wand, ResourceLocation spell) {
-        SpellDefinition definition = SpellDataManager.current()
-            .get(spell);
-        return definition == null ? 0
-            : ResolvedSpellProfile.resolve(definition, wand.getSpellModifiers(stack))
-                .getCooldownTicks();
     }
 
     private static boolean isDiscovered(EntityPlayer player, ResourceLocation spell) {
