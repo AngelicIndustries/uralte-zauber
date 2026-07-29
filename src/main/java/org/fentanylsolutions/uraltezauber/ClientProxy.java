@@ -4,11 +4,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 
 import org.fentanylsolutions.uraltezauber.client.gui.WandHud;
 import org.fentanylsolutions.uraltezauber.client.input.WandControls;
 import org.fentanylsolutions.uraltezauber.client.particle.MagicMissileEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.RaySpellEffects;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicMissile;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenchRenderer;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
@@ -101,5 +103,11 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void spawnMagicMissileImpact(EntityMagicMissile missile, net.minecraft.util.MovingObjectPosition impact) {
         MagicMissileEffects.spawnImpact(missile, impact);
+    }
+
+    @Override
+    public void handleSpellRayEffect(ResourceLocation effectId, Vec3 origin, Vec3 direction, double distance) {
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> RaySpellEffects.spawn(effectId, origin, direction, distance));
     }
 }

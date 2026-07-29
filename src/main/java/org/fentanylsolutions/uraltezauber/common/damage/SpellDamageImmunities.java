@@ -1,0 +1,53 @@
+package org.fentanylsolutions.uraltezauber.common.damage;
+
+import java.util.EnumSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.monster.EntitySnowman;
+
+import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
+
+/**
+ * Extensible elemental immunity mapping. Registrations apply to subclasses so
+ * add-ons can cover an entity family without enumerating every implementation.
+ */
+public final class SpellDamageImmunities {
+
+    private static final Map<Class<? extends Entity>, EnumSet<SpellDamageType>> IMMUNITIES = new LinkedHashMap<>();
+
+    static {
+        register(EntitySnowman.class, SpellDamageType.FROST);
+    }
+
+    public static synchronized void register(Class<? extends Entity> entityType, SpellDamageType... types) {
+        Objects.requireNonNull(entityType, "entityType");
+        Objects.requireNonNull(types, "types");
+        EnumSet<SpellDamageType> registered = IMMUNITIES
+            .computeIfAbsent(entityType, ignored -> EnumSet.noneOf(SpellDamageType.class));
+        for (SpellDamageType type : types) {
+            registered.add(Objects.requireNonNull(type, "type"));
+        }
+    }
+
+    public static synchronized boolean isImmune(SpellDamageType type, Entity entity) {
+        Objects.requireNonNull(type, "type");
+        Objects.requireNonNull(entity, "entity");
+        if (type == SpellDamageType.FIRE && entity.isImmuneToFire()) {
+            return true;
+        }
+        for (Map.Entry<Class<? extends Entity>, EnumSet<SpellDamageType>> entry : IMMUNITIES.entrySet()) {
+            if (entry.getKey()
+                .isInstance(entity)
+                && entry.getValue()
+                    .contains(type)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private SpellDamageImmunities() {}
+}

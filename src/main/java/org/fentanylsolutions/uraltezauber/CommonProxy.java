@@ -1,6 +1,8 @@
 package org.fentanylsolutions.uraltezauber;
 
 import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 
 import org.fentanylsolutions.uraltezauber.common.block.ModBlocks;
@@ -9,6 +11,8 @@ import org.fentanylsolutions.uraltezauber.common.command.CommandCastSpell;
 import org.fentanylsolutions.uraltezauber.common.command.CommandSpellBook;
 import org.fentanylsolutions.uraltezauber.common.command.CommandWand;
 import org.fentanylsolutions.uraltezauber.common.compat.CompatManager;
+import org.fentanylsolutions.uraltezauber.common.effect.FrostEffectHandler;
+import org.fentanylsolutions.uraltezauber.common.effect.ModPotions;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
 import org.fentanylsolutions.uraltezauber.common.entity.ModEntities;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
@@ -37,6 +41,7 @@ public class CommonProxy {
         } catch (ConfigException exception) {
             throw new IllegalStateException("Unable to register Uralte Zauber configuration", exception);
         }
+        ModPotions.register();
         ModItems.register();
         ModBlocks.register();
         ModEntities.register();
@@ -52,6 +57,7 @@ public class CommonProxy {
         UralteZauberNetwork.init();
         CompatManager.init();
         MinecraftForge.EVENT_BUS.register(PlayerSpellEventHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(FrostEffectHandler.INSTANCE);
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(PlayerSpellEventHandler.INSTANCE);
@@ -76,4 +82,6 @@ public class CommonProxy {
     public void spawnMagicMissileTrail(EntityMagicMissile missile) {}
 
     public void spawnMagicMissileImpact(EntityMagicMissile missile, MovingObjectPosition impact) {}
+
+    public void handleSpellRayEffect(ResourceLocation effectId, Vec3 origin, Vec3 direction, double distance) {}
 }

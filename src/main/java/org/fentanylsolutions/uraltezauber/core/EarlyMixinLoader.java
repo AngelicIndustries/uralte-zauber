@@ -1,6 +1,6 @@
 package org.fentanylsolutions.uraltezauber.core;
 
-import java.util.Collections;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -21,7 +21,12 @@ public class EarlyMixinLoader extends FentEarlyMixinLoader {
 
     @Override
     public List<String> getMixins(Set<String> loadedCoreMods) {
-        return FMLLaunchHandler.side()
-            .isClient() ? Collections.singletonList("MixinRenderItem") : Collections.emptyList();
+        List<String> mixins = new ArrayList<>();
+        mixins.add("MixinPotion");
+        if (FMLLaunchHandler.side()
+            .isClient()) {
+            mixins.add("MixinRenderItem");
+        }
+        return mixins;
     }
 }

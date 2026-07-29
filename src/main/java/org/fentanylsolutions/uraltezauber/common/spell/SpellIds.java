@@ -11,6 +11,8 @@ import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 public final class SpellIds {
 
     public static final ResourceLocation MAGIC_MISSILE = WandData.DEFAULT_SPELL;
+    public static final ResourceLocation IGNITE = id("ignite");
+    public static final ResourceLocation FREEZE = id("freeze");
     public static final ResourceLocation NONE = WandData.EMPTY_SPELL;
 
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");
@@ -40,6 +42,10 @@ public final class SpellIds {
             throw new IllegalArgumentException("Invalid resource ID: " + value);
         }
         return new ResourceLocation(namespace, path);
+    }
+
+    private static ResourceLocation id(String path) {
+        return new ResourceLocation(UralteZauber.MODID, path);
     }
 
     private SpellIds() {}

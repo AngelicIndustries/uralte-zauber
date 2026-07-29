@@ -1,0 +1,59 @@
+package org.fentanylsolutions.uraltezauber.common.spell.behavior;
+
+import net.minecraft.entity.Entity;
+import net.minecraft.util.MovingObjectPosition;
+
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
+import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
+import org.fentanylsolutions.uraltezauber.common.casting.RayCasting;
+import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
+
+/**
+ * Shared dispatch and success semantics for instantaneous ray spells.
+ */
+public abstract class RaySpellBehavior implements SpellBehavior {
+
+    @Override
+    public final boolean cast(SpellCastContext context) {
+        double range = context.getProfile()
+            .scale(BuiltInSpellProperties.RANGE, BuiltInSpellModifiers.RANGE);
+        if (range <= 0) {
+            return false;
+        }
+
+        SpellRayTrace trace = RayCasting.trace(context.getCaster(), range, hitLiquids(), ignoreUncollidables());
+        MovingObjectPosition hit = trace.getHit();
+        boolean succeeded;
+        if (hit == null || hit.typeOfHit == MovingObjectPosition.MovingObjectType.MISS) {
+            succeeded = onMiss(context, trace);
+        } else if (hit.typeOfHit == MovingObjectPosition.MovingObjectType.ENTITY) {
+            succeeded = onEntityHit(context, trace, hit.entityHit);
+        } else {
+            succeeded = onBlockHit(context, trace, hit);
+        }
+        if (succeeded) {
+            afterSuccessfulCast(context, trace);
+        }
+        return succeeded;
+    }
+
+    protected abstract boolean onEntityHit(SpellCastContext context, SpellRayTrace trace, Entity target);
+
+    protected abstract boolean onBlockHit(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit);
+
+    protected boolean onMiss(SpellCastContext context, SpellRayTrace trace) {
+        return false;
+    }
+
+    protected boolean hitLiquids() {
+        return false;
+    }
+
+    protected boolean ignoreUncollidables() {
+        return true;
+    }
+
+    protected void afterSuccessfulCast(SpellCastContext context, SpellRayTrace trace) {}
+}

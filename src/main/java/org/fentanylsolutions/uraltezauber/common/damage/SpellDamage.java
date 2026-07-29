@@ -79,6 +79,26 @@ public final class SpellDamage {
         return attack(owner, target, damage, amount);
     }
 
+    public static boolean canAffect(Entity caster, Entity target) {
+        return canAffect(SpellOwnership.resolve(caster), target);
+    }
+
+    public static boolean canAffect(OwnerIdentity owner, Entity target) {
+        Objects.requireNonNull(owner, "owner");
+        Objects.requireNonNull(target, "target");
+        if (target.worldObj == null || target.worldObj.isRemote) {
+            return false;
+        }
+        if (!GameplayConfig.allowFriendlyFire && SpellRelations.isAllied(owner, SpellOwnership.resolve(target))) {
+            return false;
+        }
+        return SpellProtections.canDamage(owner, target);
+    }
+
+    public static boolean isImmune(SpellDamageType type, Entity target) {
+        return SpellDamageImmunities.isImmune(type, target);
+    }
+
     private static boolean attack(OwnerIdentity owner, Entity target, DamageSource source, float amount) {
         Objects.requireNonNull(target, "target");
         if (target.worldObj == null || target.worldObj.isRemote
@@ -87,10 +107,7 @@ public final class SpellDamage {
             || Float.isInfinite(amount)) {
             return false;
         }
-        if (!GameplayConfig.allowFriendlyFire && SpellRelations.isAllied(owner, SpellOwnership.resolve(target))) {
-            return false;
-        }
-        if (!SpellProtections.canDamage(owner, target)) {
+        if (!canAffect(owner, target)) {
             return false;
         }
         return target.attackEntityFrom(source, amount);

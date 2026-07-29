@@ -86,5 +86,9 @@ public final class MagicMissileEffects {
                 SPARKLE_ICONS));
     }
 
+    static IIcon[] sparkleIcons() {
+        return SPARKLE_ICONS;
+    }
+
     private MagicMissileEffects() {}
 }

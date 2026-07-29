@@ -1,12 +1,15 @@
 package org.fentanylsolutions.uraltezauber.api;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
 
+import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
 import org.fentanylsolutions.uraltezauber.api.ownership.AllianceProvider;
 import org.fentanylsolutions.uraltezauber.api.protection.BlockInteractionProvider;
 import org.fentanylsolutions.uraltezauber.api.protection.SpellProtectionProvider;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
+import org.fentanylsolutions.uraltezauber.common.damage.SpellDamageImmunities;
 import org.fentanylsolutions.uraltezauber.common.ownership.SpellRelations;
 import org.fentanylsolutions.uraltezauber.common.protection.BlockInteractions;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellProtections;
@@ -45,6 +48,14 @@ public final class UralteZauberAPI {
     public static void registerSpellBehavior(ResourceLocation id, SpellBehavior behavior) {
         SpellCasting.behaviors()
             .register(id, behavior);
+    }
+
+    /**
+     * Registers one or more elemental immunities for an entity class and all
+     * of its subclasses.
+     */
+    public static void registerSpellDamageImmunity(Class<? extends Entity> entityType, SpellDamageType... types) {
+        SpellDamageImmunities.register(entityType, types);
     }
 
     private UralteZauberAPI() {}

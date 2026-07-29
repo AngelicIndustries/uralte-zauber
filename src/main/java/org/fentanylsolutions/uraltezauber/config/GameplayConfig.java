@@ -17,6 +17,22 @@ public final class GameplayConfig {
     @Config.DefaultBoolean(false)
     public static boolean allowFriendlyFire = false;
 
+    @Config.Comment("Allow spells cast by players to place, break, or transform blocks.")
+    @Config.DefaultBoolean(true)
+    public static boolean playerBlockDamage = true;
+
+    @Config.Comment("Numeric potion ID reserved for the Frostbite effect.")
+    @Config.DefaultInt(180)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int frostPotionId = 180;
+
+    @Config.Comment("Fraction of movement speed removed by each level of Frostbite.")
+    @Config.DefaultDouble(0.5)
+    @Config.RangeDouble(min = 0, max = 1)
+    @Config.RequiresMcRestart
+    public static double frostSlownessPerLevel = 0.5;
+
     @Config.Comment("Treat ServerUtilities team members and allies as spell allies when ServerUtilities is installed.")
     @Config.DefaultBoolean(true)
     public static boolean respectServerUtilitiesTeams = true;

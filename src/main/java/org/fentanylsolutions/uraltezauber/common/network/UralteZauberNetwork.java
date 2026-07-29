@@ -5,8 +5,10 @@ import java.util.concurrent.ArrayBlockingQueue;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.util.ResourceLocation;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 
@@ -57,6 +59,11 @@ public final class UralteZauberNetwork {
             PacketPlayerSpellData.class,
             NetworkProtocol.PLAYER_SPELL_DATA_PACKET_ID,
             Side.CLIENT);
+        CHANNEL.registerMessage(
+            PacketSpellRayEffect.Handler.class,
+            PacketSpellRayEffect.class,
+            NetworkProtocol.SPELL_RAY_EFFECT_PACKET_ID,
+            Side.CLIENT);
         FMLCommonHandler.instance()
             .bus()
             .register(new UralteZauberNetwork());
@@ -75,6 +82,20 @@ public final class UralteZauberNetwork {
             throw new IllegalArgumentException("Cycle direction must be -1 or 1");
         }
         CHANNEL.sendToServer(new PacketCycleHeldWand(NetworkProtocol.VERSION, direction));
+    }
+
+    public static void sendSpellRayEffect(ResourceLocation effectId, SpellRayTrace trace, int dimension) {
+        net.minecraft.util.Vec3 origin = trace.getOrigin();
+        net.minecraft.util.Vec3 direction = trace.getDirection();
+        double midpoint = trace.getDistance() / 2;
+        CHANNEL.sendToAllAround(
+            new PacketSpellRayEffect(effectId, trace),
+            new NetworkRegistry.TargetPoint(
+                dimension,
+                origin.xCoord + direction.xCoord * midpoint,
+                origin.yCoord + direction.yCoord * midpoint,
+                origin.zCoord + direction.zCoord * midpoint,
+                Math.max(32, trace.getDistance() + 16)));
     }
 
     public static void syncPlayerData(EntityPlayer player) {

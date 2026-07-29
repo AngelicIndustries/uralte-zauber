@@ -1,0 +1,110 @@
+package org.fentanylsolutions.uraltezauber.common.casting;
+
+import java.util.List;
+import java.util.Objects;
+
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.Vec3;
+import net.minecraft.world.World;
+
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
+
+/**
+ * Shared 1.7-compatible targeting for instantaneous ray spells.
+ */
+public final class RayCasting {
+
+    public static final double VISUAL_Y_OFFSET = 0.25;
+    private static final double SEARCH_PADDING = 1;
+
+    public static SpellRayTrace trace(EntityLivingBase caster, double range) {
+        return trace(caster, range, false, true);
+    }
+
+    public static SpellRayTrace trace(EntityLivingBase caster, double range, boolean hitLiquids,
+        boolean ignoreUncollidables) {
+        Objects.requireNonNull(caster, "caster");
+        if (caster.worldObj == null || caster.worldObj.isRemote) {
+            throw new IllegalArgumentException("Spell rays can only be traced in a server world");
+        }
+        if (!Double.isFinite(range) || range <= 0) {
+            throw new IllegalArgumentException("Spell ray range must be a positive finite number");
+        }
+
+        Vec3 direction = caster.getLookVec()
+            .normalize();
+        Vec3 origin = Vec3.createVectorHelper(caster.posX, caster.posY + caster.getEyeHeight(), caster.posZ);
+        Vec3 end = origin.addVector(direction.xCoord * range, direction.yCoord * range, direction.zCoord * range);
+        World world = caster.worldObj;
+        // World#func_147447_a mutates both vectors while stepping through blocks in
+        // 1.7.10. Never let it corrupt the origin/end reused for entity targeting.
+        MovingObjectPosition blockHit = world
+            .func_147447_a(copy(origin), copy(end), hitLiquids, ignoreUncollidables, false);
+        Vec3 entityEnd = blockHit == null ? end : blockHit.hitVec;
+
+        AxisAlignedBB search = AxisAlignedBB
+            .getBoundingBox(
+                Math.min(origin.xCoord, end.xCoord),
+                Math.min(origin.yCoord, end.yCoord),
+                Math.min(origin.zCoord, end.zCoord),
+                Math.max(origin.xCoord, end.xCoord),
+                Math.max(origin.yCoord, end.yCoord),
+                Math.max(origin.zCoord, end.zCoord))
+            .expand(SEARCH_PADDING, SEARCH_PADDING, SEARCH_PADDING);
+        List<Entity> candidates = world.getEntitiesWithinAABBExcludingEntity(caster, search);
+        MovingObjectPosition entityHit = nearestEntityHit(origin, entityEnd, candidates);
+        MovingObjectPosition hit = entityHit == null ? blockHit : entityHit;
+        double distance = hit == null || hit.hitVec == null ? range : origin.distanceTo(hit.hitVec);
+        return new SpellRayTrace(origin, direction, hit, distance);
+    }
+
+    public static SpellRayTrace visualTrace(EntityLivingBase caster, SpellRayTrace targetingTrace) {
+        Objects.requireNonNull(caster, "caster");
+        Objects.requireNonNull(targetingTrace, "targetingTrace");
+        Vec3 origin = Vec3
+            .createVectorHelper(caster.posX, caster.posY + caster.getEyeHeight() - VISUAL_Y_OFFSET, caster.posZ);
+        Vec3 end = targetingTrace.getEnd();
+        // 1.7 Vec3#subtract is reversed: argument minus receiver.
+        Vec3 offset = origin.subtract(end);
+        double distance = offset.lengthVector();
+        Vec3 direction = distance == 0 ? targetingTrace.getDirection() : offset.normalize();
+        return new SpellRayTrace(origin, direction, targetingTrace.getHit(), distance);
+    }
+
+    static MovingObjectPosition nearestEntityHit(Vec3 origin, Vec3 end, Iterable<? extends Entity> candidates) {
+        MovingObjectPosition closest = null;
+        double closestDistance = origin.distanceTo(end);
+        for (Entity candidate : candidates) {
+            if (candidate == null || !candidate.canBeCollidedWith()) {
+                continue;
+            }
+            float border = candidate.getCollisionBorderSize();
+            AxisAlignedBB bounds = candidate.boundingBox.expand(border, border, border);
+            MovingObjectPosition intercept;
+            if (bounds.isVecInside(origin)) {
+                intercept = new MovingObjectPosition(candidate, origin);
+            } else {
+                MovingObjectPosition boundsHit = bounds.calculateIntercept(origin, end);
+                intercept = boundsHit == null ? null : new MovingObjectPosition(candidate, boundsHit.hitVec);
+            }
+            if (intercept == null) {
+                continue;
+            }
+            double distance = origin.distanceTo(intercept.hitVec);
+            if (distance <= closestDistance) {
+                closestDistance = distance;
+                closest = intercept;
+            }
+        }
+        return closest;
+    }
+
+    private static Vec3 copy(Vec3 vector) {
+        return Vec3.createVectorHelper(vector.xCoord, vector.yCoord, vector.zCoord);
+    }
+
+    private RayCasting() {}
+}
