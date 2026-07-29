@@ -53,7 +53,7 @@ public final class PacketCastHeldWand implements IMessage {
                 return;
             }
             SpellCastResult result = SpellCasting.castHeldWand(player);
-            if (!result.isSuccess()) {
+            if (!result.isSuccess() && result != SpellCastResult.FORFEIT) {
                 player.addChatMessage(
                     new ChatComponentTranslation("message.uraltezauber.cast." + result.getSerializedName()));
             }

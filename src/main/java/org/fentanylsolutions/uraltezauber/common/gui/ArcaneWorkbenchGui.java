@@ -20,9 +20,11 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookItem;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellTranslations;
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityArcaneWorkbench;
+import org.fentanylsolutions.uraltezauber.common.world.SpellGlyphData;
 import org.lwjgl.opengl.GL11;
 
 import com.cleanroommc.modularui.api.IPanelHandler;
@@ -489,7 +491,11 @@ public final class ArcaneWorkbenchGui {
     }
 
     private static String spellDisplayName(ResourceLocation spellId) {
-        return SpellTranslations.displayName(spellId);
+        if (WandData.EMPTY_SPELL.equals(spellId)
+            || SpellDiscovery.isVisibleTo(UralteZauber.proxy.getClientPlayer(), spellId)) {
+            return SpellTranslations.displayName(spellId);
+        }
+        return SpellGlyphData.getClientName(spellId);
     }
 
     private static UITexture texture(int x, int y, int width, int height, boolean nonOpaque) {

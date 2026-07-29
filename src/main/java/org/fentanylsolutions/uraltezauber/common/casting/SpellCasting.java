@@ -20,11 +20,13 @@ import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehaviorRegistr
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastResult;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
+import org.fentanylsolutions.uraltezauber.api.spell.event.SpellDiscoverEvent;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
+import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 
 public final class SpellCasting {
@@ -88,7 +90,7 @@ public final class SpellCasting {
             }
         };
         SpellCastResult result = cast(caster, spellId, SpellCastSource.WAND, wand.getSpellModifiers(stack), payment);
-        if (result.isSuccess()) {
+        if (result.isSuccess() || result == SpellCastResult.FORFEIT) {
             caster.inventory.markDirty();
             caster.inventoryContainer.detectAndSendChanges();
         }
@@ -165,6 +167,16 @@ public final class SpellCasting {
         if (WandData.getMana(stack, capacity) < distributedManaCost(profile.getManaCost(), 0)) {
             return SpellCastResult.INSUFFICIENT_MANA;
         }
+        if (SpellForfeits.shouldForfeit(caster, definition, SpellCastSource.WAND)) {
+            if (!WandData.consumeMana(stack, capacity, slotCount, profile.getManaCost())) {
+                return SpellCastResult.INSUFFICIENT_MANA;
+            }
+            SpellForfeits.apply(caster, definition);
+            caster.clearItemInUse();
+            caster.inventory.markDirty();
+            caster.inventoryContainer.detectAndSendChanges();
+            return SpellCastResult.FORFEIT;
+        }
 
         UUID playerId = caster.getUniqueID();
         ContinuousCastSession existing = ACTIVE_CONTINUOUS_CASTS.get(playerId);
@@ -222,6 +234,7 @@ public final class SpellCasting {
             session.started = true;
             PlayerSpellData data = PlayerSpellData.getOrCreate(caster);
             data.recordSuccessfulCast(session.spellId, 0);
+            SpellDiscovery.discover(caster, session.spellId, SpellDiscoverEvent.Source.CASTING);
             data.startContinuousCast(session.spellId);
             UralteZauberNetwork.sendContinuousCastState(caster, session.spellId, true);
         } else if (session.castingTick % CONTINUOUS_STATE_REFRESH_INTERVAL == 0) {
@@ -302,6 +315,10 @@ public final class SpellCasting {
         if (payment != null && !payment.reserve(profile.getManaCost())) {
             return SpellCastResult.INSUFFICIENT_MANA;
         }
+        if (caster instanceof EntityPlayerMP player && SpellForfeits.shouldForfeit(player, definition, source)) {
+            SpellForfeits.apply(player, definition);
+            return SpellCastResult.FORFEIT;
+        }
 
         boolean succeeded = false;
         try {
@@ -317,6 +334,11 @@ public final class SpellCasting {
 
         if (playerData != null) {
             playerData.recordSuccessfulCast(spellId, profile.getCooldownTicks());
+            SpellDiscovery.discover(
+                (EntityPlayer) caster,
+                spellId,
+                source == SpellCastSource.COMMAND ? SpellDiscoverEvent.Source.COMMAND
+                    : SpellDiscoverEvent.Source.CASTING);
             UralteZauberNetwork.syncPlayerData((EntityPlayer) caster);
         }
         return SpellCastResult.SUCCESS;

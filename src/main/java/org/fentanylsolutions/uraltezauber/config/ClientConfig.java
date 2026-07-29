@@ -12,5 +12,9 @@ public final class ClientConfig {
     @Config.DefaultBoolean(true)
     public static boolean showWandHud = true;
 
+    @Config.Comment("Pause integrated singleplayer while a spell book is open.")
+    @Config.DefaultBoolean(true)
+    public static boolean booksPauseGame = true;
+
     private ClientConfig() {}
 }

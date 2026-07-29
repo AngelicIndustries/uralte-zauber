@@ -111,15 +111,33 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     }
 
     public boolean isDiscovered(ResourceLocation spellId) {
-        return SpellIds.MAGIC_MISSILE.equals(spellId) || discoveredSpells.contains(spellId);
+        return !SpellIds.NONE.equals(spellId)
+            && (SpellIds.MAGIC_MISSILE.equals(spellId) || discoveredSpells.contains(spellId));
     }
 
     public boolean discover(ResourceLocation spellId) {
         requireKnownSpell(spellId);
-        if (SpellIds.MAGIC_MISSILE.equals(spellId)) {
+        if (SpellIds.MAGIC_MISSILE.equals(spellId) || SpellIds.NONE.equals(spellId)) {
             return false;
         }
         boolean changed = discoveredSpells.add(spellId);
+        syncIfChanged(changed);
+        return changed;
+    }
+
+    public boolean forget(ResourceLocation spellId) {
+        requireKnownSpell(spellId);
+        if (SpellIds.MAGIC_MISSILE.equals(spellId) || SpellIds.NONE.equals(spellId)) {
+            return false;
+        }
+        boolean changed = discoveredSpells.remove(spellId);
+        syncIfChanged(changed);
+        return changed;
+    }
+
+    public boolean clearDiscoveredSpells() {
+        boolean changed = !discoveredSpells.isEmpty();
+        discoveredSpells.clear();
         syncIfChanged(changed);
         return changed;
     }
@@ -181,9 +199,6 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         requireKnownSpell(spellId);
         if (cooldownTicks < 0) {
             throw new IllegalArgumentException("cooldownTicks must be non-negative");
-        }
-        if (!SpellIds.MAGIC_MISSILE.equals(spellId)) {
-            discoveredSpells.add(spellId);
         }
         if (cooldownTicks > 0) {
             cooldowns.put(spellId, cooldownTicks);
@@ -377,7 +392,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         int limit = Math.min(list.tagCount(), spells.size());
         for (int index = 0; index < limit; index++) {
             ResourceLocation spell = readKnownSpell(list.getStringTagAt(index), spells);
-            if (spell != null && !SpellIds.MAGIC_MISSILE.equals(spell)) {
+            if (spell != null && !SpellIds.MAGIC_MISSILE.equals(spell) && !SpellIds.NONE.equals(spell)) {
                 destination.add(spell);
             }
         }

@@ -10,15 +10,19 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
+import net.minecraft.world.World;
 
+import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellAvailability;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookData;
 import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookItem;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
+import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellTranslations;
+import org.fentanylsolutions.uraltezauber.common.world.SpellGlyphData;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -77,6 +81,10 @@ public final class ItemSpellBook extends Item implements SpellBookItem {
         SpellDefinition definition = spellId == null ? null
             : SpellDataManager.current()
                 .get(spellId);
+        EntityPlayer player = UralteZauber.proxy.getClientPlayer();
+        if (spellId != null && !SpellDiscovery.isVisibleTo(player, spellId)) {
+            return DEFAULT_BOOKMARK_COLOR;
+        }
         return definition == null ? DEFAULT_BOOKMARK_COLOR : elementColor(definition.getElement());
     }
 
@@ -86,9 +94,18 @@ public final class ItemSpellBook extends Item implements SpellBookItem {
         if (spellId == null) {
             return super.getItemStackDisplayName(stack);
         }
-        return StatCollector.translateToLocalFormatted(
-            "item.uraltezauber.spell_book.bound.name",
-            SpellTranslations.displayName(spellId));
+        EntityPlayer player = UralteZauber.proxy.getClientPlayer();
+        String spellName = SpellDiscovery.isVisibleTo(player, spellId) ? SpellTranslations.displayName(spellId)
+            : SpellGlyphData.getClientName(spellId);
+        return StatCollector.translateToLocalFormatted("item.uraltezauber.spell_book.bound.name", spellName);
+    }
+
+    @Override
+    public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+        if (world.isRemote) {
+            UralteZauber.proxy.openSpellBook(stack);
+        }
+        return stack;
     }
 
     @Override
@@ -111,10 +128,11 @@ public final class ItemSpellBook extends Item implements SpellBookItem {
             tooltip.add(StatCollector.translateToLocal("item.uraltezauber.spell_book.invalid"));
             return;
         }
+        boolean discovered = SpellDiscovery.isVisibleTo(player, spellId);
         tooltip.add(
             StatCollector.translateToLocalFormatted(
                 "item.uraltezauber.spell_book.spell",
-                SpellTranslations.displayName(spellId)));
+                discovered ? SpellTranslations.displayName(spellId) : SpellGlyphData.getClientName(spellId)));
         SpellDefinition definition = SpellDataManager.current()
             .get(spellId);
         if (definition != null) {
@@ -124,6 +142,16 @@ public final class ItemSpellBook extends Item implements SpellBookItem {
                     StatCollector.translateToLocal(
                         "tier.uraltezauber." + definition.getTier()
                             .getSerializedName())));
+            if (discovered && advanced) {
+                tooltip.add(
+                    StatCollector.translateToLocal(
+                        "element.uraltezauber." + definition.getElement()
+                            .getSerializedName()));
+                tooltip.add(
+                    StatCollector.translateToLocal(
+                        "spell_type.uraltezauber." + definition.getType()
+                            .getSerializedName()));
+            }
         }
     }
 

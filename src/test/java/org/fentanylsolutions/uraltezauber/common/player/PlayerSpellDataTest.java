@@ -168,6 +168,27 @@ public class PlayerSpellDataTest {
     }
 
     @Test
+    public void noneSentinelCanNeverBeDiscovered() throws Exception {
+        Field currentField = SpellDataManager.class.getDeclaredField("current");
+        currentField.setAccessible(true);
+        Object previous = currentField.get(null);
+        currentField.set(
+            null,
+            SpellSnapshot
+                .create(java.util.Arrays.asList(definition(SpellIds.NONE), definition(SpellIds.MAGIC_MISSILE))));
+        try {
+            PlayerSpellData data = new PlayerSpellData();
+            assertFalse(data.isDiscovered(SpellIds.NONE));
+            assertFalse(data.discover(SpellIds.NONE));
+            assertFalse(
+                data.writePersistentData()
+                    .hasKey("discovered", NBT.TAG_LIST));
+        } finally {
+            currentField.set(null, previous);
+        }
+    }
+
+    @Test
     public void serializedCollectionsHaveDeterministicOrder() {
         PlayerSpellData first = new PlayerSpellData();
         NBTTagCompound firstInput = new NBTTagCompound();
@@ -189,7 +210,7 @@ public class PlayerSpellDataTest {
     }
 
     @Test
-    public void successfulCastUpdatesDiscoveryCooldownAndRecentsTogether() throws Exception {
+    public void successfulCastBookkeepingDoesNotBypassDiscoveryEvent() throws Exception {
         Field currentField = SpellDataManager.class.getDeclaredField("current");
         currentField.setAccessible(true);
         Object previous = currentField.get(null);
@@ -199,7 +220,7 @@ public class PlayerSpellDataTest {
 
             data.recordSuccessfulCast(FIRST, 7);
 
-            assertTrue(data.isDiscovered(FIRST));
+            assertFalse(data.isDiscovered(FIRST));
             assertEquals(7, data.getCooldown(FIRST));
             assertEquals(
                 FIRST,

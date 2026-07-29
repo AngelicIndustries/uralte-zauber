@@ -23,9 +23,11 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/gui/container/element_icon_necromancy.png` | `common/src/main/resources/assets/ebwizardry/textures/gui/container/element_icon_necromancy.png` | Namespace/path only |
 | `textures/gui/container/element_icon_sorcery.png` | `common/src/main/resources/assets/ebwizardry/textures/gui/container/element_icon_sorcery.png` | Namespace/path only |
 | `textures/gui/spell_hud/default.png` | `common/src/main/resources/assets/ebwizardry/gui/spell_hud/default.png` | Namespace/path only |
+| `textures/gui/spell_book_novice.png`, `textures/gui/spell_book_apprentice.png`, `textures/gui/spell_book_advanced.png`, `textures/gui/spell_book_master.png` | Matching files under `common/src/main/resources/assets/ebwizardry/textures/gui/` | Namespace/path only |
 | `textures/items/magic_crystal.png` | `common/src/main/resources/assets/ebwizardry/textures/item/magic_crystal.png` | Namespace/path only |
 | `textures/items/spell_book.png` | `common/src/main/resources/assets/ebwizardry/textures/item/spell_book.png` | Namespace/path only |
 | `textures/items/spell_book_bookmark.png` | Derived from `common/src/main/resources/assets/ebwizardry/textures/item/spell_book.png` | Gold bookmark pixels extracted as a neutral luminance mask for runtime element tinting |
+| `textures/items/identification_scroll.png` | `common/src/main/resources/assets/ebwizardry/textures/item/identification_scroll.png` | Namespace/path only |
 | `textures/items/wand_novice.png` | `common/src/main/resources/assets/ebwizardry/textures/item/wand_novice.png` | Namespace/path only |
 | `textures/items/wand_apprentice.png` | `common/src/main/resources/assets/ebwizardry/textures/item/wand_apprentice.png` | Namespace/path only |
 | `textures/blocks/arcane_workbench_top.png` | `common/src/main/resources/assets/ebwizardry/textures/block/arcane_workbench_top.png` | Namespace/path only |
@@ -56,4 +58,5 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `sounds/flames_start.ogg`, `sounds/flames_loop.ogg`, `sounds/flames_end.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/flames_start.ogg`, `common/src/main/resources/assets/ebwizardry/sounds/flames_loop.ogg`, `common/src/main/resources/assets/ebwizardry/sounds/flames_end.ogg` | Namespace/path only |
 | `sounds/select.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/select.ogg` | Namespace/path only |
 | `sounds/spellbind.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/spellbind.ogg` | Namespace/path only |
+| `sounds/book.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/book.ogg` | Namespace/path only |
 | `textures/gui/potion_icons/frost.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/frost.png` | Namespace/path only |

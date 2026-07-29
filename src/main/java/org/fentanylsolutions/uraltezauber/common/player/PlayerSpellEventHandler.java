@@ -72,6 +72,7 @@ public final class PlayerSpellEventHandler {
     private static void sync(EntityPlayer player) {
         if (player.worldObj != null && !player.worldObj.isRemote) {
             UralteZauberNetwork.syncPlayerData(player);
+            UralteZauberNetwork.syncSpellGlyphData(player);
         }
     }
 

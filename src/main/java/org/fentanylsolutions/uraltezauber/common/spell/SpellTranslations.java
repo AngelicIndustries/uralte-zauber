@@ -18,6 +18,18 @@ public final class SpellTranslations {
         return StatCollector.canTranslate(key) ? StatCollector.translateToLocal(key) : spellId.toString();
     }
 
+    public static String description(ResourceLocation spellId) {
+        if (spellId == null) {
+            return "";
+        }
+        String key = "spell." + spellId.getResourceDomain()
+            + "."
+            + spellId.getResourcePath()
+                .replace('/', '.')
+            + ".desc";
+        return StatCollector.canTranslate(key) ? StatCollector.translateToLocal(key) : displayName(spellId);
+    }
+
     public static String elementFormatting(SpellElement element) {
         return switch (element) {
             case MAGIC -> "\u00A77";

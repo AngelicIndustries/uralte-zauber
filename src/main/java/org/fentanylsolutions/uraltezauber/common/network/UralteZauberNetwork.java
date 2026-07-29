@@ -12,6 +12,7 @@ import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
+import org.fentanylsolutions.uraltezauber.common.world.SpellGlyphData;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -59,6 +60,11 @@ public final class UralteZauberNetwork {
             PacketPlayerSpellData.Handler.class,
             PacketPlayerSpellData.class,
             NetworkProtocol.PLAYER_SPELL_DATA_PACKET_ID,
+            Side.CLIENT);
+        CHANNEL.registerMessage(
+            PacketSpellGlyphData.Handler.class,
+            PacketSpellGlyphData.class,
+            NetworkProtocol.SPELL_GLYPH_DATA_PACKET_ID,
             Side.CLIENT);
         CHANNEL.registerMessage(
             PacketSpellRayEffect.Handler.class,
@@ -140,6 +146,13 @@ public final class UralteZauberNetwork {
         if (data != null) {
             CHANNEL.sendTo(new PacketPlayerSpellData(data), (EntityPlayerMP) player);
         }
+    }
+
+    public static void syncSpellGlyphData(EntityPlayer player) {
+        if (!(player instanceof EntityPlayerMP serverPlayer) || player.worldObj == null || player.worldObj.isRemote) {
+            return;
+        }
+        CHANNEL.sendTo(new PacketSpellGlyphData(SpellGlyphData.get(player.worldObj)), serverPlayer);
     }
 
     @SubscribeEvent

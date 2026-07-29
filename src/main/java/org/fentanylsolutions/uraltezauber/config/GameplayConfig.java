@@ -13,6 +13,11 @@ public final class GameplayConfig {
     @Config.DefaultBoolean(true)
     public static boolean enableSpellDiscovery = true;
 
+    @Config.Comment("Chance that casting an undiscovered wand spell consumes mana and triggers a negative forfeit.")
+    @Config.DefaultDouble(0.2)
+    @Config.RangeDouble(min = 0, max = 1)
+    public static double unknownSpellForfeitChance = 0.2;
+
     @Config.Comment("Allow spells to damage their caster and entities considered allied to their caster.")
     @Config.DefaultBoolean(false)
     public static boolean allowFriendlyFire = false;

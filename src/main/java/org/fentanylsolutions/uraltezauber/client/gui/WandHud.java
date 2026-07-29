@@ -19,10 +19,11 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
+import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellTranslations;
+import org.fentanylsolutions.uraltezauber.common.world.SpellGlyphData;
 import org.fentanylsolutions.uraltezauber.config.ClientConfig;
-import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 import org.lwjgl.opengl.GL11;
 
 import cpw.mods.fml.common.FMLCommonHandler;
@@ -328,17 +329,15 @@ public final class WandHud extends Gui {
     }
 
     private static boolean isDiscovered(EntityPlayer player, ResourceLocation spell) {
-        if (player.capabilities.isCreativeMode || WandData.EMPTY_SPELL.equals(spell)
-            || !GameplayConfig.enableSpellDiscovery) {
+        if (WandData.EMPTY_SPELL.equals(spell)) {
             return true;
         }
-        PlayerSpellData data = PlayerSpellData.get(player);
-        return data == null || data.isDiscovered(spell);
+        return SpellDiscovery.isVisibleTo(player, spell);
     }
 
     private static String formattedSpellName(EntityPlayer player, ResourceLocation spell, boolean coolingDown) {
         if (!isDiscovered(player, spell)) {
-            return "\u00A79???";
+            return "\u00A79" + SpellGlyphData.getClientName(spell);
         }
         SpellDefinition definition = SpellDataManager.current()
             .get(spell);

@@ -18,7 +18,9 @@ import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
+import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellTranslations;
+import org.fentanylsolutions.uraltezauber.common.world.SpellGlyphData;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 
 import cpw.mods.fml.relauncher.Side;
@@ -43,7 +45,7 @@ abstract class ItemWizardWand extends Item implements WandItem {
                 SpellCastResult result = SpellCasting.beginContinuousHeldWand(serverPlayer, stack);
                 if (result.isSuccess()) {
                     player.setItemInUse(stack, getMaxItemUseDuration(stack));
-                } else {
+                } else if (result != SpellCastResult.FORFEIT) {
                     player.addChatMessage(
                         new ChatComponentTranslation("message.uraltezauber.cast." + result.getSerializedName()));
                 }
@@ -108,9 +110,11 @@ abstract class ItemWizardWand extends Item implements WandItem {
         tooltip.add(
             StatCollector
                 .translateToLocalFormatted("item.uraltezauber.wand.mana", WandData.getMana(stack, capacity), capacity));
+        net.minecraft.util.ResourceLocation selectedSpell = WandData.getSelectedSpell(stack, slotCount);
         tooltip.add(
             StatCollector.translateToLocalFormatted(
                 "item.uraltezauber.wand.spell",
-                SpellTranslations.displayName(WandData.getSelectedSpell(stack, slotCount))));
+                SpellDiscovery.isVisibleTo(player, selectedSpell) ? SpellTranslations.displayName(selectedSpell)
+                    : SpellGlyphData.getClientName(selectedSpell)));
     }
 }

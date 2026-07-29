@@ -1,5 +1,7 @@
 package org.fentanylsolutions.uraltezauber;
 
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
@@ -8,6 +10,7 @@ import net.minecraftforge.common.MinecraftForge;
 import org.fentanylsolutions.uraltezauber.common.block.ModBlocks;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.command.CommandCastSpell;
+import org.fentanylsolutions.uraltezauber.common.command.CommandDiscoverSpell;
 import org.fentanylsolutions.uraltezauber.common.command.CommandSpellBook;
 import org.fentanylsolutions.uraltezauber.common.command.CommandWand;
 import org.fentanylsolutions.uraltezauber.common.compat.CompatManager;
@@ -18,6 +21,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityZombieMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.ModEntities;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.network.PacketPlayerSpellData;
+import org.fentanylsolutions.uraltezauber.common.network.PacketSpellGlyphData;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellEventHandler;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
@@ -68,6 +72,7 @@ public class CommonProxy {
 
     public void serverStarting(FMLServerStartingEvent event) {
         event.registerServerCommand(new CommandCastSpell());
+        event.registerServerCommand(new CommandDiscoverSpell());
         event.registerServerCommand(new CommandSpellBook());
         event.registerServerCommand(new CommandWand());
     }
@@ -77,6 +82,14 @@ public class CommonProxy {
     }
 
     public void handlePlayerSpellData(PacketPlayerSpellData message) {}
+
+    public void handleSpellGlyphData(PacketSpellGlyphData message) {}
+
+    public void openSpellBook(ItemStack stack) {}
+
+    public EntityPlayer getClientPlayer() {
+        return null;
+    }
 
     public void playWorkbenchFeedback(float pitch) {}
 

@@ -1,4 +1,10 @@
 {
+  "misc.book_open": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:book"
+    ]
+  },
   "block.arcane_workbench.bind_spell": {
     "category": "block",
     "sounds": [

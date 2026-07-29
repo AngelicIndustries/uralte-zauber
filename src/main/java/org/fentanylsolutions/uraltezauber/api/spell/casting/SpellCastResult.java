@@ -3,6 +3,7 @@ package org.fentanylsolutions.uraltezauber.api.spell.casting;
 public enum SpellCastResult {
 
     SUCCESS(true, "success"),
+    FORFEIT(false, "forfeit"),
     WRONG_SIDE(false, "wrong_side"),
     INVALID_CASTING_ITEM(false, "invalid_casting_item"),
     NO_SPELL(false, "no_spell"),
