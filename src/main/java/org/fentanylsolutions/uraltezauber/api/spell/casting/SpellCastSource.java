@@ -6,6 +6,9 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
 public enum SpellCastSource {
 
     COMMAND(SpellAvailability.COMMANDS),
+    DISPENSER(SpellAvailability.DISPENSERS),
+    NPC(SpellAvailability.NPCS),
+    OTHER(null),
     SCROLL(SpellAvailability.SCROLL),
     WAND(SpellAvailability.WANDS);
 
@@ -16,6 +19,6 @@ public enum SpellCastSource {
     }
 
     public boolean isEnabledFor(SpellDefinition definition) {
-        return definition.isAvailableFrom(availability);
+        return availability == null || definition.isAvailableFrom(availability);
     }
 }

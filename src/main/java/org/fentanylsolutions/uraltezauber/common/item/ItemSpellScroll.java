@@ -74,13 +74,13 @@ public final class ItemSpellScroll extends Item implements SpellScrollItem {
                 SpellCastResult result = SpellCasting.beginContinuousHeldScroll(serverPlayer, stack);
                 if (result.isSuccess()) {
                     player.setItemInUse(stack, getMaxItemUseDuration(stack));
-                } else if (result != SpellCastResult.FORFEIT) {
+                } else if (result.shouldNotifyPlayer()) {
                     sendFailure(player, result);
                 }
             }
         } else if (!world.isRemote && player instanceof EntityPlayerMP serverPlayer) {
             SpellCastResult result = SpellCasting.castHeldScroll(serverPlayer, stack);
-            if (!result.isSuccess() && result != SpellCastResult.FORFEIT) {
+            if (result.shouldNotifyPlayer()) {
                 sendFailure(player, result);
             }
         }

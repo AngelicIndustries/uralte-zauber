@@ -4,6 +4,7 @@ public enum SpellCastResult {
 
     SUCCESS(true, "success"),
     FORFEIT(false, "forfeit"),
+    CANCELED(false, "canceled"),
     WRONG_SIDE(false, "wrong_side"),
     INVALID_CASTING_ITEM(false, "invalid_casting_item"),
     NO_SPELL(false, "no_spell"),
@@ -29,5 +30,9 @@ public enum SpellCastResult {
 
     public String getSerializedName() {
         return serializedName;
+    }
+
+    public boolean shouldNotifyPlayer() {
+        return !success && this != FORFEIT && this != CANCELED;
     }
 }

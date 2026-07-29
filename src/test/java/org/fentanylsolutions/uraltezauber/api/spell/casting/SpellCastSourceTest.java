@@ -36,6 +36,15 @@ public class SpellCastSourceTest {
         assertFalse(SpellCastSource.SCROLL.isEnabledFor(definition(true, true, false)));
     }
 
+    @Test
+    public void futureEntityAndBlockSourcesAlreadyUseTheirDefinitionFlags() {
+        assertTrue(SpellCastSource.NPC.isEnabledFor(definition(SpellAvailability.NPCS, true)));
+        assertFalse(SpellCastSource.NPC.isEnabledFor(definition(SpellAvailability.NPCS, false)));
+        assertTrue(SpellCastSource.DISPENSER.isEnabledFor(definition(SpellAvailability.DISPENSERS, true)));
+        assertFalse(SpellCastSource.DISPENSER.isEnabledFor(definition(SpellAvailability.DISPENSERS, false)));
+        assertTrue(SpellCastSource.OTHER.isEnabledFor(definition(SpellAvailability.WANDS, false)));
+    }
+
     private static SpellDefinition definition(boolean commandsEnabled, boolean wandsEnabled, boolean scrollsEnabled) {
         Map<SpellAvailability, Boolean> availability = new EnumMap<>(SpellAvailability.class);
         for (SpellAvailability source : SpellAvailability.values()) {
@@ -44,6 +53,26 @@ public class SpellCastSourceTest {
         availability.put(SpellAvailability.COMMANDS, commandsEnabled);
         availability.put(SpellAvailability.WANDS, wandsEnabled);
         availability.put(SpellAvailability.SCROLL, scrollsEnabled);
+        ResourceLocation id = new ResourceLocation("uraltezauber", "test");
+        return new SpellDefinition(
+            id,
+            id,
+            availability,
+            SpellTier.NOVICE,
+            SpellElement.MAGIC,
+            SpellType.UTILITY,
+            0,
+            0,
+            0,
+            SpellProperties.empty());
+    }
+
+    private static SpellDefinition definition(SpellAvailability source, boolean enabled) {
+        Map<SpellAvailability, Boolean> availability = new EnumMap<>(SpellAvailability.class);
+        for (SpellAvailability candidate : SpellAvailability.values()) {
+            availability.put(candidate, true);
+        }
+        availability.put(source, enabled);
         ResourceLocation id = new ResourceLocation("uraltezauber", "test");
         return new SpellDefinition(
             id,

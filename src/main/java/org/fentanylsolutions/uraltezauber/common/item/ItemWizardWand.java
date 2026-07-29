@@ -45,7 +45,7 @@ abstract class ItemWizardWand extends Item implements WandItem {
                 SpellCastResult result = SpellCasting.beginContinuousHeldWand(serverPlayer, stack);
                 if (result.isSuccess()) {
                     player.setItemInUse(stack, getMaxItemUseDuration(stack));
-                } else if (result != SpellCastResult.FORFEIT) {
+                } else if (result.shouldNotifyPlayer()) {
                     player.addChatMessage(
                         new ChatComponentTranslation("message.uraltezauber.cast." + result.getSerializedName()));
                 }

@@ -10,6 +10,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.common.MinecraftForge;
 
 import org.fentanylsolutions.uraltezauber.api.scroll.SpellScrollItem;
 import org.fentanylsolutions.uraltezauber.api.spell.ResolvedSpellProfile;
@@ -21,6 +22,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehaviorRegistr
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastResult;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
+import org.fentanylsolutions.uraltezauber.api.spell.event.SpellCastEvent;
 import org.fentanylsolutions.uraltezauber.api.spell.event.SpellDiscoverEvent;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
@@ -43,7 +45,7 @@ public final class SpellCasting {
     }
 
     public static SpellCastResult castCommand(EntityLivingBase caster, ResourceLocation spellId) {
-        return cast(caster, spellId, SpellCastSource.COMMAND, SpellModifiers.empty(), null);
+        return cast(caster, spellId, SpellCastSource.COMMAND, SpellModifiers.empty(), null, null);
     }
 
     public static SpellCastResult castHeldWand(EntityPlayerMP caster) {
@@ -66,19 +68,6 @@ public final class SpellCasting {
         if (WandData.EMPTY_SPELL.equals(spellId)) {
             return SpellCastResult.NO_SPELL;
         }
-        SpellDefinition definition = SpellDataManager.current()
-            .get(spellId);
-        if (definition != null && definition.getTier()
-            .ordinal()
-            > wand.getTier(stack)
-                .ordinal()) {
-            return SpellCastResult.TIER_TOO_LOW;
-        }
-        SpellBehavior behavior = definition == null ? null : BEHAVIORS.get(definition.getBehaviorId());
-        if (behavior instanceof ContinuousSpellBehavior) {
-            return SpellCastResult.FAILED;
-        }
-
         int originalMana = WandData.getMana(stack, capacity);
         CastPayment payment = new CastPayment() {
 
@@ -95,7 +84,21 @@ public final class SpellCasting {
             @Override
             public void commit() {}
         };
-        SpellCastResult result = cast(caster, spellId, SpellCastSource.WAND, wand.getSpellModifiers(stack), payment);
+        SpellCastResult result = cast(
+            caster,
+            spellId,
+            SpellCastSource.WAND,
+            wand.getSpellModifiers(stack),
+            payment,
+            (definition, behavior) -> {
+                if (definition.getTier()
+                    .ordinal()
+                    > wand.getTier(stack)
+                        .ordinal()) {
+                    return SpellCastResult.TIER_TOO_LOW;
+                }
+                return behavior instanceof ContinuousSpellBehavior ? SpellCastResult.FAILED : null;
+            });
         if (result.isSuccess() || result == SpellCastResult.FORFEIT) {
             caster.inventory.markDirty();
             caster.inventoryContainer.detectAndSendChanges();
@@ -115,13 +118,6 @@ public final class SpellCasting {
         if (spellId == null || WandData.EMPTY_SPELL.equals(spellId)) {
             return SpellCastResult.NO_SPELL;
         }
-        SpellDefinition definition = SpellDataManager.current()
-            .get(spellId);
-        SpellBehavior behavior = definition == null ? null : BEHAVIORS.get(definition.getBehaviorId());
-        if (behavior instanceof ContinuousSpellBehavior) {
-            return SpellCastResult.FAILED;
-        }
-
         CastPayment payment = new CastPayment() {
 
             @Override
@@ -137,7 +133,13 @@ public final class SpellCasting {
                 consumeHeldScroll(caster, stack);
             }
         };
-        SpellCastResult result = cast(caster, spellId, SpellCastSource.SCROLL, SpellModifiers.empty(), payment);
+        SpellCastResult result = cast(
+            caster,
+            spellId,
+            SpellCastSource.SCROLL,
+            SpellModifiers.empty(),
+            payment,
+            (definition, behavior) -> behavior instanceof ContinuousSpellBehavior ? SpellCastResult.FAILED : null);
         if (result.isSuccess() || result == SpellCastResult.FORFEIT) {
             syncInventory(caster);
         }
@@ -209,6 +211,14 @@ public final class SpellCasting {
         if (definition == null) {
             return SpellCastResult.UNKNOWN_SPELL;
         }
+        SpellCastEvent.Pre pre = new SpellCastEvent.Pre(
+            SpellCastSource.WAND,
+            definition,
+            caster,
+            wand.getSpellModifiers(stack));
+        if (MinecraftForge.EVENT_BUS.post(pre)) {
+            return SpellCastResult.CANCELED;
+        }
         if (!SpellCastSource.WAND.isEnabledFor(definition)) {
             return SpellCastResult.SOURCE_DISABLED;
         }
@@ -228,7 +238,7 @@ public final class SpellCasting {
             return registered == null ? SpellCastResult.UNREGISTERED_BEHAVIOR : SpellCastResult.FAILED;
         }
 
-        ResolvedSpellProfile profile = ResolvedSpellProfile.resolve(definition, wand.getSpellModifiers(stack));
+        ResolvedSpellProfile profile = pre.getProfile();
         if (WandData.getMana(stack, capacity) < distributedManaCost(profile.getManaCost(), 0)) {
             return SpellCastResult.INSUFFICIENT_MANA;
         }
@@ -275,8 +285,23 @@ public final class SpellCasting {
             caster.clearItemInUse();
             return;
         }
+        ResolvedSpellProfile tickProfile = session.profile;
+        if (session.castingTick > 0) {
+            SpellCastEvent.Tick event = new SpellCastEvent.Tick(
+                SpellCastSource.WAND,
+                session.profile.getDefinition(),
+                caster,
+                session.profile.getModifiers(),
+                session.castingTick);
+            if (MinecraftForge.EVENT_BUS.post(event)) {
+                finishContinuousCast(caster, session);
+                caster.clearItemInUse();
+                return;
+            }
+            tickProfile = event.getProfile();
+        }
 
-        int payment = distributedManaCost(session.profile.getManaCost(), session.castingTick);
+        int payment = distributedManaCost(tickProfile.getManaCost(), session.castingTick);
         int originalMana = WandData.getMana(session.stack, session.capacity);
         if (!WandData.consumeMana(session.stack, session.capacity, session.slotCount, payment)) {
             finishContinuousCast(caster, session);
@@ -287,7 +312,7 @@ public final class SpellCasting {
 
         boolean succeeded = false;
         try {
-            succeeded = session.behavior.castTick(session.context(caster));
+            succeeded = session.behavior.castTick(session.context(caster, tickProfile));
         } finally {
             if (!succeeded) {
                 WandData.setMana(session.stack, session.capacity, session.slotCount, originalMana);
@@ -301,6 +326,12 @@ public final class SpellCasting {
 
         if (!session.started) {
             session.started = true;
+            MinecraftForge.EVENT_BUS.post(
+                new SpellCastEvent.Post(
+                    SpellCastSource.WAND,
+                    session.profile.getDefinition(),
+                    caster,
+                    session.profile.getModifiers()));
             PlayerSpellData data = PlayerSpellData.getOrCreate(caster);
             data.recordSuccessfulCast(session.spellId, 0);
             SpellDiscovery.discover(caster, session.spellId, SpellDiscoverEvent.Source.CASTING);
@@ -345,6 +376,14 @@ public final class SpellCasting {
         if (definition == null) {
             return SpellCastResult.UNKNOWN_SPELL;
         }
+        SpellCastEvent.Pre pre = new SpellCastEvent.Pre(
+            SpellCastSource.SCROLL,
+            definition,
+            caster,
+            SpellModifiers.empty());
+        if (MinecraftForge.EVENT_BUS.post(pre)) {
+            return SpellCastResult.CANCELED;
+        }
         if (!SpellCastSource.SCROLL.isEnabledFor(definition)) {
             return SpellCastResult.SOURCE_DISABLED;
         }
@@ -356,7 +395,7 @@ public final class SpellCasting {
         if (!(registered instanceof ContinuousSpellBehavior behavior)) {
             return registered == null ? SpellCastResult.UNREGISTERED_BEHAVIOR : SpellCastResult.FAILED;
         }
-        ResolvedSpellProfile profile = ResolvedSpellProfile.resolve(definition, SpellModifiers.empty());
+        ResolvedSpellProfile profile = pre.getProfile();
         if (SpellForfeits.shouldForfeit(caster, definition, SpellCastSource.SCROLL)) {
             consumeHeldScroll(caster, stack);
             SpellForfeits.apply(caster, definition, SpellCastSource.SCROLL);
@@ -393,8 +432,23 @@ public final class SpellCasting {
             caster.clearItemInUse();
             return;
         }
+        ResolvedSpellProfile tickProfile = session.profile;
+        if (session.castingTick > 0) {
+            SpellCastEvent.Tick event = new SpellCastEvent.Tick(
+                SpellCastSource.SCROLL,
+                session.profile.getDefinition(),
+                caster,
+                session.profile.getModifiers(),
+                session.castingTick);
+            if (MinecraftForge.EVENT_BUS.post(event)) {
+                finishContinuousScrollCast(caster, session);
+                caster.clearItemInUse();
+                return;
+            }
+            tickProfile = event.getProfile();
+        }
 
-        boolean succeeded = session.behavior.castTick(session.context(caster));
+        boolean succeeded = session.behavior.castTick(session.context(caster, tickProfile));
         if (!succeeded) {
             finishContinuousScrollCast(caster, session);
             caster.clearItemInUse();
@@ -402,6 +456,12 @@ public final class SpellCasting {
         }
         if (!session.started) {
             session.started = true;
+            MinecraftForge.EVENT_BUS.post(
+                new SpellCastEvent.Post(
+                    SpellCastSource.SCROLL,
+                    session.profile.getDefinition(),
+                    caster,
+                    session.profile.getModifiers()));
             PlayerSpellData data = PlayerSpellData.getOrCreate(caster);
             data.recordRecentSpell(session.spellId);
             SpellDiscovery.discover(caster, session.spellId, SpellDiscoverEvent.Source.CASTING);
@@ -462,7 +522,7 @@ public final class SpellCasting {
     }
 
     private static SpellCastResult cast(EntityLivingBase caster, ResourceLocation spellId, SpellCastSource source,
-        SpellModifiers modifiers, CastPayment payment) {
+        SpellModifiers modifiers, CastPayment payment, CastRequirement requirement) {
         Objects.requireNonNull(caster, "caster");
         Objects.requireNonNull(spellId, "spellId");
         Objects.requireNonNull(source, "source");
@@ -476,8 +536,24 @@ public final class SpellCasting {
         if (definition == null) {
             return SpellCastResult.UNKNOWN_SPELL;
         }
+        SpellCastEvent.Pre pre = new SpellCastEvent.Pre(source, definition, caster, modifiers);
+        if (MinecraftForge.EVENT_BUS.post(pre)) {
+            return SpellCastResult.CANCELED;
+        }
+        modifiers = pre.getModifiers();
         if (!source.isEnabledFor(definition)) {
             return SpellCastResult.SOURCE_DISABLED;
+        }
+
+        SpellBehavior behavior = BEHAVIORS.get(definition.getBehaviorId());
+        if (behavior == null) {
+            return SpellCastResult.UNREGISTERED_BEHAVIOR;
+        }
+        if (requirement != null) {
+            SpellCastResult rejection = requirement.validate(definition, behavior);
+            if (rejection != null) {
+                return rejection;
+            }
         }
 
         PlayerSpellData playerData = caster instanceof EntityPlayer ? PlayerSpellData.getOrCreate((EntityPlayer) caster)
@@ -486,11 +562,6 @@ public final class SpellCasting {
             && (source == SpellCastSource.SCROLL ? playerData.getScrollCooldown() : playerData.getCooldown(spellId))
                 > 0) {
             return SpellCastResult.ON_COOLDOWN;
-        }
-
-        SpellBehavior behavior = BEHAVIORS.get(definition.getBehaviorId());
-        if (behavior == null) {
-            return SpellCastResult.UNREGISTERED_BEHAVIOR;
         }
 
         ResolvedSpellProfile profile = ResolvedSpellProfile.resolve(definition, modifiers);
@@ -516,6 +587,7 @@ public final class SpellCasting {
         if (!succeeded) {
             return SpellCastResult.FAILED;
         }
+        MinecraftForge.EVENT_BUS.post(new SpellCastEvent.Post(source, definition, caster, profile.getModifiers()));
         if (payment != null) {
             payment.commit();
         }
@@ -548,6 +620,15 @@ public final class SpellCasting {
         void commit();
     }
 
+    @FunctionalInterface
+    private interface CastRequirement {
+
+        /**
+         * Returns a failure result, or {@code null} when casting may continue.
+         */
+        SpellCastResult validate(SpellDefinition definition, SpellBehavior behavior);
+    }
+
     private static boolean isSessionValid(EntityPlayerMP caster, ContinuousCastSession session, ItemStack stack) {
         if (!caster.isEntityAlive() || stack == null
             || stack != session.stack
@@ -575,6 +656,13 @@ public final class SpellCasting {
         if (!session.started) {
             return;
         }
+        MinecraftForge.EVENT_BUS.post(
+            new SpellCastEvent.Finish(
+                SpellCastSource.WAND,
+                session.profile.getDefinition(),
+                caster,
+                session.profile.getModifiers(),
+                session.castingTick));
         session.behavior.finishCasting(session.context(caster));
         PlayerSpellData data = PlayerSpellData.getOrCreate(caster);
         data.setCooldown(session.spellId, session.profile.getCooldownTicks());
@@ -591,6 +679,13 @@ public final class SpellCasting {
         if (!session.started) {
             return;
         }
+        MinecraftForge.EVENT_BUS.post(
+            new SpellCastEvent.Finish(
+                SpellCastSource.SCROLL,
+                session.profile.getDefinition(),
+                caster,
+                session.profile.getModifiers(),
+                session.castingTick));
         session.behavior.finishCasting(session.context(caster));
         consumeHeldScroll(caster, session.stack);
         PlayerSpellData data = PlayerSpellData.getOrCreate(caster);
@@ -648,6 +743,10 @@ public final class SpellCasting {
         private ContinuousSpellCastContext context(EntityLivingBase caster) {
             return new ContinuousSpellCastContext(caster, profile, SpellCastSource.WAND, castingTick);
         }
+
+        private ContinuousSpellCastContext context(EntityLivingBase caster, ResolvedSpellProfile tickProfile) {
+            return new ContinuousSpellCastContext(caster, tickProfile, SpellCastSource.WAND, castingTick);
+        }
     }
 
     private static final class ContinuousScrollSession {
@@ -671,6 +770,10 @@ public final class SpellCasting {
 
         private ContinuousSpellCastContext context(EntityLivingBase caster) {
             return new ContinuousSpellCastContext(caster, profile, SpellCastSource.SCROLL, castingTick);
+        }
+
+        private ContinuousSpellCastContext context(EntityLivingBase caster, ResolvedSpellProfile tickProfile) {
+            return new ContinuousSpellCastContext(caster, tickProfile, SpellCastSource.SCROLL, castingTick);
         }
     }
 
