@@ -22,6 +22,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/gui/container/element_icon_magic.png` | `common/src/main/resources/assets/ebwizardry/textures/gui/container/element_icon_magic.png` | Namespace/path only |
 | `textures/gui/container/element_icon_necromancy.png` | `common/src/main/resources/assets/ebwizardry/textures/gui/container/element_icon_necromancy.png` | Namespace/path only |
 | `textures/gui/container/element_icon_sorcery.png` | `common/src/main/resources/assets/ebwizardry/textures/gui/container/element_icon_sorcery.png` | Namespace/path only |
+| `textures/gui/spell_hud/default.png` | `common/src/main/resources/assets/ebwizardry/gui/spell_hud/default.png` | Namespace/path only |
 | `textures/items/magic_crystal.png` | `common/src/main/resources/assets/ebwizardry/textures/item/magic_crystal.png` | Namespace/path only |
 | `textures/items/spell_book.png` | `common/src/main/resources/assets/ebwizardry/textures/item/spell_book.png` | Namespace/path only |
 | `textures/items/wand_novice.png` | `common/src/main/resources/assets/ebwizardry/textures/item/wand_novice.png` | Namespace/path only |
@@ -41,4 +42,5 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/spells/summon_zombie.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/summon_zombie.png` | Namespace/path only |
 | `textures/spells/telekinesis.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/telekinesis.png` | Namespace/path only |
 | `sounds/magic.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/magic.ogg` | Namespace/path only |
+| `sounds/select.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/select.ogg` | Namespace/path only |
 | `sounds/spellbind.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/spellbind.ogg` | Namespace/path only |

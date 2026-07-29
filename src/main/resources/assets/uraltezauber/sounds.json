@@ -5,6 +5,12 @@
       "uraltezauber:spellbind"
     ]
   },
+  "item.wand.switch_spell": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:select"
+    ]
+  },
   "entity.magic_missile.hit": {
     "category": "neutral",
     "sounds": [

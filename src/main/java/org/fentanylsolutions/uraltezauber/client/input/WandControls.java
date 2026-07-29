@@ -1,11 +1,14 @@
 package org.fentanylsolutions.uraltezauber.client.input;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
 
-import org.fentanylsolutions.uraltezauber.api.wand.WandData;
+import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.client.gui.WandHud;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.lwjgl.input.Keyboard;
 
@@ -17,6 +20,9 @@ import cpw.mods.fml.common.gameevent.InputEvent;
 public final class WandControls {
 
     private static final String CATEGORY = "key.categories.uraltezauber";
+    private static final ResourceLocation SWITCH_SPELL_SOUND = new ResourceLocation(
+        UralteZauber.MODID,
+        "item.wand.switch_spell");
     private static final KeyBinding NEXT_SPELL = new KeyBinding(
         "key.uraltezauber.next_spell",
         Keyboard.KEY_N,
@@ -51,14 +57,23 @@ public final class WandControls {
         if (stack == null || !(stack.getItem() instanceof WandItem wand)) {
             return;
         }
-        if (WandData.getInstalledSpellCount(stack, wand.getSpellSlotCount(stack)) < 2) {
+        if (wand.getSpellSlotCount(stack) < 2) {
             return;
         }
         if (NEXT_SPELL.isPressed()) {
             UralteZauberNetwork.requestHeldWandCycle(1);
+            WandHud.expectSpellSwitch(1);
+            playSwitchSound(minecraft);
         } else if (PREVIOUS_SPELL.isPressed()) {
             UralteZauberNetwork.requestHeldWandCycle(-1);
+            WandHud.expectSpellSwitch(-1);
+            playSwitchSound(minecraft);
         }
+    }
+
+    private static void playSwitchSound(Minecraft minecraft) {
+        minecraft.getSoundHandler()
+            .playSound(PositionedSoundRecord.func_147673_a(SWITCH_SPELL_SOUND));
     }
 
     private WandControls() {}

@@ -138,9 +138,6 @@ public final class WandData {
             return false;
         }
         List<ResourceLocation> spells = readSpells(stack, slotCount);
-        if (EMPTY_SPELL.equals(spells.get(slot))) {
-            return false;
-        }
         writeCanonicalState(stack, capacity, getMana(stack, capacity), spells, slot);
         return true;
     }
@@ -154,14 +151,9 @@ public final class WandData {
         }
         List<ResourceLocation> spells = readSpells(stack, slotCount);
         int selected = readSelectedSlot(stack, spells);
-        for (int offset = 1; offset < slotCount; offset++) {
-            int candidate = Math.floorMod(selected + direction * offset, slotCount);
-            if (!EMPTY_SPELL.equals(spells.get(candidate))) {
-                writeCanonicalState(stack, capacity, getMana(stack, capacity), spells, candidate);
-                return candidate != selected;
-            }
-        }
-        return false;
+        int candidate = Math.floorMod(selected + direction, slotCount);
+        writeCanonicalState(stack, capacity, getMana(stack, capacity), spells, candidate);
+        return candidate != selected;
     }
 
     /**
@@ -210,15 +202,7 @@ public final class WandData {
     }
 
     private static int normalizeSelectedSlot(List<ResourceLocation> spells, int selected) {
-        if (selected >= 0 && selected < spells.size() && !EMPTY_SPELL.equals(spells.get(selected))) {
-            return selected;
-        }
-        for (int slot = 0; slot < spells.size(); slot++) {
-            if (!EMPTY_SPELL.equals(spells.get(slot))) {
-                return slot;
-            }
-        }
-        return 0;
+        return selected >= 0 && selected < spells.size() ? selected : 0;
     }
 
     private static NBTTagCompound getReadableState(ItemStack stack) {

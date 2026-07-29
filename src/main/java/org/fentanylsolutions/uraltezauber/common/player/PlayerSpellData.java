@@ -104,15 +104,21 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     }
 
     public Set<ResourceLocation> getDiscoveredSpells() {
-        return Collections.unmodifiableSet(discoveredSpells);
+        Set<ResourceLocation> result = new LinkedHashSet<>();
+        result.add(SpellIds.MAGIC_MISSILE);
+        result.addAll(discoveredSpells);
+        return Collections.unmodifiableSet(result);
     }
 
     public boolean isDiscovered(ResourceLocation spellId) {
-        return discoveredSpells.contains(spellId);
+        return SpellIds.MAGIC_MISSILE.equals(spellId) || discoveredSpells.contains(spellId);
     }
 
     public boolean discover(ResourceLocation spellId) {
         requireKnownSpell(spellId);
+        if (SpellIds.MAGIC_MISSILE.equals(spellId)) {
+            return false;
+        }
         boolean changed = discoveredSpells.add(spellId);
         syncIfChanged(changed);
         return changed;
@@ -176,7 +182,9 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         if (cooldownTicks < 0) {
             throw new IllegalArgumentException("cooldownTicks must be non-negative");
         }
-        discoveredSpells.add(spellId);
+        if (!SpellIds.MAGIC_MISSILE.equals(spellId)) {
+            discoveredSpells.add(spellId);
+        }
         if (cooldownTicks > 0) {
             cooldowns.put(spellId, cooldownTicks);
         } else {
@@ -369,7 +377,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         int limit = Math.min(list.tagCount(), spells.size());
         for (int index = 0; index < limit; index++) {
             ResourceLocation spell = readKnownSpell(list.getStringTagAt(index), spells);
-            if (spell != null) {
+            if (spell != null && !SpellIds.MAGIC_MISSILE.equals(spell)) {
                 destination.add(spell);
             }
         }

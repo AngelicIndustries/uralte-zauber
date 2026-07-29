@@ -6,6 +6,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
 
+import org.fentanylsolutions.uraltezauber.client.gui.WandHud;
 import org.fentanylsolutions.uraltezauber.client.input.WandControls;
 import org.fentanylsolutions.uraltezauber.client.particle.MagicMissileEffects;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicMissile;
@@ -17,18 +18,34 @@ import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityArcaneWorkbench;
+import org.fentanylsolutions.uraltezauber.config.ClientConfig;
+
+import com.gtnewhorizon.gtnhlib.config.ConfigException;
+import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
 
 import cpw.mods.fml.client.registry.ClientRegistry;
 import cpw.mods.fml.client.registry.RenderingRegistry;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
+import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 
 @SuppressWarnings("unused")
 public class ClientProxy extends CommonProxy {
 
     @Override
+    public void preInit(FMLPreInitializationEvent event) {
+        super.preInit(event);
+        try {
+            ConfigurationManager.registerConfig(ClientConfig.class);
+        } catch (ConfigException exception) {
+            throw new IllegalStateException("Unable to register Uralte Zauber client configuration", exception);
+        }
+    }
+
+    @Override
     public void init(FMLInitializationEvent event) {
         super.init(event);
         WandControls.init();
+        WandHud.init();
         MinecraftForge.EVENT_BUS.register(MagicMissileEffects.INSTANCE);
         RenderingRegistry.registerEntityRenderingHandler(EntityMagicMissile.class, new RenderMagicMissile());
         ClientRegistry

@@ -3,6 +3,7 @@ package org.fentanylsolutions.uraltezauber.client.gui;
 import net.minecraft.client.gui.GuiScreen;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.config.ClientConfig;
 import org.fentanylsolutions.uraltezauber.config.DebugConfig;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 
@@ -20,7 +21,14 @@ public class GuiFactory implements SimpleGuiFactory {
     public static final class ConfigGui extends SimpleGuiConfig {
 
         public ConfigGui(GuiScreen parent) throws ConfigException {
-            super(parent, UralteZauber.MODID, UralteZauber.MODNAME, true, GameplayConfig.class, DebugConfig.class);
+            super(
+                parent,
+                UralteZauber.MODID,
+                UralteZauber.MODNAME,
+                true,
+                ClientConfig.class,
+                GameplayConfig.class,
+                DebugConfig.class);
         }
     }
 }

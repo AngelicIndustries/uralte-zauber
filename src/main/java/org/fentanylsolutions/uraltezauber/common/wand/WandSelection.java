@@ -2,8 +2,6 @@ package org.fentanylsolutions.uraltezauber.common.wand;
 
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.ChatComponentTranslation;
-import net.minecraft.util.ResourceLocation;
 
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
@@ -21,8 +19,6 @@ public final class WandSelection {
             return false;
         }
         syncHeldItem(player);
-        ResourceLocation selectedSpell = WandData.getSelectedSpell(stack, slotCount);
-        player.addChatMessage(new ChatComponentTranslation("message.uraltezauber.wand.selected", selectedSpell));
         return true;
     }
 

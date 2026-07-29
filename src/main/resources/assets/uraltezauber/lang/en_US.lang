@@ -1,4 +1,6 @@
 uraltezauber.config.gameplay=Gameplay
+uraltezauber.config.client=Client
+uraltezauber.config.client.showWandHud=Show wand HUD
 uraltezauber.config.gameplay.enableSpellDiscovery=Enable spell discovery
 uraltezauber.config.gameplay.allowFriendlyFire=Allow friendly fire
 uraltezauber.config.gameplay.respectServerUtilitiesTeams=Respect ServerUtilities teams

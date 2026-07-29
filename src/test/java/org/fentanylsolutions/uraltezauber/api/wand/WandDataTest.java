@@ -92,37 +92,73 @@ public class WandDataTest {
     }
 
     @Test
-    public void selectionAndCyclingSkipEmptySlotsAndWrap() {
+    public void selectionAndCyclingTraverseEveryPhysicalSlotAndWrap() {
         ItemStack stack = stack();
         WandData.setSpell(stack, CAPACITY, SLOT_COUNT, 2, THIRD_SPELL);
         WandData.setSpell(stack, CAPACITY, SLOT_COUNT, 4, SECOND_SPELL);
 
         assertTrue(WandData.cycleSelectedSpell(stack, CAPACITY, SLOT_COUNT, 1));
+        assertEquals(1, WandData.getSelectedSlot(stack, SLOT_COUNT));
+        assertEquals(WandData.EMPTY_SPELL, WandData.getSelectedSpell(stack, SLOT_COUNT));
+
+        assertTrue(WandData.cycleSelectedSpell(stack, CAPACITY, SLOT_COUNT, 1));
         assertEquals(2, WandData.getSelectedSlot(stack, SLOT_COUNT));
         assertEquals(THIRD_SPELL, WandData.getSelectedSpell(stack, SLOT_COUNT));
 
-        assertTrue(WandData.cycleSelectedSpell(stack, CAPACITY, SLOT_COUNT, 1));
+        assertTrue(WandData.selectSpell(stack, CAPACITY, SLOT_COUNT, 0));
+        assertTrue(WandData.cycleSelectedSpell(stack, CAPACITY, SLOT_COUNT, -1));
         assertEquals(4, WandData.getSelectedSlot(stack, SLOT_COUNT));
         assertTrue(WandData.cycleSelectedSpell(stack, CAPACITY, SLOT_COUNT, 1));
         assertEquals(0, WandData.getSelectedSlot(stack, SLOT_COUNT));
 
-        assertTrue(WandData.cycleSelectedSpell(stack, CAPACITY, SLOT_COUNT, -1));
-        assertEquals(4, WandData.getSelectedSlot(stack, SLOT_COUNT));
         assertThrows(IllegalArgumentException.class, () -> WandData.cycleSelectedSpell(stack, CAPACITY, SLOT_COUNT, 0));
     }
 
     @Test
-    public void clearingSelectedSlotChoosesFirstInstalledSpell() {
+    public void emptySlotsRemainSelectable() {
         ItemStack stack = stack();
         WandData.setSpell(stack, CAPACITY, SLOT_COUNT, 1, SECOND_SPELL);
         assertTrue(WandData.selectSpell(stack, CAPACITY, SLOT_COUNT, 1));
 
         WandData.setSpell(stack, CAPACITY, SLOT_COUNT, 1, WandData.EMPTY_SPELL);
 
-        assertEquals(0, WandData.getSelectedSlot(stack, SLOT_COUNT));
-        assertEquals(WandData.DEFAULT_SPELL, WandData.getSelectedSpell(stack, SLOT_COUNT));
-        assertFalse(WandData.selectSpell(stack, CAPACITY, SLOT_COUNT, 1));
+        assertEquals(1, WandData.getSelectedSlot(stack, SLOT_COUNT));
+        assertEquals(WandData.EMPTY_SPELL, WandData.getSelectedSpell(stack, SLOT_COUNT));
+        assertTrue(WandData.selectSpell(stack, CAPACITY, SLOT_COUNT, 1));
         assertFalse(WandData.selectSpell(stack, CAPACITY, SLOT_COUNT, SLOT_COUNT));
+    }
+
+    @Test
+    public void selectionOnOtherwiseDefaultWandIsStoredSparselyAndRemovedOnReturnToZero() {
+        ItemStack stack = stack();
+
+        assertTrue(WandData.cycleSelectedSpell(stack, CAPACITY, SLOT_COUNT, 1));
+        NBTTagCompound selectedState = state(stack);
+        assertEquals(1, selectedState.getInteger("selected"));
+        assertFalse(selectedState.hasKey("slots"));
+        assertFalse(selectedState.hasKey("mana"));
+
+        assertTrue(WandData.cycleSelectedSpell(stack, CAPACITY, SLOT_COUNT, -1));
+        assertNull(stack.getTagCompound());
+    }
+
+    @Test
+    public void allEmptyWandStillCyclesBetweenSlots() {
+        ItemStack stack = stack();
+        WandData.setSpells(
+            stack,
+            CAPACITY,
+            SLOT_COUNT,
+            Arrays.asList(
+                WandData.EMPTY_SPELL,
+                WandData.EMPTY_SPELL,
+                WandData.EMPTY_SPELL,
+                WandData.EMPTY_SPELL,
+                WandData.EMPTY_SPELL));
+
+        assertTrue(WandData.cycleSelectedSpell(stack, CAPACITY, SLOT_COUNT, 1));
+        assertEquals(1, WandData.getSelectedSlot(stack, SLOT_COUNT));
+        assertEquals(WandData.EMPTY_SPELL, WandData.getSelectedSpell(stack, SLOT_COUNT));
     }
 
     @Test

@@ -148,7 +148,7 @@ public class WandSpellBindingTest {
     }
 
     @Test
-    public void clearRemovesEveryBindingAndNormalizesSelection() {
+    public void clearRemovesEveryBindingAndPreservesPhysicalSelection() {
         ItemStack wand = wand();
         WandData.setSpell(wand, CAPACITY, SLOT_COUNT, 1, SECOND);
         WandData.selectSpell(wand, CAPACITY, SLOT_COUNT, 1);
@@ -160,7 +160,7 @@ public class WandSpellBindingTest {
         assertEquals(
             Arrays.asList(WandData.EMPTY_SPELL, WandData.EMPTY_SPELL, WandData.EMPTY_SPELL),
             WandData.getSpells(wand, SLOT_COUNT));
-        assertEquals(0, WandData.getSelectedSlot(wand, SLOT_COUNT));
+        assertEquals(1, WandData.getSelectedSlot(wand, SLOT_COUNT));
         assertEquals(
             Status.NO_CHANGES,
             WandSpellBinding.clear(wand)

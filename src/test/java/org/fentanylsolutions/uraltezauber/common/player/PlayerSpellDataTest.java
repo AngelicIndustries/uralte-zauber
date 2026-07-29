@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -27,6 +28,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellType;
 import org.fentanylsolutions.uraltezauber.api.spell.property.SpellProperties;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 import org.junit.Test;
 
 public class PlayerSpellDataTest {
@@ -62,9 +64,10 @@ public class PlayerSpellDataTest {
         data.readSyncData(input, snapshot);
 
         assertEquals(
-            1,
+            2,
             data.getDiscoveredSpells()
                 .size());
+        assertTrue(data.isDiscovered(SpellIds.MAGIC_MISSILE));
         assertTrue(data.isDiscovered(FIRST));
         assertEquals(
             1,
@@ -140,9 +143,28 @@ public class PlayerSpellDataTest {
         future.setTag("discovered", stringList(FIRST.toString()));
         data.readPersistentData(future, snapshot(1));
 
-        assertTrue(
-            data.getDiscoveredSpells()
-                .isEmpty());
+        assertEquals(Collections.singleton(SpellIds.MAGIC_MISSILE), data.getDiscoveredSpells());
+    }
+
+    @Test
+    public void magicMissileIsImplicitlyDiscoveredAndNotSerialized() throws Exception {
+        Field currentField = SpellDataManager.class.getDeclaredField("current");
+        currentField.setAccessible(true);
+        Object previous = currentField.get(null);
+        currentField.set(null, SpellSnapshot.create(Collections.singletonList(definition(SpellIds.MAGIC_MISSILE))));
+        try {
+            PlayerSpellData data = new PlayerSpellData();
+
+            assertTrue(data.isDiscovered(SpellIds.MAGIC_MISSILE));
+            assertFalse(data.discover(SpellIds.MAGIC_MISSILE));
+            data.recordSuccessfulCast(SpellIds.MAGIC_MISSILE, 0);
+
+            assertFalse(
+                data.writePersistentData()
+                    .hasKey("discovered", NBT.TAG_LIST));
+        } finally {
+            currentField.set(null, previous);
+        }
     }
 
     @Test
