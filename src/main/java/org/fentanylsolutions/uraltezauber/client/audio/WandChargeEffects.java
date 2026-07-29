@@ -1,0 +1,152 @@
+package org.fentanylsolutions.uraltezauber.client.audio;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.audio.MovingSound;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
+
+import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
+
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.TickEvent;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+
+/**
+ * Exact client presentation for the server-resolved charge duration. The state
+ * is intentionally transient and never written to player NBT.
+ */
+@SideOnly(Side.CLIENT)
+public final class WandChargeEffects {
+
+    public static final WandChargeEffects INSTANCE = new WandChargeEffects();
+    private static final ResourceLocation CHARGE_SOUND = new ResourceLocation(UralteZauber.MODID, "item.wand.chargeup");
+
+    private ResourceLocation spellId;
+    private int chargeTicks;
+    private ChargeSound sound;
+
+    public static void init() {
+        FMLCommonHandler.instance()
+            .bus()
+            .register(INSTANCE);
+    }
+
+    public void setActive(ResourceLocation spellId, int chargeTicks, boolean active) {
+        stopSound();
+        if (!active) {
+            this.spellId = null;
+            this.chargeTicks = 0;
+            clearLocalWandUse();
+            return;
+        }
+
+        Minecraft minecraft = Minecraft.getMinecraft();
+        EntityPlayer player = minecraft.thePlayer;
+        ItemStack held = player == null ? null : player.getHeldItem();
+        if (player == null || held == null || !(held.getItem() instanceof WandItem)) {
+            this.spellId = null;
+            this.chargeTicks = 0;
+            return;
+        }
+        this.spellId = spellId;
+        this.chargeTicks = chargeTicks;
+        // Restart the local use counter at the server acknowledgement so the
+        // displayed meter does not run ahead by the network round-trip.
+        player.setItemInUse(held, held.getMaxItemUseDuration());
+        if (chargeTicks > 0 && player.getItemInUseDuration() < chargeTicks) {
+            sound = new ChargeSound(player);
+            minecraft.getSoundHandler()
+                .playSound(sound);
+        }
+    }
+
+    public float progress(EntityPlayer player, float partialTicks) {
+        if (spellId == null || chargeTicks <= 0
+            || player == null
+            || !player.isUsingItem()
+            || player.getItemInUse() != player.getHeldItem()) {
+            return 0;
+        }
+        int elapsed = player.getItemInUseDuration();
+        if (elapsed <= 0 || elapsed > chargeTicks) {
+            return 0;
+        }
+        return SpellCasting.chargeProgress(elapsed, chargeTicks, partialTicks);
+    }
+
+    @SubscribeEvent
+    public void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || spellId == null) {
+            return;
+        }
+        EntityPlayer player = Minecraft.getMinecraft().thePlayer;
+        ItemStack held = player == null ? null : player.getHeldItem();
+        if (player == null || held == null
+            || !(held.getItem() instanceof WandItem)
+            || !player.isUsingItem()
+            || player.getItemInUse() != held) {
+            spellId = null;
+            chargeTicks = 0;
+            stopSound();
+            return;
+        }
+        if (player.getItemInUseDuration() >= chargeTicks) {
+            stopSound();
+        }
+    }
+
+    private void clearLocalWandUse() {
+        EntityPlayer player = Minecraft.getMinecraft().thePlayer;
+        if (player != null && player.isUsingItem()
+            && player.getItemInUse() != null
+            && player.getItemInUse()
+                .getItem() instanceof WandItem) {
+            player.clearItemInUse();
+        }
+    }
+
+    private void stopSound() {
+        if (sound != null) {
+            Minecraft.getMinecraft()
+                .getSoundHandler()
+                .stopSound(sound);
+            sound.stop();
+            sound = null;
+        }
+    }
+
+    private static final class ChargeSound extends MovingSound {
+
+        private final EntityPlayer source;
+
+        private ChargeSound(EntityPlayer source) {
+            super(CHARGE_SOUND);
+            this.source = source;
+            volume = 2.5F;
+            field_147663_c = 1.4F;
+            repeat = false;
+            update();
+        }
+
+        @Override
+        public void update() {
+            xPosF = (float) source.posX;
+            yPosF = (float) source.posY;
+            zPosF = (float) source.posZ;
+            if (source.isDead) {
+                donePlaying = true;
+            }
+        }
+
+        private void stop() {
+            donePlaying = true;
+        }
+    }
+
+    private WandChargeEffects() {}
+}

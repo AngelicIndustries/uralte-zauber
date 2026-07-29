@@ -11,11 +11,13 @@ import net.minecraftforge.common.MinecraftForge;
 
 import org.fentanylsolutions.uraltezauber.client.ClientConnectionEvents;
 import org.fentanylsolutions.uraltezauber.client.audio.ContinuousSpellSounds;
+import org.fentanylsolutions.uraltezauber.client.audio.WandChargeEffects;
 import org.fentanylsolutions.uraltezauber.client.entity.EntityHealBuffFX;
 import org.fentanylsolutions.uraltezauber.client.entity.EntityLightningArcFX;
 import org.fentanylsolutions.uraltezauber.client.gui.GuiSpellBook;
 import org.fentanylsolutions.uraltezauber.client.gui.WandHud;
 import org.fentanylsolutions.uraltezauber.client.input.WandControls;
+import org.fentanylsolutions.uraltezauber.client.particle.CureEffectsEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FlameRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HealEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MagicMissileEffects;
@@ -67,6 +69,7 @@ public class ClientProxy extends CommonProxy {
         WandControls.init();
         WandHud.init();
         ContinuousSpellSounds.init();
+        WandChargeEffects.init();
         FMLCommonHandler.instance()
             .bus()
             .register(ClientConnectionEvents.INSTANCE);
@@ -164,12 +167,16 @@ public class ClientProxy extends CommonProxy {
     public void handleSpellEntityEffect(ResourceLocation effectId, int entityId) {
         Minecraft.getMinecraft()
             .func_152344_a(() -> {
-                if (!SpellIds.HEAL.equals(effectId) || Minecraft.getMinecraft().theWorld == null) {
+                if (Minecraft.getMinecraft().theWorld == null) {
                     return;
                 }
                 Entity entity = Minecraft.getMinecraft().theWorld.getEntityByID(entityId);
                 if (entity instanceof net.minecraft.entity.EntityLivingBase living) {
-                    HealEffects.spawn(living);
+                    if (SpellIds.HEAL.equals(effectId)) {
+                        HealEffects.spawn(living);
+                    } else if (SpellIds.CURE_EFFECTS.equals(effectId)) {
+                        CureEffectsEffects.spawn(living);
+                    }
                 }
             });
     }
@@ -178,5 +185,11 @@ public class ClientProxy extends CommonProxy {
     public void handleContinuousCastState(int casterEntityId, ResourceLocation spellId, boolean casting) {
         Minecraft.getMinecraft()
             .func_152344_a(() -> ContinuousSpellSounds.INSTANCE.setCasting(casterEntityId, spellId, casting));
+    }
+
+    @Override
+    public void handleWandUseState(ResourceLocation spellId, int chargeTicks, boolean active) {
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> WandChargeEffects.INSTANCE.setActive(spellId, chargeTicks, active));
     }
 }

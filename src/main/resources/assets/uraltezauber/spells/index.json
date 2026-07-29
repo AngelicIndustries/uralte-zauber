@@ -9,6 +9,7 @@
     "uraltezauber:summon_zombie",
     "uraltezauber:heal",
     "uraltezauber:telekinesis",
-    "uraltezauber:flame_ray"
+    "uraltezauber:flame_ray",
+    "uraltezauber:cure_effects"
   ]
 }

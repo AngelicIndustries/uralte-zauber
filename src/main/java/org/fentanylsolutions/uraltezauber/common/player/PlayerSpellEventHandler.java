@@ -61,7 +61,7 @@ public final class PlayerSpellEventHandler {
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
-            SpellCasting.validateContinuousHeldWand(event.player);
+            SpellCasting.validateHeldItemCast(event.player);
             PlayerSpellData data = PlayerSpellData.get(event.player);
             if (data != null) {
                 data.tick();

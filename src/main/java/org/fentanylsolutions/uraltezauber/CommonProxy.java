@@ -107,4 +107,6 @@ public class CommonProxy {
     public void handleSpellEntityEffect(ResourceLocation effectId, int entityId) {}
 
     public void handleContinuousCastState(int casterEntityId, ResourceLocation spellId, boolean casting) {}
+
+    public void handleWandUseState(ResourceLocation spellId, int chargeTicks, boolean active) {}
 }

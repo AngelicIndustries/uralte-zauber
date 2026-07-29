@@ -8,12 +8,10 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.EnumAction;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
-import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastResult;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
@@ -38,19 +36,10 @@ abstract class ItemWizardWand extends Item implements WandItem {
 
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
-        if (SpellCasting.isContinuousWandCast(stack)) {
-            if (world.isRemote) {
+        if (world.isRemote) {
+            if (SpellCasting.usesHeldWandLifecycle(stack)) {
                 player.setItemInUse(stack, getMaxItemUseDuration(stack));
-            } else if (player instanceof EntityPlayerMP serverPlayer) {
-                SpellCastResult result = SpellCasting.beginContinuousHeldWand(serverPlayer, stack);
-                if (result.isSuccess()) {
-                    player.setItemInUse(stack, getMaxItemUseDuration(stack));
-                } else if (result.shouldNotifyPlayer()) {
-                    player.addChatMessage(
-                        new ChatComponentTranslation("message.uraltezauber.cast." + result.getSerializedName()));
-                }
             }
-        } else if (world.isRemote) {
             UralteZauberNetwork.requestHeldWandCast();
         }
         return stack;
@@ -59,14 +48,14 @@ abstract class ItemWizardWand extends Item implements WandItem {
     @Override
     public void onUsingTick(ItemStack stack, EntityPlayer player, int count) {
         if (!player.worldObj.isRemote && player instanceof EntityPlayerMP serverPlayer) {
-            SpellCasting.tickContinuousHeldWand(serverPlayer, stack);
+            SpellCasting.tickHeldWandCast(serverPlayer, stack);
         }
     }
 
     @Override
     public void onPlayerStoppedUsing(ItemStack stack, World world, EntityPlayer player, int timeLeft) {
         if (!world.isRemote && player instanceof EntityPlayerMP serverPlayer) {
-            SpellCasting.stopContinuousHeldWand(serverPlayer);
+            SpellCasting.stopHeldWandCast(serverPlayer);
         }
     }
 

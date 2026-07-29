@@ -18,6 +18,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.ResolvedSpellProfile;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.client.audio.WandChargeEffects;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
@@ -43,6 +44,9 @@ public final class WandHud extends Gui {
     private static final ResourceLocation UNKNOWN_SPELL_ICON = new ResourceLocation(
         UralteZauber.MODID,
         "textures/spells/none.png");
+    private static final ResourceLocation CHARGE_METER = new ResourceLocation(
+        UralteZauber.MODID,
+        "textures/gui/spell_charge_meter.png");
 
     private static final int WIDTH = 128;
     private static final int HEIGHT = 50;
@@ -62,6 +66,9 @@ public final class WandHud extends Gui {
     private static final int PENDING_SWITCH_TIMEOUT = 20;
     private static final float ADJACENT_NAME_SCALE = 0.5F;
     private static final int ADJACENT_NAME_COLOR = 0x4DFFFFFF;
+    private static final int CHARGE_METER_WIDTH = 25;
+    private static final int CHARGE_METER_HEIGHT = 9;
+    private static final int CHARGE_METER_TEXTURE_SIZE = 32;
 
     private static boolean initialized;
     private static int pendingDirection;
@@ -92,6 +99,10 @@ public final class WandHud extends Gui {
 
     @SubscribeEvent
     public void onRenderOverlay(RenderGameOverlayEvent.Post event) {
+        if (event.type == ElementType.CROSSHAIRS) {
+            renderChargeMeter(event);
+            return;
+        }
         if ((event.type != ElementType.HOTBAR && event.type != ElementType.TEXT) || !ClientConfig.showWandHud) {
             return;
         }
@@ -147,6 +158,67 @@ public final class WandHud extends Gui {
                 logicalHeight - HEIGHT,
                 event.partialTicks,
                 textLayer);
+        } finally {
+            GL11.glPopMatrix();
+            GL11.glPopAttrib();
+        }
+    }
+
+    private void renderChargeMeter(RenderGameOverlayEvent.Post event) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        EntityPlayer player = minecraft.thePlayer;
+        if (!ClientConfig.showChargeMeter || player == null
+            || minecraft.gameSettings.showDebugInfo
+            || minecraft.gameSettings.thirdPersonView != 0) {
+            return;
+        }
+        float progress = WandChargeEffects.INSTANCE.progress(player, event.partialTicks);
+        if (progress <= 0) {
+            return;
+        }
+
+        int x = event.resolution.getScaledWidth() / 2 - CHARGE_METER_WIDTH / 2;
+        int y = event.resolution.getScaledHeight() / 2 - CHARGE_METER_HEIGHT / 2;
+        int renderedWidth = (int) (CHARGE_METER_WIDTH / 2F * progress);
+        int textureOffset = CHARGE_METER_WIDTH - renderedWidth;
+        if (renderedWidth <= 0) {
+            return;
+        }
+
+        GL11.glPushAttrib(
+            GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_CURRENT_BIT);
+        GL11.glPushMatrix();
+        try {
+            GL11.glDisable(GL11.GL_LIGHTING);
+            GL11.glDisable(GL11.GL_DEPTH_TEST);
+            GL11.glEnable(GL11.GL_ALPHA_TEST);
+            GL11.glEnable(GL11.GL_BLEND);
+            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            GL11.glColor4f(1, 1, 1, 1);
+            minecraft.getTextureManager()
+                .bindTexture(CHARGE_METER);
+            drawTexturedQuad(
+                x,
+                y,
+                renderedWidth,
+                CHARGE_METER_HEIGHT,
+                0,
+                0,
+                renderedWidth,
+                CHARGE_METER_HEIGHT,
+                CHARGE_METER_TEXTURE_SIZE,
+                CHARGE_METER_TEXTURE_SIZE);
+            drawTexturedQuad(
+                x + textureOffset,
+                y,
+                renderedWidth,
+                CHARGE_METER_HEIGHT,
+                textureOffset,
+                0,
+                renderedWidth,
+                CHARGE_METER_HEIGHT,
+                CHARGE_METER_TEXTURE_SIZE,
+                CHARGE_METER_TEXTURE_SIZE);
         } finally {
             GL11.glPopMatrix();
             GL11.glPopAttrib();

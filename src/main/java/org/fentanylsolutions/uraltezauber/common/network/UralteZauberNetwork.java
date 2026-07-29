@@ -81,6 +81,11 @@ public final class UralteZauberNetwork {
             PacketContinuousCastState.class,
             NetworkProtocol.CONTINUOUS_CAST_STATE_PACKET_ID,
             Side.CLIENT);
+        CHANNEL.registerMessage(
+            PacketWandUseState.Handler.class,
+            PacketWandUseState.class,
+            NetworkProtocol.WAND_USE_STATE_PACKET_ID,
+            Side.CLIENT);
         FMLCommonHandler.instance()
             .bus()
             .register(new UralteZauberNetwork());
@@ -136,6 +141,14 @@ public final class UralteZauberNetwork {
         CHANNEL.sendToDimension(
             new PacketContinuousCastState(caster.getEntityId(), spellId, casting),
             caster.worldObj.provider.dimensionId);
+    }
+
+    public static void sendWandUseState(EntityPlayerMP caster, ResourceLocation spellId, int chargeTicks,
+        boolean active) {
+        if (caster.worldObj == null || caster.worldObj.isRemote) {
+            return;
+        }
+        CHANNEL.sendTo(new PacketWandUseState(spellId, chargeTicks, active), caster);
     }
 
     public static void syncPlayerData(EntityPlayer player) {

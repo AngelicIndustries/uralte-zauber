@@ -37,7 +37,7 @@ public final class SpellCasting {
     private static final int CONTINUOUS_STATE_REFRESH_INTERVAL = 40;
     private static final int MAX_CONTINUOUS_SCROLL_TICKS = 120;
     private static final SpellBehaviorRegistry BEHAVIORS = new SpellBehaviorRegistry();
-    private static final Map<UUID, ContinuousCastSession> ACTIVE_CONTINUOUS_CASTS = new HashMap<>();
+    private static final Map<UUID, WandCastSession> ACTIVE_WAND_CASTS = new HashMap<>();
     private static final Map<UUID, ContinuousScrollSession> ACTIVE_CONTINUOUS_SCROLL_CASTS = new HashMap<>();
 
     public static SpellBehaviorRegistry behaviors() {
@@ -50,60 +50,7 @@ public final class SpellCasting {
 
     public static SpellCastResult castHeldWand(EntityPlayerMP caster) {
         Objects.requireNonNull(caster, "caster");
-        ItemStack stack = caster.getHeldItem();
-        if (stack == null || !(stack.getItem() instanceof WandItem wand)) {
-            return SpellCastResult.INVALID_CASTING_ITEM;
-        }
-
-        int capacity = wand.getManaCapacity(stack);
-        if (capacity <= 0) {
-            throw new IllegalStateException("Wand mana capacity must be positive");
-        }
-        int slotCount = wand.getSpellSlotCount(stack);
-        if (slotCount <= 0) {
-            throw new IllegalStateException("Wand spell slot count must be positive");
-        }
-        WandData.sanitize(stack, capacity, slotCount);
-        ResourceLocation spellId = WandData.getSelectedSpell(stack, slotCount);
-        if (WandData.EMPTY_SPELL.equals(spellId)) {
-            return SpellCastResult.NO_SPELL;
-        }
-        int originalMana = WandData.getMana(stack, capacity);
-        CastPayment payment = new CastPayment() {
-
-            @Override
-            public boolean reserve(int amount) {
-                return WandData.consumeMana(stack, capacity, slotCount, amount);
-            }
-
-            @Override
-            public void refund() {
-                WandData.setMana(stack, capacity, slotCount, originalMana);
-            }
-
-            @Override
-            public void commit() {}
-        };
-        SpellCastResult result = cast(
-            caster,
-            spellId,
-            SpellCastSource.WAND,
-            wand.getSpellModifiers(stack),
-            payment,
-            (definition, behavior) -> {
-                if (definition.getTier()
-                    .ordinal()
-                    > wand.getTier(stack)
-                        .ordinal()) {
-                    return SpellCastResult.TIER_TOO_LOW;
-                }
-                return behavior instanceof ContinuousSpellBehavior ? SpellCastResult.FAILED : null;
-            });
-        if (result.isSuccess() || result == SpellCastResult.FORFEIT) {
-            caster.inventory.markDirty();
-            caster.inventoryContainer.detectAndSendChanges();
-        }
-        return result;
+        return beginHeldWandCast(caster, caster.getHeldItem());
     }
 
     public static SpellCastResult castHeldScroll(EntityPlayerMP caster, ItemStack stack) {
@@ -150,7 +97,7 @@ public final class SpellCasting {
      * Returns whether the currently selected spell uses the held-item continuous
      * casting lifecycle. Safe to call on either logical side.
      */
-    public static boolean isContinuousWandCast(ItemStack stack) {
+    public static boolean usesHeldWandLifecycle(ItemStack stack) {
         if (stack == null || !(stack.getItem() instanceof WandItem wand)) {
             return false;
         }
@@ -161,7 +108,12 @@ public final class SpellCasting {
         ResourceLocation spellId = WandData.getSelectedSpell(stack, slotCount);
         SpellDefinition definition = SpellDataManager.current()
             .get(spellId);
-        return definition != null && BEHAVIORS.get(definition.getBehaviorId()) instanceof ContinuousSpellBehavior;
+        if (definition == null) {
+            return false;
+        }
+        return BEHAVIORS.get(definition.getBehaviorId()) instanceof ContinuousSpellBehavior
+            || ResolvedSpellProfile.resolve(definition, wand.getSpellModifiers(stack))
+                .getChargeUpTicks() > 0;
     }
 
     public static boolean isContinuousScrollCast(ItemStack stack) {
@@ -183,10 +135,10 @@ public final class SpellCasting {
     }
 
     /**
-     * Validates and snapshots a held-wand continuous cast before vanilla starts
-     * ticking the item-use action.
+     * Resolves one pre-cast event, then either casts immediately or snapshots a
+     * charged/continuous held-wand session for vanilla's item-use ticks.
      */
-    public static SpellCastResult beginContinuousHeldWand(EntityPlayerMP caster, ItemStack stack) {
+    public static SpellCastResult beginHeldWandCast(EntityPlayerMP caster, ItemStack stack) {
         Objects.requireNonNull(caster, "caster");
         if (caster.worldObj == null || caster.worldObj.isRemote) {
             return SpellCastResult.WRONG_SIDE;
@@ -233,13 +185,13 @@ public final class SpellCasting {
         if (playerData.getCooldown(spellId) > 0) {
             return SpellCastResult.ON_COOLDOWN;
         }
-        SpellBehavior registered = BEHAVIORS.get(definition.getBehaviorId());
-        if (!(registered instanceof ContinuousSpellBehavior behavior)) {
-            return registered == null ? SpellCastResult.UNREGISTERED_BEHAVIOR : SpellCastResult.FAILED;
+        SpellBehavior behavior = BEHAVIORS.get(definition.getBehaviorId());
+        if (behavior == null) {
+            return SpellCastResult.UNREGISTERED_BEHAVIOR;
         }
 
         ResolvedSpellProfile profile = pre.getProfile();
-        if (WandData.getMana(stack, capacity) < distributedManaCost(profile.getManaCost(), 0)) {
+        if (WandData.getMana(stack, capacity) < profile.getManaCost()) {
             return SpellCastResult.INSUFFICIENT_MANA;
         }
         if (SpellForfeits.shouldForfeit(caster, definition, SpellCastSource.WAND)) {
@@ -254,19 +206,46 @@ public final class SpellCasting {
         }
 
         UUID playerId = caster.getUniqueID();
-        ContinuousCastSession existing = ACTIVE_CONTINUOUS_CASTS.get(playerId);
+        WandCastSession existing = ACTIVE_WAND_CASTS.get(playerId);
         if (existing != null) {
             if (existing.stack == stack && existing.spellId.equals(spellId)) {
                 return SpellCastResult.SUCCESS;
             }
-            finishContinuousCast(caster, existing);
+            finishWandCast(caster, existing);
         }
         ContinuousScrollSession scrollSession = ACTIVE_CONTINUOUS_SCROLL_CASTS.get(playerId);
         if (scrollSession != null) {
             finishContinuousScrollCast(caster, scrollSession);
         }
-        ACTIVE_CONTINUOUS_CASTS
-            .put(playerId, new ContinuousCastSession(stack, wand, capacity, slotCount, spellId, profile, behavior));
+
+        boolean continuous = behavior instanceof ContinuousSpellBehavior;
+        int chargeTicks = profile.getChargeUpTicks();
+        if (!continuous && chargeTicks <= 0) {
+            SpellCastResult result = castPreparedWand(
+                caster,
+                stack,
+                wand,
+                capacity,
+                slotCount,
+                spellId,
+                profile,
+                behavior);
+            UralteZauberNetwork.sendWandUseState(caster, spellId, 0, false);
+            return result;
+        }
+
+        WandCastSession session = new WandCastSession(
+            stack,
+            wand,
+            capacity,
+            slotCount,
+            spellId,
+            profile,
+            behavior,
+            chargeTicks);
+        ACTIVE_WAND_CASTS.put(playerId, session);
+        caster.setItemInUse(stack, 72_000);
+        UralteZauberNetwork.sendWandUseState(caster, spellId, chargeTicks, true);
         return SpellCastResult.SUCCESS;
     }
 
@@ -274,17 +253,40 @@ public final class SpellCasting {
      * Performs one server-authoritative tick for the player's active held-wand
      * cast.
      */
-    public static void tickContinuousHeldWand(EntityPlayerMP caster, ItemStack stack) {
-        ContinuousCastSession session = ACTIVE_CONTINUOUS_CASTS.get(caster.getUniqueID());
+    public static void tickHeldWandCast(EntityPlayerMP caster, ItemStack stack) {
+        WandCastSession session = ACTIVE_WAND_CASTS.get(caster.getUniqueID());
         if (session == null) {
             caster.clearItemInUse();
             return;
         }
         if (!isSessionValid(caster, session, stack)) {
-            finishContinuousCast(caster, session);
+            finishWandCast(caster, session);
             caster.clearItemInUse();
             return;
         }
+
+        session.useTick++;
+        if (session.useTick < session.chargeTicks) {
+            return;
+        }
+        if (!session.isContinuous()) {
+            SpellCastResult result = castPreparedWand(
+                caster,
+                session.stack,
+                session.wand,
+                session.capacity,
+                session.slotCount,
+                session.spellId,
+                session.profile,
+                session.behavior);
+            finishWandCast(caster, session);
+            caster.clearItemInUse();
+            if (result.shouldNotifyPlayer()) {
+                sendFailure(caster, result);
+            }
+            return;
+        }
+
         ResolvedSpellProfile tickProfile = session.profile;
         if (session.castingTick > 0) {
             SpellCastEvent.Tick event = new SpellCastEvent.Tick(
@@ -294,7 +296,7 @@ public final class SpellCasting {
                 session.profile.getModifiers(),
                 session.castingTick);
             if (MinecraftForge.EVENT_BUS.post(event)) {
-                finishContinuousCast(caster, session);
+                finishWandCast(caster, session);
                 caster.clearItemInUse();
                 return;
             }
@@ -304,7 +306,7 @@ public final class SpellCasting {
         int payment = distributedManaCost(tickProfile.getManaCost(), session.castingTick);
         int originalMana = WandData.getMana(session.stack, session.capacity);
         if (!WandData.consumeMana(session.stack, session.capacity, session.slotCount, payment)) {
-            finishContinuousCast(caster, session);
+            finishWandCast(caster, session);
             caster.clearItemInUse();
             sendFailure(caster, SpellCastResult.INSUFFICIENT_MANA);
             return;
@@ -312,14 +314,14 @@ public final class SpellCasting {
 
         boolean succeeded = false;
         try {
-            succeeded = session.behavior.castTick(session.context(caster, tickProfile));
+            succeeded = session.continuousBehavior.castTick(session.context(caster, tickProfile));
         } finally {
             if (!succeeded) {
                 WandData.setMana(session.stack, session.capacity, session.slotCount, originalMana);
             }
         }
         if (!succeeded) {
-            finishContinuousCast(caster, session);
+            finishWandCast(caster, session);
             caster.clearItemInUse();
             return;
         }
@@ -347,11 +349,11 @@ public final class SpellCasting {
         }
     }
 
-    public static void stopContinuousHeldWand(EntityPlayerMP caster) {
+    public static void stopHeldWandCast(EntityPlayerMP caster) {
         Objects.requireNonNull(caster, "caster");
-        ContinuousCastSession session = ACTIVE_CONTINUOUS_CASTS.get(caster.getUniqueID());
+        WandCastSession session = ACTIVE_WAND_CASTS.get(caster.getUniqueID());
         if (session != null) {
-            finishContinuousCast(caster, session);
+            finishWandCast(caster, session);
         }
     }
 
@@ -412,9 +414,9 @@ public final class SpellCasting {
             }
             finishContinuousScrollCast(caster, existing);
         }
-        ContinuousCastSession wandSession = ACTIVE_CONTINUOUS_CASTS.get(playerId);
+        WandCastSession wandSession = ACTIVE_WAND_CASTS.get(playerId);
         if (wandSession != null) {
-            finishContinuousCast(caster, wandSession);
+            finishWandCast(caster, wandSession);
         }
         ACTIVE_CONTINUOUS_SCROLL_CASTS
             .put(playerId, new ContinuousScrollSession(stack, scroll, spellId, profile, behavior));
@@ -486,7 +488,7 @@ public final class SpellCasting {
     }
 
     public static void stopContinuousHeldItem(EntityPlayerMP caster) {
-        stopContinuousHeldWand(caster);
+        stopHeldWandCast(caster);
         stopContinuousHeldScroll(caster);
     }
 
@@ -495,14 +497,14 @@ public final class SpellCasting {
      * Item#onPlayerStoppedUsing in 1.7.10, notably changing the selected hotbar
      * slot.
      */
-    public static void validateContinuousHeldWand(EntityPlayer player) {
+    public static void validateHeldItemCast(EntityPlayer player) {
         if (!(player instanceof EntityPlayerMP caster) || caster.worldObj == null || caster.worldObj.isRemote) {
             return;
         }
-        ContinuousCastSession session = ACTIVE_CONTINUOUS_CASTS.get(caster.getUniqueID());
+        WandCastSession session = ACTIVE_WAND_CASTS.get(caster.getUniqueID());
         if (session != null && (!caster.isUsingItem() || caster.getItemInUse() != session.stack
             || !isSessionValid(caster, session, caster.getItemInUse()))) {
-            finishContinuousCast(caster, session);
+            finishWandCast(caster, session);
         }
         ContinuousScrollSession scrollSession = ACTIVE_CONTINUOUS_SCROLL_CASTS.get(caster.getUniqueID());
         if (scrollSession != null && (!caster.isUsingItem() || caster.getItemInUse() != scrollSession.stack
@@ -519,6 +521,48 @@ public final class SpellCasting {
             return costPerSecond / 2 + costPerSecond % 2;
         }
         return castingTick % 10 == 0 ? costPerSecond / 2 : 0;
+    }
+
+    public static float chargeProgress(int elapsedTicks, int chargeTicks, float partialTicks) {
+        if (elapsedTicks < 0 || chargeTicks <= 0) {
+            return 0;
+        }
+        return Math.min(1, Math.max(0, (elapsedTicks + partialTicks) / chargeTicks));
+    }
+
+    private static SpellCastResult castPreparedWand(EntityPlayerMP caster, ItemStack stack, WandItem wand, int capacity,
+        int slotCount, ResourceLocation spellId, ResolvedSpellProfile profile, SpellBehavior behavior) {
+        if (!caster.isEntityAlive() || caster.getHeldItem() != stack
+            || stack.getItem() != wand
+            || !spellId.equals(WandData.getSelectedSpell(stack, slotCount))) {
+            return SpellCastResult.INVALID_CASTING_ITEM;
+        }
+
+        int originalMana = WandData.getMana(stack, capacity);
+        if (!WandData.consumeMana(stack, capacity, slotCount, profile.getManaCost())) {
+            return SpellCastResult.INSUFFICIENT_MANA;
+        }
+        boolean succeeded = false;
+        try {
+            succeeded = behavior.cast(new SpellCastContext(caster, profile, SpellCastSource.WAND));
+        } finally {
+            if (!succeeded) {
+                WandData.setMana(stack, capacity, slotCount, originalMana);
+            }
+        }
+        if (!succeeded) {
+            return SpellCastResult.FAILED;
+        }
+
+        MinecraftForge.EVENT_BUS.post(
+            new SpellCastEvent.Post(SpellCastSource.WAND, profile.getDefinition(), caster, profile.getModifiers()));
+        PlayerSpellData data = PlayerSpellData.getOrCreate(caster);
+        data.recordSuccessfulCast(spellId, profile.getCooldownTicks());
+        SpellDiscovery.discover(caster, spellId, SpellDiscoverEvent.Source.CASTING);
+        UralteZauberNetwork.syncPlayerData(caster);
+        caster.inventory.markDirty();
+        caster.inventoryContainer.detectAndSendChanges();
+        return SpellCastResult.SUCCESS;
     }
 
     private static SpellCastResult cast(EntityLivingBase caster, ResourceLocation spellId, SpellCastSource source,
@@ -629,7 +673,7 @@ public final class SpellCasting {
         SpellCastResult validate(SpellDefinition definition, SpellBehavior behavior);
     }
 
-    private static boolean isSessionValid(EntityPlayerMP caster, ContinuousCastSession session, ItemStack stack) {
+    private static boolean isSessionValid(EntityPlayerMP caster, WandCastSession session, ItemStack stack) {
         if (!caster.isEntityAlive() || stack == null
             || stack != session.stack
             || caster.getHeldItem() != session.stack
@@ -649,10 +693,11 @@ public final class SpellCasting {
             && session.spellId.equals(session.scroll.getSpellId(session.stack));
     }
 
-    private static void finishContinuousCast(EntityPlayerMP caster, ContinuousCastSession session) {
-        if (!ACTIVE_CONTINUOUS_CASTS.remove(caster.getUniqueID(), session)) {
+    private static void finishWandCast(EntityPlayerMP caster, WandCastSession session) {
+        if (!ACTIVE_WAND_CASTS.remove(caster.getUniqueID(), session)) {
             return;
         }
+        UralteZauberNetwork.sendWandUseState(caster, session.spellId, session.chargeTicks, false);
         if (!session.started) {
             return;
         }
@@ -663,7 +708,7 @@ public final class SpellCasting {
                 caster,
                 session.profile.getModifiers(),
                 session.castingTick));
-        session.behavior.finishCasting(session.context(caster));
+        session.continuousBehavior.finishCasting(session.context(caster));
         PlayerSpellData data = PlayerSpellData.getOrCreate(caster);
         data.setCooldown(session.spellId, session.profile.getCooldownTicks());
         data.clearContinuousCast();
@@ -717,7 +762,7 @@ public final class SpellCasting {
             new net.minecraft.util.ChatComponentTranslation("message.uraltezauber.cast." + result.getSerializedName()));
     }
 
-    private static final class ContinuousCastSession {
+    private static final class WandCastSession {
 
         private final ItemStack stack;
         private final WandItem wand;
@@ -725,12 +770,15 @@ public final class SpellCasting {
         private final int slotCount;
         private final ResourceLocation spellId;
         private final ResolvedSpellProfile profile;
-        private final ContinuousSpellBehavior behavior;
+        private final SpellBehavior behavior;
+        private final ContinuousSpellBehavior continuousBehavior;
+        private final int chargeTicks;
+        private int useTick;
         private int castingTick;
         private boolean started;
 
-        private ContinuousCastSession(ItemStack stack, WandItem wand, int capacity, int slotCount,
-            ResourceLocation spellId, ResolvedSpellProfile profile, ContinuousSpellBehavior behavior) {
+        private WandCastSession(ItemStack stack, WandItem wand, int capacity, int slotCount, ResourceLocation spellId,
+            ResolvedSpellProfile profile, SpellBehavior behavior, int chargeTicks) {
             this.stack = stack;
             this.wand = wand;
             this.capacity = capacity;
@@ -738,6 +786,13 @@ public final class SpellCasting {
             this.spellId = spellId;
             this.profile = profile;
             this.behavior = behavior;
+            continuousBehavior = behavior instanceof ContinuousSpellBehavior ? (ContinuousSpellBehavior) behavior
+                : null;
+            this.chargeTicks = chargeTicks;
+        }
+
+        private boolean isContinuous() {
+            return continuousBehavior != null;
         }
 
         private ContinuousSpellCastContext context(EntityLivingBase caster) {

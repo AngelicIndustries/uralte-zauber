@@ -27,4 +27,13 @@ public class SpellCastingTest {
         assertThrows(IllegalArgumentException.class, () -> SpellCasting.distributedManaCost(-1, 0));
         assertThrows(IllegalArgumentException.class, () -> SpellCasting.distributedManaCost(1, -1));
     }
+
+    @Test
+    public void chargeProgressClampsToTheAuthoritativeDuration() {
+        assertEquals(0, SpellCasting.chargeProgress(0, 10, 0), 0);
+        assertEquals(0.55F, SpellCasting.chargeProgress(5, 10, 0.5F), 0.0001F);
+        assertEquals(1, SpellCasting.chargeProgress(10, 10, 0.5F), 0);
+        assertEquals(0, SpellCasting.chargeProgress(-1, 10, 0), 0);
+        assertEquals(0, SpellCasting.chargeProgress(5, 0, 0), 0);
+    }
 }

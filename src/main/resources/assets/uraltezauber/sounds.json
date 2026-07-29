@@ -17,6 +17,12 @@
       "uraltezauber:select"
     ]
   },
+  "item.wand.chargeup": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:chargeup"
+    ]
+  },
   "entity.magic_missile.hit": {
     "category": "neutral",
     "sounds": [

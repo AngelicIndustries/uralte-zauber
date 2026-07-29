@@ -18,6 +18,7 @@ public final class SpellIds {
     public static final ResourceLocation HEAL = id("heal");
     public static final ResourceLocation TELEKINESIS = id("telekinesis");
     public static final ResourceLocation FLAME_RAY = id("flame_ray");
+    public static final ResourceLocation CURE_EFFECTS = id("cure_effects");
     public static final ResourceLocation NONE = WandData.EMPTY_SPELL;
 
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");

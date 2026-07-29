@@ -14,6 +14,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.HEAL, new HealBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.TELEKINESIS, new TelekinesisBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.FLAME_RAY, new FlameRayBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.CURE_EFFECTS, new CureEffectsBehavior());
     }
 
     private BuiltInSpellBehaviors() {}
