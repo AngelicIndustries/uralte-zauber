@@ -16,7 +16,6 @@ import net.minecraftforge.common.MinecraftForge;
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.spell.ResolvedSpellProfile;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
-import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
@@ -344,21 +343,8 @@ public final class WandHud extends Gui {
         SpellDefinition definition = SpellDataManager.current()
             .get(spell);
         String formatting = coolingDown ? "\u00A78"
-            : definition == null ? "\u00A77" : elementFormatting(definition.getElement());
+            : definition == null ? "\u00A77" : SpellTranslations.elementFormatting(definition.getElement());
         return formatting + SpellTranslations.displayName(spell);
-    }
-
-    private static String elementFormatting(SpellElement element) {
-        return switch (element) {
-            case MAGIC -> "\u00A77";
-            case FIRE -> "\u00A74";
-            case ICE -> "\u00A7b";
-            case LIGHTNING -> "\u00A73";
-            case NECROMANCY -> "\u00A75";
-            case EARTH -> "\u00A72";
-            case SORCERY -> "\u00A7a";
-            case HEALING -> "\u00A7e";
-        };
     }
 
     private static ResourceLocation spellIcon(ResourceLocation spell) {

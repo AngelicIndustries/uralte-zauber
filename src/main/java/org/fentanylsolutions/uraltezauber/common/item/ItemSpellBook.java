@@ -2,22 +2,33 @@ package org.fentanylsolutions.uraltezauber.common.item;
 
 import java.util.List;
 
+import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.IIcon;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 
 import org.fentanylsolutions.uraltezauber.api.spell.SpellAvailability;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookData;
 import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookItem;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellTranslations;
 
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+
 public final class ItemSpellBook extends Item implements SpellBookItem {
+
+    private static final int DEFAULT_BOOKMARK_COLOR = 0xFFAA44;
+
+    @SideOnly(Side.CLIENT)
+    private IIcon bookmarkIcon;
 
     ItemSpellBook() {
         setMaxStackSize(16);
@@ -35,6 +46,38 @@ public final class ItemSpellBook extends Item implements SpellBookItem {
     @Override
     public ResourceLocation getSpellId(ItemStack stack) {
         return SpellBookData.getSpellId(stack);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void registerIcons(IIconRegister register) {
+        itemIcon = register.registerIcon("uraltezauber:spell_book");
+        bookmarkIcon = register.registerIcon("uraltezauber:spell_book_bookmark");
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public boolean requiresMultipleRenderPasses() {
+        return true;
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public IIcon getIcon(ItemStack stack, int pass) {
+        return pass == 1 ? bookmarkIcon : itemIcon;
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public int getColorFromItemStack(ItemStack stack, int pass) {
+        if (pass != 1) {
+            return 0xFFFFFF;
+        }
+        ResourceLocation spellId = getSpellId(stack);
+        SpellDefinition definition = spellId == null ? null
+            : SpellDataManager.current()
+                .get(spellId);
+        return definition == null ? DEFAULT_BOOKMARK_COLOR : elementColor(definition.getElement());
     }
 
     @Override
@@ -82,5 +125,18 @@ public final class ItemSpellBook extends Item implements SpellBookItem {
                         "tier.uraltezauber." + definition.getTier()
                             .getSerializedName())));
         }
+    }
+
+    static int elementColor(SpellElement element) {
+        return switch (element) {
+            case MAGIC -> 0xAAAAAA;
+            case FIRE -> 0xAA0000;
+            case ICE -> 0x55FFFF;
+            case LIGHTNING -> 0x00AAAA;
+            case NECROMANCY -> 0xAA00AA;
+            case EARTH -> 0x00AA00;
+            case SORCERY -> 0x55FF55;
+            case HEALING -> 0xFFFF55;
+        };
     }
 }

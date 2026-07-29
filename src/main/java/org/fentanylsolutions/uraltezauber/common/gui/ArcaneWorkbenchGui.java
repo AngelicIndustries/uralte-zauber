@@ -6,8 +6,10 @@ import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 
@@ -119,17 +121,27 @@ public final class ArcaneWorkbenchGui {
                     new FadingTexture(
                         BOOK_SLOT_GLOW,
                         () -> animationTimer[0],
-                        () -> itemHandler.getStackInSlot(inventorySlot) != null));
+                        () -> itemHandler.getStackInSlot(inventorySlot) != null),
+                    new BoundSpellSlotDrawable(itemHandler, slot));
             trackBookPosition(background, itemHandler, slot, -9);
             panel.child(background);
         }
         for (int slot = 0; slot < TileEntityArcaneWorkbench.BOOK_SLOT_COUNT; slot++) {
+            int spellSlot = slot;
             ItemSlot bookSlot = itemSlot(
                 itemHandler,
                 TileEntityArcaneWorkbench.FIRST_BOOK_SLOT + slot,
                 BOOK_GROUP,
                 "gui.uraltezauber.arcane_workbench.slot.spell_book",
                 false);
+            bookSlot.tooltipDynamic(tooltip -> {
+                tooltip.addLine(IKey.lang("gui.uraltezauber.arcane_workbench.slot.spell_book"));
+                String boundSpell = boundSpellTooltip(itemHandler, spellSlot);
+                if (!boundSpell.isEmpty()) {
+                    tooltip.addLine(IKey.str(boundSpell));
+                }
+            })
+                .tooltipAutoUpdate(true);
             trackBookPosition(bookSlot, itemHandler, slot, 0);
             panel.child(bookSlot);
         }
@@ -367,9 +379,7 @@ public final class ArcaneWorkbenchGui {
                     .pos(INFO_PANEL_BORDER, 53 + slot * 10)
                     .size(8));
             info.child(
-                IKey.dynamic(() -> spellLine(itemHandler, spellSlot))
-                    .asWidget()
-                    .shadow(true)
+                new SpellTextDrawable(itemHandler, spellSlot).asWidget()
                     .pos(INFO_PANEL_BORDER + 12, 53 + slot * 10)
                     .size(INFO_PANEL_WIDTH - 2 * INFO_PANEL_BORDER - 12, 9));
         }
@@ -419,7 +429,24 @@ public final class ArcaneWorkbenchGui {
 
     private static String spellLine(ArcaneWorkbenchItemHandler itemHandler, int slot) {
         ResourceLocation spellId = previewSpell(itemHandler, slot);
-        return EnumChatFormatting.WHITE + spellDisplayName(spellId);
+        SpellDefinition definition = SpellDataManager.current()
+            .get(spellId);
+        String formatting = definition == null ? EnumChatFormatting.GRAY.toString()
+            : SpellTranslations.elementFormatting(definition.getElement());
+        return formatting + spellDisplayName(spellId);
+    }
+
+    private static String boundSpellTooltip(ArcaneWorkbenchItemHandler itemHandler, int slot) {
+        if (itemHandler.getStackInSlot(TileEntityArcaneWorkbench.FIRST_BOOK_SLOT + slot) != null) {
+            return "";
+        }
+        ResourceLocation spellId = boundSpell(itemHandler, slot);
+        if (WandData.EMPTY_SPELL.equals(spellId) || SpellDataManager.current()
+            .get(spellId) == null) {
+            return "";
+        }
+        return StatCollector
+            .translateToLocalFormatted("gui.uraltezauber.arcane_workbench.slot.bound_spell", spellDisplayName(spellId));
     }
 
     private static ResourceLocation previewSpell(ArcaneWorkbenchItemHandler itemHandler, int slot) {
@@ -430,12 +457,35 @@ public final class ArcaneWorkbenchGui {
                 return spellId;
             }
         }
+        return boundSpell(itemHandler, slot);
+    }
+
+    private static ResourceLocation boundSpell(ArcaneWorkbenchItemHandler itemHandler, int slot) {
         ItemStack wandStack = itemHandler.getStackInSlot(TileEntityArcaneWorkbench.WAND_SLOT);
         if (wandStack == null || !(wandStack.getItem() instanceof WandItem wand)) {
             return WandData.EMPTY_SPELL;
         }
         List<ResourceLocation> spells = WandData.getSpells(wandStack, wand.getSpellSlotCount(wandStack));
         return slot < spells.size() ? spells.get(slot) : WandData.EMPTY_SPELL;
+    }
+
+    private static boolean shouldPulse(ArcaneWorkbenchItemHandler itemHandler, int slot) {
+        ItemStack book = itemHandler.getStackInSlot(TileEntityArcaneWorkbench.FIRST_BOOK_SLOT + slot);
+        if (book == null || !(book.getItem() instanceof SpellBookItem spellBook)) {
+            return false;
+        }
+        ResourceLocation bookSpell = spellBook.getSpellId(book);
+        return bookSpell != null && !bookSpell.equals(boundSpell(itemHandler, slot));
+    }
+
+    @SideOnly(Side.CLIENT)
+    private static float spellEntryAlpha(ArcaneWorkbenchItemHandler itemHandler, int slot, float partialTicks) {
+        if (!shouldPulse(itemHandler, slot)) {
+            return 1;
+        }
+        Minecraft minecraft = Minecraft.getMinecraft();
+        float ticks = minecraft.thePlayer == null ? 0 : minecraft.thePlayer.ticksExisted;
+        return (MathHelper.sin(0.2F * (ticks + partialTicks)) + 1) / 4 + 0.5F;
     }
 
     private static String spellDisplayName(ResourceLocation spellId) {
@@ -550,11 +600,70 @@ public final class ArcaneWorkbenchGui {
         @SideOnly(Side.CLIENT)
         public void draw(GuiContext context, int x, int y, int width, int height, WidgetTheme widgetTheme) {
             ResourceLocation spellId = previewSpell(itemHandler, slot);
+            if (WandData.EMPTY_SPELL.equals(spellId)) {
+                return;
+            }
             SpellDefinition definition = SpellDataManager.current()
                 .get(spellId);
-            SpellElement element = definition == null ? SpellElement.MAGIC : definition.getElement();
-            ELEMENT_ICONS.get(element)
-                .draw(context, x, y, width, height, widgetTheme);
+            if (definition == null) {
+                return;
+            }
+            float alpha = spellEntryAlpha(itemHandler, slot, context.getPartialTicks());
+            GL11.glColor4f(1, 1, 1, alpha);
+            ELEMENT_ICONS.get(definition.getElement())
+                .draw(x, y, width, height);
+            GL11.glColor4f(1, 1, 1, 1);
+        }
+    }
+
+    private static final class SpellTextDrawable implements IDrawable {
+
+        private final ArcaneWorkbenchItemHandler itemHandler;
+        private final int slot;
+
+        private SpellTextDrawable(ArcaneWorkbenchItemHandler itemHandler, int slot) {
+            this.itemHandler = itemHandler;
+            this.slot = slot;
+        }
+
+        @Override
+        @SideOnly(Side.CLIENT)
+        public void draw(GuiContext context, int x, int y, int width, int height, WidgetTheme widgetTheme) {
+            float alpha = spellEntryAlpha(itemHandler, slot, context.getPartialTicks());
+            int color = Math.round(alpha * 255) << 24 | 0xFFFFFF;
+            Minecraft.getMinecraft().fontRenderer.drawStringWithShadow(spellLine(itemHandler, slot), x, y, color);
+        }
+    }
+
+    private static final class BoundSpellSlotDrawable implements IDrawable {
+
+        private final ArcaneWorkbenchItemHandler itemHandler;
+        private final int slot;
+
+        private BoundSpellSlotDrawable(ArcaneWorkbenchItemHandler itemHandler, int slot) {
+            this.itemHandler = itemHandler;
+            this.slot = slot;
+        }
+
+        @Override
+        @SideOnly(Side.CLIENT)
+        public void draw(GuiContext context, int x, int y, int width, int height, WidgetTheme widgetTheme) {
+            if (itemHandler.getStackInSlot(TileEntityArcaneWorkbench.FIRST_BOOK_SLOT + slot) != null) {
+                return;
+            }
+            ResourceLocation spellId = boundSpell(itemHandler, slot);
+            if (WandData.EMPTY_SPELL.equals(spellId)) {
+                return;
+            }
+            SpellDefinition definition = SpellDataManager.current()
+                .get(spellId);
+            if (definition == null) {
+                return;
+            }
+            GL11.glColor4f(0.5F, 0.5F, 0.5F, 0.6F);
+            ELEMENT_ICONS.get(definition.getElement())
+                .draw(x + (width - 8) / 2, y + (height - 8) / 2, 8, 8);
+            GL11.glColor4f(1, 1, 1, 1);
         }
     }
 

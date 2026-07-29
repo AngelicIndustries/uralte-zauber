@@ -50,6 +50,7 @@ tile.uraltezauber.arcane_workbench.name=Arcane Workbench
 container.uraltezauber.arcane_workbench=Arcane Workbench
 gui.uraltezauber.arcane_workbench.spell_books=Spell Books
 gui.uraltezauber.arcane_workbench.slot.spell_book=Spell book slot
+gui.uraltezauber.arcane_workbench.slot.bound_spell=Bound spell: %1$s
 gui.uraltezauber.arcane_workbench.slot.crystal=Magic crystal slot
 gui.uraltezauber.arcane_workbench.slot.wand=Wand slot
 gui.uraltezauber.arcane_workbench.slot.upgrade=Upgrade slot (reserved)

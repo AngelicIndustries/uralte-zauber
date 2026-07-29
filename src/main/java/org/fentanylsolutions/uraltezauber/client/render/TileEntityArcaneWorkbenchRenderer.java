@@ -101,7 +101,7 @@ public final class TileEntityArcaneWorkbenchRenderer extends TileEntitySpecialRe
             GL11.glEnable(GL11.GL_CULL_FACE);
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-            renderWand(workbench, wand, viewAngle, partialTicks);
+            renderWand(workbench, wand, partialTicks);
             renderOrbitingBooks(workbench, viewAngle, partialTicks);
         } finally {
             setEnabled(GL11.GL_BLEND, blending);
@@ -113,12 +113,11 @@ public final class TileEntityArcaneWorkbenchRenderer extends TileEntitySpecialRe
         }
     }
 
-    private void renderWand(TileEntityArcaneWorkbench workbench, ItemStack wand, double viewAngle, float partialTicks) {
+    private void renderWand(TileEntityArcaneWorkbench workbench, ItemStack wand, float partialTicks) {
         GL11.glPushMatrix();
         try {
             GL11.glRotatef(90, 1, 0, 0);
             GL11.glRotatef(180, 0, 1, 0);
-            GL11.glRotatef((float) viewAngle - 90, 0, 0, 1);
             float bob = 0.56f + 0.05f * (float) Math.sin((workbench.getRenderTicks() + partialTicks) / 15.0);
             GL11.glTranslatef(0, 0, bob);
             GL11.glScalef(0.75f, 0.75f, 0.75f);
@@ -170,25 +169,30 @@ public final class TileEntityArcaneWorkbenchRenderer extends TileEntitySpecialRe
     }
 
     private void renderItemIcon(ItemStack stack) {
-        IIcon icon = stack.getIconIndex();
-        if (icon == null) {
-            return;
-        }
-
         GL11.glTranslatef(-0.5f, -0.5f, 0);
-        int colour = stack.getItem()
-            .getColorFromItemStack(stack, 0);
-        GL11.glColor4f((colour >> 16 & 255) / 255.0f, (colour >> 8 & 255) / 255.0f, (colour & 255) / 255.0f, 1);
         bindTexture(TextureMap.locationItemsTexture);
-        ItemRenderer.renderItemIn2D(
-            Tessellator.instance,
-            icon.getMaxU(),
-            icon.getMinV(),
-            icon.getMinU(),
-            icon.getMaxV(),
-            icon.getIconWidth(),
-            icon.getIconHeight(),
-            0.0625f);
+        int passes = stack.getItem()
+            .getRenderPasses(stack.getItemDamage());
+        for (int pass = 0; pass < passes; pass++) {
+            IIcon icon = stack.getItem()
+                .getIcon(stack, pass);
+            if (icon == null) {
+                continue;
+            }
+            int colour = stack.getItem()
+                .getColorFromItemStack(stack, pass);
+            GL11.glColor4f((colour >> 16 & 255) / 255.0f, (colour >> 8 & 255) / 255.0f, (colour & 255) / 255.0f, 1);
+            ItemRenderer.renderItemIn2D(
+                Tessellator.instance,
+                icon.getMaxU(),
+                icon.getMinV(),
+                icon.getMinU(),
+                icon.getMaxV(),
+                icon.getIconWidth(),
+                icon.getIconHeight(),
+                0.0625f);
+        }
+        GL11.glColor4f(1, 1, 1, 1);
     }
 
     private static void setEnabled(int capability, boolean enabled) {
