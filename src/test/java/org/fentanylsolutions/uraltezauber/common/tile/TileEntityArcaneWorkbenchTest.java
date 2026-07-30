@@ -55,6 +55,15 @@ public class TileEntityArcaneWorkbenchTest {
             assertTrue(workbench.isItemValidForSlot(4, book));
             assertFalse(workbench.isItemValidForSlot(5, book));
             assertFalse(workbench.isItemValidForSlot(TileEntityArcaneWorkbench.CRYSTAL_SLOT, book));
+            assertTrue(
+                workbench
+                    .isItemValidForSlot(TileEntityArcaneWorkbench.CRYSTAL_SLOT, new ItemStack(ModItems.CRYSTAL_SHARD)));
+            assertTrue(
+                workbench
+                    .isItemValidForSlot(TileEntityArcaneWorkbench.CRYSTAL_SLOT, new ItemStack(ModItems.MAGIC_CRYSTAL)));
+            assertTrue(
+                workbench
+                    .isItemValidForSlot(TileEntityArcaneWorkbench.CRYSTAL_SLOT, new ItemStack(ModItems.GRAND_CRYSTAL)));
             assertFalse(workbench.isItemValidForSlot(TileEntityArcaneWorkbench.UPGRADE_SLOT, book));
             assertTrue(
                 workbench.isItemValidForSlot(

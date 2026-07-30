@@ -26,6 +26,8 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/gui/spell_charge_meter.png` | `common/src/main/resources/assets/ebwizardry/textures/gui/spell_charge_meter.png` | Namespace/path only |
 | `textures/gui/spell_book_novice.png`, `textures/gui/spell_book_apprentice.png`, `textures/gui/spell_book_advanced.png`, `textures/gui/spell_book_master.png` | Matching files under `common/src/main/resources/assets/ebwizardry/textures/gui/` | Namespace/path only |
 | `textures/items/magic_crystal.png` | `common/src/main/resources/assets/ebwizardry/textures/item/magic_crystal.png` | Namespace/path only |
+| `textures/items/crystal_shard.png` | `common/src/main/resources/assets/ebwizardry/textures/item/magic_crystal_shard.png` | Namespace/path only |
+| `textures/items/grand_crystal.png` | `common/src/main/resources/assets/ebwizardry/textures/item/magic_crystal_grand.png` | Namespace/path only |
 | `textures/items/spell_book.png` | `common/src/main/resources/assets/ebwizardry/textures/item/spell_book.png` | Namespace/path only |
 | `textures/items/spell_book_bookmark.png` | Derived from `common/src/main/resources/assets/ebwizardry/textures/item/spell_book.png` | Gold bookmark pixels extracted as a neutral luminance mask for runtime element tinting |
 | `textures/items/identification_scroll.png` | `common/src/main/resources/assets/ebwizardry/textures/item/identification_scroll.png` | Namespace/path only |

@@ -42,6 +42,19 @@ public class ArcaneWorkbenchItemHandlerTest {
             assertEquals(3, handler.getStackInSlot(TileEntityArcaneWorkbench.CRYSTAL_SLOT).stackSize);
             assertEquals(3, crystals.stackSize);
 
+            handler.extractItem(TileEntityArcaneWorkbench.CRYSTAL_SLOT, 3, false);
+            assertNull(
+                handler.insertItem(
+                    TileEntityArcaneWorkbench.CRYSTAL_SLOT,
+                    new ItemStack(ModItems.CRYSTAL_SHARD, 4),
+                    false));
+            handler.extractItem(TileEntityArcaneWorkbench.CRYSTAL_SLOT, 4, false);
+            assertNull(
+                handler.insertItem(
+                    TileEntityArcaneWorkbench.CRYSTAL_SLOT,
+                    new ItemStack(ModItems.GRAND_CRYSTAL, 2),
+                    false));
+
             ItemStack tome = ModItems.ARCANE_TOME.createStack(SpellTier.APPRENTICE);
             assertNull(handler.insertItem(TileEntityArcaneWorkbench.UPGRADE_SLOT, tome, false));
             assertEquals(1, handler.getStackInSlot(TileEntityArcaneWorkbench.UPGRADE_SLOT).stackSize);

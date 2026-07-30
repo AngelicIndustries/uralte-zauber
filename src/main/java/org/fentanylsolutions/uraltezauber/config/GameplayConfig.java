@@ -210,10 +210,20 @@ public final class GameplayConfig {
     @Config.DefaultBoolean(false)
     public static boolean wandsMustBeHeldToDecrementCooldown = false;
 
+    @Config.Comment("Mana restored by each magic crystal shard consumed in an Arcane Workbench.")
+    @Config.DefaultInt(10)
+    @Config.RangeInt(min = 1, max = 1_000_000)
+    public static int manaPerCrystalShard = 10;
+
     @Config.Comment("Mana restored by each magic crystal consumed in an Arcane Workbench.")
     @Config.DefaultInt(100)
     @Config.RangeInt(min = 1, max = 1_000_000)
     public static int manaPerMagicCrystal = 100;
+
+    @Config.Comment("Mana restored by each grand magic crystal consumed in an Arcane Workbench.")
+    @Config.DefaultInt(400)
+    @Config.RangeInt(min = 1, max = 1_000_000)
+    public static int manaPerGrandCrystal = 400;
 
     private GameplayConfig() {}
 }

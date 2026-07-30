@@ -12,6 +12,8 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.api.workbench.WandRechargeResult.Status;
+import org.fentanylsolutions.uraltezauber.common.item.ModItems;
+import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 import org.junit.Test;
 
 public class WandRechargingTest {
@@ -85,6 +87,39 @@ public class WandRechargingTest {
         assertEquals(CAPACITY - 1, result.getManaRestored());
         assertEquals(1, result.getItemsConsumed());
         assertEquals(CAPACITY, WandData.getMana(wand, CAPACITY));
+    }
+
+    @Test
+    public void builtInCrystalFamilyUsesConfiguredValuesAndExactFinalRecharge() {
+        int previousShardValue = GameplayConfig.manaPerCrystalShard;
+        int previousCrystalValue = GameplayConfig.manaPerMagicCrystal;
+        int previousGrandValue = GameplayConfig.manaPerGrandCrystal;
+        GameplayConfig.manaPerCrystalShard = 10;
+        GameplayConfig.manaPerMagicCrystal = 100;
+        GameplayConfig.manaPerGrandCrystal = 400;
+        try {
+            assertEquals(10, manaValue(ModItems.CRYSTAL_SHARD));
+            assertEquals(100, manaValue(ModItems.MAGIC_CRYSTAL));
+            assertEquals(400, manaValue(ModItems.GRAND_CRYSTAL));
+
+            ItemStack wand = wandAt(350);
+            ItemStack grandCrystal = new ItemStack(ModItems.GRAND_CRYSTAL);
+            WandRechargeResult result = WandRecharging.recharge(wand, grandCrystal);
+
+            assertEquals(Status.SUCCESS, result.getStatus());
+            assertEquals(350, result.getManaRestored());
+            assertEquals(1, result.getItemsConsumed());
+            assertEquals(0, grandCrystal.stackSize);
+            assertEquals(CAPACITY, WandData.getMana(wand, CAPACITY));
+        } finally {
+            GameplayConfig.manaPerCrystalShard = previousShardValue;
+            GameplayConfig.manaPerMagicCrystal = previousCrystalValue;
+            GameplayConfig.manaPerGrandCrystal = previousGrandValue;
+        }
+    }
+
+    private static int manaValue(Item item) {
+        return ((ManaSourceItem) item).getManaValue(new ItemStack(item));
     }
 
     private static ItemStack wandAt(int mana) {

@@ -42,7 +42,9 @@ public final class ModItems {
     public static final ItemSpellScroll SPELL_SCROLL = new ItemSpellScroll();
     public static final Item BLANK_SCROLL = new ItemBlankScroll();
     public static final Item IDENTIFICATION_SCROLL = new ItemIdentificationScroll();
+    public static final Item CRYSTAL_SHARD = new ItemCrystalShard();
     public static final Item MAGIC_CRYSTAL = new ItemMagicCrystal();
+    public static final Item GRAND_CRYSTAL = new ItemGrandCrystal();
 
     static {
         WandUpgradeRegistry.bindDisplayStack(BuiltInWandUpgrades.STORAGE, new ItemStack(STORAGE_UPGRADE));
@@ -81,7 +83,9 @@ public final class ModItems {
         GameRegistry.registerItem(SPELL_SCROLL, "spell_scroll");
         GameRegistry.registerItem(BLANK_SCROLL, "blank_scroll");
         GameRegistry.registerItem(IDENTIFICATION_SCROLL, "identification_scroll");
+        GameRegistry.registerItem(CRYSTAL_SHARD, "crystal_shard");
         GameRegistry.registerItem(MAGIC_CRYSTAL, "magic_crystal");
+        GameRegistry.registerItem(GRAND_CRYSTAL, "grand_crystal");
         GameRegistry.addShapelessRecipe(new ItemStack(BLANK_SCROLL), Items.paper, Items.string);
     }
 
