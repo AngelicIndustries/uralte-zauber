@@ -9,6 +9,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.EnumAction;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
@@ -19,6 +20,7 @@ import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellTranslations;
+import org.fentanylsolutions.uraltezauber.common.wand.WandProgression;
 import org.fentanylsolutions.uraltezauber.common.world.SpellGlyphData;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 
@@ -101,6 +103,12 @@ abstract class ItemWizardWand extends Item implements WandItem {
 
     @Override
     @SideOnly(Side.CLIENT)
+    public boolean hasEffect(ItemStack stack, int pass) {
+        return WandProgression.isReadyToUpgrade(stack, this);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack stack, EntityPlayer player, List<String> tooltip, boolean advanced) {
         int capacity = getManaCapacity(stack);
         int slotCount = getSpellSlotCount(stack);
@@ -113,5 +121,12 @@ abstract class ItemWizardWand extends Item implements WandItem {
                 "item.uraltezauber.wand.spell",
                 SpellDiscovery.isVisibleTo(player, selectedSpell) ? SpellTranslations.displayName(selectedSpell)
                     : SpellGlyphData.getClientName(selectedSpell)));
+        if (advanced) {
+            tooltip.add(
+                EnumChatFormatting.GRAY + StatCollector.translateToLocalFormatted(
+                    "item.uraltezauber.wand.progression",
+                    WandData.getProgression(stack),
+                    WandProgression.requirementForNextTier(getTier(stack))));
+        }
     }
 }

@@ -23,7 +23,7 @@ import org.fentanylsolutions.uraltezauber.common.wand.WandSelection;
 
 public final class CommandWand extends CommandBase {
 
-    private static final List<String> OPERATIONS = Arrays.asList("set", "clear", "select", "list");
+    private static final List<String> OPERATIONS = Arrays.asList("set", "clear", "select", "list", "progression");
 
     @Override
     public String getCommandName() {
@@ -47,6 +47,10 @@ public final class CommandWand extends CommandBase {
             list(sender, heldWand);
             return;
         }
+        if (arguments.length == 1 && "progression".equals(arguments[0])) {
+            progression(sender, heldWand, null);
+            return;
+        }
         if (arguments.length == 2 && "clear".equals(arguments[0])) {
             set(sender, heldWand, arguments[1], WandData.EMPTY_SPELL);
             return;
@@ -57,6 +61,10 @@ public final class CommandWand extends CommandBase {
         }
         if (arguments.length == 3 && "set".equals(arguments[0])) {
             set(sender, heldWand, arguments[1], parseSpell(arguments[2]));
+            return;
+        }
+        if (arguments.length == 2 && "progression".equals(arguments[0])) {
+            progression(sender, heldWand, arguments[1]);
             return;
         }
         throw new CommandException(getCommandUsage(sender));
@@ -130,6 +138,18 @@ public final class CommandWand extends CommandBase {
                     spells.get(slot),
                     slot == selected ? " *" : ""));
         }
+    }
+
+    private static void progression(ICommandSender sender, HeldWand heldWand, String value) {
+        if (value != null) {
+            int progression = parseIntBounded(sender, value, 0, Integer.MAX_VALUE);
+            WandData.setProgression(heldWand.stack, heldWand.capacity, heldWand.slotCount, progression);
+            WandSelection.syncHeldItem(heldWand.player);
+        }
+        sender.addChatMessage(
+            new ChatComponentTranslation(
+                "commands.uraltezauber.wand.progression",
+                WandData.getProgression(heldWand.stack)));
     }
 
     private static ResourceLocation parseSpell(String argument) {

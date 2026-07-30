@@ -26,6 +26,7 @@ import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellTranslations;
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityArcaneWorkbench;
+import org.fentanylsolutions.uraltezauber.common.wand.WandProgression;
 import org.fentanylsolutions.uraltezauber.common.world.SpellGlyphData;
 import org.lwjgl.opengl.GL11;
 
@@ -78,6 +79,7 @@ public final class ArcaneWorkbenchGui {
     private static final UITexture BOOK_SLOT_GLOW = texture(36, 220, 36, 36, true);
     private static final UITexture AUXILIARY_SLOT_GLOW = texture(420, 0, 32, 32, true);
     private static final UITexture INFO_PANEL_BOTTOM = infoTexture(214, INFO_PANEL_BORDER);
+    private static final UITexture PROGRESSION_BAR_FILL = texture(176, 220, 131, 3, false);
     private static final UITexture PROGRESSION_BAR_BACKGROUND = texture(176, 223, 131, 3, false);
     private static final UITexture EMPTY_CRYSTAL_SLOT = standaloneTexture("empty_slot_crystal");
     private static final UITexture EMPTY_UPGRADE_SLOT = standaloneTexture("empty_slot_upgrade");
@@ -386,7 +388,7 @@ public final class ArcaneWorkbenchGui {
                 .pos(INFO_PANEL_WIDTH / 2, 34)
                 .size(INFO_PANEL_WIDTH / 2 - INFO_PANEL_BORDER, 9));
         info.child(
-            PROGRESSION_BAR_BACKGROUND.asWidget()
+            new ProgressionBarDrawable(itemHandler).asWidget()
                 .pos(INFO_PANEL_BORDER, 45)
                 .size(INFO_PANEL_WIDTH - 2 * INFO_PANEL_BORDER, 3));
         for (int slot = 0; slot < spellSlots; slot++) {
@@ -609,6 +611,30 @@ public final class ArcaneWorkbenchGui {
             GL11.glColor4f(1, 1, 1, opacity);
             texture.draw(x, y, width, height);
             GL11.glColor4f(1, 1, 1, 1);
+        }
+    }
+
+    private static final class ProgressionBarDrawable implements IDrawable {
+
+        private final ArcaneWorkbenchItemHandler itemHandler;
+
+        private ProgressionBarDrawable(ArcaneWorkbenchItemHandler itemHandler) {
+            this.itemHandler = itemHandler;
+        }
+
+        @Override
+        @SideOnly(Side.CLIENT)
+        public void draw(GuiContext context, int x, int y, int width, int height, WidgetTheme widgetTheme) {
+            PROGRESSION_BAR_BACKGROUND.draw(context, x, y, width, height, widgetTheme);
+            ItemStack stack = itemHandler.getStackInSlot(TileEntityArcaneWorkbench.WAND_SLOT);
+            if (stack == null || !(stack.getItem() instanceof WandItem wand)) {
+                return;
+            }
+            float fraction = WandProgression.progressFraction(stack, wand);
+            int filled = Math.round(width * fraction);
+            if (filled > 0) {
+                PROGRESSION_BAR_FILL.drawSubArea(x, y, filled, height, 0, 0, fraction, 1, widgetTheme);
+            }
         }
     }
 

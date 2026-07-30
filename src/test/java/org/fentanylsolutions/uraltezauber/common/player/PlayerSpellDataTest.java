@@ -46,16 +46,21 @@ public class PlayerSpellDataTest {
         input.setTag("cooldowns", cooldowns(FIRST, 4, SECOND, -2, id("missing"), 10));
         input.setTag(
             "recent",
-            stringList(
-                id("spell_9").toString(),
-                id("spell_8").toString(),
-                id("spell_7").toString(),
-                id("spell_6").toString(),
-                id("spell_5").toString(),
-                id("spell_4").toString(),
-                id("spell_3").toString(),
-                id("spell_2").toString(),
-                id("spell_1").toString()));
+            recentCasts(
+                id("spell_9"),
+                9L,
+                id("spell_8"),
+                8L,
+                id("spell_7"),
+                7L,
+                id("spell_6"),
+                6L,
+                id("spell_5"),
+                5L,
+                id("spell_4"),
+                4L,
+                id("spell_3"),
+                3L));
         input.setString("activeSpell", SECOND.toString());
         input.setInteger("activeTicks", 7);
 
@@ -254,6 +259,76 @@ public class PlayerSpellDataTest {
         }
     }
 
+    @Test
+    public void recentHistoryKeepsDuplicatesAndUsesTimestampedExpiry() throws Exception {
+        Field currentField = SpellDataManager.class.getDeclaredField("current");
+        currentField.setAccessible(true);
+        Object previous = currentField.get(null);
+        currentField.set(null, snapshot(2));
+        try {
+            PlayerSpellData data = new PlayerSpellData();
+            data.recordSuccessfulCast(FIRST, 100);
+            data.recordSuccessfulCast(FIRST, 110);
+            data.recordSuccessfulCast(SECOND, 120);
+            data.recordSuccessfulCast(FIRST, 130);
+
+            assertEquals(java.util.Arrays.asList(FIRST, FIRST, SECOND, FIRST), data.getRecentSpells());
+            assertEquals(3, data.countRecentCasts(FIRST, 140, 60));
+            assertEquals(2, data.countRecentCasts(FIRST, 165, 60));
+            assertEquals(0, data.countRecentCasts(FIRST, 190, 60));
+
+            data.recordSuccessfulCast(SECOND, 140);
+            data.recordSuccessfulCast(SECOND, 150);
+            assertEquals(
+                PlayerSpellData.RECENT_SPELL_LIMIT,
+                data.getRecentSpells()
+                    .size());
+            assertEquals(
+                FIRST,
+                data.getRecentSpells()
+                    .get(0));
+            assertEquals(
+                SECOND,
+                data.getRecentSpells()
+                    .get(4));
+        } finally {
+            currentField.set(null, previous);
+        }
+    }
+
+    @Test
+    public void highestReachedTierOnlyMovesForwardAndPersists() {
+        PlayerSpellData data = new PlayerSpellData();
+        assertEquals(SpellTier.NOVICE, data.getHighestTierReached());
+        assertTrue(data.hasReachedTier(SpellTier.NOVICE));
+        assertFalse(data.hasReachedTier(SpellTier.APPRENTICE));
+        assertTrue(data.markTierReached(SpellTier.ADVANCED));
+        assertFalse(data.markTierReached(SpellTier.APPRENTICE));
+
+        PlayerSpellData restored = new PlayerSpellData();
+        restored.readPersistentData(data.writePersistentData(), snapshot(2));
+        assertEquals(SpellTier.ADVANCED, restored.getHighestTierReached());
+        assertTrue(restored.hasReachedTier(SpellTier.APPRENTICE));
+        assertFalse(restored.hasReachedTier(SpellTier.MASTER));
+    }
+
+    @Test
+    public void versionOneMigrationKeepsDurableDataAndDropsUntimedRecentHistory() {
+        NBTTagCompound legacy = new NBTTagCompound();
+        legacy.setInteger("version", 1);
+        legacy.setTag("discovered", stringList(FIRST.toString()));
+        legacy.setTag("recent", stringList(FIRST.toString(), SECOND.toString()));
+
+        PlayerSpellData data = new PlayerSpellData();
+        data.readPersistentData(legacy, snapshot(2));
+
+        assertTrue(data.isDiscovered(FIRST));
+        assertTrue(
+            data.getRecentSpells()
+                .isEmpty());
+        assertEquals(SpellTier.NOVICE, data.getHighestTierReached());
+    }
+
     private static NBTTagList stringList(String... values) {
         NBTTagList list = new NBTTagList();
         for (String value : values) {
@@ -268,6 +343,17 @@ public class PlayerSpellDataTest {
             NBTTagCompound entry = new NBTTagCompound();
             entry.setLong("most", value.getMostSignificantBits());
             entry.setLong("least", value.getLeastSignificantBits());
+            list.appendTag(entry);
+        }
+        return list;
+    }
+
+    private static NBTTagList recentCasts(Object... values) {
+        NBTTagList list = new NBTTagList();
+        for (int index = 0; index < values.length; index += 2) {
+            NBTTagCompound entry = new NBTTagCompound();
+            entry.setString("spell", values[index].toString());
+            entry.setLong("time", (Long) values[index + 1]);
             list.appendTag(entry);
         }
         return list;

@@ -373,6 +373,51 @@ public class WandDataTest {
         assertThrows(IllegalArgumentException.class, () -> WandData.consumeMana(stack, CAPACITY, SLOT_COUNT, -1));
     }
 
+    @Test
+    public void progressionIsSparseSaturatingAndPreservedByOtherMutations() {
+        ItemStack stack = stack();
+        assertEquals(0, WandData.getProgression(stack));
+
+        WandData.setProgression(stack, CAPACITY, SLOT_COUNT, 1495);
+        assertEquals(1495, WandData.getProgression(stack));
+        assertEquals(1495, state(stack).getInteger("progression"));
+
+        WandData.setMana(stack, CAPACITY, SLOT_COUNT, 600);
+        WandData.setSpell(stack, CAPACITY, SLOT_COUNT, 2, THIRD_SPELL);
+        WandData.setCooldown(stack, CAPACITY, SLOT_COUNT, 2, 8);
+        assertEquals(1495, WandData.getProgression(stack));
+
+        assertEquals(1505, WandData.addProgression(stack, CAPACITY, SLOT_COUNT, 10));
+        WandData.setProgression(stack, CAPACITY, SLOT_COUNT, Integer.MAX_VALUE);
+        assertEquals(Integer.MAX_VALUE, WandData.addProgression(stack, CAPACITY, SLOT_COUNT, Integer.MAX_VALUE));
+        assertThrows(IllegalArgumentException.class, () -> WandData.addProgression(stack, CAPACITY, SLOT_COUNT, -1));
+
+        WandData.setMana(stack, CAPACITY, SLOT_COUNT, CAPACITY);
+        WandData.setSpell(stack, CAPACITY, SLOT_COUNT, 2, WandData.EMPTY_SPELL);
+        WandData.setCooldown(stack, CAPACITY, SLOT_COUNT, 2, 0);
+        WandData.setProgression(stack, CAPACITY, SLOT_COUNT, 0);
+        assertNull(stack.getTagCompound());
+    }
+
+    @Test
+    public void versionThreeWandsRetainCooldownsWhenCanonicalized() {
+        ItemStack stack = stack();
+        NBTTagCompound root = new NBTTagCompound();
+        NBTTagCompound stored = new NBTTagCompound();
+        stored.setInteger("v", 3);
+        stored.setIntArray("cooldown", new int[] { 7, 0, 0, 0, 0 });
+        stored.setIntArray("maxCooldown", new int[] { 9, 0, 0, 0, 0 });
+        root.setTag(STATE_KEY, stored);
+        stack.setTagCompound(root);
+
+        WandData.sanitize(stack, CAPACITY, SLOT_COUNT);
+
+        assertEquals(WandData.DATA_VERSION, state(stack).getInteger("v"));
+        assertEquals(7, WandData.getCooldown(stack, SLOT_COUNT, 0));
+        assertEquals(9, WandData.getMaximumCooldown(stack, SLOT_COUNT, 0));
+        assertEquals(0, WandData.getProgression(stack));
+    }
+
     private static ItemStack stack() {
         return new ItemStack(Items.stick);
     }

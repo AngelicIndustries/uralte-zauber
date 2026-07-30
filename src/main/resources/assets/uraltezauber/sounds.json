@@ -17,6 +17,12 @@
       "uraltezauber:select"
     ]
   },
+  "item.wand.levelup": {
+    "category": "player",
+    "sounds": [
+      "minecraft:random/levelup"
+    ]
+  },
   "item.wand.chargeup": {
     "category": "player",
     "sounds": [

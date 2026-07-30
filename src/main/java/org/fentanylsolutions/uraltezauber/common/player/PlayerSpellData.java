@@ -23,19 +23,22 @@ import net.minecraftforge.common.util.Constants.NBT;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellSnapshot;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
+import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 
 public final class PlayerSpellData implements IExtendedEntityProperties {
 
     public static final String IDENTIFIER = UralteZauber.MODID + ":player_data";
 
     static final String NBT_KEY = "UralteZauberPlayer";
-    public static final int DATA_VERSION = 1;
-    static final int RECENT_SPELL_LIMIT = 8;
+    public static final int DATA_VERSION = 2;
+    static final int RECENT_SPELL_LIMIT = 5;
     static final int ALLY_LIMIT = 1024;
 
+    private static final int LEGACY_DATA_VERSION = 1;
     private static final String VERSION_KEY = "version";
     private static final String DISCOVERED_KEY = "discovered";
     private static final String ALLIES_KEY = "allies";
@@ -45,12 +48,16 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private static final String ACTIVE_SPELL_KEY = "activeSpell";
     private static final String ACTIVE_TICKS_KEY = "activeTicks";
     private static final String SCROLL_COOLDOWN_KEY = "scrollCooldown";
+    private static final String HIGHEST_TIER_KEY = "highestTier";
+    private static final String RECENT_SPELL_KEY = "spell";
+    private static final String RECENT_TIME_KEY = "time";
 
     private final Set<ResourceLocation> discoveredSpells = new LinkedHashSet<>();
     private final Set<UUID> allies = new LinkedHashSet<>();
-    private final Deque<ResourceLocation> recentSpells = new ArrayDeque<>();
+    private final Deque<RecentSpellCast> recentSpells = new ArrayDeque<>();
 
     private EntityPlayer player;
+    private SpellTier highestTierReached = SpellTier.NOVICE;
     private ResourceLocation activeSpell;
     private int activeTicks;
     private int scrollCooldownTicks;
@@ -176,27 +183,65 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     }
 
     public List<ResourceLocation> getRecentSpells() {
-        return Collections.unmodifiableList(new ArrayList<>(recentSpells));
-    }
-
-    public void recordRecentSpell(ResourceLocation spellId) {
-        requireKnownSpell(spellId);
-        addRecentSpell(spellId);
-        syncOwner();
+        List<ResourceLocation> result = new ArrayList<>(recentSpells.size());
+        for (RecentSpellCast cast : recentSpells) {
+            result.add(cast.spellId);
+        }
+        return Collections.unmodifiableList(result);
     }
 
     public void recordSuccessfulCast(ResourceLocation spellId) {
+        recordSuccessfulCast(spellId, currentWorldTime());
+    }
+
+    public void recordSuccessfulCast(ResourceLocation spellId, long worldTime) {
         requireKnownSpell(spellId);
-        addRecentSpell(spellId);
+        if (worldTime < 0) {
+            throw new IllegalArgumentException("Recent spell timestamp must be non-negative");
+        }
+        recentSpells.addLast(new RecentSpellCast(spellId, worldTime));
+        while (recentSpells.size() > RECENT_SPELL_LIMIT) {
+            recentSpells.removeFirst();
+        }
         syncOwner();
     }
 
-    private void addRecentSpell(ResourceLocation spellId) {
-        recentSpells.remove(spellId);
-        recentSpells.addFirst(spellId);
-        while (recentSpells.size() > RECENT_SPELL_LIMIT) {
-            recentSpells.removeLast();
+    public int countRecentCasts(ResourceLocation spellId) {
+        return countRecentCasts(spellId, currentWorldTime(), GameplayConfig.recentSpellExpiryTicks);
+    }
+
+    public int countRecentCasts(ResourceLocation spellId, long worldTime, int expiryTicks) {
+        Objects.requireNonNull(spellId, "spellId");
+        if (worldTime < 0 || expiryTicks <= 0) {
+            throw new IllegalArgumentException("World time and recent spell expiry must be positive");
         }
+        int count = 0;
+        for (RecentSpellCast cast : recentSpells) {
+            long age = worldTime - cast.worldTime;
+            if (cast.spellId.equals(spellId) && age >= 0 && age < expiryTicks) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public SpellTier getHighestTierReached() {
+        return highestTierReached;
+    }
+
+    public boolean hasReachedTier(SpellTier tier) {
+        return Objects.requireNonNull(tier, "tier")
+            .ordinal() <= highestTierReached.ordinal();
+    }
+
+    public boolean markTierReached(SpellTier tier) {
+        Objects.requireNonNull(tier, "tier");
+        if (tier.ordinal() <= highestTierReached.ordinal()) {
+            return false;
+        }
+        highestTierReached = tier;
+        syncOwner();
+        return true;
     }
 
     public ResourceLocation getActiveSpell() {
@@ -227,6 +272,9 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         if (scrollCooldownTicks > 0) {
             scrollCooldownTicks--;
         }
+        if (player != null && player.worldObj != null && player.ticksExisted % 60 == 0) {
+            pruneExpiredRecentSpells(player.worldObj.getTotalWorldTime(), GameplayConfig.recentSpellExpiryTicks);
+        }
     }
 
     public void copyDurableFrom(PlayerSpellData source) {
@@ -235,6 +283,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         discoveredSpells.addAll(source.discoveredSpells);
         allies.addAll(source.allies);
         recentSpells.addAll(source.recentSpells);
+        highestTierReached = source.highestTierReached;
     }
 
     NBTTagCompound writePersistentData() {
@@ -242,7 +291,10 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         data.setInteger(VERSION_KEY, DATA_VERSION);
         setTagIfNotEmpty(data, DISCOVERED_KEY, writeSpellList(discoveredSpells));
         setTagIfNotEmpty(data, ALLIES_KEY, writeAllies());
-        setTagIfNotEmpty(data, RECENT_KEY, writeSpellList(recentSpells));
+        setTagIfNotEmpty(data, RECENT_KEY, writeRecentSpells());
+        if (highestTierReached != SpellTier.NOVICE) {
+            data.setString(HIGHEST_TIER_KEY, highestTierReached.getSerializedName());
+        }
         return data;
     }
 
@@ -261,14 +313,17 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     void readPersistentData(NBTTagCompound data, SpellSnapshot spells) {
         reset();
         int version = data.getInteger(VERSION_KEY);
-        if (version != DATA_VERSION) {
+        if (version != DATA_VERSION && version != LEGACY_DATA_VERSION) {
             UralteZauber.LOG.warn("Ignoring unsupported player spell data version {}", version);
             return;
         }
 
         readSpellSet(data.getTagList(DISCOVERED_KEY, NBT.TAG_STRING), spells, discoveredSpells);
         readAllies(data.getTagList(ALLIES_KEY, NBT.TAG_COMPOUND));
-        readRecent(data.getTagList(RECENT_KEY, NBT.TAG_STRING), spells);
+        if (version == DATA_VERSION) {
+            readRecent(data.getTagList(RECENT_KEY, NBT.TAG_COMPOUND), spells);
+            highestTierReached = readTier(data.getString(HIGHEST_TIER_KEY));
+        }
     }
 
     public void readSyncData(NBTTagCompound data, SpellSnapshot spells) {
@@ -285,6 +340,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         discoveredSpells.clear();
         allies.clear();
         recentSpells.clear();
+        highestTierReached = SpellTier.NOVICE;
         activeSpell = null;
         activeTicks = 0;
         scrollCooldownTicks = 0;
@@ -338,6 +394,17 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         return result;
     }
 
+    private NBTTagList writeRecentSpells() {
+        NBTTagList result = new NBTTagList();
+        for (RecentSpellCast cast : recentSpells) {
+            NBTTagCompound entry = new NBTTagCompound();
+            entry.setString(RECENT_SPELL_KEY, cast.spellId.toString());
+            entry.setLong(RECENT_TIME_KEY, cast.worldTime);
+            result.appendTag(entry);
+        }
+        return result;
+    }
+
     private static void setTagIfNotEmpty(NBTTagCompound parent, String key, NBTTagList list) {
         if (list.tagCount() > 0) {
             parent.setTag(key, list);
@@ -368,10 +435,37 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private void readRecent(NBTTagList list, SpellSnapshot spells) {
         int limit = Math.min(list.tagCount(), RECENT_SPELL_LIMIT);
         for (int index = 0; index < limit; index++) {
-            ResourceLocation spell = readKnownSpell(list.getStringTagAt(index), spells);
-            if (spell != null && !recentSpells.contains(spell)) {
-                recentSpells.addLast(spell);
+            NBTTagCompound entry = list.getCompoundTagAt(index);
+            ResourceLocation spell = readKnownSpell(entry.getString(RECENT_SPELL_KEY), spells);
+            long worldTime = entry.getLong(RECENT_TIME_KEY);
+            if (spell != null && worldTime >= 0) {
+                recentSpells.addLast(new RecentSpellCast(spell, worldTime));
             }
+        }
+    }
+
+    private void pruneExpiredRecentSpells(long worldTime, int expiryTicks) {
+        if (worldTime < 0 || expiryTicks <= 0) {
+            return;
+        }
+        recentSpells.removeIf(cast -> {
+            long age = worldTime - cast.worldTime;
+            return age < 0 || age >= expiryTicks;
+        });
+    }
+
+    private long currentWorldTime() {
+        return player == null || player.worldObj == null ? 0 : Math.max(0, player.worldObj.getTotalWorldTime());
+    }
+
+    private static SpellTier readTier(String value) {
+        if (value == null || value.isEmpty()) {
+            return SpellTier.NOVICE;
+        }
+        try {
+            return SpellTier.fromSerializedName(value);
+        } catch (IllegalArgumentException ignored) {
+            return SpellTier.NOVICE;
         }
     }
 
@@ -384,6 +478,17 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
             return spells.get(spell) == null ? null : spell;
         } catch (IllegalArgumentException exception) {
             return null;
+        }
+    }
+
+    private static final class RecentSpellCast {
+
+        private final ResourceLocation spellId;
+        private final long worldTime;
+
+        private RecentSpellCast(ResourceLocation spellId, long worldTime) {
+            this.spellId = spellId;
+            this.worldTime = worldTime;
         }
     }
 }

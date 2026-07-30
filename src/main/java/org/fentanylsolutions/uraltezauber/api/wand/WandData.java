@@ -25,12 +25,12 @@ import org.fentanylsolutions.uraltezauber.UralteZauber;
  */
 public final class WandData {
 
-    public static final int DATA_VERSION = 3;
+    public static final int DATA_VERSION = 4;
     public static final ResourceLocation DEFAULT_SPELL = new ResourceLocation(UralteZauber.MODID, "magic_missile");
     public static final ResourceLocation EMPTY_SPELL = new ResourceLocation(UralteZauber.MODID, "none");
 
     private static final int LEGACY_DATA_VERSION = 1;
-    private static final int PREVIOUS_DATA_VERSION = 2;
+    private static final int COOLDOWN_DATA_VERSION = 3;
     private static final String STATE_KEY = UralteZauber.MODID + ":wand";
     private static final String VERSION_KEY = "v";
     private static final String MANA_KEY = "mana";
@@ -41,6 +41,7 @@ public final class WandData {
     private static final String SELECTED_SLOT_KEY = "selected";
     private static final String COOLDOWN_KEY = "cooldown";
     private static final String MAX_COOLDOWN_KEY = "maxCooldown";
+    private static final String PROGRESSION_KEY = "progression";
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");
     private static final Pattern PATH = Pattern.compile("[a-z0-9_./-]+");
 
@@ -78,6 +79,44 @@ public final class WandData {
         Cooldowns cooldowns = readCooldowns(stack, slotCount);
         writeCanonicalState(stack, capacity, mana - amount, spells, readSelectedSlot(stack, spells), cooldowns);
         return true;
+    }
+
+    public static int getProgression(ItemStack stack) {
+        requireStack(stack);
+        NBTTagCompound state = getReadableState(stack);
+        return state == null || !state.hasKey(PROGRESSION_KEY, NBT.TAG_ANY_NUMERIC) ? 0
+            : Math.max(0, state.getInteger(PROGRESSION_KEY));
+    }
+
+    public static void setProgression(ItemStack stack, int capacity, int slotCount, int progression) {
+        requireStack(stack);
+        requireCapacity(capacity);
+        requireSlotCount(slotCount);
+        List<ResourceLocation> spells = readSpells(stack, slotCount);
+        writeCanonicalState(
+            stack,
+            capacity,
+            getMana(stack, capacity),
+            spells,
+            readSelectedSlot(stack, spells),
+            readCooldowns(stack, slotCount),
+            Math.max(0, progression));
+    }
+
+    /**
+     * Adds progression without allowing malformed or extreme inputs to wrap
+     * the stored value.
+     *
+     * @return the updated progression
+     */
+    public static int addProgression(ItemStack stack, int capacity, int slotCount, int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("Progression amount must be non-negative");
+        }
+        int current = getProgression(stack);
+        int updated = amount > Integer.MAX_VALUE - current ? Integer.MAX_VALUE : current + amount;
+        setProgression(stack, capacity, slotCount, updated);
+        return updated;
     }
 
     public static List<ResourceLocation> getSpells(ItemStack stack, int slotCount) {
@@ -319,7 +358,7 @@ public final class WandData {
     private static Cooldowns readCooldowns(ItemStack stack, int slotCount) {
         Cooldowns result = new Cooldowns(slotCount);
         NBTTagCompound state = getReadableState(stack);
-        if (state == null || state.getInteger(VERSION_KEY) != DATA_VERSION) {
+        if (state == null || state.getInteger(VERSION_KEY) < COOLDOWN_DATA_VERSION) {
             return result;
         }
         int[] storedCurrent = state.getIntArray(COOLDOWN_KEY);
@@ -347,13 +386,18 @@ public final class WandData {
         }
         NBTTagCompound state = root.getCompoundTag(STATE_KEY);
         int version = state.getInteger(VERSION_KEY);
-        return version == DATA_VERSION || version == PREVIOUS_DATA_VERSION || version == LEGACY_DATA_VERSION ? state
-            : null;
+        return version >= LEGACY_DATA_VERSION && version <= DATA_VERSION ? state : null;
     }
 
     private static void writeCanonicalState(ItemStack stack, int capacity, int mana, List<ResourceLocation> spells,
         int selected, Cooldowns cooldowns) {
+        writeCanonicalState(stack, capacity, mana, spells, selected, cooldowns, getProgression(stack));
+    }
+
+    private static void writeCanonicalState(ItemStack stack, int capacity, int mana, List<ResourceLocation> spells,
+        int selected, Cooldowns cooldowns, int progression) {
         int clampedMana = clamp(mana, 0, capacity);
+        int clampedProgression = Math.max(0, progression);
         int normalizedSelected = normalizeSelectedSlot(spells, selected);
         NBTTagList storedSlots = new NBTTagList();
         for (int slot = 0; slot < spells.size(); slot++) {
@@ -370,8 +414,9 @@ public final class WandData {
         boolean defaultSlots = storedSlots.tagCount() == 0;
         boolean defaultSelection = normalizedSelected == 0;
         boolean defaultCooldowns = cooldowns.isEmpty();
+        boolean defaultProgression = clampedProgression == 0;
         NBTTagCompound root = stack.getTagCompound();
-        if (defaultMana && defaultSlots && defaultSelection && defaultCooldowns) {
+        if (defaultMana && defaultSlots && defaultSelection && defaultCooldowns && defaultProgression) {
             removeState(stack, root);
             return;
         }
@@ -394,6 +439,9 @@ public final class WandData {
         if (!defaultCooldowns) {
             state.setIntArray(COOLDOWN_KEY, cooldowns.current);
             state.setIntArray(MAX_COOLDOWN_KEY, cooldowns.maximum);
+        }
+        if (!defaultProgression) {
+            state.setInteger(PROGRESSION_KEY, clampedProgression);
         }
         root.setTag(STATE_KEY, state);
     }

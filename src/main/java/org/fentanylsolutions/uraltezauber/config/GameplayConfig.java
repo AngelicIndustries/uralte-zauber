@@ -87,6 +87,35 @@ public final class GameplayConfig {
     @Config.RangeInt(min = 1, max = 16)
     public static int baseWandSpellSlots = 5;
 
+    @Config.Comment("Progression required before a novice wand may be upgraded to apprentice.")
+    @Config.DefaultInt(1500)
+    @Config.RangeInt(min = 1, max = 1_000_000)
+    public static int apprenticeWandProgressionRequirement = 1500;
+
+    @Config.Comment("Progression required before an apprentice wand may be upgraded to advanced.")
+    @Config.DefaultInt(3500)
+    @Config.RangeInt(min = 1, max = 1_000_000)
+    public static int advancedWandProgressionRequirement = 3500;
+
+    @Config.Comment("Progression required before an advanced wand may be upgraded to master.")
+    @Config.DefaultInt(6000)
+    @Config.RangeInt(min = 1, max = 1_000_000)
+    public static int masterWandProgressionRequirement = 6000;
+
+    @Config.Comment("Time in ticks before a recent cast stops reducing repeated-spell wand progression.")
+    @Config.DefaultInt(1200)
+    @Config.RangeInt(min = 60, max = 72_000)
+    public static int recentSpellExpiryTicks = 1200;
+
+    @Config.Comment("Use pre-4.2 wand levelling: tomes do not require progression and readiness feedback is hidden.")
+    @Config.DefaultBoolean(false)
+    public static boolean legacyWandLevelling = false;
+
+    @Config.Comment("Potency gained per wand tier when an elemental wand casts a spell of its own element.")
+    @Config.DefaultDouble(0.15)
+    @Config.RangeDouble(min = 0, max = 1)
+    public static double elementalWandPotencyIncreasePerTier = 0.15;
+
     @Config.Comment("Only tick a wand's spell cooldowns while that wand is held.")
     @Config.DefaultBoolean(false)
     public static boolean wandsMustBeHeldToDecrementCooldown = false;

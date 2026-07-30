@@ -36,6 +36,7 @@ import org.fentanylsolutions.uraltezauber.common.ownership.SpellOwnership;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
+import org.fentanylsolutions.uraltezauber.common.wand.WandProgression;
 
 public final class SpellCasting {
 
@@ -267,7 +268,7 @@ public final class SpellCasting {
             SpellCastSource.WAND,
             definition,
             caster,
-            wand.getSpellModifiers(stack));
+            WandProgression.calculateCastModifiers(caster, stack, wand, definition));
         if (MinecraftForge.EVENT_BUS.post(pre)) {
             return SpellCastResult.CANCELED;
         }
@@ -431,6 +432,9 @@ public final class SpellCasting {
             return;
         }
 
+        int progressionAward = session.castingTick % WandProgression.CONTINUOUS_TRACKING_INTERVAL == 0
+            ? WandProgression.awardSuccessfulCast(caster, session.stack, session.wand, tickProfile)
+            : 0;
         if (!session.started) {
             session.started = true;
             MinecraftForge.EVENT_BUS.post(
@@ -440,7 +444,6 @@ public final class SpellCasting {
                     caster,
                     session.profile.getModifiers()));
             PlayerSpellData data = PlayerSpellData.getOrCreate(caster);
-            data.recordSuccessfulCast(session.spellId);
             SpellDiscovery.discover(caster, session.spellId, SpellDiscoverEvent.Source.CASTING);
             data.startContinuousCast(session.spellId);
             UralteZauberNetwork.sendContinuousCastState(caster, session.spellId, true);
@@ -448,7 +451,7 @@ public final class SpellCasting {
             UralteZauberNetwork.sendContinuousCastState(caster, session.spellId, true);
         }
         session.castingTick++;
-        if (payment > 0) {
+        if (payment > 0 || progressionAward > 0) {
             caster.inventory.markDirty();
             caster.inventoryContainer.detectAndSendChanges();
         }
@@ -573,7 +576,6 @@ public final class SpellCasting {
                     caster,
                     session.profile.getModifiers()));
             PlayerSpellData data = PlayerSpellData.getOrCreate(caster);
-            data.recordRecentSpell(session.spellId);
             SpellDiscovery.discover(caster, session.spellId, SpellDiscoverEvent.Source.CASTING);
             data.startContinuousCast(session.spellId);
             UralteZauberNetwork.sendContinuousCastState(caster, session.spellId, true);
@@ -669,8 +671,7 @@ public final class SpellCasting {
         if (!caster.capabilities.isCreativeMode) {
             WandData.setCooldown(stack, capacity, slotCount, selectedSlot, profile.getCooldownTicks());
         }
-        PlayerSpellData data = PlayerSpellData.getOrCreate(caster);
-        data.recordSuccessfulCast(spellId);
+        WandProgression.awardSuccessfulCast(caster, stack, wand, profile);
         SpellDiscovery.discover(caster, spellId, SpellDiscoverEvent.Source.CASTING);
         UralteZauberNetwork.syncPlayerData(caster);
         caster.inventory.markDirty();
@@ -750,12 +751,9 @@ public final class SpellCasting {
 
         if (playerData != null) {
             if (source == SpellCastSource.SCROLL) {
-                playerData.recordRecentSpell(spellId);
                 if (!((EntityPlayer) caster).capabilities.isCreativeMode) {
                     playerData.setScrollCooldown(profile.getCooldownTicks());
                 }
-            } else {
-                playerData.recordSuccessfulCast(spellId);
             }
             SpellDiscovery.discover(
                 (EntityPlayer) caster,

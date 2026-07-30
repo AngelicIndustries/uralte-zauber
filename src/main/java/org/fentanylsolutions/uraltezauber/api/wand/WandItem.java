@@ -2,6 +2,7 @@ package org.fentanylsolutions.uraltezauber.api.wand;
 
 import net.minecraft.item.ItemStack;
 
+import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
 import org.fentanylsolutions.uraltezauber.api.workbench.ArcaneWorkbenchItem;
@@ -24,6 +25,14 @@ public interface WandItem extends ArcaneWorkbenchItem {
     }
 
     SpellTier getTier(ItemStack stack);
+
+    /**
+     * Returns this wand's elemental affinity, or {@code null} for a neutral
+     * wand.
+     */
+    default SpellElement getElement(ItemStack stack) {
+        return null;
+    }
 
     default SpellModifiers getSpellModifiers(ItemStack stack) {
         return SpellModifiers.empty();
