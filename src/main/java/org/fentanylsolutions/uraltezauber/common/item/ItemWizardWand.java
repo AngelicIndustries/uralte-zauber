@@ -91,6 +91,12 @@ abstract class ItemWizardWand extends Item implements WandItem {
     public abstract SpellTier getTier(ItemStack stack);
 
     @Override
+    public ItemStack createTierUpgradeStack(ItemStack stack, SpellTier targetTier) {
+        Item target = ModItems.getWand(targetTier);
+        return target == null ? null : new ItemStack(target);
+    }
+
+    @Override
     public boolean showDurabilityBar(ItemStack stack) {
         return WandData.getMana(stack, getManaCapacity(stack)) < getManaCapacity(stack);
     }

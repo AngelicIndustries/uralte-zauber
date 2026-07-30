@@ -57,7 +57,7 @@ public final class ArcaneWorkbenchGui {
     private static final String BOOK_GROUP = "workbench_books";
     private static final String WAND_GROUP = "workbench_wand";
     private static final String CRYSTAL_GROUP = "workbench_crystal";
-    private static final String RESERVED_GROUP = "workbench_reserved";
+    private static final String UPGRADE_GROUP = "workbench_upgrades";
     private static final String APPLY_ACTION = "apply";
     private static final String CLEAR_ACTION = "clear";
 
@@ -97,7 +97,7 @@ public final class ArcaneWorkbenchGui {
         syncManager.registerSlotGroup(WAND_GROUP, 1, 10);
         syncManager.registerSlotGroup(CRYSTAL_GROUP, 1, 15);
         syncManager.registerSlotGroup(BOOK_GROUP, TileEntityArcaneWorkbench.BOOK_SLOT_COUNT, 20);
-        syncManager.registerSlotGroup(RESERVED_GROUP, 1, false);
+        syncManager.registerSlotGroup(UPGRADE_GROUP, 1, 12);
         syncManager.bindPlayerInventory(guiData.getPlayer());
 
         syncManager
@@ -186,9 +186,9 @@ public final class ArcaneWorkbenchGui {
             itemSlot(
                 itemHandler,
                 TileEntityArcaneWorkbench.UPGRADE_SLOT,
-                RESERVED_GROUP,
+                UPGRADE_GROUP,
                 "gui.uraltezauber.arcane_workbench.slot.upgrade",
-                true).background(EMPTY_UPGRADE_SLOT)
+                false).background(EMPTY_UPGRADE_SLOT)
                     .pos(146, 16));
 
         ButtonWidget<?> applyButton = actionButton(

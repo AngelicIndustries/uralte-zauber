@@ -12,7 +12,9 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
 
+import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.api.workbench.WandBindingResult.Status;
+import org.fentanylsolutions.uraltezauber.api.workbench.WandTierUpgradeResult;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 import org.junit.Test;
@@ -53,6 +55,10 @@ public class TileEntityArcaneWorkbenchTest {
             assertFalse(workbench.isItemValidForSlot(5, book));
             assertFalse(workbench.isItemValidForSlot(TileEntityArcaneWorkbench.CRYSTAL_SLOT, book));
             assertFalse(workbench.isItemValidForSlot(TileEntityArcaneWorkbench.UPGRADE_SLOT, book));
+            assertTrue(
+                workbench.isItemValidForSlot(
+                    TileEntityArcaneWorkbench.UPGRADE_SLOT,
+                    ModItems.ARCANE_TOME.createStack(SpellTier.APPRENTICE)));
             assertTrue(workbench.isItemValidForSlot(TileEntityArcaneWorkbench.CENTER_SLOT, blankScrolls));
             workbench.setInventorySlotContents(TileEntityArcaneWorkbench.CENTER_SLOT, blankScrolls);
             assertTrue(workbench.isItemValidForSlot(0, book));
@@ -139,6 +145,10 @@ public class TileEntityArcaneWorkbenchTest {
         assertEquals(
             Status.WRONG_SIDE,
             workbench.clearWand(null)
+                .getStatus());
+        assertEquals(
+            WandTierUpgradeResult.Status.WRONG_SIDE,
+            workbench.upgradeWand(null)
                 .getStatus());
     }
 

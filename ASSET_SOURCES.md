@@ -33,6 +33,9 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/items/blank_scroll.png` | `common/src/main/resources/assets/ebwizardry/textures/item/blank_scroll.png` | Namespace/path only |
 | `textures/items/wand_novice.png` | `common/src/main/resources/assets/ebwizardry/textures/item/wand_novice.png` | Namespace/path only |
 | `textures/items/wand_apprentice.png` | `common/src/main/resources/assets/ebwizardry/textures/item/wand_apprentice.png` | Namespace/path only |
+| `textures/items/wand_advanced.png` | `common/src/main/resources/assets/ebwizardry/textures/item/wand_advanced.png` | Namespace/path only |
+| `textures/items/wand_master.png` | `common/src/main/resources/assets/ebwizardry/textures/item/wand_master.png` | Namespace/path only |
+| `textures/items/arcane_tome.png` | `common/src/main/resources/assets/ebwizardry/textures/item/arcane_tome.png` | Namespace/path only |
 | `textures/blocks/arcane_workbench_top.png` | `common/src/main/resources/assets/ebwizardry/textures/block/arcane_workbench_top.png` | Namespace/path only |
 | `textures/blocks/arcane_workbench_side.png` | `common/src/main/resources/assets/ebwizardry/textures/block/arcane_workbench_side.png` | Namespace/path only |
 | `textures/blocks/arcane_workbench_bottom.png` | `common/src/main/resources/assets/ebwizardry/textures/block/arcane_workbench_bottom.png` | Namespace/path only |

@@ -82,6 +82,16 @@ public final class GameplayConfig {
     @Config.RangeInt(min = 1, max = 1_000_000)
     public static int apprenticeWandManaCapacity = 1000;
 
+    @Config.Comment("Maximum mana stored by an advanced wand.")
+    @Config.DefaultInt(1500)
+    @Config.RangeInt(min = 1, max = 1_000_000)
+    public static int advancedWandManaCapacity = 1500;
+
+    @Config.Comment("Maximum mana stored by a master wand.")
+    @Config.DefaultInt(2500)
+    @Config.RangeInt(min = 1, max = 1_000_000)
+    public static int masterWandManaCapacity = 2500;
+
     @Config.Comment("Number of spell slots on a wand before attunement upgrades.")
     @Config.DefaultInt(5)
     @Config.RangeInt(min = 1, max = 16)

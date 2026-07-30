@@ -34,6 +34,18 @@ public interface WandItem extends ArcaneWorkbenchItem {
         return null;
     }
 
+    /**
+     * Creates the empty item stack which should replace this wand when it is
+     * upgraded to the supplied tier. Uralte Zauber copies the original NBT and
+     * restores its exact mana value after this hook returns.
+     *
+     * @return a compatible wand of {@code targetTier}, or {@code null} when
+     *         this wand has no tier-upgrade path
+     */
+    default ItemStack createTierUpgradeStack(ItemStack stack, SpellTier targetTier) {
+        return null;
+    }
+
     default SpellModifiers getSpellModifiers(ItemStack stack) {
         return SpellModifiers.empty();
     }

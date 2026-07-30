@@ -22,6 +22,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
 import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookItem;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.api.workbench.ArcaneTomeItem;
 import org.fentanylsolutions.uraltezauber.api.workbench.ArcaneWorkbenchItem;
 import org.fentanylsolutions.uraltezauber.api.workbench.ScrollBindingCosts;
 import org.fentanylsolutions.uraltezauber.api.workbench.WandBindingResult;
@@ -29,6 +30,8 @@ import org.fentanylsolutions.uraltezauber.api.workbench.WandBindingResult.Status
 import org.fentanylsolutions.uraltezauber.api.workbench.WandRechargeResult;
 import org.fentanylsolutions.uraltezauber.api.workbench.WandRecharging;
 import org.fentanylsolutions.uraltezauber.api.workbench.WandSpellBinding;
+import org.fentanylsolutions.uraltezauber.api.workbench.WandTierUpgradeResult;
+import org.fentanylsolutions.uraltezauber.api.workbench.WandTierUpgrades;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.gui.ArcaneWorkbenchGui;
 import org.fentanylsolutions.uraltezauber.common.gui.ArcaneWorkbenchItemHandler;
@@ -138,11 +141,30 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
      * consume crystals to recharge the same wand.
      */
     public void applyWand(EntityPlayer player) {
+        upgradeWand(player);
         WandBindingResult bindingResult = applySpellBooks(player);
         if (bindingResult.getStatus() == Status.WRONG_SIDE || bindingResult.getStatus() == Status.ACCESS_DENIED) {
             return;
         }
         rechargeWand(player);
+    }
+
+    public WandTierUpgradeResult upgradeWand(EntityPlayer player) {
+        if (worldObj == null || worldObj.isRemote) {
+            return WandTierUpgradeResult.failure(WandTierUpgradeResult.Status.WRONG_SIDE);
+        }
+        if (!canPlayerUse(player)) {
+            return WandTierUpgradeResult.failure(WandTierUpgradeResult.Status.ACCESS_DENIED);
+        }
+        WandTierUpgradeResult result = WandTierUpgrades.upgrade(player, inventory[WAND_SLOT], inventory[UPGRADE_SLOT]);
+        if (result.isSuccess()) {
+            inventory[WAND_SLOT] = result.getUpgradedWand();
+            if (inventory[UPGRADE_SLOT] != null && inventory[UPGRADE_SLOT].stackSize <= 0) {
+                inventory[UPGRADE_SLOT] = null;
+            }
+            markChanged();
+        }
+        return result;
     }
 
     public void applyWorkbenchItem(EntityPlayer player) {
@@ -372,8 +394,7 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
         if (slot == CRYSTAL_SLOT) {
             return stack.getItem() instanceof ManaSourceItem source && source.getManaValue(stack) > 0;
         }
-        // Upgrade semantics arrive with the wand upgrade system.
-        return false;
+        return stack.getItem() instanceof ArcaneTomeItem;
     }
 
     @Override

@@ -8,6 +8,7 @@ import static org.junit.Assert.assertSame;
 
 import net.minecraft.item.ItemStack;
 
+import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityArcaneWorkbench;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
@@ -40,6 +41,10 @@ public class ArcaneWorkbenchItemHandlerTest {
             assertNull(handler.insertItem(TileEntityArcaneWorkbench.CRYSTAL_SLOT, crystals, false));
             assertEquals(3, handler.getStackInSlot(TileEntityArcaneWorkbench.CRYSTAL_SLOT).stackSize);
             assertEquals(3, crystals.stackSize);
+
+            ItemStack tome = ModItems.ARCANE_TOME.createStack(SpellTier.APPRENTICE);
+            assertNull(handler.insertItem(TileEntityArcaneWorkbench.UPGRADE_SLOT, tome, false));
+            assertEquals(1, handler.getStackInSlot(TileEntityArcaneWorkbench.UPGRADE_SLOT).stackSize);
         } finally {
             GameplayConfig.baseWandSpellSlots = previousSlots;
         }
