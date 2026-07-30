@@ -83,6 +83,13 @@
       "uraltezauber:thunderbolt"
     ]
   },
+  "spell.mind_trick": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:effect1",
+      "uraltezauber:effect2"
+    ]
+  },
   "spell.heal": {
     "category": "player",
     "sounds": [

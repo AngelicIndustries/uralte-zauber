@@ -16,6 +16,7 @@ import org.fentanylsolutions.uraltezauber.common.command.CommandSpellScroll;
 import org.fentanylsolutions.uraltezauber.common.command.CommandWand;
 import org.fentanylsolutions.uraltezauber.common.compat.CompatManager;
 import org.fentanylsolutions.uraltezauber.common.effect.FrostEffectHandler;
+import org.fentanylsolutions.uraltezauber.common.effect.MindTrickEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.ModPotions;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityThunderbolt;
@@ -65,6 +66,7 @@ public class CommonProxy {
         CompatManager.init();
         MinecraftForge.EVENT_BUS.register(PlayerSpellEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FrostEffectHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(MindTrickEffectHandler.INSTANCE);
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(PlayerSpellEventHandler.INSTANCE);

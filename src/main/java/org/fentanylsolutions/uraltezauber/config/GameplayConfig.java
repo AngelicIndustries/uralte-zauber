@@ -42,6 +42,12 @@ public final class GameplayConfig {
     @Config.RequiresMcRestart
     public static int frostPotionId = 180;
 
+    @Config.Comment("Numeric potion ID reserved for the Mind Trick effect.")
+    @Config.DefaultInt(181)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int mindTrickPotionId = 181;
+
     @Config.Comment("Fraction of movement speed removed by each level of Frostbite.")
     @Config.DefaultDouble(0.5)
     @Config.RangeDouble(min = 0, max = 1)

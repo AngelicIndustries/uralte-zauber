@@ -23,6 +23,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.CureEffectsEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FlameRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HealEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MagicMissileEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.MindTrickEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MinionEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.RaySpellEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.SmokeBombEffects;
@@ -199,6 +200,8 @@ public class ClientProxy extends CommonProxy {
                         HealEffects.spawn(living);
                     } else if (SpellIds.CURE_EFFECTS.equals(effectId)) {
                         CureEffectsEffects.spawn(living);
+                    } else if (SpellIds.MIND_TRICK.equals(effectId)) {
+                        MindTrickEffects.spawn(living);
                     }
                 }
             });
