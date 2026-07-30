@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -19,6 +20,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastResult;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
+import org.fentanylsolutions.uraltezauber.api.wand.WandUpgradeRegistry;
 import org.fentanylsolutions.uraltezauber.common.casting.ContinuousSpellSessions;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.damage.SpellDamageImmunities;
@@ -60,6 +62,24 @@ public final class UralteZauberAPI {
     public static void registerSpellBehavior(ResourceLocation id, SpellBehavior behavior) {
         SpellCasting.behaviors()
             .register(id, behavior);
+    }
+
+    /**
+     * Registers a stable special wand-upgrade ID during pre-initialization.
+     * The corresponding item must implement
+     * {@link org.fentanylsolutions.uraltezauber.api.wand.WandUpgradeItem}.
+     */
+    public static void registerWandUpgrade(ResourceLocation id) {
+        WandUpgradeRegistry.register(id);
+    }
+
+    /**
+     * Registers an upgrade ID and the stack used to represent it in workbench
+     * status displays.
+     */
+    public static void registerWandUpgrade(ResourceLocation id, ItemStack displayStack) {
+        WandUpgradeRegistry.register(id);
+        WandUpgradeRegistry.bindDisplayStack(id, displayStack);
     }
 
     /**

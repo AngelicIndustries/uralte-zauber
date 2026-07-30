@@ -36,6 +36,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/items/wand_advanced.png` | `common/src/main/resources/assets/ebwizardry/textures/item/wand_advanced.png` | Namespace/path only |
 | `textures/items/wand_master.png` | `common/src/main/resources/assets/ebwizardry/textures/item/wand_master.png` | Namespace/path only |
 | `textures/items/arcane_tome.png` | `common/src/main/resources/assets/ebwizardry/textures/item/arcane_tome.png` | Namespace/path only |
+| `textures/items/upgrade_storage.png`, `upgrade_siphon.png`, `upgrade_condenser.png`, `upgrade_range.png`, `upgrade_duration.png`, `upgrade_cooldown.png`, `upgrade_blast.png`, `upgrade_attunement.png`, `upgrade_melee.png` | Matching `common/src/main/resources/assets/ebwizardry/textures/item/*_upgrade.png` files | Namespace/path order adapted for 1.7 item naming |
 | `textures/blocks/arcane_workbench_top.png` | `common/src/main/resources/assets/ebwizardry/textures/block/arcane_workbench_top.png` | Namespace/path only |
 | `textures/blocks/arcane_workbench_side.png` | `common/src/main/resources/assets/ebwizardry/textures/block/arcane_workbench_side.png` | Namespace/path only |
 | `textures/blocks/arcane_workbench_bottom.png` | `common/src/main/resources/assets/ebwizardry/textures/block/arcane_workbench_bottom.png` | Namespace/path only |

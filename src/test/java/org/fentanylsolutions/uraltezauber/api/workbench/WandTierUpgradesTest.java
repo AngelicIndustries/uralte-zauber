@@ -9,7 +9,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 
 import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
+import org.fentanylsolutions.uraltezauber.api.wand.BuiltInWandUpgrades;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
+import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.api.wand.WandUpgradeData;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 import org.junit.Test;
@@ -78,6 +81,34 @@ public class WandTierUpgradesTest {
             assertEquals(0, WandData.getProgression(result.getUpgradedWand()));
         } finally {
             GameplayConfig.apprenticeWandProgressionRequirement = oldRequirement;
+        }
+    }
+
+    @Test
+    public void tierUpgradePreservesStorageLevelAndUsesTheNewModifiedCapacity() {
+        int oldRequirement = GameplayConfig.apprenticeWandProgressionRequirement;
+        double oldStorageIncrease = GameplayConfig.storageIncreasePerLevel;
+        try {
+            GameplayConfig.apprenticeWandProgressionRequirement = 1500;
+            GameplayConfig.storageIncreasePerLevel = 0.15;
+            ItemStack wand = new ItemStack(ModItems.NOVICE_WAND);
+            WandUpgradeData.setLevel(wand, BuiltInWandUpgrades.STORAGE, 1);
+            WandItem novice = (WandItem) wand.getItem();
+            WandData.setMana(wand, novice.getManaCapacity(wand), SLOTS, 400);
+            WandData.setProgression(wand, novice.getManaCapacity(wand), SLOTS, 1500);
+
+            WandTierUpgradeResult result = WandTierUpgrades
+                .upgrade(null, wand, ModItems.ARCANE_TOME.createStack(SpellTier.APPRENTICE));
+
+            assertTrue(result.isSuccess());
+            ItemStack upgraded = result.getUpgradedWand();
+            WandItem apprentice = (WandItem) upgraded.getItem();
+            assertEquals(1, WandUpgradeData.getLevel(upgraded, BuiltInWandUpgrades.STORAGE));
+            assertEquals(1150, apprentice.getManaCapacity(upgraded));
+            assertEquals(400, WandData.getMana(upgraded, apprentice.getManaCapacity(upgraded)));
+        } finally {
+            GameplayConfig.apprenticeWandProgressionRequirement = oldRequirement;
+            GameplayConfig.storageIncreasePerLevel = oldStorageIncrease;
         }
     }
 

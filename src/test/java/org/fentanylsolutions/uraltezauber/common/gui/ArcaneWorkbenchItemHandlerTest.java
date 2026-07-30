@@ -45,6 +45,12 @@ public class ArcaneWorkbenchItemHandlerTest {
             ItemStack tome = ModItems.ARCANE_TOME.createStack(SpellTier.APPRENTICE);
             assertNull(handler.insertItem(TileEntityArcaneWorkbench.UPGRADE_SLOT, tome, false));
             assertEquals(1, handler.getStackInSlot(TileEntityArcaneWorkbench.UPGRADE_SLOT).stackSize);
+            handler.extractItem(TileEntityArcaneWorkbench.UPGRADE_SLOT, 1, false);
+            assertNull(
+                handler.insertItem(
+                    TileEntityArcaneWorkbench.UPGRADE_SLOT,
+                    new ItemStack(ModItems.ATTUNEMENT_UPGRADE),
+                    false));
         } finally {
             GameplayConfig.baseWandSpellSlots = previousSlots;
         }

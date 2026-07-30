@@ -7,6 +7,8 @@ import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.client.renderer.entity.RenderItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.MathHelper;
@@ -20,6 +22,8 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookItem;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.api.wand.WandUpgradeData;
+import org.fentanylsolutions.uraltezauber.api.wand.WandUpgradeRegistry;
 import org.fentanylsolutions.uraltezauber.api.workbench.ArcaneWorkbenchItem;
 import org.fentanylsolutions.uraltezauber.common.item.ItemBlankScroll;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
@@ -350,14 +354,14 @@ public final class ArcaneWorkbenchGui {
             .leftRel(1)
             .top(INFO_PANEL_Y_OFFSET)
             .background(IDrawable.NONE);
-        info.child(
-            infoTexture(0, panelHeight - INFO_PANEL_BORDER).asWidget()
-                .pos(0, 0)
-                .size(INFO_PANEL_WIDTH, panelHeight - INFO_PANEL_BORDER));
-        info.child(
-            INFO_PANEL_BOTTOM.asWidget()
-                .pos(0, panelHeight - INFO_PANEL_BORDER)
-                .size(INFO_PANEL_WIDTH, INFO_PANEL_BORDER));
+        Widget<?> body = infoTexture(0, panelHeight - INFO_PANEL_BORDER).asWidget()
+            .pos(0, 0)
+            .size(INFO_PANEL_WIDTH, panelHeight - INFO_PANEL_BORDER);
+        Widget<?> bottom = INFO_PANEL_BOTTOM.asWidget()
+            .pos(0, panelHeight - INFO_PANEL_BORDER)
+            .size(INFO_PANEL_WIDTH, INFO_PANEL_BORDER);
+        info.child(body);
+        info.child(bottom);
         info.child(
             IKey.dynamic(() -> wandDisplayName(itemHandler))
                 .style(EnumChatFormatting.WHITE)
@@ -391,18 +395,149 @@ public final class ArcaneWorkbenchGui {
             new ProgressionBarDrawable(itemHandler).asWidget()
                 .pos(INFO_PANEL_BORDER, 45)
                 .size(INFO_PANEL_WIDTH - 2 * INFO_PANEL_BORDER, 3));
-        for (int slot = 0; slot < spellSlots; slot++) {
+        for (int slot = 0; slot < TileEntityArcaneWorkbench.BOOK_SLOT_COUNT; slot++) {
             int spellSlot = slot;
-            info.child(
-                new ElementIconDrawable(itemHandler, spellSlot).asWidget()
-                    .pos(INFO_PANEL_BORDER, 53 + slot * 10)
-                    .size(8));
-            info.child(
-                new SpellTextDrawable(itemHandler, spellSlot).asWidget()
-                    .pos(INFO_PANEL_BORDER + 12, 53 + slot * 10)
-                    .size(INFO_PANEL_WIDTH - 2 * INFO_PANEL_BORDER - 12, 9));
+            Widget<?> icon = new ElementIconDrawable(itemHandler, spellSlot).asWidget()
+                .pos(INFO_PANEL_BORDER, 53 + slot * 10)
+                .size(8);
+            Widget<?> text = new SpellTextDrawable(itemHandler, spellSlot).asWidget()
+                .pos(INFO_PANEL_BORDER + 12, 53 + slot * 10)
+                .size(INFO_PANEL_WIDTH - 2 * INFO_PANEL_BORDER - 12, 9);
+            trackInfoSpellSlot(icon, itemHandler, spellSlot);
+            trackInfoSpellSlot(text, itemHandler, spellSlot);
+            info.child(icon);
+            info.child(text);
         }
+        Widget<?> upgradeHeading = IKey.lang("container.uraltezauber.arcane_workbench.upgrades")
+            .style(EnumChatFormatting.WHITE)
+            .asWidget()
+            .shadow(true)
+            .size(INFO_PANEL_WIDTH - 2 * INFO_PANEL_BORDER, 9);
+        info.child(upgradeHeading);
+        for (ResourceLocation upgradeId : WandUpgradeRegistry.values()) {
+            Widget<?> upgradeIcon = new UpgradeIconDrawable(itemHandler, upgradeId).asWidget()
+                .size(16);
+            upgradeIcon.tooltipDynamic(
+                tooltip -> tooltip.addLine(IKey.dynamic(() -> installedUpgradeTooltip(itemHandler, upgradeId))));
+            upgradeIcon.tooltipAutoUpdate(true);
+            trackInfoUpgradeIcon(upgradeIcon, itemHandler, upgradeId);
+            info.child(upgradeIcon);
+        }
+        trackInfoPanelSize(info, body, bottom, upgradeHeading, itemHandler);
         return info;
+    }
+
+    private static void trackInfoSpellSlot(Widget<?> widget, ArcaneWorkbenchItemHandler itemHandler, int slot) {
+        widget.setEnabled(slot < bookLayoutCount(itemHandler));
+        widget.onUpdateListener(ignored -> widget.setEnabled(slot < bookLayoutCount(itemHandler)), true);
+    }
+
+    private static void trackInfoPanelSize(ModularPanel info, Widget<?> body, Widget<?> bottom,
+        Widget<?> upgradeHeading, ArcaneWorkbenchItemHandler itemHandler) {
+        int[] previousLayout = { -1, -1 };
+        Runnable update = () -> {
+            int slots = Math.max(1, bookLayoutCount(itemHandler));
+            int upgradeRows = upgradeRows(itemHandler);
+            if (slots == previousLayout[0] && upgradeRows == previousLayout[1]) {
+                return;
+            }
+            previousLayout[0] = slots;
+            previousLayout[1] = upgradeRows;
+            int upgradeHeight = upgradeRows == 0 ? 0 : 14 + upgradeRows * 18;
+            int height = 59 + slots * 10 + upgradeHeight;
+            info.size(INFO_PANEL_WIDTH, height);
+            body.size(INFO_PANEL_WIDTH, height - INFO_PANEL_BORDER);
+            bottom.pos(0, height - INFO_PANEL_BORDER);
+            upgradeHeading.setEnabled(upgradeRows > 0);
+            upgradeHeading.pos(INFO_PANEL_BORDER, 55 + slots * 10);
+            info.scheduleResize();
+            body.scheduleResize();
+            bottom.scheduleResize();
+            upgradeHeading.scheduleResize();
+        };
+        update.run();
+        info.onUpdateListener(ignored -> update.run(), true);
+    }
+
+    private static void trackInfoUpgradeIcon(Widget<?> widget, ArcaneWorkbenchItemHandler itemHandler,
+        ResourceLocation upgradeId) {
+        int[] previousLayout = { Integer.MIN_VALUE, Integer.MIN_VALUE };
+        Runnable update = () -> {
+            int index = installedUpgradeIndex(itemHandler, upgradeId);
+            int slots = Math.max(1, bookLayoutCount(itemHandler));
+            widget.setEnabled(index >= 0);
+            if (index < 0 || index == previousLayout[0] && slots == previousLayout[1]) {
+                return;
+            }
+            previousLayout[0] = index;
+            previousLayout[1] = slots;
+            int perRow = upgradesPerRow();
+            widget.pos(INFO_PANEL_BORDER + index % perRow * 18, 67 + slots * 10 + index / perRow * 18);
+            widget.scheduleResize();
+        };
+        update.run();
+        widget.onUpdateListener(ignored -> update.run(), true);
+    }
+
+    private static int upgradeRows(ArcaneWorkbenchItemHandler itemHandler) {
+        int upgrades = installedUpgradeCount(itemHandler);
+        int perRow = upgradesPerRow();
+        return upgrades == 0 ? 0 : (upgrades + perRow - 1) / perRow;
+    }
+
+    private static int upgradesPerRow() {
+        return Math.max(1, (INFO_PANEL_WIDTH - 2 * INFO_PANEL_BORDER + 1) / 18);
+    }
+
+    private static int installedUpgradeCount(ArcaneWorkbenchItemHandler itemHandler) {
+        int count = 0;
+        for (ResourceLocation id : WandUpgradeRegistry.values()) {
+            if (installedUpgradeLevel(itemHandler, id) > 0 && WandUpgradeRegistry.getDisplayStack(id) != null) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private static int installedUpgradeIndex(ArcaneWorkbenchItemHandler itemHandler, ResourceLocation targetId) {
+        int index = 0;
+        for (ResourceLocation id : WandUpgradeRegistry.values()) {
+            if (installedUpgradeLevel(itemHandler, id) <= 0 || WandUpgradeRegistry.getDisplayStack(id) == null) {
+                continue;
+            }
+            if (id.equals(targetId)) {
+                return index;
+            }
+            index++;
+        }
+        return -1;
+    }
+
+    private static int installedUpgradeLevel(ArcaneWorkbenchItemHandler itemHandler, ResourceLocation upgradeId) {
+        ItemStack wand = itemHandler.getStackInSlot(TileEntityArcaneWorkbench.WAND_SLOT);
+        if (wand == null || !(wand.getItem() instanceof WandItem)) {
+            return 0;
+        }
+        return WandUpgradeData.getLevel(wand, upgradeId);
+    }
+
+    private static ItemStack installedUpgradeStack(ArcaneWorkbenchItemHandler itemHandler, ResourceLocation upgradeId) {
+        int level = installedUpgradeLevel(itemHandler, upgradeId);
+        ItemStack display = WandUpgradeRegistry.getDisplayStack(upgradeId);
+        if (level <= 0 || display == null) {
+            return null;
+        }
+        display.stackSize = level;
+        return display;
+    }
+
+    private static String installedUpgradeTooltip(ArcaneWorkbenchItemHandler itemHandler, ResourceLocation upgradeId) {
+        ItemStack stack = installedUpgradeStack(itemHandler, upgradeId);
+        return stack == null ? ""
+            : StatCollector.translateToLocalFormatted(
+                "gui.uraltezauber.arcane_workbench.installed_upgrade",
+                stack.getDisplayName(),
+                stack.stackSize);
     }
 
     private static boolean hasWand(ArcaneWorkbenchItemHandler itemHandler) {
@@ -687,6 +822,44 @@ public final class ArcaneWorkbenchGui {
         }
     }
 
+    private static final class UpgradeIconDrawable implements IDrawable {
+
+        private static final RenderItem ITEM_RENDERER = new RenderItem();
+
+        private final ArcaneWorkbenchItemHandler itemHandler;
+        private final ResourceLocation upgradeId;
+
+        private UpgradeIconDrawable(ArcaneWorkbenchItemHandler itemHandler, ResourceLocation upgradeId) {
+            this.itemHandler = itemHandler;
+            this.upgradeId = upgradeId;
+        }
+
+        @Override
+        @SideOnly(Side.CLIENT)
+        public void draw(GuiContext context, int x, int y, int width, int height, WidgetTheme widgetTheme) {
+            ItemStack upgrade = installedUpgradeStack(itemHandler, upgradeId);
+            if (upgrade == null) {
+                return;
+            }
+            Minecraft minecraft = Minecraft.getMinecraft();
+            boolean depth = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+            boolean lighting = GL11.glIsEnabled(GL11.GL_LIGHTING);
+            try {
+                GL11.glEnable(GL11.GL_DEPTH_TEST);
+                RenderHelper.enableGUIStandardItemLighting();
+                ITEM_RENDERER
+                    .renderItemAndEffectIntoGUI(minecraft.fontRenderer, minecraft.getTextureManager(), upgrade, x, y);
+                ITEM_RENDERER
+                    .renderItemOverlayIntoGUI(minecraft.fontRenderer, minecraft.getTextureManager(), upgrade, x, y);
+            } finally {
+                RenderHelper.disableStandardItemLighting();
+                setGlEnabled(GL11.GL_DEPTH_TEST, depth);
+                setGlEnabled(GL11.GL_LIGHTING, lighting);
+                GL11.glColor4f(1, 1, 1, 1);
+            }
+        }
+    }
+
     private static final class BoundSpellSlotDrawable implements IDrawable {
 
         private final ArcaneWorkbenchItemHandler itemHandler;
@@ -716,6 +889,14 @@ public final class ArcaneWorkbenchGui {
             ELEMENT_ICONS.get(definition.getElement())
                 .draw(x + (width - 8) / 2, y + (height - 8) / 2, 8, 8);
             GL11.glColor4f(1, 1, 1, 1);
+        }
+    }
+
+    private static void setGlEnabled(int capability, boolean enabled) {
+        if (enabled) {
+            GL11.glEnable(capability);
+        } else {
+            GL11.glDisable(capability);
         }
     }
 

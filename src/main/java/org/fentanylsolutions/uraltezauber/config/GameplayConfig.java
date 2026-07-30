@@ -94,8 +94,88 @@ public final class GameplayConfig {
 
     @Config.Comment("Number of spell slots on a wand before attunement upgrades.")
     @Config.DefaultInt(5)
-    @Config.RangeInt(min = 1, max = 16)
+    @Config.RangeInt(min = 1, max = 5)
     public static int baseWandSpellSlots = 5;
+
+    @Config.Comment("Maximum total special upgrades on a novice wand before elemental affinity bonuses.")
+    @Config.DefaultInt(3)
+    @Config.RangeInt(min = 0, max = 64)
+    public static int noviceWandUpgradeLimit = 3;
+
+    @Config.Comment("Maximum total special upgrades on an apprentice wand before elemental affinity bonuses.")
+    @Config.DefaultInt(5)
+    @Config.RangeInt(min = 0, max = 64)
+    public static int apprenticeWandUpgradeLimit = 5;
+
+    @Config.Comment("Maximum total special upgrades on an advanced wand before elemental affinity bonuses.")
+    @Config.DefaultInt(7)
+    @Config.RangeInt(min = 0, max = 64)
+    public static int advancedWandUpgradeLimit = 7;
+
+    @Config.Comment("Maximum total special upgrades on a master wand before elemental affinity bonuses.")
+    @Config.DefaultInt(9)
+    @Config.RangeInt(min = 0, max = 64)
+    public static int masterWandUpgradeLimit = 9;
+
+    @Config.Comment("Extra total special upgrades available to neutral wands.")
+    @Config.DefaultInt(3)
+    @Config.RangeInt(min = 0, max = 64)
+    public static int nonElementalWandUpgradeBonus = 3;
+
+    @Config.Comment("Maximum number of levels of any one special wand upgrade.")
+    @Config.DefaultInt(3)
+    @Config.RangeInt(min = 1, max = 3)
+    public static int maximumWandUpgradeLevel = 3;
+
+    @Config.Comment("Fraction of base mana capacity added by each storage upgrade.")
+    @Config.DefaultDouble(0.15)
+    @Config.RangeDouble(min = 0, max = 10)
+    public static double storageIncreasePerLevel = 0.15;
+
+    @Config.Comment("Fraction of spell range added by each range upgrade.")
+    @Config.DefaultDouble(0.25)
+    @Config.RangeDouble(min = 0, max = 10)
+    public static double rangeIncreasePerLevel = 0.25;
+
+    @Config.Comment("Fraction of spell duration added by each duration upgrade.")
+    @Config.DefaultDouble(0.25)
+    @Config.RangeDouble(min = 0, max = 10)
+    public static double durationIncreasePerLevel = 0.25;
+
+    @Config.Comment("Fraction of spell cooldown removed by each cooldown upgrade.")
+    @Config.DefaultDouble(0.15)
+    @Config.RangeDouble(min = 0, max = 0.3333333333333333)
+    public static double cooldownReductionPerLevel = 0.15;
+
+    @Config.Comment("Fraction of spell area of effect added by each blast upgrade.")
+    @Config.DefaultDouble(0.25)
+    @Config.RangeDouble(min = 0, max = 10)
+    public static double blastIncreasePerLevel = 0.25;
+
+    @Config.Comment("Mana granted per siphon-upgrade level when the wielder kills a living entity.")
+    @Config.DefaultInt(5)
+    @Config.RangeInt(min = 0, max = 100)
+    public static int siphonManaPerLevel = 5;
+
+    @Config.Comment("Ticks between passive mana gains from condenser upgrades.")
+    @Config.DefaultInt(50)
+    @Config.RangeInt(min = 1, max = 72_000)
+    public static int condenserTickInterval = 50;
+
+    @Config.Comment("Multiplier applied to the condenser upgrade level when regenerating mana.")
+    @Config.DefaultDouble(1)
+    @Config.RangeDouble(min = 0, max = 100)
+    public static double condenserAmountMultiplier = 1;
+
+    @Config.Comment("Bonus melee damage provided by each melee-upgrade level.")
+    @Config.DefaultDouble(2)
+    @Config.RangeDouble(min = 0, max = 100)
+    public static double meleeDamagePerLevel = 2;
+
+    @Config.Comment("Mana consumed per melee-upgrade level on a successful wand hit.")
+    @Config.DefaultInt(4)
+    @Config.RangeInt(min = 0, max = 10_000)
+    public static int meleeManaCostPerLevel = 4;
 
     @Config.Comment("Progression required before a novice wand may be upgraded to apprentice.")
     @Config.DefaultInt(1500)

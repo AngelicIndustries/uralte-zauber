@@ -9,6 +9,8 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 
+import org.fentanylsolutions.uraltezauber.api.wand.BuiltInWandUpgrades;
+import org.fentanylsolutions.uraltezauber.api.wand.WandUpgradeRegistry;
 import org.fentanylsolutions.uraltezauber.common.block.ModBlocks;
 import org.fentanylsolutions.uraltezauber.common.casting.ContinuousSpellSessions;
 import org.fentanylsolutions.uraltezauber.common.casting.DispenserCasting;
@@ -34,6 +36,7 @@ import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellEventHandler;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.behavior.BuiltInSpellBehaviors;
+import org.fentanylsolutions.uraltezauber.common.wand.WandUpgradeEventHandler;
 import org.fentanylsolutions.uraltezauber.config.DebugConfig;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 
@@ -54,6 +57,7 @@ public class CommonProxy {
         } catch (ConfigException exception) {
             throw new IllegalStateException("Unable to register Uralte Zauber configuration", exception);
         }
+        BuiltInWandUpgrades.register();
         ModPotions.register();
         ModItems.register();
         ModBlocks.register();
@@ -69,11 +73,13 @@ public class CommonProxy {
         DispenserCasting.init();
         SpellCasting.behaviors()
             .freeze();
+        WandUpgradeRegistry.freeze();
         UralteZauberNetwork.init();
         CompatManager.init();
         MinecraftForge.EVENT_BUS.register(PlayerSpellEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FrostEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(MindTrickEffectHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(WandUpgradeEventHandler.INSTANCE);
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(PlayerSpellEventHandler.INSTANCE);

@@ -14,13 +14,18 @@ import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
+import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
+import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
+import org.fentanylsolutions.uraltezauber.api.wand.BuiltInWandUpgrades;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.api.wand.WandUpgradeData;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellTranslations;
 import org.fentanylsolutions.uraltezauber.common.wand.WandProgression;
+import org.fentanylsolutions.uraltezauber.common.wand.WandUpgradeEffects;
 import org.fentanylsolutions.uraltezauber.common.world.SpellGlyphData;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 
@@ -77,15 +82,22 @@ abstract class ItemWizardWand extends Item implements WandItem {
         if (!GameplayConfig.wandsMustBeHeldToDecrementCooldown || isHeld) {
             WandData.decrementCooldowns(stack, getManaCapacity(stack), getSpellSlotCount(stack));
         }
+        WandUpgradeEffects.tickCondenser(world, stack);
     }
 
     @Override
     public int getSpellSlotCount(ItemStack stack) {
-        return GameplayConfig.baseWandSpellSlots;
+        return GameplayConfig.baseWandSpellSlots + WandUpgradeData.getLevel(stack, BuiltInWandUpgrades.ATTUNEMENT);
     }
 
     @Override
-    public abstract int getManaCapacity(ItemStack stack);
+    public final int getManaCapacity(ItemStack stack) {
+        int storageLevel = WandUpgradeData.getLevel(stack, BuiltInWandUpgrades.STORAGE);
+        double capacity = getBaseManaCapacity() * (1 + storageLevel * GameplayConfig.storageIncreasePerLevel);
+        return capacity >= Integer.MAX_VALUE ? Integer.MAX_VALUE : Math.max(1, (int) (capacity + 0.5));
+    }
+
+    protected abstract int getBaseManaCapacity();
 
     @Override
     public abstract SpellTier getTier(ItemStack stack);
@@ -94,6 +106,22 @@ abstract class ItemWizardWand extends Item implements WandItem {
     public ItemStack createTierUpgradeStack(ItemStack stack, SpellTier targetTier) {
         Item target = ModItems.getWand(targetTier);
         return target == null ? null : new ItemStack(target);
+    }
+
+    @Override
+    public SpellModifiers getSpellModifiers(ItemStack stack) {
+        int range = WandUpgradeData.getLevel(stack, BuiltInWandUpgrades.RANGE);
+        int duration = WandUpgradeData.getLevel(stack, BuiltInWandUpgrades.DURATION);
+        int cooldown = WandUpgradeData.getLevel(stack, BuiltInWandUpgrades.COOLDOWN);
+        int blast = WandUpgradeData.getLevel(stack, BuiltInWandUpgrades.BLAST);
+        return SpellModifiers.builder()
+            .multiply(BuiltInSpellModifiers.RANGE, 1 + range * GameplayConfig.rangeIncreasePerLevel)
+            .multiply(BuiltInSpellModifiers.DURATION, 1 + duration * GameplayConfig.durationIncreasePerLevel)
+            .multiply(
+                BuiltInSpellModifiers.COOLDOWN,
+                Math.max(0, 1 - cooldown * GameplayConfig.cooldownReductionPerLevel))
+            .multiply(BuiltInSpellModifiers.BLAST_RADIUS, 1 + blast * GameplayConfig.blastIncreasePerLevel)
+            .build();
     }
 
     @Override
@@ -135,4 +163,5 @@ abstract class ItemWizardWand extends Item implements WandItem {
                     WandProgression.requirementForNextTier(getTier(stack))));
         }
     }
+
 }

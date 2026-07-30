@@ -29,6 +29,13 @@
       "uraltezauber:chargeup"
     ]
   },
+  "item.wand.melee": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:effect1",
+      "uraltezauber:effect2"
+    ]
+  },
   "entity.magic_missile.hit": {
     "category": "neutral",
     "sounds": [
