@@ -8,6 +8,7 @@ public final class ModEntities {
 
     private static final int MAGIC_MISSILE_ID = 0;
     private static final int ZOMBIE_MINION_ID = 1;
+    private static final int SMOKE_BOMB_ID = 2;
 
     public static void register() {
         EntityRegistry.registerModEntity(
@@ -26,6 +27,8 @@ public final class ModEntities {
             80,
             3,
             false);
+        EntityRegistry
+            .registerModEntity(EntitySmokeBomb.class, "smoke_bomb", SMOKE_BOMB_ID, UralteZauber.MODID, 64, 1, true);
     }
 
     private ModEntities() {}

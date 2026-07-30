@@ -31,10 +31,30 @@
       "minecraft:damage/hit3"
     ]
   },
+  "entity.smoke_bomb.smash": {
+    "category": "neutral",
+    "sounds": [
+      "minecraft:random/glass1",
+      "minecraft:random/glass2",
+      "minecraft:random/glass3"
+    ]
+  },
+  "entity.smoke_bomb.smoke": {
+    "category": "neutral",
+    "sounds": [
+      "minecraft:random/fizz"
+    ]
+  },
   "spell.magic_missile": {
     "category": "player",
     "sounds": [
       "uraltezauber:magic"
+    ]
+  },
+  "spell.smoke_bomb": {
+    "category": "player",
+    "sounds": [
+      "minecraft:random/bow"
     ]
   },
   "spell.freeze": {

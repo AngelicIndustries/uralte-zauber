@@ -26,7 +26,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(10, snapshot.size());
+        Assert.assertEquals(11, snapshot.size());
         SpellDefinition magicMissile = snapshot.require(id("magic_missile"));
         Assert.assertEquals(SpellTier.NOVICE, magicMissile.getTier());
         Assert.assertEquals(SpellElement.MAGIC, magicMissile.getElement());
@@ -40,6 +40,18 @@ public class SpellDataLoaderTest {
             magicMissile.getBaseProperties()
                 .require(BuiltInSpellProperties.RANGE));
         Assert.assertTrue(magicMissile.isAvailableFrom(SpellAvailability.WANDS));
+
+        SpellDefinition smokeBomb = snapshot.require(id("smoke_bomb"));
+        Assert.assertEquals(SpellTier.NOVICE, smokeBomb.getTier());
+        Assert.assertEquals(SpellElement.FIRE, smokeBomb.getElement());
+        Assert.assertEquals(
+            Double.valueOf(3),
+            smokeBomb.getBaseProperties()
+                .require(BuiltInSpellProperties.BLAST_RADIUS));
+        Assert.assertEquals(
+            Integer.valueOf(120),
+            smokeBomb.getBaseProperties()
+                .require(BuiltInSpellProperties.EFFECT_DURATION));
 
         SpellDefinition flameRay = snapshot.require(id("flame_ray"));
         Assert.assertEquals(SpellTier.APPRENTICE, flameRay.getTier());
@@ -58,7 +70,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("11e357ede1fad1285c77e64698e6c17d7c2a68b528d904f959082bc545db4c0c", first.getHash());
+        Assert.assertEquals("b20a017c59a40eece31675d97336c5dcf19a7c26a51783073bc60399bd69a684", first.getHash());
     }
 
     @Test

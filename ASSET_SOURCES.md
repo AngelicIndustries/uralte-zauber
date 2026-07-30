@@ -38,11 +38,13 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/blocks/arcane_workbench_bottom.png` | `common/src/main/resources/assets/ebwizardry/textures/block/arcane_workbench_bottom.png` | Namespace/path only |
 | `textures/entity/arcane_workbench_rune.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/arcane_workbench_rune.png` | Namespace/path only |
 | `textures/entity/magic_missile.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/magic_missile.png` | Namespace/path only |
+| `textures/items/smoke_bomb.png` | `common/src/main/resources/assets/ebwizardry/textures/item/smoke_bomb.png` | Namespace/path only |
 | `textures/entity/summon_overlay/summon_overlay_0.png` through `textures/entity/summon_overlay/summon_overlay_18.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/summon_overlay/summon_overlay_0.png` through `common/src/main/resources/assets/ebwizardry/textures/entity/summon_overlay/summon_overlay_18.png` | Namespace/path only |
 | `textures/blocks/particle/sparkle_0.png` through `textures/blocks/particle/sparkle_10.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/sparkle_0.png` through `common/src/main/resources/assets/ebwizardry/textures/particle/sparkle_10.png` | Namespace plus 1.7 block-atlas path |
 | `textures/particle/buff.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/buff.png` | Namespace/path only |
 | `textures/blocks/particle/lightning_0_0.png` through `textures/blocks/particle/lightning_7_3.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/lightning_0_0.png` through `common/src/main/resources/assets/ebwizardry/textures/particle/lightning_7_3.png` | Namespace plus 1.7 block-atlas path |
 | `textures/blocks/particle/flame_0_0.png` through `textures/blocks/particle/flame_3_7.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/flame_0_0.png` through `common/src/main/resources/assets/ebwizardry/textures/particle/flame_3_7.png` | Namespace plus 1.7 block-atlas path |
+| `textures/blocks/particle/cloud_0.png` through `textures/blocks/particle/cloud_3.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/cloud_0.png` through `common/src/main/resources/assets/ebwizardry/textures/particle/cloud_3.png` | Namespace plus 1.7 block-atlas path |
 | `textures/spells/arc.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/arc.png` | Namespace/path only |
 | `textures/spells/flame_ray.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/flame_ray.png` | Namespace/path only |
 | `textures/spells/freeze.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/freeze.png` | Namespace/path only |
@@ -53,6 +55,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/spells/summon_zombie.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/summon_zombie.png` | Namespace/path only |
 | `textures/spells/telekinesis.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/telekinesis.png` | Namespace/path only |
 | `textures/spells/cure_effects.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/cure_effects.png` | Namespace/path only |
+| `textures/spells/smoke_bomb.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/smoke_bomb.png` | Namespace/path only |
 | `sounds/magic.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/magic.ogg` | Namespace/path only |
 | `sounds/ice.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/ice.ogg` | Namespace/path only |
 | `sounds/arc1.ogg` through `sounds/arc3.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/arc1.ogg` through `common/src/main/resources/assets/ebwizardry/sounds/arc3.ogg` | Namespace/path only |

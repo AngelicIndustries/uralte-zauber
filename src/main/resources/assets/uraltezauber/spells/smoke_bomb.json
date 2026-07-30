@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "uraltezauber:smoke_bomb",
+  "behavior": "uraltezauber:smoke_bomb",
+  "enabled": {
+    "book": true,
+    "scroll": true,
+    "wands": true,
+    "npcs": true,
+    "dispensers": true,
+    "commands": true,
+    "treasure": true,
+    "trades": true,
+    "looting": true
+  },
+  "tier": "novice",
+  "element": "fire",
+  "type": "projectile",
+  "cost": 10,
+  "chargeup": 0,
+  "cooldown": 20,
+  "base_properties": {
+    "range": 10,
+    "blast_radius": 3,
+    "effect_duration": 120
+  }
+}

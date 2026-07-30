@@ -23,12 +23,15 @@ import org.fentanylsolutions.uraltezauber.client.particle.HealEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MagicMissileEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MinionEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.RaySpellEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.SmokeBombEffects;
 import org.fentanylsolutions.uraltezauber.client.render.RenderHealBuff;
 import org.fentanylsolutions.uraltezauber.client.render.RenderLightningArc;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicMissile;
+import org.fentanylsolutions.uraltezauber.client.render.RenderSmokeBomb;
 import org.fentanylsolutions.uraltezauber.client.render.RenderZombieMinion;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenchRenderer;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
+import org.fentanylsolutions.uraltezauber.common.entity.EntitySmokeBomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityZombieMinion;
 import org.fentanylsolutions.uraltezauber.common.network.NetworkProtocol;
 import org.fentanylsolutions.uraltezauber.common.network.PacketPlayerSpellData;
@@ -75,7 +78,9 @@ public class ClientProxy extends CommonProxy {
             .register(ClientConnectionEvents.INSTANCE);
         MinecraftForge.EVENT_BUS.register(MagicMissileEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FlameRayEffects.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(SmokeBombEffects.INSTANCE);
         RenderingRegistry.registerEntityRenderingHandler(EntityMagicMissile.class, new RenderMagicMissile());
+        RenderingRegistry.registerEntityRenderingHandler(EntitySmokeBomb.class, new RenderSmokeBomb());
         RenderingRegistry.registerEntityRenderingHandler(EntityZombieMinion.class, new RenderZombieMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntityLightningArcFX.class, new RenderLightningArc());
         RenderingRegistry.registerEntityRenderingHandler(EntityHealBuffFX.class, new RenderHealBuff());
@@ -177,6 +182,16 @@ public class ClientProxy extends CommonProxy {
                     } else if (SpellIds.CURE_EFFECTS.equals(effectId)) {
                         CureEffectsEffects.spawn(living);
                     }
+                }
+            });
+    }
+
+    @Override
+    public void handleBombEffect(ResourceLocation effectId, double x, double y, double z, float blastMultiplier) {
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> {
+                if (SpellIds.SMOKE_BOMB.equals(effectId)) {
+                    SmokeBombEffects.spawn(x, y, z, blastMultiplier);
                 }
             });
     }
