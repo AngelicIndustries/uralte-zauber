@@ -7,8 +7,10 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 import org.fentanylsolutions.uraltezauber.api.spell.ResolvedSpellProfile;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
 
@@ -30,6 +32,7 @@ public abstract class SpellCastEvent extends Event {
     private final SpellCastSource source;
     private final EntityLivingBase caster;
     private final World world;
+    private final OwnerIdentity owner;
     private final double x;
     private final double y;
     private final double z;
@@ -42,6 +45,7 @@ public abstract class SpellCastEvent extends Event {
         this.source = Objects.requireNonNull(source, "source");
         this.caster = Objects.requireNonNull(caster, "caster");
         this.world = caster.worldObj;
+        this.owner = OwnerIdentity.of(caster);
         this.x = Double.NaN;
         this.y = Double.NaN;
         this.z = Double.NaN;
@@ -55,10 +59,33 @@ public abstract class SpellCastEvent extends Event {
         this.source = Objects.requireNonNull(source, "source");
         this.caster = null;
         this.world = Objects.requireNonNull(world, "world");
+        this.owner = null;
         this.x = requireFinite(x, "x");
         this.y = requireFinite(y, "y");
         this.z = requireFinite(z, "z");
         this.direction = direction;
+        this.modifiers = Objects.requireNonNull(modifiers, "modifiers");
+    }
+
+    protected SpellCastEvent(SpellCastSource source, SpellDefinition definition, SpellCastOrigin origin,
+        SpellModifiers modifiers) {
+        this.definition = Objects.requireNonNull(definition, "definition");
+        this.source = Objects.requireNonNull(source, "source");
+        Objects.requireNonNull(origin, "origin");
+        this.caster = origin.getCaster();
+        this.world = origin.getWorld();
+        this.owner = origin.getOwner();
+        if (origin.hasCaster()) {
+            this.x = Double.NaN;
+            this.y = Double.NaN;
+            this.z = Double.NaN;
+            this.direction = null;
+        } else {
+            this.x = origin.getX();
+            this.y = origin.getY();
+            this.z = origin.getZ();
+            this.direction = origin.getCardinalDirection();
+        }
         this.modifiers = Objects.requireNonNull(modifiers, "modifiers");
     }
 
@@ -83,6 +110,15 @@ public abstract class SpellCastEvent extends Event {
 
     public World getWorld() {
         return world;
+    }
+
+    /**
+     * Returns the cast owner used for protection checks. This is only
+     * {@code null} for legacy position-event constructors which predate
+     * explicit ownership.
+     */
+    public OwnerIdentity getOwner() {
+        return owner;
     }
 
     public double getX() {
@@ -145,6 +181,11 @@ public abstract class SpellCastEvent extends Event {
             super(source, definition, world, x, y, z, direction, modifiers);
         }
 
+        public Pre(SpellCastSource source, SpellDefinition definition, SpellCastOrigin origin,
+            SpellModifiers modifiers) {
+            super(source, definition, origin, modifiers);
+        }
+
         public void setModifiers(SpellModifiers modifiers) {
             replaceModifiers(modifiers);
         }
@@ -169,6 +210,11 @@ public abstract class SpellCastEvent extends Event {
             ForgeDirection direction, SpellModifiers modifiers) {
             super(source, definition, world, x, y, z, direction, modifiers);
         }
+
+        public Post(SpellCastSource source, SpellDefinition definition, SpellCastOrigin origin,
+            SpellModifiers modifiers) {
+            super(source, definition, origin, modifiers);
+        }
     }
 
     /**
@@ -191,6 +237,12 @@ public abstract class SpellCastEvent extends Event {
         public Tick(SpellCastSource source, SpellDefinition definition, World world, double x, double y, double z,
             ForgeDirection direction, SpellModifiers modifiers, int count) {
             super(source, definition, world, x, y, z, direction, modifiers);
+            this.count = requireNonNegative(count);
+        }
+
+        public Tick(SpellCastSource source, SpellDefinition definition, SpellCastOrigin origin,
+            SpellModifiers modifiers, int count) {
+            super(source, definition, origin, modifiers);
             this.count = requireNonNegative(count);
         }
 
@@ -224,6 +276,12 @@ public abstract class SpellCastEvent extends Event {
         public Finish(SpellCastSource source, SpellDefinition definition, World world, double x, double y, double z,
             ForgeDirection direction, SpellModifiers modifiers, int count) {
             super(source, definition, world, x, y, z, direction, modifiers);
+            this.count = requireNonNegative(count);
+        }
+
+        public Finish(SpellCastSource source, SpellDefinition definition, SpellCastOrigin origin,
+            SpellModifiers modifiers, int count) {
+            super(source, definition, origin, modifiers);
             this.count = requireNonNegative(count);
         }
 

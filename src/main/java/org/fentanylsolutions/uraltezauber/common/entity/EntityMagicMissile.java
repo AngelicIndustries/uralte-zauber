@@ -15,6 +15,7 @@ import net.minecraft.world.World;
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
 import org.fentanylsolutions.uraltezauber.api.ownership.ISpellOwned;
+import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 import org.fentanylsolutions.uraltezauber.common.damage.SpellDamage;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 
@@ -51,6 +52,24 @@ public final class EntityMagicMissile extends EntityThrowable
         this.maxDistance = requirePositiveFinite(maxDistance, "maxDistance");
         Vec3 look = caster.getLookVec();
         setThrowableHeading(look.xCoord, look.yCoord, look.zCoord, func_70182_d(), 0);
+    }
+
+    public EntityMagicMissile(World world, OwnerIdentity owner, double x, double y, double z, Vec3 direction,
+        float damage, double maxDistance, float inaccuracy) {
+        super(world);
+        Objects.requireNonNull(owner, "owner");
+        Objects.requireNonNull(direction, "direction");
+        ownerId = owner.getId();
+        ownerEntity = owner.getEntity();
+        this.damage = requireNonNegativeFinite(damage, "damage");
+        this.maxDistance = requirePositiveFinite(maxDistance, "maxDistance");
+        setPosition(x, y, z);
+        setThrowableHeading(
+            direction.xCoord,
+            direction.yCoord,
+            direction.zCoord,
+            func_70182_d(),
+            requireNonNegativeFinite(inaccuracy, "inaccuracy"));
     }
 
     @Override

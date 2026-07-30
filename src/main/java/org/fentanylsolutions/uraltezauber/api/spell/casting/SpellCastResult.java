@@ -14,6 +14,7 @@ public enum SpellCastResult {
     INSUFFICIENT_MANA(false, "insufficient_mana"),
     ON_COOLDOWN(false, "on_cooldown"),
     UNREGISTERED_BEHAVIOR(false, "unregistered_behavior"),
+    UNSUPPORTED_ORIGIN(false, "unsupported_origin"),
     FAILED(false, "failed");
 
     private final boolean success;

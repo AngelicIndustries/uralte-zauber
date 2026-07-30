@@ -51,6 +51,7 @@ dependencies {
     // Compile + runtime
     api("com.github.GTNewHorizons:Baubles-Expanded:2.2.21-GTNH:dev")
     api("com.github.GTNewHorizons:ModularUI2:2.3.80-1.7.10:dev")
+    implementation("com.falsepattern:chunkapi-mc1.7.10:0.8.4:dev")
     implementation("com.github.GTNewHorizons:GTNHLib:0.11.30:dev")
     implementation("org.fentanylsolutions.fentlib:FentLib:0.0.53:dev")
     // MUI2 optionally bridges the legacy MUI item-handler API. Its class

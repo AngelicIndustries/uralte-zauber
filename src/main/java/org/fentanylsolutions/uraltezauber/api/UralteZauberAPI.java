@@ -1,13 +1,21 @@
 package org.fentanylsolutions.uraltezauber.api;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.World;
+import net.minecraftforge.common.util.ForgeDirection;
 
 import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
 import org.fentanylsolutions.uraltezauber.api.ownership.AllianceProvider;
+import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 import org.fentanylsolutions.uraltezauber.api.protection.BlockInteractionProvider;
 import org.fentanylsolutions.uraltezauber.api.protection.SpellProtectionProvider;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastResult;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
+import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.damage.SpellDamageImmunities;
 import org.fentanylsolutions.uraltezauber.common.ownership.SpellRelations;
@@ -48,6 +56,32 @@ public final class UralteZauberAPI {
     public static void registerSpellBehavior(ResourceLocation id, SpellBehavior behavior) {
         SpellCasting.behaviors()
             .register(id, behavior);
+    }
+
+    /**
+     * Casts a spell from an NPC using the NPC availability rules.
+     */
+    public static SpellCastResult castNpcSpell(EntityLivingBase caster, ResourceLocation spellId,
+        SpellModifiers modifiers) {
+        return SpellCasting.castNpc(caster, spellId, modifiers);
+    }
+
+    /**
+     * Casts a spell from an explicitly owned non-item origin. Wand and scroll
+     * casts intentionally cannot use this entry point.
+     */
+    public static SpellCastResult castSpell(SpellCastOrigin origin, ResourceLocation spellId, SpellCastSource source,
+        SpellModifiers modifiers) {
+        return SpellCasting.castFromOrigin(origin, spellId, source, modifiers);
+    }
+
+    /**
+     * Casts from an explicitly owned dispenser block. A solid block directly in
+     * front prevents the cast, matching Wizardry 1.12.
+     */
+    public static SpellCastResult castDispenserSpell(World world, int x, int y, int z, ForgeDirection direction,
+        OwnerIdentity owner, ResourceLocation spellId, SpellModifiers modifiers) {
+        return SpellCasting.castDispenser(world, x, y, z, direction, owner, spellId, modifiers);
     }
 
     /**

@@ -24,6 +24,6 @@ public interface ContinuousSpellBehavior extends SpellBehavior {
     @Override
     default boolean cast(SpellCastContext context) {
         return castTick(
-            new ContinuousSpellCastContext(context.getCaster(), context.getProfile(), context.getSource(), 0));
+            new ContinuousSpellCastContext(context.getOrigin(), context.getProfile(), context.getSource(), 0));
     }
 }

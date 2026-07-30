@@ -5,6 +5,8 @@ import java.util.function.Supplier;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldServer;
+import net.minecraftforge.common.util.FakePlayerFactory;
 
 import org.fentanylsolutions.uraltezauber.api.ownership.AllianceProvider;
 import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
@@ -48,7 +50,7 @@ public final class ServerUtilitiesCompat
         if (!GameplayConfig.respectServerUtilitiesClaims) {
             return true;
         }
-        EntityPlayer player = resolvePlayerOwner(owner);
+        EntityPlayer player = resolvePlayerOwner(owner, target.worldObj);
         return player == null ? !isKnownPlayer(owner) : ClaimedChunks.canAttackEntity(player, target);
     }
 
@@ -57,11 +59,11 @@ public final class ServerUtilitiesCompat
         if (!GameplayConfig.respectServerUtilitiesClaims) {
             return true;
         }
-        EntityPlayer player = resolvePlayerOwner(owner);
+        EntityPlayer player = resolvePlayerOwner(owner, world);
         if (player == null) {
             return !isKnownPlayer(owner);
         }
-        return player.worldObj == world && !ClaimedChunks.blockBlockEditing(player, x, y, z, 0);
+        return !ClaimedChunks.blockBlockEditing(player, x, y, z, 0);
     }
 
     @Override
@@ -72,9 +74,17 @@ public final class ServerUtilitiesCompat
         return player.worldObj == world && !ClaimedChunks.blockBlockInteractions(player, x, y, z, 0);
     }
 
-    private EntityPlayer resolvePlayerOwner(OwnerIdentity owner) {
+    private EntityPlayer resolvePlayerOwner(OwnerIdentity owner, World actionWorld) {
         Entity entity = owner.getEntity();
-        return entity instanceof EntityPlayer ? (EntityPlayer) entity : null;
+        if (entity instanceof EntityPlayer player && player.worldObj == actionWorld) {
+            return player;
+        }
+        Universe universe = universeSupplier.get();
+        ForgePlayer knownPlayer = universe == null ? null : universe.getPlayer(owner.getId());
+        if (knownPlayer == null || !(actionWorld instanceof WorldServer serverWorld)) {
+            return null;
+        }
+        return FakePlayerFactory.get(serverWorld, knownPlayer.getProfile());
     }
 
     private boolean isKnownPlayer(OwnerIdentity owner) {

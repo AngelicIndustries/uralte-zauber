@@ -8,6 +8,7 @@ import net.minecraft.util.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 
 import org.fentanylsolutions.uraltezauber.common.block.ModBlocks;
+import org.fentanylsolutions.uraltezauber.common.casting.DispenserCasting;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.command.CommandCastSpell;
 import org.fentanylsolutions.uraltezauber.common.command.CommandDiscoverSpell;
@@ -61,6 +62,7 @@ public class CommonProxy {
 
     public void init(FMLInitializationEvent event) {
         SpellDataManager.loadInitialSnapshot();
+        DispenserCasting.init();
         SpellCasting.behaviors()
             .freeze();
         UralteZauberNetwork.init();

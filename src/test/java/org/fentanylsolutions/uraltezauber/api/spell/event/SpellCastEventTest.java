@@ -54,6 +54,10 @@ public class SpellCastEventTest {
             event.getProfile()
                 .getManaCost());
         assertSame(caster, event.getCaster());
+        assertEquals(
+            caster.getUniqueID(),
+            event.getOwner()
+                .getId());
         assertTrue(Double.isNaN(event.getX()));
     }
 

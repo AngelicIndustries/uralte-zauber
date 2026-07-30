@@ -10,8 +10,11 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.util.ForgeDirection;
 
+import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 import org.fentanylsolutions.uraltezauber.api.scroll.SpellScrollItem;
 import org.fentanylsolutions.uraltezauber.api.spell.ResolvedSpellProfile;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
@@ -20,6 +23,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.casting.ContinuousSpellCastC
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehaviorRegistry;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastResult;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.event.SpellCastEvent;
@@ -28,6 +32,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
+import org.fentanylsolutions.uraltezauber.common.ownership.SpellOwnership;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
@@ -45,7 +50,88 @@ public final class SpellCasting {
     }
 
     public static SpellCastResult castCommand(EntityLivingBase caster, ResourceLocation spellId) {
-        return cast(caster, spellId, SpellCastSource.COMMAND, SpellModifiers.empty(), null, null);
+        Objects.requireNonNull(caster, "caster");
+        if (caster.worldObj == null || caster.worldObj.isRemote) {
+            return SpellCastResult.WRONG_SIDE;
+        }
+        return castInternal(entityOrigin(caster), spellId, SpellCastSource.COMMAND, SpellModifiers.empty(), null, null);
+    }
+
+    /**
+     * Casts a spell from an NPC or other living non-player caster.
+     */
+    public static SpellCastResult castNpc(EntityLivingBase caster, ResourceLocation spellId, SpellModifiers modifiers) {
+        Objects.requireNonNull(caster, "caster");
+        if (caster.worldObj == null || caster.worldObj.isRemote) {
+            return SpellCastResult.WRONG_SIDE;
+        }
+        return castInternal(entityOrigin(caster), spellId, SpellCastSource.NPC, modifiers, null, null);
+    }
+
+    /**
+     * Casts a spell from a source which does not use a wand or scroll payment
+     * lifecycle. The origin carries the authoritative owner used by protection
+     * integrations.
+     *
+     * @throws IllegalArgumentException if the source does not match the origin,
+     *                                  or attempts to bypass a held-item lifecycle
+     */
+    public static SpellCastResult castFromOrigin(SpellCastOrigin origin, ResourceLocation spellId,
+        SpellCastSource source, SpellModifiers modifiers) {
+        Objects.requireNonNull(origin, "origin");
+        Objects.requireNonNull(source, "source");
+        if (source == SpellCastSource.WAND || source == SpellCastSource.SCROLL) {
+            throw new IllegalArgumentException("Wand and scroll casts must use their item casting lifecycle");
+        }
+        if (source == SpellCastSource.NPC && !origin.hasCaster()) {
+            throw new IllegalArgumentException("NPC casts require an entity origin");
+        }
+        if (source == SpellCastSource.DISPENSER && origin.hasCaster()) {
+            throw new IllegalArgumentException("Dispenser casts require a position-based origin");
+        }
+        return castInternal(origin, spellId, source, modifiers, null, null);
+    }
+
+    /**
+     * Convenience entry point for an explicitly owned dispenser mouth.
+     */
+    public static SpellCastResult castDispenser(World world, int x, int y, int z, ForgeDirection direction,
+        OwnerIdentity owner, ResourceLocation spellId, SpellModifiers modifiers) {
+        Objects.requireNonNull(world, "world");
+        Objects.requireNonNull(direction, "direction");
+        if (direction == ForgeDirection.UNKNOWN) {
+            throw new IllegalArgumentException("Dispenser direction cannot be UNKNOWN");
+        }
+        if (world.isSideSolid(
+            x + direction.offsetX,
+            y + direction.offsetY,
+            z + direction.offsetZ,
+            direction.getOpposite())) {
+            return SpellCastResult.FAILED;
+        }
+        return castFromOrigin(
+            SpellCastOrigin.dispenser(world, x, y, z, direction, owner),
+            spellId,
+            SpellCastSource.DISPENSER,
+            modifiers);
+    }
+
+    /**
+     * Returns whether a registered behavior can physically execute from the
+     * supplied origin. Source availability and pre-cast event cancellation are
+     * intentionally left to the cast itself.
+     */
+    public static boolean supportsOrigin(SpellCastOrigin origin, ResourceLocation spellId) {
+        Objects.requireNonNull(origin, "origin");
+        Objects.requireNonNull(spellId, "spellId");
+        SpellDefinition definition = SpellDataManager.current()
+            .get(spellId);
+        if (definition == null) {
+            return false;
+        }
+        SpellBehavior behavior = BEHAVIORS.get(definition.getBehaviorId());
+        return behavior != null && behavior.supportsOrigin(origin)
+            && (origin.hasCaster() || !(behavior instanceof ContinuousSpellBehavior));
     }
 
     public static SpellCastResult castHeldWand(EntityPlayerMP caster) {
@@ -80,8 +166,8 @@ public final class SpellCasting {
                 consumeHeldScroll(caster, stack);
             }
         };
-        SpellCastResult result = cast(
-            caster,
+        SpellCastResult result = castInternal(
+            entityOrigin(caster),
             spellId,
             SpellCastSource.SCROLL,
             SpellModifiers.empty(),
@@ -188,6 +274,9 @@ public final class SpellCasting {
         SpellBehavior behavior = BEHAVIORS.get(definition.getBehaviorId());
         if (behavior == null) {
             return SpellCastResult.UNREGISTERED_BEHAVIOR;
+        }
+        if (!behavior.supportsOrigin(entityOrigin(caster))) {
+            return SpellCastResult.UNSUPPORTED_ORIGIN;
         }
 
         ResolvedSpellProfile profile = pre.getProfile();
@@ -400,6 +489,9 @@ public final class SpellCasting {
         if (!(registered instanceof ContinuousSpellBehavior behavior)) {
             return registered == null ? SpellCastResult.UNREGISTERED_BEHAVIOR : SpellCastResult.FAILED;
         }
+        if (!behavior.supportsOrigin(entityOrigin(caster))) {
+            return SpellCastResult.UNSUPPORTED_ORIGIN;
+        }
         ResolvedSpellProfile profile = pre.getProfile();
         if (SpellForfeits.shouldForfeit(caster, definition, SpellCastSource.SCROLL)) {
             consumeHeldScroll(caster, stack);
@@ -549,7 +641,7 @@ public final class SpellCasting {
         }
         boolean succeeded = false;
         try {
-            succeeded = behavior.cast(new SpellCastContext(caster, profile, SpellCastSource.WAND));
+            succeeded = behavior.cast(new SpellCastContext(entityOrigin(caster), profile, SpellCastSource.WAND));
         } finally {
             if (!succeeded) {
                 WandData.setMana(stack, capacity, slotCount, originalMana);
@@ -573,22 +665,20 @@ public final class SpellCasting {
         return SpellCastResult.SUCCESS;
     }
 
-    private static SpellCastResult cast(EntityLivingBase caster, ResourceLocation spellId, SpellCastSource source,
-        SpellModifiers modifiers, CastPayment payment, CastRequirement requirement) {
-        Objects.requireNonNull(caster, "caster");
+    private static SpellCastResult castInternal(SpellCastOrigin origin, ResourceLocation spellId,
+        SpellCastSource source, SpellModifiers modifiers, CastPayment payment, CastRequirement requirement) {
+        Objects.requireNonNull(origin, "origin");
         Objects.requireNonNull(spellId, "spellId");
         Objects.requireNonNull(source, "source");
         Objects.requireNonNull(modifiers, "modifiers");
-        if (caster.worldObj == null || caster.worldObj.isRemote) {
-            return SpellCastResult.WRONG_SIDE;
-        }
+        EntityLivingBase caster = origin.getCaster();
 
         SpellDefinition definition = SpellDataManager.current()
             .get(spellId);
         if (definition == null) {
             return SpellCastResult.UNKNOWN_SPELL;
         }
-        SpellCastEvent.Pre pre = new SpellCastEvent.Pre(source, definition, caster, modifiers);
+        SpellCastEvent.Pre pre = preEvent(source, definition, origin, modifiers);
         if (MinecraftForge.EVENT_BUS.post(pre)) {
             return SpellCastResult.CANCELED;
         }
@@ -600,6 +690,9 @@ public final class SpellCasting {
         SpellBehavior behavior = BEHAVIORS.get(definition.getBehaviorId());
         if (behavior == null) {
             return SpellCastResult.UNREGISTERED_BEHAVIOR;
+        }
+        if (!supportsOrigin(origin, spellId)) {
+            return SpellCastResult.UNSUPPORTED_ORIGIN;
         }
         if (requirement != null) {
             SpellCastResult rejection = requirement.validate(definition, behavior);
@@ -628,7 +721,7 @@ public final class SpellCasting {
 
         boolean succeeded = false;
         try {
-            succeeded = behavior.cast(new SpellCastContext(caster, profile, source));
+            succeeded = behavior.cast(new SpellCastContext(origin, profile, source));
         } finally {
             if (!succeeded && payment != null) {
                 payment.refund();
@@ -637,7 +730,7 @@ public final class SpellCasting {
         if (!succeeded) {
             return SpellCastResult.FAILED;
         }
-        MinecraftForge.EVENT_BUS.post(new SpellCastEvent.Post(source, definition, caster, profile.getModifiers()));
+        MinecraftForge.EVENT_BUS.post(postEvent(source, definition, origin, profile.getModifiers()));
         if (payment != null) {
             payment.commit();
         }
@@ -659,6 +752,24 @@ public final class SpellCasting {
             UralteZauberNetwork.syncPlayerData((EntityPlayer) caster);
         }
         return SpellCastResult.SUCCESS;
+    }
+
+    private static SpellCastOrigin entityOrigin(EntityLivingBase caster) {
+        Objects.requireNonNull(caster, "caster");
+        if (caster.worldObj == null || caster.worldObj.isRemote) {
+            throw new IllegalArgumentException("Spell caster must be in a server world");
+        }
+        return SpellCastOrigin.entity(caster, SpellOwnership.resolve(caster));
+    }
+
+    private static SpellCastEvent.Pre preEvent(SpellCastSource source, SpellDefinition definition,
+        SpellCastOrigin origin, SpellModifiers modifiers) {
+        return new SpellCastEvent.Pre(source, definition, origin, modifiers);
+    }
+
+    private static SpellCastEvent.Post postEvent(SpellCastSource source, SpellDefinition definition,
+        SpellCastOrigin origin, SpellModifiers modifiers) {
+        return new SpellCastEvent.Post(source, definition, origin, modifiers);
     }
 
     private interface CastPayment {
@@ -820,11 +931,11 @@ public final class SpellCasting {
         }
 
         private ContinuousSpellCastContext context(EntityLivingBase caster) {
-            return new ContinuousSpellCastContext(caster, profile, SpellCastSource.WAND, castingTick);
+            return new ContinuousSpellCastContext(entityOrigin(caster), profile, SpellCastSource.WAND, castingTick);
         }
 
         private ContinuousSpellCastContext context(EntityLivingBase caster, ResolvedSpellProfile tickProfile) {
-            return new ContinuousSpellCastContext(caster, tickProfile, SpellCastSource.WAND, castingTick);
+            return new ContinuousSpellCastContext(entityOrigin(caster), tickProfile, SpellCastSource.WAND, castingTick);
         }
     }
 
@@ -848,11 +959,15 @@ public final class SpellCasting {
         }
 
         private ContinuousSpellCastContext context(EntityLivingBase caster) {
-            return new ContinuousSpellCastContext(caster, profile, SpellCastSource.SCROLL, castingTick);
+            return new ContinuousSpellCastContext(entityOrigin(caster), profile, SpellCastSource.SCROLL, castingTick);
         }
 
         private ContinuousSpellCastContext context(EntityLivingBase caster, ResolvedSpellProfile tickProfile) {
-            return new ContinuousSpellCastContext(caster, tickProfile, SpellCastSource.SCROLL, castingTick);
+            return new ContinuousSpellCastContext(
+                entityOrigin(caster),
+                tickProfile,
+                SpellCastSource.SCROLL,
+                castingTick);
         }
     }
 
