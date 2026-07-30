@@ -27,6 +27,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.MindTrickEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MinionEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.RaySpellEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.SmokeBombEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.SnareEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.ThunderboltEffects;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBlank;
 import org.fentanylsolutions.uraltezauber.client.render.RenderHealBuff;
@@ -86,6 +87,7 @@ public class ClientProxy extends CommonProxy {
         MinecraftForge.EVENT_BUS.register(MagicMissileEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FlameRayEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(SmokeBombEffects.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(SnareEffects.INSTANCE);
         RenderingRegistry.registerEntityRenderingHandler(EntityMagicMissile.class, new RenderMagicMissile());
         RenderingRegistry.registerEntityRenderingHandler(EntitySmokeBomb.class, new RenderSmokeBomb());
         RenderingRegistry.registerEntityRenderingHandler(EntitySpellSnowball.class, new RenderSnowball(Items.snowball));

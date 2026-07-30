@@ -3,12 +3,14 @@ package org.fentanylsolutions.uraltezauber.common.block;
 import net.minecraft.block.Block;
 
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityArcaneWorkbench;
+import org.fentanylsolutions.uraltezauber.common.tile.TileEntitySnare;
 
 import cpw.mods.fml.common.registry.GameRegistry;
 
 public final class ModBlocks {
 
     public static final Block ARCANE_WORKBENCH = new BlockArcaneWorkbench();
+    public static final Block SNARE = new BlockSnare();
 
     private static boolean registered;
 
@@ -18,7 +20,9 @@ public final class ModBlocks {
         }
         registered = true;
         GameRegistry.registerBlock(ARCANE_WORKBENCH, "arcane_workbench");
+        GameRegistry.registerBlock(SNARE, "snare");
         GameRegistry.registerTileEntity(TileEntityArcaneWorkbench.class, "uraltezauber:arcane_workbench");
+        GameRegistry.registerTileEntity(TileEntitySnare.class, "uraltezauber:snare");
     }
 
     private ModBlocks() {}

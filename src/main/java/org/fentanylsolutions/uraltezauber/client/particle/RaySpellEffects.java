@@ -31,6 +31,8 @@ public final class RaySpellEffects {
             FlameRayEffects.spawn(origin, direction, distance);
         } else if (SpellIds.FREEZE.equals(effectId) && MagicMissileEffects.sparkleIcons()[0] != null) {
             spawnFreeze(minecraft, world, origin, direction, distance);
+        } else if (SpellIds.SNARE.equals(effectId)) {
+            SnareEffects.spawn(origin, direction, distance);
         }
     }
 

@@ -31,6 +31,11 @@ public final class RayCasting {
 
     public static SpellRayTrace trace(EntityLivingBase caster, double range, boolean hitLiquids,
         boolean ignoreUncollidables, float aimAssist) {
+        return trace(caster, range, hitLiquids, ignoreUncollidables, aimAssist, false);
+    }
+
+    public static SpellRayTrace trace(EntityLivingBase caster, double range, boolean hitLiquids,
+        boolean ignoreUncollidables, float aimAssist, boolean ignoreLivingEntities) {
         Objects.requireNonNull(caster, "caster");
         if (caster.worldObj == null || caster.worldObj.isRemote) {
             throw new IllegalArgumentException("Spell rays can only be traced in a server world");
@@ -63,7 +68,12 @@ public final class RayCasting {
                 Math.max(origin.zCoord, end.zCoord))
             .expand(SEARCH_PADDING + aimAssist, SEARCH_PADDING + aimAssist, SEARCH_PADDING + aimAssist);
         List<Entity> candidates = world.getEntitiesWithinAABBExcludingEntity(caster, search);
-        MovingObjectPosition entityHit = nearestEntityHit(origin, entityEnd, candidates, aimAssist);
+        MovingObjectPosition entityHit = nearestEntityHit(
+            origin,
+            entityEnd,
+            candidates,
+            aimAssist,
+            ignoreLivingEntities);
         MovingObjectPosition hit = entityHit == null ? blockHit : entityHit;
         double distance = hit == null || hit.hitVec == null ? range : origin.distanceTo(hit.hitVec);
         return new SpellRayTrace(origin, direction, hit, distance);
@@ -88,10 +98,16 @@ public final class RayCasting {
 
     static MovingObjectPosition nearestEntityHit(Vec3 origin, Vec3 end, Iterable<? extends Entity> candidates,
         float aimAssist) {
+        return nearestEntityHit(origin, end, candidates, aimAssist, false);
+    }
+
+    static MovingObjectPosition nearestEntityHit(Vec3 origin, Vec3 end, Iterable<? extends Entity> candidates,
+        float aimAssist, boolean ignoreLivingEntities) {
         MovingObjectPosition closest = null;
         double closestDistance = origin.distanceTo(end);
         for (Entity candidate : candidates) {
             if (candidate == null || candidate.isDead
+                || ignoreLivingEntities && candidate instanceof EntityLivingBase
                 || candidate instanceof EntityLivingBase living && living.deathTime > 0) {
                 continue;
             }

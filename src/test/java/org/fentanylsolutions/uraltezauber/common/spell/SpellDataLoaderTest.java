@@ -26,7 +26,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(14, snapshot.size());
+        Assert.assertEquals(15, snapshot.size());
         SpellDefinition magicMissile = snapshot.require(id("magic_missile"));
         Assert.assertEquals(SpellTier.NOVICE, magicMissile.getTier());
         Assert.assertEquals(SpellElement.MAGIC, magicMissile.getElement());
@@ -95,6 +95,24 @@ public class SpellDataLoaderTest {
             mindTrick.getBaseProperties()
                 .require(BuiltInSpellProperties.EFFECT_DURATION));
 
+        SpellDefinition snare = snapshot.require(id("snare"));
+        Assert.assertEquals(SpellTier.NOVICE, snare.getTier());
+        Assert.assertEquals(SpellElement.EARTH, snare.getElement());
+        Assert.assertEquals(10, snare.getManaCost());
+        Assert.assertEquals(10, snare.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(6),
+            snare.getBaseProperties()
+                .require(BuiltInSpellProperties.DAMAGE));
+        Assert.assertEquals(
+            Integer.valueOf(100),
+            snare.getBaseProperties()
+                .require(BuiltInSpellProperties.EFFECT_DURATION));
+        Assert.assertEquals(
+            Integer.valueOf(2),
+            snare.getBaseProperties()
+                .require(BuiltInSpellProperties.EFFECT_STRENGTH));
+
         SpellDefinition flameRay = snapshot.require(id("flame_ray"));
         Assert.assertEquals(SpellTier.APPRENTICE, flameRay.getTier());
         Assert.assertEquals(0, flameRay.getCooldownTicks());
@@ -112,7 +130,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("d0cd69ac836ab4590ed968a930b3b65400d3b5e5dff64cf1a0b8d71da50945b8", first.getHash());
+        Assert.assertEquals("b00a4d9201488ae72411ac587c3faa954548e008c0805cd7158fc02f92bc9055", first.getHash());
     }
 
     @Test

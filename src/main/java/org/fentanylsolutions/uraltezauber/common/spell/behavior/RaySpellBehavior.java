@@ -23,8 +23,13 @@ public abstract class RaySpellBehavior implements SpellBehavior {
             return false;
         }
 
-        SpellRayTrace trace = RayCasting
-            .trace(context.getCaster(), range, hitLiquids(), ignoreUncollidables(), aimAssist());
+        SpellRayTrace trace = RayCasting.trace(
+            context.getCaster(),
+            range,
+            hitLiquids(),
+            ignoreUncollidables(),
+            aimAssist(),
+            ignoreLivingEntities());
         MovingObjectPosition hit = trace.getHit();
         boolean succeeded;
         if (hit == null || hit.typeOfHit == MovingObjectPosition.MovingObjectType.MISS) {
@@ -58,6 +63,10 @@ public abstract class RaySpellBehavior implements SpellBehavior {
 
     protected float aimAssist() {
         return 0;
+    }
+
+    protected boolean ignoreLivingEntities() {
+        return false;
     }
 
     protected void afterSuccessfulCast(SpellCastContext context, SpellRayTrace trace) {}

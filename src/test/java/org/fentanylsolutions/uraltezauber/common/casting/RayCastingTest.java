@@ -67,6 +67,22 @@ public class RayCastingTest {
     }
 
     @Test
+    public void canIgnoreLivingTargetsWithoutIgnoringItems() {
+        EntityZombie living = zombieAt(2, 0, 0);
+        EntityItem item = new EntityItem((World) null);
+        item.setPosition(4, 1, 0);
+
+        MovingObjectPosition hit = RayCasting.nearestEntityHit(
+            Vec3.createVectorHelper(0, 1, 0),
+            Vec3.createVectorHelper(10, 1, 0),
+            Arrays.asList(living, item),
+            0,
+            true);
+
+        assertSame(item, hit.entityHit);
+    }
+
+    @Test
     public void visualOffsetStillTerminatesAtAuthoritativeHitPoint() {
         EntityZombie caster = zombieAt(0, 0, 0);
         Vec3 targetOrigin = Vec3.createVectorHelper(0, caster.getEyeHeight(), 0);
