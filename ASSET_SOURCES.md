@@ -56,6 +56,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/spells/telekinesis.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/telekinesis.png` | Namespace/path only |
 | `textures/spells/cure_effects.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/cure_effects.png` | Namespace/path only |
 | `textures/spells/smoke_bomb.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/smoke_bomb.png` | Namespace/path only |
+| `textures/spells/snowball.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/snowball.png` | Namespace/path only |
 | `sounds/magic.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/magic.ogg` | Namespace/path only |
 | `sounds/ice.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/ice.ogg` | Namespace/path only |
 | `sounds/arc1.ogg` through `sounds/arc3.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/arc1.ogg` through `common/src/main/resources/assets/ebwizardry/sounds/arc3.ogg` | Namespace/path only |

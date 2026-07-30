@@ -14,6 +14,7 @@ public final class SpellIds {
     public static final ResourceLocation IGNITE = id("ignite");
     public static final ResourceLocation SMOKE_BOMB = id("smoke_bomb");
     public static final ResourceLocation FREEZE = id("freeze");
+    public static final ResourceLocation SNOWBALL = id("snowball");
     public static final ResourceLocation ARC = id("arc");
     public static final ResourceLocation SUMMON_ZOMBIE = id("summon_zombie");
     public static final ResourceLocation HEAL = id("heal");

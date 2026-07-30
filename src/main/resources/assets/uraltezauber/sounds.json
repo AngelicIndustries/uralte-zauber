@@ -57,6 +57,12 @@
       "minecraft:random/bow"
     ]
   },
+  "spell.snowball": {
+    "category": "player",
+    "sounds": [
+      "minecraft:random/bow"
+    ]
+  },
   "spell.freeze": {
     "category": "player",
     "sounds": [
