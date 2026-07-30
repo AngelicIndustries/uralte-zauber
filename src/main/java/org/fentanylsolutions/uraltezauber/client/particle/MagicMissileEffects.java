@@ -26,6 +26,7 @@ public final class MagicMissileEffects {
     private static final double SPARKLE_SPREAD = 0.03;
     private static final IIcon[] SPARKLE_ICONS = new IIcon[SPARKLE_FRAME_COUNT];
     private static final IIcon[] LIGHTNING_ICONS = new IIcon[LIGHTNING_VARIANTS * LIGHTNING_FRAMES_PER_VARIANT];
+    private static final IIcon[][] LIGHTNING_ANIMATIONS = new IIcon[LIGHTNING_VARIANTS][LIGHTNING_FRAMES_PER_VARIANT];
 
     @SubscribeEvent
     public void onTextureStitch(TextureStitchEvent.Pre event) {
@@ -37,8 +38,10 @@ public final class MagicMissileEffects {
         }
         for (int variant = 0; variant < LIGHTNING_VARIANTS; variant++) {
             for (int frame = 0; frame < LIGHTNING_FRAMES_PER_VARIANT; frame++) {
-                LIGHTNING_ICONS[variant * LIGHTNING_FRAMES_PER_VARIANT + frame] = event.map
+                IIcon icon = event.map
                     .registerIcon(UralteZauber.MODID + ":particle/lightning_" + variant + "_" + frame);
+                LIGHTNING_ICONS[variant * LIGHTNING_FRAMES_PER_VARIANT + frame] = icon;
+                LIGHTNING_ANIMATIONS[variant][frame] = icon;
             }
         }
     }
@@ -101,6 +104,10 @@ public final class MagicMissileEffects {
 
     static IIcon[] lightningIcons() {
         return LIGHTNING_ICONS;
+    }
+
+    static IIcon[] randomLightningAnimation(Random random) {
+        return LIGHTNING_ANIMATIONS[random.nextInt(LIGHTNING_VARIANTS)];
     }
 
     private MagicMissileEffects() {}

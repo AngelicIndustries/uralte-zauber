@@ -57,6 +57,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/spells/cure_effects.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/cure_effects.png` | Namespace/path only |
 | `textures/spells/smoke_bomb.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/smoke_bomb.png` | Namespace/path only |
 | `textures/spells/snowball.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/snowball.png` | Namespace/path only |
+| `textures/spells/thunderbolt.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/thunderbolt.png` | Namespace/path only |
 | `sounds/magic.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/magic.ogg` | Namespace/path only |
 | `sounds/ice.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/ice.ogg` | Namespace/path only |
 | `sounds/arc1.ogg` through `sounds/arc3.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/arc1.ogg` through `common/src/main/resources/assets/ebwizardry/sounds/arc3.ogg` | Namespace/path only |
@@ -69,3 +70,13 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `sounds/book.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/book.ogg` | Namespace/path only |
 | `sounds/chargeup.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/chargeup.ogg` | Namespace/path only |
 | `textures/gui/potion_icons/frost.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/frost.png` | Namespace/path only |
+
+## ZapSplat / Plasma Core
+
+Source: <https://www.zapsplat.com>
+
+License: [ZapSplat Standard License](https://www.zapsplat.com/license-type/standard-license/)
+
+| Uralte Zauber path | Original asset | Changes |
+| --- | --- | --- |
+| `sounds/thunderbolt.ogg` | `PM_DSGNMisc_Electrick_Arc_Energy_Impact_Zap_Arc_Light_Saber_Force_25_PMSFX_PLASMCO_4175.mp3`, Plasma Core/PMSFX, © 2025 | Downmixed from stereo 48 kHz MP3 to mono 44.1 kHz Ogg Vorbis; original SHA-256 `4463193349630f6868c651ddb9bf1cfa7619f4306db0403399cddd6bbbf2bbd6`; converted SHA-256 `d055545011bc3271eebe2e2e26dc4cbf155938598d851dd7a7e5f8fafb8ce8db` |

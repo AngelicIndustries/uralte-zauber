@@ -77,6 +77,12 @@
       "uraltezauber:arc3"
     ]
   },
+  "spell.thunderbolt": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:thunderbolt"
+    ]
+  },
   "spell.heal": {
     "category": "player",
     "sounds": [

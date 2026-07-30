@@ -26,6 +26,8 @@ import org.fentanylsolutions.uraltezauber.client.particle.MagicMissileEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MinionEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.RaySpellEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.SmokeBombEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.ThunderboltEffects;
+import org.fentanylsolutions.uraltezauber.client.render.RenderBlank;
 import org.fentanylsolutions.uraltezauber.client.render.RenderHealBuff;
 import org.fentanylsolutions.uraltezauber.client.render.RenderLightningArc;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicMissile;
@@ -35,6 +37,7 @@ import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenc
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySmokeBomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpellSnowball;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityThunderbolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityZombieMinion;
 import org.fentanylsolutions.uraltezauber.common.network.NetworkProtocol;
 import org.fentanylsolutions.uraltezauber.common.network.PacketPlayerSpellData;
@@ -85,6 +88,7 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntityMagicMissile.class, new RenderMagicMissile());
         RenderingRegistry.registerEntityRenderingHandler(EntitySmokeBomb.class, new RenderSmokeBomb());
         RenderingRegistry.registerEntityRenderingHandler(EntitySpellSnowball.class, new RenderSnowball(Items.snowball));
+        RenderingRegistry.registerEntityRenderingHandler(EntityThunderbolt.class, new RenderBlank());
         RenderingRegistry.registerEntityRenderingHandler(EntityZombieMinion.class, new RenderZombieMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntityLightningArcFX.class, new RenderLightningArc());
         RenderingRegistry.registerEntityRenderingHandler(EntityHealBuffFX.class, new RenderHealBuff());
@@ -158,6 +162,16 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void spawnMagicMissileImpact(EntityMagicMissile missile, net.minecraft.util.MovingObjectPosition impact) {
         MagicMissileEffects.spawnImpact(missile, impact);
+    }
+
+    @Override
+    public void spawnThunderboltTrail(EntityThunderbolt thunderbolt) {
+        ThunderboltEffects.spawnTrail(thunderbolt);
+    }
+
+    @Override
+    public void spawnThunderboltImpact(EntityThunderbolt thunderbolt) {
+        ThunderboltEffects.spawnImpact(thunderbolt);
     }
 
     @Override

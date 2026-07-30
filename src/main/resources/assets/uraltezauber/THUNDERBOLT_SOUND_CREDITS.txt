@@ -1,0 +1,26 @@
+Thunderbolt sound credit
+========================
+
+Sound effects obtained from https://www.zapsplat.com
+
+Creator: Plasma Core / PMSFX
+Copyright: 2025 Plasma Core (pmsfx.com)
+Source: https://www.zapsplat.com
+License: ZapSplat Standard License
+License URL: https://www.zapsplat.com/license-type/standard-license/
+
+Original file:
+PM_DSGNMisc_Electrick_Arc_Energy_Impact_Zap_Arc_Light_Saber_Force_25_PMSFX_PLASMCO_4175.mp3
+
+Original SHA-256:
+4463193349630f6868c651ddb9bf1cfa7619f4306db0403399cddd6bbbf2bbd6
+
+Packaged file:
+sounds/thunderbolt.ogg
+
+Packaged SHA-256:
+d055545011bc3271eebe2e2e26dc4cbf155938598d851dd7a7e5f8fafb8ce8db
+
+Conversion:
+Downmixed from stereo 48 kHz MP3 to mono 44.1 kHz Ogg Vorbis. No
+creative edit was applied.

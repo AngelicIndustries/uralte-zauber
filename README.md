@@ -29,6 +29,8 @@ teams, PvP settings, safe spawn, and claimed-chunk permissions.
 * Electroblob, creator of [Electroblob's Wizardry](https://github.com/Electroblob77/Wizardry)
 * The [Electroblob's Wizardry Redux](https://github.com/Binaris00/ElectroblobsWizardryRedux) team
 * The [GTNewHorizons](https://github.com/GTNewHorizons) community and build tooling
+* Thunderbolt sound: Plasma Core/PMSFX via [ZapSplat](https://www.zapsplat.com)
+  ([Standard License](https://www.zapsplat.com/license-type/standard-license/))
 
 Uralte Zauber is an unofficial project and is not affiliated with or endorsed by
 Electroblob or the Wizardry Redux team.

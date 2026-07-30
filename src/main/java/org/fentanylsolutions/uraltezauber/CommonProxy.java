@@ -18,6 +18,7 @@ import org.fentanylsolutions.uraltezauber.common.compat.CompatManager;
 import org.fentanylsolutions.uraltezauber.common.effect.FrostEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.ModPotions;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityThunderbolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityZombieMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.ModEntities;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
@@ -98,6 +99,10 @@ public class CommonProxy {
     public void spawnMagicMissileTrail(EntityMagicMissile missile) {}
 
     public void spawnMagicMissileImpact(EntityMagicMissile missile, MovingObjectPosition impact) {}
+
+    public void spawnThunderboltTrail(EntityThunderbolt thunderbolt) {}
+
+    public void spawnThunderboltImpact(EntityThunderbolt thunderbolt) {}
 
     public void spawnMinionAmbientParticle(EntityZombieMinion minion) {}
 

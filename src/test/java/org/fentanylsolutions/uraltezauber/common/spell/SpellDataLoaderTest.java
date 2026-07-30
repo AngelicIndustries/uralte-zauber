@@ -26,7 +26,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(12, snapshot.size());
+        Assert.assertEquals(13, snapshot.size());
         SpellDefinition magicMissile = snapshot.require(id("magic_missile"));
         Assert.assertEquals(SpellTier.NOVICE, magicMissile.getTier());
         Assert.assertEquals(SpellElement.MAGIC, magicMissile.getElement());
@@ -63,6 +63,24 @@ public class SpellDataLoaderTest {
             snowball.getBaseProperties()
                 .require(BuiltInSpellProperties.RANGE));
 
+        SpellDefinition thunderbolt = snapshot.require(id("thunderbolt"));
+        Assert.assertEquals(SpellTier.NOVICE, thunderbolt.getTier());
+        Assert.assertEquals(SpellElement.LIGHTNING, thunderbolt.getElement());
+        Assert.assertEquals(10, thunderbolt.getManaCost());
+        Assert.assertEquals(15, thunderbolt.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(12),
+            thunderbolt.getBaseProperties()
+                .require(BuiltInSpellProperties.RANGE));
+        Assert.assertEquals(
+            Double.valueOf(3),
+            thunderbolt.getBaseProperties()
+                .require(BuiltInSpellProperties.DAMAGE));
+        Assert.assertEquals(
+            Double.valueOf(0.2),
+            thunderbolt.getBaseProperties()
+                .require(BuiltInSpellProperties.KNOCKBACK_STRENGTH));
+
         SpellDefinition flameRay = snapshot.require(id("flame_ray"));
         Assert.assertEquals(SpellTier.APPRENTICE, flameRay.getTier());
         Assert.assertEquals(0, flameRay.getCooldownTicks());
@@ -80,7 +98,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("488676755ac05a9656072c8c751fdde30d7c81f0961c79c043547be922677a22", first.getHash());
+        Assert.assertEquals("0aa16f95ac30829db7f93ee248541ae12c3dfe67c313ca1ec8cade84af474b5e", first.getHash());
     }
 
     @Test
