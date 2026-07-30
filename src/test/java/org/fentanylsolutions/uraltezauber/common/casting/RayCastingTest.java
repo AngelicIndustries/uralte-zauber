@@ -6,13 +6,23 @@ import static org.junit.Assert.assertSame;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.UUID;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.monster.EntityZombie;
+import net.minecraft.profiler.Profiler;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldProvider;
+import net.minecraft.world.WorldSettings;
+import net.minecraft.world.WorldType;
+import net.minecraft.world.chunk.IChunkProvider;
+import net.minecraftforge.common.util.ForgeDirection;
 
+import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
 import org.junit.Test;
 
@@ -96,9 +106,47 @@ public class RayCastingTest {
         assertEquals(targetOrigin.yCoord - RayCasting.VISUAL_Y_OFFSET, visual.getOrigin().yCoord, 0.000001);
     }
 
+    @Test
+    public void positionalVisualTraceKeepsAuthoritativeOrigin() {
+        SpellCastOrigin origin = SpellCastOrigin
+            .position(new TestWorld(), 1, 2, 3, ForgeDirection.EAST, OwnerIdentity.of(UUID.randomUUID()));
+        SpellRayTrace trace = new SpellRayTrace(Vec3.createVectorHelper(1, 2, 3), origin.getDirection(), null, 10);
+
+        SpellRayTrace visual = RayCasting.visualTrace(origin, trace);
+
+        assertSame(trace, visual);
+    }
+
     private static EntityZombie zombieAt(double x, double y, double z) {
         EntityZombie zombie = new EntityZombie((World) null);
         zombie.setPosition(x, y, z);
         return zombie;
+    }
+
+    private static final class TestWorld extends World {
+
+        private TestWorld() {
+            super(
+                null,
+                "ray-casting-test",
+                WorldProvider.getProviderForDimension(0),
+                new WorldSettings(0, WorldSettings.GameType.SURVIVAL, false, false, WorldType.DEFAULT),
+                new Profiler());
+        }
+
+        @Override
+        protected IChunkProvider createChunkProvider() {
+            return null;
+        }
+
+        @Override
+        protected int func_152379_p() {
+            return 0;
+        }
+
+        @Override
+        public Entity getEntityByID(int id) {
+            return null;
+        }
     }
 }

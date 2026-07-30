@@ -15,6 +15,9 @@ public enum SpellCastResult {
     ON_COOLDOWN(false, "on_cooldown"),
     UNREGISTERED_BEHAVIOR(false, "unregistered_behavior"),
     UNSUPPORTED_ORIGIN(false, "unsupported_origin"),
+    INVALID_DURATION(false, "invalid_duration"),
+    CHUNK_UNLOADED(false, "chunk_unloaded"),
+    SESSION_LIMIT(false, "session_limit"),
     FAILED(false, "failed");
 
     private final boolean success;

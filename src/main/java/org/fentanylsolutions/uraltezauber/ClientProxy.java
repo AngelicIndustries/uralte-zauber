@@ -1,5 +1,7 @@
 package org.fentanylsolutions.uraltezauber;
 
+import java.util.UUID;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.renderer.entity.RenderSnowball;
@@ -246,6 +248,13 @@ public class ClientProxy extends CommonProxy {
     public void handleContinuousCastState(int casterEntityId, ResourceLocation spellId, boolean casting) {
         Minecraft.getMinecraft()
             .func_152344_a(() -> ContinuousSpellSounds.INSTANCE.setCasting(casterEntityId, spellId, casting));
+    }
+
+    @Override
+    public void handlePositionalContinuousCastState(UUID sessionId, ResourceLocation spellId, double x, double y,
+        double z, boolean casting) {
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> ContinuousSpellSounds.INSTANCE.setCasting(sessionId, spellId, x, y, z, casting));
     }
 
     @Override

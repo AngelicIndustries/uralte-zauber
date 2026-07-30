@@ -62,6 +62,16 @@ public final class GameplayConfig {
     @Config.DefaultBoolean(true)
     public static boolean respectServerUtilitiesClaims = true;
 
+    @Config.Comment("Largest multiplier accepted by the /uzcast command.")
+    @Config.DefaultDouble(100)
+    @Config.RangeDouble(min = 1, max = 1_000_000)
+    public static double maxSpellCommandMultiplier = 100;
+
+    @Config.Comment("Longest positional continuous /uzcast duration in seconds.")
+    @Config.DefaultInt(1_000_000)
+    @Config.RangeInt(min = 1, max = 1_000_000)
+    public static int maxCommandContinuousSpellDurationSeconds = 1_000_000;
+
     @Config.Comment("Maximum mana stored by a novice wand.")
     @Config.DefaultInt(700)
     @Config.RangeInt(min = 1, max = 1_000_000)

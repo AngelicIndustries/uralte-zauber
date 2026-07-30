@@ -10,6 +10,7 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
 
 /**
@@ -40,6 +41,36 @@ public final class RayCasting {
         if (caster.worldObj == null || caster.worldObj.isRemote) {
             throw new IllegalArgumentException("Spell rays can only be traced in a server world");
         }
+        return trace(
+            caster.worldObj,
+            caster,
+            Vec3.createVectorHelper(caster.posX, caster.posY + caster.getEyeHeight(), caster.posZ),
+            caster.getLookVec()
+                .normalize(),
+            range,
+            hitLiquids,
+            ignoreUncollidables,
+            aimAssist,
+            ignoreLivingEntities);
+    }
+
+    public static SpellRayTrace trace(SpellCastOrigin castOrigin, double range, boolean hitLiquids,
+        boolean ignoreUncollidables, float aimAssist, boolean ignoreLivingEntities) {
+        Objects.requireNonNull(castOrigin, "castOrigin");
+        return trace(
+            castOrigin.getWorld(),
+            castOrigin.getCaster(),
+            Vec3.createVectorHelper(castOrigin.getX(), castOrigin.getY(), castOrigin.getZ()),
+            castOrigin.getDirection(),
+            range,
+            hitLiquids,
+            ignoreUncollidables,
+            aimAssist,
+            ignoreLivingEntities);
+    }
+
+    private static SpellRayTrace trace(World world, Entity excludedEntity, Vec3 origin, Vec3 direction, double range,
+        boolean hitLiquids, boolean ignoreUncollidables, float aimAssist, boolean ignoreLivingEntities) {
         if (!Double.isFinite(range) || range <= 0) {
             throw new IllegalArgumentException("Spell ray range must be a positive finite number");
         }
@@ -47,11 +78,7 @@ public final class RayCasting {
             throw new IllegalArgumentException("Aim assist must be a non-negative finite number");
         }
 
-        Vec3 direction = caster.getLookVec()
-            .normalize();
-        Vec3 origin = Vec3.createVectorHelper(caster.posX, caster.posY + caster.getEyeHeight(), caster.posZ);
         Vec3 end = origin.addVector(direction.xCoord * range, direction.yCoord * range, direction.zCoord * range);
-        World world = caster.worldObj;
         // World#func_147447_a mutates both vectors while stepping through blocks in
         // 1.7.10. Never let it corrupt the origin/end reused for entity targeting.
         MovingObjectPosition blockHit = world
@@ -67,7 +94,7 @@ public final class RayCasting {
                 Math.max(origin.yCoord, end.yCoord),
                 Math.max(origin.zCoord, end.zCoord))
             .expand(SEARCH_PADDING + aimAssist, SEARCH_PADDING + aimAssist, SEARCH_PADDING + aimAssist);
-        List<Entity> candidates = world.getEntitiesWithinAABBExcludingEntity(caster, search);
+        List<Entity> candidates = world.getEntitiesWithinAABBExcludingEntity(excludedEntity, search);
         MovingObjectPosition entityHit = nearestEntityHit(
             origin,
             entityEnd,
@@ -90,6 +117,11 @@ public final class RayCasting {
         double distance = offset.lengthVector();
         Vec3 direction = distance == 0 ? targetingTrace.getDirection() : offset.normalize();
         return new SpellRayTrace(origin, direction, targetingTrace.getHit(), distance);
+    }
+
+    public static SpellRayTrace visualTrace(SpellCastOrigin origin, SpellRayTrace targetingTrace) {
+        Objects.requireNonNull(origin, "origin");
+        return origin.hasCaster() ? visualTrace(origin.requireCaster(), targetingTrace) : targetingTrace;
     }
 
     static MovingObjectPosition nearestEntityHit(Vec3 origin, Vec3 end, Iterable<? extends Entity> candidates) {

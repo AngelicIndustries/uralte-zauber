@@ -5,6 +5,7 @@ import net.minecraft.util.MovingObjectPosition;
 
 import org.fentanylsolutions.uraltezauber.api.spell.casting.ContinuousSpellBehavior;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.ContinuousSpellCastContext;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import org.fentanylsolutions.uraltezauber.common.casting.RayCasting;
@@ -16,6 +17,11 @@ import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
 public abstract class ContinuousRaySpellBehavior implements ContinuousSpellBehavior {
 
     @Override
+    public final boolean supportsOrigin(SpellCastOrigin origin) {
+        return true;
+    }
+
+    @Override
     public final boolean castTick(ContinuousSpellCastContext context) {
         double range = context.getProfile()
             .scale(BuiltInSpellProperties.RANGE, BuiltInSpellModifiers.RANGE);
@@ -24,7 +30,7 @@ public abstract class ContinuousRaySpellBehavior implements ContinuousSpellBehav
         }
 
         SpellRayTrace trace = RayCasting
-            .trace(context.getCaster(), range, hitLiquids(), ignoreUncollidables(), aimAssist());
+            .trace(context.getOrigin(), range, hitLiquids(), ignoreUncollidables(), aimAssist(), false);
         MovingObjectPosition hit = trace.getHit();
         boolean succeeded;
         if (hit == null || hit.typeOfHit == MovingObjectPosition.MovingObjectType.MISS) {

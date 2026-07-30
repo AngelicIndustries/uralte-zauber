@@ -1,5 +1,6 @@
 package org.fentanylsolutions.uraltezauber.client;
 
+import org.fentanylsolutions.uraltezauber.client.audio.ContinuousSpellSounds;
 import org.fentanylsolutions.uraltezauber.common.world.SpellGlyphData;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -14,6 +15,7 @@ public final class ClientConnectionEvents {
 
     @SubscribeEvent
     public void onDisconnect(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
+        ContinuousSpellSounds.INSTANCE.clear();
         SpellGlyphData.clearClientSync();
     }
 

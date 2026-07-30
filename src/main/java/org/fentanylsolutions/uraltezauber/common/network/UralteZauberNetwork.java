@@ -1,6 +1,7 @@
 package org.fentanylsolutions.uraltezauber.common.network;
 
 import java.util.Queue;
+import java.util.UUID;
 import java.util.concurrent.ArrayBlockingQueue;
 
 import net.minecraft.entity.Entity;
@@ -92,6 +93,11 @@ public final class UralteZauberNetwork {
             PacketBombEffect.class,
             NetworkProtocol.BOMB_EFFECT_PACKET_ID,
             Side.CLIENT);
+        CHANNEL.registerMessage(
+            PacketPositionalContinuousCastState.Handler.class,
+            PacketPositionalContinuousCastState.class,
+            NetworkProtocol.POSITIONAL_CONTINUOUS_CAST_STATE_PACKET_ID,
+            Side.CLIENT);
         FMLCommonHandler.instance()
             .bus()
             .register(new UralteZauberNetwork());
@@ -161,6 +167,13 @@ public final class UralteZauberNetwork {
         CHANNEL.sendToDimension(
             new PacketContinuousCastState(caster.getEntityId(), spellId, casting),
             caster.worldObj.provider.dimensionId);
+    }
+
+    public static void sendPositionalContinuousCastState(UUID sessionId, ResourceLocation spellId, double x, double y,
+        double z, int dimension, boolean casting) {
+        CHANNEL.sendToAllAround(
+            new PacketPositionalContinuousCastState(sessionId, spellId, x, y, z, casting),
+            new NetworkRegistry.TargetPoint(dimension, x, y, z, 96));
     }
 
     public static void sendWandUseState(EntityPlayerMP caster, ResourceLocation spellId, int chargeTicks,

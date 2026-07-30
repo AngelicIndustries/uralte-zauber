@@ -1,5 +1,7 @@
 package org.fentanylsolutions.uraltezauber.api;
 
+import java.util.UUID;
+
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
@@ -11,11 +13,13 @@ import org.fentanylsolutions.uraltezauber.api.ownership.AllianceProvider;
 import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 import org.fentanylsolutions.uraltezauber.api.protection.BlockInteractionProvider;
 import org.fentanylsolutions.uraltezauber.api.protection.SpellProtectionProvider;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.ContinuousSpellSessionStart;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastResult;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
+import org.fentanylsolutions.uraltezauber.common.casting.ContinuousSpellSessions;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.damage.SpellDamageImmunities;
 import org.fentanylsolutions.uraltezauber.common.ownership.SpellRelations;
@@ -73,6 +77,24 @@ public final class UralteZauberAPI {
     public static SpellCastResult castSpell(SpellCastOrigin origin, ResourceLocation spellId, SpellCastSource source,
         SpellModifiers modifiers) {
         return SpellCasting.castFromOrigin(origin, spellId, source, modifiers);
+    }
+
+    /**
+     * Starts a finite position-based continuous cast. Its progress is persisted
+     * in the origin chunk and pauses while that chunk is unloaded.
+     */
+    public static ContinuousSpellSessionStart startContinuousSpell(SpellCastOrigin origin, ResourceLocation spellId,
+        SpellCastSource source, SpellModifiers modifiers, int durationTicks) {
+        return ContinuousSpellSessions.start(origin, spellId, source, modifiers, durationTicks);
+    }
+
+    /**
+     * Stops a loaded finite continuous-cast session by its stable identifier.
+     *
+     * @return whether an active session was found and stopped
+     */
+    public static boolean stopContinuousSpell(World world, UUID sessionId) {
+        return ContinuousSpellSessions.stop(world, sessionId);
     }
 
     /**

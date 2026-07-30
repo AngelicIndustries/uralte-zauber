@@ -1,5 +1,7 @@
 package org.fentanylsolutions.uraltezauber;
 
+import java.util.UUID;
+
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.MovingObjectPosition;
@@ -8,6 +10,7 @@ import net.minecraft.util.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 
 import org.fentanylsolutions.uraltezauber.common.block.ModBlocks;
+import org.fentanylsolutions.uraltezauber.common.casting.ContinuousSpellSessions;
 import org.fentanylsolutions.uraltezauber.common.casting.DispenserCasting;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.command.CommandCastSpell;
@@ -62,6 +65,7 @@ public class CommonProxy {
 
     public void init(FMLInitializationEvent event) {
         SpellDataManager.loadInitialSnapshot();
+        ContinuousSpellSessions.init();
         DispenserCasting.init();
         SpellCasting.behaviors()
             .freeze();
@@ -121,6 +125,9 @@ public class CommonProxy {
     public void handleBombEffect(ResourceLocation effectId, double x, double y, double z, float blastMultiplier) {}
 
     public void handleContinuousCastState(int casterEntityId, ResourceLocation spellId, boolean casting) {}
+
+    public void handlePositionalContinuousCastState(UUID sessionId, ResourceLocation spellId, double x, double y,
+        double z, boolean casting) {}
 
     public void handleWandUseState(ResourceLocation spellId, int chargeTicks, boolean active) {}
 }

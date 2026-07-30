@@ -23,7 +23,7 @@ public final class FlameRayBehavior extends ContinuousRaySpellBehavior {
 
     @Override
     protected boolean onEntityHit(ContinuousSpellCastContext context, SpellRayTrace trace, Entity target) {
-        if (!(target instanceof EntityLivingBase living) || !SpellDamage.canAffect(context.getCaster(), living)) {
+        if (!(target instanceof EntityLivingBase living) || !SpellDamage.canAffect(context.getOwner(), living)) {
             return true;
         }
 
@@ -43,7 +43,7 @@ public final class FlameRayBehavior extends ContinuousRaySpellBehavior {
                 .scale(BuiltInSpellProperties.DAMAGE, BuiltInSpellModifiers.POTENCY);
             SpellDamage.attackDirectWithoutKnockback(
                 SpellIds.FLAME_RAY,
-                context.getCaster(),
+                context.getOwner(),
                 living,
                 damage,
                 SpellDamageType.FIRE);
@@ -65,7 +65,7 @@ public final class FlameRayBehavior extends ContinuousRaySpellBehavior {
     protected void afterSuccessfulTick(ContinuousSpellCastContext context, SpellRayTrace trace) {
         UralteZauberNetwork.sendSpellRayEffect(
             SpellIds.FLAME_RAY,
-            RayCasting.visualTrace(context.getCaster(), trace),
+            RayCasting.visualTrace(context.getOrigin(), trace),
             context.getWorld().provider.dimensionId);
     }
 }

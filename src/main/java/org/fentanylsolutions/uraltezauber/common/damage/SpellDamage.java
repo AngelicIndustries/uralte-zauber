@@ -74,8 +74,15 @@ public final class SpellDamage {
     public static boolean attackDirectWithoutKnockback(ResourceLocation spellId, Entity caster, Entity target,
         float amount, SpellDamageType type) {
         OwnerIdentity owner = SpellOwnership.resolve(caster);
-        Entity source = owner.getEntity() == null ? caster : owner.getEntity();
-        DamageSource damage = new DirectSpellDamageSource(spellId, source, owner.getId(), type, false);
+        return attackDirectWithoutKnockback(spellId, owner, target, amount, type);
+    }
+
+    public static boolean attackDirectWithoutKnockback(ResourceLocation spellId, OwnerIdentity owner, Entity target,
+        float amount, SpellDamageType type) {
+        Objects.requireNonNull(owner, "owner");
+        Entity source = owner.getEntity();
+        DamageSource damage = source == null ? new OwnedSpellDamageSource(spellId, owner.getId(), type)
+            : new DirectSpellDamageSource(spellId, source, owner.getId(), type, false);
         double velocityX = target.motionX;
         double velocityY = target.motionY;
         double velocityZ = target.motionZ;
