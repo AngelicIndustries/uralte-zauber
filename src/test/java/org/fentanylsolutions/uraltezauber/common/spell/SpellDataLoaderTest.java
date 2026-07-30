@@ -26,7 +26,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(16, snapshot.size());
+        Assert.assertEquals(17, snapshot.size());
         SpellDefinition magicMissile = snapshot.require(id("magic_missile"));
         Assert.assertEquals(SpellTier.NOVICE, magicMissile.getTier());
         Assert.assertEquals(SpellElement.MAGIC, magicMissile.getElement());
@@ -135,6 +135,20 @@ public class SpellDataLoaderTest {
             dart.getBaseProperties()
                 .require(BuiltInSpellProperties.EFFECT_STRENGTH));
 
+        SpellDefinition leap = snapshot.require(id("leap"));
+        Assert.assertEquals(SpellTier.NOVICE, leap.getTier());
+        Assert.assertEquals(SpellElement.EARTH, leap.getElement());
+        Assert.assertEquals(10, leap.getManaCost());
+        Assert.assertEquals(20, leap.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(0.3),
+            leap.getBaseProperties()
+                .require(BuiltInSpellProperties.HORIZONTAL_SPEED));
+        Assert.assertEquals(
+            Double.valueOf(0.65),
+            leap.getBaseProperties()
+                .require(BuiltInSpellProperties.VERTICAL_SPEED));
+
         SpellDefinition flameRay = snapshot.require(id("flame_ray"));
         Assert.assertEquals(SpellTier.APPRENTICE, flameRay.getTier());
         Assert.assertEquals(0, flameRay.getCooldownTicks());
@@ -152,7 +166,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("3e7d353f94c074fb6a043d726f63f40339e3c3cbf65d2b964ef3ed540abe2a44", first.getHash());
+        Assert.assertEquals("f239ee7f7670afd25af9ae44f5ede35d8c14c9aea438eec86c46c402507ea0d6", first.getHash());
     }
 
     @Test

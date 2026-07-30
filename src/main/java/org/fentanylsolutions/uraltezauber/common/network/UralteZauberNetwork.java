@@ -131,7 +131,7 @@ public final class UralteZauberNetwork {
             return;
         }
         CHANNEL.sendToAllAround(
-            new PacketSpellEntityEffect(effectId, entity.getEntityId()),
+            new PacketSpellEntityEffect(effectId, entity.getEntityId(), entity.posX, entity.posY, entity.posZ),
             new NetworkRegistry.TargetPoint(
                 entity.worldObj.provider.dimensionId,
                 entity.posX,

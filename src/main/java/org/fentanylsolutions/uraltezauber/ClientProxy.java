@@ -22,6 +22,7 @@ import org.fentanylsolutions.uraltezauber.client.input.WandControls;
 import org.fentanylsolutions.uraltezauber.client.particle.CureEffectsEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FlameRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HealEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.LeapEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MagicMissileEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MindTrickEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MinionEffects;
@@ -210,7 +211,7 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
-    public void handleSpellEntityEffect(ResourceLocation effectId, int entityId) {
+    public void handleSpellEntityEffect(ResourceLocation effectId, int entityId, double x, double y, double z) {
         Minecraft.getMinecraft()
             .func_152344_a(() -> {
                 if (Minecraft.getMinecraft().theWorld == null) {
@@ -224,6 +225,8 @@ public class ClientProxy extends CommonProxy {
                         CureEffectsEffects.spawn(living);
                     } else if (SpellIds.MIND_TRICK.equals(effectId)) {
                         MindTrickEffects.spawn(living);
+                    } else if (SpellIds.LEAP.equals(effectId)) {
+                        LeapEffects.spawn(living.worldObj, x, y, z);
                     }
                 }
             });

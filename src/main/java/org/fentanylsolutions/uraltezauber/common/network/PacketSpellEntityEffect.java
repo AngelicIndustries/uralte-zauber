@@ -13,17 +13,25 @@ import io.netty.buffer.ByteBuf;
 
 public final class PacketSpellEntityEffect implements IMessage {
 
+    private static final double MAX_WORLD_COORDINATE = 30_000_000;
+
     private int protocolVersion;
     private String effectId;
     private int entityId;
+    private double x;
+    private double y;
+    private double z;
 
     @SuppressWarnings("unused")
     public PacketSpellEntityEffect() {}
 
-    PacketSpellEntityEffect(ResourceLocation effectId, int entityId) {
+    PacketSpellEntityEffect(ResourceLocation effectId, int entityId, double x, double y, double z) {
         protocolVersion = NetworkProtocol.VERSION;
         this.effectId = effectId.toString();
         this.entityId = entityId;
+        this.x = x;
+        this.y = y;
+        this.z = z;
     }
 
     @Override
@@ -31,6 +39,9 @@ public final class PacketSpellEntityEffect implements IMessage {
         protocolVersion = buffer.readInt();
         effectId = ByteBufUtils.readUTF8String(buffer);
         entityId = buffer.readInt();
+        x = buffer.readDouble();
+        y = buffer.readDouble();
+        z = buffer.readDouble();
     }
 
     @Override
@@ -38,10 +49,18 @@ public final class PacketSpellEntityEffect implements IMessage {
         buffer.writeInt(protocolVersion);
         ByteBufUtils.writeUTF8String(buffer, effectId);
         buffer.writeInt(entityId);
+        buffer.writeDouble(x);
+        buffer.writeDouble(y);
+        buffer.writeDouble(z);
     }
 
     ResourceLocation validatedEffectId() {
-        if (protocolVersion != NetworkProtocol.VERSION || effectId == null || effectId.length() > 128 || entityId < 0) {
+        if (protocolVersion != NetworkProtocol.VERSION || effectId == null
+            || effectId.length() > 128
+            || entityId < 0
+            || !validCoordinate(x)
+            || !validCoordinate(y)
+            || !validCoordinate(z)) {
             return null;
         }
         try {
@@ -55,13 +74,30 @@ public final class PacketSpellEntityEffect implements IMessage {
         return entityId;
     }
 
+    double x() {
+        return x;
+    }
+
+    double y() {
+        return y;
+    }
+
+    double z() {
+        return z;
+    }
+
+    private static boolean validCoordinate(double coordinate) {
+        return Double.isFinite(coordinate) && Math.abs(coordinate) <= MAX_WORLD_COORDINATE;
+    }
+
     public static final class Handler implements IMessageHandler<PacketSpellEntityEffect, IMessage> {
 
         @Override
         public IMessage onMessage(PacketSpellEntityEffect message, MessageContext context) {
             ResourceLocation id = message.validatedEffectId();
             if (id != null) {
-                UralteZauber.proxy.handleSpellEntityEffect(id, message.entityId());
+                UralteZauber.proxy
+                    .handleSpellEntityEffect(id, message.entityId(), message.x(), message.y(), message.z());
             }
             return null;
         }
