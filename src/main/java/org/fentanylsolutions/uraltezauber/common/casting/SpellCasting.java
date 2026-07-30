@@ -134,6 +134,19 @@ public final class SpellCasting {
             && (origin.hasCaster() || !(behavior instanceof ContinuousSpellBehavior));
     }
 
+    /**
+     * Returns whether the spell uses a continuous behavior which explicitly
+     * supports the supplied origin.
+     */
+    public static boolean supportsContinuousOrigin(SpellCastOrigin origin, ResourceLocation spellId) {
+        Objects.requireNonNull(origin, "origin");
+        Objects.requireNonNull(spellId, "spellId");
+        SpellDefinition definition = SpellDataManager.current()
+            .get(spellId);
+        SpellBehavior behavior = definition == null ? null : BEHAVIORS.get(definition.getBehaviorId());
+        return behavior instanceof ContinuousSpellBehavior && behavior.supportsOrigin(origin);
+    }
+
     public static SpellCastResult castHeldWand(EntityPlayerMP caster) {
         Objects.requireNonNull(caster, "caster");
         return beginHeldWandCast(caster, caster.getHeldItem());

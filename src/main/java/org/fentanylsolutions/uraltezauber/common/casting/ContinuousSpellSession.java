@@ -38,13 +38,40 @@ public final class ContinuousSpellSession {
     private final double directionY;
     private final double directionZ;
     private final ForgeDirection cardinalDirection;
-    private final int durationTicks;
+    private final Integer dispenserX;
+    private final Integer dispenserY;
+    private final Integer dispenserZ;
     private final SpellModifiers modifiers;
+    private int durationTicks;
     private int castingTick;
 
     ContinuousSpellSession(UUID id, UUID ownerId, ResourceLocation spellId, SpellCastSource source, double x, double y,
         double z, double directionX, double directionY, double directionZ, ForgeDirection cardinalDirection,
         int durationTicks, int castingTick, SpellModifiers modifiers) {
+        this(
+            id,
+            ownerId,
+            spellId,
+            source,
+            x,
+            y,
+            z,
+            directionX,
+            directionY,
+            directionZ,
+            cardinalDirection,
+            durationTicks,
+            castingTick,
+            modifiers,
+            null,
+            null,
+            null);
+    }
+
+    private ContinuousSpellSession(UUID id, UUID ownerId, ResourceLocation spellId, SpellCastSource source, double x,
+        double y, double z, double directionX, double directionY, double directionZ, ForgeDirection cardinalDirection,
+        int durationTicks, int castingTick, SpellModifiers modifiers, Integer dispenserX, Integer dispenserY,
+        Integer dispenserZ) {
         this.id = Objects.requireNonNull(id, "id");
         this.ownerId = Objects.requireNonNull(ownerId, "ownerId");
         this.spellId = requireResourceId(spellId, "spellId");
@@ -74,6 +101,19 @@ public final class ContinuousSpellSession {
         this.durationTicks = durationTicks;
         this.castingTick = castingTick;
         this.modifiers = requireModifiers(modifiers);
+        boolean hasDispenser = dispenserX != null || dispenserY != null || dispenserZ != null;
+        if (hasDispenser && (dispenserX == null || dispenserY == null || dispenserZ == null)) {
+            throw new IllegalArgumentException("Continuous spell dispenser coordinates must be complete");
+        }
+        if (hasDispenser && source != SpellCastSource.DISPENSER) {
+            throw new IllegalArgumentException("Only dispenser sessions may have a dispenser anchor");
+        }
+        if (dispenserY != null && (dispenserY < 0 || dispenserY >= 256)) {
+            throw new IllegalArgumentException("Continuous spell dispenser Y is outside the world");
+        }
+        this.dispenserX = dispenserX;
+        this.dispenserY = dispenserY;
+        this.dispenserZ = dispenserZ;
     }
 
     static ContinuousSpellSession create(SpellCastOrigin origin, ResourceLocation spellId, SpellCastSource source,
@@ -98,6 +138,33 @@ public final class ContinuousSpellSession {
             durationTicks,
             0,
             modifiers);
+    }
+
+    static ContinuousSpellSession createDispenser(SpellCastOrigin origin, ResourceLocation spellId, int durationTicks,
+        SpellModifiers modifiers, int dispenserX, int dispenserY, int dispenserZ) {
+        Objects.requireNonNull(origin, "origin");
+        if (origin.hasCaster() || origin.getCardinalDirection() == null) {
+            throw new IllegalArgumentException("Dispenser sessions require a cardinal positional origin");
+        }
+        return new ContinuousSpellSession(
+            UUID.randomUUID(),
+            origin.getOwner()
+                .getId(),
+            spellId,
+            SpellCastSource.DISPENSER,
+            origin.getX(),
+            origin.getY(),
+            origin.getZ(),
+            origin.getDirectionX(),
+            origin.getDirectionY(),
+            origin.getDirectionZ(),
+            origin.getCardinalDirection(),
+            durationTicks,
+            0,
+            modifiers,
+            dispenserX,
+            dispenserY,
+            dispenserZ);
     }
 
     public UUID getId() {
@@ -156,6 +223,22 @@ public final class ContinuousSpellSession {
         return durationTicks - castingTick;
     }
 
+    public boolean hasDispenserAnchor() {
+        return dispenserX != null;
+    }
+
+    public int getDispenserX() {
+        return requireDispenserCoordinate(dispenserX);
+    }
+
+    public int getDispenserY() {
+        return requireDispenserCoordinate(dispenserY);
+    }
+
+    public int getDispenserZ() {
+        return requireDispenserCoordinate(dispenserZ);
+    }
+
     public SpellModifiers getModifiers() {
         return modifiers;
     }
@@ -182,6 +265,18 @@ public final class ContinuousSpellSession {
         castingTick++;
     }
 
+    boolean extend(int additionalTicks) {
+        if (!canExtend(additionalTicks)) {
+            return false;
+        }
+        durationTicks += additionalTicks;
+        return true;
+    }
+
+    boolean canExtend(int additionalTicks) {
+        return additionalTicks > 0 && durationTicks <= ContinuousSpellSessions.MAX_DURATION_TICKS - additionalTicks;
+    }
+
     NBTTagCompound toNBT() {
         NBTTagCompound tag = new NBTTagCompound();
         writeUuid(tag, "id", id);
@@ -197,6 +292,13 @@ public final class ContinuousSpellSession {
         tag.setByte("cardinal", (byte) (cardinalDirection == null ? -1 : cardinalDirection.ordinal()));
         tag.setInteger("duration", durationTicks);
         tag.setInteger("castingTick", castingTick);
+        if (hasDispenserAnchor()) {
+            NBTTagCompound dispenser = new NBTTagCompound();
+            dispenser.setInteger("x", dispenserX);
+            dispenser.setInteger("y", dispenserY);
+            dispenser.setInteger("z", dispenserZ);
+            tag.setTag("dispenser", dispenser);
+        }
 
         NBTTagList modifierTags = new NBTTagList();
         for (Map.Entry<SpellModifierKey, Double> entry : modifiers.asMap()
@@ -244,6 +346,19 @@ public final class ContinuousSpellSession {
             modifiers.multiply(new SpellModifierKey(modifierId), modifierTag.getDouble("value"));
         }
 
+        Integer dispenserX = null;
+        Integer dispenserY = null;
+        Integer dispenserZ = null;
+        if (tag.hasKey("dispenser", 10)) {
+            NBTTagCompound dispenser = tag.getCompoundTag("dispenser");
+            if (!dispenser.hasKey("x", 99) || !dispenser.hasKey("y", 99) || !dispenser.hasKey("z", 99)) {
+                throw new IllegalArgumentException("Incomplete persisted continuous spell dispenser anchor");
+            }
+            dispenserX = dispenser.getInteger("x");
+            dispenserY = dispenser.getInteger("y");
+            dispenserZ = dispenser.getInteger("z");
+        }
+
         return new ContinuousSpellSession(
             id,
             ownerId,
@@ -258,7 +373,10 @@ public final class ContinuousSpellSession {
             cardinal,
             tag.getInteger("duration"),
             tag.getInteger("castingTick"),
-            modifiers.build());
+            modifiers.build(),
+            dispenserX,
+            dispenserY,
+            dispenserZ);
     }
 
     private static SpellCastSource requirePersistentSource(SpellCastSource source) {
@@ -320,5 +438,12 @@ public final class ContinuousSpellSession {
             throw new IllegalArgumentException("Missing persisted UUID: " + key);
         }
         return new UUID(tag.getLong(key + "Most"), tag.getLong(key + "Least"));
+    }
+
+    private static int requireDispenserCoordinate(Integer coordinate) {
+        if (coordinate == null) {
+            throw new IllegalStateException("Continuous spell session has no dispenser anchor");
+        }
+        return coordinate;
     }
 }

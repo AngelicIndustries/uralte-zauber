@@ -3,6 +3,7 @@ package org.fentanylsolutions.uraltezauber.common.casting;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 import java.util.UUID;
 
@@ -111,6 +112,41 @@ public class ContinuousSpellSessionTest {
         net.minecraft.nbt.NBTTagList modifiers = new net.minecraft.nbt.NBTTagList();
         modifiers.appendTag(modifier);
         tag.setTag("modifiers", modifiers);
+
+        assertThrows(IllegalArgumentException.class, () -> ContinuousSpellSession.fromNBT(tag));
+    }
+
+    @Test
+    public void roundTripsDispenserAnchorAndExtendsByExactScrollDuration() {
+        ContinuousSpellSession original = session(SpellCastSource.DISPENSER, 120, 119, SpellModifiers.empty());
+        NBTTagCompound tag = original.toNBT();
+        NBTTagCompound dispenser = new NBTTagCompound();
+        dispenser.setInteger("x", 15);
+        dispenser.setInteger("y", 70);
+        dispenser.setInteger("z", -32);
+        tag.setTag("dispenser", dispenser);
+
+        ContinuousSpellSession restored = ContinuousSpellSession.fromNBT(tag);
+        restored.advance();
+
+        assertEquals(15, restored.getDispenserX());
+        assertEquals(70, restored.getDispenserY());
+        assertEquals(-32, restored.getDispenserZ());
+        assertEquals(0, restored.getRemainingTicks());
+        assertTrue(restored.canExtend(120));
+        assertTrue(restored.extend(120));
+        assertEquals(240, restored.getDurationTicks());
+        assertEquals(120, restored.getRemainingTicks());
+    }
+
+    @Test
+    public void rejectsDispenserAnchorOnAnotherSource() {
+        NBTTagCompound tag = session(SpellCastSource.COMMAND, 120, 0, SpellModifiers.empty()).toNBT();
+        NBTTagCompound dispenser = new NBTTagCompound();
+        dispenser.setInteger("x", 0);
+        dispenser.setInteger("y", 64);
+        dispenser.setInteger("z", 0);
+        tag.setTag("dispenser", dispenser);
 
         assertThrows(IllegalArgumentException.class, () -> ContinuousSpellSession.fromNBT(tag));
     }

@@ -70,6 +70,22 @@ public final class ContinuousSpellSessions {
      */
     public static ContinuousSpellSessionStart start(SpellCastOrigin origin, ResourceLocation spellId,
         SpellCastSource source, SpellModifiers modifiers, int durationTicks) {
+        return start(origin, spellId, source, modifiers, durationTicks, null);
+    }
+
+    static ContinuousSpellSessionStart startDispenser(SpellCastOrigin origin, ResourceLocation spellId,
+        SpellModifiers modifiers, int durationTicks, int dispenserX, int dispenserY, int dispenserZ) {
+        return start(
+            origin,
+            spellId,
+            SpellCastSource.DISPENSER,
+            modifiers,
+            durationTicks,
+            new int[] { dispenserX, dispenserY, dispenserZ });
+    }
+
+    private static ContinuousSpellSessionStart start(SpellCastOrigin origin, ResourceLocation spellId,
+        SpellCastSource source, SpellModifiers modifiers, int durationTicks, int[] dispenserAnchor) {
         Objects.requireNonNull(origin, "origin");
         Objects.requireNonNull(spellId, "spellId");
         Objects.requireNonNull(source, "source");
@@ -85,13 +101,22 @@ public final class ContinuousSpellSessions {
         }
 
         World world = origin.getWorld();
-        Chunk chunk = loadedOriginChunk(origin);
+        Chunk chunk = dispenserAnchor == null ? loadedOriginChunk(origin)
+            : loadedChunk(world, dispenserAnchor[0], dispenserAnchor[2]);
         if (chunk == null) {
             return ContinuousSpellSessionStart.failure(SpellCastResult.CHUNK_UNLOADED);
         }
         Map<UUID, ContinuousSpellSession> sessions = ContinuousSpellSessionDataManager.sessions(chunk);
         if (sessions.size() >= MAX_SESSIONS_PER_CHUNK) {
             return ContinuousSpellSessionStart.failure(SpellCastResult.SESSION_LIMIT);
+        }
+        if (dispenserAnchor != null && sessions.values()
+            .stream()
+            .anyMatch(
+                session -> session.hasDispenserAnchor() && session.getDispenserX() == dispenserAnchor[0]
+                    && session.getDispenserY() == dispenserAnchor[1]
+                    && session.getDispenserZ() == dispenserAnchor[2])) {
+            return ContinuousSpellSessionStart.failure(SpellCastResult.FAILED);
         }
 
         SpellDefinition definition = SpellDataManager.current()
@@ -118,7 +143,16 @@ public final class ContinuousSpellSessions {
 
         ContinuousSpellSession session;
         try {
-            session = ContinuousSpellSession.create(origin, spellId, source, durationTicks, pre.getModifiers());
+            session = dispenserAnchor == null
+                ? ContinuousSpellSession.create(origin, spellId, source, durationTicks, pre.getModifiers())
+                : ContinuousSpellSession.createDispenser(
+                    origin,
+                    spellId,
+                    durationTicks,
+                    pre.getModifiers(),
+                    dispenserAnchor[0],
+                    dispenserAnchor[1],
+                    dispenserAnchor[2]);
         } catch (IllegalArgumentException exception) {
             return ContinuousSpellSessionStart.failure(SpellCastResult.FAILED);
         }
@@ -277,6 +311,16 @@ public final class ContinuousSpellSessions {
             finish(session, world, definition, behavior);
             return false;
         }
+        if (session.hasDispenserAnchor()) {
+            DispenserCasting.ContinuousSessionState state = DispenserCasting.continuousSessionState(world, session);
+            if (state == DispenserCasting.ContinuousSessionState.PAUSED) {
+                return true;
+            }
+            if (state == DispenserCasting.ContinuousSessionState.STOPPED) {
+                finish(session, world, definition, behavior);
+                return false;
+            }
+        }
 
         SpellCastEvent.Tick event = new SpellCastEvent.Tick(
             session.getSource(),
@@ -312,6 +356,12 @@ public final class ContinuousSpellSessions {
 
         session.advance();
         if (session.getRemainingTicks() == 0) {
+            if (session.hasDispenserAnchor() && session.canExtend(DispenserCasting.CONTINUOUS_SCROLL_TICKS)
+                && DispenserCasting.consumeRenewalScroll(world, session)
+                && session.extend(DispenserCasting.CONTINUOUS_SCROLL_TICKS)) {
+                sendState(session, world, true);
+                return true;
+            }
             finish(session, world, definition, behavior);
             return false;
         }
@@ -365,9 +415,12 @@ public final class ContinuousSpellSessions {
     private static Chunk loadedOriginChunk(SpellCastOrigin origin) {
         int blockX = MathHelper.floor_double(origin.getX());
         int blockZ = MathHelper.floor_double(origin.getZ());
+        return loadedChunk(origin.getWorld(), blockX, blockZ);
+    }
+
+    private static Chunk loadedChunk(World world, int blockX, int blockZ) {
         int chunkX = blockX >> 4;
         int chunkZ = blockZ >> 4;
-        World world = origin.getWorld();
         if (!world.getChunkProvider()
             .chunkExists(chunkX, chunkZ)) {
             return null;
