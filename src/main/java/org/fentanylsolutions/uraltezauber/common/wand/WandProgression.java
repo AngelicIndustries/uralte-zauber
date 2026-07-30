@@ -48,9 +48,7 @@ public final class WandProgression {
         boolean catchingUp = nextTier != null && data.hasReachedTier(nextTier);
         double progression = progressionMultiplier(recentCasts, matchingElement, undiscovered, catchingUp);
         if (matchingElement) {
-            double potency = 1 + (wand.getTier(stack)
-                .ordinal() + 1) * GameplayConfig.elementalWandPotencyIncreasePerTier;
-            contribution.multiply(BuiltInSpellModifiers.POTENCY, potency);
+            contribution.multiply(BuiltInSpellModifiers.POTENCY, elementalPotencyMultiplier(wand.getTier(stack), true));
         }
         contribution.multiply(BuiltInSpellModifiers.PROGRESSION, progression);
         return wand.getSpellModifiers(stack)
@@ -73,6 +71,11 @@ public final class WandProgression {
             progression *= CATCH_UP_PROGRESSION_MULTIPLIER;
         }
         return progression;
+    }
+
+    static double elementalPotencyMultiplier(SpellTier tier, boolean matchingElement) {
+        return matchingElement ? 1 + (Objects.requireNonNull(tier, "tier")
+            .ordinal() + 1) * GameplayConfig.elementalWandPotencyIncreasePerTier : 1;
     }
 
     /**

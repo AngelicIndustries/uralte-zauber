@@ -66,6 +66,21 @@ public class WandProgressionTest {
         assertEquals(null, WandProgression.nextTier(SpellTier.MASTER));
     }
 
+    @Test
+    public void elementalPotencyScalesByTierOnlyForMatchingSpells() {
+        double oldIncrease = GameplayConfig.elementalWandPotencyIncreasePerTier;
+        GameplayConfig.elementalWandPotencyIncreasePerTier = 0.15;
+        try {
+            assertEquals(1.15, WandProgression.elementalPotencyMultiplier(SpellTier.NOVICE, true), 0.000_001);
+            assertEquals(1.30, WandProgression.elementalPotencyMultiplier(SpellTier.APPRENTICE, true), 0.000_001);
+            assertEquals(1.45, WandProgression.elementalPotencyMultiplier(SpellTier.ADVANCED, true), 0.000_001);
+            assertEquals(1.60, WandProgression.elementalPotencyMultiplier(SpellTier.MASTER, true), 0.000_001);
+            assertEquals(1, WandProgression.elementalPotencyMultiplier(SpellTier.MASTER, false), 0);
+        } finally {
+            GameplayConfig.elementalWandPotencyIncreasePerTier = oldIncrease;
+        }
+    }
+
     private static WandItem noviceWand() {
         return new WandItem() {
 

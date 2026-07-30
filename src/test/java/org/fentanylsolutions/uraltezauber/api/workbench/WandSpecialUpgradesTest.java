@@ -9,6 +9,7 @@ import java.util.List;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 
+import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import org.fentanylsolutions.uraltezauber.api.wand.BuiltInWandUpgrades;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
@@ -130,5 +131,26 @@ public class WandSpecialUpgradesTest {
             wandItem.getSpellModifiers(wand)
                 .get(BuiltInSpellModifiers.BLAST_RADIUS),
             0.00001);
+    }
+
+    @Test
+    public void onlyNeutralWandsReceiveTheNonElementalUpgradeBonus() {
+        int oldNoviceLimit = GameplayConfig.noviceWandUpgradeLimit;
+        int oldNeutralBonus = GameplayConfig.nonElementalWandUpgradeBonus;
+        try {
+            GameplayConfig.noviceWandUpgradeLimit = 3;
+            GameplayConfig.nonElementalWandUpgradeBonus = 3;
+            ItemStack neutralStack = new ItemStack(ModItems.NOVICE_WAND);
+            WandItem neutralWand = (WandItem) neutralStack.getItem();
+            ItemStack fireStack = new ItemStack(
+                ModItems.getWand(org.fentanylsolutions.uraltezauber.api.spell.SpellTier.NOVICE, SpellElement.FIRE));
+            WandItem fireWand = (WandItem) fireStack.getItem();
+
+            assertEquals(6, WandSpecialUpgrades.totalLimit(neutralStack, neutralWand));
+            assertEquals(3, WandSpecialUpgrades.totalLimit(fireStack, fireWand));
+        } finally {
+            GameplayConfig.noviceWandUpgradeLimit = oldNoviceLimit;
+            GameplayConfig.nonElementalWandUpgradeBonus = oldNeutralBonus;
+        }
     }
 }

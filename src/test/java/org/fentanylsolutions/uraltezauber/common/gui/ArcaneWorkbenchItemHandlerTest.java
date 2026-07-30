@@ -8,7 +8,9 @@ import static org.junit.Assert.assertSame;
 
 import net.minecraft.item.ItemStack;
 
+import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
+import org.fentanylsolutions.uraltezauber.common.item.ItemMagicCrystal;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityArcaneWorkbench;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
@@ -43,6 +45,16 @@ public class ArcaneWorkbenchItemHandlerTest {
             assertEquals(3, crystals.stackSize);
 
             handler.extractItem(TileEntityArcaneWorkbench.CRYSTAL_SLOT, 3, false);
+            assertNull(
+                handler.insertItem(
+                    TileEntityArcaneWorkbench.CRYSTAL_SLOT,
+                    ModItems.MAGIC_CRYSTAL.createStack(SpellElement.FIRE),
+                    false));
+            assertEquals(
+                ItemMagicCrystal.metadataFor(SpellElement.FIRE),
+                handler.getStackInSlot(TileEntityArcaneWorkbench.CRYSTAL_SLOT)
+                    .getItemDamage());
+            handler.extractItem(TileEntityArcaneWorkbench.CRYSTAL_SLOT, 1, false);
             assertNull(
                 handler.insertItem(
                     TileEntityArcaneWorkbench.CRYSTAL_SLOT,

@@ -26,6 +26,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/gui/spell_charge_meter.png` | `common/src/main/resources/assets/ebwizardry/textures/gui/spell_charge_meter.png` | Namespace/path only |
 | `textures/gui/spell_book_novice.png`, `textures/gui/spell_book_apprentice.png`, `textures/gui/spell_book_advanced.png`, `textures/gui/spell_book_master.png` | Matching files under `common/src/main/resources/assets/ebwizardry/textures/gui/` | Namespace/path only |
 | `textures/items/magic_crystal.png` | `common/src/main/resources/assets/ebwizardry/textures/item/magic_crystal.png` | Namespace/path only |
+| `textures/items/magic_crystal_earth.png`, `magic_crystal_fire.png`, `magic_crystal_healing.png`, `magic_crystal_ice.png`, `magic_crystal_lightning.png`, `magic_crystal_necromancy.png`, `magic_crystal_sorcery.png` | Matching files under `common/src/main/resources/assets/ebwizardry/textures/item/` | Namespace/path only |
 | `textures/items/crystal_shard.png` | `common/src/main/resources/assets/ebwizardry/textures/item/magic_crystal_shard.png` | Namespace/path only |
 | `textures/items/grand_crystal.png` | `common/src/main/resources/assets/ebwizardry/textures/item/magic_crystal_grand.png` | Namespace/path only |
 | `textures/items/spell_book.png` | `common/src/main/resources/assets/ebwizardry/textures/item/spell_book.png` | Namespace/path only |
@@ -37,6 +38,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/items/wand_apprentice.png` | `common/src/main/resources/assets/ebwizardry/textures/item/wand_apprentice.png` | Namespace/path only |
 | `textures/items/wand_advanced.png` | `common/src/main/resources/assets/ebwizardry/textures/item/wand_advanced.png` | Namespace/path only |
 | `textures/items/wand_master.png` | `common/src/main/resources/assets/ebwizardry/textures/item/wand_master.png` | Namespace/path only |
+| `textures/items/wand_{novice,apprentice,advanced,master}_{earth,fire,healing,ice,lightning,necromancy,sorcery}.png` | Matching files under `common/src/main/resources/assets/ebwizardry/textures/item/` | Namespace/path only |
 | `textures/items/arcane_tome.png` | `common/src/main/resources/assets/ebwizardry/textures/item/arcane_tome.png` | Namespace/path only |
 | `textures/items/upgrade_storage.png`, `upgrade_siphon.png`, `upgrade_condenser.png`, `upgrade_range.png`, `upgrade_duration.png`, `upgrade_cooldown.png`, `upgrade_blast.png`, `upgrade_attunement.png`, `upgrade_melee.png` | Matching `common/src/main/resources/assets/ebwizardry/textures/item/*_upgrade.png` files | Namespace/path order adapted for 1.7 item naming |
 | `textures/blocks/arcane_workbench_top.png` | `common/src/main/resources/assets/ebwizardry/textures/block/arcane_workbench_top.png` | Namespace/path only |

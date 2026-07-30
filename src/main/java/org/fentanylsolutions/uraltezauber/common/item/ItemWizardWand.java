@@ -13,6 +13,7 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
+import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
@@ -34,7 +35,14 @@ import cpw.mods.fml.relauncher.SideOnly;
 
 abstract class ItemWizardWand extends Item implements WandItem {
 
+    private final SpellElement element;
+
     ItemWizardWand(String name) {
+        this(name, null);
+    }
+
+    ItemWizardWand(String name, SpellElement element) {
+        this.element = element;
         setMaxStackSize(1);
         setFull3D();
         setCreativeTab(CreativeTabs.tabTools);
@@ -103,8 +111,13 @@ abstract class ItemWizardWand extends Item implements WandItem {
     public abstract SpellTier getTier(ItemStack stack);
 
     @Override
+    public final SpellElement getElement(ItemStack stack) {
+        return element;
+    }
+
+    @Override
     public ItemStack createTierUpgradeStack(ItemStack stack, SpellTier targetTier) {
-        Item target = ModItems.getWand(targetTier);
+        Item target = ModItems.getWand(targetTier, element);
         return target == null ? null : new ItemStack(target);
     }
 
@@ -142,10 +155,25 @@ abstract class ItemWizardWand extends Item implements WandItem {
     }
 
     @Override
+    public String getItemStackDisplayName(ItemStack stack) {
+        String name = super.getItemStackDisplayName(stack);
+        return element == null ? name : SpellTranslations.elementFormatting(element) + name;
+    }
+
+    @Override
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack stack, EntityPlayer player, List<String> tooltip, boolean advanced) {
         int capacity = getManaCapacity(stack);
         int slotCount = getSpellSlotCount(stack);
+        if (element != null) {
+            int potencyBonus = (int) Math
+                .round((getTier(stack).ordinal() + 1) * GameplayConfig.elementalWandPotencyIncreasePerTier * 100);
+            tooltip.add(
+                EnumChatFormatting.DARK_GRAY + StatCollector.translateToLocalFormatted(
+                    "item.uraltezauber.wand.elemental_potency",
+                    potencyBonus,
+                    StatCollector.translateToLocal("element.uraltezauber." + element.getSerializedName())));
+        }
         tooltip.add(
             StatCollector
                 .translateToLocalFormatted("item.uraltezauber.wand.mana", WandData.getMana(stack, capacity), capacity));

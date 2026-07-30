@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 
+import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.api.wand.BuiltInWandUpgrades;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
@@ -79,6 +80,31 @@ public class WandTierUpgradesTest {
                 GameplayConfig.noviceWandManaCapacity,
                 WandData.getMana(result.getUpgradedWand(), GameplayConfig.apprenticeWandManaCapacity));
             assertEquals(0, WandData.getProgression(result.getUpgradedWand()));
+        } finally {
+            GameplayConfig.apprenticeWandProgressionRequirement = oldRequirement;
+        }
+    }
+
+    @Test
+    public void elementalTierUpgradePreservesAffinityAndExactState() {
+        int oldRequirement = GameplayConfig.apprenticeWandProgressionRequirement;
+        try {
+            GameplayConfig.apprenticeWandProgressionRequirement = 100;
+            ItemStack wand = new ItemStack(ModItems.getWand(SpellTier.NOVICE, SpellElement.FIRE));
+            WandItem novice = (WandItem) wand.getItem();
+            WandData.setMana(wand, novice.getManaCapacity(wand), SLOTS, 321);
+            WandData.setProgression(wand, novice.getManaCapacity(wand), SLOTS, 125);
+
+            WandTierUpgradeResult result = WandTierUpgrades
+                .upgrade(null, wand, ModItems.ARCANE_TOME.createStack(SpellTier.APPRENTICE));
+
+            assertTrue(result.isSuccess());
+            ItemStack upgraded = result.getUpgradedWand();
+            assertSame(ModItems.getWand(SpellTier.APPRENTICE, SpellElement.FIRE), upgraded.getItem());
+            WandItem apprentice = (WandItem) upgraded.getItem();
+            assertEquals(SpellElement.FIRE, apprentice.getElement(upgraded));
+            assertEquals(321, WandData.getMana(upgraded, apprentice.getManaCapacity(upgraded)));
+            assertEquals(25, WandData.getProgression(upgraded));
         } finally {
             GameplayConfig.apprenticeWandProgressionRequirement = oldRequirement;
         }

@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
@@ -14,6 +15,8 @@ import org.fentanylsolutions.uraltezauber.api.ownership.AllianceProvider;
 import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 import org.fentanylsolutions.uraltezauber.api.protection.BlockInteractionProvider;
 import org.fentanylsolutions.uraltezauber.api.protection.SpellProtectionProvider;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.ContinuousSpellSessionStart;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
@@ -24,6 +27,7 @@ import org.fentanylsolutions.uraltezauber.api.wand.WandUpgradeRegistry;
 import org.fentanylsolutions.uraltezauber.common.casting.ContinuousSpellSessions;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.damage.SpellDamageImmunities;
+import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.ownership.SpellRelations;
 import org.fentanylsolutions.uraltezauber.common.protection.BlockInteractions;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellProtections;
@@ -80,6 +84,21 @@ public final class UralteZauberAPI {
     public static void registerWandUpgrade(ResourceLocation id, ItemStack displayStack) {
         WandUpgradeRegistry.register(id);
         WandUpgradeRegistry.bindDisplayStack(id, displayStack);
+    }
+
+    /**
+     * Returns one of Uralte Zauber's built-in wands. A {@code null} or magic
+     * element selects the neutral wand for that tier.
+     */
+    public static Item getBuiltInWand(SpellTier tier, SpellElement element) {
+        return ModItems.getWand(tier, element);
+    }
+
+    /**
+     * Creates one built-in magic-crystal subtype for recipes or displays.
+     */
+    public static ItemStack createBuiltInMagicCrystal(SpellElement element) {
+        return ModItems.MAGIC_CRYSTAL.createStack(element);
     }
 
     /**

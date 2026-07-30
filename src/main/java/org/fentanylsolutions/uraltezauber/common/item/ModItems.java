@@ -1,9 +1,14 @@
 package org.fentanylsolutions.uraltezauber.common.item;
 
+import java.util.EnumMap;
+import java.util.Map;
+
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.oredict.ShapedOreRecipe;
 
+import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.api.wand.BuiltInWandUpgrades;
 import org.fentanylsolutions.uraltezauber.api.wand.WandUpgradeRegistry;
@@ -20,6 +25,7 @@ public final class ModItems {
     public static final Item APPRENTICE_WAND = new ItemApprenticeWand();
     public static final Item ADVANCED_WAND = new ItemAdvancedWand();
     public static final Item MASTER_WAND = new ItemMasterWand();
+    private static final Map<SpellTier, Map<SpellElement, Item>> ELEMENTAL_WANDS = createElementalWands();
     public static final ItemArcaneTome ARCANE_TOME = new ItemArcaneTome();
     public static final ItemWandUpgrade STORAGE_UPGRADE = new ItemWandUpgrade("storage", BuiltInWandUpgrades.STORAGE);
     public static final ItemWandUpgrade SIPHON_UPGRADE = new ItemWandUpgrade("siphon", BuiltInWandUpgrades.SIPHON);
@@ -43,7 +49,7 @@ public final class ModItems {
     public static final Item BLANK_SCROLL = new ItemBlankScroll();
     public static final Item IDENTIFICATION_SCROLL = new ItemIdentificationScroll();
     public static final Item CRYSTAL_SHARD = new ItemCrystalShard();
-    public static final Item MAGIC_CRYSTAL = new ItemMagicCrystal();
+    public static final ItemMagicCrystal MAGIC_CRYSTAL = new ItemMagicCrystal();
     public static final Item GRAND_CRYSTAL = new ItemGrandCrystal();
 
     static {
@@ -69,6 +75,7 @@ public final class ModItems {
         GameRegistry.registerItem(APPRENTICE_WAND, "apprentice_wand");
         GameRegistry.registerItem(ADVANCED_WAND, "advanced_wand");
         GameRegistry.registerItem(MASTER_WAND, "master_wand");
+        registerElementalWands();
         GameRegistry.registerItem(ARCANE_TOME, "arcane_tome");
         GameRegistry.registerItem(STORAGE_UPGRADE, "storage_upgrade");
         GameRegistry.registerItem(SIPHON_UPGRADE, "siphon_upgrade");
@@ -87,6 +94,7 @@ public final class ModItems {
         GameRegistry.registerItem(MAGIC_CRYSTAL, "magic_crystal");
         GameRegistry.registerItem(GRAND_CRYSTAL, "grand_crystal");
         GameRegistry.addShapelessRecipe(new ItemStack(BLANK_SCROLL), Items.paper, Items.string);
+        registerElementalWandRecipes();
     }
 
     public static Item getWand(SpellTier tier) {
@@ -96,6 +104,59 @@ public final class ModItems {
             case ADVANCED -> ADVANCED_WAND;
             case MASTER -> MASTER_WAND;
         };
+    }
+
+    public static Item getWand(SpellTier tier, SpellElement element) {
+        if (element == null || element == SpellElement.MAGIC) {
+            return getWand(tier);
+        }
+        Map<SpellElement, Item> tierWands = ELEMENTAL_WANDS.get(tier);
+        return tierWands == null ? null : tierWands.get(element);
+    }
+
+    private static Map<SpellTier, Map<SpellElement, Item>> createElementalWands() {
+        Map<SpellTier, Map<SpellElement, Item>> wands = new EnumMap<>(SpellTier.class);
+        for (SpellTier tier : SpellTier.values()) {
+            Map<SpellElement, Item> byElement = new EnumMap<>(SpellElement.class);
+            for (SpellElement element : SpellElement.values()) {
+                if (element != SpellElement.MAGIC) {
+                    byElement.put(element, new ItemElementalWand(tier, element));
+                }
+            }
+            wands.put(tier, byElement);
+        }
+        return wands;
+    }
+
+    private static void registerElementalWands() {
+        for (SpellTier tier : SpellTier.values()) {
+            for (SpellElement element : SpellElement.values()) {
+                if (element != SpellElement.MAGIC) {
+                    GameRegistry.registerItem(
+                        getWand(tier, element),
+                        tier.getSerializedName() + "_" + element.getSerializedName() + "_wand");
+                }
+            }
+        }
+    }
+
+    private static void registerElementalWandRecipes() {
+        for (SpellElement element : SpellElement.values()) {
+            if (element != SpellElement.MAGIC) {
+                GameRegistry.addRecipe(
+                    new ShapedOreRecipe(
+                        new ItemStack(getWand(SpellTier.NOVICE, element)),
+                        "  C",
+                        " S ",
+                        "G  ",
+                        'C',
+                        MAGIC_CRYSTAL.createStack(element),
+                        'S',
+                        "stickWood",
+                        'G',
+                        "nuggetGold"));
+            }
+        }
     }
 
     private ModItems() {}
