@@ -67,5 +67,14 @@ public final class SnareEffects {
         }
     }
 
+    public static void spawnDartLeaf(double x, double y, double z, int lifetime) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        World world = minecraft.theWorld;
+        if (world != null && LEAF_ICONS[0] != null) {
+            IIcon icon = LEAF_ICONS[world.rand.nextInt(LEAF_ICONS.length)];
+            minecraft.effectRenderer.addEffect(new EntityDartLeafFX(world, x, y, z, lifetime, icon));
+        }
+    }
+
     private SnareEffects() {}
 }

@@ -32,10 +32,12 @@ import org.fentanylsolutions.uraltezauber.client.particle.ThunderboltEffects;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBlank;
 import org.fentanylsolutions.uraltezauber.client.render.RenderHealBuff;
 import org.fentanylsolutions.uraltezauber.client.render.RenderLightningArc;
+import org.fentanylsolutions.uraltezauber.client.render.RenderMagicArrow;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicMissile;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSmokeBomb;
 import org.fentanylsolutions.uraltezauber.client.render.RenderZombieMinion;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenchRenderer;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySmokeBomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpellSnowball;
@@ -92,6 +94,16 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntitySmokeBomb.class, new RenderSmokeBomb());
         RenderingRegistry.registerEntityRenderingHandler(EntitySpellSnowball.class, new RenderSnowball(Items.snowball));
         RenderingRegistry.registerEntityRenderingHandler(EntityThunderbolt.class, new RenderBlank());
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityDart.class,
+            new RenderMagicArrow(
+                new ResourceLocation(UralteZauber.MODID, "textures/entity/dart.png"),
+                false,
+                8,
+                2,
+                16,
+                5,
+                true));
         RenderingRegistry.registerEntityRenderingHandler(EntityZombieMinion.class, new RenderZombieMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntityLightningArcFX.class, new RenderLightningArc());
         RenderingRegistry.registerEntityRenderingHandler(EntityHealBuffFX.class, new RenderHealBuff());
@@ -175,6 +187,14 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void spawnThunderboltImpact(EntityThunderbolt thunderbolt) {
         ThunderboltEffects.spawnImpact(thunderbolt);
+    }
+
+    @Override
+    public void spawnDartTrail(EntityDart dart) {
+        double x = dart.posX + (dart.worldObj.rand.nextDouble() - 0.5) * dart.width;
+        double y = dart.posY + dart.worldObj.rand.nextDouble() * dart.height;
+        double z = dart.posZ + (dart.worldObj.rand.nextDouble() - 0.5) * dart.width;
+        SnareEffects.spawnDartLeaf(x, y, z, 10 + dart.worldObj.rand.nextInt(5));
     }
 
     @Override

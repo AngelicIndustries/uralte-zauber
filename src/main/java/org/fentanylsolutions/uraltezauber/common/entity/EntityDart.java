@@ -1,0 +1,133 @@
+package org.fentanylsolutions.uraltezauber.common.entity;
+
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.World;
+
+import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
+
+import io.netty.buffer.ByteBuf;
+
+public final class EntityDart extends EntityMagicArrow {
+
+    private static final String DAMAGE_KEY = "damage";
+    private static final String DURATION_KEY = "effectDuration";
+    private static final String STRENGTH_KEY = "effectStrength";
+    private static final String ENTITY_HIT_SOUND = UralteZauber.MODID + ":entity.dart.hit";
+    private static final String BLOCK_HIT_SOUND = UralteZauber.MODID + ":entity.dart.hit_block";
+
+    private float damage;
+    private int effectDuration;
+    private int effectStrength;
+
+    public EntityDart(World world) {
+        super(world);
+    }
+
+    public EntityDart(World world, EntityLivingBase caster, float damage, int effectDuration, int effectStrength) {
+        super(world, caster);
+        this.damage = requireNonNegativeFinite(damage);
+        this.effectDuration = requireNonNegative(effectDuration, DURATION_KEY);
+        this.effectStrength = requireNonNegative(effectStrength, STRENGTH_KEY);
+    }
+
+    @Override
+    protected ResourceLocation getSpellId() {
+        return SpellIds.DART;
+    }
+
+    @Override
+    protected float getSpellDamage() {
+        return damage;
+    }
+
+    @Override
+    protected void onLivingHit(EntityLivingBase target) {
+        target.addPotionEffect(new PotionEffect(Potion.weakness.id, effectDuration, effectStrength));
+        playSound(ENTITY_HIT_SOUND, 1, impactPitch());
+    }
+
+    @Override
+    protected void onBlockHit(MovingObjectPosition hit) {
+        if (!worldObj.isRemote) {
+            playSound(BLOCK_HIT_SOUND, 1, impactPitch());
+        }
+    }
+
+    @Override
+    protected void tickInAir() {
+        if (worldObj.isRemote) {
+            UralteZauber.proxy.spawnDartTrail(this);
+        }
+    }
+
+    @Override
+    protected void tickInGround() {
+        if (getTicksInGround() > 60) {
+            setDead();
+        }
+    }
+
+    @Override
+    protected void writeSpellData(NBTTagCompound compound) {
+        compound.setFloat(DAMAGE_KEY, damage);
+        compound.setInteger(DURATION_KEY, effectDuration);
+        compound.setInteger(STRENGTH_KEY, effectStrength);
+    }
+
+    @Override
+    protected void readSpellData(NBTTagCompound compound) {
+        damage = requireNonNegativeFinite(compound.getFloat(DAMAGE_KEY));
+        effectDuration = requireNonNegative(compound.getInteger(DURATION_KEY), DURATION_KEY);
+        effectStrength = requireNonNegative(compound.getInteger(STRENGTH_KEY), STRENGTH_KEY);
+    }
+
+    @Override
+    protected void writeSpellSpawnData(ByteBuf buffer) {
+        buffer.writeFloat(damage);
+        buffer.writeInt(effectDuration);
+        buffer.writeInt(effectStrength);
+    }
+
+    @Override
+    protected void readSpellSpawnData(ByteBuf buffer) {
+        damage = requireNonNegativeFinite(buffer.readFloat());
+        effectDuration = requireNonNegative(buffer.readInt(), DURATION_KEY);
+        effectStrength = requireNonNegative(buffer.readInt(), STRENGTH_KEY);
+    }
+
+    float getResolvedDamage() {
+        return damage;
+    }
+
+    int getResolvedEffectDuration() {
+        return effectDuration;
+    }
+
+    int getResolvedEffectStrength() {
+        return effectStrength;
+    }
+
+    private float impactPitch() {
+        return 1.2F / (rand.nextFloat() * 0.2F + 0.9F);
+    }
+
+    private static float requireNonNegativeFinite(float value) {
+        if (!Float.isFinite(value) || value < 0) {
+            throw new IllegalArgumentException(DAMAGE_KEY + " must be a non-negative finite number");
+        }
+        return value;
+    }
+
+    private static int requireNonNegative(int value, String name) {
+        if (value < 0) {
+            throw new IllegalArgumentException(name + " must be non-negative");
+        }
+        return value;
+    }
+}

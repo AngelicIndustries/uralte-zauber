@@ -99,6 +99,28 @@
       "minecraft:dig/grass4"
     ]
   },
+  "spell.dart": {
+    "category": "player",
+    "sounds": [
+      "minecraft:random/bow"
+    ]
+  },
+  "entity.dart.hit": {
+    "category": "neutral",
+    "sounds": [
+      "minecraft:damage/hit1",
+      "minecraft:damage/hit2",
+      "minecraft:damage/hit3"
+    ]
+  },
+  "entity.dart.hit_block": {
+    "category": "neutral",
+    "sounds": [
+      "minecraft:random/bowhit1",
+      "minecraft:random/bowhit2",
+      "minecraft:random/bowhit3"
+    ]
+  },
   "spell.heal": {
     "category": "player",
     "sounds": [

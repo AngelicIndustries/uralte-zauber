@@ -20,6 +20,7 @@ public final class SpellIds {
     public static final ResourceLocation SUMMON_ZOMBIE = id("summon_zombie");
     public static final ResourceLocation MIND_TRICK = id("mind_trick");
     public static final ResourceLocation SNARE = id("snare");
+    public static final ResourceLocation DART = id("dart");
     public static final ResourceLocation HEAL = id("heal");
     public static final ResourceLocation TELEKINESIS = id("telekinesis");
     public static final ResourceLocation FLAME_RAY = id("flame_ray");
