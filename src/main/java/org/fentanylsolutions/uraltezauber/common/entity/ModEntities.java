@@ -17,6 +17,7 @@ public final class ModEntities {
     private static final int MAGIC_FIREBALL_ID = 6;
     private static final int LARGE_MAGIC_FIREBALL_ID = 7;
     private static final int FIREBOMB_ID = 8;
+    private static final int FIRE_SIGIL_ID = 9;
 
     public static void register() {
         EntityRegistry.registerModEntity(
@@ -91,6 +92,8 @@ public final class ModEntities {
             64,
             PROJECTILE_UPDATE_FREQUENCY,
             true);
+        EntityRegistry
+            .registerModEntity(EntityFireSigil.class, "fire_sigil", FIRE_SIGIL_ID, UralteZauber.MODID, 160, 10, false);
     }
 
     private ModEntities() {}

@@ -15,6 +15,7 @@ public final class BuiltInSpellProperties {
     public static final SpellPropertyKey<Double> RANGE = nonNegativeDouble("range");
     public static final SpellPropertyKey<Double> KNOCKBACK_STRENGTH = nonNegativeDouble("knockback_strength");
     public static final SpellPropertyKey<Double> BLAST_RADIUS = nonNegativeDouble("blast_radius");
+    public static final SpellPropertyKey<Double> EFFECT_RADIUS = nonNegativeDouble("effect_radius");
     public static final SpellPropertyKey<Integer> BURN_DURATION = nonNegativeInteger("burn_duration");
     public static final SpellPropertyKey<Integer> EFFECT_DURATION = nonNegativeInteger("effect_duration");
     public static final SpellPropertyKey<Integer> DURATION = nonNegativeInteger("duration");
@@ -35,6 +36,7 @@ public final class BuiltInSpellProperties {
         registry.register(RANGE);
         registry.register(KNOCKBACK_STRENGTH);
         registry.register(BLAST_RADIUS);
+        registry.register(EFFECT_RADIUS);
         registry.register(BURN_DURATION);
         registry.register(EFFECT_DURATION);
         registry.register(DURATION);

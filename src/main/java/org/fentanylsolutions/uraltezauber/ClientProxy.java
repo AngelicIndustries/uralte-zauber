@@ -41,6 +41,7 @@ import org.fentanylsolutions.uraltezauber.client.render.FirebombShockwaves;
 import org.fentanylsolutions.uraltezauber.client.render.MagicLightHighlights;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBlank;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBomb;
+import org.fentanylsolutions.uraltezauber.client.render.RenderFireSigil;
 import org.fentanylsolutions.uraltezauber.client.render.RenderHealBuff;
 import org.fentanylsolutions.uraltezauber.client.render.RenderLightningArc;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicArrow;
@@ -51,6 +52,7 @@ import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenc
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityMagicLightRenderer;
 import org.fentanylsolutions.uraltezauber.client.render.TransportationMarkers;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityFireSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLargeMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
@@ -127,6 +129,7 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(
             EntityFirebomb.class,
             new RenderBomb(new ResourceLocation(UralteZauber.MODID, "textures/items/firebomb.png"), 0.6F));
+        RenderingRegistry.registerEntityRenderingHandler(EntityFireSigil.class, new RenderFireSigil());
         RenderingRegistry.registerEntityRenderingHandler(EntitySpellSnowball.class, new RenderSnowball(Items.snowball));
         RenderingRegistry.registerEntityRenderingHandler(EntityThunderbolt.class, new RenderBlank());
         RenderingRegistry.registerEntityRenderingHandler(

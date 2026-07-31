@@ -37,13 +37,15 @@ public abstract class RaySpellBehavior implements SpellBehavior {
             return false;
         }
 
-        SpellRayTrace trace = RayCasting.trace(
-            context.getOrigin(),
-            range,
-            hitLiquids(),
-            ignoreUncollidables(),
-            aimAssist(),
-            ignoreLivingEntities());
+        SpellRayTrace trace = blocksOnly()
+            ? RayCasting.traceBlocks(context.getOrigin(), range, hitLiquids(), ignoreUncollidables())
+            : RayCasting.trace(
+                context.getOrigin(),
+                range,
+                hitLiquids(),
+                ignoreUncollidables(),
+                aimAssist(),
+                ignoreLivingEntities());
         MovingObjectPosition hit = trace.getHit();
         boolean succeeded;
         if (hit == null || hit.typeOfHit == MovingObjectPosition.MovingObjectType.MISS) {
@@ -80,6 +82,11 @@ public abstract class RaySpellBehavior implements SpellBehavior {
     }
 
     protected boolean ignoreLivingEntities() {
+        return false;
+    }
+
+    /** Uses Wizardry's block-only ray, allowing all entities to be targeted through. */
+    protected boolean blocksOnly() {
         return false;
     }
 

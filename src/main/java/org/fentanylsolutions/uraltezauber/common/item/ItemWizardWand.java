@@ -22,6 +22,7 @@ import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.api.wand.WandUpgradeData;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicConstruct;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellTranslations;
@@ -59,6 +60,13 @@ abstract class ItemWizardWand extends Item implements WandItem {
             UralteZauberNetwork.requestHeldWandCast();
         }
         return stack;
+    }
+
+    @Override
+    public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side,
+        float hitX, float hitY, float hitZ) {
+        return player.isSneaking()
+            && EntityMagicConstruct.dispelPermanentAt(player, world, x + hitX, y + hitY, z + hitZ);
     }
 
     @Override

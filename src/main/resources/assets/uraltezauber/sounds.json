@@ -231,5 +231,17 @@
     "sounds": [
       "uraltezauber:combust"
     ]
+  },
+  "spell.fire_sigil": {
+    "category": "player",
+    "sounds": [
+      "minecraft:fire/ignite"
+    ]
+  },
+  "entity.fire_sigil.trigger": {
+    "category": "neutral",
+    "sounds": [
+      "uraltezauber:combust"
+    ]
   }
 }
