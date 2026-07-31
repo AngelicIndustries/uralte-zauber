@@ -86,6 +86,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/entity/fire_sigil.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/fire_sigil.png` | Namespace/path only |
 | `textures/spells/frost_sigil.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/frost_sigil.png` | Namespace/path only |
 | `textures/entity/frost_sigil.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/frost_sigil.png` | Namespace/path only |
+| `textures/spells/lightning_ray.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/lightning_ray.png` | Namespace/path only |
 | `textures/spells/firebolt.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/firebolt.png` | Namespace/path only |
 | `textures/entity/firebolt.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/firebolt.png` | Namespace/path only |
 | `textures/spells/pocket_furnace.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/pocket_furnace.png` | Namespace/path only |
@@ -105,6 +106,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `sounds/conjure.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/conjure.ogg` | Namespace/path only |
 | `sounds/flames_start.ogg`, `sounds/flames_loop.ogg`, `sounds/flames_end.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/flames_start.ogg`, `common/src/main/resources/assets/ebwizardry/sounds/flames_loop.ogg`, `common/src/main/resources/assets/ebwizardry/sounds/flames_end.ogg` | Namespace/path only |
 | `sounds/frost_start.ogg`, `sounds/frost_loop.ogg`, `sounds/frost_end.ogg` | Matching files under `common/src/main/resources/assets/ebwizardry/sounds/` | Namespace/path only |
+| `sounds/lightning_ray_start.ogg`, `sounds/lightning_ray_loop.ogg`, `sounds/lightning_ray_end.ogg` | Matching files under `common/src/main/resources/assets/ebwizardry/sounds/` | Namespace/path only |
 | `sounds/freeze.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/freeze.ogg` | Namespace/path only; used for the snow-golem dissolve cue as in the official Ice Giant despawn |
 | `sounds/select.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/select.ogg` | Namespace/path only |
 | `sounds/spellbind.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/spellbind.ogg` | Namespace/path only |

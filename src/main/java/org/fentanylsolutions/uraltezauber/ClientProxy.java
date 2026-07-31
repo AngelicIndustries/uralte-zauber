@@ -33,6 +33,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.FrostRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HealEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.IceShardEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LeapEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.LightningRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MagicMissileEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MindTrickEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MinionEffects;
@@ -407,6 +408,8 @@ public class ClientProxy extends CommonProxy {
                 if (entity instanceof net.minecraft.entity.EntityLivingBase living) {
                     if (SpellIds.HEAL.equals(effectId)) {
                         HealEffects.spawn(living);
+                    } else if (SpellIds.LIGHTNING_RAY.equals(effectId)) {
+                        LightningRayEffects.spawnImpact(living);
                     } else if (SpellIds.CURE_EFFECTS.equals(effectId)) {
                         CureEffectsEffects.spawn(living);
                     } else if (SpellIds.MIND_TRICK.equals(effectId)) {

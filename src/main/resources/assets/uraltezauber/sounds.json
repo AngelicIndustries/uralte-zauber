@@ -252,6 +252,24 @@
       "uraltezauber:frost_end"
     ]
   },
+  "spell.lightning_ray.start": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:lightning_ray_start"
+    ]
+  },
+  "spell.lightning_ray.loop": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:lightning_ray_loop"
+    ]
+  },
+  "spell.lightning_ray.end": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:lightning_ray_end"
+    ]
+  },
   "spell.transportation": {
     "category": "player",
     "sounds": [
