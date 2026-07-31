@@ -3,10 +3,8 @@ package org.fentanylsolutions.uraltezauber.common.item;
 import java.util.EnumMap;
 import java.util.Map;
 
-import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraftforge.oredict.ShapedOreRecipe;
 
 import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
@@ -93,8 +91,6 @@ public final class ModItems {
         GameRegistry.registerItem(CRYSTAL_SHARD, "crystal_shard");
         GameRegistry.registerItem(MAGIC_CRYSTAL, "magic_crystal");
         GameRegistry.registerItem(GRAND_CRYSTAL, "grand_crystal");
-        GameRegistry.addShapelessRecipe(new ItemStack(BLANK_SCROLL), Items.paper, Items.string);
-        registerElementalWandRecipes();
     }
 
     public static Item getWand(SpellTier tier) {
@@ -136,25 +132,6 @@ public final class ModItems {
                         getWand(tier, element),
                         tier.getSerializedName() + "_" + element.getSerializedName() + "_wand");
                 }
-            }
-        }
-    }
-
-    private static void registerElementalWandRecipes() {
-        for (SpellElement element : SpellElement.values()) {
-            if (element != SpellElement.MAGIC) {
-                GameRegistry.addRecipe(
-                    new ShapedOreRecipe(
-                        new ItemStack(getWand(SpellTier.NOVICE, element)),
-                        "  C",
-                        " S ",
-                        "G  ",
-                        'C',
-                        MAGIC_CRYSTAL.createStack(element),
-                        'S',
-                        "stickWood",
-                        'G',
-                        "nuggetGold"));
             }
         }
     }

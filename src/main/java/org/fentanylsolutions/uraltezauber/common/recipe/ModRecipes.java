@@ -1,0 +1,63 @@
+package org.fentanylsolutions.uraltezauber.common.recipe;
+
+import net.minecraft.init.Items;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.oredict.ShapedOreRecipe;
+
+import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
+import org.fentanylsolutions.uraltezauber.common.block.ModBlocks;
+import org.fentanylsolutions.uraltezauber.common.item.ItemMagicCrystal;
+import org.fentanylsolutions.uraltezauber.common.item.ModItems;
+
+import cpw.mods.fml.common.registry.GameRegistry;
+
+public final class ModRecipes {
+
+    private static boolean registered;
+
+    public static void register() {
+        if (registered) {
+            throw new IllegalStateException("Uralte Zauber recipes are already registered");
+        }
+        registered = true;
+
+        GameRegistry.addShapelessRecipe(new ItemStack(ModItems.BLANK_SCROLL), Items.paper, Items.string);
+        registerNoviceWands();
+        registerCrystalStorage();
+        GameRegistry.addShapelessRecipe(
+            new ItemStack(ModItems.CRYSTAL_SHARD, 9),
+            ModItems.MAGIC_CRYSTAL.createStack(SpellElement.MAGIC));
+    }
+
+    private static void registerNoviceWands() {
+        for (SpellElement element : SpellElement.values()) {
+            GameRegistry.addRecipe(
+                new ShapedOreRecipe(
+                    new ItemStack(ModItems.getWand(SpellTier.NOVICE, element)),
+                    "  C",
+                    " S ",
+                    "G  ",
+                    'C',
+                    ModItems.MAGIC_CRYSTAL.createStack(element),
+                    'S',
+                    "stickWood",
+                    'G',
+                    "nuggetGold"));
+        }
+    }
+
+    private static void registerCrystalStorage() {
+        for (SpellElement element : SpellElement.values()) {
+            int metadata = ItemMagicCrystal.metadataFor(element);
+            ItemStack crystal = ModItems.MAGIC_CRYSTAL.createStack(element);
+            GameRegistry
+                .addRecipe(new ItemStack(ModBlocks.CRYSTAL_BLOCK, 1, metadata), "CCC", "CCC", "CCC", 'C', crystal);
+            GameRegistry.addShapelessRecipe(
+                new ItemStack(ModItems.MAGIC_CRYSTAL, 9, metadata),
+                new ItemStack(ModBlocks.CRYSTAL_BLOCK, 1, metadata));
+        }
+    }
+
+    private ModRecipes() {}
+}

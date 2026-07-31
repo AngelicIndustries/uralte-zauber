@@ -34,6 +34,7 @@ import org.fentanylsolutions.uraltezauber.common.network.PacketPlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.network.PacketSpellGlyphData;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellEventHandler;
+import org.fentanylsolutions.uraltezauber.common.recipe.ModRecipes;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.behavior.BuiltInSpellBehaviors;
 import org.fentanylsolutions.uraltezauber.common.wand.WandUpgradeEventHandler;
@@ -61,6 +62,7 @@ public class CommonProxy {
         ModPotions.register();
         ModItems.register();
         ModBlocks.register();
+        ModRecipes.register();
         ModEntities.register();
         BuiltInSpellBehaviors.register();
         SpellDataManager.prepare(event.getModConfigurationDirectory());

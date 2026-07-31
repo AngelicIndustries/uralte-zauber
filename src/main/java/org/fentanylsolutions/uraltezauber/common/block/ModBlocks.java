@@ -10,6 +10,7 @@ import cpw.mods.fml.common.registry.GameRegistry;
 public final class ModBlocks {
 
     public static final Block ARCANE_WORKBENCH = new BlockArcaneWorkbench();
+    public static final Block CRYSTAL_BLOCK = new BlockCrystal();
     public static final Block SNARE = new BlockSnare();
 
     private static boolean registered;
@@ -20,6 +21,7 @@ public final class ModBlocks {
         }
         registered = true;
         GameRegistry.registerBlock(ARCANE_WORKBENCH, "arcane_workbench");
+        GameRegistry.registerBlock(CRYSTAL_BLOCK, ItemBlockCrystal.class, "crystal_block");
         GameRegistry.registerBlock(SNARE, "snare");
         GameRegistry.registerTileEntity(TileEntityArcaneWorkbench.class, "uraltezauber:arcane_workbench");
         GameRegistry.registerTileEntity(TileEntitySnare.class, "uraltezauber:snare");
