@@ -26,7 +26,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(24, snapshot.size());
+        Assert.assertEquals(25, snapshot.size());
         SpellDefinition magicMissile = snapshot.require(id("magic_missile"));
         Assert.assertEquals(SpellTier.NOVICE, magicMissile.getTier());
         Assert.assertEquals(SpellElement.MAGIC, magicMissile.getElement());
@@ -301,6 +301,30 @@ public class SpellDataLoaderTest {
                 .require(BuiltInSpellProperties.COOK_TIME));
         Assert.assertTrue(pocketFurnace.isAvailableFrom(SpellAvailability.NPCS));
         Assert.assertTrue(pocketFurnace.isAvailableFrom(SpellAvailability.DISPENSERS));
+
+        SpellDefinition frostRay = snapshot.require(id("frost_ray"));
+        Assert.assertEquals(SpellTier.APPRENTICE, frostRay.getTier());
+        Assert.assertEquals(SpellElement.ICE, frostRay.getElement());
+        Assert.assertEquals(5, frostRay.getManaCost());
+        Assert.assertEquals(0, frostRay.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(10),
+            frostRay.getBaseProperties()
+                .require(BuiltInSpellProperties.RANGE));
+        Assert.assertEquals(
+            Double.valueOf(3),
+            frostRay.getBaseProperties()
+                .require(BuiltInSpellProperties.DAMAGE));
+        Assert.assertEquals(
+            Integer.valueOf(200),
+            frostRay.getBaseProperties()
+                .require(BuiltInSpellProperties.EFFECT_DURATION));
+        Assert.assertEquals(
+            Integer.valueOf(0),
+            frostRay.getBaseProperties()
+                .require(BuiltInSpellProperties.EFFECT_STRENGTH));
+        Assert.assertTrue(frostRay.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertTrue(frostRay.isAvailableFrom(SpellAvailability.DISPENSERS));
     }
 
     @Test
@@ -310,7 +334,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("256ce910788ffb3b7d8a4f933ce0aaed134c9f743ccd4c76980518c28acfc389", first.getHash());
+        Assert.assertEquals("bfb269744a64a1c8d2c8f37f0edda9debbebb39392d3502ef628e45209155d92", first.getHash());
     }
 
     @Test

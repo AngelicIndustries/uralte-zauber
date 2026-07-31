@@ -29,6 +29,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.FIRE_SIGIL, new FireSigilBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.FIREBOLT, new FireboltBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.POCKET_FURNACE, new PocketFurnaceBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.FROST_RAY, new FrostRayBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

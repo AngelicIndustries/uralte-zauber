@@ -29,6 +29,8 @@ public final class RaySpellEffects {
             spawnArc(minecraft, world, origin, direction, distance, targetEntityId);
         } else if (SpellIds.FLAME_RAY.equals(effectId)) {
             FlameRayEffects.spawn(origin, direction, distance);
+        } else if (SpellIds.FROST_RAY.equals(effectId)) {
+            FrostRayEffects.spawn(origin, direction, distance);
         } else if (SpellIds.FREEZE.equals(effectId) && MagicMissileEffects.sparkleIcons()[0] != null) {
             spawnFreeze(minecraft, world, origin, direction, distance);
         } else if (SpellIds.SNARE.equals(effectId)) {

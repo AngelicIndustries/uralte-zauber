@@ -27,6 +27,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.CureEffectsEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FireboltEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FirebombEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FlameRayEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.FrostRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HealEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LeapEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MagicMissileEffects;
@@ -115,6 +116,7 @@ public class ClientProxy extends CommonProxy {
             .register(ClientConnectionEvents.INSTANCE);
         MinecraftForge.EVENT_BUS.register(MagicMissileEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FlameRayEffects.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(FrostRayEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(SmokeBombEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(SnareEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(TransportationStoneEffects.INSTANCE);

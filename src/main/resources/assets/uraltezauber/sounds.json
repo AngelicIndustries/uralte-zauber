@@ -188,6 +188,24 @@
       "uraltezauber:flames_end"
     ]
   },
+  "spell.frost_ray.start": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:frost_start"
+    ]
+  },
+  "spell.frost_ray.loop": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:frost_loop"
+    ]
+  },
+  "spell.frost_ray.end": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:frost_end"
+    ]
+  },
   "spell.transportation": {
     "category": "player",
     "sounds": [

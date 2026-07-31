@@ -47,6 +47,10 @@ final class EntityMagicSparkleFX extends EntityFX {
     @Override
     public void onUpdate() {
         super.onUpdate();
+        if (!noClip && onGround) {
+            motionX /= 0.699999988079071D;
+            motionZ /= 0.699999988079071D;
+        }
         float age = Math.min(1, (float) particleAge / particleMaxAge);
         particleRed = mix(initialRed, fadeRed, age);
         particleGreen = mix(initialGreen, fadeGreen, age);
@@ -69,6 +73,11 @@ final class EntityMagicSparkleFX extends EntityFX {
 
     EntityMagicSparkleFX scale(float multiplier) {
         particleScale *= multiplier;
+        return this;
+    }
+
+    EntityMagicSparkleFX collideWithBlocks() {
+        noClip = false;
         return this;
     }
 
