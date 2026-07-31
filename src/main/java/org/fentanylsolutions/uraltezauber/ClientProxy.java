@@ -41,6 +41,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.PocketFurnaceEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.RaySpellEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.SmokeBombEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.SnareEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.SparkBombEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.ThunderboltEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.TransportationEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.TransportationStoneEffects;
@@ -74,6 +75,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityPocketFurnace;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySmokeBomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySnowGolemMinion;
+import org.fentanylsolutions.uraltezauber.common.entity.EntitySparkBomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpellSnowball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityThunderbolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityZombieMinion;
@@ -152,6 +154,9 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(
             EntityFirebomb.class,
             new RenderBomb(new ResourceLocation(UralteZauber.MODID, "textures/items/firebomb.png"), 0.6F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntitySparkBomb.class,
+            new RenderBomb(new ResourceLocation(UralteZauber.MODID, "textures/items/spark_bomb.png"), 0.6F));
         RenderingRegistry.registerEntityRenderingHandler(
             EntityFireSigil.class,
             new RenderSigil(new ResourceLocation(UralteZauber.MODID, "textures/entity/fire_sigil.png"), 0.6F));
@@ -422,13 +427,16 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
-    public void handleBombEffect(ResourceLocation effectId, double x, double y, double z, float blastMultiplier) {
+    public void handleBombEffect(ResourceLocation effectId, double x, double y, double z, float blastMultiplier,
+        int[] secondaryTargetIds) {
         Minecraft.getMinecraft()
             .func_152344_a(() -> {
                 if (SpellIds.SMOKE_BOMB.equals(effectId)) {
                     SmokeBombEffects.spawn(x, y, z, blastMultiplier);
                 } else if (SpellIds.FIREBOMB.equals(effectId)) {
                     FirebombEffects.spawn(x, y, z, blastMultiplier);
+                } else if (SpellIds.SPARK_BOMB.equals(effectId)) {
+                    SparkBombEffects.spawn(x, y, z, blastMultiplier, secondaryTargetIds);
                 }
             });
     }

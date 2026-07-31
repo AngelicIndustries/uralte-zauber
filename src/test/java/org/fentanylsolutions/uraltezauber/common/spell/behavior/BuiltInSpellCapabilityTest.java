@@ -90,6 +90,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.ICE_STATUE, new IceStatueBehavior());
         behaviors.put(SpellIds.FROST_SIGIL, new FrostSigilBehavior());
         behaviors.put(SpellIds.LIGHTNING_RAY, new LightningRayBehavior());
+        behaviors.put(SpellIds.SPARK_BOMB, new SparkBombBehavior());
         return behaviors;
     }
 

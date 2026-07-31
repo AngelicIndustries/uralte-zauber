@@ -30,6 +30,12 @@ public final class ModRecipes {
             Items.blaze_powder,
             Items.glass_bottle,
             Items.gunpowder);
+        GameRegistry.addShapelessRecipe(
+            new ItemStack(ModItems.SPARK_BOMB, 3),
+            ModItems.MAGIC_CRYSTAL.createStack(SpellElement.LIGHTNING),
+            ModItems.MAGIC_CRYSTAL.createStack(SpellElement.LIGHTNING),
+            Items.glass_bottle,
+            Items.gunpowder);
         registerNoviceWands();
         registerCrystalStorage();
         registerTransportationStone();

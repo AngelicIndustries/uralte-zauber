@@ -29,6 +29,7 @@ public final class BuiltInSpellProperties {
     public static final SpellPropertyKey<Integer> TELEPORT_COUNTDOWN = positiveInteger("teleport_countdown");
     public static final SpellPropertyKey<Integer> ITEMS_SMELTED = positiveInteger("items_smelted");
     public static final SpellPropertyKey<Integer> COOK_TIME = positiveInteger("cook_time");
+    public static final SpellPropertyKey<Integer> SECONDARY_MAX_TARGETS = nonNegativeInteger("secondary_max_targets");
 
     public static SpellPropertyRegistry createRegistry() {
         SpellPropertyRegistry registry = new SpellPropertyRegistry();
@@ -52,6 +53,7 @@ public final class BuiltInSpellProperties {
         registry.register(TELEPORT_COUNTDOWN);
         registry.register(ITEMS_SMELTED);
         registry.register(COOK_TIME);
+        registry.register(SECONDARY_MAX_TARGETS);
         return registry;
     }
 

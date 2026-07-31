@@ -270,6 +270,14 @@
       "uraltezauber:lightning_ray_end"
     ]
   },
+  "entity.spark_bomb.chain": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:arc1",
+      "uraltezauber:arc2",
+      "uraltezauber:arc3"
+    ]
+  },
   "spell.transportation": {
     "category": "player",
     "sounds": [
