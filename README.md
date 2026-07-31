@@ -21,6 +21,9 @@ Uralte Zauber is an unofficial, reimagining of Electroblob's Wizardry for Minecr
 Optional [ServerUtilities](https://github.com/GTNewHorizons/ServerUtilities) integration makes spells respect its
 teams, PvP settings, safe spawn, and claimed-chunk permissions.
 
+[Waila](https://github.com/GTNewHorizons/waila) is an optional dependency. Dedicated Waila integration is planned;
+WAILAPlugins and WailaHarvestability are included in the development runtime for compatibility testing.
+
 ## Building
 
 `./gradlew build`
