@@ -34,6 +34,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.RaySpellEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.SmokeBombEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.SnareEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.ThunderboltEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.TransportationEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.TransportationStoneEffects;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBlank;
 import org.fentanylsolutions.uraltezauber.client.render.RenderHealBuff;
@@ -257,6 +258,12 @@ public class ClientProxy extends CommonProxy {
                     SmokeBombEffects.spawn(x, y, z, blastMultiplier);
                 }
             });
+    }
+
+    @Override
+    public void handleTransportationEffect(int x, int y, int z, int dismountEntityId) {
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> TransportationEffects.spawn(x, y, z, dismountEntityId));
     }
 
     @Override

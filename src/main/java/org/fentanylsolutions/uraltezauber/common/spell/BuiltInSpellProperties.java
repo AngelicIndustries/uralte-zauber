@@ -22,6 +22,7 @@ public final class BuiltInSpellProperties {
     public static final SpellPropertyKey<Double> HEALTH = nonNegativeDouble("health");
     public static final SpellPropertyKey<Double> HORIZONTAL_SPEED = nonNegativeDouble("horizontal_speed");
     public static final SpellPropertyKey<Double> VERTICAL_SPEED = nonNegativeDouble("vertical_speed");
+    public static final SpellPropertyKey<Integer> TELEPORT_COUNTDOWN = positiveInteger("teleport_countdown");
 
     public static SpellPropertyRegistry createRegistry() {
         SpellPropertyRegistry registry = new SpellPropertyRegistry();
@@ -38,6 +39,7 @@ public final class BuiltInSpellProperties {
         registry.register(HEALTH);
         registry.register(HORIZONTAL_SPEED);
         registry.register(VERTICAL_SPEED);
+        registry.register(TELEPORT_COUNTDOWN);
         return registry;
     }
 

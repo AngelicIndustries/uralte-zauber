@@ -6,6 +6,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
+import org.fentanylsolutions.uraltezauber.common.transportation.TransportationTravel;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
@@ -64,6 +65,9 @@ public final class PlayerSpellEventHandler {
             SpellCasting.validateHeldItemCast(event.player);
             PlayerSpellData data = PlayerSpellData.get(event.player);
             if (data != null) {
+                if (event.player instanceof net.minecraft.entity.player.EntityPlayerMP serverPlayer) {
+                    TransportationTravel.tick(serverPlayer, data);
+                }
                 data.tick();
             }
         }

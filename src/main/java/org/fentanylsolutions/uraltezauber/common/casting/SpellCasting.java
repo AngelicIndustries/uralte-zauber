@@ -369,6 +369,9 @@ public final class SpellCasting {
             caster.clearItemInUse();
             return;
         }
+        if (session.completed) {
+            return;
+        }
 
         session.useTick++;
         if (session.useTick < session.chargeTicks) {
@@ -385,8 +388,12 @@ public final class SpellCasting {
                 session.spellId,
                 session.profile,
                 session.behavior);
-            finishWandCast(caster, session);
-            caster.clearItemInUse();
+            // A charged one-shot remains latched until the physical use key is
+            // released. Clearing item use here makes vanilla immediately invoke
+            // right click again while the key is still held, starting an
+            // unintended second cast.
+            session.completed = true;
+            UralteZauberNetwork.sendWandUseState(caster, session.spellId, session.chargeTicks, false);
             if (result.shouldNotifyPlayer()) {
                 sendFailure(caster, result);
             }
@@ -921,6 +928,7 @@ public final class SpellCasting {
         private int useTick;
         private int castingTick;
         private boolean started;
+        private boolean completed;
 
         private WandCastSession(ItemStack stack, WandItem wand, int capacity, int slotCount, int selectedSlot,
             ResourceLocation spellId, ResolvedSpellProfile profile, SpellBehavior behavior, int chargeTicks) {

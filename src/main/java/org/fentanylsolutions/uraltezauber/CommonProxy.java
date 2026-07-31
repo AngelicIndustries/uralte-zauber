@@ -147,6 +147,8 @@ public class CommonProxy {
 
     public void handleBombEffect(ResourceLocation effectId, double x, double y, double z, float blastMultiplier) {}
 
+    public void handleTransportationEffect(int x, int y, int z, int dismountEntityId) {}
+
     public void handleContinuousCastState(int casterEntityId, ResourceLocation spellId, boolean casting) {}
 
     public void handlePositionalContinuousCastState(UUID sessionId, ResourceLocation spellId, double x, double y,

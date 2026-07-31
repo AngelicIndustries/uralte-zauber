@@ -181,5 +181,17 @@
     "sounds": [
       "uraltezauber:flames_end"
     ]
+  },
+  "spell.transportation": {
+    "category": "player",
+    "sounds": [
+      "minecraft:portal/trigger"
+    ]
+  },
+  "spell.transportation.travel": {
+    "category": "player",
+    "sounds": [
+      "minecraft:portal/travel"
+    ]
   }
 }

@@ -26,7 +26,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(17, snapshot.size());
+        Assert.assertEquals(18, snapshot.size());
         SpellDefinition magicMissile = snapshot.require(id("magic_missile"));
         Assert.assertEquals(SpellTier.NOVICE, magicMissile.getTier());
         Assert.assertEquals(SpellElement.MAGIC, magicMissile.getElement());
@@ -157,6 +157,17 @@ public class SpellDataLoaderTest {
         Assert.assertEquals(SpellTier.APPRENTICE, cureEffects.getTier());
         Assert.assertEquals(10, cureEffects.getChargeUpTicks());
         Assert.assertEquals(25, cureEffects.getManaCost());
+
+        SpellDefinition transportation = snapshot.require(id("transportation"));
+        Assert.assertEquals(SpellTier.ADVANCED, transportation.getTier());
+        Assert.assertEquals(SpellElement.SORCERY, transportation.getElement());
+        Assert.assertEquals(100, transportation.getManaCost());
+        Assert.assertEquals(20, transportation.getChargeUpTicks());
+        Assert.assertEquals(100, transportation.getCooldownTicks());
+        Assert.assertEquals(
+            Integer.valueOf(75),
+            transportation.getBaseProperties()
+                .require(BuiltInSpellProperties.TELEPORT_COUNTDOWN));
     }
 
     @Test
@@ -166,7 +177,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("f239ee7f7670afd25af9ae44f5ede35d8c14c9aea438eec86c46c402507ea0d6", first.getHash());
+        Assert.assertEquals("2dbfc87dc4c8c73ad0611a93c5164d4122077482f24828e5efafad22c3a2cceb", first.getHash());
     }
 
     @Test

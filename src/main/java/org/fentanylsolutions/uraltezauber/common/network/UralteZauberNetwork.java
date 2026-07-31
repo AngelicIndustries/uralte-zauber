@@ -12,6 +12,7 @@ import net.minecraft.util.ResourceLocation;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
+import org.fentanylsolutions.uraltezauber.api.transportation.TransportationDestination;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.world.SpellGlyphData;
@@ -98,6 +99,11 @@ public final class UralteZauberNetwork {
             PacketPositionalContinuousCastState.class,
             NetworkProtocol.POSITIONAL_CONTINUOUS_CAST_STATE_PACKET_ID,
             Side.CLIENT);
+        CHANNEL.registerMessage(
+            PacketTransportationEffect.Handler.class,
+            PacketTransportationEffect.class,
+            NetworkProtocol.TRANSPORTATION_EFFECT_PACKET_ID,
+            Side.CLIENT);
         FMLCommonHandler.instance()
             .bus()
             .register(new UralteZauberNetwork());
@@ -182,6 +188,11 @@ public final class UralteZauberNetwork {
             return;
         }
         CHANNEL.sendTo(new PacketWandUseState(spellId, chargeTicks, active), caster);
+    }
+
+    public static void sendTransportationEffect(TransportationDestination destination, int dismountEntityId) {
+        CHANNEL
+            .sendToDimension(new PacketTransportationEffect(destination, dismountEntityId), destination.getDimension());
     }
 
     public static void syncPlayerData(EntityPlayer player) {

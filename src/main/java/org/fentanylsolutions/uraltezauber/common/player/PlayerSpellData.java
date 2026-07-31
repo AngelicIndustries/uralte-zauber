@@ -71,6 +71,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private ResourceLocation activeSpell;
     private int activeTicks;
     private int scrollCooldownTicks;
+    private int transportationCountdown;
 
     public static void register(EntityPlayer player) {
         if (get(player) == null) {
@@ -276,6 +277,31 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         return changed;
     }
 
+    public int getTransportationCountdown() {
+        return transportationCountdown;
+    }
+
+    public void startTransportationCountdown(int ticks) {
+        if (ticks <= 0) {
+            throw new IllegalArgumentException("Transportation countdown must be positive");
+        }
+        transportationCountdown = ticks;
+    }
+
+    /**
+     * Advances the transient transportation countdown.
+     *
+     * @return {@code true} exactly once, when travel should occur
+     */
+    public boolean tickTransportationCountdown() {
+        if (transportationCountdown <= 0) {
+            return false;
+        }
+        boolean ready = transportationCountdown == 1;
+        transportationCountdown--;
+        return ready;
+    }
+
     public ResourceLocation getActiveSpell() {
         return activeSpell;
     }
@@ -382,6 +408,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         activeSpell = null;
         activeTicks = 0;
         scrollCooldownTicks = 0;
+        transportationCountdown = 0;
     }
 
     void clearTransientState() {

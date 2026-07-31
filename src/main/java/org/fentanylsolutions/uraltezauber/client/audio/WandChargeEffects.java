@@ -29,6 +29,7 @@ public final class WandChargeEffects {
     private ResourceLocation spellId;
     private int chargeTicks;
     private ChargeSound sound;
+    private boolean awaitingRelease;
 
     public static void init() {
         FMLCommonHandler.instance()
@@ -41,10 +42,21 @@ public final class WandChargeEffects {
         if (!active) {
             this.spellId = null;
             this.chargeTicks = 0;
-            clearLocalWandUse();
+            Minecraft minecraft = Minecraft.getMinecraft();
+            EntityPlayer player = minecraft.thePlayer;
+            ItemStack held = player == null ? null : player.getHeldItem();
+            awaitingRelease = player != null && held != null
+                && held.getItem() instanceof WandItem
+                && player.isUsingItem()
+                && player.getItemInUse() == held
+                && minecraft.gameSettings.keyBindUseItem.getIsKeyPressed();
+            if (!awaitingRelease) {
+                clearLocalWandUse();
+            }
             return;
         }
 
+        awaitingRelease = false;
         Minecraft minecraft = Minecraft.getMinecraft();
         EntityPlayer player = minecraft.thePlayer;
         ItemStack held = player == null ? null : player.getHeldItem();
@@ -81,11 +93,27 @@ public final class WandChargeEffects {
 
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || spellId == null) {
+        if (event.phase != TickEvent.Phase.END) {
             return;
         }
-        EntityPlayer player = Minecraft.getMinecraft().thePlayer;
+        Minecraft minecraft = Minecraft.getMinecraft();
+        EntityPlayer player = minecraft.thePlayer;
         ItemStack held = player == null ? null : player.getHeldItem();
+        if (awaitingRelease) {
+            boolean stillHeld = player != null && held != null
+                && held.getItem() instanceof WandItem
+                && minecraft.gameSettings.keyBindUseItem.getIsKeyPressed();
+            if (!stillHeld) {
+                awaitingRelease = false;
+                clearLocalWandUse();
+            } else if (!player.isUsingItem() || player.getItemInUse() != held) {
+                player.setItemInUse(held, held.getMaxItemUseDuration());
+            }
+            return;
+        }
+        if (spellId == null) {
+            return;
+        }
         if (player == null || held == null
             || !(held.getItem() instanceof WandItem)
             || !player.isUsingItem()

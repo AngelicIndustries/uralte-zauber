@@ -399,6 +399,30 @@ public class PlayerSpellDataTest {
                 .hasKey("transportationDestinations", NBT.TAG_LIST));
     }
 
+    @Test
+    public void transportationCountdownIsTransientAndFiresExactlyOnce() {
+        PlayerSpellData data = new PlayerSpellData();
+        data.startTransportationCountdown(2);
+
+        assertEquals(2, data.getTransportationCountdown());
+        assertFalse(data.tickTransportationCountdown());
+        assertTrue(data.tickTransportationCountdown());
+        assertFalse(data.tickTransportationCountdown());
+        assertEquals(0, data.getTransportationCountdown());
+        assertFalse(
+            data.writeSyncData()
+                .hasKey("transportationCountdown"));
+
+        PlayerSpellData clone = new PlayerSpellData();
+        clone.copyDurableFrom(data);
+        assertEquals(0, clone.getTransportationCountdown());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void transportationCountdownMustBePositive() {
+        new PlayerSpellData().startTransportationCountdown(0);
+    }
+
     private static NBTTagList stringList(String... values) {
         NBTTagList list = new NBTTagList();
         for (String value : values) {
