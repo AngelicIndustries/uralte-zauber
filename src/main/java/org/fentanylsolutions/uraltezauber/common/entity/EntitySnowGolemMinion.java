@@ -41,6 +41,7 @@ public final class EntitySnowGolemMinion extends EntitySnowman
     private static final String ENTITY_NAME_KEY = "entity.uraltezauber.snow_golem_minion.name";
     private static final String NAMEPLATE_KEY = "entity.uraltezauber.summoned_creature.nameplate";
     private static final String NAMEPLATE_FALLBACK_KEY = "entity.uraltezauber.summoned_creature.nameplate_fallback";
+    private static final String DESPAWN_SOUND = UralteZauber.MODID + ":entity.snow_golem_minion.despawn";
     private static final int AMBIENT_PARTICLE_CHANCE = 8;
 
     private final SummonedCreatureData summonedData = new SummonedCreatureData(this);
@@ -64,6 +65,9 @@ public final class EntitySnowGolemMinion extends EntitySnowman
         if (!worldObj.isRemote && !summonedData.hasOwner()) {
             setDead();
             return;
+        }
+        if (!worldObj.isRemote && !isDead && summonedData.getRemainingLifetimeTicks() == TRANSITION_TICKS) {
+            playSound(DESPAWN_SOUND, 1, 1);
         }
         if (worldObj.isRemote) {
             if (ticksExisted == 1) {

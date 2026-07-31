@@ -21,6 +21,7 @@ public final class ModEntities {
     private static final int FIREBOLT_ID = 10;
     private static final int POCKET_FURNACE_ID = 11;
     private static final int SNOW_GOLEM_MINION_ID = 12;
+    private static final int ICE_SHARD_ID = 13;
 
     public static void register() {
         EntityRegistry.registerModEntity(
@@ -121,6 +122,14 @@ public final class ModEntities {
             80,
             3,
             false);
+        EntityRegistry.registerModEntity(
+            EntityIceShard.class,
+            "ice_shard",
+            ICE_SHARD_ID,
+            UralteZauber.MODID,
+            128,
+            PROJECTILE_UPDATE_FREQUENCY,
+            true);
     }
 
     private ModEntities() {}

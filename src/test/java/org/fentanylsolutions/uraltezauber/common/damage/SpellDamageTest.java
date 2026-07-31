@@ -6,11 +6,18 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.monster.EntitySnowman;
+import net.minecraft.entity.monster.EntityZombie;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.profiler.Profiler;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EntityDamageSourceIndirect;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldProvider;
+import net.minecraft.world.WorldSettings;
+import net.minecraft.world.WorldType;
+import net.minecraft.world.chunk.IChunkProvider;
 
 import org.fentanylsolutions.uraltezauber.api.damage.ISpellDamageSource;
 import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
@@ -64,6 +71,16 @@ public class SpellDamageTest {
         assertSame(projectile, ((EntityDamageSourceIndirect) source).getSourceOfDamage());
     }
 
+    @Test
+    public void elementalImmunityCancelsMatchingSpellDamage() {
+        TestWorld world = new TestWorld();
+        EntityZombie caster = new EntityZombie(world);
+        EntitySnowman target = new EntitySnowman(world);
+
+        assertFalse(SpellDamage.attackDirect(SPELL_ID, caster, target, 6, SpellDamageType.FROST));
+        assertEquals(target.getMaxHealth(), target.getHealth(), 0);
+    }
+
     private static final class DummyEntity extends Entity {
 
         private DummyEntity() {
@@ -78,5 +95,32 @@ public class SpellDamageTest {
 
         @Override
         protected void writeEntityToNBT(NBTTagCompound compound) {}
+    }
+
+    private static final class TestWorld extends World {
+
+        private TestWorld() {
+            super(
+                null,
+                "spell-damage-test",
+                WorldProvider.getProviderForDimension(0),
+                new WorldSettings(0, WorldSettings.GameType.SURVIVAL, false, false, WorldType.DEFAULT),
+                new Profiler());
+        }
+
+        @Override
+        protected IChunkProvider createChunkProvider() {
+            return null;
+        }
+
+        @Override
+        protected int func_152379_p() {
+            return 0;
+        }
+
+        @Override
+        public Entity getEntityByID(int id) {
+            return null;
+        }
     }
 }

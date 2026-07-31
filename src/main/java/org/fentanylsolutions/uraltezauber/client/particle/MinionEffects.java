@@ -12,6 +12,11 @@ import cpw.mods.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public final class MinionEffects {
 
+    private static final int FANCY_TRANSITION_FRAGMENTS_PER_TICK = 3;
+    private static final int FAST_TRANSITION_FRAGMENTS_PER_TICK = 2;
+    private static final int FANCY_TRANSITION_BURST_FRAGMENTS = 28;
+    private static final int FAST_TRANSITION_BURST_FRAGMENTS = 16;
+
     public static void spawnAmbient(EntityLivingBase minion) {
         if (MagicMissileEffects.sparkleIcons()[0] == null) {
             return;
@@ -48,7 +53,8 @@ public final class MinionEffects {
         World world = minion.worldObj;
         boolean arrival = minion.ticksExisted <= EntitySnowGolemMinion.TRANSITION_TICKS
             && minion.getRemainingLifetimeTicks() > EntitySnowGolemMinion.TRANSITION_TICKS;
-        int fragmentCount = Minecraft.isFancyGraphicsEnabled() ? 2 : 1;
+        int fragmentCount = Minecraft.isFancyGraphicsEnabled() ? FANCY_TRANSITION_FRAGMENTS_PER_TICK
+            : FAST_TRANSITION_FRAGMENTS_PER_TICK;
         for (int index = 0; index < fragmentCount; index++) {
             Minecraft.getMinecraft().effectRenderer.addEffect(new EntitySnowGolemFragmentFX(minion, arrival));
         }
@@ -62,7 +68,8 @@ public final class MinionEffects {
 
     public static void spawnSnowTransition(EntitySnowGolemMinion minion, boolean arrival) {
         World world = minion.worldObj;
-        int fragmentCount = Minecraft.isFancyGraphicsEnabled() ? 18 : 10;
+        int fragmentCount = Minecraft.isFancyGraphicsEnabled() ? FANCY_TRANSITION_BURST_FRAGMENTS
+            : FAST_TRANSITION_BURST_FRAGMENTS;
         for (int index = 0; index < fragmentCount; index++) {
             Minecraft.getMinecraft().effectRenderer.addEffect(new EntitySnowGolemFragmentFX(minion, arrival));
         }

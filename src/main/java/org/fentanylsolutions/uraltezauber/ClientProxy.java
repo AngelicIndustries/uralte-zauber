@@ -29,6 +29,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.FirebombEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FlameRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FrostRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HealEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.IceShardEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LeapEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MagicMissileEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MindTrickEffects;
@@ -60,6 +61,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFireSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebomb;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityIceShard;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLargeMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
@@ -119,6 +121,7 @@ public class ClientProxy extends CommonProxy {
         MinecraftForge.EVENT_BUS.register(MagicMissileEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FlameRayEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FrostRayEffects.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(IceShardEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(SmokeBombEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(SnareEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(TransportationStoneEffects.INSTANCE);
@@ -158,6 +161,16 @@ public class ClientProxy extends CommonProxy {
                 16,
                 5,
                 true));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityIceShard.class,
+            new RenderMagicArrow(
+                new ResourceLocation(UralteZauber.MODID, "textures/entity/ice_shard.png"),
+                false,
+                8,
+                2,
+                16,
+                5,
+                false));
         RenderingRegistry.registerEntityRenderingHandler(EntityZombieMinion.class, new RenderZombieMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntitySnowGolemMinion.class, new RenderSnowGolemMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntityLightningArcFX.class, new RenderLightningArc());
@@ -331,6 +344,10 @@ public class ClientProxy extends CommonProxy {
         Minecraft.getMinecraft()
             .func_152344_a(() -> {
                 if (Minecraft.getMinecraft().theWorld == null) {
+                    return;
+                }
+                if (SpellIds.ICE_SHARD.equals(effectId)) {
+                    IceShardEffects.spawnImpact(Minecraft.getMinecraft().theWorld, x, y, z);
                     return;
                 }
                 Entity entity = Minecraft.getMinecraft().theWorld.getEntityByID(entityId);

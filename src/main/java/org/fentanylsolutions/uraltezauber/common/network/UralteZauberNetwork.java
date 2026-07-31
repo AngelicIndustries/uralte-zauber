@@ -139,17 +139,16 @@ public final class UralteZauberNetwork {
     }
 
     public static void sendSpellEntityEffect(ResourceLocation effectId, EntityLivingBase entity) {
+        sendSpellEntityEffect(effectId, entity, entity.posX, entity.posY, entity.posZ);
+    }
+
+    public static void sendSpellEntityEffect(ResourceLocation effectId, Entity entity, double x, double y, double z) {
         if (entity.worldObj == null || entity.worldObj.isRemote) {
             return;
         }
         CHANNEL.sendToAllAround(
-            new PacketSpellEntityEffect(effectId, entity.getEntityId(), entity.posX, entity.posY, entity.posZ),
-            new NetworkRegistry.TargetPoint(
-                entity.worldObj.provider.dimensionId,
-                entity.posX,
-                entity.posY,
-                entity.posZ,
-                32));
+            new PacketSpellEntityEffect(effectId, entity.getEntityId(), x, y, z),
+            new NetworkRegistry.TargetPoint(entity.worldObj.provider.dimensionId, x, y, z, 32));
     }
 
     public static void sendBombEffect(ResourceLocation effectId, Entity entity, float blastMultiplier) {

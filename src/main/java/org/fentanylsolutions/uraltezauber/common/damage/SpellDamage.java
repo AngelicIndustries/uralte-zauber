@@ -174,6 +174,9 @@ public final class SpellDamage {
             || Float.isInfinite(amount)) {
             return false;
         }
+        if (source instanceof ISpellDamageSource spellSource && isImmune(spellSource.getSpellDamageType(), target)) {
+            return false;
+        }
         if (!canAffect(owner, target)) {
             return false;
         }

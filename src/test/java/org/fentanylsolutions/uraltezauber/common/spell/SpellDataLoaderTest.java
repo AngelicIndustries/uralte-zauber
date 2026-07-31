@@ -26,7 +26,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(26, snapshot.size());
+        Assert.assertEquals(27, snapshot.size());
         SpellDefinition magicMissile = snapshot.require(id("magic_missile"));
         Assert.assertEquals(SpellTier.NOVICE, magicMissile.getTier());
         Assert.assertEquals(SpellElement.MAGIC, magicMissile.getElement());
@@ -133,6 +133,28 @@ public class SpellDataLoaderTest {
         Assert.assertEquals(
             Integer.valueOf(1),
             dart.getBaseProperties()
+                .require(BuiltInSpellProperties.EFFECT_STRENGTH));
+
+        SpellDefinition iceShard = snapshot.require(id("ice_shard"));
+        Assert.assertEquals(SpellTier.APPRENTICE, iceShard.getTier());
+        Assert.assertEquals(SpellElement.ICE, iceShard.getElement());
+        Assert.assertEquals(10, iceShard.getManaCost());
+        Assert.assertEquals(10, iceShard.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(15),
+            iceShard.getBaseProperties()
+                .require(BuiltInSpellProperties.RANGE));
+        Assert.assertEquals(
+            Double.valueOf(6),
+            iceShard.getBaseProperties()
+                .require(BuiltInSpellProperties.DAMAGE));
+        Assert.assertEquals(
+            Integer.valueOf(200),
+            iceShard.getBaseProperties()
+                .require(BuiltInSpellProperties.EFFECT_DURATION));
+        Assert.assertEquals(
+            Integer.valueOf(0),
+            iceShard.getBaseProperties()
                 .require(BuiltInSpellProperties.EFFECT_STRENGTH));
 
         SpellDefinition leap = snapshot.require(id("leap"));
@@ -350,7 +372,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("71cdf15a2ffb2e450a0612e5af66cf839149cdf0f9a0afb62123d668f12da021", first.getHash());
+        Assert.assertEquals("bfa3ab6d72adbd13b20088367ab13f8f57edf8e96ae0129604ac129ce9025e3a", first.getHash());
     }
 
     @Test

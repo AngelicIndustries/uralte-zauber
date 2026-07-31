@@ -118,6 +118,12 @@
       "minecraft:random/bow"
     ]
   },
+  "spell.ice_shard": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:ice"
+    ]
+  },
   "spell.leap": {
     "category": "player",
     "sounds": [
@@ -151,6 +157,22 @@
       "minecraft:random/bowhit3"
     ]
   },
+  "entity.ice_shard.hit": {
+    "category": "neutral",
+    "sounds": [
+      "minecraft:damage/hit1",
+      "minecraft:damage/hit2",
+      "minecraft:damage/hit3"
+    ]
+  },
+  "entity.ice_shard.smash": {
+    "category": "neutral",
+    "sounds": [
+      "minecraft:random/glass1",
+      "minecraft:random/glass2",
+      "minecraft:random/glass3"
+    ]
+  },
   "spell.heal": {
     "category": "player",
     "sounds": [
@@ -168,6 +190,12 @@
     "category": "player",
     "sounds": [
       "uraltezauber:ice"
+    ]
+  },
+  "entity.snow_golem_minion.despawn": {
+    "category": "neutral",
+    "sounds": [
+      "uraltezauber:freeze"
     ]
   },
   "spell.telekinesis": {
