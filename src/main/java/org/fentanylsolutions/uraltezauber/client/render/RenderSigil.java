@@ -8,27 +8,30 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
 
-import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
-import org.fentanylsolutions.uraltezauber.common.entity.EntityFireSigil;
+import org.fentanylsolutions.uraltezauber.common.entity.EntitySigil;
 import org.fentanylsolutions.uraltezauber.common.ownership.SpellRelations;
 import org.lwjgl.opengl.GL11;
 
-/** Full-bright, stationary ground decal used by Fire Sigil. */
-public final class RenderFireSigil extends Render {
+/** Full-bright, owner-allied ground decal shared by elemental sigils. */
+public final class RenderSigil extends Render {
 
     private static final int FULL_BRIGHTNESS = 0xF000F0;
-    private static final float ROTATION_DEGREES_PER_TICK = 0.6F;
     private static final float LEVITATION_BASE = 0.035F;
     private static final float LEVITATION_AMPLITUDE = 0.025F;
     private static final float LEVITATION_PERIOD_TICKS = 80;
-    private static final ResourceLocation TEXTURE = new ResourceLocation(
-        UralteZauber.MODID,
-        "textures/entity/fire_sigil.png");
+
+    private final ResourceLocation texture;
+    private final float rotationDegreesPerTick;
+
+    public RenderSigil(ResourceLocation texture, float rotationDegreesPerTick) {
+        this.texture = texture;
+        this.rotationDegreesPerTick = rotationDegreesPerTick;
+    }
 
     @Override
     public void doRender(Entity entity, double x, double y, double z, float yaw, float partialTicks) {
-        EntityFireSigil sigil = (EntityFireSigil) entity;
+        EntitySigil sigil = (EntitySigil) entity;
         if (!isVisibleToViewer(sigil)) {
             return;
         }
@@ -43,12 +46,12 @@ public final class RenderFireSigil extends Render {
 
         GL11.glPushMatrix();
         try {
-            bindTexture(TEXTURE);
+            bindTexture(texture);
             float age = sigil.ticksExisted + partialTicks;
             float levitation = LEVITATION_BASE
                 + LEVITATION_AMPLITUDE * (float) Math.sin(age * Math.PI * 2 / LEVITATION_PERIOD_TICKS);
             GL11.glTranslated(x, y + levitation, z);
-            GL11.glRotatef(age * ROTATION_DEGREES_PER_TICK, 0, 1, 0);
+            GL11.glRotatef(age * rotationDegreesPerTick, 0, 1, 0);
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
             GL11.glEnable(GL11.GL_ALPHA_TEST);
@@ -81,7 +84,7 @@ public final class RenderFireSigil extends Render {
         }
     }
 
-    private static boolean isVisibleToViewer(EntityFireSigil sigil) {
+    private static boolean isVisibleToViewer(EntitySigil sigil) {
         EntityPlayer viewer = Minecraft.getMinecraft().thePlayer;
         Entity owner = sigil.getSpellOwnerEntity();
         return viewer == null || owner == null
@@ -90,14 +93,14 @@ public final class RenderFireSigil extends Render {
             || SpellRelations.isAllied(OwnerIdentity.of(owner), OwnerIdentity.of(viewer));
     }
 
-    private static float appearingScale(EntityFireSigil sigil, float partialTicks) {
+    private static float appearingScale(EntitySigil sigil, float partialTicks) {
         float progress = Math.max(0, Math.min(1, (sigil.ticksExisted + partialTicks) / 10));
         return (float) Math.pow(progress, 0.4);
     }
 
     @Override
     protected ResourceLocation getEntityTexture(Entity entity) {
-        return TEXTURE;
+        return texture;
     }
 
     private static void setEnabled(int capability, boolean enabled) {

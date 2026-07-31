@@ -7,6 +7,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.client.event.TextureStitchEvent;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityFrostSigil;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
@@ -23,6 +24,10 @@ public final class FrostRayEffects {
     private static final double PARTICLE_JITTER = 0.1;
     private static final double PARTICLE_VELOCITY = 1;
     private static final IIcon[] SNOW_ICONS = new IIcon[SNOW_VARIANTS];
+    private static final double SIGIL_PARTICLE_HEIGHT = 0.22;
+    private static final double SIGIL_PARTICLE_RISE_SPEED = 0.003;
+    private static final int SIGIL_PARTICLE_MIN_LIFETIME = 28;
+    private static final int SIGIL_PARTICLE_LIFETIME_VARIATION = 13;
 
     @SubscribeEvent
     public void onTextureStitch(TextureStitchEvent.Pre event) {
@@ -86,6 +91,27 @@ public final class FrostRayEffects {
                     8 + world.rand.nextInt(12),
                     SNOW_ICONS[world.rand.nextInt(SNOW_VARIANTS)]));
         }
+    }
+
+    public static void spawnSigilAmbient(EntityFrostSigil sigil) {
+        if (SNOW_ICONS[0] == null) {
+            return;
+        }
+        World world = sigil.worldObj;
+        double radius = (0.5 + world.rand.nextDouble() * 0.3) * sigil.getEffectRadius();
+        double angle = world.rand.nextDouble() * Math.PI * 2;
+        EntityMagicSnowFX particle = new EntityMagicSnowFX(
+            world,
+            sigil.posX + radius * Math.cos(angle),
+            sigil.posY + SIGIL_PARTICLE_HEIGHT,
+            sigil.posZ + radius * Math.sin(angle),
+            0,
+            SIGIL_PARTICLE_RISE_SPEED,
+            0,
+            SIGIL_PARTICLE_MIN_LIFETIME + world.rand.nextInt(SIGIL_PARTICLE_LIFETIME_VARIATION),
+            SNOW_ICONS[world.rand.nextInt(SNOW_VARIANTS)]);
+        particle.noClip = true;
+        Minecraft.getMinecraft().effectRenderer.addEffect(particle);
     }
 
     private FrostRayEffects() {}

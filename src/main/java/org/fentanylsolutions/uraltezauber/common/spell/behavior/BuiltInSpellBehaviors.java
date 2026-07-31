@@ -33,6 +33,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.SUMMON_SNOW_GOLEM, new SummonSnowGolemBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.ICE_SHARD, new IceShardBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.ICE_STATUE, new IceStatueBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.FROST_SIGIL, new FrostSigilBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

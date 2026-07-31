@@ -27,6 +27,7 @@ import org.fentanylsolutions.uraltezauber.common.effect.MindTrickEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.ModPotions;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebolt;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityFrostSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityPocketFurnace;
@@ -169,6 +170,8 @@ public class CommonProxy {
     public void spawnSnowGolemTransitionParticle(EntitySnowGolemMinion minion) {}
 
     public void spawnSnowGolemTransition(EntitySnowGolemMinion minion, boolean arrival) {}
+
+    public void spawnFrostSigilAmbientParticle(EntityFrostSigil sigil) {}
 
     public void spawnCrystalFlowerSparkle(World world, double x, double y, double z, float red, float green, float blue,
         int lifetime) {}

@@ -308,6 +308,18 @@
       "uraltezauber:combust"
     ]
   },
+  "spell.frost_sigil": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:ice"
+    ]
+  },
+  "entity.frost_sigil.trigger": {
+    "category": "neutral",
+    "sounds": [
+      "uraltezauber:freeze"
+    ]
+  },
   "spell.firebolt": {
     "category": "player",
     "sounds": [

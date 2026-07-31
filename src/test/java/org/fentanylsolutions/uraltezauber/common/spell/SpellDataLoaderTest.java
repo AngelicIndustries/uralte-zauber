@@ -26,7 +26,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(28, snapshot.size());
+        Assert.assertEquals(29, snapshot.size());
         SpellDefinition magicMissile = snapshot.require(id("magic_missile"));
         Assert.assertEquals(SpellTier.NOVICE, magicMissile.getTier());
         Assert.assertEquals(SpellElement.MAGIC, magicMissile.getElement());
@@ -170,6 +170,34 @@ public class SpellDataLoaderTest {
             Integer.valueOf(400),
             iceStatue.getBaseProperties()
                 .require(BuiltInSpellProperties.EFFECT_DURATION));
+
+        SpellDefinition frostSigil = snapshot.require(id("frost_sigil"));
+        Assert.assertEquals(SpellTier.APPRENTICE, frostSigil.getTier());
+        Assert.assertEquals(SpellElement.ICE, frostSigil.getElement());
+        Assert.assertEquals(10, frostSigil.getManaCost());
+        Assert.assertEquals(20, frostSigil.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(10),
+            frostSigil.getBaseProperties()
+                .require(BuiltInSpellProperties.RANGE));
+        Assert.assertEquals(
+            Double.valueOf(1),
+            frostSigil.getBaseProperties()
+                .require(BuiltInSpellProperties.EFFECT_RADIUS));
+        Assert.assertEquals(
+            Double.valueOf(8),
+            frostSigil.getBaseProperties()
+                .require(BuiltInSpellProperties.DAMAGE));
+        Assert.assertEquals(
+            Integer.valueOf(200),
+            frostSigil.getBaseProperties()
+                .require(BuiltInSpellProperties.EFFECT_DURATION));
+        Assert.assertEquals(
+            Integer.valueOf(1),
+            frostSigil.getBaseProperties()
+                .require(BuiltInSpellProperties.EFFECT_STRENGTH));
+        Assert.assertTrue(frostSigil.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertTrue(frostSigil.isAvailableFrom(SpellAvailability.DISPENSERS));
 
         SpellDefinition leap = snapshot.require(id("leap"));
         Assert.assertEquals(SpellTier.NOVICE, leap.getTier());
@@ -386,7 +414,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("5cebf5e83349c941edcfbdb0f0da844c3cbe5a68bd68ace5edf87d083659d393", first.getHash());
+        Assert.assertEquals("641ec5a21917acdb45f6ff2c9b01521e025f2a188e15ae7104234328d080c58c", first.getHash());
     }
 
     @Test

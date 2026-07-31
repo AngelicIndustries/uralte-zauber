@@ -48,7 +48,6 @@ import org.fentanylsolutions.uraltezauber.client.render.FrozenEntityRenderHandle
 import org.fentanylsolutions.uraltezauber.client.render.MagicLightHighlights;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBlank;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBomb;
-import org.fentanylsolutions.uraltezauber.client.render.RenderFireSigil;
 import org.fentanylsolutions.uraltezauber.client.render.RenderFrozenNagaSegment;
 import org.fentanylsolutions.uraltezauber.client.render.RenderHealBuff;
 import org.fentanylsolutions.uraltezauber.client.render.RenderLightningArc;
@@ -56,6 +55,7 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderMagicArrow;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicMissile;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicProjectile;
 import org.fentanylsolutions.uraltezauber.client.render.RenderPocketFurnace;
+import org.fentanylsolutions.uraltezauber.client.render.RenderSigil;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSnowGolemMinion;
 import org.fentanylsolutions.uraltezauber.client.render.RenderZombieMinion;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenchRenderer;
@@ -65,6 +65,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFireSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebomb;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityFrostSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityIceShard;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLargeMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
@@ -150,7 +151,12 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(
             EntityFirebomb.class,
             new RenderBomb(new ResourceLocation(UralteZauber.MODID, "textures/items/firebomb.png"), 0.6F));
-        RenderingRegistry.registerEntityRenderingHandler(EntityFireSigil.class, new RenderFireSigil());
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityFireSigil.class,
+            new RenderSigil(new ResourceLocation(UralteZauber.MODID, "textures/entity/fire_sigil.png"), 0.6F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityFrostSigil.class,
+            new RenderSigil(new ResourceLocation(UralteZauber.MODID, "textures/entity/frost_sigil.png"), 0.6F));
         RenderingRegistry.registerEntityRenderingHandler(EntityPocketFurnace.class, new RenderPocketFurnace());
         RenderingRegistry.registerEntityRenderingHandler(
             EntityFirebolt.class,
@@ -347,6 +353,11 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void spawnSnowGolemTransition(EntitySnowGolemMinion minion, boolean arrival) {
         MinionEffects.spawnSnowTransition(minion, arrival);
+    }
+
+    @Override
+    public void spawnFrostSigilAmbientParticle(EntityFrostSigil sigil) {
+        FrostRayEffects.spawnSigilAmbient(sigil);
     }
 
     @Override
