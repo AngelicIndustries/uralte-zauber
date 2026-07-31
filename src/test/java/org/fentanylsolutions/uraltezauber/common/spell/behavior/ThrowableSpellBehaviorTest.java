@@ -16,5 +16,9 @@ public class ThrowableSpellBehaviorTest {
         double expected = 15 / Math.sqrt(2 * launchHeight / 0.03);
 
         assertEquals(expected, ThrowableSpellBehavior.calculateLaunchVelocity(15, caster), 0.000001);
+        assertEquals(
+            15 / Math.sqrt(2 * 0.375 / 0.03),
+            ThrowableSpellBehavior.calculateLaunchVelocity(15, 0.375),
+            0.000001);
     }
 }

@@ -26,6 +26,7 @@ import org.fentanylsolutions.uraltezauber.api.scroll.SpellScrollItem;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.ContinuousSpellSessionStart;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastResult;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
 import org.fentanylsolutions.uraltezauber.common.item.ItemSpellScroll;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
@@ -170,8 +171,9 @@ public final class DispenserCasting {
             SpellCastOrigin origin = SpellCastOrigin
                 .dispenser(source.getWorld(), source.getXInt(), source.getYInt(), source.getZInt(), direction, owner);
             boolean continuous = SpellCasting.isContinuousSpell(spellId);
-            boolean supported = continuous ? SpellCasting.supportsContinuousOrigin(origin, spellId)
-                : SpellCasting.supportsOrigin(origin, spellId);
+            boolean supported = continuous
+                ? SpellCasting.supportsContinuousOrigin(origin, spellId, SpellCastSource.DISPENSER)
+                : SpellCasting.supportsCast(origin, spellId, SpellCastSource.DISPENSER);
             if (!supported) {
                 return super.dispenseStack(source, stack);
             }

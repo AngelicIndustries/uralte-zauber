@@ -36,13 +36,13 @@ public final class TelekinesisBehavior extends RaySpellBehavior {
 
     @Override
     protected boolean onEntityHit(SpellCastContext context, SpellRayTrace trace, Entity target) {
-        Vec3 origin = RayCasting.visualTrace(context.getCaster(), trace)
+        Vec3 origin = RayCasting.visualTrace(context.getOrigin(), trace)
             .getOrigin();
         if (target instanceof EntityItem item) {
             applyVelocity(item, calculatePullVelocity(origin, item.posX, item.posY, item.posZ, ITEM_PULL_DIVISOR));
             return true;
         }
-        if (!(target instanceof EntityLivingBase living) || !SpellDamage.canAffect(context.getCaster(), living)) {
+        if (!(target instanceof EntityLivingBase living) || !SpellDamage.canAffect(context.getOwner(), living)) {
             return false;
         }
         boolean provoked = provoke(context, living);
@@ -68,8 +68,7 @@ public final class TelekinesisBehavior extends RaySpellBehavior {
 
     @Override
     protected void afterSuccessfulCast(SpellCastContext context, SpellRayTrace trace) {
-        context.getWorld()
-            .playSoundAtEntity(context.getCaster(), CAST_SOUND, CAST_SOUND_VOLUME, CAST_SOUND_PITCH);
+        SpellBehaviorEffects.playSound(context, CAST_SOUND, CAST_SOUND_VOLUME, CAST_SOUND_PITCH);
     }
 
     private static boolean disarm(SpellCastContext context, EntityLivingBase target, Vec3 origin) {
@@ -77,8 +76,8 @@ public final class TelekinesisBehavior extends RaySpellBehavior {
             || !EntityConfigMatcher.matches(target, GameplayConfig.telekinesisDisarmWhitelist)) {
             return false;
         }
-        if (target instanceof EntityPlayer targetPlayer && context.getCaster() instanceof EntityPlayer casterPlayer
-            && !casterPlayer.canAttackPlayer(targetPlayer)) {
+        if (target instanceof EntityPlayer targetPlayer && context.getOwner()
+            .getEntity() instanceof EntityPlayer casterPlayer && !casterPlayer.canAttackPlayer(targetPlayer)) {
             return false;
         }
 
@@ -107,7 +106,10 @@ public final class TelekinesisBehavior extends RaySpellBehavior {
         if (!(target instanceof EntityLiving living)) {
             return false;
         }
-        EntityLivingBase caster = context.getCaster();
+        if (!(context.getOwner()
+            .getEntity() instanceof EntityLivingBase caster)) {
+            return false;
+        }
         living.setAttackTarget(caster);
         if (living instanceof EntityCreature creature) {
             creature.setTarget(caster);

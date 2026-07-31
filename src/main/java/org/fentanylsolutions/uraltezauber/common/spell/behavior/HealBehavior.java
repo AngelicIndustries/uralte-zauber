@@ -5,6 +5,8 @@ import net.minecraft.entity.EntityLivingBase;
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
@@ -18,20 +20,29 @@ public final class HealBehavior implements SpellBehavior {
     private static final float CAST_SOUND_PITCH_VARIATION = 0.4F;
 
     @Override
+    public boolean supportsOrigin(SpellCastOrigin origin) {
+        return true;
+    }
+
+    @Override
+    public boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
+        return SpellBehaviorEffects.supportsDirectedCast(origin, source);
+    }
+
+    @Override
     public boolean cast(SpellCastContext context) {
-        EntityLivingBase caster = context.getCaster();
-        if (caster.getHealth() <= 0 || caster.getHealth() >= caster.getMaxHealth()) {
+        EntityLivingBase target = SpellBehaviorTargets.casterOrNearestInOriginBlock(context);
+        if (target == null || target.getHealth() <= 0 || target.getHealth() >= target.getMaxHealth()) {
             return false;
         }
 
         float health = (float) context.getProfile()
             .scale(BuiltInSpellProperties.HEALTH, BuiltInSpellModifiers.POTENCY);
-        caster.heal(health);
-        UralteZauberNetwork.sendSpellEntityEffect(SpellIds.HEAL, caster);
+        target.heal(health);
+        UralteZauberNetwork.sendSpellEntityEffect(SpellIds.HEAL, target);
 
         float pitch = CAST_SOUND_PITCH + CAST_SOUND_PITCH_VARIATION * (context.getWorld().rand.nextFloat() - 0.5F);
-        context.getWorld()
-            .playSoundAtEntity(caster, CAST_SOUND, CAST_SOUND_VOLUME, pitch);
+        SpellBehaviorEffects.playSound(context, CAST_SOUND, CAST_SOUND_VOLUME, pitch);
         return true;
     }
 }

@@ -16,6 +16,7 @@ import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
 abstract class ThrowableSpellBehavior<T extends EntityThrowable> implements SpellBehavior {
 
     private static final double LAUNCH_Y_OFFSET = 0.1;
+    private static final double DISPENSER_LAUNCH_HEIGHT = 0.375;
     private static final double GRAVITY = 0.03;
     private static final double MAX_RANGE = 1024;
 
@@ -41,15 +42,24 @@ abstract class ThrowableSpellBehavior<T extends EntityThrowable> implements Spel
 
         EntityLivingBase caster = context.getCaster();
         T projectile = createProjectile(context);
-        Vec3 look = caster.getLookVec();
-        projectile
-            .setThrowableHeading(look.xCoord, look.yCoord, look.zCoord, calculateLaunchVelocity(range, caster), 1);
+        Vec3 look = context.getDirection();
+        if (caster == null) {
+            projectile.setPosition(context.getX(), context.getY(), context.getZ());
+            projectile.setThrowableHeading(
+                look.xCoord,
+                look.yCoord,
+                look.zCoord,
+                calculateLaunchVelocity(range, DISPENSER_LAUNCH_HEIGHT),
+                1);
+        } else {
+            projectile
+                .setThrowableHeading(look.xCoord, look.yCoord, look.zCoord, calculateLaunchVelocity(range, caster), 1);
+        }
         boolean spawned = context.getWorld()
             .spawnEntityInWorld(projectile);
         if (spawned) {
             float pitch = soundPitch + soundPitchVariation * (context.getWorld().rand.nextFloat() - 0.5F);
-            context.getWorld()
-                .playSoundAtEntity(caster, castSound, soundVolume, pitch);
+            SpellBehaviorEffects.playSound(context, castSound, soundVolume, pitch);
         }
         return spawned;
     }
@@ -65,6 +75,13 @@ abstract class ThrowableSpellBehavior<T extends EntityThrowable> implements Spel
             throw new IllegalArgumentException("range must be a positive finite number");
         }
         double launchHeight = caster.getEyeHeight() - LAUNCH_Y_OFFSET;
+        return calculateLaunchVelocity(range, launchHeight);
+    }
+
+    static float calculateLaunchVelocity(double range, double launchHeight) {
+        if (range <= 0 || !Double.isFinite(range) || launchHeight <= 0 || !Double.isFinite(launchHeight)) {
+            throw new IllegalArgumentException("range and launchHeight must be positive finite numbers");
+        }
         return (float) (range / Math.sqrt(2 * launchHeight / GRAVITY));
     }
 }

@@ -6,6 +6,7 @@ import net.minecraft.entity.monster.EntityZombie;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 
+import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 import org.junit.Test;
 
 import io.netty.buffer.ByteBuf;
@@ -43,5 +44,13 @@ public class EntityDartTest {
         assertEquals(4, decoded.getResolvedDamage(), 0);
         assertEquals(200, decoded.getResolvedEffectDuration());
         assertEquals(1, decoded.getResolvedEffectStrength());
+    }
+
+    @Test
+    public void positionalLaunchRetainsUnloadedOwner() {
+        EntityZombie owner = new EntityZombie((World) null);
+        EntityDart dart = new EntityDart(null, OwnerIdentity.of(owner.getUniqueID()), 4, 200, 1);
+
+        assertEquals(owner.getUniqueID(), dart.getSpellOwnerId());
     }
 }

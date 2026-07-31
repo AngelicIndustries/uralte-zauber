@@ -110,7 +110,10 @@ public class SpellCastOriginTest {
 
         assertTrue(legacy.supportsOrigin(entity));
         assertFalse(legacy.supportsOrigin(position));
+        assertTrue(legacy.supportsCast(entity, SpellCastSource.NPC));
+        assertFalse(legacy.supportsCast(position, SpellCastSource.DISPENSER));
         assertTrue(positional.supportsOrigin(position));
+        assertTrue(positional.supportsCast(position, SpellCastSource.DISPENSER));
     }
 
     private static final class TestWorld extends World {

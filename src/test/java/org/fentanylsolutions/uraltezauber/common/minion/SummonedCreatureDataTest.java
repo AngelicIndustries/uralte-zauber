@@ -4,9 +4,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.util.UUID;
+
 import net.minecraft.entity.monster.EntityZombie;
 import net.minecraft.world.World;
 
+import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 import org.junit.Test;
 
 import io.netty.buffer.ByteBuf;
@@ -53,6 +56,18 @@ public class SummonedCreatureDataTest {
         decoded.readSpawnData(buffer);
 
         assertEquals("TestWizard", decoded.getOwnerName());
+    }
+
+    @Test
+    public void positionalSummonRetainsUnloadedOwnerWithoutInventingAName() {
+        UUID ownerId = UUID.randomUUID();
+        SummonedCreatureData data = new SummonedCreatureData(new EntityZombie((World) null));
+
+        data.setOwner(OwnerIdentity.of(ownerId));
+
+        assertTrue(data.hasOwner());
+        assertEquals(ownerId, data.getOwnerId());
+        assertEquals("", data.getOwnerName());
     }
 
     private static final class NamedZombie extends EntityZombie {

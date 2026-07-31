@@ -8,8 +8,10 @@ import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
+import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 import org.fentanylsolutions.uraltezauber.common.damage.SpellDamage;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
@@ -33,6 +35,13 @@ public final class EntitySmokeBomb extends EntityBomb {
     public EntitySmokeBomb(World world, EntityLivingBase caster, double range, double blastRadius,
         float blastMultiplier, int effectDuration) {
         super(world, caster, range, blastMultiplier);
+        this.blastRadius = requireNonNegativeFinite(blastRadius, BLAST_RADIUS_KEY);
+        this.effectDuration = requireNonNegative(effectDuration, EFFECT_DURATION_KEY);
+    }
+
+    public EntitySmokeBomb(World world, OwnerIdentity owner, double x, double y, double z, Vec3 direction, double range,
+        double blastRadius, float blastMultiplier, int effectDuration) {
+        super(world, owner, x, y, z, direction, range, blastMultiplier);
         this.blastRadius = requireNonNegativeFinite(blastRadius, BLAST_RADIUS_KEY);
         this.effectDuration = requireNonNegative(effectDuration, EFFECT_DURATION_KEY);
     }

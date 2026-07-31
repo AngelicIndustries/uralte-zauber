@@ -3,6 +3,8 @@ package org.fentanylsolutions.uraltezauber.common.spell.behavior;
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellRounding;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySmokeBomb;
@@ -14,6 +16,16 @@ public final class SmokeBombBehavior implements SpellBehavior {
     private static final double MAX_RANGE = 1024;
     private static final double MAX_BLAST_RADIUS = 64;
     private static final float MAX_BLAST_MULTIPLIER = 16;
+
+    @Override
+    public boolean supportsOrigin(SpellCastOrigin origin) {
+        return true;
+    }
+
+    @Override
+    public boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
+        return SpellBehaviorEffects.supportsDirectedCast(origin, source);
+    }
 
     @Override
     public boolean cast(SpellCastContext context) {
@@ -34,19 +46,30 @@ public final class SmokeBombBehavior implements SpellBehavior {
             return false;
         }
 
-        EntitySmokeBomb bomb = new EntitySmokeBomb(
-            context.getWorld(),
-            context.getCaster(),
-            range,
-            blastRadius,
-            (float) blastMultiplier,
-            duration);
+        EntitySmokeBomb bomb = context.hasCaster()
+            ? new EntitySmokeBomb(
+                context.getWorld(),
+                context.requireCaster(),
+                range,
+                blastRadius,
+                (float) blastMultiplier,
+                duration)
+            : new EntitySmokeBomb(
+                context.getWorld(),
+                context.getOwner(),
+                context.getX(),
+                context.getY(),
+                context.getZ(),
+                context.getDirection(),
+                range,
+                blastRadius,
+                (float) blastMultiplier,
+                duration);
         boolean spawned = context.getWorld()
             .spawnEntityInWorld(bomb);
         if (spawned) {
             float pitch = 0.4F / (context.getWorld().rand.nextFloat() * 0.4F + 0.8F);
-            context.getWorld()
-                .playSoundAtEntity(context.getCaster(), CAST_SOUND, 0.5F, pitch);
+            SpellBehaviorEffects.playSound(context, CAST_SOUND, 0.5F, pitch);
         }
         return spawned;
     }

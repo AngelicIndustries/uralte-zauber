@@ -27,7 +27,7 @@ public final class ArcBehavior extends RaySpellBehavior {
 
     @Override
     protected boolean onEntityHit(SpellCastContext context, SpellRayTrace trace, Entity target) {
-        if (!(target instanceof EntityLivingBase living) || !SpellDamage.canAffect(context.getCaster(), living)) {
+        if (!(target instanceof EntityLivingBase living) || !SpellDamage.canAffect(context.getOwner(), living)) {
             return false;
         }
 
@@ -42,7 +42,7 @@ public final class ArcBehavior extends RaySpellBehavior {
         } else {
             float damage = (float) context.getProfile()
                 .scale(BuiltInSpellProperties.DAMAGE, BuiltInSpellModifiers.POTENCY);
-            SpellDamage.attackDirect(SpellIds.ARC, context.getCaster(), living, damage, SpellDamageType.SHOCK);
+            SpellDamage.attackDirect(SpellIds.ARC, context.getOwner(), living, damage, SpellDamageType.SHOCK);
         }
         return true;
     }
@@ -61,10 +61,9 @@ public final class ArcBehavior extends RaySpellBehavior {
     protected void afterSuccessfulCast(SpellCastContext context, SpellRayTrace trace) {
         UralteZauberNetwork.sendSpellRayEffect(
             SpellIds.ARC,
-            RayCasting.visualTrace(context.getCaster(), trace),
+            RayCasting.visualTrace(context.getOrigin(), trace),
             context.getWorld().provider.dimensionId);
         float pitch = CAST_SOUND_PITCH + CAST_SOUND_PITCH_VARIATION * (context.getWorld().rand.nextFloat() - 0.5F);
-        context.getWorld()
-            .playSoundAtEntity(context.getCaster(), CAST_SOUND, CAST_SOUND_VOLUME, pitch);
+        SpellBehaviorEffects.playSound(context, CAST_SOUND, CAST_SOUND_VOLUME, pitch);
     }
 }

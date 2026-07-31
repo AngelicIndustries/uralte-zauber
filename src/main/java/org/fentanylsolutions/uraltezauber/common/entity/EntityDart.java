@@ -9,6 +9,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 
 import io.netty.buffer.ByteBuf;
@@ -31,6 +32,13 @@ public final class EntityDart extends EntityMagicArrow {
 
     public EntityDart(World world, EntityLivingBase caster, float damage, int effectDuration, int effectStrength) {
         super(world, caster);
+        this.damage = requireNonNegativeFinite(damage);
+        this.effectDuration = requireNonNegative(effectDuration, DURATION_KEY);
+        this.effectStrength = requireNonNegative(effectStrength, STRENGTH_KEY);
+    }
+
+    public EntityDart(World world, OwnerIdentity owner, float damage, int effectDuration, int effectStrength) {
+        super(world, owner);
         this.damage = requireNonNegativeFinite(damage);
         this.effectDuration = requireNonNegative(effectDuration, DURATION_KEY);
         this.effectStrength = requireNonNegative(effectStrength, STRENGTH_KEY);

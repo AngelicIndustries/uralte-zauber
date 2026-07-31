@@ -6,6 +6,7 @@ import net.minecraft.entity.monster.EntityZombie;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 
+import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 import org.junit.Test;
 
 import io.netty.buffer.ByteBuf;
@@ -52,5 +53,27 @@ public class EntitySmokeBombTest {
         double expected = 10 / Math.sqrt(2 * launchHeight / 0.03);
 
         assertEquals(expected, EntityBomb.calculateLaunchVelocity(10, caster), 0.000001);
+        assertEquals(10 / Math.sqrt(2 * 0.375 / 0.03), EntityBomb.calculateLaunchVelocity(10, 0.375), 0.000001);
+    }
+
+    @Test
+    public void positionalLaunchRetainsUnloadedOwner() {
+        EntityZombie owner = new EntityZombie((World) null);
+        EntitySmokeBomb bomb = new EntitySmokeBomb(
+            null,
+            OwnerIdentity.of(owner.getUniqueID()),
+            1,
+            2,
+            3,
+            net.minecraft.util.Vec3.createVectorHelper(1, 0, 0),
+            10,
+            4,
+            1.5F,
+            180);
+
+        assertEquals(owner.getUniqueID(), bomb.getSpellOwnerId());
+        assertEquals(1, bomb.posX, 0);
+        assertEquals(2, bomb.posY, 0);
+        assertEquals(3, bomb.posZ, 0);
     }
 }

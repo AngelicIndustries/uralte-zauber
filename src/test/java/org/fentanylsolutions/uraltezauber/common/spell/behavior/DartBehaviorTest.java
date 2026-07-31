@@ -16,5 +16,6 @@ public class DartBehaviorTest {
         float velocity = DartBehavior.calculateLaunchVelocity(15, caster);
 
         assertEquals(15 / Math.sqrt(2 * (caster.getEyeHeight() - 0.1) / 0.05), velocity, 0.000001);
+        assertEquals(15 / Math.sqrt(2 * 0.375 / 0.05), DartBehavior.calculateLaunchVelocity(15, 0.375), 0.000001);
     }
 }

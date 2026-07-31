@@ -6,6 +6,8 @@ import net.minecraft.util.Vec3;
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityThunderbolt;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
@@ -21,6 +23,16 @@ public final class ThunderboltBehavior implements SpellBehavior {
     private static final float CAST_SOUND_PITCH = 0.9F;
     private static final float CAST_SOUND_PITCH_VARIATION = 0.2F;
     private static final double MAX_RANGE = 1024;
+
+    @Override
+    public boolean supportsOrigin(SpellCastOrigin origin) {
+        return true;
+    }
+
+    @Override
+    public boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
+        return SpellBehaviorEffects.supportsDirectedCast(origin, source);
+    }
 
     @Override
     public boolean cast(SpellCastContext context) {
@@ -40,19 +52,23 @@ public final class ThunderboltBehavior implements SpellBehavior {
         }
 
         EntityLivingBase caster = context.getCaster();
-        EntityThunderbolt projectile = new EntityThunderbolt(
-            context.getWorld(),
-            caster,
-            (float) damage,
-            (float) knockback);
-        Vec3 look = caster.getLookVec();
+        EntityThunderbolt projectile = caster == null
+            ? new EntityThunderbolt(
+                context.getWorld(),
+                context.getOwner(),
+                context.getX(),
+                context.getY(),
+                context.getZ(),
+                (float) damage,
+                (float) knockback)
+            : new EntityThunderbolt(context.getWorld(), caster, (float) damage, (float) knockback);
+        Vec3 look = context.getDirection();
         projectile.setThrowableHeading(look.xCoord, look.yCoord, look.zCoord, calculateLaunchVelocity(range), 1);
         boolean spawned = context.getWorld()
             .spawnEntityInWorld(projectile);
         if (spawned) {
             float pitch = CAST_SOUND_PITCH + CAST_SOUND_PITCH_VARIATION * (context.getWorld().rand.nextFloat() - 0.5F);
-            context.getWorld()
-                .playSoundAtEntity(caster, CAST_SOUND, CAST_SOUND_VOLUME, pitch);
+            SpellBehaviorEffects.playSound(context, CAST_SOUND, CAST_SOUND_VOLUME, pitch);
         }
         return spawned;
     }

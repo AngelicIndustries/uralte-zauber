@@ -5,6 +5,8 @@ import net.minecraft.util.MovingObjectPosition;
 
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import org.fentanylsolutions.uraltezauber.common.casting.RayCasting;
@@ -16,6 +18,18 @@ import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
 public abstract class RaySpellBehavior implements SpellBehavior {
 
     @Override
+    public final boolean supportsOrigin(SpellCastOrigin origin) {
+        return true;
+    }
+
+    @Override
+    public final boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
+        return origin.hasCaster() || source == SpellCastSource.DISPENSER
+            || source == SpellCastSource.COMMAND
+            || source == SpellCastSource.OTHER;
+    }
+
+    @Override
     public final boolean cast(SpellCastContext context) {
         double range = context.getProfile()
             .scale(BuiltInSpellProperties.RANGE, BuiltInSpellModifiers.RANGE);
@@ -24,7 +38,7 @@ public abstract class RaySpellBehavior implements SpellBehavior {
         }
 
         SpellRayTrace trace = RayCasting.trace(
-            context.getCaster(),
+            context.getOrigin(),
             range,
             hitLiquids(),
             ignoreUncollidables(),

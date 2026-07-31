@@ -22,6 +22,20 @@ public interface SpellBehavior {
     }
 
     /**
+     * Returns whether this behavior supports the supplied origin when invoked
+     * by the given source.
+     *
+     * <p>
+     * This source-aware hook lets behaviors distinguish otherwise identical
+     * entity or positional origins. Existing add-on behaviors retain their
+     * previous behavior through the origin-only default.
+     * </p>
+     */
+    default boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
+        return supportsOrigin(origin);
+    }
+
+    /**
      * Performs an already-authorized server-side cast.
      *
      * @return {@code true} when the cast produced its intended effect

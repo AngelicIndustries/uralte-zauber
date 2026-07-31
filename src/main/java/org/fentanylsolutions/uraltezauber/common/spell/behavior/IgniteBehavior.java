@@ -28,7 +28,7 @@ public final class IgniteBehavior extends RaySpellBehavior {
 
     @Override
     protected boolean onEntityHit(SpellCastContext context, SpellRayTrace trace, Entity target) {
-        if (!(target instanceof EntityLivingBase living) || !SpellDamage.canAffect(context.getCaster(), living)) {
+        if (!(target instanceof EntityLivingBase living) || !SpellDamage.canAffect(context.getOwner(), living)) {
             return false;
         }
         if (!living.isImmuneToFire()) {
@@ -48,17 +48,16 @@ public final class IgniteBehavior extends RaySpellBehavior {
             .isAirBlock(x, y, z) || !Blocks.fire.canPlaceBlockAt(context.getWorld(), x, y, z)) {
             return false;
         }
-        return SpellBlockPlacement.place(context.getCaster(), context.getWorld(), x, y, z, hit.sideHit, Blocks.fire, 0);
+        return SpellBlockPlacement.place(context.getOrigin(), x, y, z, hit.sideHit, Blocks.fire, 0);
     }
 
     @Override
     protected void afterSuccessfulCast(SpellCastContext context, SpellRayTrace trace) {
         if (context.getWorld() instanceof WorldServer world) {
-            spawnFlameRay(world, RayCasting.visualTrace(context.getCaster(), trace));
+            spawnFlameRay(world, RayCasting.visualTrace(context.getOrigin(), trace));
         }
         float pitch = CAST_SOUND_PITCH + CAST_SOUND_PITCH_VARIATION * (context.getWorld().rand.nextFloat() - 0.5F);
-        context.getWorld()
-            .playSoundAtEntity(context.getCaster(), CAST_SOUND, CAST_SOUND_VOLUME, pitch);
+        SpellBehaviorEffects.playSound(context, CAST_SOUND, CAST_SOUND_VOLUME, pitch);
     }
 
     private static void spawnFlameRay(WorldServer world, SpellRayTrace trace) {

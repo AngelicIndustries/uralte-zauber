@@ -13,6 +13,7 @@ import net.minecraft.world.World;
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
 import org.fentanylsolutions.uraltezauber.api.ownership.ISpellOwned;
+import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 import org.fentanylsolutions.uraltezauber.common.damage.SpellDamage;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 
@@ -53,6 +54,17 @@ public final class EntityThunderbolt extends EntityThrowable
         this.damage = requireNonNegativeFinite(damage, DAMAGE_KEY);
         this.knockbackStrength = requireNonNegativeFinite(knockbackStrength, KNOCKBACK_KEY);
         setPosition(caster.posX, caster.posY + caster.getEyeHeight() - LAUNCH_Y_OFFSET, caster.posZ);
+    }
+
+    public EntityThunderbolt(World world, OwnerIdentity owner, double x, double y, double z, float damage,
+        float knockbackStrength) {
+        super(world);
+        ownerId = Objects.requireNonNull(owner, "owner")
+            .getId();
+        ownerEntity = owner.getEntity();
+        this.damage = requireNonNegativeFinite(damage, DAMAGE_KEY);
+        this.knockbackStrength = requireNonNegativeFinite(knockbackStrength, KNOCKBACK_KEY);
+        setPosition(x, y, z);
     }
 
     @Override

@@ -6,6 +6,8 @@ import net.minecraft.util.Vec3;
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
@@ -16,6 +18,11 @@ public final class LeapBehavior implements SpellBehavior {
     private static final String CAST_SOUND = UralteZauber.MODID + ":spell.leap";
     private static final float CAST_SOUND_VOLUME = 0.5F;
     private static final float CAST_SOUND_PITCH = 1;
+
+    @Override
+    public boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
+        return origin.hasCaster() && source != SpellCastSource.NPC;
+    }
 
     @Override
     public boolean cast(SpellCastContext context) {

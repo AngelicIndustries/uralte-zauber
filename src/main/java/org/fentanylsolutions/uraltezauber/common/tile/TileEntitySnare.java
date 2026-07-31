@@ -28,11 +28,18 @@ public final class TileEntitySnare extends TileEntity {
     private int effectStrength;
 
     public void initialize(EntityLivingBase caster, float damage, int effectDuration, int effectStrength) {
-        if (caster == null || !Float.isFinite(damage) || damage < 0 || effectDuration < 0 || effectStrength < 0) {
+        if (caster == null) {
             throw new IllegalArgumentException("Invalid snare cast data");
         }
-        ownerId = caster.getUniqueID();
-        ownerEntity = caster;
+        initialize(OwnerIdentity.of(caster), damage, effectDuration, effectStrength);
+    }
+
+    public void initialize(OwnerIdentity owner, float damage, int effectDuration, int effectStrength) {
+        if (owner == null || !Float.isFinite(damage) || damage < 0 || effectDuration < 0 || effectStrength < 0) {
+            throw new IllegalArgumentException("Invalid snare cast data");
+        }
+        ownerId = owner.getId();
+        ownerEntity = owner.getEntity() instanceof EntityLivingBase living ? living : null;
         this.damage = damage;
         this.effectDuration = effectDuration;
         this.effectStrength = effectStrength;

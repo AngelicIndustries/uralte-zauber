@@ -137,7 +137,7 @@ public final class ContinuousSpellSessions {
             return ContinuousSpellSessionStart
                 .failure(registered == null ? SpellCastResult.UNREGISTERED_BEHAVIOR : SpellCastResult.FAILED);
         }
-        if (!behavior.supportsOrigin(origin)) {
+        if (!behavior.supportsCast(origin, source)) {
             return ContinuousSpellSessionStart.failure(SpellCastResult.UNSUPPORTED_ORIGIN);
         }
 
@@ -307,7 +307,7 @@ public final class ContinuousSpellSessions {
             return false;
         }
         if (!session.getSource()
-            .isEnabledFor(definition) || !behavior.supportsOrigin(origin)) {
+            .isEnabledFor(definition) || !behavior.supportsCast(origin, session.getSource())) {
             finish(session, world, definition, behavior);
             return false;
         }

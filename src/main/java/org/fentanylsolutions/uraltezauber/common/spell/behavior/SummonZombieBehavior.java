@@ -3,13 +3,15 @@ package org.fentanylsolutions.uraltezauber.common.spell.behavior;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.util.MathHelper;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellRounding;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityZombieMinion;
@@ -24,6 +26,16 @@ public final class SummonZombieBehavior implements SpellBehavior {
     private static final float CAST_SOUND_PITCH = 0.6F;
     private static final int MAX_MINIONS_PER_CAST = 64;
     private static final int MAX_SEARCH_RADIUS = 32;
+
+    @Override
+    public boolean supportsOrigin(SpellCastOrigin origin) {
+        return true;
+    }
+
+    @Override
+    public boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
+        return SpellBehaviorEffects.supportsDirectedCast(origin, source);
+    }
 
     @Override
     public boolean cast(SpellCastContext context) {
@@ -42,11 +54,6 @@ public final class SummonZombieBehavior implements SpellBehavior {
             return false;
         }
 
-        List<SpawnPosition> positions = MinionSpawnFinder.find(context.getCaster(), (int) Math.ceil(radius), count);
-        if (positions.size() < count) {
-            return false;
-        }
-
         double potency = context.getProfile()
             .getModifiers()
             .get(BuiltInSpellModifiers.POTENCY);
@@ -57,15 +64,33 @@ public final class SummonZombieBehavior implements SpellBehavior {
             return false;
         }
         List<EntityZombieMinion> spawned = new ArrayList<>(count);
+        List<SpawnPosition> positions = context.hasCaster()
+            ? MinionSpawnFinder.find(context.requireCaster(), (int) Math.ceil(radius), count)
+            : null;
+        if (positions != null && positions.size() < count) {
+            return false;
+        }
         for (int index = 0; index < count; index++) {
-            SpawnPosition position = positions.get(index);
-            EntityZombieMinion minion = createMinion(context.getCaster(), lifetime, potency, healthMultiplier);
-            minion.setLocationAndAngles(
-                position.x() + 0.5,
-                position.y(),
-                position.z() + 0.5,
-                context.getCaster().rotationYaw,
-                0);
+            EntityZombieMinion minion = new EntityZombieMinion(
+                world,
+                context.getOwner(),
+                lifetime,
+                potency,
+                healthMultiplier);
+            if (positions == null) {
+                minion.setPosition(
+                    MathHelper.floor_double(context.getX()) + 0.5,
+                    MathHelper.floor_double(context.getY()),
+                    MathHelper.floor_double(context.getZ()) + 0.5);
+            } else {
+                SpawnPosition position = positions.get(index);
+                minion.setLocationAndAngles(
+                    position.x() + 0.5,
+                    position.y(),
+                    position.z() + 0.5,
+                    context.requireCaster().rotationYaw,
+                    0);
+            }
             if (!world.spawnEntityInWorld(minion)) {
                 spawned.forEach(EntityZombieMinion::setDead);
                 return false;
@@ -73,12 +98,7 @@ public final class SummonZombieBehavior implements SpellBehavior {
             spawned.add(minion);
         }
 
-        world.playSoundAtEntity(context.getCaster(), CAST_SOUND, CAST_SOUND_VOLUME, CAST_SOUND_PITCH);
+        SpellBehaviorEffects.playSound(context, CAST_SOUND, CAST_SOUND_VOLUME, CAST_SOUND_PITCH);
         return true;
-    }
-
-    private static EntityZombieMinion createMinion(EntityLivingBase caster, int lifetime, double potency,
-        double healthMultiplier) {
-        return new EntityZombieMinion(caster.worldObj, caster, lifetime, potency, healthMultiplier);
     }
 }

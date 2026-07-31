@@ -3,6 +3,7 @@ package org.fentanylsolutions.uraltezauber.common.spell.behavior;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
@@ -18,6 +19,13 @@ public final class MagicMissileBehavior implements SpellBehavior {
     @Override
     public boolean supportsOrigin(SpellCastOrigin origin) {
         return true;
+    }
+
+    @Override
+    public boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
+        return origin.hasCaster() || source == SpellCastSource.DISPENSER
+            || source == SpellCastSource.COMMAND
+            || source == SpellCastSource.OTHER;
     }
 
     @Override

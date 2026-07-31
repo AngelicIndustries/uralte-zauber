@@ -7,6 +7,7 @@ import net.minecraft.entity.monster.EntityZombie;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 
+import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 import org.junit.Test;
 
 import io.netty.buffer.ByteBuf;
@@ -46,5 +47,14 @@ public class EntitySpellSnowballTest {
     public void vanillaBlazeDamageIsPotencyScaled() {
         assertEquals(4.5F, EntitySpellSnowball.calculateImpactDamage(new EntityBlaze(null), 1.5F), 0);
         assertEquals(0, EntitySpellSnowball.calculateImpactDamage(new EntityZombie(null), 1.5F), 0);
+    }
+
+    @Test
+    public void positionalLaunchRetainsUnloadedOwner() {
+        EntityZombie owner = new EntityZombie((World) null);
+        EntitySpellSnowball snowball = new EntitySpellSnowball(null, OwnerIdentity.of(owner.getUniqueID()), 1.5F);
+
+        assertEquals(owner.getUniqueID(), snowball.getSpellOwnerId());
+        assertEquals(1.5F, snowball.getDamageMultiplier(), 0);
     }
 }

@@ -11,6 +11,7 @@ import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.api.ownership.ISpellOwned;
+import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 
 import cpw.mods.fml.common.registry.IEntityAdditionalSpawnData;
 import cpw.mods.fml.common.registry.IThrowableEntity;
@@ -26,6 +27,7 @@ public abstract class EntityBomb extends EntityThrowable
     private static final String OWNER_LEAST_KEY = "ownerLeast";
     private static final String BLAST_MULTIPLIER_KEY = "blastMultiplier";
     private static final double LAUNCH_Y_OFFSET = 0.1;
+    private static final double DISPENSER_LAUNCH_HEIGHT = 0.375;
     private static final float GRAVITY = 0.03F;
 
     private UUID ownerId;
@@ -47,11 +49,34 @@ public abstract class EntityBomb extends EntityThrowable
         setThrowableHeading(look.xCoord, look.yCoord, look.zCoord, calculateLaunchVelocity(range, caster), 1);
     }
 
+    protected EntityBomb(World world, OwnerIdentity owner, double x, double y, double z, Vec3 direction, double range,
+        float blastMultiplier) {
+        super(world);
+        ownerId = Objects.requireNonNull(owner, "owner")
+            .getId();
+        ownerEntity = owner.getEntity();
+        this.blastMultiplier = requireNonNegativeFinite(blastMultiplier, BLAST_MULTIPLIER_KEY);
+        setPosition(x, y, z);
+        setThrowableHeading(
+            direction.xCoord,
+            direction.yCoord,
+            direction.zCoord,
+            calculateLaunchVelocity(range, DISPENSER_LAUNCH_HEIGHT),
+            1);
+    }
+
     static float calculateLaunchVelocity(double range, EntityLivingBase caster) {
         if (range <= 0 || !Double.isFinite(range)) {
             throw new IllegalArgumentException("range must be a positive finite number");
         }
         double launchHeight = caster.getEyeHeight() - LAUNCH_Y_OFFSET;
+        return (float) (range / Math.sqrt(2 * launchHeight / GRAVITY));
+    }
+
+    static float calculateLaunchVelocity(double range, double launchHeight) {
+        if (range <= 0 || !Double.isFinite(range) || launchHeight <= 0 || !Double.isFinite(launchHeight)) {
+            throw new IllegalArgumentException("range and launchHeight must be positive finite numbers");
+        }
         return (float) (range / Math.sqrt(2 * launchHeight / GRAVITY));
     }
 

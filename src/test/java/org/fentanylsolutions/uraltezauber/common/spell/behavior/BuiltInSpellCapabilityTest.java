@@ -1,0 +1,111 @@
+package org.fentanylsolutions.uraltezauber.common.spell.behavior;
+
+import static org.junit.Assert.assertEquals;
+
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
+
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.monster.EntityZombie;
+import net.minecraft.profiler.Profiler;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldProvider;
+import net.minecraft.world.WorldSettings;
+import net.minecraft.world.WorldType;
+import net.minecraft.world.chunk.IChunkProvider;
+import net.minecraftforge.common.util.ForgeDirection;
+
+import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
+import org.junit.Test;
+
+public class BuiltInSpellCapabilityTest {
+
+    private static final Set<ResourceLocation> ENTITY_ONLY = new HashSet<>(
+        Arrays.asList(SpellIds.LEAP, SpellIds.TRANSPORTATION));
+    private static final Set<ResourceLocation> NPC_UNSUPPORTED = new HashSet<>(
+        Arrays.asList(SpellIds.SNOWBALL, SpellIds.LEAP, SpellIds.LIGHT, SpellIds.TRANSPORTATION));
+
+    @Test
+    public void implementedSpellsMatchOfficialNpcAndDispenserFamilies() {
+        TestWorld world = new TestWorld();
+        EntityZombie caster = new EntityZombie(world);
+        OwnerIdentity owner = OwnerIdentity.of(caster);
+        SpellCastOrigin entity = SpellCastOrigin.entity(caster, owner);
+        SpellCastOrigin position = SpellCastOrigin.position(world, 1, 2, 3, ForgeDirection.NORTH, owner);
+
+        for (Map.Entry<ResourceLocation, SpellBehavior> entry : behaviors().entrySet()) {
+            ResourceLocation id = entry.getKey();
+            SpellBehavior behavior = entry.getValue();
+            assertEquals(
+                id + " NPC capability",
+                !NPC_UNSUPPORTED.contains(id),
+                behavior.supportsCast(entity, SpellCastSource.NPC));
+            assertEquals(
+                id + " dispenser capability",
+                !ENTITY_ONLY.contains(id),
+                behavior.supportsCast(position, SpellCastSource.DISPENSER));
+            assertEquals(
+                id + " positional command capability",
+                !ENTITY_ONLY.contains(id) && !SpellIds.LIGHT.equals(id) && !SpellIds.SNOWBALL.equals(id),
+                behavior.supportsCast(position, SpellCastSource.COMMAND));
+        }
+    }
+
+    private static Map<ResourceLocation, SpellBehavior> behaviors() {
+        Map<ResourceLocation, SpellBehavior> behaviors = new LinkedHashMap<>();
+        behaviors.put(SpellIds.MAGIC_MISSILE, new MagicMissileBehavior());
+        behaviors.put(SpellIds.IGNITE, new IgniteBehavior());
+        behaviors.put(SpellIds.SMOKE_BOMB, new SmokeBombBehavior());
+        behaviors.put(SpellIds.FREEZE, new FreezeBehavior());
+        behaviors.put(SpellIds.SNOWBALL, new SnowballBehavior());
+        behaviors.put(SpellIds.ARC, new ArcBehavior());
+        behaviors.put(SpellIds.THUNDERBOLT, new ThunderboltBehavior());
+        behaviors.put(SpellIds.SUMMON_ZOMBIE, new SummonZombieBehavior());
+        behaviors.put(SpellIds.MIND_TRICK, new MindTrickBehavior());
+        behaviors.put(SpellIds.SNARE, new SnareBehavior());
+        behaviors.put(SpellIds.DART, new DartBehavior());
+        behaviors.put(SpellIds.LEAP, new LeapBehavior());
+        behaviors.put(SpellIds.LIGHT, new LightBehavior());
+        behaviors.put(SpellIds.HEAL, new HealBehavior());
+        behaviors.put(SpellIds.TELEKINESIS, new TelekinesisBehavior());
+        behaviors.put(SpellIds.FLAME_RAY, new FlameRayBehavior());
+        behaviors.put(SpellIds.CURE_EFFECTS, new CureEffectsBehavior());
+        behaviors.put(SpellIds.TRANSPORTATION, new TransportationBehavior());
+        return behaviors;
+    }
+
+    private static final class TestWorld extends World {
+
+        private TestWorld() {
+            super(
+                null,
+                "built-in-spell-capability-test",
+                WorldProvider.getProviderForDimension(0),
+                new WorldSettings(0, WorldSettings.GameType.SURVIVAL, false, false, WorldType.DEFAULT),
+                new Profiler());
+        }
+
+        @Override
+        protected IChunkProvider createChunkProvider() {
+            return null;
+        }
+
+        @Override
+        protected int func_152379_p() {
+            return 0;
+        }
+
+        @Override
+        public Entity getEntityByID(int id) {
+            return null;
+        }
+    }
+}

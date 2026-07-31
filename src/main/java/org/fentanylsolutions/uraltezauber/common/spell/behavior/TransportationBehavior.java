@@ -13,6 +13,7 @@ import org.fentanylsolutions.uraltezauber.api.artefact.ArtefactAccess;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.transportation.TransportationDestination;
 import org.fentanylsolutions.uraltezauber.api.transportation.TransportationTargeting;
 import org.fentanylsolutions.uraltezauber.common.block.BlockTransportationStone;
@@ -28,6 +29,11 @@ public final class TransportationBehavior implements SpellBehavior {
     @Override
     public boolean supportsOrigin(SpellCastOrigin origin) {
         return origin.getCaster() instanceof EntityPlayerMP;
+    }
+
+    @Override
+    public boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
+        return source != SpellCastSource.NPC && supportsOrigin(origin);
     }
 
     @Override

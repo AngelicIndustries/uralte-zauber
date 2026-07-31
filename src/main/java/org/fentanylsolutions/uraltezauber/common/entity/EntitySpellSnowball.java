@@ -13,6 +13,7 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.api.ownership.ISpellOwned;
+import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 import org.fentanylsolutions.uraltezauber.common.damage.SpellDamage;
 
 import cpw.mods.fml.common.registry.IEntityAdditionalSpawnData;
@@ -43,6 +44,14 @@ public final class EntitySpellSnowball extends EntitySnowball
         super(world, caster);
         ownerId = caster.getUniqueID();
         ownerEntity = caster;
+        this.damageMultiplier = requireNonNegativeFinite(damageMultiplier);
+    }
+
+    public EntitySpellSnowball(World world, OwnerIdentity owner, float damageMultiplier) {
+        super(world);
+        ownerId = Objects.requireNonNull(owner, "owner")
+            .getId();
+        ownerEntity = owner.getEntity();
         this.damageMultiplier = requireNonNegativeFinite(damageMultiplier);
     }
 

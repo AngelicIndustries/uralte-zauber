@@ -8,6 +8,8 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 
+import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
+
 import cpw.mods.fml.common.network.ByteBufUtils;
 import io.netty.buffer.ByteBuf;
 
@@ -34,9 +36,14 @@ public final class SummonedCreatureData {
     }
 
     public void setOwner(EntityLivingBase owner) {
-        ownerEntity = Objects.requireNonNull(owner, "owner");
-        ownerId = owner.getUniqueID();
-        ownerName = owner.getCommandSenderName();
+        setOwner(OwnerIdentity.of(Objects.requireNonNull(owner, "owner")));
+    }
+
+    public void setOwner(OwnerIdentity owner) {
+        Objects.requireNonNull(owner, "owner");
+        ownerId = owner.getId();
+        ownerEntity = owner.getEntity() instanceof EntityLivingBase living ? living : null;
+        ownerName = ownerEntity == null ? "" : ownerEntity.getCommandSenderName();
     }
 
     public UUID getOwnerId() {

@@ -13,6 +13,7 @@ import org.fentanylsolutions.uraltezauber.api.artefact.ArtefactAccess;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellRounding;
@@ -34,6 +35,14 @@ public final class LightBehavior implements SpellBehavior {
     @Override
     public boolean supportsOrigin(SpellCastOrigin origin) {
         return true;
+    }
+
+    @Override
+    public boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
+        if (origin.hasCaster()) {
+            return source != SpellCastSource.NPC;
+        }
+        return source == SpellCastSource.DISPENSER;
     }
 
     @Override

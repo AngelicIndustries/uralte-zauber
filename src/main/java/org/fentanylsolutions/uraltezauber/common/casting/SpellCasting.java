@@ -136,16 +136,37 @@ public final class SpellCasting {
     }
 
     /**
+     * Returns whether a registered behavior supports the supplied origin and
+     * invocation source. Definition availability is checked separately by the
+     * cast lifecycle.
+     */
+    public static boolean supportsCast(SpellCastOrigin origin, ResourceLocation spellId, SpellCastSource source) {
+        Objects.requireNonNull(origin, "origin");
+        Objects.requireNonNull(spellId, "spellId");
+        Objects.requireNonNull(source, "source");
+        SpellDefinition definition = SpellDataManager.current()
+            .get(spellId);
+        if (definition == null) {
+            return false;
+        }
+        SpellBehavior behavior = BEHAVIORS.get(definition.getBehaviorId());
+        return behavior != null && behavior.supportsCast(origin, source)
+            && (origin.hasCaster() || !(behavior instanceof ContinuousSpellBehavior));
+    }
+
+    /**
      * Returns whether the spell uses a continuous behavior which explicitly
      * supports the supplied origin.
      */
-    public static boolean supportsContinuousOrigin(SpellCastOrigin origin, ResourceLocation spellId) {
+    public static boolean supportsContinuousOrigin(SpellCastOrigin origin, ResourceLocation spellId,
+        SpellCastSource source) {
         Objects.requireNonNull(origin, "origin");
         Objects.requireNonNull(spellId, "spellId");
+        Objects.requireNonNull(source, "source");
         SpellDefinition definition = SpellDataManager.current()
             .get(spellId);
         SpellBehavior behavior = definition == null ? null : BEHAVIORS.get(definition.getBehaviorId());
-        return behavior instanceof ContinuousSpellBehavior && behavior.supportsOrigin(origin);
+        return behavior instanceof ContinuousSpellBehavior && behavior.supportsCast(origin, source);
     }
 
     public static SpellCastResult castHeldWand(EntityPlayerMP caster) {
@@ -289,7 +310,7 @@ public final class SpellCasting {
         if (behavior == null) {
             return SpellCastResult.UNREGISTERED_BEHAVIOR;
         }
-        if (!behavior.supportsOrigin(entityOrigin(caster))) {
+        if (!behavior.supportsCast(entityOrigin(caster), SpellCastSource.WAND)) {
             return SpellCastResult.UNSUPPORTED_ORIGIN;
         }
 
@@ -512,7 +533,7 @@ public final class SpellCasting {
         if (!(registered instanceof ContinuousSpellBehavior behavior)) {
             return registered == null ? SpellCastResult.UNREGISTERED_BEHAVIOR : SpellCastResult.FAILED;
         }
-        if (!behavior.supportsOrigin(entityOrigin(caster))) {
+        if (!behavior.supportsCast(entityOrigin(caster), SpellCastSource.SCROLL)) {
             return SpellCastResult.UNSUPPORTED_ORIGIN;
         }
         ResolvedSpellProfile profile = pre.getProfile();
@@ -712,7 +733,7 @@ public final class SpellCasting {
         if (behavior == null) {
             return SpellCastResult.UNREGISTERED_BEHAVIOR;
         }
-        if (!supportsOrigin(origin, spellId)) {
+        if (!behavior.supportsCast(origin, source)) {
             return SpellCastResult.UNSUPPORTED_ORIGIN;
         }
         if (requirement != null) {

@@ -23,17 +23,22 @@ public final class SpellBlockPlacement {
         if (caster == null) {
             return false;
         }
-        return place(caster, OwnerIdentity.of(caster), world, x, y, z, side, block, metadata);
+        return placeChecked(caster, OwnerIdentity.of(caster), world, x, y, z, side, block, metadata);
     }
 
     public static boolean place(SpellCastOrigin origin, int x, int y, int z, int side, Block block, int metadata) {
         if (origin == null) {
             return false;
         }
-        return place(origin.getCaster(), origin.getOwner(), origin.getWorld(), x, y, z, side, block, metadata);
+        return placeChecked(origin.getCaster(), origin.getOwner(), origin.getWorld(), x, y, z, side, block, metadata);
     }
 
-    private static boolean place(EntityLivingBase caster, OwnerIdentity owner, World world, int x, int y, int z,
+    public static boolean place(EntityLivingBase caster, OwnerIdentity owner, World world, int x, int y, int z,
+        int side, Block block, int metadata) {
+        return placeChecked(caster, owner, world, x, y, z, side, block, metadata);
+    }
+
+    private static boolean placeChecked(EntityLivingBase caster, OwnerIdentity owner, World world, int x, int y, int z,
         int side, Block block, int metadata) {
         if (owner == null || world == null
             || world.isRemote

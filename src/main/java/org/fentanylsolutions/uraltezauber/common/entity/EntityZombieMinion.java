@@ -65,8 +65,13 @@ public final class EntityZombieMinion extends EntityZombie implements ISummonedC
 
     public EntityZombieMinion(World world, EntityLivingBase summoner, int lifetimeTicks, double potency,
         double healthMultiplier) {
+        this(world, OwnerIdentity.of(summoner), lifetimeTicks, potency, healthMultiplier);
+    }
+
+    public EntityZombieMinion(World world, OwnerIdentity owner, int lifetimeTicks, double potency,
+        double healthMultiplier) {
         this(world);
-        summonedData.setOwner(summoner);
+        summonedData.setOwner(owner);
         summonedData.setRemainingLifetimeTicks(lifetimeTicks);
         getEntityAttribute(SharedMonsterAttributes.attackDamage).setBaseValue(
             getEntityAttribute(SharedMonsterAttributes.attackDamage).getBaseValue()

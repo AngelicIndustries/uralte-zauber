@@ -6,6 +6,7 @@ import net.minecraft.util.MovingObjectPosition;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.ContinuousSpellBehavior;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.ContinuousSpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import org.fentanylsolutions.uraltezauber.common.casting.RayCasting;
@@ -19,6 +20,13 @@ public abstract class ContinuousRaySpellBehavior implements ContinuousSpellBehav
     @Override
     public final boolean supportsOrigin(SpellCastOrigin origin) {
         return true;
+    }
+
+    @Override
+    public final boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
+        return origin.hasCaster() || source == SpellCastSource.DISPENSER
+            || source == SpellCastSource.COMMAND
+            || source == SpellCastSource.OTHER;
     }
 
     @Override

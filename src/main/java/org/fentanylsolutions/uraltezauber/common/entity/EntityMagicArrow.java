@@ -24,6 +24,7 @@ import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
 import org.fentanylsolutions.uraltezauber.api.ownership.ISpellOwned;
+import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 import org.fentanylsolutions.uraltezauber.common.damage.SpellDamage;
 
 import cpw.mods.fml.common.registry.IEntityAdditionalSpawnData;
@@ -75,6 +76,13 @@ public abstract class EntityMagicArrow extends Entity
         setThrower(caster);
     }
 
+    protected EntityMagicArrow(World world, OwnerIdentity owner) {
+        this(world);
+        ownerId = Objects.requireNonNull(owner, "owner")
+            .getId();
+        ownerEntity = owner.getEntity();
+    }
+
     @Override
     protected void entityInit() {}
 
@@ -96,6 +104,11 @@ public abstract class EntityMagicArrow extends Entity
         motionZ = MathHelper.cos(rotationYaw / 180 * (float) Math.PI)
             * MathHelper.cos(rotationPitch / 180 * (float) Math.PI);
         setThrowableHeading(motionX, motionY, motionZ, speed * 1.5F, 1);
+    }
+
+    public final void launch(double x, double y, double z, Vec3 direction, float speed, float inaccuracy) {
+        setPosition(x, y, z);
+        setThrowableHeading(direction.xCoord, direction.yCoord, direction.zCoord, speed, inaccuracy);
     }
 
     protected abstract ResourceLocation getSpellId();

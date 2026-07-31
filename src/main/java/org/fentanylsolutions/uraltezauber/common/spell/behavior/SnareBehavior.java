@@ -43,7 +43,7 @@ public final class SnareBehavior extends RaySpellBehavior {
         Block existing = context.getWorld()
             .getBlock(x, y, z);
         if (!existing.isReplaceable(context.getWorld(), x, y, z)
-            || !SpellBlockPlacement.place(context.getCaster(), context.getWorld(), x, y, z, 1, ModBlocks.SNARE, 0)) {
+            || !SpellBlockPlacement.place(context.getOrigin(), x, y, z, 1, ModBlocks.SNARE, 0)) {
             return false;
         }
         TileEntity tile = context.getWorld()
@@ -54,7 +54,7 @@ public final class SnareBehavior extends RaySpellBehavior {
             return false;
         }
         snare.initialize(
-            context.getCaster(),
+            context.getOwner(),
             (float) context.getProfile()
                 .scale(BuiltInSpellProperties.DAMAGE, BuiltInSpellModifiers.POTENCY),
             context.getProfile()
@@ -77,10 +77,9 @@ public final class SnareBehavior extends RaySpellBehavior {
     protected void afterSuccessfulCast(SpellCastContext context, SpellRayTrace trace) {
         UralteZauberNetwork.sendSpellRayEffect(
             SpellIds.SNARE,
-            RayCasting.visualTrace(context.getCaster(), trace),
+            RayCasting.visualTrace(context.getOrigin(), trace),
             context.getWorld().provider.dimensionId);
         float pitch = CAST_SOUND_PITCH + CAST_SOUND_PITCH_VARIATION * (context.getWorld().rand.nextFloat() - 0.5F);
-        context.getWorld()
-            .playSoundAtEntity(context.getCaster(), CAST_SOUND, CAST_SOUND_VOLUME, pitch);
+        SpellBehaviorEffects.playSound(context, CAST_SOUND, CAST_SOUND_VOLUME, pitch);
     }
 }

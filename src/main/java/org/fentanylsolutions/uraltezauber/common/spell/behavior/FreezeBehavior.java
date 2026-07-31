@@ -32,7 +32,7 @@ public final class FreezeBehavior extends RaySpellBehavior {
 
     @Override
     protected boolean onEntityHit(SpellCastContext context, SpellRayTrace trace, Entity target) {
-        if (!(target instanceof EntityLivingBase living) || !SpellDamage.canAffect(context.getCaster(), living)) {
+        if (!(target instanceof EntityLivingBase living) || !SpellDamage.canAffect(context.getOwner(), living)) {
             return false;
         }
 
@@ -43,7 +43,7 @@ public final class FreezeBehavior extends RaySpellBehavior {
                 context.getProfile()
                     .getDefinition()
                     .getId(),
-                context.getCaster(),
+                context.getOwner(),
                 living,
                 damage,
                 SpellDamageType.FROST);
@@ -74,8 +74,7 @@ public final class FreezeBehavior extends RaySpellBehavior {
 
     @Override
     protected boolean onBlockHit(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
-        SpellBlockFreezing
-            .freeze(context.getCaster(), context.getWorld(), hit.blockX, hit.blockY, hit.blockZ, hit.sideHit, true);
+        SpellBlockFreezing.freeze(context.getOrigin(), hit.blockX, hit.blockY, hit.blockZ, hit.sideHit, true);
         return true;
     }
 
@@ -93,10 +92,9 @@ public final class FreezeBehavior extends RaySpellBehavior {
     protected void afterSuccessfulCast(SpellCastContext context, SpellRayTrace trace) {
         UralteZauberNetwork.sendSpellRayEffect(
             SpellIds.FREEZE,
-            RayCasting.visualTrace(context.getCaster(), trace),
+            RayCasting.visualTrace(context.getOrigin(), trace),
             context.getWorld().provider.dimensionId);
         float pitch = CAST_SOUND_PITCH + CAST_SOUND_PITCH_VARIATION * (context.getWorld().rand.nextFloat() - 0.5F);
-        context.getWorld()
-            .playSoundAtEntity(context.getCaster(), CAST_SOUND, CAST_SOUND_VOLUME, pitch);
+        SpellBehaviorEffects.playSound(context, CAST_SOUND, CAST_SOUND_VOLUME, pitch);
     }
 }
