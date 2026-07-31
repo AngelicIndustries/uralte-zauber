@@ -6,13 +6,17 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.Vec3;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.api.artefact.ArtefactAccess;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
 import org.fentanylsolutions.uraltezauber.api.transportation.TransportationDestination;
+import org.fentanylsolutions.uraltezauber.api.transportation.TransportationTargeting;
 import org.fentanylsolutions.uraltezauber.common.block.BlockTransportationStone;
+import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
 
@@ -41,10 +45,36 @@ public final class TransportationBehavior implements SpellBehavior {
             player.addChatMessage(new ChatComponentTranslation("spell.uraltezauber.transportation.undefined"));
             return false;
         }
-        TransportationDestination destination = destinations.get(destinations.size() - 1);
-        if (destination.getDimension() != player.dimension) {
-            player.addChatMessage(new ChatComponentTranslation("spell.uraltezauber.transportation.wrongdimension"));
-            return false;
+        boolean compassActive = ArtefactAccess.isActive(player, ModItems.CHARM_TRANSPORTATION);
+        TransportationDestination destination;
+        if (compassActive) {
+            boolean hasCurrentDimension = destinations.stream()
+                .anyMatch(candidate -> candidate.getDimension() == player.dimension);
+            if (!hasCurrentDimension) {
+                player.addChatMessage(new ChatComponentTranslation("spell.uraltezauber.transportation.wrongdimension"));
+                return false;
+            }
+            Vec3 eye = player.getPosition(1)
+                .addVector(0, player.getEyeHeight(), 0);
+            Vec3 look = player.getLook(1);
+            destination = TransportationTargeting.findAimedAt(
+                destinations,
+                player.dimension,
+                eye.xCoord,
+                eye.yCoord,
+                eye.zCoord,
+                look.xCoord,
+                look.yCoord,
+                look.zCoord);
+            if (destination == null) {
+                return false;
+            }
+        } else {
+            destination = destinations.get(destinations.size() - 1);
+            if (destination.getDimension() != player.dimension) {
+                player.addChatMessage(new ChatComponentTranslation("spell.uraltezauber.transportation.wrongdimension"));
+                return false;
+            }
         }
         if (!BlockTransportationStone
             .testForCircle(context.getWorld(), destination.getX(), destination.getY(), destination.getZ())) {
@@ -52,6 +82,9 @@ public final class TransportationBehavior implements SpellBehavior {
             return false;
         }
 
+        if (compassActive) {
+            data.markTransportationDestinationUsed(destination);
+        }
         int countdown = context.getProfile()
             .getDefinition()
             .getBaseProperties()

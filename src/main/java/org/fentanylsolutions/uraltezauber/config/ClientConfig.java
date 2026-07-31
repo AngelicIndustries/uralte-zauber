@@ -16,6 +16,10 @@ public final class ClientConfig {
     @Config.DefaultBoolean(true)
     public static boolean showChargeMeter = true;
 
+    @Config.Comment("Show Ancient Compass destination markers while Transportation is selected.")
+    @Config.DefaultBoolean(true)
+    public static boolean showTransportationMarkers = true;
+
     @Config.Comment("Pause integrated singleplayer while a spell book is open.")
     @Config.DefaultBoolean(true)
     public static boolean booksPauseGame = true;

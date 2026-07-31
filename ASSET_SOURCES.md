@@ -29,6 +29,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/items/magic_crystal_earth.png`, `magic_crystal_fire.png`, `magic_crystal_healing.png`, `magic_crystal_ice.png`, `magic_crystal_lightning.png`, `magic_crystal_necromancy.png`, `magic_crystal_sorcery.png` | Matching files under `common/src/main/resources/assets/ebwizardry/textures/item/` | Namespace/path only |
 | `textures/items/crystal_shard.png` | `common/src/main/resources/assets/ebwizardry/textures/item/magic_crystal_shard.png` | Namespace/path only |
 | `textures/items/grand_crystal.png` | `common/src/main/resources/assets/ebwizardry/textures/item/magic_crystal_grand.png` | Namespace/path only |
+| `textures/items/charm_transportation.png` | `common/src/main/resources/assets/ebwizardry/textures/item/charm_transportation.png` | Namespace/path only |
 | `textures/items/spell_book.png` | `common/src/main/resources/assets/ebwizardry/textures/item/spell_book.png` | Namespace/path only |
 | `textures/items/spell_book_bookmark.png` | Derived from `common/src/main/resources/assets/ebwizardry/textures/item/spell_book.png` | Gold bookmark pixels extracted as a neutral luminance mask for runtime element tinting |
 | `textures/items/identification_scroll.png` | `common/src/main/resources/assets/ebwizardry/textures/item/identification_scroll.png` | Namespace/path only |

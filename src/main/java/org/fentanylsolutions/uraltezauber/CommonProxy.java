@@ -49,6 +49,7 @@ import org.fentanylsolutions.uraltezauber.config.WorldgenConfig;
 import com.gtnewhorizon.gtnhlib.config.ConfigException;
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
 
+import baubles.api.expanded.BaubleExpandedSlots;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
@@ -65,6 +66,7 @@ public class CommonProxy {
         } catch (ConfigException exception) {
             throw new IllegalStateException("Unable to register Uralte Zauber configuration", exception);
         }
+        BaubleExpandedSlots.tryAssignSlotsUpToMinimum(BaubleExpandedSlots.charmType, 1);
         BuiltInWandUpgrades.register();
         ModPotions.register();
         ModItems.register();

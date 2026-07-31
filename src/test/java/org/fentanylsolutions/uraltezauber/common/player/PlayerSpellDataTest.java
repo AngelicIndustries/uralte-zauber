@@ -374,6 +374,29 @@ public class PlayerSpellDataTest {
     }
 
     @Test
+    public void ancientCompassDestinationsToggleEvictOldestAndTrackMostRecentUse() {
+        PlayerSpellData data = new PlayerSpellData();
+        TransportationDestination first = destination(0, 1);
+        TransportationDestination second = destination(0, 2);
+        TransportationDestination third = destination(0, 3);
+        TransportationDestination fourth = destination(0, 4);
+        TransportationDestination fifth = destination(0, 5);
+
+        assertNull(data.toggleTransportationDestination(first));
+        assertNull(data.toggleTransportationDestination(second));
+        assertNull(data.toggleTransportationDestination(third));
+        assertNull(data.toggleTransportationDestination(fourth));
+        assertEquals(first, data.toggleTransportationDestination(fifth));
+        assertEquals(java.util.Arrays.asList(second, third, fourth, fifth), data.getTransportationDestinations());
+
+        assertNull(data.toggleTransportationDestination(third));
+        assertFalse(data.hasTransportationDestination(third));
+        assertTrue(data.markTransportationDestinationUsed(second));
+        assertEquals(java.util.Arrays.asList(fourth, fifth, second), data.getTransportationDestinations());
+        assertFalse(data.markTransportationDestinationUsed(first));
+    }
+
+    @Test
     public void transportationDestinationPersistsAcrossDurableCopyButNotVersionTwoData() {
         PlayerSpellData source = new PlayerSpellData();
         TransportationDestination destination = destination(-1, 42);

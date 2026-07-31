@@ -13,8 +13,10 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.api.artefact.ArtefactAccess;
 import org.fentanylsolutions.uraltezauber.api.transportation.TransportationDestination;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 
 public final class BlockTransportationStone extends Block {
@@ -74,13 +76,30 @@ public final class BlockTransportationStone extends Block {
         TransportationCircles.Center centre = TransportationCircles.findComplete(world, x, y, z);
         if (centre != null) {
             if (!world.isRemote) {
-                PlayerSpellData.getOrCreate(player)
-                    .setTransportationDestination(
-                        new TransportationDestination(world.provider.dimensionId, centre.x, centre.y, centre.z));
-                player.addChatMessage(
-                    new ChatComponentTranslation(
-                        "tile.uraltezauber.transportation_stone.confirm",
-                        new ChatComponentTranslation("spell.uraltezauber.transportation")));
+                PlayerSpellData data = PlayerSpellData.getOrCreate(player);
+                TransportationDestination destination = new TransportationDestination(
+                    world.provider.dimensionId,
+                    centre.x,
+                    centre.y,
+                    centre.z);
+                if (ArtefactAccess.isActive(player, ModItems.CHARM_TRANSPORTATION)) {
+                    boolean alreadyRemembered = data.hasTransportationDestination(destination);
+                    TransportationDestination evicted = data.toggleTransportationDestination(destination);
+                    sendDestinationMessage(
+                        player,
+                        alreadyRemembered ? "tile.uraltezauber.transportation_stone.forget"
+                            : "tile.uraltezauber.transportation_stone.remember",
+                        destination);
+                    if (evicted != null) {
+                        sendDestinationMessage(player, "tile.uraltezauber.transportation_stone.forget", evicted);
+                    }
+                } else {
+                    data.setTransportationDestination(destination);
+                    player.addChatMessage(
+                        new ChatComponentTranslation(
+                            "tile.uraltezauber.transportation_stone.confirm",
+                            new ChatComponentTranslation("spell.uraltezauber.transportation")));
+                }
             }
             return true;
         }
@@ -109,5 +128,16 @@ public final class BlockTransportationStone extends Block {
             dropBlockAsItem(world, x, y, z, world.getBlockMetadata(x, y, z), 0);
             world.setBlockToAir(x, y, z);
         }
+    }
+
+    private static void sendDestinationMessage(EntityPlayer player, String translationKey,
+        TransportationDestination destination) {
+        player.addChatMessage(
+            new ChatComponentTranslation(
+                translationKey,
+                destination.getX(),
+                destination.getY(),
+                destination.getZ(),
+                destination.getDimension()));
     }
 }

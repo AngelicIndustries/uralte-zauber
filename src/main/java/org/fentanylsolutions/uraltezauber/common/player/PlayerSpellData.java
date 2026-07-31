@@ -277,6 +277,40 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         return changed;
     }
 
+    public boolean hasTransportationDestination(TransportationDestination destination) {
+        return transportationDestinations.contains(Objects.requireNonNull(destination, "destination"));
+    }
+
+    /**
+     * Toggles one Ancient Compass destination.
+     *
+     * @return the oldest destination evicted by the four-location bound, or
+     *         {@code null}
+     */
+    public TransportationDestination toggleTransportationDestination(TransportationDestination destination) {
+        Objects.requireNonNull(destination, "destination");
+        if (transportationDestinations.remove(destination)) {
+            syncOwner();
+            return null;
+        }
+        transportationDestinations.addLast(destination);
+        TransportationDestination evicted = transportationDestinations.size() > TRANSPORTATION_DESTINATION_LIMIT
+            ? transportationDestinations.removeFirst()
+            : null;
+        syncOwner();
+        return evicted;
+    }
+
+    public boolean markTransportationDestinationUsed(TransportationDestination destination) {
+        Objects.requireNonNull(destination, "destination");
+        if (!transportationDestinations.remove(destination)) {
+            return false;
+        }
+        transportationDestinations.addLast(destination);
+        syncOwner();
+        return true;
+    }
+
     public int getTransportationCountdown() {
         return transportationCountdown;
     }

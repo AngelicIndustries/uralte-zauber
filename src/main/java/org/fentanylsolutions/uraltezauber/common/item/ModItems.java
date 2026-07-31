@@ -6,10 +6,12 @@ import java.util.Map;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
+import org.fentanylsolutions.uraltezauber.api.artefact.ArtefactType;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.api.wand.BuiltInWandUpgrades;
 import org.fentanylsolutions.uraltezauber.api.wand.WandUpgradeRegistry;
+import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 
 import cpw.mods.fml.common.registry.GameRegistry;
 
@@ -49,6 +51,11 @@ public final class ModItems {
     public static final Item CRYSTAL_SHARD = new ItemCrystalShard();
     public static final ItemMagicCrystal MAGIC_CRYSTAL = new ItemMagicCrystal();
     public static final Item GRAND_CRYSTAL = new ItemGrandCrystal();
+    public static final ItemArtefact CHARM_TRANSPORTATION = new ItemArtefact(
+        "charm_transportation",
+        ArtefactType.CHARM,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableAncientCompass);
 
     static {
         WandUpgradeRegistry.bindDisplayStack(BuiltInWandUpgrades.STORAGE, new ItemStack(STORAGE_UPGRADE));
@@ -91,6 +98,7 @@ public final class ModItems {
         GameRegistry.registerItem(CRYSTAL_SHARD, "crystal_shard");
         GameRegistry.registerItem(MAGIC_CRYSTAL, "magic_crystal");
         GameRegistry.registerItem(GRAND_CRYSTAL, "grand_crystal");
+        GameRegistry.registerItem(CHARM_TRANSPORTATION, "charm_transportation");
     }
 
     public static Item getWand(SpellTier tier) {

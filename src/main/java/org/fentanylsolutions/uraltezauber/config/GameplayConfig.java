@@ -36,6 +36,10 @@ public final class GameplayConfig {
     @Config.DefaultBoolean(true)
     public static boolean playerBlockDamage = true;
 
+    @Config.Comment("Enable the Ancient Compass transportation charm and its four remembered destinations.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableAncientCompass = true;
+
     @Config.Comment("Numeric potion ID reserved for the Frostbite effect.")
     @Config.DefaultInt(180)
     @Config.RangeInt(min = 24, max = 255)
