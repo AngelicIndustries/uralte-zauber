@@ -124,6 +124,18 @@
       "uraltezauber:ice"
     ]
   },
+  "spell.ice_statue.shoot": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:ice"
+    ]
+  },
+  "spell.ice_statue.freeze": {
+    "category": "neutral",
+    "sounds": [
+      "uraltezauber:freeze"
+    ]
+  },
   "spell.leap": {
     "category": "player",
     "sounds": [

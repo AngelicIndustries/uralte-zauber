@@ -7,7 +7,7 @@ import org.fentanylsolutions.uraltezauber.UralteZauber;
 
 public final class NetworkProtocol {
 
-    public static final int VERSION = 15;
+    public static final int VERSION = 17;
 
     static final int SERVER_HELLO_PACKET_ID = 0;
     static final int CLIENT_HELLO_PACKET_ID = 1;
@@ -22,6 +22,7 @@ public final class NetworkProtocol {
     static final int BOMB_EFFECT_PACKET_ID = 68;
     static final int POSITIONAL_CONTINUOUS_CAST_STATE_PACKET_ID = 69;
     static final int TRANSPORTATION_EFFECT_PACKET_ID = 70;
+    static final int FROZEN_ENTITY_STATE_PACKET_ID = 71;
 
     private static final int SHA_256_HEX_LENGTH = 64;
 

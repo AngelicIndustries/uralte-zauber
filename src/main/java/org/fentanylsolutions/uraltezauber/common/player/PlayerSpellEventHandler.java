@@ -6,6 +6,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
+import org.fentanylsolutions.uraltezauber.common.statue.FrozenEntityState;
 import org.fentanylsolutions.uraltezauber.common.transportation.TransportationTravel;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -77,6 +78,10 @@ public final class PlayerSpellEventHandler {
         if (player.worldObj != null && !player.worldObj.isRemote) {
             UralteZauberNetwork.syncPlayerData(player);
             UralteZauberNetwork.syncSpellGlyphData(player);
+            if (player instanceof net.minecraft.entity.player.EntityPlayerMP serverPlayer
+                && FrozenEntityState.isFrozen(serverPlayer)) {
+                UralteZauberNetwork.syncFrozenEntityTo(serverPlayer, serverPlayer);
+            }
         }
     }
 

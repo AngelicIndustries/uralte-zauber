@@ -36,6 +36,7 @@ import org.fentanylsolutions.uraltezauber.common.ownership.SpellOwnership;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
+import org.fentanylsolutions.uraltezauber.common.statue.FrozenEntityState;
 import org.fentanylsolutions.uraltezauber.common.wand.WandProgression;
 
 public final class SpellCasting {
@@ -263,6 +264,9 @@ public final class SpellCasting {
         Objects.requireNonNull(caster, "caster");
         if (caster.worldObj == null || caster.worldObj.isRemote) {
             return SpellCastResult.WRONG_SIDE;
+        }
+        if (FrozenEntityState.isFrozen(caster)) {
+            return SpellCastResult.CANCELED;
         }
         if (stack == null || caster.getHeldItem() != stack || !(stack.getItem() instanceof WandItem wand)) {
             return SpellCastResult.INVALID_CASTING_ITEM;
@@ -502,6 +506,9 @@ public final class SpellCasting {
         if (caster.worldObj == null || caster.worldObj.isRemote) {
             return SpellCastResult.WRONG_SIDE;
         }
+        if (FrozenEntityState.isFrozen(caster)) {
+            return SpellCastResult.CANCELED;
+        }
         if (stack == null || caster.getHeldItem() != stack || !(stack.getItem() instanceof SpellScrollItem scroll)) {
             return SpellCastResult.INVALID_CASTING_ITEM;
         }
@@ -714,6 +721,9 @@ public final class SpellCasting {
         Objects.requireNonNull(source, "source");
         Objects.requireNonNull(modifiers, "modifiers");
         EntityLivingBase caster = origin.getCaster();
+        if (caster != null && FrozenEntityState.isFrozen(caster)) {
+            return SpellCastResult.CANCELED;
+        }
 
         SpellDefinition definition = SpellDataManager.current()
             .get(spellId);
@@ -830,7 +840,8 @@ public final class SpellCasting {
     }
 
     private static boolean isSessionValid(EntityPlayerMP caster, WandCastSession session, ItemStack stack) {
-        if (!caster.isEntityAlive() || stack == null
+        if (!caster.isEntityAlive() || FrozenEntityState.isFrozen(caster)
+            || stack == null
             || stack != session.stack
             || caster.getHeldItem() != session.stack
             || session.stack.getItem() != session.wand) {
@@ -842,7 +853,8 @@ public final class SpellCasting {
 
     private static boolean isScrollSessionValid(EntityPlayerMP caster, ContinuousScrollSession session,
         ItemStack stack) {
-        return caster.isEntityAlive() && stack != null
+        return caster.isEntityAlive() && !FrozenEntityState.isFrozen(caster)
+            && stack != null
             && stack == session.stack
             && caster.getHeldItem() == session.stack
             && session.stack.stackSize > 0

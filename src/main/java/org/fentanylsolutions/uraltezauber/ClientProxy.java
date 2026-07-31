@@ -1,5 +1,7 @@
 package org.fentanylsolutions.uraltezauber;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 
 import net.minecraft.client.Minecraft;
@@ -42,10 +44,12 @@ import org.fentanylsolutions.uraltezauber.client.particle.ThunderboltEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.TransportationEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.TransportationStoneEffects;
 import org.fentanylsolutions.uraltezauber.client.render.FirebombShockwaves;
+import org.fentanylsolutions.uraltezauber.client.render.FrozenEntityRenderHandler;
 import org.fentanylsolutions.uraltezauber.client.render.MagicLightHighlights;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBlank;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBomb;
 import org.fentanylsolutions.uraltezauber.client.render.RenderFireSigil;
+import org.fentanylsolutions.uraltezauber.client.render.RenderFrozenNagaSegment;
 import org.fentanylsolutions.uraltezauber.client.render.RenderHealBuff;
 import org.fentanylsolutions.uraltezauber.client.render.RenderLightningArc;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicArrow;
@@ -78,6 +82,8 @@ import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
+import org.fentanylsolutions.uraltezauber.common.statue.FrozenEntityState;
+import org.fentanylsolutions.uraltezauber.common.statue.MultipartEntitySupport;
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityArcaneWorkbench;
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityMagicLight;
 import org.fentanylsolutions.uraltezauber.common.world.SpellGlyphData;
@@ -89,7 +95,9 @@ import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
 import cpw.mods.fml.client.registry.ClientRegistry;
 import cpw.mods.fml.client.registry.RenderingRegistry;
 import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
+import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 
 @SuppressWarnings("unused")
@@ -125,6 +133,7 @@ public class ClientProxy extends CommonProxy {
         MinecraftForge.EVENT_BUS.register(SmokeBombEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(SnareEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(TransportationStoneEffects.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(FrozenEntityRenderHandler.INSTANCE);
         RenderingRegistry.registerEntityRenderingHandler(EntityMagicMissile.class, new RenderMagicMissile());
         ResourceLocation fireballTexture = new ResourceLocation(
             UralteZauber.MODID,
@@ -178,6 +187,14 @@ public class ClientProxy extends CommonProxy {
         ClientRegistry
             .bindTileEntitySpecialRenderer(TileEntityArcaneWorkbench.class, new TileEntityArcaneWorkbenchRenderer());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityMagicLight.class, new TileEntityMagicLightRenderer());
+    }
+
+    @Override
+    public void postInit(FMLPostInitializationEvent event) {
+        super.postInit(event);
+        if (Loader.isModLoaded("TwilightForest")) {
+            RenderFrozenNagaSegment.register();
+        }
     }
 
     @Override
@@ -350,6 +367,31 @@ public class ClientProxy extends CommonProxy {
                     IceShardEffects.spawnImpact(Minecraft.getMinecraft().theWorld, x, y, z);
                     return;
                 }
+                if (SpellIds.ICE_STATUE.equals(effectId)) {
+                    Entity entity = Minecraft.getMinecraft().theWorld.getEntityByID(entityId);
+                    java.util.List<Entity> anchors = new java.util.ArrayList<>();
+                    if (entity != null) {
+                        anchors.add(entity);
+                    }
+                    if (entity instanceof net.minecraft.entity.EntityLivingBase living) {
+                        anchors.addAll(MultipartEntitySupport.ownedParts(living));
+                    }
+                    for (int index = 0; index < 9; index++) {
+                        Entity anchor = anchors.isEmpty() ? null
+                            : anchors.get(Minecraft.getMinecraft().theWorld.rand.nextInt(anchors.size()));
+                        double effectX = anchor == null ? x : anchor.posX;
+                        double effectY = anchor == null ? y : anchor.posY;
+                        double effectZ = anchor == null ? z : anchor.posZ;
+                        double width = anchor == null ? 0.8 : Math.max(0.8, anchor.width);
+                        double height = anchor == null ? 1.5 : Math.max(0.8, anchor.height);
+                        IceShardEffects.spawnImpact(
+                            Minecraft.getMinecraft().theWorld,
+                            effectX + (Minecraft.getMinecraft().theWorld.rand.nextDouble() - 0.5) * width,
+                            effectY + Minecraft.getMinecraft().theWorld.rand.nextDouble() * height,
+                            effectZ + (Minecraft.getMinecraft().theWorld.rand.nextDouble() - 0.5) * width);
+                    }
+                    return;
+                }
                 Entity entity = Minecraft.getMinecraft().theWorld.getEntityByID(entityId);
                 if (entity instanceof net.minecraft.entity.EntityLivingBase living) {
                     if (SpellIds.HEAL.equals(effectId)) {
@@ -373,6 +415,40 @@ public class ClientProxy extends CommonProxy {
                     SmokeBombEffects.spawn(x, y, z, blastMultiplier);
                 } else if (SpellIds.FIREBOMB.equals(effectId)) {
                     FirebombEffects.spawn(x, y, z, blastMultiplier);
+                }
+            });
+    }
+
+    @Override
+    public void handleFrozenEntityState(int entityId, FrozenEntityState.Snapshot snapshot,
+        java.util.List<MultipartEntitySupport.PartSnapshot> partSnapshots) {
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> {
+                if (Minecraft.getMinecraft().theWorld == null) {
+                    return;
+                }
+                Entity entity = Minecraft.getMinecraft().theWorld.getEntityByID(entityId);
+                if (entity instanceof net.minecraft.entity.EntityLivingBase living) {
+                    List<MultipartEntitySupport.PartSnapshot> visualParts = snapshot.frozen()
+                        && MultipartEntitySupport.preservesClientVisualPose(living)
+                            ? MultipartEntitySupport.snapshotCurrentParts(living)
+                            : Collections.emptyList();
+                    FrozenEntityState.Snapshot visualOwner = visualParts.isEmpty() ? snapshot
+                        : new FrozenEntityState.Snapshot(
+                            true,
+                            snapshot.expiresAt(),
+                            snapshot.hitsRemaining(),
+                            snapshot.dimension(),
+                            living.posX,
+                            living.posY,
+                            living.posZ,
+                            living.rotationYaw,
+                            living.rotationPitch,
+                            living.rotationYawHead,
+                            living.renderYawOffset);
+                    FrozenEntityState.applyClient(living, visualOwner);
+                    MultipartEntitySupport
+                        .applyClientSnapshots(living, visualParts.isEmpty() ? partSnapshots : visualParts);
                 }
             });
     }

@@ -43,6 +43,9 @@ import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellEventHandler;
 import org.fentanylsolutions.uraltezauber.common.recipe.ModRecipes;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.behavior.BuiltInSpellBehaviors;
+import org.fentanylsolutions.uraltezauber.common.statue.FrozenEntityEventHandler;
+import org.fentanylsolutions.uraltezauber.common.statue.FrozenEntityState;
+import org.fentanylsolutions.uraltezauber.common.statue.MultipartEntitySupport;
 import org.fentanylsolutions.uraltezauber.common.wand.WandUpgradeEventHandler;
 import org.fentanylsolutions.uraltezauber.common.world.CrystalFlowerBonemealHandler;
 import org.fentanylsolutions.uraltezauber.common.world.CrystalFlowerWorldGenerator;
@@ -100,9 +103,13 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(WandUpgradeEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(CrystalFlowerBonemealHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(VanillaFireballReplacement.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(FrozenEntityEventHandler.INSTANCE);
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(PlayerSpellEventHandler.INSTANCE);
+        cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(FrozenEntityEventHandler.INSTANCE);
     }
 
     public void postInit(FMLPostInitializationEvent event) {}
@@ -183,4 +190,7 @@ public class CommonProxy {
         double z, boolean casting) {}
 
     public void handleWandUseState(ResourceLocation spellId, int chargeTicks, boolean active) {}
+
+    public void handleFrozenEntityState(int entityId, FrozenEntityState.Snapshot snapshot,
+        java.util.List<MultipartEntitySupport.PartSnapshot> partSnapshots) {}
 }

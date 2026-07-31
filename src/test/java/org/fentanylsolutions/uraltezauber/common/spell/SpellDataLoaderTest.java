@@ -26,7 +26,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(27, snapshot.size());
+        Assert.assertEquals(28, snapshot.size());
         SpellDefinition magicMissile = snapshot.require(id("magic_missile"));
         Assert.assertEquals(SpellTier.NOVICE, magicMissile.getTier());
         Assert.assertEquals(SpellElement.MAGIC, magicMissile.getElement());
@@ -156,6 +156,20 @@ public class SpellDataLoaderTest {
             Integer.valueOf(0),
             iceShard.getBaseProperties()
                 .require(BuiltInSpellProperties.EFFECT_STRENGTH));
+
+        SpellDefinition iceStatue = snapshot.require(id("ice_statue"));
+        Assert.assertEquals(SpellTier.APPRENTICE, iceStatue.getTier());
+        Assert.assertEquals(SpellElement.ICE, iceStatue.getElement());
+        Assert.assertEquals(15, iceStatue.getManaCost());
+        Assert.assertEquals(40, iceStatue.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(10),
+            iceStatue.getBaseProperties()
+                .require(BuiltInSpellProperties.RANGE));
+        Assert.assertEquals(
+            Integer.valueOf(400),
+            iceStatue.getBaseProperties()
+                .require(BuiltInSpellProperties.EFFECT_DURATION));
 
         SpellDefinition leap = snapshot.require(id("leap"));
         Assert.assertEquals(SpellTier.NOVICE, leap.getTier());
@@ -372,7 +386,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("bfa3ab6d72adbd13b20088367ab13f8f57edf8e96ae0129604ac129ce9025e3a", first.getHash());
+        Assert.assertEquals("5cebf5e83349c941edcfbdb0f0da844c3cbe5a68bd68ace5edf87d083659d393", first.getHash());
     }
 
     @Test

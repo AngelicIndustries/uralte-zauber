@@ -87,6 +87,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.FROST_RAY, new FrostRayBehavior());
         behaviors.put(SpellIds.SUMMON_SNOW_GOLEM, new SummonSnowGolemBehavior());
         behaviors.put(SpellIds.ICE_SHARD, new IceShardBehavior());
+        behaviors.put(SpellIds.ICE_STATUE, new IceStatueBehavior());
         return behaviors;
     }
 

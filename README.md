@@ -24,6 +24,10 @@ teams, PvP settings, safe spawn, and claimed-chunk permissions.
 [Waila](https://github.com/GTNewHorizons/waila) is an optional dependency. Dedicated Waila integration is planned;
 WAILAPlugins and WailaHarvestability are included in the development runtime for compatibility testing.
 
+The [GTNH Twilight Forest fork](https://github.com/GTNewHorizons/twilightforest) is available on both development
+classpaths and has initial optional spell compatibility: Ice Statue treats the Naga and Hydra as complete multipart
+bosses instead of freezing individual hitboxes. Twilight Forest is not required by published builds yet.
+
 ## Building
 
 `./gradlew build`

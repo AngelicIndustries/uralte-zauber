@@ -252,5 +252,30 @@ public final class GameplayConfig {
     @Config.RangeInt(min = 1, max = 1_000_000)
     public static int manaPerGrandCrystal = 400;
 
+    @Config.Comment("Number of entity-caused hits required to shatter an Ice Statue freeze early.")
+    @Config.DefaultInt(3)
+    @Config.RangeInt(min = 1, max = 100)
+    public static int iceStatueThawHits = 3;
+
+    @Config.Comment("Base Ice Statue duration for bosses, in ticks.")
+    @Config.DefaultInt(30)
+    @Config.RangeInt(min = 1, max = 1_200)
+    public static int iceStatueBossBaseDurationTicks = 30;
+
+    @Config.Comment("Extra boss Ice Statue duration granted per equivalent duration-upgrade level, in ticks.")
+    @Config.DefaultInt(5)
+    @Config.RangeInt(min = 0, max = 200)
+    public static int iceStatueBossDurationPerUpgradeTicks = 5;
+
+    @Config.Comment("Hard cap for boss Ice Statue duration after upgrades, in ticks.")
+    @Config.DefaultInt(60)
+    @Config.RangeInt(min = 1, max = 2_400)
+    public static int iceStatueBossMaximumDurationTicks = 60;
+
+    @Config.Comment("Ticks between automatic cracking sounds and particles on a frozen boss.")
+    @Config.DefaultInt(10)
+    @Config.RangeInt(min = 1, max = 1_200)
+    public static int iceStatueBossFeedbackIntervalTicks = 10;
+
     private GameplayConfig() {}
 }

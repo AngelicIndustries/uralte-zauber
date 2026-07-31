@@ -31,11 +31,12 @@ public final class RaySpellEffects {
             FlameRayEffects.spawn(origin, direction, distance);
         } else if (SpellIds.FROST_RAY.equals(effectId)) {
             FrostRayEffects.spawn(origin, direction, distance);
-        } else if (SpellIds.FREEZE.equals(effectId) && MagicMissileEffects.sparkleIcons()[0] != null) {
-            spawnFreeze(minecraft, world, origin, direction, distance);
-        } else if (SpellIds.SNARE.equals(effectId)) {
-            SnareEffects.spawn(origin, direction, distance);
-        }
+        } else if ((SpellIds.FREEZE.equals(effectId) || SpellIds.ICE_STATUE.equals(effectId))
+            && MagicMissileEffects.sparkleIcons()[0] != null) {
+                spawnFreeze(minecraft, world, origin, direction, distance);
+            } else if (SpellIds.SNARE.equals(effectId)) {
+                SnareEffects.spawn(origin, direction, distance);
+            }
     }
 
     private static void spawnFreeze(Minecraft minecraft, World world, Vec3 origin, Vec3 direction, double distance) {

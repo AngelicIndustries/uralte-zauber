@@ -104,6 +104,11 @@ public final class UralteZauberNetwork {
             PacketTransportationEffect.class,
             NetworkProtocol.TRANSPORTATION_EFFECT_PACKET_ID,
             Side.CLIENT);
+        CHANNEL.registerMessage(
+            PacketFrozenEntityState.Handler.class,
+            PacketFrozenEntityState.class,
+            NetworkProtocol.FROZEN_ENTITY_STATE_PACKET_ID,
+            Side.CLIENT);
         FMLCommonHandler.instance()
             .bus()
             .register(new UralteZauberNetwork());
@@ -192,6 +197,20 @@ public final class UralteZauberNetwork {
     public static void sendTransportationEffect(TransportationDestination destination, int dismountEntityId) {
         CHANNEL
             .sendToDimension(new PacketTransportationEffect(destination, dismountEntityId), destination.getDimension());
+    }
+
+    public static void syncFrozenEntity(EntityLivingBase entity) {
+        if (entity == null || entity.worldObj == null || entity.worldObj.isRemote) {
+            return;
+        }
+        CHANNEL.sendToDimension(new PacketFrozenEntityState(entity), entity.worldObj.provider.dimensionId);
+    }
+
+    public static void syncFrozenEntityTo(EntityLivingBase entity, EntityPlayerMP player) {
+        if (entity == null || player == null || entity.worldObj == null || entity.worldObj.isRemote) {
+            return;
+        }
+        CHANNEL.sendTo(new PacketFrozenEntityState(entity), player);
     }
 
     public static void syncPlayerData(EntityPlayer player) {
