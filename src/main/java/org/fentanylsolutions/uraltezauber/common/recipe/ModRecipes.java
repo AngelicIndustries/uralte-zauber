@@ -25,6 +25,7 @@ public final class ModRecipes {
         GameRegistry.addShapelessRecipe(new ItemStack(ModItems.BLANK_SCROLL), Items.paper, Items.string);
         registerNoviceWands();
         registerCrystalStorage();
+        GameRegistry.addSmelting(ModBlocks.CRYSTAL_ORE, ModItems.MAGIC_CRYSTAL.createStack(SpellElement.MAGIC), 0.5F);
         GameRegistry.addShapelessRecipe(
             new ItemStack(ModItems.CRYSTAL_SHARD, 9),
             ModItems.MAGIC_CRYSTAL.createStack(SpellElement.MAGIC));

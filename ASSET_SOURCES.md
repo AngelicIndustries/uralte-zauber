@@ -45,6 +45,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/blocks/arcane_workbench_side.png` | `common/src/main/resources/assets/ebwizardry/textures/block/arcane_workbench_side.png` | Namespace/path only |
 | `textures/blocks/arcane_workbench_bottom.png` | `common/src/main/resources/assets/ebwizardry/textures/block/arcane_workbench_bottom.png` | Namespace/path only |
 | `textures/blocks/crystal_block_{magic,earth,fire,healing,ice,lightning,necromancy,sorcery}.png` | Matching files under `common/src/main/resources/assets/ebwizardry/textures/block/` | Namespace/path only |
+| `textures/blocks/crystal_ore.png` | `common/src/main/resources/assets/ebwizardry/textures/block/crystal_ore.png` | Namespace/path only |
 | `textures/entity/arcane_workbench_rune.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/arcane_workbench_rune.png` | Namespace/path only |
 | `textures/entity/magic_missile.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/magic_missile.png` | Namespace/path only |
 | `textures/items/smoke_bomb.png` | `common/src/main/resources/assets/ebwizardry/textures/item/smoke_bomb.png` | Namespace/path only |

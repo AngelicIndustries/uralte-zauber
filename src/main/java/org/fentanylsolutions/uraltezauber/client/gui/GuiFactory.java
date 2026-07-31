@@ -6,6 +6,7 @@ import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.config.ClientConfig;
 import org.fentanylsolutions.uraltezauber.config.DebugConfig;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
+import org.fentanylsolutions.uraltezauber.config.WorldgenConfig;
 
 import com.gtnewhorizon.gtnhlib.config.ConfigException;
 import com.gtnewhorizon.gtnhlib.config.SimpleGuiConfig;
@@ -28,6 +29,7 @@ public class GuiFactory implements SimpleGuiFactory {
                 true,
                 ClientConfig.class,
                 GameplayConfig.class,
+                WorldgenConfig.class,
                 DebugConfig.class);
         }
     }

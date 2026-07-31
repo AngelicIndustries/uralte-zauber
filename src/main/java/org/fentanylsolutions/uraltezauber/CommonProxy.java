@@ -38,8 +38,10 @@ import org.fentanylsolutions.uraltezauber.common.recipe.ModRecipes;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.behavior.BuiltInSpellBehaviors;
 import org.fentanylsolutions.uraltezauber.common.wand.WandUpgradeEventHandler;
+import org.fentanylsolutions.uraltezauber.common.world.CrystalOreWorldGenerator;
 import org.fentanylsolutions.uraltezauber.config.DebugConfig;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
+import org.fentanylsolutions.uraltezauber.config.WorldgenConfig;
 
 import com.gtnewhorizon.gtnhlib.config.ConfigException;
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
@@ -48,12 +50,14 @@ import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.event.FMLServerStartingEvent;
+import cpw.mods.fml.common.registry.GameRegistry;
 
 public class CommonProxy {
 
     public void preInit(FMLPreInitializationEvent event) {
         try {
             ConfigurationManager.registerConfig(GameplayConfig.class);
+            ConfigurationManager.registerConfig(WorldgenConfig.class);
             ConfigurationManager.registerConfig(DebugConfig.class);
         } catch (ConfigException exception) {
             throw new IllegalStateException("Unable to register Uralte Zauber configuration", exception);
@@ -64,6 +68,7 @@ public class CommonProxy {
         ModBlocks.register();
         ModRecipes.register();
         ModEntities.register();
+        GameRegistry.registerWorldGenerator(CrystalOreWorldGenerator.INSTANCE, 0);
         BuiltInSpellBehaviors.register();
         SpellDataManager.prepare(event.getModConfigurationDirectory());
         UralteZauber.LOG.info("I am {} at version {}", UralteZauber.MODNAME, Tags.VERSION);
