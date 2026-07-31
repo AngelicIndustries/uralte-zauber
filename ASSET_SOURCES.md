@@ -29,6 +29,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/items/magic_crystal_earth.png`, `magic_crystal_fire.png`, `magic_crystal_healing.png`, `magic_crystal_ice.png`, `magic_crystal_lightning.png`, `magic_crystal_necromancy.png`, `magic_crystal_sorcery.png` | Matching files under `common/src/main/resources/assets/ebwizardry/textures/item/` | Namespace/path only |
 | `textures/items/crystal_shard.png` | `common/src/main/resources/assets/ebwizardry/textures/item/magic_crystal_shard.png` | Namespace/path only |
 | `textures/items/grand_crystal.png` | `common/src/main/resources/assets/ebwizardry/textures/item/magic_crystal_grand.png` | Namespace/path only |
+| `textures/items/charm_light.png` | `common/src/main/resources/assets/ebwizardry/textures/item/charm_light.png` | Namespace/path only |
 | `textures/items/charm_transportation.png` | `common/src/main/resources/assets/ebwizardry/textures/item/charm_transportation.png` | Namespace/path only |
 | `textures/items/spell_book.png` | `common/src/main/resources/assets/ebwizardry/textures/item/spell_book.png` | Namespace/path only |
 | `textures/items/spell_book_bookmark.png` | Derived from `common/src/main/resources/assets/ebwizardry/textures/item/spell_book.png` | Gold bookmark pixels extracted as a neutral luminance mask for runtime element tinting |
@@ -52,6 +53,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/items/transportation_stone.png` | `common/src/main/resources/assets/ebwizardry/textures/item/transportation_stone.png` | Namespace/path only |
 | `textures/entity/arcane_workbench_rune.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/arcane_workbench_rune.png` | Namespace/path only |
 | `textures/entity/magic_missile.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/magic_missile.png` | Namespace/path only |
+| `textures/entity/light/flare.png`, `textures/entity/light/ray.png` | Matching files under `common/src/main/resources/assets/ebwizardry/textures/entity/light/` | Namespace/path only |
 | `textures/items/smoke_bomb.png` | `common/src/main/resources/assets/ebwizardry/textures/item/smoke_bomb.png` | Namespace/path only |
 | `textures/entity/summon_overlay/summon_overlay_0.png` through `textures/entity/summon_overlay/summon_overlay_18.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/summon_overlay/summon_overlay_0.png` through `common/src/main/resources/assets/ebwizardry/textures/entity/summon_overlay/summon_overlay_18.png` | Namespace/path only |
 | `textures/blocks/particle/sparkle_0.png` through `textures/blocks/particle/sparkle_10.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/sparkle_0.png` through `common/src/main/resources/assets/ebwizardry/textures/particle/sparkle_10.png` | Namespace plus 1.7 block-atlas path |
@@ -65,6 +67,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/spells/freeze.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/freeze.png` | Namespace/path only |
 | `textures/spells/heal.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/heal.png` | Namespace/path only |
 | `textures/spells/ignite.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/ignite.png` | Namespace/path only |
+| `textures/spells/light.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/light.png` | Namespace/path only |
 | `textures/spells/magic_missile.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/magic_missile.png` | Namespace/path only |
 | `textures/spells/none.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/none.png` | Namespace/path only |
 | `textures/spells/summon_zombie.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/summon_zombie.png` | Namespace/path only |

@@ -9,6 +9,8 @@ import net.minecraftforge.common.util.BlockSnapshot;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.event.ForgeEventFactory;
 
+import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 
 /**
@@ -18,14 +20,29 @@ public final class SpellBlockPlacement {
 
     public static boolean place(EntityLivingBase caster, World world, int x, int y, int z, int side, Block block,
         int metadata) {
-        if (caster == null || world == null
+        if (caster == null) {
+            return false;
+        }
+        return place(caster, OwnerIdentity.of(caster), world, x, y, z, side, block, metadata);
+    }
+
+    public static boolean place(SpellCastOrigin origin, int x, int y, int z, int side, Block block, int metadata) {
+        if (origin == null) {
+            return false;
+        }
+        return place(origin.getCaster(), origin.getOwner(), origin.getWorld(), x, y, z, side, block, metadata);
+    }
+
+    private static boolean place(EntityLivingBase caster, OwnerIdentity owner, World world, int x, int y, int z,
+        int side, Block block, int metadata) {
+        if (owner == null || world == null
             || world.isRemote
             || block == null
             || !GameplayConfig.playerBlockDamage
             || y < 0
             || y >= world.getHeight()
             || !world.blockExists(x, y, z)
-            || !SpellProtections.canEditBlock(caster, world, x, y, z)) {
+            || !SpellProtections.canEditBlock(owner, world, x, y, z)) {
             return false;
         }
 

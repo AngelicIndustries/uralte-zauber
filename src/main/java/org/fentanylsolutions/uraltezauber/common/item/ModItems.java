@@ -51,6 +51,11 @@ public final class ModItems {
     public static final Item CRYSTAL_SHARD = new ItemCrystalShard();
     public static final ItemMagicCrystal MAGIC_CRYSTAL = new ItemMagicCrystal();
     public static final Item GRAND_CRYSTAL = new ItemGrandCrystal();
+    public static final ItemArtefact CHARM_LIGHT = new ItemArtefact(
+        "charm_light",
+        ArtefactType.CHARM,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableEverburningLantern);
     public static final ItemArtefact CHARM_TRANSPORTATION = new ItemArtefact(
         "charm_transportation",
         ArtefactType.CHARM,
@@ -98,6 +103,7 @@ public final class ModItems {
         GameRegistry.registerItem(CRYSTAL_SHARD, "crystal_shard");
         GameRegistry.registerItem(MAGIC_CRYSTAL, "magic_crystal");
         GameRegistry.registerItem(GRAND_CRYSTAL, "grand_crystal");
+        GameRegistry.registerItem(CHARM_LIGHT, "charm_light");
         GameRegistry.registerItem(CHARM_TRANSPORTATION, "charm_transportation");
     }
 

@@ -40,6 +40,10 @@ public final class GameplayConfig {
     @Config.DefaultBoolean(true)
     public static boolean enableAncientCompass = true;
 
+    @Config.Comment("Enable Elevinia's Everburning Lantern and permanent, wand-dispellable Light sources.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableEverburningLantern = true;
+
     @Config.Comment("Numeric potion ID reserved for the Frostbite effect.")
     @Config.DefaultInt(180)
     @Config.RangeInt(min = 24, max = 255)

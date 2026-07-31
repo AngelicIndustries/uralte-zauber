@@ -69,6 +69,25 @@ public final class RayCasting {
             ignoreLivingEntities);
     }
 
+    /**
+     * Traces blocks only, matching Wizardry's standard block ray. Entities
+     * never shorten the result.
+     */
+    public static SpellRayTrace traceBlocks(SpellCastOrigin castOrigin, double range, boolean hitLiquids,
+        boolean ignoreUncollidables) {
+        Objects.requireNonNull(castOrigin, "castOrigin");
+        if (!Double.isFinite(range) || range <= 0) {
+            throw new IllegalArgumentException("Spell ray range must be a positive finite number");
+        }
+        Vec3 origin = Vec3.createVectorHelper(castOrigin.getX(), castOrigin.getY(), castOrigin.getZ());
+        Vec3 direction = castOrigin.getDirection();
+        Vec3 end = origin.addVector(direction.xCoord * range, direction.yCoord * range, direction.zCoord * range);
+        MovingObjectPosition hit = castOrigin.getWorld()
+            .func_147447_a(copy(origin), copy(end), hitLiquids, ignoreUncollidables, false);
+        double distance = hit == null || hit.hitVec == null ? range : origin.distanceTo(hit.hitVec);
+        return new SpellRayTrace(origin, direction, hit, distance);
+    }
+
     private static SpellRayTrace trace(World world, Entity excludedEntity, Vec3 origin, Vec3 direction, double range,
         boolean hitLiquids, boolean ignoreUncollidables, float aimAssist, boolean ignoreLivingEntities) {
         if (!Double.isFinite(range) || range <= 0) {

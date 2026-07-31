@@ -129,6 +129,12 @@
       "minecraft:mob/enderdragon/wings6"
     ]
   },
+  "spell.light": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:conjure"
+    ]
+  },
   "entity.dart.hit": {
     "category": "neutral",
     "sounds": [

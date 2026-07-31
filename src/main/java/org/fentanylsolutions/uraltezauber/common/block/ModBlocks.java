@@ -3,6 +3,7 @@ package org.fentanylsolutions.uraltezauber.common.block;
 import net.minecraft.block.Block;
 
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityArcaneWorkbench;
+import org.fentanylsolutions.uraltezauber.common.tile.TileEntityMagicLight;
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntitySnare;
 
 import cpw.mods.fml.common.registry.GameRegistry;
@@ -14,6 +15,7 @@ public final class ModBlocks {
     public static final Block CRYSTAL_FLOWER = new BlockCrystalFlower();
     public static final Block CRYSTAL_FLOWER_POT = new BlockCrystalFlowerPot();
     public static final Block CRYSTAL_ORE = new BlockCrystalOre();
+    public static final Block MAGIC_LIGHT = new BlockMagicLight();
     public static final Block SNARE = new BlockSnare();
     public static final Block TRANSPORTATION_STONE = new BlockTransportationStone();
 
@@ -29,9 +31,11 @@ public final class ModBlocks {
         GameRegistry.registerBlock(CRYSTAL_FLOWER, ItemBlockCrystalFlower.class, "crystal_flower");
         GameRegistry.registerBlock(CRYSTAL_FLOWER_POT, null, "crystal_flower_pot");
         GameRegistry.registerBlock(CRYSTAL_ORE, "crystal_ore");
+        GameRegistry.registerBlock(MAGIC_LIGHT, null, "magic_light");
         GameRegistry.registerBlock(SNARE, "snare");
         GameRegistry.registerBlock(TRANSPORTATION_STONE, ItemBlockTransportationStone.class, "transportation_stone");
         GameRegistry.registerTileEntity(TileEntityArcaneWorkbench.class, "uraltezauber:arcane_workbench");
+        GameRegistry.registerTileEntity(TileEntityMagicLight.class, "uraltezauber:magic_light");
         GameRegistry.registerTileEntity(TileEntitySnare.class, "uraltezauber:snare");
     }
 

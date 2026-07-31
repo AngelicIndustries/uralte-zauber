@@ -26,7 +26,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(18, snapshot.size());
+        Assert.assertEquals(19, snapshot.size());
         SpellDefinition magicMissile = snapshot.require(id("magic_missile"));
         Assert.assertEquals(SpellTier.NOVICE, magicMissile.getTier());
         Assert.assertEquals(SpellElement.MAGIC, magicMissile.getElement());
@@ -149,6 +149,21 @@ public class SpellDataLoaderTest {
             leap.getBaseProperties()
                 .require(BuiltInSpellProperties.VERTICAL_SPEED));
 
+        SpellDefinition light = snapshot.require(id("light"));
+        Assert.assertEquals(SpellTier.NOVICE, light.getTier());
+        Assert.assertEquals(SpellElement.SORCERY, light.getElement());
+        Assert.assertEquals(5, light.getManaCost());
+        Assert.assertEquals(15, light.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(4),
+            light.getBaseProperties()
+                .require(BuiltInSpellProperties.RANGE));
+        Assert.assertEquals(
+            Integer.valueOf(600),
+            light.getBaseProperties()
+                .require(BuiltInSpellProperties.DURATION));
+        Assert.assertTrue(light.isAvailableFrom(SpellAvailability.DISPENSERS));
+
         SpellDefinition flameRay = snapshot.require(id("flame_ray"));
         Assert.assertEquals(SpellTier.APPRENTICE, flameRay.getTier());
         Assert.assertEquals(0, flameRay.getCooldownTicks());
@@ -177,7 +192,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("2dbfc87dc4c8c73ad0611a93c5164d4122077482f24828e5efafad22c3a2cceb", first.getHash());
+        Assert.assertEquals("29f95184acb486e0206b4b3bd503fac29f90ab449111dcab55d6b0ad632405ae", first.getHash());
     }
 
     @Test

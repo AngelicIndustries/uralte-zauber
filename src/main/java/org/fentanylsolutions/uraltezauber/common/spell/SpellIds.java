@@ -22,6 +22,7 @@ public final class SpellIds {
     public static final ResourceLocation SNARE = id("snare");
     public static final ResourceLocation DART = id("dart");
     public static final ResourceLocation LEAP = id("leap");
+    public static final ResourceLocation LIGHT = id("light");
     public static final ResourceLocation HEAL = id("heal");
     public static final ResourceLocation TELEKINESIS = id("telekinesis");
     public static final ResourceLocation FLAME_RAY = id("flame_ray");
