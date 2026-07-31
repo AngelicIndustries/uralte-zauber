@@ -56,6 +56,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/entity/magic_fireball.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/magic_fireball.png` | Namespace/path only |
 | `textures/entity/light/flare.png`, `textures/entity/light/ray.png` | Matching files under `common/src/main/resources/assets/ebwizardry/textures/entity/light/` | Namespace/path only |
 | `textures/items/smoke_bomb.png` | `common/src/main/resources/assets/ebwizardry/textures/item/smoke_bomb.png` | Namespace/path only |
+| `textures/items/firebomb.png` | `common/src/main/resources/assets/ebwizardry/textures/item/firebomb.png` | Namespace/path only |
 | `textures/entity/summon_overlay/summon_overlay_0.png` through `textures/entity/summon_overlay/summon_overlay_18.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/summon_overlay/summon_overlay_0.png` through `common/src/main/resources/assets/ebwizardry/textures/entity/summon_overlay/summon_overlay_18.png` | Namespace/path only |
 | `textures/blocks/particle/sparkle_0.png` through `textures/blocks/particle/sparkle_10.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/sparkle_0.png` through `common/src/main/resources/assets/ebwizardry/textures/particle/sparkle_10.png` | Namespace plus 1.7 block-atlas path |
 | `textures/particle/buff.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/buff.png` | Namespace/path only |
@@ -80,6 +81,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/spells/mind_trick.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/mind_trick.png` | Namespace/path only |
 | `textures/spells/transportation.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/transportation.png` | Namespace/path only |
 | `textures/spells/fireball.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/fireball.png` | Namespace/path only |
+| `textures/spells/firebomb.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/firebomb.png` | Namespace/path only |
 | `sounds/magic.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/magic.ogg` | Namespace/path only |
 | `sounds/ice.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/ice.ogg` | Namespace/path only |
 | `sounds/arc1.ogg` through `sounds/arc3.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/arc1.ogg` through `common/src/main/resources/assets/ebwizardry/sounds/arc3.ogg` | Namespace/path only |
@@ -94,6 +96,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/gui/potion_icons/frost.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/frost.png` | Namespace/path only |
 | `textures/gui/potion_icons/mind_trick.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/mind_trick.png` | Namespace/path only |
 | `sounds/effect1.ogg`, `sounds/effect2.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/effect1.ogg`, `common/src/main/resources/assets/ebwizardry/sounds/effect2.ogg` | Namespace/path only |
+| `sounds/combust.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/combust.ogg` | Namespace/path only |
 
 ## ZapSplat / Plasma Core
 

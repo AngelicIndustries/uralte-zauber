@@ -205,5 +205,31 @@
     "sounds": [
       "minecraft:mob/ghast/fireball4"
     ]
+  },
+  "spell.firebomb": {
+    "category": "player",
+    "sounds": [
+      "minecraft:random/bow"
+    ]
+  },
+  "entity.firebomb.throw": {
+    "category": "player",
+    "sounds": [
+      "minecraft:random/bow"
+    ]
+  },
+  "entity.firebomb.smash": {
+    "category": "neutral",
+    "sounds": [
+      "minecraft:random/glass1",
+      "minecraft:random/glass2",
+      "minecraft:random/glass3"
+    ]
+  },
+  "entity.firebomb.fire": {
+    "category": "neutral",
+    "sounds": [
+      "uraltezauber:combust"
+    ]
   }
 }

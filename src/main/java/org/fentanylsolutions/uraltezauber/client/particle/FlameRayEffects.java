@@ -112,6 +112,10 @@ public final class FlameRayEffects {
         }
     }
 
+    static IIcon[] randomFlameAnimation(World world) {
+        return FLAME_ICONS[0][0] == null ? null : FLAME_ICONS[world.rand.nextInt(VARIANT_COUNT)];
+    }
+
     private static void spawnFireballParticle(Minecraft minecraft, EntityMagicFireball fireball, double motionOffset) {
         World world = fireball.worldObj;
         double dx = (world.rand.nextDouble() - 0.5) * fireball.width;

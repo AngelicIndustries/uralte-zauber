@@ -51,18 +51,22 @@ public abstract class EntityBomb extends EntityThrowable
 
     protected EntityBomb(World world, OwnerIdentity owner, double x, double y, double z, Vec3 direction, double range,
         float blastMultiplier) {
-        super(world);
-        ownerId = Objects.requireNonNull(owner, "owner")
-            .getId();
-        ownerEntity = owner.getEntity();
-        this.blastMultiplier = requireNonNegativeFinite(blastMultiplier, BLAST_MULTIPLIER_KEY);
-        setPosition(x, y, z);
+        this(world, owner, x, y, z, blastMultiplier);
         setThrowableHeading(
             direction.xCoord,
             direction.yCoord,
             direction.zCoord,
             calculateLaunchVelocity(range, DISPENSER_LAUNCH_HEIGHT),
             1);
+    }
+
+    protected EntityBomb(World world, OwnerIdentity owner, double x, double y, double z, float blastMultiplier) {
+        super(world);
+        ownerId = Objects.requireNonNull(owner, "owner")
+            .getId();
+        ownerEntity = owner.getEntity();
+        this.blastMultiplier = requireNonNegativeFinite(blastMultiplier, BLAST_MULTIPLIER_KEY);
+        setPosition(x, y, z);
     }
 
     static float calculateLaunchVelocity(double range, EntityLivingBase caster) {

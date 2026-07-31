@@ -51,6 +51,19 @@ public class SpellDamageTest {
         assertSame(projectile, indirect.getSourceOfDamage());
     }
 
+    @Test
+    public void projectileDamageRetainsIndirectIdentityAndVanillaFlag() {
+        DummyEntity caster = new DummyEntity();
+        DummyEntity projectile = new DummyEntity();
+
+        DamageSource source = SpellDamage.indirectProjectileSource(SPELL_ID, projectile, caster, SpellDamageType.FIRE);
+
+        assertTrue(source.isProjectile());
+        assertTrue(source.isFireDamage());
+        assertSame(caster, source.getEntity());
+        assertSame(projectile, ((EntityDamageSourceIndirect) source).getSourceOfDamage());
+    }
+
     private static final class DummyEntity extends Entity {
 
         private DummyEntity() {

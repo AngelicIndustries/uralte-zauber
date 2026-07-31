@@ -8,6 +8,7 @@ import java.util.UUID;
 import net.minecraft.block.BlockDispenser;
 import net.minecraft.dispenser.BehaviorDefaultDispenseItem;
 import net.minecraft.dispenser.IBlockSource;
+import net.minecraft.dispenser.IPosition;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
@@ -28,8 +29,12 @@ import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastResult;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebomb;
 import org.fentanylsolutions.uraltezauber.common.item.ItemSpellScroll;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
+import org.fentanylsolutions.uraltezauber.common.spell.FirebombStats;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 import org.fentanylsolutions.uraltezauber.mixininterfaces.ISpellOwnedDispenser;
 
 import cpw.mods.fml.common.eventhandler.EventPriority;
@@ -51,6 +56,7 @@ public final class DispenserCasting {
 
     public static void init() {
         BlockDispenser.dispenseBehaviorRegistry.putObject(ModItems.SPELL_SCROLL, new SpellScrollDispenseBehavior());
+        BlockDispenser.dispenseBehaviorRegistry.putObject(ModItems.FIREBOMB, new FirebombItemDispenseBehavior());
         MinecraftForge.EVENT_BUS.register(INSTANCE);
     }
 
@@ -213,6 +219,47 @@ public final class DispenserCasting {
             }
             if (succeeded) {
                 stack.stackSize--;
+            }
+            return stack;
+        }
+    }
+
+    private static final class FirebombItemDispenseBehavior extends BehaviorDefaultDispenseItem {
+
+        @Override
+        protected ItemStack dispenseStack(IBlockSource source, ItemStack stack) {
+            if (!(source.getBlockTileEntity() instanceof TileEntityDispenser dispenser)) {
+                return super.dispenseStack(source, stack);
+            }
+            OwnerIdentity owner = getOwner(dispenser);
+            if (owner == null) {
+                return super.dispenseStack(source, stack);
+            }
+            FirebombStats stats = FirebombStats.base(
+                SpellDataManager.current()
+                    .require(SpellIds.FIREBOMB));
+            if (!stats.isSupported()) {
+                return stack;
+            }
+
+            IPosition position = BlockDispenser.func_149939_a(source);
+            EnumFacing facing = BlockDispenser.func_149937_b(source.getBlockMetadata());
+            EntityFirebomb firebomb = new EntityFirebomb(
+                source.getWorld(),
+                owner,
+                position.getX(),
+                position.getY(),
+                position.getZ(),
+                stats);
+            firebomb.setThrowableHeading(
+                facing.getFrontOffsetX(),
+                facing.getFrontOffsetY() + 0.1F,
+                facing.getFrontOffsetZ(),
+                1.1F,
+                6);
+            if (source.getWorld()
+                .spawnEntityInWorld(firebomb)) {
+                stack.splitStack(1);
             }
             return stack;
         }

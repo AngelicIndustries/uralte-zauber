@@ -39,8 +39,7 @@ public final class ThunderboltEffects {
     }
 
     public static void spawnImpact(EntityThunderbolt thunderbolt) {
-        thunderbolt.worldObj
-            .spawnParticle("largeexplode", thunderbolt.posX, thunderbolt.posY, thunderbolt.posZ, 0, 0, 0);
+        LargeExplosionEffects.spawn(thunderbolt.worldObj, thunderbolt.posX, thunderbolt.posY, thunderbolt.posZ);
     }
 
     private ThunderboltEffects() {}

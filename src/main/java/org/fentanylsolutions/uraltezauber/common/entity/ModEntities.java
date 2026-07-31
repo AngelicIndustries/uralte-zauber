@@ -6,6 +6,8 @@ import cpw.mods.fml.common.registry.EntityRegistry;
 
 public final class ModEntities {
 
+    private static final int PROJECTILE_UPDATE_FREQUENCY = 10;
+
     private static final int MAGIC_MISSILE_ID = 0;
     private static final int ZOMBIE_MINION_ID = 1;
     private static final int SMOKE_BOMB_ID = 2;
@@ -14,6 +16,7 @@ public final class ModEntities {
     private static final int DART_ID = 5;
     private static final int MAGIC_FIREBALL_ID = 6;
     private static final int LARGE_MAGIC_FIREBALL_ID = 7;
+    private static final int FIREBOMB_ID = 8;
 
     public static void register() {
         EntityRegistry.registerModEntity(
@@ -22,7 +25,7 @@ public final class ModEntities {
             MAGIC_MISSILE_ID,
             UralteZauber.MODID,
             64,
-            1,
+            PROJECTILE_UPDATE_FREQUENCY,
             true);
         EntityRegistry.registerModEntity(
             EntityZombieMinion.class,
@@ -32,26 +35,45 @@ public final class ModEntities {
             80,
             3,
             false);
-        EntityRegistry
-            .registerModEntity(EntitySmokeBomb.class, "smoke_bomb", SMOKE_BOMB_ID, UralteZauber.MODID, 64, 1, true);
+        EntityRegistry.registerModEntity(
+            EntitySmokeBomb.class,
+            "smoke_bomb",
+            SMOKE_BOMB_ID,
+            UralteZauber.MODID,
+            64,
+            PROJECTILE_UPDATE_FREQUENCY,
+            true);
         EntityRegistry.registerModEntity(
             EntitySpellSnowball.class,
             "spell_snowball",
             SPELL_SNOWBALL_ID,
             UralteZauber.MODID,
             64,
-            1,
+            PROJECTILE_UPDATE_FREQUENCY,
             true);
-        EntityRegistry
-            .registerModEntity(EntityThunderbolt.class, "thunderbolt", THUNDERBOLT_ID, UralteZauber.MODID, 64, 1, true);
-        EntityRegistry.registerModEntity(EntityDart.class, "dart", DART_ID, UralteZauber.MODID, 128, 10, true);
+        EntityRegistry.registerModEntity(
+            EntityThunderbolt.class,
+            "thunderbolt",
+            THUNDERBOLT_ID,
+            UralteZauber.MODID,
+            64,
+            PROJECTILE_UPDATE_FREQUENCY,
+            true);
+        EntityRegistry.registerModEntity(
+            EntityDart.class,
+            "dart",
+            DART_ID,
+            UralteZauber.MODID,
+            128,
+            PROJECTILE_UPDATE_FREQUENCY,
+            true);
         EntityRegistry.registerModEntity(
             EntityMagicFireball.class,
             "magic_fireball",
             MAGIC_FIREBALL_ID,
             UralteZauber.MODID,
             64,
-            1,
+            PROJECTILE_UPDATE_FREQUENCY,
             true);
         EntityRegistry.registerModEntity(
             EntityLargeMagicFireball.class,
@@ -59,7 +81,15 @@ public final class ModEntities {
             LARGE_MAGIC_FIREBALL_ID,
             UralteZauber.MODID,
             64,
-            1,
+            PROJECTILE_UPDATE_FREQUENCY,
+            true);
+        EntityRegistry.registerModEntity(
+            EntityFirebomb.class,
+            "firebomb",
+            FIREBOMB_ID,
+            UralteZauber.MODID,
+            64,
+            PROJECTILE_UPDATE_FREQUENCY,
             true);
     }
 

@@ -49,6 +49,11 @@ public final class SpellDamage {
             retaliatory);
     }
 
+    public static DamageSource indirectProjectileSource(ResourceLocation spellId, Entity immediateSource, Entity caster,
+        SpellDamageType type) {
+        return indirectSource(spellId, immediateSource, caster, type).setProjectile();
+    }
+
     public static boolean attackDirect(ResourceLocation spellId, Entity caster, Entity target, float amount,
         SpellDamageType type) {
         return attackDirect(spellId, caster, target, amount, type, false);
@@ -109,6 +114,13 @@ public final class SpellDamage {
             owner.getId(),
             type,
             retaliatory);
+        return attack(owner, target, damage, amount);
+    }
+
+    public static boolean attackIndirectProjectile(ResourceLocation spellId, Entity immediateSource, Entity caster,
+        Entity target, float amount, SpellDamageType type) {
+        OwnerIdentity owner = SpellOwnership.resolve(caster);
+        DamageSource damage = indirectProjectileSource(spellId, immediateSource, caster, type);
         return attack(owner, target, damage, amount);
     }
 

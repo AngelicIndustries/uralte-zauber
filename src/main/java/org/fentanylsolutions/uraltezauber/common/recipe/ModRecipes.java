@@ -24,6 +24,12 @@ public final class ModRecipes {
         registered = true;
 
         GameRegistry.addShapelessRecipe(new ItemStack(ModItems.BLANK_SCROLL), Items.paper, Items.string);
+        GameRegistry.addShapelessRecipe(
+            new ItemStack(ModItems.FIREBOMB, 3),
+            Items.blaze_powder,
+            Items.blaze_powder,
+            Items.glass_bottle,
+            Items.gunpowder);
         registerNoviceWands();
         registerCrystalStorage();
         registerTransportationStone();

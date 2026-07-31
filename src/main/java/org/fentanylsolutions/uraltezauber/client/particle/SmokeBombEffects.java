@@ -40,7 +40,7 @@ public final class SmokeBombEffects {
         }
 
         minecraft.effectRenderer.addEffect(new EntityMagicFlashFX(world, x, y, z, 0, 0, 0, 0, 0, 0));
-        world.spawnParticle("largeexplode", x, y, z, 0, 0, 0);
+        LargeExplosionEffects.spawn(world, x, y, z);
         int count = (int) Math.ceil(60 * blastMultiplier);
         double spread = 2 * blastMultiplier;
         minecraft.effectRenderer.addEffect(new EntitySmokeCloudFX(world, x, y, z, CLOUD_TEXTURES, count, spread));

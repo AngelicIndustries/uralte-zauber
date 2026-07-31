@@ -100,7 +100,7 @@ public class EntityMagicFireball extends EntityMagicProjectile {
         }
         if (impact.entityHit != null) {
             if (SpellDamage.canAffect(this, impact.entityHit)) {
-                SpellDamage.attackIndirect(
+                SpellDamage.attackIndirectProjectile(
                     SpellIds.FIREBALL,
                     this,
                     this,
