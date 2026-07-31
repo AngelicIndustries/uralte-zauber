@@ -24,6 +24,7 @@ import net.minecraftforge.common.util.Constants.NBT;
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellSnapshot;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
+import org.fentanylsolutions.uraltezauber.api.transportation.TransportationDestination;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
@@ -34,11 +35,14 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     public static final String IDENTIFIER = UralteZauber.MODID + ":player_data";
 
     static final String NBT_KEY = "UralteZauberPlayer";
-    public static final int DATA_VERSION = 2;
+    public static final int DATA_VERSION = 3;
     static final int RECENT_SPELL_LIMIT = 5;
     static final int ALLY_LIMIT = 1024;
+    public static final int TRANSPORTATION_DESTINATION_LIMIT = 4;
+    private static final int TRANSPORTATION_DESTINATION_READ_LIMIT = 64;
 
     private static final int LEGACY_DATA_VERSION = 1;
+    private static final int RECENT_SPELL_DATA_VERSION = 2;
     private static final String VERSION_KEY = "version";
     private static final String DISCOVERED_KEY = "discovered";
     private static final String ALLIES_KEY = "allies";
@@ -51,10 +55,16 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private static final String HIGHEST_TIER_KEY = "highestTier";
     private static final String RECENT_SPELL_KEY = "spell";
     private static final String RECENT_TIME_KEY = "time";
+    private static final String TRANSPORTATION_DESTINATIONS_KEY = "transportationDestinations";
+    private static final String DESTINATION_DIMENSION_KEY = "dimension";
+    private static final String DESTINATION_X_KEY = "x";
+    private static final String DESTINATION_Y_KEY = "y";
+    private static final String DESTINATION_Z_KEY = "z";
 
     private final Set<ResourceLocation> discoveredSpells = new LinkedHashSet<>();
     private final Set<UUID> allies = new LinkedHashSet<>();
     private final Deque<RecentSpellCast> recentSpells = new ArrayDeque<>();
+    private final Deque<TransportationDestination> transportationDestinations = new ArrayDeque<>();
 
     private EntityPlayer player;
     private SpellTier highestTierReached = SpellTier.NOVICE;
@@ -244,6 +254,28 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         return true;
     }
 
+    public List<TransportationDestination> getTransportationDestinations() {
+        return Collections.unmodifiableList(new ArrayList<>(transportationDestinations));
+    }
+
+    /**
+     * Remembers a destination as the most recent one. Without the
+     * transportation charm this is the location used by the spell; a bounded
+     * older history may remain for the charm to expose later.
+     */
+    public boolean setTransportationDestination(TransportationDestination destination) {
+        Objects.requireNonNull(destination, "destination");
+        List<TransportationDestination> previous = new ArrayList<>(transportationDestinations);
+        transportationDestinations.remove(destination);
+        if (!transportationDestinations.isEmpty()) {
+            transportationDestinations.removeLast();
+        }
+        transportationDestinations.addLast(destination);
+        boolean changed = !previous.equals(new ArrayList<>(transportationDestinations));
+        syncIfChanged(changed);
+        return changed;
+    }
+
     public ResourceLocation getActiveSpell() {
         return activeSpell;
     }
@@ -283,6 +315,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         discoveredSpells.addAll(source.discoveredSpells);
         allies.addAll(source.allies);
         recentSpells.addAll(source.recentSpells);
+        transportationDestinations.addAll(source.transportationDestinations);
         highestTierReached = source.highestTierReached;
     }
 
@@ -292,6 +325,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         setTagIfNotEmpty(data, DISCOVERED_KEY, writeSpellList(discoveredSpells));
         setTagIfNotEmpty(data, ALLIES_KEY, writeAllies());
         setTagIfNotEmpty(data, RECENT_KEY, writeRecentSpells());
+        setTagIfNotEmpty(data, TRANSPORTATION_DESTINATIONS_KEY, writeTransportationDestinations());
         if (highestTierReached != SpellTier.NOVICE) {
             data.setString(HIGHEST_TIER_KEY, highestTierReached.getSerializedName());
         }
@@ -313,16 +347,19 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     void readPersistentData(NBTTagCompound data, SpellSnapshot spells) {
         reset();
         int version = data.getInteger(VERSION_KEY);
-        if (version != DATA_VERSION && version != LEGACY_DATA_VERSION) {
+        if (version < LEGACY_DATA_VERSION || version > DATA_VERSION) {
             UralteZauber.LOG.warn("Ignoring unsupported player spell data version {}", version);
             return;
         }
 
         readSpellSet(data.getTagList(DISCOVERED_KEY, NBT.TAG_STRING), spells, discoveredSpells);
         readAllies(data.getTagList(ALLIES_KEY, NBT.TAG_COMPOUND));
-        if (version == DATA_VERSION) {
+        if (version >= RECENT_SPELL_DATA_VERSION) {
             readRecent(data.getTagList(RECENT_KEY, NBT.TAG_COMPOUND), spells);
             highestTierReached = readTier(data.getString(HIGHEST_TIER_KEY));
+        }
+        if (version >= DATA_VERSION) {
+            readTransportationDestinations(data.getTagList(TRANSPORTATION_DESTINATIONS_KEY, NBT.TAG_COMPOUND));
         }
     }
 
@@ -340,6 +377,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         discoveredSpells.clear();
         allies.clear();
         recentSpells.clear();
+        transportationDestinations.clear();
         highestTierReached = SpellTier.NOVICE;
         activeSpell = null;
         activeTicks = 0;
@@ -405,6 +443,19 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         return result;
     }
 
+    private NBTTagList writeTransportationDestinations() {
+        NBTTagList result = new NBTTagList();
+        for (TransportationDestination destination : transportationDestinations) {
+            NBTTagCompound entry = new NBTTagCompound();
+            entry.setInteger(DESTINATION_DIMENSION_KEY, destination.getDimension());
+            entry.setInteger(DESTINATION_X_KEY, destination.getX());
+            entry.setInteger(DESTINATION_Y_KEY, destination.getY());
+            entry.setInteger(DESTINATION_Z_KEY, destination.getZ());
+            result.appendTag(entry);
+        }
+        return result;
+    }
+
     private static void setTagIfNotEmpty(NBTTagCompound parent, String key, NBTTagList list) {
         if (list.tagCount() > 0) {
             parent.setTag(key, list);
@@ -440,6 +491,30 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
             long worldTime = entry.getLong(RECENT_TIME_KEY);
             if (spell != null && worldTime >= 0) {
                 recentSpells.addLast(new RecentSpellCast(spell, worldTime));
+            }
+        }
+    }
+
+    private void readTransportationDestinations(NBTTagList list) {
+        int limit = Math.min(list.tagCount(), TRANSPORTATION_DESTINATION_READ_LIMIT);
+        for (int index = 0; index < limit; index++) {
+            if (transportationDestinations.size() >= TRANSPORTATION_DESTINATION_LIMIT) {
+                break;
+            }
+            NBTTagCompound entry = list.getCompoundTagAt(index);
+            int x = entry.getInteger(DESTINATION_X_KEY);
+            int y = entry.getInteger(DESTINATION_Y_KEY);
+            int z = entry.getInteger(DESTINATION_Z_KEY);
+            if (!TransportationDestination.isValid(x, y, z)) {
+                continue;
+            }
+            TransportationDestination destination = new TransportationDestination(
+                entry.getInteger(DESTINATION_DIMENSION_KEY),
+                x,
+                y,
+                z);
+            if (!transportationDestinations.contains(destination)) {
+                transportationDestinations.addLast(destination);
             }
         }
     }

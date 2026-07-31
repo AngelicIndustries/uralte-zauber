@@ -2,6 +2,7 @@ package org.fentanylsolutions.uraltezauber.common.recipe;
 
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.oredict.OreDictionary;
 import net.minecraftforge.oredict.ShapedOreRecipe;
 
 import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
@@ -25,6 +26,7 @@ public final class ModRecipes {
         GameRegistry.addShapelessRecipe(new ItemStack(ModItems.BLANK_SCROLL), Items.paper, Items.string);
         registerNoviceWands();
         registerCrystalStorage();
+        registerTransportationStone();
         GameRegistry.addSmelting(ModBlocks.CRYSTAL_ORE, ModItems.MAGIC_CRYSTAL.createStack(SpellElement.MAGIC), 0.5F);
         GameRegistry.addShapelessRecipe(
             new ItemStack(ModItems.CRYSTAL_SHARD, 9),
@@ -61,6 +63,19 @@ public final class ModRecipes {
                 new ItemStack(ModItems.MAGIC_CRYSTAL, 9, metadata),
                 new ItemStack(ModBlocks.CRYSTAL_BLOCK, 1, metadata));
         }
+    }
+
+    private static void registerTransportationStone() {
+        GameRegistry.addRecipe(
+            new ShapedOreRecipe(
+                new ItemStack(ModBlocks.TRANSPORTATION_STONE, 2),
+                " S ",
+                "SCS",
+                " S ",
+                'S',
+                "stone",
+                'C',
+                new ItemStack(ModItems.MAGIC_CRYSTAL, 1, OreDictionary.WILDCARD_VALUE)));
     }
 
     private ModRecipes() {}

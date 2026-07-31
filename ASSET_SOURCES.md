@@ -47,6 +47,8 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/blocks/crystal_block_{magic,earth,fire,healing,ice,lightning,necromancy,sorcery}.png` | Matching files under `common/src/main/resources/assets/ebwizardry/textures/block/` | Namespace/path only |
 | `textures/blocks/crystal_ore.png` | `common/src/main/resources/assets/ebwizardry/textures/block/crystal_ore.png` | Namespace/path only |
 | `textures/blocks/crystal_flower.png` | `common/src/main/resources/assets/ebwizardry/textures/block/crystal_flower.png` | Namespace/path only |
+| `textures/blocks/transportation_stone.png` | `common/src/main/resources/assets/ebwizardry/textures/block/transportation_stone.png` | Namespace/path only |
+| `textures/items/transportation_stone.png` | `common/src/main/resources/assets/ebwizardry/textures/item/transportation_stone.png` | Namespace/path only |
 | `textures/entity/arcane_workbench_rune.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/arcane_workbench_rune.png` | Namespace/path only |
 | `textures/entity/magic_missile.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/magic_missile.png` | Namespace/path only |
 | `textures/items/smoke_bomb.png` | `common/src/main/resources/assets/ebwizardry/textures/item/smoke_bomb.png` | Namespace/path only |
@@ -56,6 +58,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/blocks/particle/lightning_0_0.png` through `textures/blocks/particle/lightning_7_3.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/lightning_0_0.png` through `common/src/main/resources/assets/ebwizardry/textures/particle/lightning_7_3.png` | Namespace plus 1.7 block-atlas path |
 | `textures/blocks/particle/flame_0_0.png` through `textures/blocks/particle/flame_3_7.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/flame_0_0.png` through `common/src/main/resources/assets/ebwizardry/textures/particle/flame_3_7.png` | Namespace plus 1.7 block-atlas path |
 | `textures/blocks/particle/cloud_0.png` through `textures/blocks/particle/cloud_3.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/cloud_0.png` through `common/src/main/resources/assets/ebwizardry/textures/particle/cloud_3.png` | Namespace plus 1.7 block-atlas path |
+| `textures/blocks/particle/path.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/path.png` | Namespace plus 1.7 block-atlas path |
 | `textures/spells/arc.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/arc.png` | Namespace/path only |
 | `textures/spells/flame_ray.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/flame_ray.png` | Namespace/path only |
 | `textures/spells/freeze.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/freeze.png` | Namespace/path only |

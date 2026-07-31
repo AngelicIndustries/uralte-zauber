@@ -15,6 +15,7 @@ public final class ModBlocks {
     public static final Block CRYSTAL_FLOWER_POT = new BlockCrystalFlowerPot();
     public static final Block CRYSTAL_ORE = new BlockCrystalOre();
     public static final Block SNARE = new BlockSnare();
+    public static final Block TRANSPORTATION_STONE = new BlockTransportationStone();
 
     private static boolean registered;
 
@@ -29,6 +30,7 @@ public final class ModBlocks {
         GameRegistry.registerBlock(CRYSTAL_FLOWER_POT, null, "crystal_flower_pot");
         GameRegistry.registerBlock(CRYSTAL_ORE, "crystal_ore");
         GameRegistry.registerBlock(SNARE, "snare");
+        GameRegistry.registerBlock(TRANSPORTATION_STONE, ItemBlockTransportationStone.class, "transportation_stone");
         GameRegistry.registerTileEntity(TileEntityArcaneWorkbench.class, "uraltezauber:arcane_workbench");
         GameRegistry.registerTileEntity(TileEntitySnare.class, "uraltezauber:snare");
     }

@@ -34,6 +34,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.RaySpellEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.SmokeBombEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.SnareEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.ThunderboltEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.TransportationStoneEffects;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBlank;
 import org.fentanylsolutions.uraltezauber.client.render.RenderHealBuff;
 import org.fentanylsolutions.uraltezauber.client.render.RenderLightningArc;
@@ -95,6 +96,7 @@ public class ClientProxy extends CommonProxy {
         MinecraftForge.EVENT_BUS.register(FlameRayEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(SmokeBombEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(SnareEffects.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(TransportationStoneEffects.INSTANCE);
         RenderingRegistry.registerEntityRenderingHandler(EntityMagicMissile.class, new RenderMagicMissile());
         RenderingRegistry.registerEntityRenderingHandler(EntitySmokeBomb.class, new RenderSmokeBomb());
         RenderingRegistry.registerEntityRenderingHandler(EntitySpellSnowball.class, new RenderSnowball(Items.snowball));
@@ -120,6 +122,11 @@ public class ClientProxy extends CommonProxy {
     public void spawnCrystalFlowerSparkle(World world, double x, double y, double z, float red, float green, float blue,
         int lifetime) {
         CrystalFlowerEffects.spawn(world, x, y, z, red, green, blue, lifetime);
+    }
+
+    @Override
+    public void spawnTransportationCirclePreview(World world, int centreX, int y, int centreZ) {
+        TransportationStoneEffects.INSTANCE.spawnCirclePreview(world, centreX, y, centreZ);
     }
 
     @Override

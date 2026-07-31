@@ -26,6 +26,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellSnapshot;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellType;
 import org.fentanylsolutions.uraltezauber.api.spell.property.SpellProperties;
+import org.fentanylsolutions.uraltezauber.api.transportation.TransportationDestination;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 import org.junit.Test;
@@ -329,6 +330,75 @@ public class PlayerSpellDataTest {
         assertEquals(SpellTier.NOVICE, data.getHighestTierReached());
     }
 
+    @Test
+    public void transportationDestinationsAreValidatedDeduplicatedAndBounded() {
+        TransportationDestination first = destination(0, 1);
+        TransportationDestination second = destination(0, 2);
+        TransportationDestination third = destination(-1, 3);
+        TransportationDestination fourth = destination(7, 4);
+        TransportationDestination ignoredFifth = destination(9, 5);
+        NBTTagList destinations = new NBTTagList();
+        destinations.appendTag(destinationTag(0, 0, -1, 0));
+        destinations.appendTag(destinationTag(first));
+        destinations.appendTag(destinationTag(first));
+        destinations.appendTag(destinationTag(second));
+        destinations.appendTag(destinationTag(third));
+        destinations.appendTag(destinationTag(fourth));
+        destinations.appendTag(destinationTag(ignoredFifth));
+        NBTTagCompound input = new NBTTagCompound();
+        input.setInteger("version", PlayerSpellData.DATA_VERSION);
+        input.setTag("transportationDestinations", destinations);
+
+        PlayerSpellData data = new PlayerSpellData();
+        data.readPersistentData(input, snapshot(2));
+
+        assertEquals(java.util.Arrays.asList(first, second, third, fourth), data.getTransportationDestinations());
+        assertEquals(
+            PlayerSpellData.TRANSPORTATION_DESTINATION_LIMIT,
+            data.writePersistentData()
+                .getTagList("transportationDestinations", NBT.TAG_COMPOUND)
+                .tagCount());
+    }
+
+    @Test
+    public void registeringWithoutCharmKeepsOneMostRecentDestination() {
+        PlayerSpellData data = new PlayerSpellData();
+        TransportationDestination first = destination(0, 1);
+        TransportationDestination second = destination(0, 2);
+
+        assertTrue(data.setTransportationDestination(first));
+        assertTrue(data.setTransportationDestination(second));
+        assertFalse(data.setTransportationDestination(second));
+
+        assertEquals(Collections.singletonList(second), data.getTransportationDestinations());
+    }
+
+    @Test
+    public void transportationDestinationPersistsAcrossDurableCopyButNotVersionTwoData() {
+        PlayerSpellData source = new PlayerSpellData();
+        TransportationDestination destination = destination(-1, 42);
+        source.setTransportationDestination(destination);
+
+        PlayerSpellData clone = new PlayerSpellData();
+        clone.copyDurableFrom(source);
+        assertEquals(Collections.singletonList(destination), clone.getTransportationDestinations());
+
+        NBTTagCompound oldData = source.writePersistentData();
+        oldData.setInteger("version", 2);
+        PlayerSpellData migrated = new PlayerSpellData();
+        migrated.readPersistentData(oldData, snapshot(2));
+        assertTrue(
+            migrated.getTransportationDestinations()
+                .isEmpty());
+    }
+
+    @Test
+    public void emptyTransportationHistoryDoesNotCreateAnNbtList() {
+        assertFalse(
+            new PlayerSpellData().writePersistentData()
+                .hasKey("transportationDestinations", NBT.TAG_LIST));
+    }
+
     private static NBTTagList stringList(String... values) {
         NBTTagList list = new NBTTagList();
         for (String value : values) {
@@ -368,6 +438,23 @@ public class PlayerSpellDataTest {
             list.appendTag(entry);
         }
         return list;
+    }
+
+    private static TransportationDestination destination(int dimension, int offset) {
+        return new TransportationDestination(dimension, offset, 60 + offset, -offset);
+    }
+
+    private static NBTTagCompound destinationTag(TransportationDestination destination) {
+        return destinationTag(destination.getDimension(), destination.getX(), destination.getY(), destination.getZ());
+    }
+
+    private static NBTTagCompound destinationTag(int dimension, int x, int y, int z) {
+        NBTTagCompound entry = new NBTTagCompound();
+        entry.setInteger("dimension", dimension);
+        entry.setInteger("x", x);
+        entry.setInteger("y", y);
+        entry.setInteger("z", z);
+        return entry;
     }
 
     private static SpellSnapshot snapshot(int size) {
