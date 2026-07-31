@@ -42,12 +42,15 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderHealBuff;
 import org.fentanylsolutions.uraltezauber.client.render.RenderLightningArc;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicArrow;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicMissile;
+import org.fentanylsolutions.uraltezauber.client.render.RenderMagicProjectile;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSmokeBomb;
 import org.fentanylsolutions.uraltezauber.client.render.RenderZombieMinion;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenchRenderer;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityMagicLightRenderer;
 import org.fentanylsolutions.uraltezauber.client.render.TransportationMarkers;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityLargeMagicFireball;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySmokeBomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpellSnowball;
@@ -105,6 +108,15 @@ public class ClientProxy extends CommonProxy {
         MinecraftForge.EVENT_BUS.register(SnareEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(TransportationStoneEffects.INSTANCE);
         RenderingRegistry.registerEntityRenderingHandler(EntityMagicMissile.class, new RenderMagicMissile());
+        ResourceLocation fireballTexture = new ResourceLocation(
+            UralteZauber.MODID,
+            "textures/entity/magic_fireball.png");
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityMagicFireball.class,
+            new RenderMagicProjectile(0.7F, fireballTexture, false));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityLargeMagicFireball.class,
+            new RenderMagicProjectile(1.5F, fireballTexture, false));
         RenderingRegistry.registerEntityRenderingHandler(EntitySmokeBomb.class, new RenderSmokeBomb());
         RenderingRegistry.registerEntityRenderingHandler(EntitySpellSnowball.class, new RenderSnowball(Items.snowball));
         RenderingRegistry.registerEntityRenderingHandler(EntityThunderbolt.class, new RenderBlank());
@@ -203,6 +215,16 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void spawnMagicMissileImpact(EntityMagicMissile missile, net.minecraft.util.MovingObjectPosition impact) {
         MagicMissileEffects.spawnImpact(missile, impact);
+    }
+
+    @Override
+    public void spawnMagicFireballTrail(EntityMagicFireball fireball) {
+        FlameRayEffects.spawnFireballTrail(fireball);
+    }
+
+    @Override
+    public void spawnMagicFireballFluidReaction(EntityMagicFireball fireball) {
+        FlameRayEffects.spawnFireballFluidReaction(fireball);
     }
 
     @Override

@@ -7,6 +7,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.client.event.TextureStitchEvent;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
@@ -63,6 +64,73 @@ public final class FlameRayEffects {
                     .addEffect(new EntityMagicFlameFX(world, x, y, z, velocityX, velocityY, velocityZ, animation));
             }
         }
+    }
+
+    public static void spawnFireballTrail(EntityMagicFireball fireball) {
+        if (FLAME_ICONS[0][0] == null || fireball.worldObj == null) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getMinecraft();
+        for (int particle = 0; particle < 5; particle++) {
+            spawnFireballParticle(minecraft, fireball, 0.5);
+            if (fireball.ticksExisted > 1) {
+                spawnFireballParticle(minecraft, fireball, 1);
+            }
+        }
+    }
+
+    public static void spawnFireballFluidReaction(EntityMagicFireball fireball) {
+        World world = fireball.worldObj;
+        if (world == null) {
+            return;
+        }
+        int steamCount = Math.max(12, Math.round(20 * fireball.width));
+        int bubbleCount = Math.max(8, Math.round(12 * fireball.width));
+        double centreY = fireball.posY + fireball.height / 2;
+        for (int index = 0; index < steamCount; index++) {
+            double x = fireball.posX + (world.rand.nextDouble() - 0.5) * fireball.width * 1.5;
+            double y = centreY + (world.rand.nextDouble() - 0.5) * fireball.height;
+            double z = fireball.posZ + (world.rand.nextDouble() - 0.5) * fireball.width * 1.5;
+            world.spawnParticle(
+                index % 3 == 0 ? "largesmoke" : "cloud",
+                x,
+                y,
+                z,
+                (world.rand.nextDouble() - 0.5) * 0.08 - fireball.motionX * 0.05,
+                0.08 + world.rand.nextDouble() * 0.12,
+                (world.rand.nextDouble() - 0.5) * 0.08 - fireball.motionZ * 0.05);
+        }
+        for (int index = 0; index < bubbleCount; index++) {
+            world.spawnParticle(
+                "bubble",
+                fireball.posX + (world.rand.nextDouble() - 0.5) * fireball.width,
+                fireball.posY + world.rand.nextDouble() * fireball.height,
+                fireball.posZ + (world.rand.nextDouble() - 0.5) * fireball.width,
+                fireball.motionX * 0.15,
+                0.05 + world.rand.nextDouble() * 0.08,
+                fireball.motionZ * 0.15);
+        }
+    }
+
+    private static void spawnFireballParticle(Minecraft minecraft, EntityMagicFireball fireball, double motionOffset) {
+        World world = fireball.worldObj;
+        double dx = (world.rand.nextDouble() - 0.5) * fireball.width;
+        double dy = (world.rand.nextDouble() - 0.5) * fireball.height + fireball.height / 2 - 0.1;
+        double dz = (world.rand.nextDouble() - 0.5) * fireball.width;
+        IIcon[] animation = FLAME_ICONS[world.rand.nextInt(VARIANT_COUNT)];
+        minecraft.effectRenderer.addEffect(
+            new EntityMagicFlameFX(
+                world,
+                fireball.posX + dx - fireball.motionX * motionOffset,
+                fireball.posY + dy,
+                fireball.posZ + dz - fireball.motionZ * motionOffset,
+                -0.06 * dx,
+                -0.06 * dy,
+                -0.06 * dz,
+                animation,
+                10,
+                fireball.width * 2,
+                true));
     }
 
     private FlameRayEffects() {}

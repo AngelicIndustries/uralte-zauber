@@ -26,10 +26,12 @@ import org.fentanylsolutions.uraltezauber.common.effect.FrostEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.MindTrickEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.ModPotions;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityThunderbolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityZombieMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.ModEntities;
+import org.fentanylsolutions.uraltezauber.common.entity.VanillaFireballReplacement;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.network.PacketPlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.network.PacketSpellGlyphData;
@@ -94,6 +96,7 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(MindTrickEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(WandUpgradeEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(CrystalFlowerBonemealHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(VanillaFireballReplacement.INSTANCE);
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(PlayerSpellEventHandler.INSTANCE);
@@ -128,6 +131,10 @@ public class CommonProxy {
     public void spawnMagicMissileTrail(EntityMagicMissile missile) {}
 
     public void spawnMagicMissileImpact(EntityMagicMissile missile, MovingObjectPosition impact) {}
+
+    public void spawnMagicFireballTrail(EntityMagicFireball fireball) {}
+
+    public void spawnMagicFireballFluidReaction(EntityMagicFireball fireball) {}
 
     public void spawnThunderboltTrail(EntityThunderbolt thunderbolt) {}
 

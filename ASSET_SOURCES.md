@@ -53,6 +53,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/items/transportation_stone.png` | `common/src/main/resources/assets/ebwizardry/textures/item/transportation_stone.png` | Namespace/path only |
 | `textures/entity/arcane_workbench_rune.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/arcane_workbench_rune.png` | Namespace/path only |
 | `textures/entity/magic_missile.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/magic_missile.png` | Namespace/path only |
+| `textures/entity/magic_fireball.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/magic_fireball.png` | Namespace/path only |
 | `textures/entity/light/flare.png`, `textures/entity/light/ray.png` | Matching files under `common/src/main/resources/assets/ebwizardry/textures/entity/light/` | Namespace/path only |
 | `textures/items/smoke_bomb.png` | `common/src/main/resources/assets/ebwizardry/textures/item/smoke_bomb.png` | Namespace/path only |
 | `textures/entity/summon_overlay/summon_overlay_0.png` through `textures/entity/summon_overlay/summon_overlay_18.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/summon_overlay/summon_overlay_0.png` through `common/src/main/resources/assets/ebwizardry/textures/entity/summon_overlay/summon_overlay_18.png` | Namespace/path only |
@@ -78,6 +79,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/spells/thunderbolt.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/thunderbolt.png` | Namespace/path only |
 | `textures/spells/mind_trick.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/mind_trick.png` | Namespace/path only |
 | `textures/spells/transportation.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/transportation.png` | Namespace/path only |
+| `textures/spells/fireball.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/fireball.png` | Namespace/path only |
 | `sounds/magic.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/magic.ogg` | Namespace/path only |
 | `sounds/ice.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/ice.ogg` | Namespace/path only |
 | `sounds/arc1.ogg` through `sounds/arc3.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/arc1.ogg` through `common/src/main/resources/assets/ebwizardry/sounds/arc3.ogg` | Namespace/path only |

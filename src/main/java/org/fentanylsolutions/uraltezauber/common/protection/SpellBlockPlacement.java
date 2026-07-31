@@ -11,7 +11,6 @@ import net.minecraftforge.event.ForgeEventFactory;
 
 import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
-import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 
 /**
  * Central permission and rollback path for blocks placed by player spells.
@@ -43,7 +42,7 @@ public final class SpellBlockPlacement {
         if (owner == null || world == null
             || world.isRemote
             || block == null
-            || !GameplayConfig.playerBlockDamage
+            || !SpellBlockDamage.isAllowed(owner, world)
             || y < 0
             || y >= world.getHeight()
             || !world.blockExists(x, y, z)

@@ -26,7 +26,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(19, snapshot.size());
+        Assert.assertEquals(20, snapshot.size());
         SpellDefinition magicMissile = snapshot.require(id("magic_missile"));
         Assert.assertEquals(SpellTier.NOVICE, magicMissile.getTier());
         Assert.assertEquals(SpellElement.MAGIC, magicMissile.getElement());
@@ -183,6 +183,25 @@ public class SpellDataLoaderTest {
             Integer.valueOf(75),
             transportation.getBaseProperties()
                 .require(BuiltInSpellProperties.TELEPORT_COUNTDOWN));
+
+        SpellDefinition fireball = snapshot.require(id("fireball"));
+        Assert.assertEquals(SpellTier.APPRENTICE, fireball.getTier());
+        Assert.assertEquals(SpellElement.FIRE, fireball.getElement());
+        Assert.assertEquals(10, fireball.getManaCost());
+        Assert.assertEquals(15, fireball.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(20),
+            fireball.getBaseProperties()
+                .require(BuiltInSpellProperties.RANGE));
+        Assert.assertEquals(
+            Double.valueOf(5),
+            fireball.getBaseProperties()
+                .require(BuiltInSpellProperties.DAMAGE));
+        Assert.assertEquals(
+            Integer.valueOf(5),
+            fireball.getBaseProperties()
+                .require(BuiltInSpellProperties.BURN_DURATION));
+        Assert.assertTrue(fireball.isAvailableFrom(SpellAvailability.DISPENSERS));
     }
 
     @Test
@@ -192,7 +211,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("29f95184acb486e0206b4b3bd503fac29f90ab449111dcab55d6b0ad632405ae", first.getHash());
+        Assert.assertEquals("b8160c3d21d15882b9f8399b69aed918c15ca9005c9112e1d8cefd79af94be9b", first.getHash());
     }
 
     @Test

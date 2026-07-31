@@ -14,14 +14,19 @@ final class EntityMagicFlameFX extends EntityFX {
 
     EntityMagicFlameFX(World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ,
         IIcon[] animation) {
+        this(world, x, y, z, velocityX, velocityY, velocityZ, animation, 12 + world.rand.nextInt(4), 1, false);
+    }
+
+    EntityMagicFlameFX(World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ,
+        IIcon[] animation, int lifetime, float scale, boolean noClip) {
         super(world, x, y, z);
         this.animation = animation;
         motionX = velocityX;
         motionY = velocityY;
         motionZ = velocityZ;
-        particleMaxAge = 12 + rand.nextInt(4);
-        particleScale = 1;
-        noClip = false;
+        particleMaxAge = lifetime;
+        particleScale = scale;
+        this.noClip = noClip;
         setRBGColorF(1, 1, 1);
         setParticleIcon(animation[0]);
     }

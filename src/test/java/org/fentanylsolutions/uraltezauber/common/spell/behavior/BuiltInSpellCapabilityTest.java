@@ -79,6 +79,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.FLAME_RAY, new FlameRayBehavior());
         behaviors.put(SpellIds.CURE_EFFECTS, new CureEffectsBehavior());
         behaviors.put(SpellIds.TRANSPORTATION, new TransportationBehavior());
+        behaviors.put(SpellIds.FIREBALL, new FireballBehavior());
         return behaviors;
     }
 

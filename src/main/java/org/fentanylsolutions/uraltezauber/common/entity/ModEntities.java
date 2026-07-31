@@ -12,6 +12,8 @@ public final class ModEntities {
     private static final int SPELL_SNOWBALL_ID = 3;
     private static final int THUNDERBOLT_ID = 4;
     private static final int DART_ID = 5;
+    private static final int MAGIC_FIREBALL_ID = 6;
+    private static final int LARGE_MAGIC_FIREBALL_ID = 7;
 
     public static void register() {
         EntityRegistry.registerModEntity(
@@ -43,6 +45,22 @@ public final class ModEntities {
         EntityRegistry
             .registerModEntity(EntityThunderbolt.class, "thunderbolt", THUNDERBOLT_ID, UralteZauber.MODID, 64, 1, true);
         EntityRegistry.registerModEntity(EntityDart.class, "dart", DART_ID, UralteZauber.MODID, 128, 10, true);
+        EntityRegistry.registerModEntity(
+            EntityMagicFireball.class,
+            "magic_fireball",
+            MAGIC_FIREBALL_ID,
+            UralteZauber.MODID,
+            64,
+            1,
+            true);
+        EntityRegistry.registerModEntity(
+            EntityLargeMagicFireball.class,
+            "large_magic_fireball",
+            LARGE_MAGIC_FIREBALL_ID,
+            UralteZauber.MODID,
+            64,
+            1,
+            true);
     }
 
     private ModEntities() {}

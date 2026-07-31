@@ -36,6 +36,20 @@ public final class GameplayConfig {
     @Config.DefaultBoolean(true)
     public static boolean playerBlockDamage = true;
 
+    @Config.Comment("Allow spells cast by dispensers and other position-only sources to damage or place blocks.")
+    @Config.DefaultBoolean(true)
+    public static boolean dispenserBlockDamage = true;
+
+    @Config.Comment("Replace vanilla Blaze and Ghast fireballs with Wizardry-style magic fireballs.")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresWorldRestart
+    public static boolean replaceVanillaFireballs = true;
+
+    @Config.Comment({ "Forge fluid registry names which produce a steam burst when entered by a magic fireball.",
+        "This audiovisual effect does not destroy or otherwise alter the projectile." })
+    @Config.DefaultStringList({ "water" })
+    public static String[] fireballReactionFluids = { "water" };
+
     @Config.Comment("Enable the Ancient Compass transportation charm and its four remembered destinations.")
     @Config.DefaultBoolean(true)
     public static boolean enableAncientCompass = true;

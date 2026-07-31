@@ -24,6 +24,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.FLAME_RAY, new FlameRayBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.CURE_EFFECTS, new CureEffectsBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.TRANSPORTATION, new TransportationBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.FIREBALL, new FireballBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

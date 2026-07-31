@@ -199,5 +199,11 @@
     "sounds": [
       "minecraft:portal/travel"
     ]
+  },
+  "spell.fireball": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/ghast/fireball4"
+    ]
   }
 }
