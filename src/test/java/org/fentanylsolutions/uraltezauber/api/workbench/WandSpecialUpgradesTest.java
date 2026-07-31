@@ -122,6 +122,11 @@ public class WandSpecialUpgradesTest {
                 .get(BuiltInSpellModifiers.DURATION),
             0.00001);
         assertEquals(
+            1.25,
+            wandItem.getSpellModifiers(wand)
+                .get(BuiltInSpellModifiers.MINION_LIFETIME),
+            0.00001);
+        assertEquals(
             0.55,
             wandItem.getSpellModifiers(wand)
                 .get(BuiltInSpellModifiers.COOLDOWN),

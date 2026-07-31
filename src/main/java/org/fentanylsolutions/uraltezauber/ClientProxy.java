@@ -51,6 +51,7 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderMagicArrow;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicMissile;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicProjectile;
 import org.fentanylsolutions.uraltezauber.client.render.RenderPocketFurnace;
+import org.fentanylsolutions.uraltezauber.client.render.RenderSnowGolemMinion;
 import org.fentanylsolutions.uraltezauber.client.render.RenderZombieMinion;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenchRenderer;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityMagicLightRenderer;
@@ -64,6 +65,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityPocketFurnace;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySmokeBomb;
+import org.fentanylsolutions.uraltezauber.common.entity.EntitySnowGolemMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpellSnowball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityThunderbolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityZombieMinion;
@@ -157,6 +159,7 @@ public class ClientProxy extends CommonProxy {
                 5,
                 true));
         RenderingRegistry.registerEntityRenderingHandler(EntityZombieMinion.class, new RenderZombieMinion());
+        RenderingRegistry.registerEntityRenderingHandler(EntitySnowGolemMinion.class, new RenderSnowGolemMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntityLightningArcFX.class, new RenderLightningArc());
         RenderingRegistry.registerEntityRenderingHandler(EntityHealBuffFX.class, new RenderHealBuff());
         ClientRegistry
@@ -299,6 +302,21 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void spawnMinionAmbientParticle(EntityZombieMinion minion) {
         MinionEffects.spawnAmbient(minion);
+    }
+
+    @Override
+    public void spawnSnowGolemAmbientParticle(EntitySnowGolemMinion minion) {
+        MinionEffects.spawnSnowAmbient(minion);
+    }
+
+    @Override
+    public void spawnSnowGolemTransitionParticle(EntitySnowGolemMinion minion) {
+        MinionEffects.spawnSnowTransitionParticle(minion);
+    }
+
+    @Override
+    public void spawnSnowGolemTransition(EntitySnowGolemMinion minion, boolean arrival) {
+        MinionEffects.spawnSnowTransition(minion, arrival);
     }
 
     @Override

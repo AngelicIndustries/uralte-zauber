@@ -30,6 +30,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityPocketFurnace;
+import org.fentanylsolutions.uraltezauber.common.entity.EntitySnowGolemMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityThunderbolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityZombieMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.ModEntities;
@@ -155,6 +156,12 @@ public class CommonProxy {
     public void spawnDartDespawn(EntityDart dart, int hitSide) {}
 
     public void spawnMinionAmbientParticle(EntityZombieMinion minion) {}
+
+    public void spawnSnowGolemAmbientParticle(EntitySnowGolemMinion minion) {}
+
+    public void spawnSnowGolemTransitionParticle(EntitySnowGolemMinion minion) {}
+
+    public void spawnSnowGolemTransition(EntitySnowGolemMinion minion, boolean arrival) {}
 
     public void spawnCrystalFlowerSparkle(World world, double x, double y, double z, float red, float green, float blue,
         int lifetime) {}

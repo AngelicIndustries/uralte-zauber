@@ -20,6 +20,7 @@ public final class ModEntities {
     private static final int FIRE_SIGIL_ID = 9;
     private static final int FIREBOLT_ID = 10;
     private static final int POCKET_FURNACE_ID = 11;
+    private static final int SNOW_GOLEM_MINION_ID = 12;
 
     public static void register() {
         EntityRegistry.registerModEntity(
@@ -111,6 +112,14 @@ public final class ModEntities {
             UralteZauber.MODID,
             160,
             10,
+            false);
+        EntityRegistry.registerModEntity(
+            EntitySnowGolemMinion.class,
+            "snow_golem_minion",
+            SNOW_GOLEM_MINION_ID,
+            UralteZauber.MODID,
+            80,
+            3,
             false);
     }
 

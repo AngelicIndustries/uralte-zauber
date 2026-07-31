@@ -4,6 +4,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.world.World;
 
+import org.fentanylsolutions.uraltezauber.common.entity.EntitySnowGolemMinion;
+
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
@@ -32,6 +34,70 @@ public final class MinionEffects {
                 0.02F,
                 0,
                 0).scale(0.45F));
+    }
+
+    public static void spawnSnowAmbient(EntityLivingBase minion) {
+        World world = minion.worldObj;
+        double x = minion.posX + (world.rand.nextDouble() - 0.5) * minion.width;
+        double y = minion.boundingBox.minY + world.rand.nextDouble() * minion.height;
+        double z = minion.posZ + (world.rand.nextDouble() - 0.5) * minion.width;
+        world.spawnParticle("snowshovel", x, y, z, 0, 0.015, 0);
+    }
+
+    public static void spawnSnowTransitionParticle(EntitySnowGolemMinion minion) {
+        World world = minion.worldObj;
+        boolean arrival = minion.ticksExisted <= EntitySnowGolemMinion.TRANSITION_TICKS
+            && minion.getRemainingLifetimeTicks() > EntitySnowGolemMinion.TRANSITION_TICKS;
+        int fragmentCount = Minecraft.isFancyGraphicsEnabled() ? 2 : 1;
+        for (int index = 0; index < fragmentCount; index++) {
+            Minecraft.getMinecraft().effectRenderer.addEffect(new EntitySnowGolemFragmentFX(minion, arrival));
+        }
+        double angle = world.rand.nextDouble() * Math.PI * 2;
+        double radius = 0.2 + world.rand.nextDouble() * 0.35;
+        double x = minion.posX + Math.cos(angle) * radius;
+        double y = minion.boundingBox.minY + world.rand.nextDouble() * minion.height;
+        double z = minion.posZ + Math.sin(angle) * radius;
+        world.spawnParticle("snowshovel", x, y, z, Math.cos(angle) * 0.015, 0.025, Math.sin(angle) * 0.015);
+    }
+
+    public static void spawnSnowTransition(EntitySnowGolemMinion minion, boolean arrival) {
+        World world = minion.worldObj;
+        int fragmentCount = Minecraft.isFancyGraphicsEnabled() ? 18 : 10;
+        for (int index = 0; index < fragmentCount; index++) {
+            Minecraft.getMinecraft().effectRenderer.addEffect(new EntitySnowGolemFragmentFX(minion, arrival));
+        }
+        for (int index = 0; index < 16; index++) {
+            double angle = world.rand.nextDouble() * Math.PI * 2;
+            double radius = world.rand.nextDouble() * 0.55;
+            double x = minion.posX + Math.cos(angle) * radius;
+            double y = minion.boundingBox.minY + world.rand.nextDouble() * minion.height;
+            double z = minion.posZ + Math.sin(angle) * radius;
+            double speed = arrival ? 0.015 : 0.04;
+            double velocityX = Math.cos(angle) * speed;
+            double velocityY = arrival ? 0.035 + world.rand.nextDouble() * 0.025
+                : 0.02 + world.rand.nextDouble() * 0.06;
+            double velocityZ = Math.sin(angle) * speed;
+            world.spawnParticle("snowshovel", x, y, z, velocityX, velocityY, velocityZ);
+            if (MagicMissileEffects.sparkleIcons()[0] != null && index % 2 == 0) {
+                Minecraft.getMinecraft().effectRenderer.addEffect(
+                    new EntityMagicSparkleFX(
+                        world,
+                        x,
+                        y,
+                        z,
+                        velocityX,
+                        velocityY,
+                        velocityZ,
+                        12 + world.rand.nextInt(8),
+                        MagicMissileEffects.sparkleIcons(),
+                        0.75F,
+                        0.9F,
+                        1,
+                        1,
+                        1,
+                        1).scale(0.55F));
+            }
+        }
     }
 
     private MinionEffects() {}

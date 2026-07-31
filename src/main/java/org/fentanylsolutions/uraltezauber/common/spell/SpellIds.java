@@ -34,6 +34,7 @@ public final class SpellIds {
     public static final ResourceLocation FIREBOLT = id("firebolt");
     public static final ResourceLocation POCKET_FURNACE = id("pocket_furnace");
     public static final ResourceLocation FROST_RAY = id("frost_ray");
+    public static final ResourceLocation SUMMON_SNOW_GOLEM = id("summon_snow_golem");
     public static final ResourceLocation NONE = WandData.EMPTY_SPELL;
 
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");

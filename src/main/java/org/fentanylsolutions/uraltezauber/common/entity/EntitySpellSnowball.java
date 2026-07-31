@@ -47,6 +47,14 @@ public final class EntitySpellSnowball extends EntitySnowball
         this.damageMultiplier = requireNonNegativeFinite(damageMultiplier);
     }
 
+    public EntitySpellSnowball(World world, EntityLivingBase thrower, OwnerIdentity owner, float damageMultiplier) {
+        super(world, thrower);
+        ownerId = Objects.requireNonNull(owner, "owner")
+            .getId();
+        ownerEntity = owner.getEntity();
+        this.damageMultiplier = requireNonNegativeFinite(damageMultiplier);
+    }
+
     public EntitySpellSnowball(World world, OwnerIdentity owner, float damageMultiplier) {
         super(world);
         ownerId = Objects.requireNonNull(owner, "owner")

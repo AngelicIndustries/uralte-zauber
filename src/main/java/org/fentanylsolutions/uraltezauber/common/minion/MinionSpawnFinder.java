@@ -20,13 +20,23 @@ public final class MinionSpawnFinder {
         if (horizontalRange < 0 || count <= 0) {
             return Collections.emptyList();
         }
+        return find(caster.worldObj, caster, caster.posX, caster.boundingBox.minY, caster.posZ, horizontalRange, count);
+    }
 
-        World world = caster.worldObj;
-        int originX = MathHelper.floor_double(caster.posX);
-        int originY = MathHelper.floor_double(caster.boundingBox.minY);
-        int originZ = MathHelper.floor_double(caster.posZ);
+    public static List<SpawnPosition> find(World world, double x, double y, double z, int horizontalRange, int count) {
+        if (world == null || horizontalRange < 0 || count <= 0) {
+            return Collections.emptyList();
+        }
+        return find(world, null, x, y, z, horizontalRange, count);
+    }
+
+    private static List<SpawnPosition> find(World world, EntityLivingBase collisionExclusion, double originPositionX,
+        double originPositionY, double originPositionZ, int horizontalRange, int count) {
+        int originX = MathHelper.floor_double(originPositionX);
+        int originY = MathHelper.floor_double(originPositionY);
+        int originZ = MathHelper.floor_double(originPositionZ);
         int verticalRange = Math.max(1, horizontalRange * 2);
-        Vec3 origin = Vec3.createVectorHelper(caster.posX, caster.boundingBox.minY + 0.5, caster.posZ);
+        Vec3 origin = Vec3.createVectorHelper(originPositionX, originPositionY + 0.5, originPositionZ);
         List<SpawnPosition> candidates = new ArrayList<>();
 
         for (int offsetX = -horizontalRange; offsetX <= horizontalRange; offsetX++) {
@@ -42,8 +52,10 @@ public final class MinionSpawnFinder {
                 MovingObjectPosition obstruction = world.func_147447_a(rayOrigin, destination, false, true, false);
                 if (obstruction == null) {
                     AxisAlignedBB bounds = AxisAlignedBB.getBoundingBox(x + 0.2, y, z + 0.2, x + 0.8, y + 1.8, z + 0.8);
-                    if (world.checkNoEntityCollision(bounds) && world.getCollidingBoundingBoxes(caster, bounds)
-                        .isEmpty() && !world.isAnyLiquid(bounds)) {
+                    if (world.checkNoEntityCollision(bounds)
+                        && world.getCollidingBoundingBoxes(collisionExclusion, bounds)
+                            .isEmpty()
+                        && !world.isAnyLiquid(bounds)) {
                         candidates.add(new SpawnPosition(x, y, z));
                     }
                 }

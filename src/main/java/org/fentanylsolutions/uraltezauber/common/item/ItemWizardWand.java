@@ -137,6 +137,7 @@ abstract class ItemWizardWand extends Item implements WandItem {
         return SpellModifiers.builder()
             .multiply(BuiltInSpellModifiers.RANGE, 1 + range * GameplayConfig.rangeIncreasePerLevel)
             .multiply(BuiltInSpellModifiers.DURATION, 1 + duration * GameplayConfig.durationIncreasePerLevel)
+            .multiply(BuiltInSpellModifiers.MINION_LIFETIME, 1 + duration * GameplayConfig.durationIncreasePerLevel)
             .multiply(
                 BuiltInSpellModifiers.COOLDOWN,
                 Math.max(0, 1 - cooldown * GameplayConfig.cooldownReductionPerLevel))

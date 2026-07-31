@@ -164,6 +164,12 @@
       "uraltezauber:summon2"
     ]
   },
+  "spell.summon_snow_golem": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:ice"
+    ]
+  },
   "spell.telekinesis": {
     "category": "player",
     "sounds": [
