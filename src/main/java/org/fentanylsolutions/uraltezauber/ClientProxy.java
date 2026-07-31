@@ -11,6 +11,7 @@ import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
+import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
 
 import org.fentanylsolutions.uraltezauber.client.ClientConnectionEvents;
@@ -21,6 +22,7 @@ import org.fentanylsolutions.uraltezauber.client.entity.EntityLightningArcFX;
 import org.fentanylsolutions.uraltezauber.client.gui.GuiSpellBook;
 import org.fentanylsolutions.uraltezauber.client.gui.WandHud;
 import org.fentanylsolutions.uraltezauber.client.input.WandControls;
+import org.fentanylsolutions.uraltezauber.client.particle.CrystalFlowerEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.CureEffectsEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FlameRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HealEffects;
@@ -112,6 +114,12 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntityHealBuffFX.class, new RenderHealBuff());
         ClientRegistry
             .bindTileEntitySpecialRenderer(TileEntityArcaneWorkbench.class, new TileEntityArcaneWorkbenchRenderer());
+    }
+
+    @Override
+    public void spawnCrystalFlowerSparkle(World world, double x, double y, double z, float red, float green, float blue,
+        int lifetime) {
+        CrystalFlowerEffects.spawn(world, x, y, z, red, green, blue, lifetime);
     }
 
     @Override

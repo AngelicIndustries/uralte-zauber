@@ -7,6 +7,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
+import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
 
 import org.fentanylsolutions.uraltezauber.api.wand.BuiltInWandUpgrades;
@@ -38,6 +39,8 @@ import org.fentanylsolutions.uraltezauber.common.recipe.ModRecipes;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.behavior.BuiltInSpellBehaviors;
 import org.fentanylsolutions.uraltezauber.common.wand.WandUpgradeEventHandler;
+import org.fentanylsolutions.uraltezauber.common.world.CrystalFlowerBonemealHandler;
+import org.fentanylsolutions.uraltezauber.common.world.CrystalFlowerWorldGenerator;
 import org.fentanylsolutions.uraltezauber.common.world.CrystalOreWorldGenerator;
 import org.fentanylsolutions.uraltezauber.config.DebugConfig;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
@@ -69,6 +72,7 @@ public class CommonProxy {
         ModRecipes.register();
         ModEntities.register();
         GameRegistry.registerWorldGenerator(CrystalOreWorldGenerator.INSTANCE, 0);
+        GameRegistry.registerWorldGenerator(CrystalFlowerWorldGenerator.INSTANCE, 0);
         BuiltInSpellBehaviors.register();
         SpellDataManager.prepare(event.getModConfigurationDirectory());
         UralteZauber.LOG.info("I am {} at version {}", UralteZauber.MODNAME, Tags.VERSION);
@@ -87,6 +91,7 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(FrostEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(MindTrickEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(WandUpgradeEventHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(CrystalFlowerBonemealHandler.INSTANCE);
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(PlayerSpellEventHandler.INSTANCE);
@@ -129,6 +134,9 @@ public class CommonProxy {
     public void spawnDartTrail(EntityDart dart) {}
 
     public void spawnMinionAmbientParticle(EntityZombieMinion minion) {}
+
+    public void spawnCrystalFlowerSparkle(World world, double x, double y, double z, float red, float green, float blue,
+        int lifetime) {}
 
     public void handleSpellRayEffect(ResourceLocation effectId, Vec3 origin, Vec3 direction, double distance,
         int targetEntityId) {}
