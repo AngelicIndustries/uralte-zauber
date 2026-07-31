@@ -7,6 +7,8 @@ import net.minecraft.client.particle.EntitySpellParticleFX;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
 
+import org.fentanylsolutions.uraltezauber.client.render.FirebombShockwaves;
+
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
@@ -24,6 +26,7 @@ public final class FirebombEffects {
 
         minecraft.effectRenderer
             .addEffect(new EntityMagicFlashFX(world, x, y, z, 1, 0.6F, 0, 1, 0.15F, 0, 3 * blastMultiplier, true));
+        FirebombShockwaves.spawn(world, x, y, z, blastMultiplier);
         int count = (int) Math.ceil(60 * blastMultiplier);
         double spread = 2 * blastMultiplier;
         for (int index = 0; index < count; index++) {

@@ -37,6 +37,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.SnareEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.ThunderboltEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.TransportationEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.TransportationStoneEffects;
+import org.fentanylsolutions.uraltezauber.client.render.FirebombShockwaves;
 import org.fentanylsolutions.uraltezauber.client.render.MagicLightHighlights;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBlank;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBomb;
@@ -101,6 +102,7 @@ public class ClientProxy extends CommonProxy {
         WandChargeEffects.init();
         TransportationMarkers.init();
         MagicLightHighlights.init();
+        FirebombShockwaves.init();
         FMLCommonHandler.instance()
             .bus()
             .register(ClientConnectionEvents.INSTANCE);
