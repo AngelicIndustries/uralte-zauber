@@ -24,6 +24,7 @@ import org.fentanylsolutions.uraltezauber.client.gui.WandHud;
 import org.fentanylsolutions.uraltezauber.client.input.WandControls;
 import org.fentanylsolutions.uraltezauber.client.particle.CrystalFlowerEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.CureEffectsEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.FireboltEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FirebombEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FlameRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HealEffects;
@@ -53,6 +54,7 @@ import org.fentanylsolutions.uraltezauber.client.render.TileEntityMagicLightRend
 import org.fentanylsolutions.uraltezauber.client.render.TransportationMarkers;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFireSigil;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLargeMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
@@ -130,6 +132,12 @@ public class ClientProxy extends CommonProxy {
             EntityFirebomb.class,
             new RenderBomb(new ResourceLocation(UralteZauber.MODID, "textures/items/firebomb.png"), 0.6F));
         RenderingRegistry.registerEntityRenderingHandler(EntityFireSigil.class, new RenderFireSigil());
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityFirebolt.class,
+            new RenderMagicProjectile(
+                0.2F,
+                new ResourceLocation(UralteZauber.MODID, "textures/entity/firebolt.png"),
+                false));
         RenderingRegistry.registerEntityRenderingHandler(EntitySpellSnowball.class, new RenderSnowball(Items.snowball));
         RenderingRegistry.registerEntityRenderingHandler(EntityThunderbolt.class, new RenderBlank());
         RenderingRegistry.registerEntityRenderingHandler(
@@ -237,6 +245,16 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void spawnMagicFireballFluidReaction(EntityMagicFireball fireball) {
         FlameRayEffects.spawnFireballFluidReaction(fireball);
+    }
+
+    @Override
+    public void spawnFireboltTrail(EntityFirebolt firebolt) {
+        FireboltEffects.spawnTrail(firebolt);
+    }
+
+    @Override
+    public void spawnFireboltImpact(EntityFirebolt firebolt) {
+        FireboltEffects.spawnImpact(firebolt);
     }
 
     @Override

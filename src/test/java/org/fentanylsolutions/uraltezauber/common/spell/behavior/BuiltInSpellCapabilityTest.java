@@ -82,6 +82,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.FIREBALL, new FireballBehavior());
         behaviors.put(SpellIds.FIREBOMB, new FirebombBehavior());
         behaviors.put(SpellIds.FIRE_SIGIL, new FireSigilBehavior());
+        behaviors.put(SpellIds.FIREBOLT, new FireboltBehavior());
         return behaviors;
     }
 

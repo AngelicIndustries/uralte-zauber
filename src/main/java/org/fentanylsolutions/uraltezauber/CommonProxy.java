@@ -26,6 +26,7 @@ import org.fentanylsolutions.uraltezauber.common.effect.FrostEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.MindTrickEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.ModPotions;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityThunderbolt;
@@ -135,6 +136,10 @@ public class CommonProxy {
     public void spawnMagicFireballTrail(EntityMagicFireball fireball) {}
 
     public void spawnMagicFireballFluidReaction(EntityMagicFireball fireball) {}
+
+    public void spawnFireboltTrail(EntityFirebolt firebolt) {}
+
+    public void spawnFireboltImpact(EntityFirebolt firebolt) {}
 
     public void spawnThunderboltTrail(EntityThunderbolt thunderbolt) {}
 

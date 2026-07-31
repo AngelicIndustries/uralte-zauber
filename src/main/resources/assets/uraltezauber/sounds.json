@@ -243,5 +243,17 @@
     "sounds": [
       "uraltezauber:combust"
     ]
+  },
+  "spell.firebolt": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/ghast/fireball4"
+    ]
+  },
+  "entity.firebolt.hit": {
+    "category": "neutral",
+    "sounds": [
+      "minecraft:liquid/lavapop"
+    ]
   }
 }

@@ -26,7 +26,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(22, snapshot.size());
+        Assert.assertEquals(23, snapshot.size());
         SpellDefinition magicMissile = snapshot.require(id("magic_missile"));
         Assert.assertEquals(SpellTier.NOVICE, magicMissile.getTier());
         Assert.assertEquals(SpellElement.MAGIC, magicMissile.getElement());
@@ -253,6 +253,26 @@ public class SpellDataLoaderTest {
                 .require(BuiltInSpellProperties.BURN_DURATION));
         Assert.assertTrue(fireSigil.isAvailableFrom(SpellAvailability.NPCS));
         Assert.assertTrue(fireSigil.isAvailableFrom(SpellAvailability.DISPENSERS));
+
+        SpellDefinition firebolt = snapshot.require(id("firebolt"));
+        Assert.assertEquals(SpellTier.APPRENTICE, firebolt.getTier());
+        Assert.assertEquals(SpellElement.FIRE, firebolt.getElement());
+        Assert.assertEquals(10, firebolt.getManaCost());
+        Assert.assertEquals(10, firebolt.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(15),
+            firebolt.getBaseProperties()
+                .require(BuiltInSpellProperties.RANGE));
+        Assert.assertEquals(
+            Double.valueOf(5),
+            firebolt.getBaseProperties()
+                .require(BuiltInSpellProperties.DAMAGE));
+        Assert.assertEquals(
+            Integer.valueOf(5),
+            firebolt.getBaseProperties()
+                .require(BuiltInSpellProperties.BURN_DURATION));
+        Assert.assertTrue(firebolt.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertTrue(firebolt.isAvailableFrom(SpellAvailability.DISPENSERS));
     }
 
     @Test
@@ -262,7 +282,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("f6de5da486aa0dc9774131f24a337bae4cc6ca8dd33bfd6e3e567c91630c2cba", first.getHash());
+        Assert.assertEquals("157a3f5e28f4ad3bb6dfec24291f33b1a5415b8e59c6355db1e38c1891086e70", first.getHash());
     }
 
     @Test
