@@ -65,8 +65,7 @@ abstract class ItemWizardWand extends Item implements WandItem {
     @Override
     public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side,
         float hitX, float hitY, float hitZ) {
-        return player.isSneaking()
-            && EntityMagicConstruct.dispelPermanentAt(player, world, x + hitX, y + hitY, z + hitZ);
+        return player.isSneaking() && EntityMagicConstruct.dispelOwnedAt(player, world, x + hitX, y + hitY, z + hitZ);
     }
 
     @Override

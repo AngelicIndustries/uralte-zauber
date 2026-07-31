@@ -19,6 +19,7 @@ public final class ModEntities {
     private static final int FIREBOMB_ID = 8;
     private static final int FIRE_SIGIL_ID = 9;
     private static final int FIREBOLT_ID = 10;
+    private static final int POCKET_FURNACE_ID = 11;
 
     public static void register() {
         EntityRegistry.registerModEntity(
@@ -103,6 +104,14 @@ public final class ModEntities {
             64,
             PROJECTILE_UPDATE_FREQUENCY,
             true);
+        EntityRegistry.registerModEntity(
+            EntityPocketFurnace.class,
+            "pocket_furnace",
+            POCKET_FURNACE_ID,
+            UralteZauber.MODID,
+            160,
+            10,
+            false);
     }
 
     private ModEntities() {}

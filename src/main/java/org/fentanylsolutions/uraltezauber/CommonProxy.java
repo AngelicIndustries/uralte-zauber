@@ -29,6 +29,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityPocketFurnace;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityThunderbolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityZombieMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.ModEntities;
@@ -140,6 +141,10 @@ public class CommonProxy {
     public void spawnFireboltTrail(EntityFirebolt firebolt) {}
 
     public void spawnFireboltImpact(EntityFirebolt firebolt) {}
+
+    public void spawnPocketFurnaceAmbient(EntityPocketFurnace furnace) {}
+
+    public void spawnPocketFurnaceCompletion(EntityPocketFurnace furnace) {}
 
     public void spawnThunderboltTrail(EntityThunderbolt thunderbolt) {}
 

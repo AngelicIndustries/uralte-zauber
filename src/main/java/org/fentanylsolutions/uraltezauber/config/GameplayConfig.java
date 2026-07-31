@@ -50,6 +50,11 @@ public final class GameplayConfig {
     @Config.DefaultStringList({ "water" })
     public static String[] fireballReactionFluids = { "water" };
 
+    @Config.Comment({ "Registry names which Pocket Furnace must never smelt.",
+        "Use modid:item or modid:item:metadata. Vanilla entries may omit the minecraft namespace." })
+    @Config.DefaultStringList({ "minecraft:cobblestone", "minecraft:netherrack" })
+    public static String[] pocketFurnaceItemBlacklist = { "minecraft:cobblestone", "minecraft:netherrack" };
+
     @Config.Comment("Enable the Ancient Compass transportation charm and its four remembered destinations.")
     @Config.DefaultBoolean(true)
     public static boolean enableAncientCompass = true;

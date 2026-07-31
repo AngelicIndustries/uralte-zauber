@@ -17,6 +17,7 @@ import org.lwjgl.opengl.GL11;
 /** Full-bright, stationary ground decal used by Fire Sigil. */
 public final class RenderFireSigil extends Render {
 
+    private static final int FULL_BRIGHTNESS = 0xF000F0;
     private static final float ROTATION_DEGREES_PER_TICK = 0.6F;
     private static final float LEVITATION_BASE = 0.035F;
     private static final float LEVITATION_AMPLITUDE = 0.025F;
@@ -60,6 +61,9 @@ public final class RenderFireSigil extends Render {
 
             Tessellator tessellator = Tessellator.instance;
             tessellator.startDrawingQuads();
+            tessellator.setBrightness(FULL_BRIGHTNESS);
+            tessellator.setColorOpaque_F(1, 1, 1);
+            tessellator.setNormal(0, 1, 0);
             tessellator.addVertexWithUV(-0.5, 0, 0.5, 0, 1);
             tessellator.addVertexWithUV(0.5, 0, 0.5, 1, 1);
             tessellator.addVertexWithUV(0.5, 0, -0.5, 1, 0);

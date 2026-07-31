@@ -255,5 +255,23 @@
     "sounds": [
       "minecraft:liquid/lavapop"
     ]
+  },
+  "spell.pocket_furnace": {
+    "category": "player",
+    "sounds": [
+      "minecraft:fire/ignite"
+    ]
+  },
+  "entity.pocket_furnace.cook": {
+    "category": "block",
+    "sounds": [
+      "minecraft:fire/fire"
+    ]
+  },
+  "entity.pocket_furnace.complete": {
+    "category": "block",
+    "sounds": [
+      "minecraft:random/fizz"
+    ]
   }
 }

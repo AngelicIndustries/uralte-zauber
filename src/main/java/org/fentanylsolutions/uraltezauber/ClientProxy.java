@@ -32,6 +32,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.LeapEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MagicMissileEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MindTrickEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MinionEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.PocketFurnaceEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.RaySpellEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.SmokeBombEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.SnareEffects;
@@ -48,6 +49,7 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderLightningArc;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicArrow;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicMissile;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicProjectile;
+import org.fentanylsolutions.uraltezauber.client.render.RenderPocketFurnace;
 import org.fentanylsolutions.uraltezauber.client.render.RenderZombieMinion;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenchRenderer;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityMagicLightRenderer;
@@ -59,6 +61,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLargeMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityPocketFurnace;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySmokeBomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpellSnowball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityThunderbolt;
@@ -132,6 +135,7 @@ public class ClientProxy extends CommonProxy {
             EntityFirebomb.class,
             new RenderBomb(new ResourceLocation(UralteZauber.MODID, "textures/items/firebomb.png"), 0.6F));
         RenderingRegistry.registerEntityRenderingHandler(EntityFireSigil.class, new RenderFireSigil());
+        RenderingRegistry.registerEntityRenderingHandler(EntityPocketFurnace.class, new RenderPocketFurnace());
         RenderingRegistry.registerEntityRenderingHandler(
             EntityFirebolt.class,
             new RenderMagicProjectile(
@@ -255,6 +259,16 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void spawnFireboltImpact(EntityFirebolt firebolt) {
         FireboltEffects.spawnImpact(firebolt);
+    }
+
+    @Override
+    public void spawnPocketFurnaceAmbient(EntityPocketFurnace furnace) {
+        PocketFurnaceEffects.spawnAmbient(furnace);
+    }
+
+    @Override
+    public void spawnPocketFurnaceCompletion(EntityPocketFurnace furnace) {
+        PocketFurnaceEffects.spawnCompletion(furnace);
     }
 
     @Override

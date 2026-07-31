@@ -26,7 +26,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(23, snapshot.size());
+        Assert.assertEquals(24, snapshot.size());
         SpellDefinition magicMissile = snapshot.require(id("magic_missile"));
         Assert.assertEquals(SpellTier.NOVICE, magicMissile.getTier());
         Assert.assertEquals(SpellElement.MAGIC, magicMissile.getElement());
@@ -273,6 +273,34 @@ public class SpellDataLoaderTest {
                 .require(BuiltInSpellProperties.BURN_DURATION));
         Assert.assertTrue(firebolt.isAvailableFrom(SpellAvailability.NPCS));
         Assert.assertTrue(firebolt.isAvailableFrom(SpellAvailability.DISPENSERS));
+
+        SpellDefinition pocketFurnace = snapshot.require(id("pocket_furnace"));
+        Assert.assertEquals(SpellTier.APPRENTICE, pocketFurnace.getTier());
+        Assert.assertEquals(SpellElement.FIRE, pocketFurnace.getElement());
+        Assert.assertEquals(30, pocketFurnace.getManaCost());
+        Assert.assertEquals(40, pocketFurnace.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(10),
+            pocketFurnace.getBaseProperties()
+                .require(BuiltInSpellProperties.RANGE));
+        Assert.assertEquals(
+            Double.valueOf(0.75),
+            pocketFurnace.getBaseProperties()
+                .require(BuiltInSpellProperties.EFFECT_RADIUS));
+        Assert.assertEquals(
+            Integer.valueOf(5),
+            pocketFurnace.getBaseProperties()
+                .require(BuiltInSpellProperties.ITEMS_SMELTED));
+        Assert.assertEquals(
+            Integer.valueOf(600),
+            pocketFurnace.getBaseProperties()
+                .require(BuiltInSpellProperties.DURATION));
+        Assert.assertEquals(
+            Integer.valueOf(60),
+            pocketFurnace.getBaseProperties()
+                .require(BuiltInSpellProperties.COOK_TIME));
+        Assert.assertTrue(pocketFurnace.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertTrue(pocketFurnace.isAvailableFrom(SpellAvailability.DISPENSERS));
     }
 
     @Test
@@ -282,7 +310,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("157a3f5e28f4ad3bb6dfec24291f33b1a5415b8e59c6355db1e38c1891086e70", first.getHash());
+        Assert.assertEquals("256ce910788ffb3b7d8a4f933ce0aaed134c9f743ccd4c76980518c28acfc389", first.getHash());
     }
 
     @Test

@@ -63,7 +63,7 @@ public abstract class EntityMagicConstruct extends Entity implements ISpellOwned
     @Override
     public boolean interactFirst(EntityPlayer player) {
         ItemStack held = player.getHeldItem();
-        if (lifetime == PERMANENT && getSpellOwnerId().equals(player.getUniqueID())
+        if (isWandDispellable() && getSpellOwnerId().equals(player.getUniqueID())
             && player.isSneaking()
             && held != null
             && held.getItem() instanceof WandItem) {
@@ -110,18 +110,23 @@ public abstract class EntityMagicConstruct extends Entity implements ISpellOwned
         return lifetime;
     }
 
+    /** Whether the owner may sneak-use a wand to dismiss this construct. */
+    public boolean isWandDispellable() {
+        return lifetime == PERMANENT;
+    }
+
     /**
      * 1.7 does not mouse-target ordinary stationary entities. This mirrors the
      * official sneak-interaction through the block face beneath a construct.
      */
     @SuppressWarnings("unchecked")
-    public static boolean dispelPermanentAt(EntityPlayer player, World world, double x, double y, double z) {
+    public static boolean dispelOwnedAt(EntityPlayer player, World world, double x, double y, double z) {
         AxisAlignedBB search = AxisAlignedBB.getBoundingBox(x - 0.1, y - 0.1, z - 0.1, x + 0.1, y + 0.3, z + 0.1);
         EntityMagicConstruct closest = null;
         double closestDistance = Double.MAX_VALUE;
         List<EntityMagicConstruct> constructs = world.getEntitiesWithinAABB(EntityMagicConstruct.class, search);
         for (EntityMagicConstruct construct : constructs) {
-            if (construct.lifetime != PERMANENT || !construct.getSpellOwnerId()
+            if (!construct.isWandDispellable() || !construct.getSpellOwnerId()
                 .equals(player.getUniqueID())) {
                 continue;
             }
