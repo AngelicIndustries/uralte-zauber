@@ -53,4 +53,31 @@ public class EntityDartTest {
 
         assertEquals(owner.getUniqueID(), dart.getSpellOwnerId());
     }
+
+    @Test
+    public void serverEmbeddingStopsMotionAtTheAuthoritativeImpactPosition() {
+        EntityDart dart = new EntityDart(null);
+        dart.motionX = 3;
+        dart.motionY = -0.5;
+        dart.motionZ = 1;
+        dart.prevPosX = dart.lastTickPosX = -40;
+        dart.prevPosY = dart.lastTickPosY = 90;
+        dart.prevPosZ = dart.lastTickPosZ = 20;
+
+        dart.publishEmbeddedPosition(12.25, 64.5, -7.75);
+
+        assertEquals(12.25, dart.posX, 0);
+        assertEquals(64.5, dart.posY, 0);
+        assertEquals(-7.75, dart.posZ, 0);
+        assertEquals(12.25, dart.prevPosX, 0);
+        assertEquals(64.5, dart.prevPosY, 0);
+        assertEquals(-7.75, dart.prevPosZ, 0);
+        assertEquals(12.25, dart.lastTickPosX, 0);
+        assertEquals(64.5, dart.lastTickPosY, 0);
+        assertEquals(-7.75, dart.lastTickPosZ, 0);
+        assertEquals(0, dart.motionX, 0);
+        assertEquals(0, dart.motionY, 0);
+        assertEquals(0, dart.motionZ, 0);
+        org.junit.Assert.assertTrue(dart.isEmbedded());
+    }
 }

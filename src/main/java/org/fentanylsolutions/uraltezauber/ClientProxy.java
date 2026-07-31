@@ -224,6 +224,11 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
+    public void spawnDartDespawn(EntityDart dart, int hitSide) {
+        SnareEffects.spawnDartDespawn(dart.posX, dart.posY, dart.posZ, hitSide);
+    }
+
+    @Override
     public void spawnMinionAmbientParticle(EntityZombieMinion minion) {
         MinionEffects.spawnAmbient(minion);
     }

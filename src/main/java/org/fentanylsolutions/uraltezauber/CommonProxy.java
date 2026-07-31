@@ -135,6 +135,8 @@ public class CommonProxy {
 
     public void spawnDartTrail(EntityDart dart) {}
 
+    public void spawnDartDespawn(EntityDart dart, int hitSide) {}
+
     public void spawnMinionAmbientParticle(EntityZombieMinion minion) {}
 
     public void spawnCrystalFlowerSparkle(World world, double x, double y, double z, float red, float green, float blue,

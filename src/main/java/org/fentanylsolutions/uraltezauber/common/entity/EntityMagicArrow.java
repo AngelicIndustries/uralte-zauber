@@ -50,6 +50,11 @@ public abstract class EntityMagicArrow extends Entity
     private static final String SHAKE_KEY = "shake";
     private static final String OWNER_MOST_KEY = "ownerMost";
     private static final String OWNER_LEAST_KEY = "ownerLeast";
+    private static final int EMBEDDED_WATCHER = 16;
+    private static final int EMBEDDED_X_WATCHER = 17;
+    private static final int EMBEDDED_Y_WATCHER = 18;
+    private static final int EMBEDDED_Z_WATCHER = 19;
+    private static final double NETWORK_POSITION_SCALE = 32;
 
     private int blockX = -1;
     private int blockY = -1;
@@ -84,7 +89,12 @@ public abstract class EntityMagicArrow extends Entity
     }
 
     @Override
-    protected void entityInit() {}
+    protected void entityInit() {
+        dataWatcher.addObject(EMBEDDED_WATCHER, Byte.valueOf((byte) 0));
+        dataWatcher.addObject(EMBEDDED_X_WATCHER, Integer.valueOf(0));
+        dataWatcher.addObject(EMBEDDED_Y_WATCHER, Integer.valueOf(0));
+        dataWatcher.addObject(EMBEDDED_Z_WATCHER, Integer.valueOf(0));
+    }
 
     public final void aim(EntityLivingBase caster, float speed) {
         setThrower(Objects.requireNonNull(caster, "caster"));
@@ -158,13 +168,16 @@ public abstract class EntityMagicArrow extends Entity
         }
         resolveOwnerEntity();
         initializeRotation();
+        applySyncedEmbedding();
 
-        Block currentBlock = worldObj.getBlock(blockX, blockY, blockZ);
-        if (currentBlock.getMaterial() != Material.air) {
-            currentBlock.setBlockBoundsBasedOnState(worldObj, blockX, blockY, blockZ);
-            AxisAlignedBB bounds = currentBlock.getCollisionBoundingBoxFromPool(worldObj, blockX, blockY, blockZ);
-            if (bounds != null && bounds.isVecInside(Vec3.createVectorHelper(posX, posY, posZ))) {
-                inGround = true;
+        if (!inGround) {
+            Block currentBlock = worldObj.getBlock(blockX, blockY, blockZ);
+            if (currentBlock.getMaterial() != Material.air) {
+                currentBlock.setBlockBoundsBasedOnState(worldObj, blockX, blockY, blockZ);
+                AxisAlignedBB bounds = currentBlock.getCollisionBoundingBoxFromPool(worldObj, blockX, blockY, blockZ);
+                if (bounds != null && bounds.isVecInside(Vec3.createVectorHelper(posX, posY, posZ))) {
+                    inGround = true;
+                }
             }
         }
         if (arrowShake > 0) {
@@ -193,7 +206,7 @@ public abstract class EntityMagicArrow extends Entity
                 if (!worldObj.isRemote) {
                     impactEntity(hit.entityHit);
                 }
-            } else {
+            } else if (!worldObj.isRemote) {
                 embedInBlock(hit);
             }
         }
@@ -255,6 +268,30 @@ public abstract class EntityMagicArrow extends Entity
     }
 
     @Override
+    public void setVelocity(double x, double y, double z) {
+        if (worldObj != null && worldObj.isRemote && isSyncedEmbedded()) {
+            motionX = 0;
+            motionY = 0;
+            motionZ = 0;
+            return;
+        }
+        super.setVelocity(x, y, z);
+    }
+
+    @Override
+    public void setPositionAndRotation2(double x, double y, double z, float yaw, float pitch, int increments) {
+        if (worldObj != null && worldObj.isRemote && isSyncedEmbedded()) {
+            double embeddedX = decodePosition(dataWatcher.getWatchableObjectInt(EMBEDDED_X_WATCHER));
+            double embeddedY = decodePosition(dataWatcher.getWatchableObjectInt(EMBEDDED_Y_WATCHER));
+            double embeddedZ = decodePosition(dataWatcher.getWatchableObjectInt(EMBEDDED_Z_WATCHER));
+            super.setPositionAndRotation2(embeddedX, embeddedY, embeddedZ, yaw, pitch, increments);
+            pinEmbeddedPosition(embeddedX, embeddedY, embeddedZ);
+            return;
+        }
+        super.setPositionAndRotation2(x, y, z, yaw, pitch, increments);
+    }
+
+    @Override
     public UUID getSpellOwnerId() {
         return Objects.requireNonNull(ownerId, "ownerId");
     }
@@ -309,6 +346,9 @@ public abstract class EntityMagicArrow extends Entity
         }
         ownerEntity = null;
         readSpellData(compound);
+        if (inGround) {
+            updateEmbeddedWatchers(posX, posY, posZ);
+        }
     }
 
     protected abstract void writeSpellData(NBTTagCompound compound);
@@ -395,19 +435,68 @@ public abstract class EntityMagicArrow extends Entity
         blockZ = hit.blockZ;
         stuckInBlock = worldObj.getBlock(blockX, blockY, blockZ);
         stuckMetadata = worldObj.getBlockMetadata(blockX, blockY, blockZ);
-        motionX = hit.hitVec.xCoord - posX;
-        motionY = hit.hitVec.yCoord - posY;
-        motionZ = hit.hitVec.zCoord - posZ;
-        posX = hit.hitVec.xCoord;
-        posY = hit.hitVec.yCoord;
-        posZ = hit.hitVec.zCoord;
-        setPosition(posX, posY, posZ);
-        inGround = true;
-        arrowShake = 7;
+        publishEmbeddedPosition(hit.hitVec.xCoord, hit.hitVec.yCoord, hit.hitVec.zCoord);
         onBlockHit(hit);
         if (stuckInBlock.getMaterial() != Material.air) {
             stuckInBlock.onEntityCollidedWithBlock(worldObj, blockX, blockY, blockZ, this);
         }
+    }
+
+    void publishEmbeddedPosition(double x, double y, double z) {
+        pinEmbeddedPosition(x, y, z);
+        motionX = 0;
+        motionY = 0;
+        motionZ = 0;
+        inGround = true;
+        arrowShake = 7;
+        updateEmbeddedWatchers(x, y, z);
+    }
+
+    private void updateEmbeddedWatchers(double x, double y, double z) {
+        dataWatcher.updateObject(EMBEDDED_X_WATCHER, Integer.valueOf(encodePosition(x)));
+        dataWatcher.updateObject(EMBEDDED_Y_WATCHER, Integer.valueOf(encodePosition(y)));
+        dataWatcher.updateObject(EMBEDDED_Z_WATCHER, Integer.valueOf(encodePosition(z)));
+        dataWatcher.updateObject(EMBEDDED_WATCHER, Byte.valueOf((byte) 1));
+    }
+
+    boolean isEmbedded() {
+        return inGround;
+    }
+
+    private void applySyncedEmbedding() {
+        if (!worldObj.isRemote || !isSyncedEmbedded()) {
+            return;
+        }
+        if (!inGround) {
+            arrowShake = 7;
+        }
+        inGround = true;
+        motionX = 0;
+        motionY = 0;
+        motionZ = 0;
+        pinEmbeddedPosition(
+            decodePosition(dataWatcher.getWatchableObjectInt(EMBEDDED_X_WATCHER)),
+            decodePosition(dataWatcher.getWatchableObjectInt(EMBEDDED_Y_WATCHER)),
+            decodePosition(dataWatcher.getWatchableObjectInt(EMBEDDED_Z_WATCHER)));
+    }
+
+    private void pinEmbeddedPosition(double x, double y, double z) {
+        setPosition(x, y, z);
+        prevPosX = lastTickPosX = x;
+        prevPosY = lastTickPosY = y;
+        prevPosZ = lastTickPosZ = z;
+    }
+
+    private boolean isSyncedEmbedded() {
+        return dataWatcher.getWatchableObjectByte(EMBEDDED_WATCHER) != 0;
+    }
+
+    private static int encodePosition(double position) {
+        return MathHelper.floor_double(position * NETWORK_POSITION_SCALE);
+    }
+
+    private static double decodePosition(int encoded) {
+        return encoded / NETWORK_POSITION_SCALE;
     }
 
     private Entity resolveOwnerEntity() {

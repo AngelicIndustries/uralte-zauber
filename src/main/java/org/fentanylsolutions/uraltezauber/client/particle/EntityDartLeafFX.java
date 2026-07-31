@@ -16,13 +16,18 @@ import cpw.mods.fml.relauncher.SideOnly;
 final class EntityDartLeafFX extends EntityFX {
 
     EntityDartLeafFX(World world, double x, double y, double z, int lifetime, IIcon icon) {
+        this(world, x, y, z, lifetime, icon, 0, -0.03, 0, 1.4F, 0);
+    }
+
+    EntityDartLeafFX(World world, double x, double y, double z, int lifetime, IIcon icon, double velocityX,
+        double velocityY, double velocityZ, float scale, float gravity) {
         super(world, x, y, z);
-        motionX = 0;
-        motionY = -0.03;
-        motionZ = 0;
+        motionX = velocityX;
+        motionY = velocityY;
+        motionZ = velocityZ;
         particleMaxAge = lifetime;
-        particleScale *= 1.4F;
-        particleGravity = 0;
+        particleScale *= scale;
+        particleGravity = gravity;
         noClip = true;
         setRBGColorF(0.1F + 0.3F * rand.nextFloat(), 0.5F + 0.3F * rand.nextFloat(), 0.1F);
         setParticleIcon(icon);

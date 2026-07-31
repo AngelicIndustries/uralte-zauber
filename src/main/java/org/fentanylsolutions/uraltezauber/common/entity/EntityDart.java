@@ -19,12 +19,16 @@ public final class EntityDart extends EntityMagicArrow {
     private static final String DAMAGE_KEY = "damage";
     private static final String DURATION_KEY = "effectDuration";
     private static final String STRENGTH_KEY = "effectStrength";
+    private static final String IMPACT_SIDE_KEY = "impactSide";
     private static final String ENTITY_HIT_SOUND = UralteZauber.MODID + ":entity.dart.hit";
     private static final String BLOCK_HIT_SOUND = UralteZauber.MODID + ":entity.dart.hit_block";
+    private static final int DESPAWN_STATUS_BASE = 40;
+    private static final int BLOCK_SIDE_COUNT = 6;
 
     private float damage;
     private int effectDuration;
     private int effectStrength;
+    private int impactSide = -1;
 
     public EntityDart(World world) {
         super(world);
@@ -62,6 +66,7 @@ public final class EntityDart extends EntityMagicArrow {
 
     @Override
     protected void onBlockHit(MovingObjectPosition hit) {
+        impactSide = hit.sideHit;
         if (!worldObj.isRemote) {
             playSound(BLOCK_HIT_SOUND, 1, impactPitch());
         }
@@ -76,9 +81,22 @@ public final class EntityDart extends EntityMagicArrow {
 
     @Override
     protected void tickInGround() {
-        if (getTicksInGround() > 60) {
+        if (!worldObj.isRemote && getTicksInGround() > 60) {
+            if (impactSide >= 0 && impactSide < BLOCK_SIDE_COUNT) {
+                worldObj.setEntityState(this, (byte) (DESPAWN_STATUS_BASE + impactSide));
+            }
             setDead();
         }
+    }
+
+    @Override
+    public void handleHealthUpdate(byte status) {
+        int despawnSide = status - DESPAWN_STATUS_BASE;
+        if (despawnSide >= 0 && despawnSide < BLOCK_SIDE_COUNT) {
+            UralteZauber.proxy.spawnDartDespawn(this, despawnSide);
+            return;
+        }
+        super.handleHealthUpdate(status);
     }
 
     @Override
@@ -86,6 +104,7 @@ public final class EntityDart extends EntityMagicArrow {
         compound.setFloat(DAMAGE_KEY, damage);
         compound.setInteger(DURATION_KEY, effectDuration);
         compound.setInteger(STRENGTH_KEY, effectStrength);
+        compound.setByte(IMPACT_SIDE_KEY, (byte) impactSide);
     }
 
     @Override
@@ -93,6 +112,7 @@ public final class EntityDart extends EntityMagicArrow {
         damage = requireNonNegativeFinite(compound.getFloat(DAMAGE_KEY));
         effectDuration = requireNonNegative(compound.getInteger(DURATION_KEY), DURATION_KEY);
         effectStrength = requireNonNegative(compound.getInteger(STRENGTH_KEY), STRENGTH_KEY);
+        impactSide = compound.hasKey(IMPACT_SIDE_KEY) ? compound.getByte(IMPACT_SIDE_KEY) : -1;
     }
 
     @Override
