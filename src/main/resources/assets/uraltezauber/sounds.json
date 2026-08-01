@@ -205,6 +205,13 @@
       "uraltezauber:summon2"
     ]
   },
+  "spell.metamorphosis": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:effect1",
+      "uraltezauber:effect2"
+    ]
+  },
   "spell.summon_snow_golem": {
     "category": "player",
     "sounds": [

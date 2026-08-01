@@ -31,7 +31,8 @@ public class BuiltInSpellCapabilityTest {
     private static final Set<ResourceLocation> ENTITY_ONLY = new HashSet<>(
         Arrays.asList(SpellIds.LEAP, SpellIds.TRANSPORTATION));
     private static final Set<ResourceLocation> NPC_UNSUPPORTED = new HashSet<>(
-        Arrays.asList(SpellIds.SNOWBALL, SpellIds.LEAP, SpellIds.LIGHT, SpellIds.TRANSPORTATION));
+        Arrays
+            .asList(SpellIds.SNOWBALL, SpellIds.LEAP, SpellIds.LIGHT, SpellIds.TRANSPORTATION, SpellIds.METAMORPHOSIS));
 
     @Test
     public void implementedSpellsMatchOfficialNpcAndDispenserFamilies() {
@@ -96,6 +97,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.LIGHTNING_ARROW, new LightningArrowBehavior());
         behaviors.put(SpellIds.LIFE_DRAIN, new LifeDrainBehavior());
         behaviors.put(SpellIds.SUMMON_SKELETON, new SummonSkeletonBehavior());
+        behaviors.put(SpellIds.METAMORPHOSIS, new MetamorphosisBehavior());
         return behaviors;
     }
 

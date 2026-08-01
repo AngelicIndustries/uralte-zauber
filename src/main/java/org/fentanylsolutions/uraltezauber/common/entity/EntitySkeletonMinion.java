@@ -18,10 +18,13 @@ import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
 import net.minecraft.scoreboard.Team;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.IChatComponent;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.World;
@@ -30,6 +33,7 @@ import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
 import org.fentanylsolutions.uraltezauber.api.minion.ISummonedCreature;
 import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
+import org.fentanylsolutions.uraltezauber.common.compat.etfuturum.EtFuturumAssets;
 import org.fentanylsolutions.uraltezauber.common.damage.SpellDamage;
 import org.fentanylsolutions.uraltezauber.common.minion.EntityAIMinionOwnerTarget;
 import org.fentanylsolutions.uraltezauber.common.minion.SummonedCreatureData;
@@ -45,13 +49,26 @@ import io.netty.buffer.ByteBuf;
 public final class EntitySkeletonMinion extends EntitySkeleton
     implements ISummonedCreature, IEntityAdditionalSpawnData {
 
+    public enum Variant {
+
+        NORMAL,
+        STRAY,
+        WITHER;
+
+        private static Variant fromOrdinal(int ordinal) {
+            return ordinal >= 0 && ordinal < values().length ? values()[ordinal] : NORMAL;
+        }
+    }
+
     private static final String ENTITY_NAME_KEY = "entity.uraltezauber.skeleton_minion.name";
     private static final String NAMEPLATE_KEY = "entity.uraltezauber.summoned_creature.nameplate";
     private static final String NAMEPLATE_FALLBACK_KEY = "entity.uraltezauber.summoned_creature.nameplate_fallback";
     private static final int AMBIENT_PARTICLE_CHANCE = 8;
+    private static final String VARIANT_KEY = "uralteZauberSkeletonVariant";
 
     private final SummonedCreatureData summonedData = new SummonedCreatureData(this);
     private boolean removalEffectPlayed;
+    private Variant variant = Variant.NORMAL;
 
     public EntitySkeletonMinion(World world) {
         super(world);
@@ -140,7 +157,12 @@ public final class EntitySkeletonMinion extends EntitySkeleton
             return false;
         }
         float damage = (float) getEntityAttribute(SharedMonsterAttributes.attackDamage).getAttributeValue();
-        return SpellDamage.attackIndirect(SpellIds.SUMMON_SKELETON, this, this, target, damage, SpellDamageType.MAGIC);
+        boolean attacked = SpellDamage
+            .attackIndirect(SpellIds.SUMMON_SKELETON, this, this, target, damage, SpellDamageType.MAGIC);
+        if (attacked && variant == Variant.WITHER) {
+            living.addPotionEffect(new PotionEffect(Potion.wither.id, 200, 0));
+        }
+        return attacked;
     }
 
     @Override
@@ -202,6 +224,11 @@ public final class EntitySkeletonMinion extends EntitySkeleton
     }
 
     @Override
+    public ResourceLocation getSummoningSpellId() {
+        return SpellIds.SUMMON_SKELETON;
+    }
+
+    @Override
     public Team getTeam() {
         EntityLivingBase owner = getSummoner();
         return owner == null ? super.getTeam() : owner.getTeam();
@@ -223,7 +250,11 @@ public final class EntitySkeletonMinion extends EntitySkeleton
     }
 
     public String getSummonedDisplayName() {
-        String entityName = StatCollector.translateToLocal(ENTITY_NAME_KEY);
+        String entityName = StatCollector.translateToLocal(switch (variant) {
+            case STRAY -> "entity.uraltezauber.skeleton_minion.stray.name";
+            case WITHER -> "entity.uraltezauber.skeleton_minion.wither.name";
+            default -> ENTITY_NAME_KEY;
+        });
         String ownerName = summonedData.getOwnerName();
         return ownerName.isEmpty() ? StatCollector.translateToLocalFormatted(NAMEPLATE_FALLBACK_KEY, entityName)
             : StatCollector.translateToLocalFormatted(NAMEPLATE_KEY, ownerName, entityName);
@@ -234,9 +265,19 @@ public final class EntitySkeletonMinion extends EntitySkeleton
         return summonedData.hasOwner();
     }
 
+    public Variant getMinionVariant() {
+        return variant;
+    }
+
+    public void setMinionVariant(Variant variant) {
+        this.variant = java.util.Objects.requireNonNull(variant, "variant");
+        setSkeletonType(variant == Variant.WITHER ? 1 : 0);
+        setCombatTask();
+    }
+
     @Override
     public IEntityLivingData onSpawnWithEgg(IEntityLivingData data) {
-        setSkeletonType(0);
+        setMinionVariant(Variant.NORMAL);
         getLastActiveItems()[0] = new ItemStack(Items.bow);
         equipmentDropChances[0] = 0;
         setCombatTask();
@@ -281,13 +322,14 @@ public final class EntitySkeletonMinion extends EntitySkeleton
     public void writeEntityToNBT(NBTTagCompound compound) {
         super.writeEntityToNBT(compound);
         summonedData.writeToNbt(compound);
+        compound.setByte(VARIANT_KEY, (byte) variant.ordinal());
     }
 
     @Override
     public void readEntityFromNBT(NBTTagCompound compound) {
         super.readEntityFromNBT(compound);
         summonedData.readFromNbt(compound);
-        setSkeletonType(0);
+        setMinionVariant(Variant.fromOrdinal(compound.getByte(VARIANT_KEY)));
         equipmentDropChances[0] = 0;
         setCanPickUpLoot(false);
     }
@@ -295,11 +337,37 @@ public final class EntitySkeletonMinion extends EntitySkeleton
     @Override
     public void writeSpawnData(ByteBuf buffer) {
         summonedData.writeSpawnData(buffer);
+        buffer.writeByte(variant.ordinal());
     }
 
     @Override
     public void readSpawnData(ByteBuf buffer) {
         summonedData.readSpawnData(buffer);
+        setMinionVariant(Variant.fromOrdinal(buffer.readUnsignedByte()));
+    }
+
+    @Override
+    protected String getLivingSound() {
+        return variant == Variant.STRAY ? EtFuturumAssets.sound("entity.stray.ambient") : super.getLivingSound();
+    }
+
+    @Override
+    protected String getHurtSound() {
+        return variant == Variant.STRAY ? EtFuturumAssets.sound("entity.stray.hurt") : super.getHurtSound();
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return variant == Variant.STRAY ? EtFuturumAssets.sound("entity.stray.death") : super.getDeathSound();
+    }
+
+    @Override
+    protected void func_145780_a(int x, int y, int z, net.minecraft.block.Block block) {
+        if (variant == Variant.STRAY) {
+            playSound(EtFuturumAssets.sound("entity.stray.step"), 0.15F, 1);
+        } else {
+            super.func_145780_a(x, y, z, block);
+        }
     }
 
     private void configureTargets() {

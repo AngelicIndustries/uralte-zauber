@@ -17,14 +17,30 @@ public final class EntityHealBuffFX extends Entity {
 
     private final EntityLivingBase target;
     private final boolean mirrored;
+    private final int customColor;
 
     public EntityHealBuffFX(World world, EntityLivingBase target) {
+        this(world, target, -1);
+    }
+
+    public EntityHealBuffFX(World world, EntityLivingBase target, int customColor) {
         super(world);
         this.target = target;
+        this.customColor = customColor;
         mirrored = rand.nextBoolean();
         ignoreFrustumCheck = true;
         setSize(0, 0);
         setPosition(target.posX, target.boundingBox.minY, target.posZ);
+    }
+
+    public EntityHealBuffFX(World world, double x, double y, double z, int customColor) {
+        super(world);
+        target = null;
+        this.customColor = customColor;
+        mirrored = rand.nextBoolean();
+        ignoreFrustumCheck = true;
+        setSize(0, 0);
+        setPosition(x, y, z);
     }
 
     @Override
@@ -34,7 +50,7 @@ public final class EntityHealBuffFX extends Entity {
             setDead();
             return;
         }
-        if (target.isEntityAlive()) {
+        if (target != null && target.isEntityAlive()) {
             setPosition(target.posX, target.boundingBox.minY + ticksExisted * RISE_SPEED, target.posZ);
         } else {
             setPosition(posX, posY + RISE_SPEED, posZ);
@@ -43,6 +59,10 @@ public final class EntityHealBuffFX extends Entity {
 
     public boolean isMirrored() {
         return mirrored;
+    }
+
+    public int getCustomColor() {
+        return customColor;
     }
 
     @Override

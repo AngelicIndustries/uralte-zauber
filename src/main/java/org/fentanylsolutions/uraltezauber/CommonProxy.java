@@ -10,6 +10,7 @@ import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
 
+import org.fentanylsolutions.uraltezauber.api.metamorphosis.MetamorphosisRegistry;
 import org.fentanylsolutions.uraltezauber.api.wand.BuiltInWandUpgrades;
 import org.fentanylsolutions.uraltezauber.api.wand.WandUpgradeRegistry;
 import org.fentanylsolutions.uraltezauber.common.block.ModBlocks;
@@ -41,6 +42,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityZombieMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.ModEntities;
 import org.fentanylsolutions.uraltezauber.common.entity.VanillaFireballReplacement;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
+import org.fentanylsolutions.uraltezauber.common.metamorphosis.BuiltInMetamorphoses;
 import org.fentanylsolutions.uraltezauber.common.network.PacketPlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.network.PacketSpellGlyphData;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
@@ -81,6 +83,7 @@ public class CommonProxy {
         }
         BaubleExpandedSlots.tryAssignSlotsUpToMinimum(BaubleExpandedSlots.charmType, 1);
         BuiltInWandUpgrades.register();
+        BuiltInMetamorphoses.register();
         ModPotions.register();
         ModItems.register();
         ModBlocks.register();
@@ -100,6 +103,7 @@ public class CommonProxy {
         SpellCasting.behaviors()
             .freeze();
         WandUpgradeRegistry.freeze();
+        MetamorphosisRegistry.freeze();
         UralteZauberNetwork.init();
         CompatManager.init();
         MinecraftForge.EVENT_BUS.register(PlayerSpellEventHandler.INSTANCE);

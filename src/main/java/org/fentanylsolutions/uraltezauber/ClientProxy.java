@@ -39,6 +39,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.LightningArrowEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LightningRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LightningSigilEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MagicMissileEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.MetamorphosisEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MindTrickEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MinionEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.PocketFurnaceEffects;
@@ -463,6 +464,15 @@ public class ClientProxy extends CommonProxy {
                     return;
                 }
                 Entity entity = Minecraft.getMinecraft().theWorld.getEntityByID(entityId);
+                if (SpellIds.METAMORPHOSIS.equals(effectId)) {
+                    MetamorphosisEffects.spawn(
+                        Minecraft.getMinecraft().theWorld,
+                        entity instanceof net.minecraft.entity.EntityLivingBase living ? living : null,
+                        x,
+                        y,
+                        z);
+                    return;
+                }
                 if (entity instanceof net.minecraft.entity.EntityLivingBase living) {
                     if (SpellIds.HEAL.equals(effectId)) {
                         HealEffects.spawn(living);

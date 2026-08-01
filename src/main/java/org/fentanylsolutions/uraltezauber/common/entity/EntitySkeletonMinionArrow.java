@@ -6,6 +6,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.projectile.EntityArrow;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
 import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
@@ -24,9 +26,11 @@ public final class EntitySkeletonMinionArrow extends EntityArrow implements ISpe
     private static final UUID NO_OWNER = new UUID(0, 0);
     private static final String OWNER_MOST_KEY = "uralteZauberOwnerMost";
     private static final String OWNER_LEAST_KEY = "uralteZauberOwnerLeast";
+    private static final String SLOWING_KEY = "uralteZauberSlowingArrow";
 
     private UUID ownerId = NO_OWNER;
     private Entity ownerEntity;
+    private boolean slowing;
 
     public EntitySkeletonMinionArrow(World world) {
         super(world);
@@ -37,12 +41,13 @@ public final class EntitySkeletonMinionArrow extends EntityArrow implements ISpe
         float inaccuracy) {
         super(world, shooter, target, speed, inaccuracy);
         setOwner(SpellOwnership.resolve(shooter));
+        slowing = shooter.getMinionVariant() == EntitySkeletonMinion.Variant.STRAY;
         canBePickedUp = 0;
     }
 
     public boolean attackProtected(Entity target, float amount) {
         Entity minion = shootingEntity instanceof EntitySkeletonMinion ? shootingEntity : this;
-        return SpellDamage.attackMinionProjectile(
+        boolean attacked = SpellDamage.attackMinionProjectile(
             SpellIds.SUMMON_SKELETON,
             this,
             minion,
@@ -50,6 +55,10 @@ public final class EntitySkeletonMinionArrow extends EntityArrow implements ISpe
             target,
             amount,
             SpellDamageType.MAGIC);
+        if (attacked && slowing && target instanceof EntityLivingBase living) {
+            living.addPotionEffect(new PotionEffect(Potion.moveSlowdown.id, 600, 0));
+        }
+        return attacked;
     }
 
     @Override
@@ -84,6 +93,7 @@ public final class EntitySkeletonMinionArrow extends EntityArrow implements ISpe
         super.writeEntityToNBT(compound);
         compound.setLong(OWNER_MOST_KEY, ownerId.getMostSignificantBits());
         compound.setLong(OWNER_LEAST_KEY, ownerId.getLeastSignificantBits());
+        compound.setBoolean(SLOWING_KEY, slowing);
     }
 
     @Override
@@ -91,6 +101,7 @@ public final class EntitySkeletonMinionArrow extends EntityArrow implements ISpe
         super.readEntityFromNBT(compound);
         ownerId = new UUID(compound.getLong(OWNER_MOST_KEY), compound.getLong(OWNER_LEAST_KEY));
         ownerEntity = null;
+        slowing = compound.getBoolean(SLOWING_KEY);
         canBePickedUp = 0;
     }
 
@@ -98,18 +109,28 @@ public final class EntitySkeletonMinionArrow extends EntityArrow implements ISpe
     public void writeSpawnData(ByteBuf buffer) {
         buffer.writeLong(ownerId.getMostSignificantBits());
         buffer.writeLong(ownerId.getLeastSignificantBits());
+        buffer.writeBoolean(slowing);
     }
 
     @Override
     public void readSpawnData(ByteBuf buffer) {
         ownerId = new UUID(buffer.readLong(), buffer.readLong());
         ownerEntity = null;
+        slowing = buffer.readBoolean();
         canBePickedUp = 0;
     }
 
     void setOwner(OwnerIdentity owner) {
         ownerId = owner.getId();
         ownerEntity = owner.getEntity();
+    }
+
+    void setSlowing(boolean slowing) {
+        this.slowing = slowing;
+    }
+
+    boolean isSlowing() {
+        return slowing;
     }
 
     private OwnerIdentity getOwnerIdentity() {

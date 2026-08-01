@@ -24,6 +24,9 @@ public abstract class RaySpellBehavior implements SpellBehavior {
 
     @Override
     public final boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
+        if (source == SpellCastSource.NPC && !supportsNpcCast()) {
+            return false;
+        }
         return origin.hasCaster() || source == SpellCastSource.DISPENSER
             || source == SpellCastSource.COMMAND
             || source == SpellCastSource.OTHER;
@@ -88,6 +91,10 @@ public abstract class RaySpellBehavior implements SpellBehavior {
     /** Uses Wizardry's block-only ray, allowing all entities to be targeted through. */
     protected boolean blocksOnly() {
         return false;
+    }
+
+    protected boolean supportsNpcCast() {
+        return true;
     }
 
     protected void afterSuccessfulCast(SpellCastContext context, SpellRayTrace trace) {}

@@ -41,6 +41,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.LIGHTNING_ARROW, new LightningArrowBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.LIFE_DRAIN, new LifeDrainBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.SUMMON_SKELETON, new SummonSkeletonBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.METAMORPHOSIS, new MetamorphosisBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

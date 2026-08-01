@@ -25,6 +25,7 @@ public class EarlyMixinLoader extends FentEarlyMixinLoader {
         mixins.add("MixinChunk");
         mixins.add("MixinEntityArrow");
         mixins.add("MixinEntityIronGolem");
+        mixins.add("MixinEntityPlayerInteraction");
         mixins.add("MixinEntitySnowman");
         mixins.add("MixinPotion");
         mixins.add("MixinTileEntityDispenser");

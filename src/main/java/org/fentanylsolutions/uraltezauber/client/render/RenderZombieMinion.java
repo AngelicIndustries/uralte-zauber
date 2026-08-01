@@ -1,10 +1,12 @@
 package org.fentanylsolutions.uraltezauber.client.render;
 
 import net.minecraft.client.renderer.entity.RenderZombie;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.common.compat.etfuturum.EtFuturumAssets;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityZombieMinion;
 import org.lwjgl.opengl.GL11;
 
@@ -31,6 +33,24 @@ public final class RenderZombieMinion extends RenderZombie {
 
     public RenderZombieMinion() {
         func_82421_b();
+    }
+
+    @Override
+    protected ResourceLocation getEntityTexture(Entity entity) {
+        if (entity instanceof EntityZombieMinion minion
+            && minion.getMinionVariant() == EntityZombieMinion.Variant.HUSK) {
+            return EtFuturumAssets.HUSK_TEXTURE;
+        }
+        return super.getEntityTexture(entity);
+    }
+
+    @Override
+    protected void preRenderCallback(EntityLivingBase entity, float partialTicks) {
+        super.preRenderCallback(entity, partialTicks);
+        if (entity instanceof EntityZombieMinion minion
+            && minion.getMinionVariant() == EntityZombieMinion.Variant.HUSK) {
+            GL11.glScalef(1.1F, 1.1F, 1.1F);
+        }
     }
 
     @Override

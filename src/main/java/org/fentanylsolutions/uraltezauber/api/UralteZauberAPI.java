@@ -11,6 +11,8 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
+import org.fentanylsolutions.uraltezauber.api.metamorphosis.MetamorphosisForm;
+import org.fentanylsolutions.uraltezauber.api.metamorphosis.MetamorphosisRegistry;
 import org.fentanylsolutions.uraltezauber.api.ownership.AllianceProvider;
 import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 import org.fentanylsolutions.uraltezauber.api.protection.BlockInteractionProvider;
@@ -66,6 +68,18 @@ public final class UralteZauberAPI {
     public static void registerSpellBehavior(ResourceLocation id, SpellBehavior behavior) {
         SpellCasting.behaviors()
             .register(id, behavior);
+    }
+
+    /** Registers an ordered, circular set of forms for Metamorphosis. */
+    public static void registerMetamorphosisCycle(ResourceLocation id, MetamorphosisForm... forms) {
+        MetamorphosisRegistry.registerCycle(id, forms);
+    }
+
+    /** Registers an exact-class Metamorphosis cycle using public World constructors. */
+    @SafeVarargs
+    public static void registerMetamorphosisClassCycle(ResourceLocation id,
+        Class<? extends EntityLivingBase>... entityTypes) {
+        MetamorphosisRegistry.registerClassCycle(id, entityTypes);
     }
 
     /**

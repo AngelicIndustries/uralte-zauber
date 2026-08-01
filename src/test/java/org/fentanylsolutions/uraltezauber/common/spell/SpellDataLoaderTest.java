@@ -26,7 +26,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(36, snapshot.size());
+        Assert.assertEquals(37, snapshot.size());
         SpellDefinition magicMissile = snapshot.require(id("magic_missile"));
         Assert.assertEquals(SpellTier.NOVICE, magicMissile.getTier());
         Assert.assertEquals(SpellElement.MAGIC, magicMissile.getElement());
@@ -542,6 +542,18 @@ public class SpellDataLoaderTest {
         Assert.assertTrue(summonSkeleton.isAvailableFrom(SpellAvailability.NPCS));
         Assert.assertTrue(summonSkeleton.isAvailableFrom(SpellAvailability.DISPENSERS));
 
+        SpellDefinition metamorphosis = snapshot.require(id("metamorphosis"));
+        Assert.assertEquals(SpellTier.APPRENTICE, metamorphosis.getTier());
+        Assert.assertEquals(SpellElement.NECROMANCY, metamorphosis.getElement());
+        Assert.assertEquals(15, metamorphosis.getManaCost());
+        Assert.assertEquals(30, metamorphosis.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(10),
+            metamorphosis.getBaseProperties()
+                .require(BuiltInSpellProperties.RANGE));
+        Assert.assertFalse(metamorphosis.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertTrue(metamorphosis.isAvailableFrom(SpellAvailability.DISPENSERS));
+
         SpellDefinition summonSnowGolem = snapshot.require(id("summon_snow_golem"));
         Assert.assertEquals(SpellTier.APPRENTICE, summonSnowGolem.getTier());
         Assert.assertEquals(SpellElement.ICE, summonSnowGolem.getElement());
@@ -566,7 +578,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("eeeb084f8f76b1ded66fc3a5b490fcb8908e99e01fcf4b44d37a283c40147de5", first.getHash());
+        Assert.assertEquals("ba1ea43ac0c11c1d3a8b0a85c0e1c4e97293ac2f06b71455ddd122b0fa781fed", first.getHash());
     }
 
     @Test

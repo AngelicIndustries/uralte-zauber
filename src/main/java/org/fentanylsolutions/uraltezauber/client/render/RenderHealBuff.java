@@ -84,6 +84,34 @@ public final class RenderHealBuff extends Render {
         float upperV = lowerV + 0.125F;
         float visibleAlpha = Math.max(0, alpha);
 
+        if (effect.getCustomColor() >= 0) {
+            float red = (effect.getCustomColor() >> 16 & 255) / 255F;
+            float green = (effect.getCustomColor() >> 8 & 255) / 255F;
+            float blue = (effect.getCustomColor() & 255) / 255F;
+            drawHelixLayer(
+                effect,
+                lowerV,
+                upperV,
+                RADIUS * HALO_SCALE,
+                HALF_HEIGHT * HALO_SCALE,
+                red * 0.65F,
+                green * 0.65F,
+                blue * 0.65F,
+                visibleAlpha * 0.35F);
+            drawHelixLayer(effect, lowerV, upperV, RADIUS, HALF_HEIGHT, red, green, blue, visibleAlpha * 0.85F);
+            drawHelixLayer(
+                effect,
+                lowerV,
+                upperV,
+                RADIUS * CORE_SCALE,
+                HALF_HEIGHT * CORE_SCALE,
+                red + (1 - red) * 0.55F,
+                green + (1 - green) * 0.55F,
+                blue + (1 - blue) * 0.55F,
+                visibleAlpha * 0.65F);
+            return;
+        }
+
         drawHelixLayer(
             effect,
             lowerV,

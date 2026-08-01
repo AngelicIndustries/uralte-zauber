@@ -7,6 +7,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 import org.junit.Test;
 
 import io.netty.buffer.ByteBuf;
@@ -26,6 +27,7 @@ public class EntitySnowGolemMinionTest {
 
         assertEquals(owner.getUniqueID(), decoded.getSpellOwnerId());
         assertEquals(600, decoded.getRemainingLifetimeTicks());
+        assertEquals(SpellIds.SUMMON_SNOW_GOLEM, decoded.getSummoningSpellId());
     }
 
     @Test

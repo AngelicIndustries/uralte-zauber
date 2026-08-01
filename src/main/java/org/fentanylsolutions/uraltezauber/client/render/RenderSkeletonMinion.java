@@ -1,10 +1,13 @@
 package org.fentanylsolutions.uraltezauber.client.render;
 
+import net.minecraft.client.model.ModelZombie;
 import net.minecraft.client.renderer.entity.RenderSkeleton;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.common.compat.etfuturum.EtFuturumAssets;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySkeletonMinion;
 import org.lwjgl.opengl.GL11;
 
@@ -19,12 +22,35 @@ public final class RenderSkeletonMinion extends RenderSkeleton {
     private static final int HIDE_MODEL_TICKS = 9;
     private static final ResourceLocation[] SUMMON_OVERLAYS = new ResourceLocation[ANIMATION_TICKS];
 
+    private final ModelZombie strayClothesModel = new ModelZombie(0.5F, true);
+
     static {
         for (int frame = 0; frame < ANIMATION_TICKS; frame++) {
             SUMMON_OVERLAYS[frame] = new ResourceLocation(
                 UralteZauber.MODID,
                 "textures/entity/summon_overlay/summon_overlay_" + frame + ".png");
         }
+    }
+
+    @Override
+    protected ResourceLocation getEntityTexture(Entity entity) {
+        if (entity instanceof EntitySkeletonMinion minion
+            && minion.getMinionVariant() == EntitySkeletonMinion.Variant.STRAY) {
+            return EtFuturumAssets.STRAY_TEXTURE;
+        }
+        return super.getEntityTexture(entity);
+    }
+
+    @Override
+    protected int shouldRenderPass(EntityLivingBase entity, int pass, float partialTicks) {
+        if (entity instanceof EntitySkeletonMinion minion
+            && minion.getMinionVariant() == EntitySkeletonMinion.Variant.STRAY
+            && pass == 1) {
+            setRenderPassModel(strayClothesModel);
+            bindTexture(EtFuturumAssets.STRAY_OVERLAY);
+            return 1;
+        }
+        return super.shouldRenderPass(entity, pass, partialTicks);
     }
 
     @Override

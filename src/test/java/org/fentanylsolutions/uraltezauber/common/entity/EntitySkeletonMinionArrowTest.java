@@ -19,18 +19,21 @@ public class EntitySkeletonMinionArrowTest {
         EntityZombie owner = new EntityZombie((World) null);
         EntitySkeletonMinionArrow original = new EntitySkeletonMinionArrow(null);
         original.setOwner(OwnerIdentity.of(owner));
+        original.setSlowing(true);
 
         ByteBuf buffer = Unpooled.buffer();
         original.writeSpawnData(buffer);
         EntitySkeletonMinionArrow spawned = new EntitySkeletonMinionArrow(null);
         spawned.readSpawnData(buffer);
         assertEquals(owner.getUniqueID(), spawned.getSpellOwnerId());
+        assertEquals(true, spawned.isSlowing());
 
         NBTTagCompound data = new NBTTagCompound();
         original.writeEntityToNBT(data);
         EntitySkeletonMinionArrow loaded = new EntitySkeletonMinionArrow(null);
         loaded.readEntityFromNBT(data);
         assertEquals(owner.getUniqueID(), loaded.getSpellOwnerId());
+        assertEquals(true, loaded.isSlowing());
         assertEquals(0, loaded.canBePickedUp);
     }
 }

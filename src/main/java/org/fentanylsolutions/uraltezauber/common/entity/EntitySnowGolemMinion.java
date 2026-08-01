@@ -16,6 +16,7 @@ import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.MathHelper;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
@@ -27,6 +28,7 @@ import org.fentanylsolutions.uraltezauber.common.minion.EntityAIMinionOwnerTarge
 import org.fentanylsolutions.uraltezauber.common.minion.SummonedCreatureData;
 import org.fentanylsolutions.uraltezauber.common.ownership.SpellOwnership;
 import org.fentanylsolutions.uraltezauber.common.ownership.SpellRelations;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 
 import cpw.mods.fml.common.registry.IEntityAdditionalSpawnData;
@@ -165,6 +167,19 @@ public final class EntitySnowGolemMinion extends EntitySnowman
     @Override
     public int getRemainingLifetimeTicks() {
         return summonedData.getRemainingLifetimeTicks();
+    }
+
+    @Override
+    public ResourceLocation getSummoningSpellId() {
+        return SpellIds.SUMMON_SNOW_GOLEM;
+    }
+
+    @Override
+    public void dismiss() {
+        if (worldObj != null && !worldObj.isRemote) {
+            playSound(DESPAWN_SOUND, 1, 1);
+        }
+        setDead();
     }
 
     @Override

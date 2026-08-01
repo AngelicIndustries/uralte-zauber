@@ -10,6 +10,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 import org.junit.Test;
 
 import io.netty.buffer.ByteBuf;
@@ -21,6 +22,7 @@ public class EntitySkeletonMinionTest {
     public void summonStateAndOfficialEquipmentAreDeterministic() {
         EntityZombie owner = new EntityZombie((World) null);
         EntitySkeletonMinion original = new EntitySkeletonMinion(null, OwnerIdentity.of(owner), 600, 1.5, 2);
+        original.setMinionVariant(EntitySkeletonMinion.Variant.STRAY);
         ByteBuf buffer = Unpooled.buffer();
 
         original.writeSpawnData(buffer);
@@ -29,6 +31,8 @@ public class EntitySkeletonMinionTest {
 
         assertEquals(owner.getUniqueID(), decoded.getSpellOwnerId());
         assertEquals(600, decoded.getRemainingLifetimeTicks());
+        assertEquals(EntitySkeletonMinion.Variant.STRAY, decoded.getMinionVariant());
+        assertEquals(SpellIds.SUMMON_SKELETON, decoded.getSummoningSpellId());
         assertEquals(
             Items.bow,
             original.getHeldItem()
@@ -46,6 +50,7 @@ public class EntitySkeletonMinionTest {
     public void persistentDataRetainsOnlyEntityLocalSummonStateAndNoLoot() {
         EntityZombie owner = new EntityZombie((World) null);
         EntitySkeletonMinion original = new EntitySkeletonMinion(null, OwnerIdentity.of(owner), 240, 1, 1);
+        original.setMinionVariant(EntitySkeletonMinion.Variant.WITHER);
         NBTTagCompound data = new NBTTagCompound();
 
         // The stripped unit-test runtime does not bootstrap vanilla item IDs.
@@ -56,6 +61,7 @@ public class EntitySkeletonMinionTest {
 
         assertEquals(owner.getUniqueID(), decoded.getSpellOwnerId());
         assertEquals(240, decoded.getRemainingLifetimeTicks());
+        assertEquals(EntitySkeletonMinion.Variant.WITHER, decoded.getMinionVariant());
         assertNull(original.getDropItem());
         assertEquals(0, original.getExperiencePoints(null));
     }
