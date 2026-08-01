@@ -23,6 +23,7 @@ public class EarlyMixinLoader extends FentEarlyMixinLoader {
     public List<String> getMixins(Set<String> loadedCoreMods) {
         List<String> mixins = new ArrayList<>();
         mixins.add("MixinChunk");
+        mixins.add("MixinEntityArrow");
         mixins.add("MixinEntityIronGolem");
         mixins.add("MixinEntitySnowman");
         mixins.add("MixinPotion");

@@ -40,6 +40,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.LIGHTNING_SIGIL, new LightningSigilBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.LIGHTNING_ARROW, new LightningArrowBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.LIFE_DRAIN, new LifeDrainBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.SUMMON_SKELETON, new SummonSkeletonBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

@@ -95,6 +95,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.LIGHTNING_SIGIL, new LightningSigilBehavior());
         behaviors.put(SpellIds.LIGHTNING_ARROW, new LightningArrowBehavior());
         behaviors.put(SpellIds.LIFE_DRAIN, new LifeDrainBehavior());
+        behaviors.put(SpellIds.SUMMON_SKELETON, new SummonSkeletonBehavior());
         return behaviors;
     }
 

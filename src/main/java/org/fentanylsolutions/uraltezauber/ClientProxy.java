@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
+import net.minecraft.client.renderer.entity.RenderArrow;
 import net.minecraft.client.renderer.entity.RenderSnowball;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
@@ -62,6 +63,7 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderMagicMissile;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicProjectile;
 import org.fentanylsolutions.uraltezauber.client.render.RenderPocketFurnace;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSigil;
+import org.fentanylsolutions.uraltezauber.client.render.RenderSkeletonMinion;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSnowGolemMinion;
 import org.fentanylsolutions.uraltezauber.client.render.RenderZombieMinion;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenchRenderer;
@@ -80,6 +82,8 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityPocketFurnace;
+import org.fentanylsolutions.uraltezauber.common.entity.EntitySkeletonMinion;
+import org.fentanylsolutions.uraltezauber.common.entity.EntitySkeletonMinionArrow;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySmokeBomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySnowGolemMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySparkBomb;
@@ -216,6 +220,8 @@ public class ClientProxy extends CommonProxy {
                 5,
                 false));
         RenderingRegistry.registerEntityRenderingHandler(EntityZombieMinion.class, new RenderZombieMinion());
+        RenderingRegistry.registerEntityRenderingHandler(EntitySkeletonMinion.class, new RenderSkeletonMinion());
+        RenderingRegistry.registerEntityRenderingHandler(EntitySkeletonMinionArrow.class, new RenderArrow());
         RenderingRegistry.registerEntityRenderingHandler(EntitySnowGolemMinion.class, new RenderSnowGolemMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntityLightningArcFX.class, new RenderLightningArc());
         RenderingRegistry.registerEntityRenderingHandler(EntityHealBuffFX.class, new RenderHealBuff());
@@ -371,6 +377,11 @@ public class ClientProxy extends CommonProxy {
 
     @Override
     public void spawnMinionAmbientParticle(EntityZombieMinion minion) {
+        MinionEffects.spawnAmbient(minion);
+    }
+
+    @Override
+    public void spawnSkeletonMinionAmbientParticle(EntitySkeletonMinion minion) {
         MinionEffects.spawnAmbient(minion);
     }
 

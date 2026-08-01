@@ -27,6 +27,8 @@ public final class ModEntities {
     private static final int HOMING_SPARK_ID = 16;
     private static final int LIGHTNING_SIGIL_ID = 17;
     private static final int LIGHTNING_ARROW_ID = 18;
+    private static final int SKELETON_MINION_ID = 19;
+    private static final int SKELETON_MINION_ARROW_ID = 20;
 
     public static void register() {
         EntityRegistry.registerModEntity(
@@ -173,6 +175,22 @@ public final class ModEntities {
             LIGHTNING_ARROW_ID,
             UralteZauber.MODID,
             128,
+            PROJECTILE_UPDATE_FREQUENCY,
+            true);
+        EntityRegistry.registerModEntity(
+            EntitySkeletonMinion.class,
+            "skeleton_minion",
+            SKELETON_MINION_ID,
+            UralteZauber.MODID,
+            80,
+            3,
+            false);
+        EntityRegistry.registerModEntity(
+            EntitySkeletonMinionArrow.class,
+            "skeleton_minion_arrow",
+            SKELETON_MINION_ARROW_ID,
+            UralteZauber.MODID,
+            64,
             PROJECTILE_UPDATE_FREQUENCY,
             true);
     }

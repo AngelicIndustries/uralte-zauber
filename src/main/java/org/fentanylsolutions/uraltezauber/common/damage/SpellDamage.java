@@ -161,6 +161,22 @@ public final class SpellDamage {
         return attack(owner, target, damage, amount);
     }
 
+    public static boolean attackMinionProjectile(ResourceLocation spellId, Entity immediateSource, Entity minion,
+        OwnerIdentity owner, Entity target, float amount, SpellDamageType type) {
+        Objects.requireNonNull(immediateSource, "immediateSource");
+        Objects.requireNonNull(minion, "minion");
+        Objects.requireNonNull(owner, "owner");
+        Entity trueSource = owner.getEntity() == null ? minion : owner.getEntity();
+        DamageSource damage = new MinionProjectileDamageSource(
+            spellId,
+            immediateSource,
+            trueSource,
+            minion,
+            owner.getId(),
+            type);
+        return attack(owner, target, damage, amount);
+    }
+
     public static boolean canAffect(Entity caster, Entity target) {
         return canAffect(SpellOwnership.resolve(caster), target);
     }

@@ -72,6 +72,26 @@ public class SpellDamageTest {
     }
 
     @Test
+    public void minionProjectileKeepsArrowSemanticsAndRootOwnership() {
+        DummyEntity owner = new DummyEntity();
+        DummyEntity minion = new DummyEntity();
+        DummyEntity projectile = new DummyEntity();
+        DamageSource source = new MinionProjectileDamageSource(
+            SPELL_ID,
+            projectile,
+            owner,
+            minion,
+            owner.getUniqueID(),
+            SpellDamageType.MAGIC);
+
+        assertTrue(source.isProjectile());
+        assertTrue(source.isMagicDamage());
+        assertEquals(owner.getUniqueID(), ((ISpellDamageSource) source).getOwnerId());
+        assertSame(owner, source.getEntity());
+        assertSame(projectile, ((EntityDamageSourceIndirect) source).getSourceOfDamage());
+    }
+
+    @Test
     public void elementalImmunityCancelsMatchingSpellDamage() {
         TestWorld world = new TestWorld();
         EntityZombie caster = new EntityZombie(world);

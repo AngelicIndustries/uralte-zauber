@@ -198,6 +198,13 @@
       "uraltezauber:summon2"
     ]
   },
+  "spell.summon_skeleton": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:summon1",
+      "uraltezauber:summon2"
+    ]
+  },
   "spell.summon_snow_golem": {
     "category": "player",
     "sounds": [

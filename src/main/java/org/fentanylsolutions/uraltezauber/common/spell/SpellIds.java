@@ -44,6 +44,7 @@ public final class SpellIds {
     public static final ResourceLocation LIGHTNING_SIGIL = id("lightning_sigil");
     public static final ResourceLocation LIGHTNING_ARROW = id("lightning_arrow");
     public static final ResourceLocation LIFE_DRAIN = id("life_drain");
+    public static final ResourceLocation SUMMON_SKELETON = id("summon_skeleton");
     public static final ResourceLocation NONE = WandData.EMPTY_SPELL;
 
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");
