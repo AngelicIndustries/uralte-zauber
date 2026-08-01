@@ -52,6 +52,7 @@ public final class SpellIds {
     public static final ResourceLocation POISON = id("poison");
     public static final ResourceLocation GROWTH_AURA = id("growth_aura");
     public static final ResourceLocation BUBBLE = id("bubble");
+    public static final ResourceLocation WHIRLWIND = id("whirlwind");
     public static final ResourceLocation NONE = WandData.EMPTY_SPELL;
 
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");

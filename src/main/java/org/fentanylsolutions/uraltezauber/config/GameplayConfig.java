@@ -22,6 +22,10 @@ public final class GameplayConfig {
     @Config.DefaultBoolean(false)
     public static boolean allowFriendlyFire = false;
 
+    @Config.Comment("Allow player-cast movement spells to displace other players. PvP and protection rules still apply.")
+    @Config.DefaultBoolean(true)
+    public static boolean playersMoveEachOther = true;
+
     @Config.Comment("Allow Telekinesis to disarm whitelisted living entities. PvP, alliance, and protection rules apply.")
     @Config.DefaultBoolean(true)
     public static boolean allowTelekineticDisarmament = true;

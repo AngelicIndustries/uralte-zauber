@@ -43,6 +43,8 @@ public final class RaySpellEffects {
             PoisonEffects.spawn(origin, direction, distance);
         } else if (SpellIds.BUBBLE.equals(effectId)) {
             BubbleEffects.spawn(origin, direction, distance);
+        } else if (SpellIds.WHIRLWIND.equals(effectId)) {
+            WhirlwindEffects.spawn(origin, direction, distance);
         } else if ((SpellIds.FREEZE.equals(effectId) || SpellIds.ICE_STATUE.equals(effectId))
             && MagicMissileEffects.sparkleIcons()[0] != null) {
                 spawnFreeze(minecraft, world, origin, direction, distance);

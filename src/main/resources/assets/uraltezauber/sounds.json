@@ -265,6 +265,12 @@
       "minecraft:liquid/swim4"
     ]
   },
+  "spell.whirlwind": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:ice"
+    ]
+  },
   "entity.bubble.pop": {
     "category": "neutral",
     "sounds": [

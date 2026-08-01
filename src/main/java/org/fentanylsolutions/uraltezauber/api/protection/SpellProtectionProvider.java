@@ -13,5 +13,14 @@ public interface SpellProtectionProvider {
 
     boolean canDamage(OwnerIdentity owner, Entity target);
 
+    /**
+     * Whether a spell may forcibly move the target. By default, movement uses
+     * the same claim and permission decision as damage so existing protection
+     * integrations remain safe without requiring an update.
+     */
+    default boolean canMove(OwnerIdentity owner, Entity target) {
+        return canDamage(owner, target);
+    }
+
     boolean canEditBlock(OwnerIdentity owner, World world, int x, int y, int z);
 }

@@ -42,6 +42,8 @@ public class SpellProtectionsTest {
 
         assertFalse(SpellProtections.canDamage(OwnerIdentity.of(DENIED_OWNER), target));
         assertTrue(SpellProtections.canDamage(OwnerIdentity.of(UUID.randomUUID()), target));
+        assertFalse(SpellProtections.canMove(OwnerIdentity.of(DENIED_OWNER), target));
+        assertTrue(SpellProtections.canMove(OwnerIdentity.of(UUID.randomUUID()), target));
     }
 
     private static final class DummyEntity extends Entity {

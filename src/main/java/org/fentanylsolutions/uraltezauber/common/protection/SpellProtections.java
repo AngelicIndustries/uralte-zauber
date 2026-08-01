@@ -39,6 +39,21 @@ public final class SpellProtections {
         return true;
     }
 
+    public static boolean canMove(Entity owner, Entity target) {
+        return canMove(SpellOwnership.resolve(owner), target);
+    }
+
+    public static boolean canMove(OwnerIdentity owner, Entity target) {
+        Objects.requireNonNull(owner, "owner");
+        Objects.requireNonNull(target, "target");
+        for (SpellProtectionProvider provider : providers()) {
+            if (!provider.canMove(owner, target)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public static boolean canEditBlock(Entity owner, World world, int x, int y, int z) {
         return canEditBlock(SpellOwnership.resolve(owner), world, x, y, z);
     }
