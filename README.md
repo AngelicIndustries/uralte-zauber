@@ -1,32 +1,28 @@
 # Uralte Zauber
 
-Uralte Zauber is an unofficial, reimagining of Electroblob's Wizardry for Minecraft 1.7.10.
+Uralte Zauber is an unofficial, reimagining of Electroblob's Wizardry for Minecraft 1.7.10. It is based on the [GPL Electroblob's Wizardry Redux port](https://github.com/Binaris00/ElectroblobsWizardryRedux).
 
 <!--
-[![modrinth](images/badges/modrinth.png)](https://modrinth.com/mod/uralte-zauber)
+[![hub](images/badges/github.png)](https://github.com/JackOfNoneTrades/uralte-zauber/releases)
 [![curse](images/badges/curse.png)](https://www.curseforge.com/minecraft/mc-mods/uralte-zauber)
+[![modrinth](images/badges/modrinth.png)](https://modrinth.com/mod/uralte-zauber)
 [![67](images/badges/67.png)](https://67.fentanylsolutions.org/mod/uralte-zauber)
 [![maven](images/badges/maven.png)](https://maven.fentanylsolutions.org/#/releases/org/fentanylsolutions/uraltezauber/UralteZauber)
 -->
 
+![forge](images/badges/forge.png)
+[![cord](images/badges/cord.png)](https://discord.gg/xAWCqGrguG)
+
 ## Dependencies
 
-* [Baubles Expanded](https://github.com/GTNewHorizons/Baubles-Expanded)
-* [ModularUI2](https://github.com/GTNewHorizons/ModularUI2)
-* [ChunkAPI](https://github.com/LegacyModdingMC/ChunkAPI)
-* [GTNHLib](https://github.com/GTNewHorizons/GTNHLib)
-* [FentLib](https://github.com/JackOfNoneTrades/FentLib)
-* [UniMixins](https://github.com/LegacyModdingMC/UniMixins)
+* [Baubles Expanded](https://github.com/GTNewHorizons/Baubles-Expanded) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/baubles-expanded-gtnh) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/baubles-expanded) [![git](images/icons/git.png)](https://github.com/GTNewHorizons/Baubles-Expanded)
+* [ModularUI2](https://github.com/GTNewHorizons/ModularUI2) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/modularui) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/modularui) [![git](images/icons/git.png)](https://github.com/GTNewHorizons/ModularUI2)
+* [ChunkAPI](https://github.com/LegacyModdingMC/ChunkAPI) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/chunkapi) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/chunkapi) [![git](images/icons/git.png)](https://github.com/LegacyModdingMC/ChunkAPI)
+* [GTNHLib](https://github.com/GTNewHorizons/GTNHLib) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/gtnhlib) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/gtnhlib) [![git](images/icons/git.png)](https://github.com/GTNewHorizons/GTNHLib/releases)
+* [FentLib](https://www.curseforge.com/minecraft/mc-mods/fentlib) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/fentlib) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/fentlib) [![67](images/icons/67.png)](https://67.fentanylsolutions.org/mod/fentlib) [![git](images/icons/git.png)](https://github.com/JackOfNoneTrades/FentLib)
+* [UniMixins](https://modrinth.com/mod/unimixins) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/unimixins) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/unimixins/versions) [![git](images/icons/git.png)](https://github.com/LegacyModdingMC/UniMixins/releases)
 
-Optional [ServerUtilities](https://github.com/GTNewHorizons/ServerUtilities) integration makes spells respect its
-teams, PvP settings, safe spawn, and claimed-chunk permissions.
-
-[Waila](https://github.com/GTNewHorizons/waila) is an optional dependency. Dedicated Waila integration is planned;
-WAILAPlugins and WailaHarvestability are included in the development runtime for compatibility testing.
-
-The [GTNH Twilight Forest fork](https://github.com/GTNewHorizons/twilightforest) is available on both development
-classpaths and has initial optional spell compatibility: Ice Statue treats the Naga and Hydra as complete multipart
-bosses instead of freezing individual hitboxes. Twilight Forest is not required by published builds yet.
+Optional [ServerUtilities](https://github.com/GTNewHorizons/ServerUtilities) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/serverutilities-gtnh) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/serverutilities-gtnh) [![git](images/icons/git.png)](https://github.com/GTNewHorizons/ServerUtilities) integration makes spells respect its teams, PvP settings, safe spawn, and claimed-chunk permissions.
 
 ## Building
 
@@ -46,3 +42,12 @@ Electroblob or the Wizardry Redux team.
 ## License
 
 `GPL-3.0-only`
+
+## Buy me creatine
+
+* [ko-fi.com](https://ko-fi.com/jackisasubtlejoke)
+* Monero: `893tQ56jWt7czBsqAGPq8J5BDnYVCg2tvKpvwTcMY1LS79iDabopdxoUzNLEZtRTH4ewAcKLJ4DM4V41fvrJGHgeKArxwmJ`
+
+<br>
+
+![license](images/license_small.png)
