@@ -6,6 +6,7 @@ import static org.junit.Assert.assertTrue;
 import net.minecraft.entity.boss.EntityWither;
 import net.minecraft.entity.monster.EntitySkeleton;
 import net.minecraft.entity.monster.EntitySnowman;
+import net.minecraft.entity.monster.EntitySpider;
 import net.minecraft.entity.monster.EntityZombie;
 import net.minecraft.world.World;
 
@@ -50,11 +51,39 @@ public class SpellDamageImmunitiesTest {
         }
     }
 
+    @Test
+    public void includesOfficialPoisonImmunitiesAndModdedUndeadSubclasses() {
+        assertTrue(SpellDamageImmunities.isImmune(SpellDamageType.POISON, new EntitySpider((World) null)));
+        assertTrue(SpellDamageImmunities.isImmune(SpellDamageType.POISON, new EntityZombie((World) null)));
+        assertTrue(SpellDamageImmunities.isImmune(SpellDamageType.POISON, new ModdedUndead((World) null)));
+        assertFalse(SpellDamageImmunities.isImmune(SpellDamageType.POISON, new EntitySnowman((World) null)));
+    }
+
+    @Test
+    public void configuredEntitiesCanReceiveAdditionalPoisonImmunity() {
+        String[] previous = GameplayConfig.poisonImmuneEntities;
+        try {
+            EntitySnowman snowman = new EntitySnowman((World) null);
+            GameplayConfig.poisonImmuneEntities = new String[] { EntitySnowman.class.getName() };
+
+            assertTrue(SpellDamageImmunities.isImmune(SpellDamageType.POISON, snowman));
+        } finally {
+            GameplayConfig.poisonImmuneEntities = previous;
+        }
+    }
+
     private static final class FireImmuneZombie extends EntityZombie {
 
         private FireImmuneZombie() {
             super((World) null);
             isImmuneToFire = true;
+        }
+    }
+
+    private static final class ModdedUndead extends EntityZombie {
+
+        private ModdedUndead(World world) {
+            super(world);
         }
     }
 }

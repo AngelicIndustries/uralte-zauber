@@ -237,6 +237,13 @@
       "minecraft:mob/endermen/portal2"
     ]
   },
+  "spell.poison": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:whoosh1",
+      "uraltezauber:whoosh2"
+    ]
+  },
   "spell.summon_snow_golem": {
     "category": "player",
     "sounds": [

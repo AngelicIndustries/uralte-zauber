@@ -103,6 +103,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.WITHER, new WitherBehavior());
         behaviors.put(SpellIds.INTIMIDATE, new IntimidateBehavior());
         behaviors.put(SpellIds.BANISH, new BanishBehavior());
+        behaviors.put(SpellIds.POISON, new PoisonBehavior());
         return behaviors;
     }
 

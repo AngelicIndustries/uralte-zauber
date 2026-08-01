@@ -38,6 +38,12 @@ public final class GameplayConfig {
     @Config.DefaultStringList({})
     public static String[] witherImmuneEntities = {};
 
+    @Config.Comment({ "Additional living entities immune to poison magic.",
+        "Entries may be 1.7 entity names or fully qualified Java class names. Class names include subclasses.",
+        "Spiders and entities with the undead creature attribute are always immune." })
+    @Config.DefaultStringList({})
+    public static String[] poisonImmuneEntities = {};
+
     @Config.Comment("Allow spells cast by players to place, break, or transform blocks.")
     @Config.DefaultBoolean(true)
     public static boolean playerBlockDamage = true;

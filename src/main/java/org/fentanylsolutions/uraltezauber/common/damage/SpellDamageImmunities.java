@@ -6,9 +6,12 @@ import java.util.Map;
 import java.util.Objects;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.EnumCreatureAttribute;
 import net.minecraft.entity.boss.EntityWither;
 import net.minecraft.entity.monster.EntitySkeleton;
 import net.minecraft.entity.monster.EntitySnowman;
+import net.minecraft.entity.monster.EntitySpider;
 
 import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityConfigMatcher;
@@ -45,6 +48,12 @@ public final class SpellDamageImmunities {
         if (type == SpellDamageType.WITHER && (entity instanceof EntityWither
             || entity instanceof EntitySkeleton skeleton && skeleton.getSkeletonType() == 1
             || EntityConfigMatcher.matches(entity, GameplayConfig.witherImmuneEntities))) {
+            return true;
+        }
+        if (type == SpellDamageType.POISON && (entity instanceof EntitySpider
+            || (entity instanceof EntityLivingBase living
+                && living.getCreatureAttribute() == EnumCreatureAttribute.UNDEAD)
+            || EntityConfigMatcher.matches(entity, GameplayConfig.poisonImmuneEntities))) {
             return true;
         }
         for (Map.Entry<Class<? extends Entity>, EnumSet<SpellDamageType>> entry : IMMUNITIES.entrySet()) {

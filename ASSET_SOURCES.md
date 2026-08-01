@@ -101,6 +101,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/spells/wither.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/wither.png` | Namespace/path only |
 | `textures/spells/intimidate.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/intimidate.png` | Namespace/path only |
 | `textures/spells/banish.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/banish.png` | Namespace/path only; SHA-256 `325376f9d3c7c6be15519151f787fe596fd17557db97ed9c8158833053e32c93` |
+| `textures/spells/poison.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/poison.png` | Namespace/path only; SHA-256 `ef15f9285728df1142ed8f054743f80b5d5d54a275539dbf84c61696d362eb5b` |
 | `textures/spells/firebolt.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/firebolt.png` | Namespace/path only |
 | `textures/entity/firebolt.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/firebolt.png` | Namespace/path only |
 | `textures/spells/pocket_furnace.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/pocket_furnace.png` | Namespace/path only |
@@ -118,6 +119,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `sounds/heal.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/heal.ogg` | Namespace/path only |
 | `sounds/summon1.ogg`, `sounds/summon2.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/summon1.ogg`, `common/src/main/resources/assets/ebwizardry/sounds/summon2.ogg` | Namespace/path only |
 | `sounds/conjure.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/conjure.ogg` | Namespace/path only |
+| `sounds/whoosh1.ogg`, `sounds/whoosh2.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/whoosh1.ogg`, `common/src/main/resources/assets/ebwizardry/sounds/whoosh2.ogg` | Namespace/path only; SHA-256 `5223525d8c1da15b489980906d26bdf454f780593f9214579d99db12e6cefe4e` and `bb1069c74534d81f0ed53b711d1432279081414ace50dc0d2aadc746728e149b` |
 | `sounds/flames_start.ogg`, `sounds/flames_loop.ogg`, `sounds/flames_end.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/flames_start.ogg`, `common/src/main/resources/assets/ebwizardry/sounds/flames_loop.ogg`, `common/src/main/resources/assets/ebwizardry/sounds/flames_end.ogg` | Namespace/path only |
 | `sounds/frost_start.ogg`, `sounds/frost_loop.ogg`, `sounds/frost_end.ogg` | Matching files under `common/src/main/resources/assets/ebwizardry/sounds/` | Namespace/path only |
 | `sounds/lightning_ray_start.ogg`, `sounds/lightning_ray_loop.ogg`, `sounds/lightning_ray_end.ogg` | Matching files under `common/src/main/resources/assets/ebwizardry/sounds/` | Namespace/path only |
