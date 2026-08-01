@@ -118,7 +118,10 @@ public final class ContinuousSpellSounds {
     }
 
     private static float volume(ResourceLocation spellId) {
-        return SpellIds.FLAME_RAY.equals(spellId) ? 2.5F : 1;
+        if (SpellIds.FLAME_RAY.equals(spellId)) {
+            return 2.5F;
+        }
+        return SpellIds.LIFE_DRAIN.equals(spellId) ? 0.6F : 1;
     }
 
     private static final class SoundLoop {

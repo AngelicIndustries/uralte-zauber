@@ -26,6 +26,7 @@ public final class BuiltInSpellProperties {
     public static final SpellPropertyKey<Integer> MINION_COUNT = positiveInteger("minion_count");
     public static final SpellPropertyKey<Double> SUMMON_RADIUS = nonNegativeDouble("summon_radius");
     public static final SpellPropertyKey<Double> HEALTH = nonNegativeDouble("health");
+    public static final SpellPropertyKey<Double> HEAL_FACTOR = nonNegativeDouble("heal_factor");
     public static final SpellPropertyKey<Double> HORIZONTAL_SPEED = nonNegativeDouble("horizontal_speed");
     public static final SpellPropertyKey<Double> VERTICAL_SPEED = nonNegativeDouble("vertical_speed");
     public static final SpellPropertyKey<Integer> TELEPORT_COUNTDOWN = positiveInteger("teleport_countdown");
@@ -52,6 +53,7 @@ public final class BuiltInSpellProperties {
         registry.register(MINION_COUNT);
         registry.register(SUMMON_RADIUS);
         registry.register(HEALTH);
+        registry.register(HEAL_FACTOR);
         registry.register(HORIZONTAL_SPEED);
         registry.register(VERTICAL_SPEED);
         registry.register(TELEPORT_COUNTDOWN);

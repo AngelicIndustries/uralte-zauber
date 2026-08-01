@@ -320,6 +320,24 @@
       "uraltezauber:arc3"
     ]
   },
+  "spell.life_drain.start": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:dark_aura_start"
+    ]
+  },
+  "spell.life_drain.loop": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:dark_aura_loop"
+    ]
+  },
+  "spell.life_drain.end": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:dark_aura_end"
+    ]
+  },
   "spell.transportation": {
     "category": "player",
     "sounds": [

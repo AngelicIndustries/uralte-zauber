@@ -94,6 +94,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.HOMING_SPARK, new HomingSparkBehavior());
         behaviors.put(SpellIds.LIGHTNING_SIGIL, new LightningSigilBehavior());
         behaviors.put(SpellIds.LIGHTNING_ARROW, new LightningArrowBehavior());
+        behaviors.put(SpellIds.LIFE_DRAIN, new LifeDrainBehavior());
         return behaviors;
     }
 
