@@ -40,6 +40,7 @@ public final class SpellIds {
     public static final ResourceLocation FROST_SIGIL = id("frost_sigil");
     public static final ResourceLocation LIGHTNING_RAY = id("lightning_ray");
     public static final ResourceLocation SPARK_BOMB = id("spark_bomb");
+    public static final ResourceLocation HOMING_SPARK = id("homing_spark");
     public static final ResourceLocation NONE = WandData.EMPTY_SPELL;
 
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");

@@ -31,6 +31,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.FirebombEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FlameRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FrostRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HealEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.HomingSparkEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.IceShardEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LeapEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LightningRayEffects;
@@ -52,6 +53,7 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderBlank;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBomb;
 import org.fentanylsolutions.uraltezauber.client.render.RenderFrozenNagaSegment;
 import org.fentanylsolutions.uraltezauber.client.render.RenderHealBuff;
+import org.fentanylsolutions.uraltezauber.client.render.RenderHomingSpark;
 import org.fentanylsolutions.uraltezauber.client.render.RenderLightningArc;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicArrow;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicMissile;
@@ -68,6 +70,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityFireSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFrostSigil;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityHomingSpark;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityIceShard;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLargeMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
@@ -157,6 +160,9 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(
             EntitySparkBomb.class,
             new RenderBomb(new ResourceLocation(UralteZauber.MODID, "textures/items/spark_bomb.png"), 0.6F));
+        RenderHomingSpark homingSparkRenderer = new RenderHomingSpark();
+        MinecraftForge.EVENT_BUS.register(homingSparkRenderer);
+        RenderingRegistry.registerEntityRenderingHandler(EntityHomingSpark.class, homingSparkRenderer);
         RenderingRegistry.registerEntityRenderingHandler(
             EntityFireSigil.class,
             new RenderSigil(new ResourceLocation(UralteZauber.MODID, "textures/entity/fire_sigil.png"), 0.6F));
@@ -326,6 +332,11 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void spawnThunderboltImpact(EntityThunderbolt thunderbolt) {
         ThunderboltEffects.spawnImpact(thunderbolt);
+    }
+
+    @Override
+    public void spawnHomingSparkImpact(EntityHomingSpark spark) {
+        HomingSparkEffects.spawnImpact(spark);
     }
 
     @Override

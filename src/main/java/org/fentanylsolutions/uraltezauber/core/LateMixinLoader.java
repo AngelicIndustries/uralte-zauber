@@ -1,6 +1,6 @@
 package org.fentanylsolutions.uraltezauber.core;
 
-import java.util.Collections;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -9,6 +9,7 @@ import org.fentanylsolutions.uraltezauber.UralteZauber;
 import com.gtnewhorizon.gtnhmixins.ILateMixinLoader;
 import com.gtnewhorizon.gtnhmixins.LateMixin;
 
+import cpw.mods.fml.relauncher.FMLLaunchHandler;
 import cpw.mods.fml.relauncher.IFMLLoadingPlugin;
 
 @SuppressWarnings("unused")
@@ -23,6 +24,12 @@ public class LateMixinLoader implements ILateMixinLoader {
 
     @Override
     public List<String> getMixins(Set<String> loadedMods) {
-        return Collections.emptyList();
+        List<String> mixins = new ArrayList<>();
+        if (FMLLaunchHandler.side()
+            .isClient() && loadedMods.contains("angelica")) {
+            mixins.add("MixinEntityHomingSparkDynamicLight");
+            mixins.add("MixinEntitySpellDynamicLights");
+        }
+        return mixins;
     }
 }

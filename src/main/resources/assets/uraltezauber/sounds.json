@@ -278,6 +278,20 @@
       "uraltezauber:arc3"
     ]
   },
+  "spell.homing_spark": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:conjure"
+    ]
+  },
+  "entity.homing_spark.hit": {
+    "category": "neutral",
+    "sounds": [
+      "uraltezauber:arc1",
+      "uraltezauber:arc2",
+      "uraltezauber:arc3"
+    ]
+  },
   "spell.transportation": {
     "category": "player",
     "sounds": [

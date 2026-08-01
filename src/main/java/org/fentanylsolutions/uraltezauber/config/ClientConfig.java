@@ -24,5 +24,9 @@ public final class ClientConfig {
     @Config.DefaultBoolean(true)
     public static boolean booksPauseGame = true;
 
+    @Config.Comment("Allow Uralte Zauber entities to emit dynamic light when Angelica dynamic lights are available.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableDynamicLights = true;
+
     private ClientConfig() {}
 }

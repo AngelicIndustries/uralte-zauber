@@ -26,7 +26,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(31, snapshot.size());
+        Assert.assertEquals(32, snapshot.size());
         SpellDefinition magicMissile = snapshot.require(id("magic_missile"));
         Assert.assertEquals(SpellTier.NOVICE, magicMissile.getTier());
         Assert.assertEquals(SpellElement.MAGIC, magicMissile.getElement());
@@ -434,6 +434,26 @@ public class SpellDataLoaderTest {
         Assert.assertTrue(sparkBomb.isAvailableFrom(SpellAvailability.NPCS));
         Assert.assertTrue(sparkBomb.isAvailableFrom(SpellAvailability.DISPENSERS));
 
+        SpellDefinition homingSpark = snapshot.require(id("homing_spark"));
+        Assert.assertEquals(SpellTier.APPRENTICE, homingSpark.getTier());
+        Assert.assertEquals(SpellElement.LIGHTNING, homingSpark.getElement());
+        Assert.assertEquals(10, homingSpark.getManaCost());
+        Assert.assertEquals(20, homingSpark.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(25),
+            homingSpark.getBaseProperties()
+                .require(BuiltInSpellProperties.RANGE));
+        Assert.assertEquals(
+            Double.valueOf(6),
+            homingSpark.getBaseProperties()
+                .require(BuiltInSpellProperties.DAMAGE));
+        Assert.assertEquals(
+            Double.valueOf(5),
+            homingSpark.getBaseProperties()
+                .require(BuiltInSpellProperties.SEEKING_STRENGTH));
+        Assert.assertTrue(homingSpark.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertTrue(homingSpark.isAvailableFrom(SpellAvailability.DISPENSERS));
+
         SpellDefinition summonSnowGolem = snapshot.require(id("summon_snow_golem"));
         Assert.assertEquals(SpellTier.APPRENTICE, summonSnowGolem.getTier());
         Assert.assertEquals(SpellElement.ICE, summonSnowGolem.getElement());
@@ -458,7 +478,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("8a9ac71023cb563df888192a5955f1dfcbc845761053e6d00e9e0c973358f206", first.getHash());
+        Assert.assertEquals("8482424ea11618f5b5aa724a0603eb4bb8f786e64129227939551cea402ba446", first.getHash());
     }
 
     @Test
