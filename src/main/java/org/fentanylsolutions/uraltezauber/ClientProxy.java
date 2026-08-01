@@ -58,6 +58,7 @@ import org.fentanylsolutions.uraltezauber.client.render.FrozenEntityRenderHandle
 import org.fentanylsolutions.uraltezauber.client.render.MagicLightHighlights;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBlank;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBomb;
+import org.fentanylsolutions.uraltezauber.client.render.RenderBubble;
 import org.fentanylsolutions.uraltezauber.client.render.RenderFrozenNagaSegment;
 import org.fentanylsolutions.uraltezauber.client.render.RenderHealBuff;
 import org.fentanylsolutions.uraltezauber.client.render.RenderHomingSpark;
@@ -73,6 +74,7 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderZombieMinion;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenchRenderer;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityMagicLightRenderer;
 import org.fentanylsolutions.uraltezauber.client.render.TransportationMarkers;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityBubble;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFireSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebolt;
@@ -228,6 +230,7 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntitySkeletonMinion.class, new RenderSkeletonMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntitySkeletonMinionArrow.class, new RenderArrow());
         RenderingRegistry.registerEntityRenderingHandler(EntitySnowGolemMinion.class, new RenderSnowGolemMinion());
+        RenderingRegistry.registerEntityRenderingHandler(EntityBubble.class, new RenderBubble());
         RenderingRegistry.registerEntityRenderingHandler(EntityLightningArcFX.class, new RenderLightningArc());
         RenderingRegistry.registerEntityRenderingHandler(EntityHealBuffFX.class, new RenderHealBuff());
         ClientRegistry

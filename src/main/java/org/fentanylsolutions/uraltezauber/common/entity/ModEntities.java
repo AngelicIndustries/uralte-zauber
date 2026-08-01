@@ -29,6 +29,7 @@ public final class ModEntities {
     private static final int LIGHTNING_ARROW_ID = 18;
     private static final int SKELETON_MINION_ID = 19;
     private static final int SKELETON_MINION_ARROW_ID = 20;
+    private static final int BUBBLE_ID = 21;
 
     public static void register() {
         EntityRegistry.registerModEntity(
@@ -193,6 +194,7 @@ public final class ModEntities {
             64,
             PROJECTILE_UPDATE_FREQUENCY,
             true);
+        EntityRegistry.registerModEntity(EntityBubble.class, "bubble", BUBBLE_ID, UralteZauber.MODID, 160, 3, false);
     }
 
     private ModEntities() {}

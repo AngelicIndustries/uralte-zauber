@@ -58,7 +58,7 @@ public abstract class RaySpellBehavior implements SpellBehavior {
         } else {
             succeeded = onBlockHit(context, trace, hit);
         }
-        if (!succeeded) {
+        if (!succeeded && shouldTreatFailedHitAsMiss(context, trace)) {
             succeeded = onMiss(context, trace);
         }
         if (succeeded) {
@@ -73,6 +73,11 @@ public abstract class RaySpellBehavior implements SpellBehavior {
 
     protected boolean onMiss(SpellCastContext context, SpellRayTrace trace) {
         return false;
+    }
+
+    /** Whether a rejected concrete target should use this spell's miss behavior. */
+    protected boolean shouldTreatFailedHitAsMiss(SpellCastContext context, SpellRayTrace trace) {
+        return true;
     }
 
     protected boolean hitLiquids() {

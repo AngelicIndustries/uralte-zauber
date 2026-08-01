@@ -110,6 +110,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.BANISH, new BanishBehavior());
         behaviors.put(SpellIds.POISON, new PoisonBehavior());
         behaviors.put(SpellIds.GROWTH_AURA, new GrowthAuraBehavior());
+        behaviors.put(SpellIds.BUBBLE, new BubbleBehavior());
         return behaviors;
     }
 

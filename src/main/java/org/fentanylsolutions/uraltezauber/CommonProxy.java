@@ -27,6 +27,7 @@ import org.fentanylsolutions.uraltezauber.common.effect.FearEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.FrostEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.MindTrickEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.ModPotions;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityBubbleEventHandler;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFrostSigil;
@@ -115,6 +116,7 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(CrystalFlowerBonemealHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(VanillaFireballReplacement.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FrozenEntityEventHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(EntityBubbleEventHandler.INSTANCE);
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(PlayerSpellEventHandler.INSTANCE);

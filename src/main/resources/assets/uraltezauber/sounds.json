@@ -250,6 +250,27 @@
       "uraltezauber:conjure_large"
     ]
   },
+  "spell.bubble.shoot": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:ice"
+    ]
+  },
+  "spell.bubble.splash": {
+    "category": "player",
+    "sounds": [
+      "minecraft:liquid/swim1",
+      "minecraft:liquid/swim2",
+      "minecraft:liquid/swim3",
+      "minecraft:liquid/swim4"
+    ]
+  },
+  "entity.bubble.pop": {
+    "category": "neutral",
+    "sounds": [
+      "minecraft:random/pop"
+    ]
+  },
   "spell.summon_snow_golem": {
     "category": "player",
     "sounds": [

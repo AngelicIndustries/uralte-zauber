@@ -103,6 +103,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/spells/banish.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/banish.png` | Namespace/path only; SHA-256 `325376f9d3c7c6be15519151f787fe596fd17557db97ed9c8158833053e32c93` |
 | `textures/spells/poison.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/poison.png` | Namespace/path only; SHA-256 `ef15f9285728df1142ed8f054743f80b5d5d54a275539dbf84c61696d362eb5b` |
 | `textures/spells/growth_aura.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/growth_aura.png` | Namespace/path only; SHA-256 `fe14b5deb9ec4ce93841504d8cd68041afaf4406866ee28ab24edeaf7eea7bd9` |
+| `textures/spells/bubble.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/bubble.png` | Namespace/path only; SHA-256 `aee90e1d98706efb50ec701d948465176dea185c780b7ab4fa6399fe3bd2081c` |
 | `textures/spells/firebolt.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/firebolt.png` | Namespace/path only |
 | `textures/entity/firebolt.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/firebolt.png` | Namespace/path only |
 | `textures/spells/pocket_furnace.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/pocket_furnace.png` | Namespace/path only |
