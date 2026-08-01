@@ -35,6 +35,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.HomingSparkEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.IceShardEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LeapEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LightningRayEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.LightningSigilEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MagicMissileEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MindTrickEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MinionEffects;
@@ -73,6 +74,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityFrostSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityHomingSpark;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityIceShard;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLargeMagicFireball;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityPocketFurnace;
@@ -169,6 +171,9 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(
             EntityFrostSigil.class,
             new RenderSigil(new ResourceLocation(UralteZauber.MODID, "textures/entity/frost_sigil.png"), 0.6F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityLightningSigil.class,
+            new RenderSigil(new ResourceLocation(UralteZauber.MODID, "textures/entity/lightning_sigil.png"), 0.6F));
         RenderingRegistry.registerEntityRenderingHandler(EntityPocketFurnace.class, new RenderPocketFurnace());
         RenderingRegistry.registerEntityRenderingHandler(
             EntityFirebolt.class,
@@ -378,6 +383,11 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
+    public void spawnLightningSigilAmbientParticle(EntityLightningSigil sigil) {
+        LightningSigilEffects.spawnAmbient(sigil);
+    }
+
+    @Override
     public void handleSpellRayEffect(ResourceLocation effectId, Vec3 origin, Vec3 direction, double distance,
         int targetEntityId) {
         Minecraft.getMinecraft()
@@ -448,6 +458,8 @@ public class ClientProxy extends CommonProxy {
                     FirebombEffects.spawn(x, y, z, blastMultiplier);
                 } else if (SpellIds.SPARK_BOMB.equals(effectId)) {
                     SparkBombEffects.spawn(x, y, z, blastMultiplier, secondaryTargetIds);
+                } else if (SpellIds.LIGHTNING_SIGIL.equals(effectId)) {
+                    LightningSigilEffects.spawnChain(x, y, z, secondaryTargetIds);
                 }
             });
     }

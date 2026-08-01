@@ -41,7 +41,7 @@ public final class SparkBombEffects {
         }
     }
 
-    private static void spawnShockParticles(Minecraft minecraft, World world, double x, double y, double z) {
+    static void spawnShockParticles(Minecraft minecraft, World world, double x, double y, double z) {
         IIcon[] firstAnimation = MagicMissileEffects.lightningIcons();
         if (firstAnimation[0] == null) {
             return;

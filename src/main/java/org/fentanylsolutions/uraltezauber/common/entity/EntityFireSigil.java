@@ -38,7 +38,7 @@ public final class EntityFireSigil extends EntitySigil {
     }
 
     @Override
-    protected void affectTarget(OwnerIdentity owner, EntityLivingBase target) {
+    protected boolean affectTarget(OwnerIdentity owner, EntityLivingBase target) {
         SpellDamage.attackIndirectWithoutKnockback(
             SpellIds.FIRE_SIGIL,
             this,
@@ -49,6 +49,7 @@ public final class EntityFireSigil extends EntitySigil {
         if (burnDuration > 0 && !SpellDamage.isImmune(SpellDamageType.FIRE, target)) {
             target.setFire(burnDuration);
         }
+        return true;
     }
 
     @Override

@@ -292,6 +292,20 @@
       "uraltezauber:arc3"
     ]
   },
+  "spell.lightning_sigil": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:conjure"
+    ]
+  },
+  "entity.lightning_sigil.trigger": {
+    "category": "neutral",
+    "sounds": [
+      "uraltezauber:arc1",
+      "uraltezauber:arc2",
+      "uraltezauber:arc3"
+    ]
+  },
   "spell.transportation": {
     "category": "player",
     "sounds": [

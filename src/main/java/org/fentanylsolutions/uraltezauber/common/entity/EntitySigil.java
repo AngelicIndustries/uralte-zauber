@@ -66,14 +66,16 @@ public abstract class EntitySigil extends EntityMagicConstruct {
                 || !SpellDamage.canAffect(owner, target)) {
                 continue;
             }
-            affectTarget(owner, target);
-            playSound(getTriggerSound(), 1, 1);
-            setDead();
-            break;
+            if (affectTarget(owner, target)) {
+                playSound(getTriggerSound(), 1, 1);
+                setDead();
+                break;
+            }
         }
     }
 
-    protected abstract void affectTarget(OwnerIdentity owner, EntityLivingBase target);
+    /** @return whether the trap successfully triggered and should be consumed. */
+    protected abstract boolean affectTarget(OwnerIdentity owner, EntityLivingBase target);
 
     protected abstract void spawnAmbientParticle();
 

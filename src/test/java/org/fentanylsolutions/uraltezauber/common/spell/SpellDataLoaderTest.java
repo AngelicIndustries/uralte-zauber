@@ -26,7 +26,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(32, snapshot.size());
+        Assert.assertEquals(33, snapshot.size());
         SpellDefinition magicMissile = snapshot.require(id("magic_missile"));
         Assert.assertEquals(SpellTier.NOVICE, magicMissile.getTier());
         Assert.assertEquals(SpellElement.MAGIC, magicMissile.getElement());
@@ -454,6 +454,38 @@ public class SpellDataLoaderTest {
         Assert.assertTrue(homingSpark.isAvailableFrom(SpellAvailability.NPCS));
         Assert.assertTrue(homingSpark.isAvailableFrom(SpellAvailability.DISPENSERS));
 
+        SpellDefinition lightningSigil = snapshot.require(id("lightning_sigil"));
+        Assert.assertEquals(SpellTier.APPRENTICE, lightningSigil.getTier());
+        Assert.assertEquals(SpellElement.LIGHTNING, lightningSigil.getElement());
+        Assert.assertEquals(10, lightningSigil.getManaCost());
+        Assert.assertEquals(20, lightningSigil.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(10),
+            lightningSigil.getBaseProperties()
+                .require(BuiltInSpellProperties.RANGE));
+        Assert.assertEquals(
+            Double.valueOf(1),
+            lightningSigil.getBaseProperties()
+                .require(BuiltInSpellProperties.EFFECT_RADIUS));
+        Assert.assertEquals(
+            Double.valueOf(6),
+            lightningSigil.getBaseProperties()
+                .require(BuiltInSpellProperties.DIRECT_DAMAGE));
+        Assert.assertEquals(
+            Double.valueOf(1),
+            lightningSigil.getBaseProperties()
+                .require(BuiltInSpellProperties.SECONDARY_RANGE));
+        Assert.assertEquals(
+            Integer.valueOf(3),
+            lightningSigil.getBaseProperties()
+                .require(BuiltInSpellProperties.SECONDARY_MAX_TARGETS));
+        Assert.assertEquals(
+            Double.valueOf(4),
+            lightningSigil.getBaseProperties()
+                .require(BuiltInSpellProperties.SPLASH_DAMAGE));
+        Assert.assertTrue(lightningSigil.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertTrue(lightningSigil.isAvailableFrom(SpellAvailability.DISPENSERS));
+
         SpellDefinition summonSnowGolem = snapshot.require(id("summon_snow_golem"));
         Assert.assertEquals(SpellTier.APPRENTICE, summonSnowGolem.getTier());
         Assert.assertEquals(SpellElement.ICE, summonSnowGolem.getElement());
@@ -478,7 +510,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("8482424ea11618f5b5aa724a0603eb4bb8f786e64129227939551cea402ba446", first.getHash());
+        Assert.assertEquals("71c6e5898de9f8b0f1e0e587e321b040514e16bf876313c4a40aa8acd1b32777", first.getHash());
     }
 
     @Test

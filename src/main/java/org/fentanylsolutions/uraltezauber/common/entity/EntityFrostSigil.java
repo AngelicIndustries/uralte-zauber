@@ -46,7 +46,7 @@ public final class EntityFrostSigil extends EntitySigil {
     }
 
     @Override
-    protected void affectTarget(OwnerIdentity owner, EntityLivingBase target) {
+    protected boolean affectTarget(OwnerIdentity owner, EntityLivingBase target) {
         SpellDamage.attackIndirectWithoutKnockback(
             SpellIds.FROST_SIGIL,
             this,
@@ -57,6 +57,7 @@ public final class EntityFrostSigil extends EntitySigil {
         if (!SpellDamage.isImmune(SpellDamageType.FROST, target)) {
             target.addPotionEffect(new PotionEffect(ModPotions.frost.id, effectDuration, effectStrength));
         }
+        return true;
     }
 
     @Override

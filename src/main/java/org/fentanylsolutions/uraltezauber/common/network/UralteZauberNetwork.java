@@ -162,17 +162,17 @@ public final class UralteZauberNetwork {
 
     public static void sendBombEffect(ResourceLocation effectId, Entity entity, float blastMultiplier,
         java.util.List<Integer> secondaryTargetIds) {
+        sendBombEffectAt(effectId, entity, entity.posX, entity.posY, entity.posZ, blastMultiplier, secondaryTargetIds);
+    }
+
+    public static void sendBombEffectAt(ResourceLocation effectId, Entity entity, double x, double y, double z,
+        float blastMultiplier, java.util.List<Integer> secondaryTargetIds) {
         if (entity.worldObj == null || entity.worldObj.isRemote) {
             return;
         }
         CHANNEL.sendToAllAround(
-            new PacketBombEffect(effectId, entity.posX, entity.posY, entity.posZ, blastMultiplier, secondaryTargetIds),
-            new NetworkRegistry.TargetPoint(
-                entity.worldObj.provider.dimensionId,
-                entity.posX,
-                entity.posY,
-                entity.posZ,
-                64));
+            new PacketBombEffect(effectId, x, y, z, blastMultiplier, secondaryTargetIds),
+            new NetworkRegistry.TargetPoint(entity.worldObj.provider.dimensionId, x, y, z, 64));
     }
 
     public static void sendContinuousCastState(EntityLivingBase caster, ResourceLocation spellId, boolean casting) {
