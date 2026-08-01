@@ -44,6 +44,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.METAMORPHOSIS, new MetamorphosisBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.WITHER, new WitherBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.INTIMIDATE, new IntimidateBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.BANISH, new BanishBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

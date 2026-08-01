@@ -48,6 +48,7 @@ public final class SpellIds {
     public static final ResourceLocation METAMORPHOSIS = id("metamorphosis");
     public static final ResourceLocation WITHER = id("wither");
     public static final ResourceLocation INTIMIDATE = id("intimidate");
+    public static final ResourceLocation BANISH = id("banish");
     public static final ResourceLocation NONE = WandData.EMPTY_SPELL;
 
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");

@@ -17,6 +17,10 @@ public final class BuiltInSpellProperties {
     public static final SpellPropertyKey<Double> BLAST_RADIUS = nonNegativeDouble("blast_radius");
     public static final SpellPropertyKey<Double> EFFECT_RADIUS = nonNegativeDouble("effect_radius");
     public static final SpellPropertyKey<Double> SECONDARY_RANGE = nonNegativeDouble("secondary_range");
+    public static final SpellPropertyKey<Double> MINIMUM_TELEPORT_DISTANCE = nonNegativeDouble(
+        "minimum_teleport_distance");
+    public static final SpellPropertyKey<Double> MAXIMUM_TELEPORT_DISTANCE = nonNegativeDouble(
+        "maximum_teleport_distance");
     public static final SpellPropertyKey<Double> SEEKING_STRENGTH = nonNegativeDouble("seeking_strength");
     public static final SpellPropertyKey<Integer> BURN_DURATION = nonNegativeInteger("burn_duration");
     public static final SpellPropertyKey<Integer> EFFECT_DURATION = nonNegativeInteger("effect_duration");
@@ -44,6 +48,8 @@ public final class BuiltInSpellProperties {
         registry.register(BLAST_RADIUS);
         registry.register(EFFECT_RADIUS);
         registry.register(SECONDARY_RANGE);
+        registry.register(MINIMUM_TELEPORT_DISTANCE);
+        registry.register(MAXIMUM_TELEPORT_DISTANCE);
         registry.register(SEEKING_STRENGTH);
         registry.register(BURN_DURATION);
         registry.register(EFFECT_DURATION);

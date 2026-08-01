@@ -100,6 +100,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/spells/metamorphosis.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/metamorphosis.png` | Namespace/path only |
 | `textures/spells/wither.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/wither.png` | Namespace/path only |
 | `textures/spells/intimidate.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/intimidate.png` | Namespace/path only |
+| `textures/spells/banish.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/banish.png` | Namespace/path only; SHA-256 `325376f9d3c7c6be15519151f787fe596fd17557db97ed9c8158833053e32c93` |
 | `textures/spells/firebolt.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/firebolt.png` | Namespace/path only |
 | `textures/entity/firebolt.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/firebolt.png` | Namespace/path only |
 | `textures/spells/pocket_furnace.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/pocket_furnace.png` | Namespace/path only |

@@ -28,5 +28,9 @@ public final class ClientConfig {
     @Config.DefaultBoolean(true)
     public static boolean enableDynamicLights = true;
 
+    @Config.Comment("Show the short flash and FOV pulse when the local player is teleported by Banish.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableBlinkEffect = true;
+
     private ClientConfig() {}
 }

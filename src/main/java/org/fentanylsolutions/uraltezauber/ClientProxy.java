@@ -25,6 +25,7 @@ import org.fentanylsolutions.uraltezauber.client.entity.EntityLightningArcFX;
 import org.fentanylsolutions.uraltezauber.client.gui.GuiSpellBook;
 import org.fentanylsolutions.uraltezauber.client.gui.WandHud;
 import org.fentanylsolutions.uraltezauber.client.input.WandControls;
+import org.fentanylsolutions.uraltezauber.client.particle.BanishEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.CrystalFlowerEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.CureEffectsEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FireboltEffects;
@@ -51,6 +52,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.SparkBombEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.ThunderboltEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.TransportationEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.TransportationStoneEffects;
+import org.fentanylsolutions.uraltezauber.client.render.BanishBlinkEffect;
 import org.fentanylsolutions.uraltezauber.client.render.FirebombShockwaves;
 import org.fentanylsolutions.uraltezauber.client.render.FrozenEntityRenderHandler;
 import org.fentanylsolutions.uraltezauber.client.render.MagicLightHighlights;
@@ -140,6 +142,7 @@ public class ClientProxy extends CommonProxy {
         TransportationMarkers.init();
         MagicLightHighlights.init();
         FirebombShockwaves.init();
+        BanishBlinkEffect.init();
         FMLCommonHandler.instance()
             .bus()
             .register(ClientConnectionEvents.INSTANCE);
@@ -465,6 +468,15 @@ public class ClientProxy extends CommonProxy {
                     return;
                 }
                 Entity entity = Minecraft.getMinecraft().theWorld.getEntityByID(entityId);
+                if (SpellIds.BANISH.equals(effectId)) {
+                    BanishEffects.spawnDeparture(
+                        Minecraft.getMinecraft().theWorld,
+                        entity instanceof net.minecraft.entity.EntityLivingBase living ? living : null,
+                        x,
+                        y,
+                        z);
+                    return;
+                }
                 if (SpellIds.INTIMIDATE.equals(effectId)) {
                     IntimidateEffects.spawn(
                         Minecraft.getMinecraft().theWorld,

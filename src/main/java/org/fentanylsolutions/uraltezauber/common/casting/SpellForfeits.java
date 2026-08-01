@@ -20,6 +20,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.common.effect.ModPotions;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
+import org.fentanylsolutions.uraltezauber.common.transportation.RandomTeleportation;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 
 /**
@@ -234,14 +235,7 @@ public final class SpellForfeits {
     }
 
     private static void randomTeleport(EntityPlayerMP player) {
-        double angle = player.getRNG()
-            .nextDouble() * Math.PI
-            * 2;
-        double distance = 8 + player.getRNG()
-            .nextDouble() * 8;
-        double x = player.posX + Math.cos(angle) * distance;
-        double z = player.posZ + Math.sin(angle) * distance;
-        player.playerNetServerHandler.setPlayerLocation(x, player.posY, z, player.rotationYaw, player.rotationPitch);
+        RandomTeleportation.teleport(player, 8, 16, 1);
     }
 
     private static final class Forfeit {

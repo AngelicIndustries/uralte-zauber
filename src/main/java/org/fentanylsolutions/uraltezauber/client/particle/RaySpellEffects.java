@@ -37,6 +37,8 @@ public final class RaySpellEffects {
             LifeDrainEffects.spawn(origin, direction, distance);
         } else if (SpellIds.WITHER.equals(effectId)) {
             WitherEffects.spawn(origin, direction, distance);
+        } else if (SpellIds.BANISH.equals(effectId)) {
+            BanishEffects.spawnRay(origin, direction, distance);
         } else if ((SpellIds.FREEZE.equals(effectId) || SpellIds.ICE_STATUE.equals(effectId))
             && MagicMissileEffects.sparkleIcons()[0] != null) {
                 spawnFreeze(minecraft, world, origin, direction, distance);
