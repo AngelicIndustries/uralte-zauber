@@ -6,9 +6,13 @@ import java.util.Map;
 import java.util.Objects;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.boss.EntityWither;
+import net.minecraft.entity.monster.EntitySkeleton;
 import net.minecraft.entity.monster.EntitySnowman;
 
 import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityConfigMatcher;
+import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 
 /**
  * Extensible elemental immunity mapping. Registrations apply to subclasses so
@@ -36,6 +40,11 @@ public final class SpellDamageImmunities {
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(entity, "entity");
         if (type == SpellDamageType.FIRE && entity.isImmuneToFire()) {
+            return true;
+        }
+        if (type == SpellDamageType.WITHER && (entity instanceof EntityWither
+            || entity instanceof EntitySkeleton skeleton && skeleton.getSkeletonType() == 1
+            || EntityConfigMatcher.matches(entity, GameplayConfig.witherImmuneEntities))) {
             return true;
         }
         for (Map.Entry<Class<? extends Entity>, EnumSet<SpellDamageType>> entry : IMMUNITIES.entrySet()) {

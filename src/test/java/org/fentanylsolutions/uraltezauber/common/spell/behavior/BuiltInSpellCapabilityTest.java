@@ -98,6 +98,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.LIFE_DRAIN, new LifeDrainBehavior());
         behaviors.put(SpellIds.SUMMON_SKELETON, new SummonSkeletonBehavior());
         behaviors.put(SpellIds.METAMORPHOSIS, new MetamorphosisBehavior());
+        behaviors.put(SpellIds.WITHER, new WitherBehavior());
         return behaviors;
     }
 

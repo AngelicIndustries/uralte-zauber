@@ -58,6 +58,9 @@ public abstract class RaySpellBehavior implements SpellBehavior {
         } else {
             succeeded = onBlockHit(context, trace, hit);
         }
+        if (!succeeded) {
+            succeeded = onMiss(context, trace);
+        }
         if (succeeded) {
             afterSuccessfulCast(context, trace);
         }

@@ -212,6 +212,15 @@
       "uraltezauber:effect2"
     ]
   },
+  "spell.wither": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/wither/hurt1",
+      "minecraft:mob/wither/hurt2",
+      "minecraft:mob/wither/hurt3",
+      "minecraft:mob/wither/hurt4"
+    ]
+  },
   "spell.summon_snow_golem": {
     "category": "player",
     "sounds": [

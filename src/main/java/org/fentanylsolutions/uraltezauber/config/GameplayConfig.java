@@ -32,6 +32,12 @@ public final class GameplayConfig {
     public static String[] telekinesisDisarmWhitelist = { "Player", "Zombie", "PigZombie", "Skeleton", "VillagerGolem",
         "Enderman" };
 
+    @Config.Comment({ "Additional living entities immune to withering magic.",
+        "Entries may be 1.7 entity names or fully qualified Java class names. Class names include subclasses.",
+        "Vanilla withers and wither skeletons are always immune." })
+    @Config.DefaultStringList({})
+    public static String[] witherImmuneEntities = {};
+
     @Config.Comment("Allow spells cast by players to place, break, or transform blocks.")
     @Config.DefaultBoolean(true)
     public static boolean playerBlockDamage = true;
