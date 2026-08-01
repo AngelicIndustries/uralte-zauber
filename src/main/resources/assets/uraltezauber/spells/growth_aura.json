@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "uraltezauber:growth_aura",
+  "behavior": "uraltezauber:growth_aura",
+  "enabled": {
+    "book": true,
+    "scroll": true,
+    "wands": true,
+    "npcs": false,
+    "dispensers": true,
+    "commands": true,
+    "treasure": true,
+    "trades": true,
+    "looting": true
+  },
+  "tier": "apprentice",
+  "element": "earth",
+  "type": "utility",
+  "cost": 20,
+  "chargeup": 0,
+  "cooldown": 50,
+  "base_properties": {
+    "effect_radius": 2
+  }
+}

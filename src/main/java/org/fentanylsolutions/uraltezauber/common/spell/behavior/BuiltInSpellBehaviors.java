@@ -46,6 +46,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.INTIMIDATE, new IntimidateBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.BANISH, new BanishBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.POISON, new PoisonBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.GROWTH_AURA, new GrowthAuraBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

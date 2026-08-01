@@ -33,8 +33,13 @@ public class BuiltInSpellCapabilityTest {
     private static final Set<ResourceLocation> DISPENSER_UNSUPPORTED = new HashSet<>(
         Arrays.asList(SpellIds.LEAP, SpellIds.TRANSPORTATION, SpellIds.INTIMIDATE));
     private static final Set<ResourceLocation> NPC_UNSUPPORTED = new HashSet<>(
-        Arrays
-            .asList(SpellIds.SNOWBALL, SpellIds.LEAP, SpellIds.LIGHT, SpellIds.TRANSPORTATION, SpellIds.METAMORPHOSIS));
+        Arrays.asList(
+            SpellIds.SNOWBALL,
+            SpellIds.LEAP,
+            SpellIds.LIGHT,
+            SpellIds.TRANSPORTATION,
+            SpellIds.METAMORPHOSIS,
+            SpellIds.GROWTH_AURA));
 
     @Test
     public void implementedSpellsMatchOfficialNpcAndDispenserFamilies() {
@@ -104,6 +109,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.INTIMIDATE, new IntimidateBehavior());
         behaviors.put(SpellIds.BANISH, new BanishBehavior());
         behaviors.put(SpellIds.POISON, new PoisonBehavior());
+        behaviors.put(SpellIds.GROWTH_AURA, new GrowthAuraBehavior());
         return behaviors;
     }
 

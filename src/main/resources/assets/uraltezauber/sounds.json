@@ -244,6 +244,12 @@
       "uraltezauber:whoosh2"
     ]
   },
+  "spell.growth_aura": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:conjure_large"
+    ]
+  },
   "spell.summon_snow_golem": {
     "category": "player",
     "sounds": [
