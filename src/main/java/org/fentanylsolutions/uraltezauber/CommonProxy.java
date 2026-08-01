@@ -29,6 +29,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFrostSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityHomingSpark;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningArrow;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
@@ -178,6 +179,8 @@ public class CommonProxy {
     public void spawnFrostSigilAmbientParticle(EntityFrostSigil sigil) {}
 
     public void spawnLightningSigilAmbientParticle(EntityLightningSigil sigil) {}
+
+    public void spawnLightningArrowTrail(EntityLightningArrow arrow) {}
 
     public void spawnCrystalFlowerSparkle(World world, double x, double y, double z, float red, float green, float blue,
         int lifetime) {}

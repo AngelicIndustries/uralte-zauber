@@ -26,6 +26,7 @@ public final class ModEntities {
     private static final int SPARK_BOMB_ID = 15;
     private static final int HOMING_SPARK_ID = 16;
     private static final int LIGHTNING_SIGIL_ID = 17;
+    private static final int LIGHTNING_ARROW_ID = 18;
 
     public static void register() {
         EntityRegistry.registerModEntity(
@@ -166,6 +167,14 @@ public final class ModEntities {
             160,
             10,
             false);
+        EntityRegistry.registerModEntity(
+            EntityLightningArrow.class,
+            "lightning_arrow",
+            LIGHTNING_ARROW_ID,
+            UralteZauber.MODID,
+            128,
+            PROJECTILE_UPDATE_FREQUENCY,
+            true);
     }
 
     private ModEntities() {}

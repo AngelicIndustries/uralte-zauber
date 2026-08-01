@@ -38,6 +38,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.SPARK_BOMB, new SparkBombBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.HOMING_SPARK, new HomingSparkBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.LIGHTNING_SIGIL, new LightningSigilBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.LIGHTNING_ARROW, new LightningArrowBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

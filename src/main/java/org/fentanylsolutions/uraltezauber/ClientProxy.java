@@ -34,6 +34,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.HealEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HomingSparkEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.IceShardEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LeapEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.LightningArrowEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LightningRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LightningSigilEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MagicMissileEffects;
@@ -74,6 +75,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityFrostSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityHomingSpark;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityIceShard;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLargeMagicFireball;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningArrow;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
@@ -198,6 +200,16 @@ public class ClientProxy extends CommonProxy {
             new RenderMagicArrow(
                 new ResourceLocation(UralteZauber.MODID, "textures/entity/ice_shard.png"),
                 false,
+                8,
+                2,
+                16,
+                5,
+                false));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityLightningArrow.class,
+            new RenderMagicArrow(
+                new ResourceLocation(UralteZauber.MODID, "textures/entity/lightning_arrow.png"),
+                true,
                 8,
                 2,
                 16,
@@ -388,6 +400,11 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
+    public void spawnLightningArrowTrail(EntityLightningArrow arrow) {
+        LightningArrowEffects.spawnTrail(arrow);
+    }
+
+    @Override
     public void handleSpellRayEffect(ResourceLocation effectId, Vec3 origin, Vec3 direction, double distance,
         int targetEntityId) {
         Minecraft.getMinecraft()
@@ -403,6 +420,10 @@ public class ClientProxy extends CommonProxy {
                 }
                 if (SpellIds.ICE_SHARD.equals(effectId)) {
                     IceShardEffects.spawnImpact(Minecraft.getMinecraft().theWorld, x, y, z);
+                    return;
+                }
+                if (SpellIds.LIGHTNING_ARROW.equals(effectId)) {
+                    LightningArrowEffects.spawnImpact(Minecraft.getMinecraft().theWorld, x, y, z);
                     return;
                 }
                 if (SpellIds.ICE_STATUE.equals(effectId)) {

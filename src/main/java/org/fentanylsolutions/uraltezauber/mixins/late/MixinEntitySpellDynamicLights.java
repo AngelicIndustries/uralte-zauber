@@ -6,6 +6,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityFireSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFrostSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLargeMagicFireball;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningArrow;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
@@ -19,7 +20,8 @@ import com.gtnewhorizons.angelica.dynamiclights.IDynamicLightSource;
 
 /** Adds appropriately colored Angelica lights to persistent luminous spell entities. */
 @Mixin({ EntityMagicMissile.class, EntityMagicFireball.class, EntityFirebomb.class, EntitySparkBomb.class,
-    EntityFireSigil.class, EntityFrostSigil.class, EntityLightningSigil.class, EntityPocketFurnace.class })
+    EntityFireSigil.class, EntityFrostSigil.class, EntityLightningSigil.class, EntityLightningArrow.class,
+    EntityPocketFurnace.class })
 public abstract class MixinEntitySpellDynamicLights implements IDynamicLightSource {
 
     @Override
@@ -51,6 +53,9 @@ public abstract class MixinEntitySpellDynamicLights implements IDynamicLightSour
         }
         if (spellEntity instanceof EntityLightningSigil) {
             return 7;
+        }
+        if (spellEntity instanceof EntityLightningArrow) {
+            return 8;
         }
         return 0;
     }
@@ -87,6 +92,9 @@ public abstract class MixinEntitySpellDynamicLights implements IDynamicLightSour
         }
         if (spellEntity instanceof EntityLightningSigil) {
             return BlockLightProvider.packRGB(2, 6, 7);
+        }
+        if (spellEntity instanceof EntityLightningArrow) {
+            return BlockLightProvider.packRGB(2, 7, 8);
         }
         return 0;
     }

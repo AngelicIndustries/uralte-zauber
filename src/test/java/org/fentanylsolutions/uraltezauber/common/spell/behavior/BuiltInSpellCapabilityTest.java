@@ -93,6 +93,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.SPARK_BOMB, new SparkBombBehavior());
         behaviors.put(SpellIds.HOMING_SPARK, new HomingSparkBehavior());
         behaviors.put(SpellIds.LIGHTNING_SIGIL, new LightningSigilBehavior());
+        behaviors.put(SpellIds.LIGHTNING_ARROW, new LightningArrowBehavior());
         return behaviors;
     }
 

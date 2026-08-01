@@ -93,6 +93,8 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/entity/spark.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/spark.png` | Namespace/path only |
 | `textures/spells/lightning_sigil.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/lightning_sigil.png` | Namespace/path only |
 | `textures/entity/lightning_sigil.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/lightning_sigil.png` | Namespace/path only |
+| `textures/spells/lightning_arrow.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/lightning_arrow.png` | Namespace/path only |
+| `textures/entity/lightning_arrow.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/lightning_arrow.png` | Namespace/path only |
 | `textures/spells/firebolt.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/firebolt.png` | Namespace/path only |
 | `textures/entity/firebolt.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/firebolt.png` | Namespace/path only |
 | `textures/spells/pocket_furnace.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/pocket_furnace.png` | Namespace/path only |
