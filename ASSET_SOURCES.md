@@ -107,6 +107,8 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/spells/bubble.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/bubble.png` | Namespace/path only; SHA-256 `aee90e1d98706efb50ec701d948465176dea185c780b7ab4fa6399fe3bd2081c` |
 | `textures/spells/whirlwind.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/whirlwind.png` | Namespace/path only; SHA-256 `9ac54f3c695cfc1d587bb22577ec96bfcbd225f5052c36d69c6b0f5aea76dd0a` |
 | `textures/spells/poison_bomb.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/poison_bomb.png` | Namespace/path only; SHA-256 `50763f12dc466e23f06443f50c706326bf622750484531bc648a4cd9809ef1e4` |
+| `textures/spells/summon_spirit_wolf.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/summon_spirit_wolf.png` | Namespace/path only; SHA-256 `dde3172f5645d727d4816f04ebe65ef2fbbe294dd4dc132acb5be43d8464c8c1` |
+| `textures/entity/spirit_wolf.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/spirit_wolf.png` | Namespace/path only; SHA-256 `f63a50ef3b9d3c1a87057b8082614a4250ec2ead37113e4b21fc61faf66c2732` |
 | `textures/spells/firebolt.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/firebolt.png` | Namespace/path only |
 | `textures/entity/firebolt.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/firebolt.png` | Namespace/path only |
 | `textures/spells/pocket_furnace.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/pocket_furnace.png` | Namespace/path only |

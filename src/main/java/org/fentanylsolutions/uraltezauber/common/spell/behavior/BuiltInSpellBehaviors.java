@@ -50,6 +50,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.BUBBLE, new BubbleBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.WHIRLWIND, new WhirlwindBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.POISON_BOMB, new PoisonBombBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.SUMMON_SPIRIT_WOLF, new SummonSpiritWolfBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

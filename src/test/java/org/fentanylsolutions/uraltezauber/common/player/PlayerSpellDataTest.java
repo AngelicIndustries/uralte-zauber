@@ -118,6 +118,52 @@ public class PlayerSpellDataTest {
     }
 
     @Test
+    public void activeSpiritWolfIsOneSparseConditionalReference() {
+        UUID firstWolf = UUID.fromString("b7802eb8-4a88-481e-9fb2-75924c2bb0be");
+        UUID otherWolf = UUID.fromString("233821da-a8d8-4a7a-9247-04200a36dcdf");
+        PlayerSpellData original = new PlayerSpellData();
+
+        assertNull(original.getActiveSpiritWolfId());
+        assertTrue(original.setActiveSpiritWolfId(firstWolf));
+        assertFalse(original.setActiveSpiritWolfId(firstWolf));
+        assertFalse(original.clearActiveSpiritWolfId(otherWolf));
+
+        NBTTagCompound persisted = original.writePersistentData();
+        assertTrue(persisted.hasKey("activeSpiritWolf", NBT.TAG_COMPOUND));
+
+        PlayerSpellData decoded = new PlayerSpellData();
+        decoded.readPersistentData(persisted, snapshot(2));
+        assertEquals(firstWolf, decoded.getActiveSpiritWolfId());
+        assertTrue(decoded.clearActiveSpiritWolfId(firstWolf));
+        assertNull(decoded.getActiveSpiritWolfId());
+        assertFalse(
+            decoded.writePersistentData()
+                .hasKey("activeSpiritWolf"));
+    }
+
+    @Test
+    public void versionThreeTransportationDataSurvivesSpiritWolfMigration() {
+        NBTTagCompound input = new NBTTagCompound();
+        input.setInteger("version", 3);
+        NBTTagCompound destination = new NBTTagCompound();
+        destination.setInteger("dimension", 7);
+        destination.setInteger("x", 12);
+        destination.setInteger("y", 64);
+        destination.setInteger("z", -18);
+        NBTTagList destinations = new NBTTagList();
+        destinations.appendTag(destination);
+        input.setTag("transportationDestinations", destinations);
+
+        PlayerSpellData data = new PlayerSpellData();
+        data.readPersistentData(input, snapshot(2));
+
+        assertEquals(
+            Collections.singletonList(new TransportationDestination(7, 12, 64, -18)),
+            data.getTransportationDestinations());
+        assertNull(data.getActiveSpiritWolfId());
+    }
+
+    @Test
     public void durableCopyKeepsProgressButClearsTransientAndObsoleteState() {
         PlayerSpellData source = new PlayerSpellData();
         NBTTagCompound sync = new NBTTagCompound();
@@ -127,6 +173,8 @@ public class PlayerSpellDataTest {
         sync.setString("activeSpell", SECOND.toString());
         sync.setInteger("activeTicks", 20);
         source.readSyncData(sync, snapshot(2));
+        UUID spiritWolf = UUID.fromString("b7802eb8-4a88-481e-9fb2-75924c2bb0be");
+        source.setActiveSpiritWolfId(spiritWolf);
         source.tick();
 
         PlayerSpellData clone = new PlayerSpellData();
@@ -139,6 +187,7 @@ public class PlayerSpellDataTest {
         assertNull(clone.getActiveSpell());
         assertEquals(0, clone.getActiveTicks());
         assertEquals(0, clone.getScrollCooldown());
+        assertEquals(spiritWolf, clone.getActiveSpiritWolfId());
     }
 
     @Test

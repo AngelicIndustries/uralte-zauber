@@ -2,9 +2,11 @@ package org.fentanylsolutions.uraltezauber.client.particle;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySnowGolemMinion;
+import org.fentanylsolutions.uraltezauber.common.entity.EntitySpiritWolf;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -47,6 +49,44 @@ public final class MinionEffects {
         double y = minion.boundingBox.minY + world.rand.nextDouble() * minion.height;
         double z = minion.posZ + (world.rand.nextDouble() - 0.5) * minion.width;
         world.spawnParticle("snowshovel", x, y, z, 0, 0.015, 0);
+    }
+
+    public static void spawnSpiritWolfAppearance(EntitySpiritWolf wolf) {
+        IIcon[] sparkleIcons = MagicMissileEffects.sparkleIcons();
+        if (sparkleIcons[0] == null) {
+            return;
+        }
+        World world = wolf.worldObj;
+        for (int index = 0; index < 15; index++) {
+            double x = wolf.posX + (world.rand.nextFloat() - 0.5) * wolf.width;
+            double y = wolf.posY + wolf.height * world.rand.nextFloat() + 0.2;
+            double z = wolf.posZ + (world.rand.nextFloat() - 0.5) * wolf.width;
+            Minecraft.getMinecraft().effectRenderer.addEffect(
+                new EntityMagicSparkleFX(
+                    world,
+                    x,
+                    y,
+                    z,
+                    0,
+                    0,
+                    0,
+                    48 + world.rand.nextInt(13),
+                    sparkleIcons,
+                    0.8F,
+                    0.8F,
+                    1,
+                    0.8F,
+                    0.8F,
+                    1));
+        }
+    }
+
+    public static void spawnSpiritWolfAmbient(EntitySpiritWolf wolf) {
+        World world = wolf.worldObj;
+        double x = wolf.posX + (world.rand.nextFloat() - 0.5) * wolf.width;
+        double y = wolf.posY + wolf.height * world.rand.nextFloat() + 0.2;
+        double z = wolf.posZ + (world.rand.nextFloat() - 0.5) * wolf.width;
+        Minecraft.getMinecraft().effectRenderer.addEffect(new EntitySpiritDustFX(world, x, y, z));
     }
 
     public static void spawnSnowTransitionParticle(EntitySnowGolemMinion minion) {

@@ -35,7 +35,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     public static final String IDENTIFIER = UralteZauber.MODID + ":player_data";
 
     static final String NBT_KEY = "UralteZauberPlayer";
-    public static final int DATA_VERSION = 3;
+    public static final int DATA_VERSION = 4;
     static final int RECENT_SPELL_LIMIT = 5;
     static final int ALLY_LIMIT = 1024;
     public static final int TRANSPORTATION_DESTINATION_LIMIT = 4;
@@ -43,6 +43,8 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
 
     private static final int LEGACY_DATA_VERSION = 1;
     private static final int RECENT_SPELL_DATA_VERSION = 2;
+    private static final int TRANSPORTATION_DATA_VERSION = 3;
+    private static final int SPIRIT_WOLF_DATA_VERSION = 4;
     private static final String VERSION_KEY = "version";
     private static final String DISCOVERED_KEY = "discovered";
     private static final String ALLIES_KEY = "allies";
@@ -60,6 +62,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private static final String DESTINATION_X_KEY = "x";
     private static final String DESTINATION_Y_KEY = "y";
     private static final String DESTINATION_Z_KEY = "z";
+    private static final String ACTIVE_SPIRIT_WOLF_KEY = "activeSpiritWolf";
 
     private final Set<ResourceLocation> discoveredSpells = new LinkedHashSet<>();
     private final Set<UUID> allies = new LinkedHashSet<>();
@@ -72,6 +75,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private int activeTicks;
     private int scrollCooldownTicks;
     private int transportationCountdown;
+    private UUID activeSpiritWolfId;
 
     public static void register(EntityPlayer player) {
         if (get(player) == null) {
@@ -311,6 +315,28 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         return true;
     }
 
+    /**
+     * Returns the one spirit wolf currently assigned to this player, or
+     * {@code null}. This is deliberately a single bounded reference rather
+     * than a history of summoned entities.
+     */
+    public UUID getActiveSpiritWolfId() {
+        return activeSpiritWolfId;
+    }
+
+    public boolean setActiveSpiritWolfId(UUID wolfId) {
+        boolean changed = !Objects.equals(activeSpiritWolfId, wolfId);
+        activeSpiritWolfId = wolfId;
+        syncIfChanged(changed);
+        return changed;
+    }
+
+    /** Clears the active reference only when it still points at this wolf. */
+    public boolean clearActiveSpiritWolfId(UUID wolfId) {
+        Objects.requireNonNull(wolfId, "wolfId");
+        return Objects.equals(activeSpiritWolfId, wolfId) && setActiveSpiritWolfId(null);
+    }
+
     public int getTransportationCountdown() {
         return transportationCountdown;
     }
@@ -377,6 +403,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         recentSpells.addAll(source.recentSpells);
         transportationDestinations.addAll(source.transportationDestinations);
         highestTierReached = source.highestTierReached;
+        activeSpiritWolfId = source.activeSpiritWolfId;
     }
 
     NBTTagCompound writePersistentData() {
@@ -388,6 +415,12 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         setTagIfNotEmpty(data, TRANSPORTATION_DESTINATIONS_KEY, writeTransportationDestinations());
         if (highestTierReached != SpellTier.NOVICE) {
             data.setString(HIGHEST_TIER_KEY, highestTierReached.getSerializedName());
+        }
+        if (activeSpiritWolfId != null) {
+            NBTTagCompound wolf = new NBTTagCompound();
+            wolf.setLong(UUID_MOST_KEY, activeSpiritWolfId.getMostSignificantBits());
+            wolf.setLong(UUID_LEAST_KEY, activeSpiritWolfId.getLeastSignificantBits());
+            data.setTag(ACTIVE_SPIRIT_WOLF_KEY, wolf);
         }
         return data;
     }
@@ -418,8 +451,15 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
             readRecent(data.getTagList(RECENT_KEY, NBT.TAG_COMPOUND), spells);
             highestTierReached = readTier(data.getString(HIGHEST_TIER_KEY));
         }
-        if (version >= DATA_VERSION) {
+        if (version >= TRANSPORTATION_DATA_VERSION) {
             readTransportationDestinations(data.getTagList(TRANSPORTATION_DESTINATIONS_KEY, NBT.TAG_COMPOUND));
+        }
+        if (version >= SPIRIT_WOLF_DATA_VERSION && data.hasKey(ACTIVE_SPIRIT_WOLF_KEY, NBT.TAG_COMPOUND)) {
+            NBTTagCompound wolf = data.getCompoundTag(ACTIVE_SPIRIT_WOLF_KEY);
+            UUID wolfId = new UUID(wolf.getLong(UUID_MOST_KEY), wolf.getLong(UUID_LEAST_KEY));
+            if (wolfId.getMostSignificantBits() != 0 || wolfId.getLeastSignificantBits() != 0) {
+                activeSpiritWolfId = wolfId;
+            }
         }
     }
 
@@ -443,6 +483,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         activeTicks = 0;
         scrollCooldownTicks = 0;
         transportationCountdown = 0;
+        activeSpiritWolfId = null;
     }
 
     void clearTransientState() {

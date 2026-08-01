@@ -71,6 +71,7 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderPocketFurnace;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSigil;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSkeletonMinion;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSnowGolemMinion;
+import org.fentanylsolutions.uraltezauber.client.render.RenderSpiritWolf;
 import org.fentanylsolutions.uraltezauber.client.render.RenderZombieMinion;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenchRenderer;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityMagicLightRenderer;
@@ -96,6 +97,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntitySmokeBomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySnowGolemMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySparkBomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpellSnowball;
+import org.fentanylsolutions.uraltezauber.common.entity.EntitySpiritWolf;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityThunderbolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityZombieMinion;
 import org.fentanylsolutions.uraltezauber.common.network.NetworkProtocol;
@@ -235,6 +237,7 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntitySkeletonMinion.class, new RenderSkeletonMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntitySkeletonMinionArrow.class, new RenderArrow());
         RenderingRegistry.registerEntityRenderingHandler(EntitySnowGolemMinion.class, new RenderSnowGolemMinion());
+        RenderingRegistry.registerEntityRenderingHandler(EntitySpiritWolf.class, new RenderSpiritWolf());
         RenderingRegistry.registerEntityRenderingHandler(EntityBubble.class, new RenderBubble());
         RenderingRegistry.registerEntityRenderingHandler(EntityLightningArcFX.class, new RenderLightningArc());
         RenderingRegistry.registerEntityRenderingHandler(EntityHealBuffFX.class, new RenderHealBuff());
@@ -411,6 +414,16 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void spawnSnowGolemTransition(EntitySnowGolemMinion minion, boolean arrival) {
         MinionEffects.spawnSnowTransition(minion, arrival);
+    }
+
+    @Override
+    public void spawnSpiritWolfAppearance(EntitySpiritWolf wolf) {
+        MinionEffects.spawnSpiritWolfAppearance(wolf);
+    }
+
+    @Override
+    public void spawnSpiritWolfAmbientParticle(EntitySpiritWolf wolf) {
+        MinionEffects.spawnSpiritWolfAmbient(wolf);
     }
 
     @Override

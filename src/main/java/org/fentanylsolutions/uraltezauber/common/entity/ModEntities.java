@@ -31,6 +31,7 @@ public final class ModEntities {
     private static final int SKELETON_MINION_ARROW_ID = 20;
     private static final int BUBBLE_ID = 21;
     private static final int POISON_BOMB_ID = 22;
+    private static final int SPIRIT_WOLF_ID = 23;
 
     public static void register() {
         EntityRegistry.registerModEntity(
@@ -204,6 +205,8 @@ public final class ModEntities {
             64,
             PROJECTILE_UPDATE_FREQUENCY,
             true);
+        EntityRegistry
+            .registerModEntity(EntitySpiritWolf.class, "spirit_wolf", SPIRIT_WOLF_ID, UralteZauber.MODID, 80, 3, false);
     }
 
     private ModEntities() {}

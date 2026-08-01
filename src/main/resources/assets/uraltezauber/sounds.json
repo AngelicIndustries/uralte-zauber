@@ -540,5 +540,17 @@
     "sounds": [
       "minecraft:random/fizz"
     ]
+  },
+  "spell.summon_spirit_wolf": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:conjure_large"
+    ]
+  },
+  "entity.spirit_wolf.vanish": {
+    "category": "neutral",
+    "sounds": [
+      "uraltezauber:conjure_large"
+    ]
   }
 }

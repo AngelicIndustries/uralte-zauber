@@ -29,9 +29,9 @@ import org.junit.Test;
 public class BuiltInSpellCapabilityTest {
 
     private static final Set<ResourceLocation> ENTITY_ONLY = new HashSet<>(
-        Arrays.asList(SpellIds.LEAP, SpellIds.TRANSPORTATION));
+        Arrays.asList(SpellIds.LEAP, SpellIds.TRANSPORTATION, SpellIds.SUMMON_SPIRIT_WOLF));
     private static final Set<ResourceLocation> DISPENSER_UNSUPPORTED = new HashSet<>(
-        Arrays.asList(SpellIds.LEAP, SpellIds.TRANSPORTATION, SpellIds.INTIMIDATE));
+        Arrays.asList(SpellIds.LEAP, SpellIds.TRANSPORTATION, SpellIds.INTIMIDATE, SpellIds.SUMMON_SPIRIT_WOLF));
     private static final Set<ResourceLocation> NPC_UNSUPPORTED = new HashSet<>(
         Arrays.asList(
             SpellIds.SNOWBALL,
@@ -39,7 +39,8 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.LIGHT,
             SpellIds.TRANSPORTATION,
             SpellIds.METAMORPHOSIS,
-            SpellIds.GROWTH_AURA));
+            SpellIds.GROWTH_AURA,
+            SpellIds.SUMMON_SPIRIT_WOLF));
 
     @Test
     public void implementedSpellsMatchOfficialNpcAndDispenserFamilies() {
@@ -113,6 +114,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.BUBBLE, new BubbleBehavior());
         behaviors.put(SpellIds.WHIRLWIND, new WhirlwindBehavior());
         behaviors.put(SpellIds.POISON_BOMB, new PoisonBombBehavior());
+        behaviors.put(SpellIds.SUMMON_SPIRIT_WOLF, new SummonSpiritWolfBehavior());
         return behaviors;
     }
 
