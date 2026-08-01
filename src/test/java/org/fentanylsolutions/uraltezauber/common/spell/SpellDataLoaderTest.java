@@ -26,7 +26,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(44, snapshot.size());
+        Assert.assertEquals(45, snapshot.size());
         SpellDefinition magicMissile = snapshot.require(id("magic_missile"));
         Assert.assertEquals(SpellTier.NOVICE, magicMissile.getTier());
         Assert.assertEquals(SpellElement.MAGIC, magicMissile.getElement());
@@ -699,6 +699,48 @@ public class SpellDataLoaderTest {
         Assert.assertTrue(whirlwind.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(whirlwind.isAvailableFrom(SpellAvailability.COMMANDS));
 
+        SpellDefinition poisonBomb = snapshot.require(id("poison_bomb"));
+        Assert.assertEquals(SpellTier.APPRENTICE, poisonBomb.getTier());
+        Assert.assertEquals(SpellElement.EARTH, poisonBomb.getElement());
+        Assert.assertEquals(15, poisonBomb.getManaCost());
+        Assert.assertEquals(0, poisonBomb.getChargeUpTicks());
+        Assert.assertEquals(25, poisonBomb.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(10),
+            poisonBomb.getBaseProperties()
+                .require(BuiltInSpellProperties.RANGE));
+        Assert.assertEquals(
+            Double.valueOf(5),
+            poisonBomb.getBaseProperties()
+                .require(BuiltInSpellProperties.DIRECT_DAMAGE));
+        Assert.assertEquals(
+            Double.valueOf(3),
+            poisonBomb.getBaseProperties()
+                .require(BuiltInSpellProperties.SPLASH_DAMAGE));
+        Assert.assertEquals(
+            Double.valueOf(3),
+            poisonBomb.getBaseProperties()
+                .require(BuiltInSpellProperties.EFFECT_RADIUS));
+        Assert.assertEquals(
+            Integer.valueOf(120),
+            poisonBomb.getBaseProperties()
+                .require(BuiltInSpellProperties.DIRECT_EFFECT_DURATION));
+        Assert.assertEquals(
+            Integer.valueOf(1),
+            poisonBomb.getBaseProperties()
+                .require(BuiltInSpellProperties.DIRECT_EFFECT_STRENGTH));
+        Assert.assertEquals(
+            Integer.valueOf(100),
+            poisonBomb.getBaseProperties()
+                .require(BuiltInSpellProperties.SPLASH_EFFECT_DURATION));
+        Assert.assertEquals(
+            Integer.valueOf(1),
+            poisonBomb.getBaseProperties()
+                .require(BuiltInSpellProperties.SPLASH_EFFECT_STRENGTH));
+        Assert.assertTrue(poisonBomb.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertTrue(poisonBomb.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertTrue(poisonBomb.isAvailableFrom(SpellAvailability.COMMANDS));
+
         SpellDefinition summonSnowGolem = snapshot.require(id("summon_snow_golem"));
         Assert.assertEquals(SpellTier.APPRENTICE, summonSnowGolem.getTier());
         Assert.assertEquals(SpellElement.ICE, summonSnowGolem.getElement());
@@ -723,7 +765,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("9d5439cee7ffaebe2e6b67cec11a68c200f4250e014342a6c7a5ea9d15939371", first.getHash());
+        Assert.assertEquals("c18e542375c6a39a128377d5b0eb49f24d9a306c3461df18ebc4f1d1b6e0f02f", first.getHash());
     }
 
     @Test

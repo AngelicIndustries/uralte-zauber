@@ -45,6 +45,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.MetamorphosisEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MindTrickEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MinionEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.PocketFurnaceEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.PoisonBombEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.RaySpellEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.SmokeBombEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.SnareEffects;
@@ -88,6 +89,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityPocketFurnace;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityPoisonBomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySkeletonMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySkeletonMinionArrow;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySmokeBomb;
@@ -172,6 +174,9 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(
             EntityFirebomb.class,
             new RenderBomb(new ResourceLocation(UralteZauber.MODID, "textures/items/firebomb.png"), 0.6F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityPoisonBomb.class,
+            new RenderBomb(new ResourceLocation(UralteZauber.MODID, "textures/items/poison_bomb.png"), 0.6F));
         RenderingRegistry.registerEntityRenderingHandler(
             EntitySparkBomb.class,
             new RenderBomb(new ResourceLocation(UralteZauber.MODID, "textures/items/spark_bomb.png"), 0.6F));
@@ -523,6 +528,8 @@ public class ClientProxy extends CommonProxy {
                     SmokeBombEffects.spawn(x, y, z, blastMultiplier);
                 } else if (SpellIds.FIREBOMB.equals(effectId)) {
                     FirebombEffects.spawn(x, y, z, blastMultiplier);
+                } else if (SpellIds.POISON_BOMB.equals(effectId)) {
+                    PoisonBombEffects.spawn(x, y, z, blastMultiplier);
                 } else if (SpellIds.SPARK_BOMB.equals(effectId)) {
                     SparkBombEffects.spawn(x, y, z, blastMultiplier, secondaryTargetIds);
                 } else if (SpellIds.LIGHTNING_SIGIL.equals(effectId)) {

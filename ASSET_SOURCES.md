@@ -57,6 +57,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/entity/light/flare.png`, `textures/entity/light/ray.png` | Matching files under `common/src/main/resources/assets/ebwizardry/textures/entity/light/` | Namespace/path only |
 | `textures/items/smoke_bomb.png` | `common/src/main/resources/assets/ebwizardry/textures/item/smoke_bomb.png` | Namespace/path only |
 | `textures/items/firebomb.png` | `common/src/main/resources/assets/ebwizardry/textures/item/firebomb.png` | Namespace/path only |
+| `textures/items/poison_bomb.png` | `common/src/main/resources/assets/ebwizardry/textures/item/poison_bomb.png` | Namespace/path only; SHA-256 `bdb43a8c2379a8a7d2dd8d84172e73f50f3d29c5f2a3f12aa9a609963b73a040` |
 | `textures/entity/summon_overlay/summon_overlay_0.png` through `textures/entity/summon_overlay/summon_overlay_18.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/summon_overlay/summon_overlay_0.png` through `common/src/main/resources/assets/ebwizardry/textures/entity/summon_overlay/summon_overlay_18.png` | Namespace/path only |
 | `textures/blocks/particle/sparkle_0.png` through `textures/blocks/particle/sparkle_10.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/sparkle_0.png` through `common/src/main/resources/assets/ebwizardry/textures/particle/sparkle_10.png` | Namespace plus 1.7 block-atlas path |
 | `textures/particle/buff.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/buff.png` | Namespace/path only |
@@ -105,6 +106,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/spells/growth_aura.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/growth_aura.png` | Namespace/path only; SHA-256 `fe14b5deb9ec4ce93841504d8cd68041afaf4406866ee28ab24edeaf7eea7bd9` |
 | `textures/spells/bubble.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/bubble.png` | Namespace/path only; SHA-256 `aee90e1d98706efb50ec701d948465176dea185c780b7ab4fa6399fe3bd2081c` |
 | `textures/spells/whirlwind.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/whirlwind.png` | Namespace/path only; SHA-256 `9ac54f3c695cfc1d587bb22577ec96bfcbd225f5052c36d69c6b0f5aea76dd0a` |
+| `textures/spells/poison_bomb.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/poison_bomb.png` | Namespace/path only; SHA-256 `50763f12dc466e23f06443f50c706326bf622750484531bc648a4cd9809ef1e4` |
 | `textures/spells/firebolt.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/firebolt.png` | Namespace/path only |
 | `textures/entity/firebolt.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/firebolt.png` | Namespace/path only |
 | `textures/spells/pocket_furnace.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/pocket_furnace.png` | Namespace/path only |

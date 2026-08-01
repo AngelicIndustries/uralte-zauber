@@ -31,6 +31,12 @@ public final class ModRecipes {
             Items.glass_bottle,
             Items.gunpowder);
         GameRegistry.addShapelessRecipe(
+            new ItemStack(ModItems.POISON_BOMB, 3),
+            Items.spider_eye,
+            Items.spider_eye,
+            Items.glass_bottle,
+            Items.gunpowder);
+        GameRegistry.addShapelessRecipe(
             new ItemStack(ModItems.SPARK_BOMB, 3),
             ModItems.MAGIC_CRYSTAL.createStack(SpellElement.LIGHTNING),
             ModItems.MAGIC_CRYSTAL.createStack(SpellElement.LIGHTNING),

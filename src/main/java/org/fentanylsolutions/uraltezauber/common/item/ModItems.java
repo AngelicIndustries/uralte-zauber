@@ -52,6 +52,7 @@ public final class ModItems {
     public static final ItemMagicCrystal MAGIC_CRYSTAL = new ItemMagicCrystal();
     public static final Item GRAND_CRYSTAL = new ItemGrandCrystal();
     public static final ItemFirebomb FIREBOMB = new ItemFirebomb();
+    public static final ItemPoisonBomb POISON_BOMB = new ItemPoisonBomb();
     public static final ItemSparkBomb SPARK_BOMB = new ItemSparkBomb();
     public static final ItemArtefact CHARM_LIGHT = new ItemArtefact(
         "charm_light",
@@ -106,6 +107,7 @@ public final class ModItems {
         GameRegistry.registerItem(MAGIC_CRYSTAL, "magic_crystal");
         GameRegistry.registerItem(GRAND_CRYSTAL, "grand_crystal");
         GameRegistry.registerItem(FIREBOMB, "firebomb");
+        GameRegistry.registerItem(POISON_BOMB, "poison_bomb");
         GameRegistry.registerItem(SPARK_BOMB, "spark_bomb");
         GameRegistry.registerItem(CHARM_LIGHT, "charm_light");
         GameRegistry.registerItem(CHARM_TRANSPORTATION, "charm_transportation");

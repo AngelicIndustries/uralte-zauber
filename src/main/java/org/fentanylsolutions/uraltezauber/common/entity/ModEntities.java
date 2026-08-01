@@ -30,6 +30,7 @@ public final class ModEntities {
     private static final int SKELETON_MINION_ID = 19;
     private static final int SKELETON_MINION_ARROW_ID = 20;
     private static final int BUBBLE_ID = 21;
+    private static final int POISON_BOMB_ID = 22;
 
     public static void register() {
         EntityRegistry.registerModEntity(
@@ -195,6 +196,14 @@ public final class ModEntities {
             PROJECTILE_UPDATE_FREQUENCY,
             true);
         EntityRegistry.registerModEntity(EntityBubble.class, "bubble", BUBBLE_ID, UralteZauber.MODID, 160, 3, false);
+        EntityRegistry.registerModEntity(
+            EntityPoisonBomb.class,
+            "poison_bomb",
+            POISON_BOMB_ID,
+            UralteZauber.MODID,
+            64,
+            PROJECTILE_UPDATE_FREQUENCY,
+            true);
     }
 
     private ModEntities() {}

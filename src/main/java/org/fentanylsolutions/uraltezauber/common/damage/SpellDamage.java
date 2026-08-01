@@ -161,6 +161,19 @@ public final class SpellDamage {
         return attack(owner, target, damage, amount);
     }
 
+    /**
+     * Applies typed projectile damage without the shared elemental-immunity
+     * veto. This exists for official mechanics where immunity blocks a
+     * secondary effect but deliberately does not block the direct impact.
+     * Alliance and protection checks are still enforced.
+     */
+    public static boolean attackIndirectProjectileIgnoringImmunity(ResourceLocation spellId, Entity immediateSource,
+        Entity caster, Entity target, float amount, SpellDamageType type) {
+        OwnerIdentity owner = SpellOwnership.resolve(caster);
+        DamageSource damage = indirectProjectileSource(spellId, immediateSource, caster, type);
+        return attack(owner, target, damage, amount, false);
+    }
+
     public static boolean attackMinionProjectile(ResourceLocation spellId, Entity immediateSource, Entity minion,
         OwnerIdentity owner, Entity target, float amount, SpellDamageType type) {
         Objects.requireNonNull(immediateSource, "immediateSource");
@@ -198,6 +211,11 @@ public final class SpellDamage {
     }
 
     private static boolean attack(OwnerIdentity owner, Entity target, DamageSource source, float amount) {
+        return attack(owner, target, source, amount, true);
+    }
+
+    private static boolean attack(OwnerIdentity owner, Entity target, DamageSource source, float amount,
+        boolean respectImmunity) {
         Objects.requireNonNull(target, "target");
         if (target.worldObj == null || target.worldObj.isRemote
             || amount <= 0
@@ -205,7 +223,8 @@ public final class SpellDamage {
             || Float.isInfinite(amount)) {
             return false;
         }
-        if (source instanceof ISpellDamageSource spellSource && isImmune(spellSource.getSpellDamageType(), target)) {
+        if (respectImmunity && source instanceof ISpellDamageSource spellSource
+            && isImmune(spellSource.getSpellDamageType(), target)) {
             return false;
         }
         if (!canAffect(owner, target)) {

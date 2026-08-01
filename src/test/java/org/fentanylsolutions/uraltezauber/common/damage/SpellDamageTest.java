@@ -101,6 +101,26 @@ public class SpellDamageTest {
         assertEquals(target.getMaxHealth(), target.getHealth(), 0);
     }
 
+    @Test
+    public void explicitImpactPathBypassesOnlyElementalImmunity() {
+        TestWorld world = new TestWorld();
+        EntityZombie caster = new EntityZombie(world);
+        EntityZombie projectile = new EntityZombie(world);
+        PoisonImmuneZombie target = new PoisonImmuneZombie(world);
+
+        assertFalse(
+            SpellDamage.attackIndirectProjectile(SPELL_ID, projectile, caster, target, 6, SpellDamageType.POISON));
+        assertTrue(
+            SpellDamage.attackIndirectProjectileIgnoringImmunity(
+                SPELL_ID,
+                projectile,
+                caster,
+                target,
+                6,
+                SpellDamageType.POISON));
+        assertEquals(6, target.lastDamage, 0);
+    }
+
     private static final class DummyEntity extends Entity {
 
         private DummyEntity() {
@@ -115,6 +135,21 @@ public class SpellDamageTest {
 
         @Override
         protected void writeEntityToNBT(NBTTagCompound compound) {}
+    }
+
+    private static final class PoisonImmuneZombie extends EntityZombie {
+
+        private float lastDamage;
+
+        private PoisonImmuneZombie(World world) {
+            super(world);
+        }
+
+        @Override
+        public boolean attackEntityFrom(DamageSource source, float amount) {
+            lastDamage = amount;
+            return true;
+        }
     }
 
     private static final class TestWorld extends World {

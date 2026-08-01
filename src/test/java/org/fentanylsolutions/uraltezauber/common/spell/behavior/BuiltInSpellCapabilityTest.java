@@ -112,6 +112,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.GROWTH_AURA, new GrowthAuraBehavior());
         behaviors.put(SpellIds.BUBBLE, new BubbleBehavior());
         behaviors.put(SpellIds.WHIRLWIND, new WhirlwindBehavior());
+        behaviors.put(SpellIds.POISON_BOMB, new PoisonBombBehavior());
         return behaviors;
     }
 

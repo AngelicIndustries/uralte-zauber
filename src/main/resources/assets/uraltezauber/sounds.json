@@ -461,6 +461,32 @@
       "uraltezauber:combust"
     ]
   },
+  "spell.poison_bomb": {
+    "category": "player",
+    "sounds": [
+      "minecraft:random/bow"
+    ]
+  },
+  "entity.poison_bomb.throw": {
+    "category": "player",
+    "sounds": [
+      "minecraft:random/bow"
+    ]
+  },
+  "entity.poison_bomb.smash": {
+    "category": "neutral",
+    "sounds": [
+      "minecraft:random/glass1",
+      "minecraft:random/glass2",
+      "minecraft:random/glass3"
+    ]
+  },
+  "entity.poison_bomb.poison": {
+    "category": "neutral",
+    "sounds": [
+      "minecraft:random/fizz"
+    ]
+  },
   "spell.fire_sigil": {
     "category": "player",
     "sounds": [

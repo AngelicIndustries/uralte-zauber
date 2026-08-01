@@ -38,6 +38,10 @@ public final class BuiltInSpellProperties {
     public static final SpellPropertyKey<Integer> ITEMS_SMELTED = positiveInteger("items_smelted");
     public static final SpellPropertyKey<Integer> COOK_TIME = positiveInteger("cook_time");
     public static final SpellPropertyKey<Integer> SECONDARY_MAX_TARGETS = nonNegativeInteger("secondary_max_targets");
+    public static final SpellPropertyKey<Integer> DIRECT_EFFECT_DURATION = nonNegativeInteger("direct_effect_duration");
+    public static final SpellPropertyKey<Integer> DIRECT_EFFECT_STRENGTH = nonNegativeInteger("direct_effect_strength");
+    public static final SpellPropertyKey<Integer> SPLASH_EFFECT_DURATION = nonNegativeInteger("splash_effect_duration");
+    public static final SpellPropertyKey<Integer> SPLASH_EFFECT_STRENGTH = nonNegativeInteger("splash_effect_strength");
 
     public static SpellPropertyRegistry createRegistry() {
         SpellPropertyRegistry registry = new SpellPropertyRegistry();
@@ -68,6 +72,10 @@ public final class BuiltInSpellProperties {
         registry.register(ITEMS_SMELTED);
         registry.register(COOK_TIME);
         registry.register(SECONDARY_MAX_TARGETS);
+        registry.register(DIRECT_EFFECT_DURATION);
+        registry.register(DIRECT_EFFECT_STRENGTH);
+        registry.register(SPLASH_EFFECT_DURATION);
+        registry.register(SPLASH_EFFECT_STRENGTH);
         return registry;
     }
 

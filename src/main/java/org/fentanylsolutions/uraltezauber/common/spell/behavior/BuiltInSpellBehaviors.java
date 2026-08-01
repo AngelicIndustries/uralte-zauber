@@ -49,6 +49,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.GROWTH_AURA, new GrowthAuraBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.BUBBLE, new BubbleBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.WHIRLWIND, new WhirlwindBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.POISON_BOMB, new PoisonBombBehavior());
     }
 
     private BuiltInSpellBehaviors() {}
