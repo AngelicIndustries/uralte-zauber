@@ -221,6 +221,15 @@
       "minecraft:mob/wither/hurt4"
     ]
   },
+  "spell.intimidate": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/enderdragon/growl1",
+      "minecraft:mob/enderdragon/growl2",
+      "minecraft:mob/enderdragon/growl3",
+      "minecraft:mob/enderdragon/growl4"
+    ]
+  },
   "spell.summon_snow_golem": {
     "category": "player",
     "sounds": [

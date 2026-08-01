@@ -99,6 +99,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/spells/summon_skeleton.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/summon_skeleton.png` | Namespace/path only |
 | `textures/spells/metamorphosis.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/metamorphosis.png` | Namespace/path only |
 | `textures/spells/wither.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/wither.png` | Namespace/path only |
+| `textures/spells/intimidate.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/intimidate.png` | Namespace/path only |
 | `textures/spells/firebolt.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/firebolt.png` | Namespace/path only |
 | `textures/entity/firebolt.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/firebolt.png` | Namespace/path only |
 | `textures/spells/pocket_furnace.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/pocket_furnace.png` | Namespace/path only |
@@ -127,6 +128,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `sounds/chargeup.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/chargeup.ogg` | Namespace/path only |
 | `textures/gui/potion_icons/frost.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/frost.png` | Namespace/path only |
 | `textures/gui/potion_icons/mind_trick.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/mind_trick.png` | Namespace/path only |
+| `textures/gui/potion_icons/fear.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/fear.png` | Namespace/path only |
 | `sounds/effect1.ogg`, `sounds/effect2.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/effect1.ogg`, `common/src/main/resources/assets/ebwizardry/sounds/effect2.ogg` | Namespace/path only |
 | `sounds/combust.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/combust.ogg` | Namespace/path only |
 

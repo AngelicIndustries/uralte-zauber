@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "uraltezauber:intimidate",
+  "behavior": "uraltezauber:intimidate",
+  "enabled": {
+    "book": true,
+    "scroll": true,
+    "wands": true,
+    "npcs": true,
+    "dispensers": false,
+    "commands": true,
+    "treasure": true,
+    "trades": true,
+    "looting": true
+  },
+  "tier": "apprentice",
+  "element": "necromancy",
+  "type": "alteration",
+  "cost": 20,
+  "chargeup": 0,
+  "cooldown": 100,
+  "base_properties": {
+    "effect_radius": 8,
+    "effect_duration": 600,
+    "effect_strength": 0
+  }
+}

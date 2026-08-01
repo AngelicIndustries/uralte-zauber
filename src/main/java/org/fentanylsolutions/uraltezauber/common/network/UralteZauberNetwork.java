@@ -156,6 +156,12 @@ public final class UralteZauberNetwork {
             new NetworkRegistry.TargetPoint(entity.worldObj.provider.dimensionId, x, y, z, 32));
     }
 
+    public static void sendSpellEntityEffectAt(ResourceLocation effectId, double x, double y, double z, int dimension) {
+        CHANNEL.sendToAllAround(
+            new PacketSpellEntityEffect(effectId, 0, x, y, z),
+            new NetworkRegistry.TargetPoint(dimension, x, y, z, 32));
+    }
+
     public static void sendBombEffect(ResourceLocation effectId, Entity entity, float blastMultiplier) {
         sendBombEffect(effectId, entity, blastMultiplier, java.util.Collections.emptyList());
     }

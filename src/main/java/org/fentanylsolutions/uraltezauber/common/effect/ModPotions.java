@@ -8,6 +8,7 @@ public final class ModPotions {
 
     public static PotionFrost frost;
     public static PotionMagicEffect mindTrick;
+    public static PotionMagicEffect fear;
 
     public static void register() {
         int id = requireAvailable("Frostbite", "frostPotionId", GameplayConfig.frostPotionId);
@@ -20,6 +21,14 @@ public final class ModPotions {
             0x601683,
             "potion.uraltezauber.mind_trick",
             "textures/gui/potion_icons/mind_trick.png");
+
+        id = requireAvailable("Fear", "fearPotionId", GameplayConfig.fearPotionId);
+        fear = new PotionMagicEffect(
+            id,
+            true,
+            0xbd0100,
+            "potion.uraltezauber.fear",
+            "textures/gui/potion_icons/fear.png");
     }
 
     private static int requireAvailable(String effectName, String configField, int id) {

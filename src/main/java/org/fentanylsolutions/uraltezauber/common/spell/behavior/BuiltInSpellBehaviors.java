@@ -43,6 +43,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.SUMMON_SKELETON, new SummonSkeletonBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.METAMORPHOSIS, new MetamorphosisBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.WITHER, new WitherBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.INTIMIDATE, new IntimidateBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

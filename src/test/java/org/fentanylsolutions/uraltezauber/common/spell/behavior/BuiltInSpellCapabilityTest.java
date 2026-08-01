@@ -30,6 +30,8 @@ public class BuiltInSpellCapabilityTest {
 
     private static final Set<ResourceLocation> ENTITY_ONLY = new HashSet<>(
         Arrays.asList(SpellIds.LEAP, SpellIds.TRANSPORTATION));
+    private static final Set<ResourceLocation> DISPENSER_UNSUPPORTED = new HashSet<>(
+        Arrays.asList(SpellIds.LEAP, SpellIds.TRANSPORTATION, SpellIds.INTIMIDATE));
     private static final Set<ResourceLocation> NPC_UNSUPPORTED = new HashSet<>(
         Arrays
             .asList(SpellIds.SNOWBALL, SpellIds.LEAP, SpellIds.LIGHT, SpellIds.TRANSPORTATION, SpellIds.METAMORPHOSIS));
@@ -51,7 +53,7 @@ public class BuiltInSpellCapabilityTest {
                 behavior.supportsCast(entity, SpellCastSource.NPC));
             assertEquals(
                 id + " dispenser capability",
-                !ENTITY_ONLY.contains(id),
+                !DISPENSER_UNSUPPORTED.contains(id),
                 behavior.supportsCast(position, SpellCastSource.DISPENSER));
             assertEquals(
                 id + " positional command capability",
@@ -99,6 +101,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.SUMMON_SKELETON, new SummonSkeletonBehavior());
         behaviors.put(SpellIds.METAMORPHOSIS, new MetamorphosisBehavior());
         behaviors.put(SpellIds.WITHER, new WitherBehavior());
+        behaviors.put(SpellIds.INTIMIDATE, new IntimidateBehavior());
         return behaviors;
     }
 

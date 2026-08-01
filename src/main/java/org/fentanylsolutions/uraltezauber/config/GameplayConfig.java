@@ -81,6 +81,12 @@ public final class GameplayConfig {
     @Config.RequiresMcRestart
     public static int mindTrickPotionId = 181;
 
+    @Config.Comment("Numeric potion ID reserved for the Fear effect.")
+    @Config.DefaultInt(182)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int fearPotionId = 182;
+
     @Config.Comment("Fraction of movement speed removed by each level of Frostbite.")
     @Config.DefaultDouble(0.5)
     @Config.RangeDouble(min = 0, max = 1)
