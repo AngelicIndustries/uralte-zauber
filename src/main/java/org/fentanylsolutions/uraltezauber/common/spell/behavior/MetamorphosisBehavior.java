@@ -9,6 +9,7 @@ import org.fentanylsolutions.uraltezauber.api.metamorphosis.MetamorphosisForm;
 import org.fentanylsolutions.uraltezauber.api.metamorphosis.MetamorphosisRegistry;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
+import org.fentanylsolutions.uraltezauber.common.compat.etfuturum.EtFuturumAssets;
 import org.fentanylsolutions.uraltezauber.common.metamorphosis.MetamorphosisTransformer;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellProtections;
@@ -16,7 +17,7 @@ import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 
 public final class MetamorphosisBehavior extends RaySpellBehavior {
 
-    private static final String CAST_SOUND = UralteZauber.MODID + ":spell.metamorphosis";
+    private static final String FALLBACK_CAST_SOUND = UralteZauber.MODID + ":spell.metamorphosis";
     private static final float CAST_SOUND_VOLUME = 0.5F;
     private static final float CAST_SOUND_PITCH = 1;
 
@@ -65,6 +66,10 @@ public final class MetamorphosisBehavior extends RaySpellBehavior {
 
     @Override
     protected void afterSuccessfulCast(SpellCastContext context, SpellRayTrace trace) {
-        SpellBehaviorEffects.playSound(context, CAST_SOUND, CAST_SOUND_VOLUME, CAST_SOUND_PITCH);
+        SpellBehaviorEffects.playSound(
+            context,
+            EtFuturumAssets.soundOrFallback(EtFuturumAssets.ILLUSIONER_PREPARE_MIRROR, FALLBACK_CAST_SOUND),
+            CAST_SOUND_VOLUME,
+            CAST_SOUND_PITCH);
     }
 }

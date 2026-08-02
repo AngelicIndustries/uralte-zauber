@@ -8,13 +8,14 @@ import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
+import org.fentanylsolutions.uraltezauber.common.compat.etfuturum.EtFuturumAssets;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningArrow;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
 
 /** Official straight, one-second Lightning Arrow for every directed cast origin. */
 public final class LightningArrowBehavior implements SpellBehavior {
 
-    private static final String CAST_SOUND = UralteZauber.MODID + ":spell.lightning_arrow";
+    private static final String FALLBACK_CAST_SOUND = UralteZauber.MODID + ":spell.lightning_arrow";
     private static final float CAST_SOUND_VOLUME = 1;
     private static final float CAST_SOUND_PITCH = 1.45F;
     private static final float CAST_SOUND_PITCH_VARIATION = 0.3F;
@@ -59,7 +60,11 @@ public final class LightningArrowBehavior implements SpellBehavior {
             .spawnEntityInWorld(arrow);
         if (spawned) {
             float pitch = CAST_SOUND_PITCH + CAST_SOUND_PITCH_VARIATION * (context.getWorld().rand.nextFloat() - 0.5F);
-            SpellBehaviorEffects.playSound(context, CAST_SOUND, CAST_SOUND_VOLUME, pitch);
+            SpellBehaviorEffects.playSound(
+                context,
+                EtFuturumAssets.soundOrFallback(EtFuturumAssets.EVOKER_CAST_SPELL, FALLBACK_CAST_SOUND),
+                CAST_SOUND_VOLUME,
+                pitch);
         }
         return spawned;
     }

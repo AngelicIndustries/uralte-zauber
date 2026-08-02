@@ -9,6 +9,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
+import org.fentanylsolutions.uraltezauber.common.compat.etfuturum.EtFuturumAssets;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityPocketFurnace;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellProtections;
 import org.fentanylsolutions.uraltezauber.common.spell.PocketFurnaceStats;
@@ -16,7 +17,7 @@ import org.fentanylsolutions.uraltezauber.common.spell.PocketFurnaceStats;
 /** Places Uralte Zauber's explicit dropped-item Pocket Furnace construct. */
 public final class PocketFurnaceBehavior extends RaySpellBehavior {
 
-    private static final String CAST_SOUND = UralteZauber.MODID + ":spell.pocket_furnace";
+    private static final String FALLBACK_CAST_SOUND = UralteZauber.MODID + ":spell.pocket_furnace";
 
     @Override
     protected boolean onEntityHit(SpellCastContext context, SpellRayTrace trace, Entity target) {
@@ -69,6 +70,10 @@ public final class PocketFurnaceBehavior extends RaySpellBehavior {
 
     @Override
     protected void afterSuccessfulCast(SpellCastContext context, SpellRayTrace trace) {
-        SpellBehaviorEffects.playSound(context, CAST_SOUND, 1, 1);
+        SpellBehaviorEffects.playSound(
+            context,
+            EtFuturumAssets.soundOrFallback(EtFuturumAssets.FURNACE_FIRE_CRACKLE, FALLBACK_CAST_SOUND),
+            1,
+            1);
     }
 }

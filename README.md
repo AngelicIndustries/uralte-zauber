@@ -24,7 +24,7 @@ Uralte Zauber is an unofficial, reimagining of Electroblob's Wizardry for Minecr
 
 Optional [ServerUtilities](https://github.com/GTNewHorizons/ServerUtilities) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/serverutilities-gtnh) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/serverutilities-gtnh) [![git](images/icons/git.png)](https://github.com/GTNewHorizons/ServerUtilities) integration makes spells respect its teams, PvP settings, safe spawn, and claimed-chunk permissions.
 
-Optional [Et Futurum Requiem](https://github.com/GTNewHorizons/Et-Futurum-Requiem) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/et-futurum-requiem) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/et-futurum-requiem) [![git](images/icons/git.png)](https://github.com/GTNewHorizons/Et-Futurum-Requiem) integration adds Husk and Stray forms to Metamorphosis.
+Optional [Et Futurum Requiem](https://github.com/GTNewHorizons/Et-Futurum-Requiem) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/et-futurum-requiem) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/et-futurum-requiem) [![git](images/icons/git.png)](https://github.com/GTNewHorizons/Et-Futurum-Requiem) integration restores post-1.7 vanilla spell sounds and adds Husk and Stray forms to Metamorphosis.
 
 ## Building
 

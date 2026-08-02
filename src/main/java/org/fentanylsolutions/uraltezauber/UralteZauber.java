@@ -2,12 +2,14 @@ package org.fentanylsolutions.uraltezauber;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.fentanylsolutions.uraltezauber.common.compat.etfuturum.EtFuturumAssets;
 import org.fentanylsolutions.uraltezauber.config.DebugConfig;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.SidedProxy;
+import cpw.mods.fml.common.event.FMLConstructionEvent;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
@@ -40,6 +42,11 @@ public class UralteZauber {
         clientSide = MODGROUP + "." + MODID + ".ClientProxy",
         serverSide = MODGROUP + "." + MODID + ".CommonProxy")
     public static CommonProxy proxy;
+
+    @Mod.EventHandler
+    public void construction(FMLConstructionEvent event) {
+        EtFuturumAssets.registerSoundAssets();
+    }
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {

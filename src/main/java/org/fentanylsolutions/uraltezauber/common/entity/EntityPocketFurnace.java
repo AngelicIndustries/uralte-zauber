@@ -17,6 +17,7 @@ import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
+import org.fentanylsolutions.uraltezauber.common.compat.etfuturum.EtFuturumAssets;
 import org.fentanylsolutions.uraltezauber.common.item.ItemStackConfigMatcher;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellProtections;
 import org.fentanylsolutions.uraltezauber.common.spell.PocketFurnaceStats;
@@ -36,7 +37,7 @@ public final class EntityPocketFurnace extends EntityMagicConstruct {
     private static final int COOKING_WATCHER = 20;
     private static final int CAPACITY_WATCHER = 21;
     private static final byte COMPLETION_STATUS = 42;
-    private static final String COOK_SOUND = "uraltezauber:entity.pocket_furnace.cook";
+    private static final String FALLBACK_COOK_SOUND = "uraltezauber:entity.pocket_furnace.cook";
     private static final String COMPLETE_SOUND = "uraltezauber:entity.pocket_furnace.complete";
     private static final float HEIGHT = 0.35F;
     private static final double ITEM_HEIGHT = 0.85;
@@ -123,7 +124,10 @@ public final class EntityPocketFurnace extends EntityMagicConstruct {
         setCooking(true);
         cookProgress++;
         if (cookProgress % COOK_SOUND_INTERVAL == 0) {
-            playSound(COOK_SOUND, 0.35F, 0.9F + rand.nextFloat() * 0.2F);
+            playSound(
+                EtFuturumAssets.soundOrFallback(EtFuturumAssets.FURNACE_FIRE_CRACKLE, FALLBACK_COOK_SOUND),
+                0.35F,
+                0.9F + rand.nextFloat() * 0.2F);
         }
         if (cookProgress < cookTime) {
             return;
