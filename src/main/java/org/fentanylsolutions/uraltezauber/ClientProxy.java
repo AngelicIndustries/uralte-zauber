@@ -80,6 +80,7 @@ import org.fentanylsolutions.uraltezauber.client.render.SixthSenseOverlay;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenchRenderer;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityMagicLightRenderer;
 import org.fentanylsolutions.uraltezauber.client.render.TransportationMarkers;
+import org.fentanylsolutions.uraltezauber.client.render.WandCastingDiagnostics;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityBubble;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFireSigil;
@@ -152,6 +153,7 @@ public class ClientProxy extends CommonProxy {
         WandHud.init();
         ContinuousSpellSounds.init();
         WandChargeEffects.init();
+        WandCastingDiagnostics.init();
         TransportationMarkers.init();
         MagicLightHighlights.init();
         FirebombShockwaves.init();
@@ -451,9 +453,12 @@ public class ClientProxy extends CommonProxy {
 
     @Override
     public void handleSpellRayEffect(ResourceLocation effectId, Vec3 origin, Vec3 direction, double distance,
-        int targetEntityId) {
+        int casterEntityId, int targetEntityId) {
         Minecraft.getMinecraft()
-            .func_152344_a(() -> RaySpellEffects.spawn(effectId, origin, direction, distance, targetEntityId));
+            .func_152344_a(
+                () -> {
+                    RaySpellEffects.spawn(effectId, origin, direction, distance, casterEntityId, targetEntityId);
+                });
     }
 
     @Override

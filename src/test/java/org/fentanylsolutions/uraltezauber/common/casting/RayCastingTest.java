@@ -103,7 +103,20 @@ public class RayCastingTest {
         assertEquals(targeting.getEnd().xCoord, visual.getEnd().xCoord, 0.000001);
         assertEquals(targeting.getEnd().yCoord, visual.getEnd().yCoord, 0.000001);
         assertEquals(targeting.getEnd().zCoord, visual.getEnd().zCoord, 0.000001);
-        assertEquals(targetOrigin.yCoord - RayCasting.VISUAL_Y_OFFSET, visual.getOrigin().yCoord, 0.000001);
+        Vec3 look = caster.getLookVec()
+            .normalize();
+        assertEquals(
+            targetOrigin.xCoord + look.xCoord * RayCasting.VISUAL_FORWARD_OFFSET,
+            visual.getOrigin().xCoord,
+            0.000001);
+        assertEquals(
+            targetOrigin.yCoord - RayCasting.VISUAL_Y_OFFSET + look.yCoord * RayCasting.VISUAL_FORWARD_OFFSET,
+            visual.getOrigin().yCoord,
+            0.000001);
+        assertEquals(
+            targetOrigin.zCoord + look.zCoord * RayCasting.VISUAL_FORWARD_OFFSET,
+            visual.getOrigin().zCoord,
+            0.000001);
     }
 
     @Test

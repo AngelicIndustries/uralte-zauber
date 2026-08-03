@@ -56,9 +56,10 @@ abstract class ItemWizardWand extends Item implements WandItem {
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
         boolean usesLifecycle = SpellCasting.usesHeldWandLifecycle(stack);
         if (world.isRemote) {
-            if (usesLifecycle) {
-                player.setItemInUse(stack, getMaxItemUseDuration(stack));
-            }
+            // Official 1.12 sets the wand active after every successful cast,
+            // including instant spells. Starting immediately on the client
+            // gives those spells their casting pose without network latency.
+            player.setItemInUse(stack, getMaxItemUseDuration(stack));
             UralteZauberNetwork.requestHeldWandCast(PlayerHandCompat.findHand(player, stack));
         }
         // Backhand treats an unchanged instant-use stack as PASS and would try

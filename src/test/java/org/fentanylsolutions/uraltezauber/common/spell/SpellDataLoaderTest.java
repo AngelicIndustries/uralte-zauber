@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import net.minecraft.util.ResourceLocation;
 
 import org.fentanylsolutions.uraltezauber.api.spell.SpellAvailability;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellCastingAction;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellSnapshot;
@@ -30,6 +31,7 @@ public class SpellDataLoaderTest {
         SpellDefinition magicMissile = snapshot.require(id("magic_missile"));
         Assert.assertEquals(SpellTier.NOVICE, magicMissile.getTier());
         Assert.assertEquals(SpellElement.MAGIC, magicMissile.getElement());
+        Assert.assertEquals(SpellCastingAction.POINT, magicMissile.getCastingAction());
         Assert.assertEquals(5, magicMissile.getManaCost());
         Assert.assertEquals(
             Double.valueOf(3),
@@ -234,6 +236,7 @@ public class SpellDataLoaderTest {
 
         SpellDefinition cureEffects = snapshot.require(id("cure_effects"));
         Assert.assertEquals(SpellTier.APPRENTICE, cureEffects.getTier());
+        Assert.assertEquals(SpellCastingAction.POINT_UP, cureEffects.getCastingAction());
         Assert.assertEquals(10, cureEffects.getChargeUpTicks());
         Assert.assertEquals(25, cureEffects.getManaCost());
 
@@ -251,6 +254,7 @@ public class SpellDataLoaderTest {
         SpellDefinition fireball = snapshot.require(id("fireball"));
         Assert.assertEquals(SpellTier.APPRENTICE, fireball.getTier());
         Assert.assertEquals(SpellElement.FIRE, fireball.getElement());
+        Assert.assertEquals(SpellCastingAction.NONE, fireball.getCastingAction());
         Assert.assertEquals(10, fireball.getManaCost());
         Assert.assertEquals(15, fireball.getCooldownTicks());
         Assert.assertEquals(
@@ -834,6 +838,7 @@ public class SpellDataLoaderTest {
         SpellDefinition conjureSword = snapshot.require(id("conjure_sword"));
         Assert.assertEquals(SpellTier.APPRENTICE, conjureSword.getTier());
         Assert.assertEquals(SpellElement.SORCERY, conjureSword.getElement());
+        Assert.assertEquals(SpellCastingAction.IMBUE, conjureSword.getCastingAction());
         Assert.assertEquals(25, conjureSword.getManaCost());
         Assert.assertEquals(0, conjureSword.getChargeUpTicks());
         Assert.assertEquals(50, conjureSword.getCooldownTicks());
@@ -848,6 +853,7 @@ public class SpellDataLoaderTest {
         SpellDefinition summonSnowGolem = snapshot.require(id("summon_snow_golem"));
         Assert.assertEquals(SpellTier.APPRENTICE, summonSnowGolem.getTier());
         Assert.assertEquals(SpellElement.ICE, summonSnowGolem.getElement());
+        Assert.assertEquals(SpellCastingAction.SUMMON, summonSnowGolem.getCastingAction());
         Assert.assertEquals(15, summonSnowGolem.getManaCost());
         Assert.assertEquals(20, summonSnowGolem.getCooldownTicks());
         Assert.assertEquals(
@@ -869,7 +875,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("2f5d8568aa9981129f6597e80ae2941825a90bc3629485d30c0fbe6f70ac7f0a", first.getHash());
+        Assert.assertEquals("3b6b8b7ba98bc7a114c99f44498035c8175661db7dd18f3ca58f333d62249e7f", first.getHash());
     }
 
     @Test

@@ -82,6 +82,7 @@ public final class PoisonBehavior extends RaySpellBehavior {
         UralteZauberNetwork.sendSpellRayEffect(
             SpellIds.POISON,
             RayCasting.visualTrace(context.getOrigin(), trace),
+            context.getCaster(),
             context.getWorld().provider.dimensionId);
         float pitch = CAST_SOUND_PITCH + CAST_SOUND_PITCH_VARIATION * (context.getWorld().rand.nextFloat() - 0.5F);
         SpellBehaviorEffects.playSound(context, CAST_SOUND, CAST_SOUND_VOLUME, pitch);

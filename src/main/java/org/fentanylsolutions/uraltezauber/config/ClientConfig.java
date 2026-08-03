@@ -32,5 +32,9 @@ public final class ClientConfig {
     @Config.DefaultBoolean(true)
     public static boolean enableBlinkEffect = true;
 
+    @Config.Comment("Use the official spell-specific wand casting poses and first-person ray alignment.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableCastingAnimations = true;
+
     private ClientConfig() {}
 }

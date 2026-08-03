@@ -1,9 +1,15 @@
 package org.fentanylsolutions.uraltezauber.client.entity;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
+
+import org.fentanylsolutions.uraltezauber.client.render.WandCastingDiagnostics;
+import org.fentanylsolutions.uraltezauber.common.casting.RayCasting;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -16,12 +22,21 @@ public final class EntityLightningArcFX extends Entity {
 
     private final Entity target;
     private final Vec3 fixedEnd;
+    private final EntityLivingBase trackedCaster;
+    private final double trackedDistance;
     private final long visualSeed;
 
     public EntityLightningArcFX(World world, Vec3 origin, Vec3 end, Entity target) {
+        this(world, origin, end, target, null, origin.distanceTo(end));
+    }
+
+    public EntityLightningArcFX(World world, Vec3 origin, Vec3 end, Entity target, EntityLivingBase trackedCaster,
+        double trackedDistance) {
         super(world);
         this.target = target;
         fixedEnd = copy(end);
+        this.trackedCaster = trackedCaster;
+        this.trackedDistance = trackedDistance;
         visualSeed = rand.nextLong();
         ignoreFrustumCheck = true;
         setSize(0, 0);
@@ -36,9 +51,30 @@ public final class EntityLightningArcFX extends Entity {
         }
     }
 
+    public Vec3 getRenderStart() {
+        if (trackedCaster == null || trackedCaster.isDead) {
+            return Vec3.createVectorHelper(posX, posY, posZ);
+        }
+        if (trackedCaster == Minecraft.getMinecraft().thePlayer) {
+            Vec3 tip = Minecraft.getMinecraft().gameSettings.thirdPersonView == 0 ? null
+                : WandCastingDiagnostics.latestRenderedTip(Minecraft.getMinecraft().thePlayer, SpellIds.LIGHTNING_RAY);
+            if (tip != null) {
+                return tip;
+            }
+        }
+        return RayCasting.visualOrigin(trackedCaster);
+    }
+
     public Vec3 getRenderEnd(float partialTicks) {
         if (target == null || target.isDead) {
-            return copy(fixedEnd);
+            if (trackedCaster == null || trackedCaster.isDead) {
+                return copy(fixedEnd);
+            }
+            Vec3 start = getRenderStart();
+            Vec3 look = trackedCaster.getLookVec()
+                .normalize();
+            return start
+                .addVector(look.xCoord * trackedDistance, look.yCoord * trackedDistance, look.zCoord * trackedDistance);
         }
         return Vec3.createVectorHelper(
             target.prevPosX + (target.posX - target.prevPosX) * partialTicks,

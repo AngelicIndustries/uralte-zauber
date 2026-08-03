@@ -19,6 +19,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
 public final class RayCasting {
 
     public static final double VISUAL_Y_OFFSET = 0.25;
+    public static final double VISUAL_FORWARD_OFFSET = 0.6;
     private static final double SEARCH_PADDING = 1;
 
     public static SpellRayTrace trace(EntityLivingBase caster, double range) {
@@ -128,14 +129,27 @@ public final class RayCasting {
     public static SpellRayTrace visualTrace(EntityLivingBase caster, SpellRayTrace targetingTrace) {
         Objects.requireNonNull(caster, "caster");
         Objects.requireNonNull(targetingTrace, "targetingTrace");
-        Vec3 origin = Vec3
-            .createVectorHelper(caster.posX, caster.posY + caster.getEyeHeight() - VISUAL_Y_OFFSET, caster.posZ);
+        Vec3 origin = visualOrigin(caster);
         Vec3 end = targetingTrace.getEnd();
         // 1.7 Vec3#subtract is reversed: argument minus receiver.
         Vec3 offset = origin.subtract(end);
         double distance = offset.lengthVector();
         Vec3 direction = distance == 0 ? targetingTrace.getDirection() : offset.normalize();
         return new SpellRayTrace(origin, direction, targetingTrace.getHit(), distance);
+    }
+
+    /**
+     * Returns the cosmetic ray origin at the wand side of the cast. The
+     * authoritative targeting trace still starts at the caster's eyes.
+     */
+    public static Vec3 visualOrigin(EntityLivingBase caster) {
+        Objects.requireNonNull(caster, "caster");
+        Vec3 look = caster.getLookVec()
+            .normalize();
+        return Vec3.createVectorHelper(
+            caster.posX + look.xCoord * VISUAL_FORWARD_OFFSET,
+            caster.posY + caster.getEyeHeight() - VISUAL_Y_OFFSET + look.yCoord * VISUAL_FORWARD_OFFSET,
+            caster.posZ + look.zCoord * VISUAL_FORWARD_OFFSET);
     }
 
     public static SpellRayTrace visualTrace(SpellCastOrigin origin, SpellRayTrace targetingTrace) {

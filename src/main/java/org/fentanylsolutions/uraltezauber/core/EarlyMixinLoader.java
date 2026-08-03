@@ -33,6 +33,7 @@ public class EarlyMixinLoader extends FentEarlyMixinLoader {
         if (FMLLaunchHandler.side()
             .isClient()) {
             mixins.add("MixinItemRenderer");
+            mixins.add("MixinModelBipedCastingPose");
             mixins.add("MixinRenderItem");
         }
         return mixins;

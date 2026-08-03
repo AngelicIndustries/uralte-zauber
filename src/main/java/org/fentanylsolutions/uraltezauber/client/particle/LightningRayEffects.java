@@ -18,7 +18,8 @@ public final class LightningRayEffects {
 
     private static final int IMPACT_SPARKS_PER_TICK = 5;
 
-    public static void spawnArc(Vec3 origin, Vec3 direction, double distance, int targetEntityId) {
+    public static void spawnArc(Vec3 origin, Vec3 direction, double distance, int targetEntityId,
+        EntityLivingBase trackedCaster) {
         World world = Minecraft.getMinecraft().theWorld;
         if (world == null) {
             return;
@@ -26,7 +27,7 @@ public final class LightningRayEffects {
         Entity target = targetEntityId < 0 ? null : world.getEntityByID(targetEntityId);
         Vec3 end = origin
             .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
-        world.spawnEntityInWorld(new EntityLightningArcFX(world, origin, end, target));
+        world.spawnEntityInWorld(new EntityLightningArcFX(world, origin, end, target, trackedCaster, distance));
     }
 
     public static void spawnImpact(EntityLivingBase target) {

@@ -1,0 +1,311 @@
+package org.fentanylsolutions.uraltezauber.client.render;
+
+import net.minecraft.client.model.ModelBiped;
+import net.minecraft.client.model.ModelRenderer;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.MathHelper;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.Vec3;
+import net.minecraftforge.client.IItemRenderer.ItemRenderType;
+
+import org.fentanylsolutions.uraltezauber.api.spell.SpellCastingAction;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
+import org.fentanylsolutions.uraltezauber.api.wand.WandData;
+import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.client.audio.ContinuousSpellSounds;
+import org.fentanylsolutions.uraltezauber.common.casting.RayCasting;
+import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
+import org.fentanylsolutions.uraltezauber.config.ClientConfig;
+import org.lwjgl.opengl.GL11;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+
+/** Official 1.12 wand poses translated to 1.7's biped and item renderers. */
+@SideOnly(Side.CLIENT)
+public final class WandCastingAnimations {
+
+    private static final float FIRST_PERSON_POINT_ROTATION = 80;
+    private static final float THIRD_PERSON_POINT_ROTATION = 50;
+    private static final float THIRD_PERSON_POINT_RAISE = 0.35F;
+    private static final float ICON_CENTER = 0.5F;
+    private static final float ICON_TIP_X = 0.12F;
+    private static final float ICON_TIP_Y = 0.88F;
+    private static final float ICON_TIP_Z = -0.03125F;
+    private static final float ICON_HANDLE_X = 0.88F;
+    private static final float ICON_HANDLE_Y = 0.12F;
+
+    public static void applyThirdPerson(ModelBiped model, EntityPlayer player, float ageInTicks) {
+        if (!ClientConfig.enableCastingAnimations) {
+            return;
+        }
+        ItemStack activeStack = player.getItemInUse();
+        ActiveCast cast = resolve(
+            player,
+            activeStack == null ? PlayerHandCompat.getPreferredWand(player) : activeStack);
+        if (cast == null || cast.action == SpellCastingAction.NONE) {
+            return;
+        }
+
+        CastingHand hand = cast.hand;
+        boolean right = hand == CastingHand.MAIN_HAND;
+        ModelRenderer arm = right ? model.bipedRightArm : model.bipedLeftArm;
+        float partialTicks = MathHelper.clamp_float(ageInTicks - player.ticksExisted, 0, 1);
+        float elapsed = player.getItemInUseDuration() + partialTicks;
+
+        switch (cast.action) {
+            case POINT -> point(player, arm, right, partialTicks);
+            case POINT_UP -> addRotation(arm, -2.2F, right ? 0.2F : -0.2F, 0);
+            case POINT_DOWN -> {
+                float yaw = Math.min(0.4F + elapsed * 0.05F, 0.7F);
+                addRotation(arm, -0.2F, right ? yaw : -yaw, 0);
+            }
+            case SUMMON -> {
+                float pitch = -Math.min(0.4F + elapsed * 0.2F, 2);
+                addRotation(model.bipedRightArm, pitch, 1.2F, 0);
+                addRotation(model.bipedLeftArm, pitch, -1.2F, 0);
+            }
+            case THRUST -> thrust(model, arm, player, right);
+            case IMBUE -> imbue(model, arm, player, hand, right, elapsed);
+            case GRAPPLE -> point(player, arm, right, partialTicks);
+            case NONE -> {
+                // Handled above; retained to keep the switch exhaustive.
+            }
+        }
+    }
+
+    /** Applies the pointing-model delta in the final rendered icon plane. */
+    public static void transformRenderedIcon(EntityPlayer player, ItemStack renderedStack, ItemRenderType type) {
+        ActiveCast cast = resolve(player, renderedStack);
+        if (cast == null || !pointsWand(cast.action)) {
+            return;
+        }
+        boolean ray = SpellCasting.isContinuousRaySpell(cast.definition.getId());
+        if (type == ItemRenderType.EQUIPPED_FIRST_PERSON) {
+            // Backhand mirrors the entire vanilla first-person item matrix before
+            // asking ItemRenderer to draw the offhand. Mirroring our icon rotation
+            // again would cancel that handedness and leave the wand standing
+            // upright in the middle of the screen, detached from the offhand.
+            float rotation = -FIRST_PERSON_POINT_ROTATION;
+            if (!ray || !alignRayTip(player, type, rotation)) {
+                rotateIcon(rotation);
+            }
+        } else if (type == ItemRenderType.EQUIPPED) {
+            float rotation = ray ? bestThirdPersonRayRotation(player, cast.hand)
+                : cast.hand == CastingHand.MAIN_HAND ? -THIRD_PERSON_POINT_ROTATION : THIRD_PERSON_POINT_ROTATION;
+            if (ray) {
+                rotateIconAroundHandle(rotation);
+            } else {
+                GL11.glTranslatef(0, THIRD_PERSON_POINT_RAISE, 0);
+                rotateIcon(rotation);
+            }
+        }
+        WandCastingDiagnostics.logRenderedWand(player, type, cast.hand, cast.definition.getId());
+    }
+
+    /**
+     * Maps the cosmetic ray origin through the captured world-view matrix and
+     * the inverse of the current item matrix. This gives the exact point in the
+     * icon's local coordinate system at which its textured tip must land.
+     */
+    private static boolean alignRayTip(EntityPlayer player, ItemRenderType type, float rotationDegrees) {
+        Vec3 localTarget = WandCastingDiagnostics
+            .worldToCurrentItemSpace(player, type, RayCasting.visualOrigin(player));
+        if (localTarget == null) {
+            return false;
+        }
+
+        double radians = Math.toRadians(rotationDegrees);
+        double cosine = Math.cos(radians);
+        double sine = Math.sin(radians);
+        double tipX = ICON_TIP_X - ICON_CENTER;
+        double tipY = ICON_TIP_Y - ICON_CENTER;
+        double rotatedTipX = ICON_CENTER + tipX * cosine - tipY * sine;
+        double rotatedTipY = ICON_CENTER + tipX * sine + tipY * cosine;
+
+        GL11.glTranslated(
+            localTarget.xCoord - rotatedTipX,
+            localTarget.yCoord - rotatedTipY,
+            localTarget.zCoord - ICON_TIP_Z);
+        rotateIcon(rotationDegrees);
+        return true;
+    }
+
+    private static void rotateIcon(float degrees) {
+        GL11.glTranslatef(0.5F, 0.5F, 0);
+        GL11.glRotatef(degrees, 0, 0, 1);
+        GL11.glTranslatef(-0.5F, -0.5F, 0);
+    }
+
+    private static void rotateIconAroundHandle(float degrees) {
+        GL11.glTranslatef(ICON_HANDLE_X, ICON_HANDLE_Y, 0);
+        GL11.glRotatef(degrees, 0, 0, 1);
+        GL11.glTranslatef(-ICON_HANDLE_X, -ICON_HANDLE_Y, 0);
+    }
+
+    /** Selects the in-plane angle whose handle-to-tip vector points most nearly along the player's look vector. */
+    private static float bestThirdPersonRayRotation(EntityPlayer player, CastingHand hand) {
+        Vec3 look = player.getLookVec()
+            .normalize();
+        Vec3 worldX = WandCastingDiagnostics.currentItemDirectionToWorld(Vec3.createVectorHelper(1, 0, 0));
+        Vec3 worldY = WandCastingDiagnostics.currentItemDirectionToWorld(Vec3.createVectorHelper(0, 1, 0));
+        float preferred = hand == CastingHand.MAIN_HAND ? -THIRD_PERSON_POINT_ROTATION : THIRD_PERSON_POINT_ROTATION;
+        if (worldX == null || worldY == null) {
+            return preferred;
+        }
+        float bestRotation = preferred;
+        double bestScore = -Double.MAX_VALUE;
+        for (int rotation = -180; rotation < 180; rotation += 2) {
+            double radians = Math.toRadians(rotation);
+            double cosine = Math.cos(radians);
+            double sine = Math.sin(radians);
+            double deltaX = ICON_TIP_X - ICON_HANDLE_X;
+            double deltaY = ICON_TIP_Y - ICON_HANDLE_Y;
+            double rotatedX = deltaX * cosine - deltaY * sine;
+            double rotatedY = deltaX * sine + deltaY * cosine;
+            Vec3 worldDirection = Vec3.createVectorHelper(
+                worldX.xCoord * rotatedX + worldY.xCoord * rotatedY,
+                worldX.yCoord * rotatedX + worldY.yCoord * rotatedY,
+                worldX.zCoord * rotatedX + worldY.zCoord * rotatedY);
+            if (worldDirection.lengthVector() < 1.0E-6) {
+                continue;
+            }
+            worldDirection = worldDirection.normalize();
+            double score = worldDirection.dotProduct(look);
+            if (score > bestScore) {
+                bestScore = score;
+                bestRotation = rotation;
+            }
+        }
+        return bestRotation;
+    }
+
+    private static ActiveCast resolve(EntityPlayer player, ItemStack renderedStack) {
+        if (!ClientConfig.enableCastingAnimations || player == null || renderedStack == null) {
+            return null;
+        }
+        CastingHand hand = renderedHand(player, renderedStack);
+        if (hand == null) {
+            return null;
+        }
+        ItemStack heldStack = PlayerHandCompat.getItem(player, hand);
+        ItemStack activeStack = player.getItemInUse();
+        if (!sameItem(renderedStack, heldStack) || heldStack == null
+            || !(heldStack.getItem() instanceof WandItem wand)) {
+            return null;
+        }
+        int slotCount = wand.getSpellSlotCount(heldStack);
+        if (slotCount <= 0) {
+            return null;
+        }
+        ResourceLocation spellId = WandData.getSelectedSpell(heldStack, slotCount);
+        SpellDefinition definition = SpellDataManager.current()
+            .get(spellId);
+        if (definition == null) {
+            return null;
+        }
+        boolean localUse = player.isUsingItem() && sameItem(activeStack, heldStack);
+        boolean confirmedContinuousCast = SpellCasting.isContinuousSpell(spellId)
+            && ContinuousSpellSounds.INSTANCE.isCasting(player.getEntityId(), spellId);
+        return localUse || confirmedContinuousCast
+            ? new ActiveCast(heldStack, hand, definition, definition.getCastingAction())
+            : null;
+    }
+
+    private static CastingHand renderedHand(EntityPlayer player, ItemStack renderedStack) {
+        ItemStack mainHand = PlayerHandCompat.getItem(player, CastingHand.MAIN_HAND);
+        ItemStack offHand = PlayerHandCompat.getItem(player, CastingHand.OFF_HAND);
+        if (renderedStack == mainHand) {
+            return CastingHand.MAIN_HAND;
+        }
+        if (renderedStack == offHand) {
+            return CastingHand.OFF_HAND;
+        }
+        boolean matchesMain = sameItem(renderedStack, mainHand);
+        boolean matchesOff = sameItem(renderedStack, offHand);
+        if (matchesMain == matchesOff) {
+            return matchesMain ? PlayerHandCompat.getActiveHand(player) : null;
+        }
+        return matchesMain ? CastingHand.MAIN_HAND : CastingHand.OFF_HAND;
+    }
+
+    private static boolean sameItem(ItemStack first, ItemStack second) {
+        return first == second || first != null && second != null
+            && first.getItem() == second.getItem()
+            && first.getItemDamage() == second.getItemDamage();
+    }
+
+    private static void point(EntityPlayer player, ModelRenderer arm, boolean right, float partialTicks) {
+        float pitch = interpolate(player.prevRotationPitch, player.rotationPitch, partialTicks)
+            * ((float) Math.PI / 180);
+        float headYaw = interpolate(player.prevRotationYawHead, player.rotationYawHead, partialTicks);
+        float bodyYaw = interpolate(player.prevRenderYawOffset, player.renderYawOffset, partialTicks);
+        float yaw = (headYaw - bodyYaw) * ((float) Math.PI / 180);
+        setRotation(arm, -((float) Math.PI / 2) + pitch + 0.2F, (right ? -0.25F : 0.25F) + yaw, 0);
+    }
+
+    private static void thrust(ModelBiped model, ModelRenderer arm, EntityPlayer player, boolean right) {
+        float yaw = right ? -0.6F : 0.6F;
+        addRotation(arm, -1.2F, yaw, 0);
+        CastingHand otherHand = right ? CastingHand.OFF_HAND : CastingHand.MAIN_HAND;
+        if (PlayerHandCompat.getItem(player, otherHand) == null) {
+            ModelRenderer otherArm = right ? model.bipedLeftArm : model.bipedRightArm;
+            setRotation(otherArm, arm.rotateAngleX - 1.2F, -arm.rotateAngleY - yaw, otherArm.rotateAngleZ);
+        }
+    }
+
+    private static void imbue(ModelBiped model, ModelRenderer arm, EntityPlayer player, CastingHand hand, boolean right,
+        float elapsed) {
+        float roll = Math.max(1.5F - elapsed * 0.1F, 0.8F);
+        addRotation(arm, -1.2F, right ? -0.2F : 0.2F, right ? roll : -roll);
+        CastingHand otherHand = hand == CastingHand.MAIN_HAND ? CastingHand.OFF_HAND : CastingHand.MAIN_HAND;
+        if (PlayerHandCompat.getItem(player, otherHand) != null) {
+            ModelRenderer otherArm = right ? model.bipedLeftArm : model.bipedRightArm;
+            addRotation(otherArm, -0.8F, right ? -0.3F : 0.3F, 0);
+        }
+    }
+
+    private static boolean pointsWand(SpellCastingAction action) {
+        return action == SpellCastingAction.POINT || action == SpellCastingAction.POINT_UP
+            || action == SpellCastingAction.POINT_DOWN
+            || action == SpellCastingAction.GRAPPLE
+            || action == SpellCastingAction.SUMMON;
+    }
+
+    private static float interpolate(float previous, float current, float partialTicks) {
+        return previous + (current - previous) * partialTicks;
+    }
+
+    private static void addRotation(ModelRenderer renderer, float x, float y, float z) {
+        renderer.rotateAngleX += x;
+        renderer.rotateAngleY += y;
+        renderer.rotateAngleZ += z;
+    }
+
+    private static void setRotation(ModelRenderer renderer, float x, float y, float z) {
+        renderer.rotateAngleX = x;
+        renderer.rotateAngleY = y;
+        renderer.rotateAngleZ = z;
+    }
+
+    private static final class ActiveCast {
+
+        private final ItemStack stack;
+        private final CastingHand hand;
+        private final SpellDefinition definition;
+        private final SpellCastingAction action;
+
+        private ActiveCast(ItemStack stack, CastingHand hand, SpellDefinition definition, SpellCastingAction action) {
+            this.stack = stack;
+            this.hand = hand;
+            this.definition = definition;
+            this.action = action;
+        }
+    }
+
+    private WandCastingAnimations() {}
+}

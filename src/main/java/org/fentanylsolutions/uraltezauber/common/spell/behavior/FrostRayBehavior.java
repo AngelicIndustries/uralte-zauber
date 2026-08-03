@@ -83,6 +83,7 @@ public final class FrostRayBehavior extends ContinuousRaySpellBehavior {
         UralteZauberNetwork.sendSpellRayEffect(
             SpellIds.FROST_RAY,
             RayCasting.visualTrace(context.getOrigin(), trace),
+            context.getCaster(),
             context.getWorld().provider.dimensionId);
     }
 

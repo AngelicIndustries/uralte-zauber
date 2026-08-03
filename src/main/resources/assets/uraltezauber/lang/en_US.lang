@@ -7,6 +7,7 @@ uraltezauber.config.client.showTransportationMarkers=Show Ancient Compass marker
 uraltezauber.config.client.booksPauseGame=Spell books pause singleplayer
 uraltezauber.config.client.enableDynamicLights=Enable spell dynamic lights
 uraltezauber.config.client.enableBlinkEffect=Enable spell blink effects
+uraltezauber.config.client.enableCastingAnimations=Enable wand casting animations
 uraltezauber.config.gameplay.enableSpellDiscovery=Enable spell discovery
 uraltezauber.config.gameplay.unknownSpellForfeitChance=Unknown spell forfeit chance
 uraltezauber.config.gameplay.allowFriendlyFire=Allow friendly fire

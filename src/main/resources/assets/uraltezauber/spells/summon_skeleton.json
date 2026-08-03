@@ -1,7 +1,8 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "uraltezauber:summon_skeleton",
   "behavior": "uraltezauber:summon_skeleton",
+  "action": "summon",
   "enabled": {
     "book": true,
     "scroll": true,

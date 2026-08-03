@@ -130,18 +130,23 @@ public final class UralteZauberNetwork {
         CHANNEL.sendToServer(new PacketCycleHeldWand(NetworkProtocol.VERSION, hand, direction));
     }
 
-    public static void sendSpellRayEffect(ResourceLocation effectId, SpellRayTrace trace, int dimension) {
+    public static void sendSpellRayEffect(ResourceLocation effectId, SpellRayTrace trace, EntityLivingBase caster,
+        int dimension) {
         net.minecraft.util.Vec3 origin = trace.getOrigin();
         net.minecraft.util.Vec3 direction = trace.getDirection();
         double midpoint = trace.getDistance() / 2;
         CHANNEL.sendToAllAround(
-            new PacketSpellRayEffect(effectId, trace),
+            new PacketSpellRayEffect(effectId, trace, caster),
             new NetworkRegistry.TargetPoint(
                 dimension,
                 origin.xCoord + direction.xCoord * midpoint,
                 origin.yCoord + direction.yCoord * midpoint,
                 origin.zCoord + direction.zCoord * midpoint,
                 Math.max(32, trace.getDistance() + 16)));
+    }
+
+    public static void sendSpellRayEffect(ResourceLocation effectId, SpellRayTrace trace, int dimension) {
+        sendSpellRayEffect(effectId, trace, null, dimension);
     }
 
     public static void sendSpellEntityEffect(ResourceLocation effectId, EntityLivingBase entity) {

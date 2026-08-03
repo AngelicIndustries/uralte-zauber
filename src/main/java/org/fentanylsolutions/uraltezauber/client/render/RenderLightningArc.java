@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.Render;
+import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
@@ -44,10 +45,11 @@ public final class RenderLightningArc extends Render {
     @Override
     public void doRender(Entity entity, double x, double y, double z, float yaw, float partialTicks) {
         EntityLightningArcFX arc = (EntityLightningArcFX) entity;
+        Vec3 start = arc.getRenderStart();
         Vec3 end = arc.getRenderEnd(partialTicks);
-        double endX = end.xCoord - arc.posX;
-        double endY = end.yCoord - arc.posY;
-        double endZ = end.zCoord - arc.posZ;
+        double endX = end.xCoord - start.xCoord;
+        double endY = end.yCoord - start.yCoord;
+        double endZ = end.zCoord - start.zCoord;
         double length = Math.sqrt(endX * endX + endY * endY + endZ * endZ);
         if (length < 0.001) {
             return;
@@ -69,7 +71,10 @@ public final class RenderLightningArc extends Render {
                 | GL11.GL_CURRENT_BIT
                 | GL11.GL_TEXTURE_BIT);
         try {
-            GL11.glTranslated(x, y, z);
+            GL11.glTranslated(
+                start.xCoord - RenderManager.renderPosX,
+                start.yCoord - RenderManager.renderPosY,
+                start.zCoord - RenderManager.renderPosZ);
             bindNeutralTexture();
             GL11.glDisable(GL11.GL_LIGHTING);
             GL11.glEnable(GL11.GL_BLEND);

@@ -58,6 +58,7 @@ public final class IceStatueBehavior extends RaySpellBehavior {
         UralteZauberNetwork.sendSpellRayEffect(
             SpellIds.ICE_STATUE,
             RayCasting.visualTrace(context.getOrigin(), trace),
+            context.getCaster(),
             context.getWorld().provider.dimensionId);
         float pitch = SOUND_PITCH + SOUND_PITCH_VARIATION * (context.getWorld().rand.nextFloat() - 0.5F);
         SpellBehaviorEffects.playSound(context, SHOOT_SOUND, SOUND_VOLUME, pitch);

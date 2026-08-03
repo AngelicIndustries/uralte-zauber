@@ -80,6 +80,7 @@ public final class BubbleBehavior extends RaySpellBehavior {
         UralteZauberNetwork.sendSpellRayEffect(
             SpellIds.BUBBLE,
             RayCasting.visualTrace(context.getOrigin(), trace),
+            context.getCaster(),
             context.getWorld().provider.dimensionId);
         float shootPitch = randomPitch(context);
         float splashPitch = randomPitch(context);

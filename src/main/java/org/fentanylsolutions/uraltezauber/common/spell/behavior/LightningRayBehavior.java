@@ -79,6 +79,7 @@ public final class LightningRayBehavior extends ContinuousRaySpellBehavior {
                 UralteZauberNetwork.sendSpellRayEffect(
                     SpellIds.LIGHTNING_RAY,
                     RayCasting.visualTrace(context.getOrigin(), trace),
+                    context.getCaster(),
                     context.getWorld().provider.dimensionId);
             }
         } else if (isFreeArcTick(context.getCastingTick())) {
@@ -87,6 +88,7 @@ public final class LightningRayBehavior extends ContinuousRaySpellBehavior {
             UralteZauberNetwork.sendSpellRayEffect(
                 SpellIds.LIGHTNING_RAY,
                 freeVisualTrace(context, trace, range * FREE_ARC_RANGE_MULTIPLIER),
+                context.getCaster(),
                 context.getWorld().provider.dimensionId);
         }
     }
@@ -111,11 +113,7 @@ public final class LightningRayBehavior extends ContinuousRaySpellBehavior {
         double distance) {
         Vec3 origin = trace.getOrigin();
         if (context.getCaster() != null) {
-            EntityLivingBase caster = context.getCaster();
-            origin = Vec3.createVectorHelper(
-                caster.posX,
-                caster.posY + caster.getEyeHeight() - RayCasting.VISUAL_Y_OFFSET,
-                caster.posZ);
+            origin = RayCasting.visualOrigin(context.getCaster());
         }
         return new SpellRayTrace(origin, trace.getDirection(), null, distance);
     }

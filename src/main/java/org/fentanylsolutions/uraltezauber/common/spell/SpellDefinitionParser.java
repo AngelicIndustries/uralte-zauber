@@ -9,6 +9,7 @@ import java.util.Set;
 import net.minecraft.util.ResourceLocation;
 
 import org.fentanylsolutions.uraltezauber.api.spell.SpellAvailability;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellCastingAction;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
@@ -28,6 +29,7 @@ public final class SpellDefinitionParser {
             "schema",
             "id",
             "behavior",
+            "action",
             "enabled",
             "tier",
             "element",
@@ -47,11 +49,12 @@ public final class SpellDefinitionParser {
         try {
             rejectUnknownKeys(root, TOP_LEVEL_KEYS, "definition");
             int schema = requireInteger(root, "schema");
-            if (schema != 1) {
+            if (schema != 2) {
                 throw new IllegalArgumentException("Unsupported schema: " + schema);
             }
             ResourceLocation id = SpellIds.parse(requireString(root, "id"));
             ResourceLocation behaviorId = SpellIds.parse(requireString(root, "behavior"));
+            SpellCastingAction castingAction = SpellCastingAction.fromSerializedName(requireString(root, "action"));
             Map<SpellAvailability, Boolean> availability = parseAvailability(requireObject(root, "enabled"));
             SpellTier tier = SpellTier.fromSerializedName(requireString(root, "tier"));
             SpellElement element = SpellElement.fromSerializedName(requireString(root, "element"));
@@ -63,6 +66,7 @@ public final class SpellDefinitionParser {
             return new SpellDefinition(
                 id,
                 behaviorId,
+                castingAction,
                 availability,
                 tier,
                 element,

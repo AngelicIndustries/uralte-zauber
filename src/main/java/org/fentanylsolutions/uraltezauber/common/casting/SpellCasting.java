@@ -38,6 +38,7 @@ import org.fentanylsolutions.uraltezauber.common.ownership.SpellOwnership;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
+import org.fentanylsolutions.uraltezauber.common.spell.behavior.ContinuousRaySpellBehavior;
 import org.fentanylsolutions.uraltezauber.common.statue.FrozenEntityState;
 import org.fentanylsolutions.uraltezauber.common.wand.WandProgression;
 
@@ -262,6 +263,14 @@ public final class SpellCasting {
         return definition != null && BEHAVIORS.get(definition.getBehaviorId()) instanceof ContinuousSpellBehavior;
     }
 
+    /** Returns whether the spell uses the shared continuous ray archetype. */
+    public static boolean isContinuousRaySpell(ResourceLocation spellId) {
+        SpellDefinition definition = spellId == null ? null
+            : SpellDataManager.current()
+                .get(spellId);
+        return definition != null && BEHAVIORS.get(definition.getBehaviorId()) instanceof ContinuousRaySpellBehavior;
+    }
+
     /**
      * Resolves one pre-cast event, then either casts immediately or snapshots a
      * charged/continuous held-wand session for vanilla's item-use ticks.
@@ -374,6 +383,12 @@ public final class SpellCasting {
                 spellId,
                 profile,
                 behavior);
+            if (result.isSuccess()) {
+                // Mirrors ItemWand#cast in 1.12: even an instant spell leaves
+                // the wand active until the use button is released, allowing
+                // its action pose to render for the full gesture.
+                caster.setItemInUse(stack, 72_000);
+            }
             UralteZauberNetwork.sendWandUseState(caster, spellId, 0, false);
             return result;
         }
@@ -402,7 +417,9 @@ public final class SpellCasting {
     public static void tickHeldWandCast(EntityPlayerMP caster, ItemStack stack) {
         WandCastSession session = ACTIVE_WAND_CASTS.get(caster.getUniqueID());
         if (session == null) {
-            caster.clearItemInUse();
+            // Instant spells deliberately retain the official item-use pose
+            // until the player releases use. Vanilla clears that state from
+            // the release-use-item packet.
             return;
         }
         if (!isSessionValid(caster, session, stack)) {

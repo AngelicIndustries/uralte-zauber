@@ -13,6 +13,7 @@ public final class SpellDefinition {
 
     private final ResourceLocation id;
     private final ResourceLocation behaviorId;
+    private final SpellCastingAction castingAction;
     private final Map<SpellAvailability, Boolean> availability;
     private final SpellTier tier;
     private final SpellElement element;
@@ -25,8 +26,26 @@ public final class SpellDefinition {
     public SpellDefinition(ResourceLocation id, ResourceLocation behaviorId,
         Map<SpellAvailability, Boolean> availability, SpellTier tier, SpellElement element, SpellType type,
         int manaCost, int chargeUpTicks, int cooldownTicks, SpellProperties baseProperties) {
+        this(
+            id,
+            behaviorId,
+            SpellCastingAction.NONE,
+            availability,
+            tier,
+            element,
+            type,
+            manaCost,
+            chargeUpTicks,
+            cooldownTicks,
+            baseProperties);
+    }
+
+    public SpellDefinition(ResourceLocation id, ResourceLocation behaviorId, SpellCastingAction castingAction,
+        Map<SpellAvailability, Boolean> availability, SpellTier tier, SpellElement element, SpellType type,
+        int manaCost, int chargeUpTicks, int cooldownTicks, SpellProperties baseProperties) {
         this.id = Objects.requireNonNull(id, "id");
         this.behaviorId = Objects.requireNonNull(behaviorId, "behaviorId");
+        this.castingAction = Objects.requireNonNull(castingAction, "castingAction");
         this.availability = immutableAvailability(availability);
         this.tier = Objects.requireNonNull(tier, "tier");
         this.element = Objects.requireNonNull(element, "element");
@@ -43,6 +62,10 @@ public final class SpellDefinition {
 
     public ResourceLocation getBehaviorId() {
         return behaviorId;
+    }
+
+    public SpellCastingAction getCastingAction() {
+        return castingAction;
     }
 
     public boolean isAvailableFrom(SpellAvailability source) {

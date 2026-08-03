@@ -86,6 +86,7 @@ public final class WhirlwindBehavior extends RaySpellBehavior {
             UralteZauberNetwork.sendSpellRayEffect(
                 SpellIds.WHIRLWIND,
                 new SpellRayTrace(origin, direction, trace.getHit(), distance),
+                context.getCaster(),
                 context.getWorld().provider.dimensionId);
         }
         float pitch = CAST_SOUND_PITCH + CAST_SOUND_PITCH_VARIATION * (context.getWorld().rand.nextFloat() - 0.5F);

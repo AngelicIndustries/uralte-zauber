@@ -85,7 +85,7 @@ public final class SpellSnapshot {
 
     private static JsonObject toCanonicalJson(SpellDefinition definition) {
         JsonObject root = new JsonObject();
-        root.addProperty("schema", 1);
+        root.addProperty("schema", 2);
         root.addProperty(
             "id",
             definition.getId()
@@ -94,6 +94,10 @@ public final class SpellSnapshot {
             "behavior",
             definition.getBehaviorId()
                 .toString());
+        root.addProperty(
+            "action",
+            definition.getCastingAction()
+                .getSerializedName());
 
         JsonObject enabled = new JsonObject();
         for (SpellAvailability availability : SpellAvailability.values()) {

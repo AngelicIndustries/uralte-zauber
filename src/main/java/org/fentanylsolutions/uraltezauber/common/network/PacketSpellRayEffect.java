@@ -1,5 +1,6 @@
 package org.fentanylsolutions.uraltezauber.common.network;
 
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 
@@ -26,12 +27,17 @@ public final class PacketSpellRayEffect implements IMessage {
     private double directionY;
     private double directionZ;
     private double distance;
+    private int casterEntityId;
     private int targetEntityId;
 
     @SuppressWarnings("unused")
     public PacketSpellRayEffect() {}
 
     PacketSpellRayEffect(ResourceLocation effectId, SpellRayTrace trace) {
+        this(effectId, trace, null);
+    }
+
+    PacketSpellRayEffect(ResourceLocation effectId, SpellRayTrace trace, EntityLivingBase caster) {
         protocolVersion = NetworkProtocol.VERSION;
         this.effectId = effectId.toString();
         Vec3 origin = trace.getOrigin();
@@ -43,6 +49,7 @@ public final class PacketSpellRayEffect implements IMessage {
         directionY = direction.yCoord;
         directionZ = direction.zCoord;
         distance = trace.getDistance();
+        casterEntityId = caster == null ? -1 : caster.getEntityId();
         targetEntityId = trace.getHit() != null && trace.getHit().entityHit != null
             ? trace.getHit().entityHit.getEntityId()
             : -1;
@@ -59,6 +66,7 @@ public final class PacketSpellRayEffect implements IMessage {
         directionY = buffer.readDouble();
         directionZ = buffer.readDouble();
         distance = buffer.readDouble();
+        casterEntityId = buffer.readInt();
         targetEntityId = buffer.readInt();
     }
 
@@ -73,12 +81,14 @@ public final class PacketSpellRayEffect implements IMessage {
         buffer.writeDouble(directionY);
         buffer.writeDouble(directionZ);
         buffer.writeDouble(distance);
+        buffer.writeInt(casterEntityId);
         buffer.writeInt(targetEntityId);
     }
 
     ResourceLocation validatedEffectId() {
         if (protocolVersion != NetworkProtocol.VERSION || effectId == null
             || effectId.length() > 128
+            || casterEntityId < -1
             || !finite(originX, originY, originZ, directionX, directionY, directionZ, distance)
             || distance < 0
             || distance > MAX_EFFECT_DISTANCE) {
@@ -111,6 +121,10 @@ public final class PacketSpellRayEffect implements IMessage {
         return targetEntityId;
     }
 
+    int casterEntityId() {
+        return casterEntityId;
+    }
+
     private static boolean finite(double... values) {
         for (double value : values) {
             if (!Double.isFinite(value)) {
@@ -131,6 +145,7 @@ public final class PacketSpellRayEffect implements IMessage {
                     message.origin(),
                     message.direction(),
                     message.distance(),
+                    message.casterEntityId(),
                     message.targetEntityId());
             }
             return null;

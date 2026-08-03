@@ -49,7 +49,7 @@ public final class WandChargeEffects {
             awaitingRelease = player != null && held != null
                 && held.getItem() instanceof WandItem
                 && player.isUsingItem()
-                && player.getItemInUse() == held
+                && sameItem(player.getItemInUse(), held)
                 && minecraft.gameSettings.keyBindUseItem.getIsKeyPressed();
             if (!awaitingRelease) {
                 clearLocalWandUse();
@@ -82,7 +82,7 @@ public final class WandChargeEffects {
         if (spellId == null || chargeTicks <= 0
             || player == null
             || !player.isUsingItem()
-            || player.getItemInUse() != activeWand(player)) {
+            || !sameItem(player.getItemInUse(), activeWand(player))) {
             return 0;
         }
         int elapsed = player.getItemInUseDuration();
@@ -108,7 +108,7 @@ public final class WandChargeEffects {
             if (!stillHeld) {
                 awaitingRelease = false;
                 clearLocalWandUse();
-            } else if (!player.isUsingItem() || player.getItemInUse() != held) {
+            } else if (!player.isUsingItem() || !sameItem(player.getItemInUse(), held)) {
                 player.setItemInUse(held, held.getMaxItemUseDuration());
             }
             return;
@@ -119,7 +119,7 @@ public final class WandChargeEffects {
         if (player == null || held == null
             || !(held.getItem() instanceof WandItem)
             || !player.isUsingItem()
-            || player.getItemInUse() != held) {
+            || !sameItem(player.getItemInUse(), held)) {
             spellId = null;
             chargeTicks = 0;
             stopSound();
@@ -145,10 +145,17 @@ public final class WandChargeEffects {
             return null;
         }
         ItemStack inUse = player.getItemInUse();
-        if (inUse != null && inUse.getItem() instanceof WandItem && PlayerHandCompat.isHeld(player, inUse)) {
-            return inUse;
+        ItemStack held = PlayerHandCompat.getItem(player, PlayerHandCompat.getActiveHand(player));
+        if (inUse != null && inUse.getItem() instanceof WandItem && sameItem(inUse, held)) {
+            return held;
         }
         return PlayerHandCompat.getPreferredWand(player);
+    }
+
+    private static boolean sameItem(ItemStack first, ItemStack second) {
+        return first == second || first != null && second != null
+            && first.getItem() == second.getItem()
+            && first.getItemDamage() == second.getItemDamage();
     }
 
     private void stopSound() {

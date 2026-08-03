@@ -63,6 +63,7 @@ public final class BanishBehavior extends RaySpellBehavior {
         UralteZauberNetwork.sendSpellRayEffect(
             SpellIds.BANISH,
             RayCasting.visualTrace(context.getOrigin(), trace),
+            context.getCaster(),
             context.getWorld().provider.dimensionId);
         SpellBehaviorEffects.playSound(context, CAST_SOUND, 1, 1);
     }

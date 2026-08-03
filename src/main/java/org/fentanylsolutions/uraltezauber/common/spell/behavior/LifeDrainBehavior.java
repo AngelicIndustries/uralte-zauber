@@ -60,6 +60,7 @@ public final class LifeDrainBehavior extends ContinuousRaySpellBehavior {
         UralteZauberNetwork.sendSpellRayEffect(
             SpellIds.LIFE_DRAIN,
             RayCasting.visualTrace(context.getOrigin(), trace),
+            context.getCaster(),
             context.getWorld().provider.dimensionId);
     }
 

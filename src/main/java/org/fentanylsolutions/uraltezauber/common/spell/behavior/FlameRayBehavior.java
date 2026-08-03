@@ -66,6 +66,7 @@ public final class FlameRayBehavior extends ContinuousRaySpellBehavior {
         UralteZauberNetwork.sendSpellRayEffect(
             SpellIds.FLAME_RAY,
             RayCasting.visualTrace(context.getOrigin(), trace),
+            context.getCaster(),
             context.getWorld().provider.dimensionId);
     }
 }

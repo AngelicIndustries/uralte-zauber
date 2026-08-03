@@ -62,6 +62,12 @@ public final class ContinuousSpellSounds {
         }
     }
 
+    /** Returns the latest server-confirmed continuous-cast state. */
+    public boolean isCasting(int casterEntityId, ResourceLocation spellId) {
+        SoundLoop loop = active.get(casterEntityId);
+        return loop != null && loop.matches(spellId);
+    }
+
     public void setCasting(UUID sessionId, ResourceLocation spellId, double x, double y, double z, boolean casting) {
         FixedSoundLoop previous = positional.get(sessionId);
         if (casting && previous != null && previous.matches(spellId)) {

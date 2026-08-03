@@ -1,7 +1,8 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "uraltezauber:fireball",
   "behavior": "uraltezauber:fireball",
+  "action": "none",
   "enabled": {
     "book": true,
     "scroll": true,
