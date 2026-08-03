@@ -56,6 +56,7 @@ public final class SpellIds {
     public static final ResourceLocation POISON_BOMB = id("poison_bomb");
     public static final ResourceLocation SUMMON_SPIRIT_WOLF = id("summon_spirit_wolf");
     public static final ResourceLocation SIXTH_SENSE = id("sixth_sense");
+    public static final ResourceLocation DARKVISION = id("darkvision");
     public static final ResourceLocation NONE = WandData.EMPTY_SPELL;
 
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");

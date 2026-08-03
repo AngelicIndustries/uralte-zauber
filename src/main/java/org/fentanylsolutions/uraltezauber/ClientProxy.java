@@ -26,6 +26,7 @@ import org.fentanylsolutions.uraltezauber.client.gui.GuiSpellBook;
 import org.fentanylsolutions.uraltezauber.client.gui.WandHud;
 import org.fentanylsolutions.uraltezauber.client.input.WandControls;
 import org.fentanylsolutions.uraltezauber.client.particle.BanishEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.BuffSpellEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.CrystalFlowerEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.CureEffectsEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FireboltEffects;
@@ -531,6 +532,8 @@ public class ClientProxy extends CommonProxy {
                         LightningRayEffects.spawnImpact(living);
                     } else if (SpellIds.CURE_EFFECTS.equals(effectId)) {
                         CureEffectsEffects.spawn(living);
+                    } else if (SpellIds.DARKVISION.equals(effectId)) {
+                        BuffSpellEffects.spawn(living, 10, 0, 0.4F, 0.7F);
                     } else if (SpellIds.MIND_TRICK.equals(effectId)) {
                         MindTrickEffects.spawn(living);
                     } else if (SpellIds.LEAP.equals(effectId)) {

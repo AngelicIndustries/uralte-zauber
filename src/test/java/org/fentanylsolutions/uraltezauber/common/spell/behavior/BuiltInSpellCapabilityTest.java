@@ -46,7 +46,8 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.METAMORPHOSIS,
             SpellIds.GROWTH_AURA,
             SpellIds.SUMMON_SPIRIT_WOLF,
-            SpellIds.SIXTH_SENSE));
+            SpellIds.SIXTH_SENSE,
+            SpellIds.DARKVISION));
 
     @Test
     public void implementedSpellsMatchOfficialNpcAndDispenserFamilies() {
@@ -122,6 +123,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.POISON_BOMB, new PoisonBombBehavior());
         behaviors.put(SpellIds.SUMMON_SPIRIT_WOLF, new SummonSpiritWolfBehavior());
         behaviors.put(SpellIds.SIXTH_SENSE, new SixthSenseBehavior());
+        behaviors.put(SpellIds.DARKVISION, new DarkvisionBehavior());
         return behaviors;
     }
 

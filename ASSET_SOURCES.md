@@ -109,6 +109,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/spells/poison_bomb.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/poison_bomb.png` | Namespace/path only; SHA-256 `50763f12dc466e23f06443f50c706326bf622750484531bc648a4cd9809ef1e4` |
 | `textures/spells/summon_spirit_wolf.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/summon_spirit_wolf.png` | Namespace/path only; SHA-256 `dde3172f5645d727d4816f04ebe65ef2fbbe294dd4dc132acb5be43d8464c8c1` |
 | `textures/spells/sixth_sense.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/sixth_sense.png` | Namespace/path only; SHA-256 `a668455bd8ba7777dbf9953a51a9ab50ec36689652df79c7af5bd1d5256f9ba7` |
+| `textures/spells/darkvision.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/dark_vision.png` | Canonical 1.12 spell ID retained while adapting the Redux alias; SHA-256 `76071c8c9f83398160866def746519beadb1b32fc0e8e4b91bab3f6b1e14aa37` |
 | `textures/entity/spirit_wolf.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/spirit_wolf.png` | Namespace/path only; SHA-256 `f63a50ef3b9d3c1a87057b8082614a4250ec2ead37113e4b21fc61faf66c2732` |
 | `textures/spells/firebolt.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/firebolt.png` | Namespace/path only |
 | `textures/entity/firebolt.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/firebolt.png` | Namespace/path only |

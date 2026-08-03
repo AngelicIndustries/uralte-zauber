@@ -558,5 +558,11 @@
     "sounds": [
       "minecraft:mob/wither/shoot"
     ]
+  },
+  "spell.darkvision": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:heal"
+    ]
   }
 }
