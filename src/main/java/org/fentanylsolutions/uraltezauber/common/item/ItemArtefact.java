@@ -17,6 +17,7 @@ import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.api.artefact.ArtefactItem;
 import org.fentanylsolutions.uraltezauber.api.artefact.ArtefactType;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 
 import baubles.api.BaubleType;
 import baubles.api.expanded.BaubleItemHelper;
@@ -94,7 +95,8 @@ public class ItemArtefact extends Item implements ArtefactItem, IBaubleExpanded 
 
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
-        return isArtefactEnabled() ? BaubleItemHelper.onBaubleRightClick(stack, world, player) : stack;
+        ItemStack result = isArtefactEnabled() ? BaubleItemHelper.onBaubleRightClick(stack, world, player) : stack;
+        return result == stack ? PlayerHandCompat.markClientInteraction(stack, world.isRemote) : result;
     }
 
     @Override

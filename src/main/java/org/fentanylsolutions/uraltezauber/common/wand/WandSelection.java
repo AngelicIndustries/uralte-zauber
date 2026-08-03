@@ -5,11 +5,13 @@ import net.minecraft.item.ItemStack;
 
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 
 public final class WandSelection {
 
-    public static boolean cycleHeldWand(EntityPlayerMP player, int direction) {
-        ItemStack stack = player.getHeldItem();
+    public static boolean cycleHeldWand(EntityPlayerMP player, CastingHand hand, int direction) {
+        ItemStack stack = PlayerHandCompat.getItem(player, hand);
         if (stack == null || !(stack.getItem() instanceof WandItem wand)) {
             return false;
         }

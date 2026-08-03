@@ -26,6 +26,8 @@ Optional [ServerUtilities](https://github.com/GTNewHorizons/ServerUtilities) [![
 
 Optional [Et Futurum Requiem](https://github.com/GTNewHorizons/Et-Futurum-Requiem) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/et-futurum-requiem) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/et-futurum-requiem) [![git](images/icons/git.png)](https://github.com/GTNewHorizons/Et-Futurum-Requiem) integration restores post-1.7 vanilla spell sounds and adds Husk and Stray forms to Metamorphosis.
 
+Optional [Backhand 1.7.0+](https://github.com/GTNewHorizons/Backhand) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/backhand) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/backhand) [![git](images/icons/git.png)](https://github.com/GTNewHorizons/Backhand) integration adds complete offhand wand and scroll casting, HUD, cycling, cooldown, and conjured-item support.
+
 ## Building
 
 `./gradlew build`

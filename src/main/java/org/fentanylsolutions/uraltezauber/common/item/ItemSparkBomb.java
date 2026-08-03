@@ -9,6 +9,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
+import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySparkBomb;
 import org.fentanylsolutions.uraltezauber.common.spell.SparkBombStats;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
@@ -30,7 +31,10 @@ public final class ItemSparkBomb extends Item {
 
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
-        if (world.isRemote || isCoolingDown(player)) {
+        if (world.isRemote) {
+            return PlayerHandCompat.markClientInteraction(stack, true);
+        }
+        if (isCoolingDown(player)) {
             return stack;
         }
         SparkBombStats stats = SparkBombStats.base(

@@ -53,6 +53,7 @@ dependencies {
     devOnlyNonPublishable("com.github.GTNewHorizons:waila:1.19.31:dev")
     devOnlyNonPublishable("com.github.GTNewHorizons:twilightforest:2.7.36:dev")
     devOnlyNonPublishable("ganymedes01.etfuturum:Et-Futurum-Requiem:2.6.50-GTNH:dev")
+    devOnlyNonPublishable("com.github.GTNewHorizons:Backhand:1.8.13:dev")
 
     // Compile + runtime
     api("com.github.GTNewHorizons:Baubles-Expanded:2.2.21-GTNH:dev")

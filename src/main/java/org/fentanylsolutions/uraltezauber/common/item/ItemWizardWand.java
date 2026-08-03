@@ -22,6 +22,7 @@ import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.api.wand.WandUpgradeData;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicConstruct;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
@@ -53,13 +54,17 @@ abstract class ItemWizardWand extends Item implements WandItem {
 
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+        boolean usesLifecycle = SpellCasting.usesHeldWandLifecycle(stack);
         if (world.isRemote) {
-            if (SpellCasting.usesHeldWandLifecycle(stack)) {
+            if (usesLifecycle) {
                 player.setItemInUse(stack, getMaxItemUseDuration(stack));
             }
-            UralteZauberNetwork.requestHeldWandCast();
+            UralteZauberNetwork.requestHeldWandCast(PlayerHandCompat.findHand(player, stack));
         }
-        return stack;
+        // Backhand treats an unchanged instant-use stack as PASS and would try
+        // the other hand too. An equivalent copy supplies the missing SUCCESS
+        // result without mutating persistent wand data.
+        return !usesLifecycle ? PlayerHandCompat.markClientInteraction(stack, world.isRemote) : stack;
     }
 
     @Override
@@ -94,7 +99,8 @@ abstract class ItemWizardWand extends Item implements WandItem {
 
     @Override
     public void onUpdate(ItemStack stack, World world, Entity entity, int slot, boolean isHeld) {
-        if (!GameplayConfig.wandsMustBeHeldToDecrementCooldown || isHeld) {
+        if (!GameplayConfig.wandsMustBeHeldToDecrementCooldown || isHeld
+            || entity instanceof EntityPlayer player && PlayerHandCompat.isHeld(player, stack)) {
             WandData.decrementCooldowns(stack, getManaCapacity(stack), getSpellSlotCount(stack));
         }
         WandUpgradeEffects.tickCondenser(world, stack);

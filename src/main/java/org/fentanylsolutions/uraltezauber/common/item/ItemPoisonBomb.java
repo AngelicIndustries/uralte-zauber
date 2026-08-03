@@ -10,6 +10,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityPoisonBomb;
 import org.fentanylsolutions.uraltezauber.common.spell.PoisonBombStats;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
@@ -33,7 +34,10 @@ public final class ItemPoisonBomb extends Item {
 
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
-        if (world.isRemote || isCoolingDown(player)) {
+        if (world.isRemote) {
+            return PlayerHandCompat.markClientInteraction(stack, true);
+        }
+        if (isCoolingDown(player)) {
             return stack;
         }
         PoisonBombStats stats = PoisonBombStats.base(

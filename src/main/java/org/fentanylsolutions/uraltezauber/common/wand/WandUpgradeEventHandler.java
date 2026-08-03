@@ -10,6 +10,8 @@ import org.fentanylsolutions.uraltezauber.api.wand.BuiltInWandUpgrades;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.api.wand.WandUpgradeData;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 
 import cpw.mods.fml.common.eventhandler.EventPriority;
@@ -78,10 +80,17 @@ public final class WandUpgradeEventHandler {
     }
 
     private static int[] prioritisedHotbarSlots(EntityPlayer player) {
-        int selected = player.inventory.currentItem;
-        int[] slots = new int[9];
+        int selected = PlayerHandCompat.getSlot(player, CastingHand.MAIN_HAND);
+        if (selected < 0 || selected >= 9) {
+            selected = 0;
+        }
+        int offhand = PlayerHandCompat.getSlot(player, CastingHand.OFF_HAND);
+        int[] slots = new int[offhand >= 0 ? 10 : 9];
         slots[0] = selected;
         int index = 1;
+        if (offhand >= 0) {
+            slots[index++] = offhand;
+        }
         for (int slot = 0; slot < 9; slot++) {
             if (slot != selected) {
                 slots[index++] = slot;

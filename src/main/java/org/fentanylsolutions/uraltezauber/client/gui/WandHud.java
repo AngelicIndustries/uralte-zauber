@@ -18,6 +18,8 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.client.audio.WandChargeEffects;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellTranslations;
@@ -113,7 +115,8 @@ public final class WandHud extends Gui {
             return;
         }
 
-        ItemStack stack = player.getHeldItem();
+        CastingHand hand = PlayerHandCompat.getPreferredWandHand(player);
+        ItemStack stack = hand == null ? null : PlayerHandCompat.getItem(player, hand);
         if (stack == null || !(stack.getItem() instanceof WandItem wand)) {
             resetSelectionTracking();
             return;
@@ -125,7 +128,7 @@ public final class WandHud extends Gui {
         }
         List<ResourceLocation> spells = WandData.getSpells(stack, slotCount);
         int selectedSlot = WandData.getSelectedSlot(stack, slotCount);
-        updateSelectionAnimation(player.inventory.currentItem, spells, selectedSlot);
+        updateSelectionAnimation(PlayerHandCompat.getSlot(player, hand), spells, selectedSlot);
 
         int availableWidth = event.resolution.getScaledWidth() / 2 - HALF_HOTBAR_CLEARANCE;
         if (availableWidth <= 0) {

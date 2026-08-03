@@ -9,6 +9,7 @@ import net.minecraft.util.ResourceLocation;
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -44,7 +45,7 @@ public final class WandChargeEffects {
             this.chargeTicks = 0;
             Minecraft minecraft = Minecraft.getMinecraft();
             EntityPlayer player = minecraft.thePlayer;
-            ItemStack held = player == null ? null : player.getHeldItem();
+            ItemStack held = activeWand(player);
             awaitingRelease = player != null && held != null
                 && held.getItem() instanceof WandItem
                 && player.isUsingItem()
@@ -59,7 +60,7 @@ public final class WandChargeEffects {
         awaitingRelease = false;
         Minecraft minecraft = Minecraft.getMinecraft();
         EntityPlayer player = minecraft.thePlayer;
-        ItemStack held = player == null ? null : player.getHeldItem();
+        ItemStack held = activeWand(player);
         if (player == null || held == null || !(held.getItem() instanceof WandItem)) {
             this.spellId = null;
             this.chargeTicks = 0;
@@ -81,7 +82,7 @@ public final class WandChargeEffects {
         if (spellId == null || chargeTicks <= 0
             || player == null
             || !player.isUsingItem()
-            || player.getItemInUse() != player.getHeldItem()) {
+            || player.getItemInUse() != activeWand(player)) {
             return 0;
         }
         int elapsed = player.getItemInUseDuration();
@@ -98,10 +99,11 @@ public final class WandChargeEffects {
         }
         Minecraft minecraft = Minecraft.getMinecraft();
         EntityPlayer player = minecraft.thePlayer;
-        ItemStack held = player == null ? null : player.getHeldItem();
+        ItemStack held = activeWand(player);
         if (awaitingRelease) {
             boolean stillHeld = player != null && held != null
                 && held.getItem() instanceof WandItem
+                && PlayerHandCompat.isHeld(player, held)
                 && minecraft.gameSettings.keyBindUseItem.getIsKeyPressed();
             if (!stillHeld) {
                 awaitingRelease = false;
@@ -136,6 +138,17 @@ public final class WandChargeEffects {
                 .getItem() instanceof WandItem) {
             player.clearItemInUse();
         }
+    }
+
+    private static ItemStack activeWand(EntityPlayer player) {
+        if (player == null) {
+            return null;
+        }
+        ItemStack inUse = player.getItemInUse();
+        if (inUse != null && inUse.getItem() instanceof WandItem && PlayerHandCompat.isHeld(player, inUse)) {
+            return inUse;
+        }
+        return PlayerHandCompat.getPreferredWand(player);
     }
 
     private void stopSound() {

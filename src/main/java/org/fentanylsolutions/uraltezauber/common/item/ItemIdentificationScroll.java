@@ -13,6 +13,7 @@ import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.api.spell.SpellContainerItem;
 import org.fentanylsolutions.uraltezauber.api.spell.event.SpellDiscoverEvent;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 
@@ -28,7 +29,7 @@ public final class ItemIdentificationScroll extends Item {
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
         if (world.isRemote) {
-            return stack;
+            return PlayerHandCompat.markClientInteraction(stack, true);
         }
         PlayerSpellData data = PlayerSpellData.getOrCreate(player);
         int currentSlot = player.inventory.currentItem;

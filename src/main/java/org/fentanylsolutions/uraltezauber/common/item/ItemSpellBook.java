@@ -19,6 +19,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookData;
 import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookItem;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellTranslations;
@@ -105,7 +106,7 @@ public final class ItemSpellBook extends Item implements SpellBookItem {
         if (world.isRemote) {
             UralteZauber.proxy.openSpellBook(stack);
         }
-        return stack;
+        return PlayerHandCompat.markClientInteraction(stack, world.isRemote);
     }
 
     @Override

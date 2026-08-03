@@ -11,6 +11,8 @@ import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellRounding;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
@@ -49,8 +51,9 @@ public final class ConjureSwordBehavior implements SpellBehavior {
             lifetime,
             potency);
 
-        if (caster.getHeldItem() == null) {
-            caster.inventory.mainInventory[caster.inventory.currentItem] = sword;
+        int mainHandSlot = PlayerHandCompat.getSlot(caster, CastingHand.MAIN_HAND);
+        if (PlayerHandCompat.getItem(caster, CastingHand.MAIN_HAND) == null && mainHandSlot >= 0) {
+            PlayerHandCompat.setItem(caster, CastingHand.MAIN_HAND, sword);
         } else if (!caster.inventory.addItemStackToInventory(sword)) {
             return false;
         }

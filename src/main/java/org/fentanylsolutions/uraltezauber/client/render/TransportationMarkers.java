@@ -17,6 +17,7 @@ import org.fentanylsolutions.uraltezauber.api.transportation.TransportationDesti
 import org.fentanylsolutions.uraltezauber.api.transportation.TransportationTargeting;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
@@ -94,7 +95,7 @@ public final class TransportationMarkers {
     }
 
     private static boolean hasTransportationSelected(EntityPlayer player) {
-        ItemStack stack = player.getHeldItem();
+        ItemStack stack = PlayerHandCompat.getPreferredWand(player);
         if (stack == null || !(stack.getItem() instanceof WandItem wand)) {
             return false;
         }

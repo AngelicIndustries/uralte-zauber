@@ -17,6 +17,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellAvailability;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 import org.fentanylsolutions.uraltezauber.common.wand.WandSelection;
@@ -166,7 +167,7 @@ public final class CommandWand extends CommandBase {
 
     private static HeldWand getHeldWand(ICommandSender sender) {
         EntityPlayerMP player = getCommandSenderAsPlayer(sender);
-        ItemStack stack = player.getHeldItem();
+        ItemStack stack = PlayerHandCompat.getPreferredWand(player);
         if (stack == null || !(stack.getItem() instanceof WandItem wand)) {
             throw new CommandException("commands.uraltezauber.wand.not_holding");
         }

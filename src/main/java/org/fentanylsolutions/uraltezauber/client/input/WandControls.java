@@ -9,6 +9,8 @@ import net.minecraft.util.ResourceLocation;
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.client.gui.WandHud;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.lwjgl.input.Keyboard;
 
@@ -53,7 +55,8 @@ public final class WandControls {
         if (!minecraft.inGameHasFocus || minecraft.thePlayer == null || minecraft.currentScreen != null) {
             return;
         }
-        ItemStack stack = minecraft.thePlayer.getHeldItem();
+        CastingHand hand = PlayerHandCompat.getPreferredWandHand(minecraft.thePlayer);
+        ItemStack stack = hand == null ? null : PlayerHandCompat.getItem(minecraft.thePlayer, hand);
         if (stack == null || !(stack.getItem() instanceof WandItem wand)) {
             return;
         }
@@ -61,11 +64,11 @@ public final class WandControls {
             return;
         }
         if (NEXT_SPELL.isPressed()) {
-            UralteZauberNetwork.requestHeldWandCycle(1);
+            UralteZauberNetwork.requestHeldWandCycle(hand, 1);
             WandHud.expectSpellSwitch(1);
             playSwitchSound(minecraft);
         } else if (PREVIOUS_SPELL.isPressed()) {
-            UralteZauberNetwork.requestHeldWandCycle(-1);
+            UralteZauberNetwork.requestHeldWandCycle(hand, -1);
             WandHud.expectSpellSwitch(-1);
             playSwitchSound(minecraft);
         }

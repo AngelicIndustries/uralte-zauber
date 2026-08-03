@@ -21,6 +21,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastResult;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellTranslations;
@@ -67,7 +68,8 @@ public final class ItemSpellScroll extends Item implements SpellScrollItem {
 
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
-        if (SpellCasting.isContinuousScrollCast(stack)) {
+        boolean continuous = SpellCasting.isContinuousScrollCast(stack);
+        if (continuous) {
             if (world.isRemote) {
                 player.setItemInUse(stack, getMaxItemUseDuration(stack));
             } else if (player instanceof EntityPlayerMP serverPlayer) {
@@ -84,7 +86,7 @@ public final class ItemSpellScroll extends Item implements SpellScrollItem {
                 sendFailure(player, result);
             }
         }
-        return stack;
+        return !continuous ? PlayerHandCompat.markClientInteraction(stack, world.isRemote) : stack;
     }
 
     @Override

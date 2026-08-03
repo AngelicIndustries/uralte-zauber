@@ -13,6 +13,7 @@ import net.minecraft.util.ResourceLocation;
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
 import org.fentanylsolutions.uraltezauber.api.transportation.TransportationDestination;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.world.SpellGlyphData;
@@ -118,15 +119,15 @@ public final class UralteZauberNetwork {
         CHANNEL.sendToServer(new PacketClientHello(NetworkProtocol.VERSION, spellDataHash));
     }
 
-    public static void requestHeldWandCast() {
-        CHANNEL.sendToServer(new PacketCastHeldWand(NetworkProtocol.VERSION));
+    public static void requestHeldWandCast(CastingHand hand) {
+        CHANNEL.sendToServer(new PacketCastHeldWand(NetworkProtocol.VERSION, hand));
     }
 
-    public static void requestHeldWandCycle(int direction) {
+    public static void requestHeldWandCycle(CastingHand hand, int direction) {
         if (Math.abs(direction) != 1) {
             throw new IllegalArgumentException("Cycle direction must be -1 or 1");
         }
-        CHANNEL.sendToServer(new PacketCycleHeldWand(NetworkProtocol.VERSION, direction));
+        CHANNEL.sendToServer(new PacketCycleHeldWand(NetworkProtocol.VERSION, hand, direction));
     }
 
     public static void sendSpellRayEffect(ResourceLocation effectId, SpellRayTrace trace, int dimension) {
