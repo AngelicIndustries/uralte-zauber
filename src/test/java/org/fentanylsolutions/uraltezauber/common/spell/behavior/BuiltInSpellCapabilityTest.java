@@ -34,7 +34,8 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.TRANSPORTATION,
             SpellIds.SUMMON_SPIRIT_WOLF,
             SpellIds.SIXTH_SENSE,
-            SpellIds.BLINK));
+            SpellIds.BLINK,
+            SpellIds.CONJURE_SWORD));
     private static final Set<ResourceLocation> DISPENSER_UNSUPPORTED = new HashSet<>(
         Arrays.asList(
             SpellIds.LEAP,
@@ -42,7 +43,8 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.INTIMIDATE,
             SpellIds.SUMMON_SPIRIT_WOLF,
             SpellIds.SIXTH_SENSE,
-            SpellIds.BLINK));
+            SpellIds.BLINK,
+            SpellIds.CONJURE_SWORD));
     private static final Set<ResourceLocation> NPC_UNSUPPORTED = new HashSet<>(
         Arrays.asList(
             SpellIds.SNOWBALL,
@@ -53,7 +55,8 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.GROWTH_AURA,
             SpellIds.SUMMON_SPIRIT_WOLF,
             SpellIds.SIXTH_SENSE,
-            SpellIds.DARKVISION));
+            SpellIds.DARKVISION,
+            SpellIds.CONJURE_SWORD));
 
     @Test
     public void implementedSpellsMatchOfficialNpcAndDispenserFamilies() {
@@ -132,6 +135,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.DARKVISION, new DarkvisionBehavior());
         behaviors.put(SpellIds.BLINK, new BlinkBehavior());
         behaviors.put(SpellIds.AGILITY, new AgilityBehavior());
+        behaviors.put(SpellIds.CONJURE_SWORD, new ConjureSwordBehavior());
         return behaviors;
     }
 

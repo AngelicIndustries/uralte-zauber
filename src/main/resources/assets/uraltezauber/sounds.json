@@ -153,6 +153,12 @@
       "uraltezauber:conjure"
     ]
   },
+  "spell.conjure_sword": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:conjure"
+    ]
+  },
   "entity.dart.hit": {
     "category": "neutral",
     "sounds": [

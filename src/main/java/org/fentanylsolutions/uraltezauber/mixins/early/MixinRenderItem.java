@@ -3,6 +3,7 @@ package org.fentanylsolutions.uraltezauber.mixins.early;
 import net.minecraft.client.renderer.entity.RenderItem;
 import net.minecraft.item.ItemStack;
 
+import org.fentanylsolutions.uraltezauber.api.item.ConjuredItemData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,6 +25,12 @@ public abstract class MixinRenderItem {
             ordinal = 2),
         index = 5)
     private int uraltezauber$useWandManaBarColor(int vanillaColor, @Local(argsOnly = true) ItemStack stack) {
-        return stack.getItem() instanceof WandItem wand ? wand.getManaBarColor(stack) : vanillaColor;
+        if (stack.getItem() instanceof WandItem wand) {
+            return wand.getManaBarColor(stack);
+        }
+        return ConjuredItemData.isConjuredItem(stack) ? ConjuredItemData.getTimerBarColor(
+            stack.getItem()
+                .getDurabilityForDisplay(stack))
+            : vanillaColor;
     }
 }

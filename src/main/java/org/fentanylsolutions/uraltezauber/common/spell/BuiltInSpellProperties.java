@@ -46,6 +46,7 @@ public final class BuiltInSpellProperties {
     public static final SpellPropertyKey<Integer> DIRECT_EFFECT_STRENGTH = nonNegativeInteger("direct_effect_strength");
     public static final SpellPropertyKey<Integer> SPLASH_EFFECT_DURATION = nonNegativeInteger("splash_effect_duration");
     public static final SpellPropertyKey<Integer> SPLASH_EFFECT_STRENGTH = nonNegativeInteger("splash_effect_strength");
+    public static final SpellPropertyKey<Integer> ITEM_LIFETIME = positiveInteger("item_lifetime");
 
     public static SpellPropertyRegistry createRegistry() {
         SpellPropertyRegistry registry = new SpellPropertyRegistry();
@@ -84,6 +85,7 @@ public final class BuiltInSpellProperties {
         registry.register(DIRECT_EFFECT_STRENGTH);
         registry.register(SPLASH_EFFECT_DURATION);
         registry.register(SPLASH_EFFECT_STRENGTH);
+        registry.register(ITEM_LIFETIME);
         return registry;
     }
 

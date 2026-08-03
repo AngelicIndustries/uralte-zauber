@@ -28,6 +28,7 @@ import org.fentanylsolutions.uraltezauber.client.input.WandControls;
 import org.fentanylsolutions.uraltezauber.client.particle.BanishEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.BlinkEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.BuffSpellEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.ConjurationEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.CrystalFlowerEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.CureEffectsEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FireboltEffects;
@@ -103,6 +104,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntitySpellSnowball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpiritWolf;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityThunderbolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityZombieMinion;
+import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.network.NetworkProtocol;
 import org.fentanylsolutions.uraltezauber.common.network.PacketPlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.network.PacketSpellGlyphData;
@@ -145,6 +147,7 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void init(FMLInitializationEvent event) {
         super.init(event);
+        hideSpectralSwordFromNei();
         WandControls.init();
         WandHud.init();
         ContinuousSpellSounds.init();
@@ -546,6 +549,8 @@ public class ClientProxy extends CommonProxy {
                         BuffSpellEffects.spawn(living, 10, 0, 0.4F, 0.7F);
                     } else if (SpellIds.AGILITY.equals(effectId)) {
                         BuffSpellEffects.spawn(living, 10, 0.4F, 1, 0.8F);
+                    } else if (SpellIds.CONJURE_SWORD.equals(effectId)) {
+                        ConjurationEffects.spawn(living);
                     } else if (SpellIds.MIND_TRICK.equals(effectId)) {
                         MindTrickEffects.spawn(living);
                     } else if (SpellIds.LEAP.equals(effectId)) {
@@ -553,6 +558,19 @@ public class ClientProxy extends CommonProxy {
                     }
                 }
             });
+    }
+
+    private static void hideSpectralSwordFromNei() {
+        if (!cpw.mods.fml.common.Loader.isModLoaded("NotEnoughItems")) {
+            return;
+        }
+        try {
+            Class.forName("codechicken.nei.api.API")
+                .getMethod("hideItem", ItemStack.class)
+                .invoke(null, new ItemStack(ModItems.SPECTRAL_SWORD));
+        } catch (ReflectiveOperationException | LinkageError exception) {
+            UralteZauber.LOG.warn("Unable to hide the conjured spectral sword from NEI", exception);
+        }
     }
 
     @Override

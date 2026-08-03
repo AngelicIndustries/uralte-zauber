@@ -1,0 +1,71 @@
+package org.fentanylsolutions.uraltezauber.mixins.early;
+
+import net.minecraft.client.renderer.ItemRenderer;
+import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.client.IItemRenderer.ItemRenderType;
+
+import org.fentanylsolutions.uraltezauber.api.item.ConjuredItemData;
+import org.lwjgl.opengl.GL11;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
+
+/** Prevents a synced conjured-item timer update from lowering the held item every tick. */
+@Mixin(ItemRenderer.class)
+public abstract class MixinItemRenderer {
+
+    @Shadow
+    private ItemStack itemToRender;
+
+    @Inject(
+        method = "renderItem(Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/item/ItemStack;I"
+            + "Lnet/minecraftforge/client/IItemRenderer$ItemRenderType;)V",
+        at = @At("HEAD"),
+        remap = false)
+    private void uraltezauber$enableConjuredTransparency(EntityLivingBase holder, ItemStack stack, int pass,
+        ItemRenderType type, CallbackInfo callback, @Share("blendWasEnabled") LocalBooleanRef blendWasEnabled) {
+        if (!ConjuredItemData.isConjuredItem(stack)) {
+            return;
+        }
+        blendWasEnabled.set(GL11.glIsEnabled(GL11.GL_BLEND));
+        GL11.glEnable(GL11.GL_BLEND);
+        OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
+    }
+
+    @Inject(
+        method = "renderItem(Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/item/ItemStack;I"
+            + "Lnet/minecraftforge/client/IItemRenderer$ItemRenderType;)V",
+        at = @At("RETURN"),
+        remap = false)
+    private void uraltezauber$restoreConjuredTransparency(EntityLivingBase holder, ItemStack stack, int pass,
+        ItemRenderType type, CallbackInfo callback, @Share("blendWasEnabled") LocalBooleanRef blendWasEnabled) {
+        if (!ConjuredItemData.isConjuredItem(stack)) {
+            return;
+        }
+        if (blendWasEnabled.get()) {
+            GL11.glEnable(GL11.GL_BLEND);
+            OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
+        } else {
+            GL11.glDisable(GL11.GL_BLEND);
+        }
+    }
+
+    @Redirect(
+        method = "updateEquippedItem",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ItemStack;getItemDamage()I", ordinal = 0))
+    private int uraltezauber$ignoreConjuredTimerDamage(ItemStack current) {
+        if (ConjuredItemData.isConjuredItem(current) && itemToRender != null
+            && current.getItem() == itemToRender.getItem()) {
+            return itemToRender.getItemDamage();
+        }
+        return current.getItemDamage();
+    }
+}
