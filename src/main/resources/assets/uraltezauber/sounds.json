@@ -552,5 +552,11 @@
     "sounds": [
       "uraltezauber:conjure_large"
     ]
+  },
+  "spell.sixth_sense": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/wither/shoot"
+    ]
   }
 }

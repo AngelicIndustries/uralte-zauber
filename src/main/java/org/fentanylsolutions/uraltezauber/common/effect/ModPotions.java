@@ -9,6 +9,7 @@ public final class ModPotions {
     public static PotionFrost frost;
     public static PotionMagicEffect mindTrick;
     public static PotionMagicEffect fear;
+    public static PotionMagicEffect sixthSense;
 
     public static void register() {
         int id = requireAvailable("Frostbite", "frostPotionId", GameplayConfig.frostPotionId);
@@ -29,6 +30,14 @@ public final class ModPotions {
             0xbd0100,
             "potion.uraltezauber.fear",
             "textures/gui/potion_icons/fear.png");
+
+        id = requireAvailable("Sixth Sense", "sixthSensePotionId", GameplayConfig.sixthSensePotionId);
+        sixthSense = new PotionMagicEffect(
+            id,
+            false,
+            0xc6ff01,
+            "potion.uraltezauber.sixth_sense",
+            "textures/gui/potion_icons/sixth_sense.png");
     }
 
     private static int requireAvailable(String effectName, String configField, int id) {

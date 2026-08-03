@@ -108,6 +108,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/spells/whirlwind.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/whirlwind.png` | Namespace/path only; SHA-256 `9ac54f3c695cfc1d587bb22577ec96bfcbd225f5052c36d69c6b0f5aea76dd0a` |
 | `textures/spells/poison_bomb.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/poison_bomb.png` | Namespace/path only; SHA-256 `50763f12dc466e23f06443f50c706326bf622750484531bc648a4cd9809ef1e4` |
 | `textures/spells/summon_spirit_wolf.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/summon_spirit_wolf.png` | Namespace/path only; SHA-256 `dde3172f5645d727d4816f04ebe65ef2fbbe294dd4dc132acb5be43d8464c8c1` |
+| `textures/spells/sixth_sense.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/sixth_sense.png` | Namespace/path only; SHA-256 `a668455bd8ba7777dbf9953a51a9ab50ec36689652df79c7af5bd1d5256f9ba7` |
 | `textures/entity/spirit_wolf.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/spirit_wolf.png` | Namespace/path only; SHA-256 `f63a50ef3b9d3c1a87057b8082614a4250ec2ead37113e4b21fc61faf66c2732` |
 | `textures/spells/firebolt.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/firebolt.png` | Namespace/path only |
 | `textures/entity/firebolt.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/firebolt.png` | Namespace/path only |
@@ -140,8 +141,28 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/gui/potion_icons/frost.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/frost.png` | Namespace/path only |
 | `textures/gui/potion_icons/mind_trick.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/mind_trick.png` | Namespace/path only |
 | `textures/gui/potion_icons/fear.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/fear.png` | Namespace/path only |
+| `textures/gui/potion_icons/sixth_sense.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/sixth_sense.png` | Moved to the 1.7 custom potion-icon path; SHA-256 `15f6640ba4832080c2b8980c86c4be97ba1a1f23b95489675d4c9b0e73e6c8be` |
 | `sounds/effect1.ogg`, `sounds/effect2.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/effect1.ogg`, `common/src/main/resources/assets/ebwizardry/sounds/effect2.ogg` | Namespace/path only |
 | `sounds/combust.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/combust.ogg` | Namespace/path only |
+
+## Electroblob's Wizardry 1.12 placeholders
+
+Source: <https://github.com/Electroblob77/Wizardry>
+
+Commit: `d6087dfb9b82653ba688b70a1d8f049862dbcf1b`
+
+These non-Redux GUI assets are temporary development placeholders requested
+for visual parity. They must be replaced with commissioned originals before a
+public release.
+
+| Uralte Zauber path | Upstream path | Changes |
+| --- | --- | --- |
+| `textures/gui/sixth_sense_overlay.png` | `src/main/resources/assets/ebwizardry/textures/gui/sixth_sense_overlay.png` | Namespace/path only; SHA-256 `fdbbc01fd91c06c5597f2de3275e5a5573aa1405233abf7bd281e0b28eceb367` |
+| `textures/gui/blink_overlay.png` | `src/main/resources/assets/ebwizardry/textures/gui/blink_overlay.png` | Namespace/path only; shared by Sixth Sense activation/expiry and Banish; SHA-256 `3dd48c454004ef93a9695db664813bb8723735e69ab2ed64ca18dd02e3a03b91` |
+| `textures/gui/sixth_sense_marker_passive.png` | `src/main/resources/assets/ebwizardry/textures/gui/sixth_sense_marker_passive.png` | Namespace/path only; SHA-256 `352a5f67e7115effc45afa62898f28fc80b837c6bdb8b19b84412958e42c35e5` |
+| `textures/gui/sixth_sense_marker_hostile.png` | `src/main/resources/assets/ebwizardry/textures/gui/sixth_sense_marker_hostile.png` | Namespace/path only; reserved for Dire Wolf Pelt support; SHA-256 `f0e48363266a509a959137e889ca60bac36ef752e08c7935a57e82439cae0460` |
+| `textures/gui/sixth_sense_marker_player.png` | `src/main/resources/assets/ebwizardry/textures/gui/sixth_sense_marker_player.png` | Namespace/path only; reserved for Dire Wolf Pelt support; SHA-256 `ee50402adbc4e2a9c9757e37214bc38f320fa2e4633ea07cff39f19b1ad08d90` |
+| `shaders/post/sixth_sense.json` | `src/main/resources/assets/ebwizardry/shaders/post/sixth_sense.json` | Reformatted for the project; retains the exact 1.12 saturation, color-matrix, phosphor, and blit passes against Minecraft 1.7's equivalent built-in shader programs; SHA-256 `cc327b611a16b6158b75ef7b16979cf7da07bceabff735ad8b294e10d2675784` |
 
 ## ZapSplat / Plasma Core
 

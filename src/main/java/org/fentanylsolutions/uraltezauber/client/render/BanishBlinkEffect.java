@@ -1,11 +1,14 @@
 package org.fentanylsolutions.uraltezauber.client.render;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.event.FOVUpdateEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.common.MinecraftForge;
 
+import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.config.ClientConfig;
 import org.lwjgl.opengl.GL11;
 
@@ -22,8 +25,9 @@ public final class BanishBlinkEffect {
     public static final BanishBlinkEffect INSTANCE = new BanishBlinkEffect();
 
     private static final int DURATION_TICKS = 8;
-    private static final int HORIZONTAL_GRADIENT_SEGMENTS = 24;
-    private static final int VERTICAL_GRADIENT_SEGMENTS = 16;
+    private static final ResourceLocation OVERLAY = new ResourceLocation(
+        UralteZauber.MODID,
+        "textures/gui/blink_overlay.png");
 
     private int remainingTicks;
 
@@ -72,41 +76,31 @@ public final class BanishBlinkEffect {
         int height = event.resolution.getScaledHeight();
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
         try {
-            GL11.glDisable(GL11.GL_TEXTURE_2D);
+            GL11.glEnable(GL11.GL_TEXTURE_2D);
             GL11.glDisable(GL11.GL_DEPTH_TEST);
+            GL11.glDisable(GL11.GL_ALPHA_TEST);
             GL11.glDepthMask(false);
             GL11.glEnable(GL11.GL_BLEND);
-            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
-            GL11.glShadeModel(GL11.GL_SMOOTH);
-            Tessellator tessellator = Tessellator.instance;
-            tessellator.startDrawingQuads();
-            for (int segmentX = 0; segmentX < HORIZONTAL_GRADIENT_SEGMENTS; segmentX++) {
-                double left = width * segmentX / (double) HORIZONTAL_GRADIENT_SEGMENTS;
-                double right = width * (segmentX + 1) / (double) HORIZONTAL_GRADIENT_SEGMENTS;
-                for (int segmentY = 0; segmentY < VERTICAL_GRADIENT_SEGMENTS; segmentY++) {
-                    double top = height * segmentY / (double) VERTICAL_GRADIENT_SEGMENTS;
-                    double bottom = height * (segmentY + 1) / (double) VERTICAL_GRADIENT_SEGMENTS;
-                    addVertex(tessellator, left, bottom, width, height, alpha);
-                    addVertex(tessellator, right, bottom, width, height, alpha);
-                    addVertex(tessellator, right, top, width, height, alpha);
-                    addVertex(tessellator, left, top, width, height, alpha);
-                }
-            }
-            tessellator.draw();
+            OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ZERO);
+            GL11.glColor4f(1, 1, 1, alpha);
+            Minecraft.getMinecraft()
+                .getTextureManager()
+                .bindTexture(OVERLAY);
+            drawOverlay(width, height);
         } finally {
             GL11.glPopAttrib();
             GL11.glColor4f(1, 1, 1, 1);
         }
     }
 
-    private static void addVertex(Tessellator tessellator, double x, double y, int width, int height,
-        float effectAlpha) {
-        double normalizedX = (x - width / 2.0) / (width / 2.0);
-        double normalizedY = (y - height / 2.0) / (height / 2.0);
-        double radius = Math.min(1, Math.sqrt(normalizedX * normalizedX + normalizedY * normalizedY));
-        float alpha = (float) (Math.pow(radius, 0.45) * effectAlpha);
-        tessellator.setColorRGBA_F(1, 0.97F, 1, alpha);
-        tessellator.addVertex(x, y, 0);
+    private static void drawOverlay(int width, int height) {
+        Tessellator tessellator = Tessellator.instance;
+        tessellator.startDrawingQuads();
+        tessellator.addVertexWithUV(0, height, -90, 0, 1);
+        tessellator.addVertexWithUV(width, height, -90, 1, 1);
+        tessellator.addVertexWithUV(width, 0, -90, 1, 0);
+        tessellator.addVertexWithUV(0, 0, -90, 0, 0);
+        tessellator.draw();
     }
 
     private BanishBlinkEffect() {}

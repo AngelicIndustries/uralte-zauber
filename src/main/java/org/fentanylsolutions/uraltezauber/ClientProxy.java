@@ -73,6 +73,7 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderSkeletonMinion;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSnowGolemMinion;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSpiritWolf;
 import org.fentanylsolutions.uraltezauber.client.render.RenderZombieMinion;
+import org.fentanylsolutions.uraltezauber.client.render.SixthSenseOverlay;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenchRenderer;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityMagicLightRenderer;
 import org.fentanylsolutions.uraltezauber.client.render.TransportationMarkers;
@@ -149,6 +150,7 @@ public class ClientProxy extends CommonProxy {
         MagicLightHighlights.init();
         FirebombShockwaves.init();
         BanishBlinkEffect.init();
+        SixthSenseOverlay.init();
         FMLCommonHandler.instance()
             .bus()
             .register(ClientConnectionEvents.INSTANCE);
@@ -489,6 +491,12 @@ public class ClientProxy extends CommonProxy {
                     return;
                 }
                 Entity entity = Minecraft.getMinecraft().theWorld.getEntityByID(entityId);
+                if (SpellIds.SIXTH_SENSE.equals(effectId)) {
+                    if (entity instanceof net.minecraft.entity.EntityLivingBase living) {
+                        SixthSenseOverlay.playActivation(living);
+                    }
+                    return;
+                }
                 if (SpellIds.BANISH.equals(effectId)) {
                     BanishEffects.spawnDeparture(
                         Minecraft.getMinecraft().theWorld,

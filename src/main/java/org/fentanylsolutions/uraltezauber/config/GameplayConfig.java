@@ -97,6 +97,12 @@ public final class GameplayConfig {
     @Config.RequiresMcRestart
     public static int fearPotionId = 182;
 
+    @Config.Comment("Numeric potion ID reserved for the Sixth Sense effect.")
+    @Config.DefaultInt(183)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int sixthSensePotionId = 183;
+
     @Config.Comment("Fraction of movement speed removed by each level of Frostbite.")
     @Config.DefaultDouble(0.5)
     @Config.RangeDouble(min = 0, max = 1)
