@@ -114,5 +114,17 @@ public final class FrostRayEffects {
         Minecraft.getMinecraft().effectRenderer.addEffect(particle);
     }
 
+    static IIcon randomSnowIcon(World world) {
+        return SNOW_ICONS[0] == null ? null : SNOW_ICONS[world.rand.nextInt(SNOW_VARIANTS)];
+    }
+
+    static int snowVariantCount() {
+        return SNOW_VARIANTS;
+    }
+
+    static IIcon snowIcon(int variant) {
+        return SNOW_ICONS[Math.floorMod(variant, SNOW_VARIANTS)];
+    }
+
     private FrostRayEffects() {}
 }

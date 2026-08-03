@@ -49,4 +49,9 @@ final class EntityDarkMagicFX extends EntityFX {
     public int getFXLayer() {
         return 0;
     }
+
+    EntityDarkMagicFX scale(float multiplier) {
+        particleScale *= multiplier;
+        return this;
+    }
 }

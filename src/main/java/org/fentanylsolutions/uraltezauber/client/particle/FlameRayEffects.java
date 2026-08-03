@@ -116,6 +116,18 @@ public final class FlameRayEffects {
         return FLAME_ICONS[0][0] == null ? null : FLAME_ICONS[world.rand.nextInt(VARIANT_COUNT)];
     }
 
+    static int flameVariantCount() {
+        return VARIANT_COUNT;
+    }
+
+    static int flameFrameCount() {
+        return FRAME_COUNT;
+    }
+
+    static IIcon flameIcon(int variant, int frame) {
+        return FLAME_ICONS[Math.floorMod(variant, VARIANT_COUNT)][Math.floorMod(frame, FRAME_COUNT)];
+    }
+
     private static void spawnFireballParticle(Minecraft minecraft, EntityMagicFireball fireball, double motionOffset) {
         World world = fireball.worldObj;
         double dx = (world.rand.nextDouble() - 0.5) * fireball.width;

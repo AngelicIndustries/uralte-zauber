@@ -42,4 +42,9 @@ final class EntityMagicSparkFX extends EntityFX {
     public int getFXLayer() {
         return 1;
     }
+
+    EntityMagicSparkFX scale(float multiplier) {
+        particleScale *= multiplier;
+        return this;
+    }
 }

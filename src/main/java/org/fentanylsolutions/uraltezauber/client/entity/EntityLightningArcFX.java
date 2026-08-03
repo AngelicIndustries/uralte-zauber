@@ -7,8 +7,10 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
+import org.fentanylsolutions.uraltezauber.client.render.WandCastingAnimations;
 import org.fentanylsolutions.uraltezauber.client.render.WandCastingDiagnostics;
 import org.fentanylsolutions.uraltezauber.common.casting.RayCasting;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 
 import cpw.mods.fml.relauncher.Side;
@@ -36,7 +38,9 @@ public final class EntityLightningArcFX extends Entity {
         this.target = target;
         fixedEnd = copy(end);
         this.trackedCaster = trackedCaster;
-        this.trackedDistance = trackedDistance;
+        this.trackedDistance = trackedCaster == null ? trackedDistance
+            : RayCasting.visualOrigin(trackedCaster)
+                .distanceTo(end);
         visualSeed = rand.nextLong();
         ignoreFrustumCheck = true;
         setSize(0, 0);
@@ -56,8 +60,13 @@ public final class EntityLightningArcFX extends Entity {
             return Vec3.createVectorHelper(posX, posY, posZ);
         }
         if (trackedCaster == Minecraft.getMinecraft().thePlayer) {
-            Vec3 tip = Minecraft.getMinecraft().gameSettings.thirdPersonView == 0 ? null
-                : WandCastingDiagnostics.latestRenderedTip(Minecraft.getMinecraft().thePlayer, SpellIds.LIGHTNING_RAY);
+            if (Minecraft.getMinecraft().gameSettings.thirdPersonView == 0) {
+                return WandCastingAnimations.firstPersonRayOrigin(
+                    Minecraft.getMinecraft().thePlayer,
+                    PlayerHandCompat.getActiveHand(Minecraft.getMinecraft().thePlayer));
+            }
+            Vec3 tip = WandCastingDiagnostics
+                .latestRenderedTip(Minecraft.getMinecraft().thePlayer, SpellIds.LIGHTNING_RAY);
             if (tip != null) {
                 return tip;
             }
@@ -70,10 +79,10 @@ public final class EntityLightningArcFX extends Entity {
             if (trackedCaster == null || trackedCaster.isDead) {
                 return copy(fixedEnd);
             }
-            Vec3 start = getRenderStart();
+            Vec3 aimOrigin = RayCasting.visualOrigin(trackedCaster);
             Vec3 look = trackedCaster.getLookVec()
                 .normalize();
-            return start
+            return aimOrigin
                 .addVector(look.xCoord * trackedDistance, look.yCoord * trackedDistance, look.zCoord * trackedDistance);
         }
         return Vec3.createVectorHelper(

@@ -30,6 +30,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 public final class WandCastingAnimations {
 
     private static final float FIRST_PERSON_POINT_ROTATION = 80;
+    private static final double FIRST_PERSON_RAY_LATERAL_OFFSET = 0.22;
     private static final float THIRD_PERSON_POINT_ROTATION = 50;
     private static final float THIRD_PERSON_POINT_RAISE = 0.35F;
     private static final float ICON_CENTER = 0.5F;
@@ -91,7 +92,7 @@ public final class WandCastingAnimations {
             // again would cancel that handedness and leave the wand standing
             // upright in the middle of the screen, detached from the offhand.
             float rotation = -FIRST_PERSON_POINT_ROTATION;
-            if (!ray || !alignRayTip(player, type, rotation)) {
+            if (!ray || !alignRayTip(player, type, cast.hand, rotation)) {
                 rotateIcon(rotation);
             }
         } else if (type == ItemRenderType.EQUIPPED) {
@@ -112,9 +113,10 @@ public final class WandCastingAnimations {
      * the inverse of the current item matrix. This gives the exact point in the
      * icon's local coordinate system at which its textured tip must land.
      */
-    private static boolean alignRayTip(EntityPlayer player, ItemRenderType type, float rotationDegrees) {
+    private static boolean alignRayTip(EntityPlayer player, ItemRenderType type, CastingHand hand,
+        float rotationDegrees) {
         Vec3 localTarget = WandCastingDiagnostics
-            .worldToCurrentItemSpace(player, type, RayCasting.visualOrigin(player));
+            .worldToCurrentItemSpace(player, type, firstPersonRayOrigin(player, hand));
         if (localTarget == null) {
             return false;
         }
@@ -133,6 +135,20 @@ public final class WandCastingAnimations {
             localTarget.zCoord - ICON_TIP_Z);
         rotateIcon(rotationDegrees);
         return true;
+    }
+
+    /**
+     * Keeps the first-person crystal beside the crosshair so a continuous ray
+     * visibly converges from the wand instead of disappearing behind it.
+     */
+    public static Vec3 firstPersonRayOrigin(EntityPlayer player, CastingHand hand) {
+        Vec3 origin = RayCasting.visualOrigin(player);
+        double yaw = Math.toRadians(player.rotationYaw);
+        double rightX = -Math.cos(yaw);
+        double rightZ = -Math.sin(yaw);
+        double handedOffset = hand == CastingHand.OFF_HAND ? -FIRST_PERSON_RAY_LATERAL_OFFSET
+            : FIRST_PERSON_RAY_LATERAL_OFFSET;
+        return origin.addVector(rightX * handedOffset, 0, rightZ * handedOffset);
     }
 
     private static void rotateIcon(float degrees) {
@@ -216,7 +232,7 @@ public final class WandCastingAnimations {
             : null;
     }
 
-    private static CastingHand renderedHand(EntityPlayer player, ItemStack renderedStack) {
+    static CastingHand renderedHand(EntityPlayer player, ItemStack renderedStack) {
         ItemStack mainHand = PlayerHandCompat.getItem(player, CastingHand.MAIN_HAND);
         ItemStack offHand = PlayerHandCompat.getItem(player, CastingHand.OFF_HAND);
         if (renderedStack == mainHand) {

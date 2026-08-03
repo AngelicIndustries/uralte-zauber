@@ -9,9 +9,11 @@ import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.client.audio.ContinuousSpellSounds;
 import org.fentanylsolutions.uraltezauber.client.entity.EntityLightningArcFX;
+import org.fentanylsolutions.uraltezauber.client.render.WandCastingAnimations;
 import org.fentanylsolutions.uraltezauber.client.render.WandCastingDiagnostics;
 import org.fentanylsolutions.uraltezauber.common.casting.RayCasting;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 
 import cpw.mods.fml.relauncher.Side;
@@ -35,14 +37,22 @@ public final class RaySpellEffects {
         boolean trackLocalCaster = caster == minecraft.thePlayer && SpellCasting.isContinuousRaySpell(effectId)
             && ContinuousSpellSounds.INSTANCE.isCasting(casterEntityId, effectId);
         if (trackLocalCaster) {
-            Vec3 renderedTip = minecraft.gameSettings.thirdPersonView == 0 ? null
+            Vec3 effectEnd = origin
+                .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
+            boolean firstPerson = minecraft.gameSettings.thirdPersonView == 0;
+            Vec3 renderedTip = firstPerson ? null
                 : WandCastingDiagnostics.latestRenderedTip(minecraft.thePlayer, effectId);
-            origin = renderedTip == null ? RayCasting.visualOrigin(caster) : renderedTip;
+            origin = firstPerson
+                ? WandCastingAnimations
+                    .firstPersonRayOrigin(minecraft.thePlayer, PlayerHandCompat.getActiveHand(minecraft.thePlayer))
+                : renderedTip == null ? RayCasting.visualOrigin(caster) : renderedTip;
             Entity target = targetEntityId < 0 ? null : world.getEntityByID(targetEntityId);
             if (target != null && !target.isDead) {
-                Vec3 end = Vec3.createVectorHelper(target.posX, target.posY + target.height / 2, target.posZ);
+                effectEnd = Vec3.createVectorHelper(target.posX, target.posY + target.height / 2, target.posZ);
+            }
+            if (firstPerson || target != null && !target.isDead) {
                 // 1.7 Vec3#subtract is reversed: argument minus receiver.
-                Vec3 offset = origin.subtract(end);
+                Vec3 offset = origin.subtract(effectEnd);
                 distance = offset.lengthVector();
                 if (distance > 1.0E-6) {
                     direction = offset.normalize();

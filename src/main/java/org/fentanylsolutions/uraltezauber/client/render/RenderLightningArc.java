@@ -142,8 +142,8 @@ public final class RenderLightningArc extends Render {
         return forks;
     }
 
-    private static void drawLayer(List<Vec3> points, List<Vec3[]> forks, double halfWidth, float red, float green,
-        float blue, float alpha) {
+    static void drawLayer(List<Vec3> points, List<Vec3[]> forks, double halfWidth, float red, float green, float blue,
+        float alpha) {
         Tessellator tessellator = Tessellator.instance;
         tessellator.startDrawingQuads();
         tessellator.setBrightness(FULL_BRIGHTNESS);
@@ -154,6 +154,20 @@ public final class RenderLightningArc extends Render {
 
         for (Vec3[] fork : forks) {
             drawSegment(tessellator, fork[0], fork[1], halfWidth * 0.75);
+        }
+        tessellator.draw();
+    }
+
+    static void drawForkLayer(List<Vec3[]> forks, double halfWidth, float red, float green, float blue, float alpha) {
+        if (forks.isEmpty()) {
+            return;
+        }
+        Tessellator tessellator = Tessellator.instance;
+        tessellator.startDrawingQuads();
+        tessellator.setBrightness(FULL_BRIGHTNESS);
+        tessellator.setColorRGBA_F(red, green, blue, alpha);
+        for (Vec3[] fork : forks) {
+            drawSegment(tessellator, fork[0], fork[1], halfWidth);
         }
         tessellator.draw();
     }
@@ -226,7 +240,7 @@ public final class RenderLightningArc extends Render {
         tessellator.addVertexWithUV(start.xCoord + secondX, start.yCoord + secondY, start.zCoord + secondZ, 0, 1);
     }
 
-    private static void bindNeutralTexture() {
+    static void bindNeutralTexture() {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (neutralTexture == null) {
             DynamicTexture texture = new DynamicTexture(2, 2);

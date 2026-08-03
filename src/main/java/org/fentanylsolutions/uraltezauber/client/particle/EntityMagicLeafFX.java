@@ -38,4 +38,9 @@ final class EntityMagicLeafFX extends EntityFX {
     public int getFXLayer() {
         return 1;
     }
+
+    EntityMagicLeafFX scale(float multiplier) {
+        particleScale *= multiplier;
+        return this;
+    }
 }

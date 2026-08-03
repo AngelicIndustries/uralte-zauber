@@ -1,0 +1,776 @@
+package org.fentanylsolutions.uraltezauber.client.render;
+
+import java.nio.FloatBuffer;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.texture.TextureMap;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.IIcon;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.Vec3;
+import net.minecraftforge.client.IItemRenderer.ItemRenderType;
+
+import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.api.spell.ResolvedSpellProfile;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
+import org.fentanylsolutions.uraltezauber.api.wand.WandData;
+import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.client.particle.ReadySpellParticles;
+import org.fentanylsolutions.uraltezauber.client.particle.ReadySpellParticles.Palette;
+import org.fentanylsolutions.uraltezauber.client.render.WandHelixTuning.Profile;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
+import org.fentanylsolutions.uraltezauber.config.ClientConfig;
+import org.lwjgl.BufferUtils;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL13;
+import org.lwjgl.util.vector.Matrix4f;
+import org.lwjgl.util.vector.Vector4f;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+
+/** Positions the selected spell's ready aura on the actually rendered wand. */
+@SideOnly(Side.CLIENT)
+public final class WandReadyEffects {
+
+    private static final double ITEM_MID_DEPTH = -0.03125;
+    private static final double FRONT_OVERLAY_DEPTH = 0.001;
+    // Centre of the crystal's actual 16x16 texture footprint. This is lower
+    // than the ray-tip anchor, which sits on the crystal's outermost pixel.
+    private static final double CRYSTAL_X = 0.125;
+    private static final double CRYSTAL_Y = 0.828125;
+    private static final double INVERSE_SQRT_TWO = 0.7071067811865476;
+    private static final ResourceLocation VANILLA_PARTICLES = new ResourceLocation("textures/particle/particles.png");
+    private static final int STABLE_UNDEAD_TEXTURE_INDEX = 135;
+    private static final int STABLE_SPARKLE_FRAME = 0;
+    private static final int STABLE_FLAME_FRAME = 1;
+    private static final int TRAIL_SAMPLES = 6;
+    private static final double TRAIL_PHASE_STEP = 0.13;
+    private static final double TRAIL_END_ALPHA = 0.08;
+    private static final double TRAIL_FADE_EXPONENT = 2.2;
+    private static final float PARTICLE_DEPTH_ALPHA_THRESHOLD = 0.04F;
+    private static final double EMISSIVE_SCALE = 1.08;
+    private static final float EMISSIVE_ALPHA = 0.28F;
+    private static final int LIGHTNING_BRANCH_DEPTH = 3;
+    private static final List<Vec3[]> NO_LIGHTNING_FORKS = Collections.emptyList();
+    private static final int[] lastGeometryLogTick = { Integer.MIN_VALUE, Integer.MIN_VALUE };
+
+    public static void renderAfterWand(EntityPlayer player, ItemStack renderedStack, int pass, ItemRenderType type) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        if (!ClientConfig.enableWandReadyEffects || player == null
+            || player != minecraft.thePlayer
+            || WandHelixPreview.isEnabled()
+            || renderedStack == null
+            || pass != 0
+            || !matchesCurrentView(minecraft, type)) {
+            return;
+        }
+        CastingHand hand = WandCastingAnimations.renderedHand(player, renderedStack);
+        if (hand == null) {
+            return;
+        }
+        ItemStack heldStack = PlayerHandCompat.getItem(player, hand);
+        SpellDefinition readySpell = resolveReadySpell(player, heldStack);
+        if (readySpell == null) {
+            return;
+        }
+
+        Palette palette = ReadySpellParticles.palette(readySpell.getElement());
+        Profile profile = WandHelixTuning.shared();
+        double time = Minecraft.getSystemTime() / 1000.0;
+        renderCrystalAura(minecraft, player.getItemIcon(renderedStack, pass), readySpell, palette, profile, time);
+        logGeometry(player, type, hand, readySpell, profile, time);
+    }
+
+    static void renderPreview(Minecraft minecraft, EntityPlayer player, ItemStack stack, IIcon icon) {
+        SpellDefinition readySpell = resolveReadySpell(player, stack);
+        if (readySpell == null || icon == null) {
+            return;
+        }
+        Palette palette = ReadySpellParticles.palette(readySpell.getElement());
+        renderCrystalAura(
+            minecraft,
+            icon,
+            readySpell,
+            palette,
+            WandHelixTuning.shared(),
+            Minecraft.getSystemTime() / 1000.0);
+    }
+
+    private static void renderCrystalAura(Minecraft minecraft, IIcon wandIcon, SpellDefinition spell, Palette palette,
+        Profile profile, double time) {
+        if (wandIcon == null) {
+            return;
+        }
+        Matrix4f itemMatrix = currentModelView();
+        double itemScale = itemScale(itemMatrix);
+        int activeTexture = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
+        float previousLightX = OpenGlHelper.lastBrightnessX;
+        float previousLightY = OpenGlHelper.lastBrightnessY;
+        OpenGlHelper.setActiveTexture(OpenGlHelper.defaultTexUnit);
+        GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
+        try {
+            GL11.glDisable(GL11.GL_LIGHTING);
+            GL11.glDisable(GL11.GL_CULL_FACE);
+            GL11.glDisable(GL11.GL_ALPHA_TEST);
+            GL11.glDisable(GL11.GL_DEPTH_TEST);
+            GL11.glDepthMask(false);
+            GL11.glEnable(GL11.GL_BLEND);
+            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+            OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240, 240);
+            minecraft.getTextureManager()
+                .bindTexture(TextureMap.locationItemsTexture);
+
+            double pulse = 0.5 + 0.5 * Math.sin(time * 3.6);
+            drawCrystalPulse(
+                wandIcon,
+                palette.fadeRed(),
+                palette.fadeGreen(),
+                palette.fadeBlue(),
+                (float) (0.16 + pulse * 0.26));
+
+            if (profile.occlusion()) {
+                GL11.glEnable(GL11.GL_DEPTH_TEST);
+            } else {
+                GL11.glDisable(GL11.GL_DEPTH_TEST);
+            }
+            GL11.glDepthFunc(GL11.GL_LEQUAL);
+            if (spell.getElement() == SpellElement.LIGHTNING) {
+                renderLightningHelix(time, profile, itemMatrix, itemScale);
+            } else {
+                renderParticleHelix(minecraft, spell.getElement(), time, palette, profile, itemMatrix, itemScale);
+            }
+        } finally {
+            OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, previousLightX, previousLightY);
+            GL11.glColor4f(1, 1, 1, 1);
+            GL11.glPopAttrib();
+            OpenGlHelper.setActiveTexture(activeTexture);
+        }
+    }
+
+    private static void logGeometry(EntityPlayer player, ItemRenderType type, CastingHand hand,
+        SpellDefinition readySpell, Profile profile, double time) {
+        int previousLogTick = lastGeometryLogTick[hand.ordinal()];
+        if (!UralteZauber.isDebugMode()
+            || previousLogTick != Integer.MIN_VALUE && player.ticksExisted - previousLogTick < 10) {
+            return;
+        }
+        lastGeometryLogTick[hand.ordinal()] = player.ticksExisted;
+
+        String wandQuad = screenPoints(
+            Vec3.createVectorHelper(0, 0, 0),
+            Vec3.createVectorHelper(1, 0, 0),
+            Vec3.createVectorHelper(1, 1, 0),
+            Vec3.createVectorHelper(0, 1, 0));
+        String pulseBounds = screenPoints(
+            Vec3.createVectorHelper(0, 0.625, FRONT_OVERLAY_DEPTH),
+            Vec3.createVectorHelper(0.25, 0.625, FRONT_OVERLAY_DEPTH),
+            Vec3.createVectorHelper(0.25, 1, FRONT_OVERLAY_DEPTH),
+            Vec3.createVectorHelper(0, 1, FRONT_OVERLAY_DEPTH));
+        Vec3 crystalCentre = crystalCentre(profile);
+        Vec3 crystalScreen = WandCastingDiagnostics.currentItemPositionToScreen(crystalCentre);
+        Vec3 crystalWorld = WandCastingDiagnostics.currentItemPositionToWorld(player, type, crystalCentre);
+
+        UralteZauber.debug(
+            "[WAND_READY_GEOMETRY] view={} type={} tick={} hand={} spell={} display={}x{} "
+                + "wandQuadScreen={} crystalLocal={} crystalScreen={} crystalWorld={} pulseBoundsScreen={}",
+            viewName(Minecraft.getMinecraft().gameSettings.thirdPersonView),
+            type,
+            player.ticksExisted,
+            hand,
+            readySpell.getId(),
+            Minecraft.getMinecraft().displayWidth,
+            Minecraft.getMinecraft().displayHeight,
+            wandQuad,
+            point(crystalCentre),
+            point(crystalScreen),
+            point(crystalWorld),
+            pulseBounds);
+
+        StringBuilder helix = new StringBuilder();
+        double axis = Math.toRadians(profile.axis() + 45);
+        double axisX = Math.cos(axis);
+        double axisY = Math.sin(axis);
+        double radialX = axisY;
+        double radialY = -axisX;
+        for (int segment = 0; segment < profile.count(); segment++) {
+            double progress = (double) segment / (profile.count() - 1);
+            double angle = time * profile.speed() + Math.toRadians(profile.phase())
+                + progress * Math.PI * 2 * profile.turns();
+            double along = -profile.length() * 0.5 + progress * profile.length();
+            double radial = Math.cos(angle) * profile.radius();
+            double depthPhase = Math.sin(angle);
+            double x = anchorX(profile) + axisX * along + radialX * radial;
+            double y = anchorY(profile) + axisY * along + radialY * radial;
+            double z = ITEM_MID_DEPTH + profile.z() + depthPhase * profile.depth();
+            double size = profile.size() * (1 + profile.nearScale() * depthPhase);
+            Vec3 local = Vec3.createVectorHelper(x, y, z);
+            if (helix.length() > 0) {
+                helix.append(' ');
+            }
+            helix.append(segment)
+                .append(":local=")
+                .append(point(local))
+                .append(",screen=")
+                .append(point(WandCastingDiagnostics.currentItemPositionToScreen(local)))
+                .append(",size=")
+                .append(String.format(Locale.ROOT, "%.5f", size));
+        }
+        UralteZauber.debug("[WAND_READY_HELIX] {}", helix);
+    }
+
+    private static String screenPoints(Vec3... points) {
+        StringBuilder result = new StringBuilder("[");
+        for (int index = 0; index < points.length; index++) {
+            if (index > 0) {
+                result.append(' ');
+            }
+            result.append(index)
+                .append(':')
+                .append(point(WandCastingDiagnostics.currentItemPositionToScreen(points[index])));
+        }
+        return result.append(']')
+            .toString();
+    }
+
+    private static String point(Vec3 point) {
+        return point == null ? "UNAVAILABLE"
+            : String.format(Locale.ROOT, "(%.5f,%.5f,%.5f)", point.xCoord, point.yCoord, point.zCoord);
+    }
+
+    private static String viewName(int view) {
+        return switch (view) {
+            case 0 -> "FIRST_PERSON";
+            case 1 -> "THIRD_PERSON_BACK";
+            case 2 -> "THIRD_PERSON_FRONT";
+            default -> "UNKNOWN(" + view + ")";
+        };
+    }
+
+    private static void drawCrystalPulse(IIcon icon, float red, float green, float blue, float alpha) {
+        GL11.glColor4f(red, green, blue, alpha);
+        Tessellator tessellator = Tessellator.instance;
+        tessellator.startDrawingQuads();
+        tessellator.setBrightness(0xF000F0);
+        double minX = 0;
+        double maxX = 0.25;
+        double minY = 0.625;
+        double maxY = 1;
+        double z = FRONT_OVERLAY_DEPTH;
+        double leftU = icon.getMaxU();
+        double rightU = icon.getInterpolatedU(12);
+        double bottomV = icon.getInterpolatedV(6);
+        double topV = icon.getMinV();
+        tessellator.addVertexWithUV(minX, minY, z, leftU, bottomV);
+        tessellator.addVertexWithUV(maxX, minY, z, rightU, bottomV);
+        tessellator.addVertexWithUV(maxX, maxY, z, rightU, topV);
+        tessellator.addVertexWithUV(minX, maxY, z, leftU, topV);
+        tessellator.draw();
+    }
+
+    private static void renderParticleHelix(Minecraft minecraft, SpellElement element, double time, Palette palette,
+        Profile profile, Matrix4f itemMatrix, double itemScale) {
+        if (element == SpellElement.NECROMANCY) {
+            minecraft.getTextureManager()
+                .bindTexture(VANILLA_PARTICLES);
+        } else {
+            minecraft.getTextureManager()
+                .bindTexture(TextureMap.locationBlocksTexture);
+        }
+        renderParticleTrail(element, time, palette, profile, itemMatrix, itemScale, false);
+
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+        renderParticleTrail(element, time, palette, profile, itemMatrix, itemScale, true);
+
+        GL11.glColorMask(false, false, false, false);
+        GL11.glDepthMask(true);
+        GL11.glDisable(GL11.GL_BLEND);
+        GL11.glEnable(GL11.GL_ALPHA_TEST);
+        GL11.glAlphaFunc(GL11.GL_GREATER, PARTICLE_DEPTH_ALPHA_THRESHOLD);
+        renderParticleTrail(element, time, palette, profile, itemMatrix, itemScale, false);
+        GL11.glColorMask(true, true, true, true);
+        GL11.glDepthMask(false);
+        GL11.glDisable(GL11.GL_ALPHA_TEST);
+        GL11.glEnable(GL11.GL_BLEND);
+    }
+
+    private static void renderParticleTrail(SpellElement element, double time, Palette palette, Profile profile,
+        Matrix4f itemMatrix, double itemScale, boolean emissivePass) {
+        double axis = Math.toRadians(profile.axis() + 45);
+        double axisX = Math.cos(axis);
+        double axisY = Math.sin(axis);
+        double radialX = axisY;
+        double radialY = -axisX;
+        double movementDirection = profile.speed() < 0 ? -1 : 1;
+        int segmentCount = Math.max(2, profile.count());
+        for (int trail = TRAIL_SAMPLES; trail >= 0; trail--) {
+            if (emissivePass && trail != 0) {
+                continue;
+            }
+            if (!emissivePass && (element == SpellElement.EARTH || element == SpellElement.FIRE
+                || element == SpellElement.NECROMANCY)) {
+                GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            } else {
+                GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+            }
+            double phaseOffset = -movementDirection * trail * TRAIL_PHASE_STEP;
+            float trailAlpha = trailAlpha(trail);
+            double trailSize = 0.72 + trailAlpha * 0.28;
+            for (int segment = 0; segment < segmentCount; segment++) {
+                double progress = (double) segment / (segmentCount - 1);
+                double angle = time * profile.speed() + Math.toRadians(profile.phase())
+                    + progress * Math.PI * 2 * profile.turns()
+                    + phaseOffset;
+                double along = -profile.length() * 0.5 + progress * profile.length();
+                double radial = Math.cos(angle) * profile.radius();
+                double depthPhase = Math.sin(angle);
+                double x = anchorX(profile) + axisX * along + radialX * radial;
+                double y = anchorY(profile) + axisY * along + radialY * radial;
+                double z = ITEM_MID_DEPTH + profile.z() + depthPhase * profile.depth();
+                float alpha = (float) (profile.backAlpha()
+                    + (profile.frontAlpha() - profile.backAlpha()) * (depthPhase + 1) * 0.5) * trailAlpha;
+                double size = profile.size() * (1 + profile.nearScale() * depthPhase) * trailSize;
+                drawElementParticle(
+                    element,
+                    segment,
+                    trail,
+                    angle,
+                    itemMatrix,
+                    itemScale,
+                    x,
+                    y,
+                    z,
+                    size * (emissivePass ? EMISSIVE_SCALE : 1),
+                    palette,
+                    alpha * (emissivePass ? EMISSIVE_ALPHA : 1),
+                    emissivePass);
+            }
+        }
+    }
+
+    private static float trailAlpha(int trail) {
+        if (trail <= 0) {
+            return 1;
+        }
+        double progress = Math.min(1, (double) trail / TRAIL_SAMPLES);
+        return (float) (TRAIL_END_ALPHA + (1 - TRAIL_END_ALPHA) * (1 - Math.pow(progress, TRAIL_FADE_EXPONENT)));
+    }
+
+    private static void drawElementParticle(SpellElement element, int segment, int trail, double angle,
+        Matrix4f itemMatrix, double itemScale, double x, double y, double z, double size, Palette palette, float alpha,
+        boolean emissive) {
+        switch (element) {
+            case EARTH -> drawBillboardIcon(
+                ReadySpellParticles.leafIcon(segment * 7),
+                itemMatrix,
+                itemScale,
+                x,
+                y,
+                z,
+                size * 0.82,
+                angle * 0.55,
+                emissive ? palette.fadeRed() : leafRed(segment),
+                emissive ? palette.fadeGreen() : leafGreen(segment),
+                emissive ? palette.fadeBlue() : 0.1F,
+                alpha);
+            case FIRE -> drawBillboardIcon(
+                ReadySpellParticles.flameIcon(segment, STABLE_FLAME_FRAME),
+                itemMatrix,
+                itemScale,
+                x,
+                y,
+                z,
+                size * 0.92,
+                0,
+                1,
+                1,
+                1,
+                alpha);
+            case ICE -> drawBillboardIcon(
+                ReadySpellParticles.snowIcon(segment + trail),
+                itemMatrix,
+                itemScale,
+                x,
+                y,
+                z,
+                size * 0.8,
+                angle * 0.35,
+                palette.fadeRed(),
+                palette.fadeGreen(),
+                palette.fadeBlue(),
+                alpha);
+            case NECROMANCY -> drawBillboardParticle(
+                STABLE_UNDEAD_TEXTURE_INDEX,
+                itemMatrix,
+                itemScale,
+                x,
+                y,
+                z,
+                size * 0.88,
+                angle * 0.3,
+                emissive ? palette.fadeRed() : palette.red(),
+                emissive ? palette.fadeGreen() : palette.green(),
+                emissive ? palette.fadeBlue() : palette.blue(),
+                alpha);
+            default -> drawBillboardIcon(
+                ReadySpellParticles.sparkleIcon(STABLE_SPARKLE_FRAME),
+                itemMatrix,
+                itemScale,
+                x,
+                y,
+                z,
+                size,
+                angle,
+                emissive ? palette.fadeRed() : palette.red(),
+                emissive ? palette.fadeGreen() : palette.green(),
+                emissive ? palette.fadeBlue() : palette.blue(),
+                alpha);
+        }
+    }
+
+    private static float leafRed(int segment) {
+        return 0.1F + 0.3F * deterministicUnit(segment * 17 + 3);
+    }
+
+    private static float leafGreen(int segment) {
+        return 0.5F + 0.3F * deterministicUnit(segment * 29 + 11);
+    }
+
+    private static float deterministicUnit(double value) {
+        double raw = Math.sin(value * 12.9898 + 78.233) * 43758.5453;
+        return (float) (raw - Math.floor(raw));
+    }
+
+    private static void renderLightningHelix(double time, Profile profile, Matrix4f itemMatrix, double itemScale) {
+        int pointCount = Math.max(28, profile.count() * 4);
+        double axis = Math.toRadians(profile.axis() + 45);
+        double axisX = Math.cos(axis);
+        double axisY = Math.sin(axis);
+        double radialX = axisY;
+        double radialY = -axisX;
+        double crackleFrame = Math.floor(time * 22);
+        double branchFrame = Math.floor(time * 7);
+        List<Vec3> points = new ArrayList<>(pointCount);
+        for (int point = 0; point < pointCount; point++) {
+            double progress = (double) point / (pointCount - 1);
+            double angle = time * profile.speed() + Math.toRadians(profile.phase())
+                + progress * Math.PI * 2 * profile.turns();
+            double along = -profile.length() * 0.5 + progress * profile.length();
+            double endFade = Math.sin(progress * Math.PI);
+            double radialJitter = electricalNoise(point * 3 + crackleFrame * 7) * profile.size() * 0.22 * endFade;
+            double alongJitter = electricalNoise(point * 5 + crackleFrame * 11) * profile.size() * 0.12 * endFade;
+            double depthJitter = electricalNoise(point * 7 + crackleFrame * 13) * profile.size() * 0.2 * endFade;
+            double radial = Math.cos(angle) * profile.radius() + radialJitter;
+            double depthPhase = Math.sin(angle);
+            double x = anchorX(profile) + axisX * (along + alongJitter) + radialX * radial;
+            double y = anchorY(profile) + axisY * (along + alongJitter) + radialY * radial;
+            double z = ITEM_MID_DEPTH + profile.z() + depthPhase * profile.depth() + depthJitter;
+            Vec3 eyePoint = toEye(itemMatrix, x, y, z);
+            if (eyePoint != null) {
+                points.add(eyePoint);
+            }
+        }
+        if (points.size() < 2) {
+            return;
+        }
+
+        List<List<Vec3[]>> branches = createLightningBranches(points, branchFrame, profile.size() * itemScale);
+        RenderLightningArc.bindNeutralTexture();
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+        GL11.glPushMatrix();
+        GL11.glLoadIdentity();
+        double baseWidth = profile.size() * itemScale;
+        drawLightningHierarchy(points, branches, baseWidth * 0.1, 0.2F, 0.6F, 1, 0.3F);
+        drawLightningHierarchy(points, branches, baseWidth * 0.06, 0.6F, 0.8F, 1, 0.65F);
+        drawLightningHierarchy(points, branches, baseWidth * 0.025, 1, 1, 1, 1);
+        writeLightningDepth(points, branches, baseWidth * 0.025);
+        GL11.glPopMatrix();
+    }
+
+    private static void writeLightningDepth(List<Vec3> points, List<List<Vec3[]>> branches, double halfWidth) {
+        GL11.glColorMask(false, false, false, false);
+        GL11.glDepthMask(true);
+        GL11.glDisable(GL11.GL_BLEND);
+        drawLightningHierarchy(points, branches, halfWidth, 1, 1, 1, 1);
+        GL11.glColorMask(true, true, true, true);
+        GL11.glDepthMask(false);
+        GL11.glEnable(GL11.GL_BLEND);
+    }
+
+    private static void drawLightningHierarchy(List<Vec3> points, List<List<Vec3[]>> branches, double halfWidth,
+        float red, float green, float blue, float alpha) {
+        RenderLightningArc.drawLayer(points, NO_LIGHTNING_FORKS, halfWidth, red, green, blue, alpha);
+        for (int depth = 0; depth < branches.size(); depth++) {
+            double branchWidth = halfWidth * 0.78 * Math.pow(0.62, depth);
+            RenderLightningArc.drawForkLayer(branches.get(depth), branchWidth, red, green, blue, alpha);
+        }
+    }
+
+    private static List<List<Vec3[]>> createLightningBranches(List<Vec3> points, double branchFrame, double baseSize) {
+        List<List<Vec3[]>> branches = new ArrayList<>(LIGHTNING_BRANCH_DEPTH);
+        for (int depth = 0; depth < LIGHTNING_BRANCH_DEPTH; depth++) {
+            branches.add(new ArrayList<>());
+        }
+
+        int last = points.size() - 1;
+        for (int root = 1; root <= 3; root++) {
+            int index = last * root / 4;
+            Vec3 tangent = tangentAt(points, index);
+            double seed = branchFrame * 101 + root * 37;
+            Vec3 direction = branchDirection(tangent, seed, 1.5);
+            growLightningBranch(branches, points.get(index), direction, baseSize * 0.65, 0, 3, seed + 13);
+        }
+
+        Vec3 firstTangent = tangentAt(points, 0);
+        Vec3 lastTangent = tangentAt(points, last);
+        growLightningBranch(
+            branches,
+            points.get(0),
+            branchDirection(firstTangent, branchFrame * 131 + 17, -1.6),
+            baseSize * 0.3,
+            0,
+            2,
+            branchFrame * 149 + 23);
+        growLightningBranch(
+            branches,
+            points.get(last),
+            branchDirection(lastTangent, branchFrame * 157 + 29, 1.6),
+            baseSize * 0.3,
+            0,
+            2,
+            branchFrame * 167 + 31);
+        return branches;
+    }
+
+    private static void growLightningBranch(List<List<Vec3[]>> branches, Vec3 start, Vec3 direction, double length,
+        int depth, int maximumDepth, double seed) {
+        Vec3 end = start.addVector(direction.xCoord * length, direction.yCoord * length, direction.zCoord * length);
+        branches.get(depth)
+            .add(new Vec3[] { start, end });
+        if (depth + 1 >= maximumDepth) {
+            return;
+        }
+
+        Vec3 continuation = bendDirection(direction, seed + 19, 0.3);
+        growLightningBranch(branches, end, continuation, length * 0.55, depth + 1, maximumDepth, seed + 41);
+        Vec3 side = branchDirection(direction, seed + 61, 1.1);
+        growLightningBranch(branches, end, side, length * 0.42, depth + 1, maximumDepth, seed + 83);
+    }
+
+    private static Vec3 tangentAt(List<Vec3> points, int index) {
+        Vec3 before = points.get(Math.max(0, index - 1));
+        Vec3 after = points.get(Math.min(points.size() - 1, index + 1));
+        return normalized(
+            Vec3.createVectorHelper(
+                after.xCoord - before.xCoord,
+                after.yCoord - before.yCoord,
+                after.zCoord - before.zCoord));
+    }
+
+    private static Vec3 branchDirection(Vec3 tangent, double seed, double tangentBias) {
+        Vec3 random = randomDirection(seed);
+        double projection = random.dotProduct(tangent);
+        Vec3 perpendicular = Vec3.createVectorHelper(
+            random.xCoord - tangent.xCoord * projection,
+            random.yCoord - tangent.yCoord * projection,
+            random.zCoord - tangent.zCoord * projection);
+        if (perpendicular.lengthVector() < 1.0E-6) {
+            perpendicular = Vec3.createVectorHelper(-tangent.yCoord, tangent.xCoord, 0);
+        }
+        perpendicular = normalized(perpendicular);
+        return normalized(
+            Vec3.createVectorHelper(
+                perpendicular.xCoord + tangent.xCoord * tangentBias,
+                perpendicular.yCoord + tangent.yCoord * tangentBias,
+                perpendicular.zCoord + tangent.zCoord * tangentBias));
+    }
+
+    private static Vec3 bendDirection(Vec3 direction, double seed, double amount) {
+        Vec3 random = randomDirection(seed);
+        return normalized(
+            Vec3.createVectorHelper(
+                direction.xCoord + random.xCoord * amount,
+                direction.yCoord + random.yCoord * amount,
+                direction.zCoord + random.zCoord * amount));
+    }
+
+    private static Vec3 randomDirection(double seed) {
+        return normalized(
+            Vec3.createVectorHelper(
+                electricalNoise(seed * 3 + 1),
+                electricalNoise(seed * 5 + 2),
+                electricalNoise(seed * 7 + 3)));
+    }
+
+    private static Vec3 normalized(Vec3 vector) {
+        double length = vector.lengthVector();
+        return length < 1.0E-6 ? Vec3.createVectorHelper(1, 0, 0)
+            : Vec3.createVectorHelper(vector.xCoord / length, vector.yCoord / length, vector.zCoord / length);
+    }
+
+    private static double electricalNoise(double value) {
+        double raw = Math.sin(value * 12.9898 + 78.233) * 43758.5453;
+        return (raw - Math.floor(raw)) * 2 - 1;
+    }
+
+    private static void drawBillboardIcon(IIcon icon, Matrix4f itemMatrix, double itemScale, double x, double y,
+        double z, double size, double rotation, float red, float green, float blue, float alpha) {
+        if (icon == null) {
+            return;
+        }
+        Vec3 eye = toEye(itemMatrix, x, y, z);
+        if (eye == null) {
+            return;
+        }
+        GL11.glPushMatrix();
+        GL11.glLoadIdentity();
+        GL11.glTranslated(eye.xCoord, eye.yCoord, eye.zCoord);
+        drawIcon(icon, 0, 0, 0, size * itemScale, rotation, red, green, blue, alpha);
+        GL11.glPopMatrix();
+    }
+
+    private static void drawBillboardParticle(int textureIndex, Matrix4f itemMatrix, double itemScale, double x,
+        double y, double z, double size, double rotation, float red, float green, float blue, float alpha) {
+        Vec3 eye = toEye(itemMatrix, x, y, z);
+        if (eye == null) {
+            return;
+        }
+        double minU = (double) (textureIndex % 16) / 16;
+        double minV = (double) (textureIndex / 16) / 16;
+        double maxU = minU + 0.0624375;
+        double maxV = minV + 0.0624375;
+        GL11.glPushMatrix();
+        GL11.glLoadIdentity();
+        GL11.glTranslated(eye.xCoord, eye.yCoord, eye.zCoord);
+        drawRegion(0, 0, 0, size * itemScale, rotation, minU, minV, maxU, maxV, red, green, blue, alpha);
+        GL11.glPopMatrix();
+    }
+
+    private static void drawIcon(IIcon icon, double x, double y, double z, double size, double rotation, float red,
+        float green, float blue, float alpha) {
+        if (icon == null) {
+            return;
+        }
+        double halfSize = size * 0.5;
+        GL11.glColor4f(red, green, blue, alpha);
+        double cosine = Math.cos(rotation);
+        double sine = Math.sin(rotation);
+        double firstX = -halfSize * cosine + halfSize * sine;
+        double firstY = -halfSize * sine - halfSize * cosine;
+        double secondX = halfSize * cosine + halfSize * sine;
+        double secondY = halfSize * sine - halfSize * cosine;
+        Tessellator tessellator = Tessellator.instance;
+        tessellator.startDrawingQuads();
+        tessellator.setBrightness(0xF000F0);
+        tessellator.addVertexWithUV(x + firstX, y + firstY, z, icon.getMinU(), icon.getMaxV());
+        tessellator.addVertexWithUV(x + secondX, y + secondY, z, icon.getMaxU(), icon.getMaxV());
+        tessellator.addVertexWithUV(x - firstX, y - firstY, z, icon.getMaxU(), icon.getMinV());
+        tessellator.addVertexWithUV(x - secondX, y - secondY, z, icon.getMinU(), icon.getMinV());
+        tessellator.draw();
+    }
+
+    private static void drawRegion(double x, double y, double z, double size, double rotation, double minU, double minV,
+        double maxU, double maxV, float red, float green, float blue, float alpha) {
+        double halfSize = size * 0.5;
+        GL11.glColor4f(red, green, blue, alpha);
+        double cosine = Math.cos(rotation);
+        double sine = Math.sin(rotation);
+        double firstX = -halfSize * cosine + halfSize * sine;
+        double firstY = -halfSize * sine - halfSize * cosine;
+        double secondX = halfSize * cosine + halfSize * sine;
+        double secondY = halfSize * sine - halfSize * cosine;
+        Tessellator tessellator = Tessellator.instance;
+        tessellator.startDrawingQuads();
+        tessellator.setBrightness(0xF000F0);
+        tessellator.addVertexWithUV(x + firstX, y + firstY, z, minU, maxV);
+        tessellator.addVertexWithUV(x + secondX, y + secondY, z, maxU, maxV);
+        tessellator.addVertexWithUV(x - firstX, y - firstY, z, maxU, minV);
+        tessellator.addVertexWithUV(x - secondX, y - secondY, z, minU, minV);
+        tessellator.draw();
+    }
+
+    private static Vec3 toEye(Matrix4f itemMatrix, double x, double y, double z) {
+        Vector4f eye = Matrix4f.transform(itemMatrix, new Vector4f((float) x, (float) y, (float) z, 1), null);
+        if (Math.abs(eye.w) < 1.0E-6F) {
+            return null;
+        }
+        double inverseW = 1 / eye.w;
+        return Vec3.createVectorHelper(eye.x * inverseW, eye.y * inverseW, eye.z * inverseW);
+    }
+
+    private static Vec3 crystalCentre(Profile profile) {
+        return Vec3.createVectorHelper(anchorX(profile), anchorY(profile), ITEM_MID_DEPTH + profile.z());
+    }
+
+    /** Horizontal CAD offset transformed back through the preview's -45 degree upright rotation. */
+    private static double anchorX(Profile profile) {
+        return CRYSTAL_X + (profile.x() - profile.y()) * INVERSE_SQRT_TWO;
+    }
+
+    /** Vertical CAD offset transformed back through the preview's -45 degree upright rotation. */
+    private static double anchorY(Profile profile) {
+        return CRYSTAL_Y + (profile.x() + profile.y()) * INVERSE_SQRT_TWO;
+    }
+
+    private static Matrix4f currentModelView() {
+        FloatBuffer buffer = BufferUtils.createFloatBuffer(16);
+        GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, buffer);
+        buffer.rewind();
+        Matrix4f matrix = new Matrix4f();
+        matrix.load(buffer);
+        return matrix;
+    }
+
+    private static double itemScale(Matrix4f matrix) {
+        double xScale = Math.sqrt(matrix.m00 * matrix.m00 + matrix.m01 * matrix.m01 + matrix.m02 * matrix.m02);
+        double yScale = Math.sqrt(matrix.m10 * matrix.m10 + matrix.m11 * matrix.m11 + matrix.m12 * matrix.m12);
+        return (xScale + yScale) * 0.5;
+    }
+
+    private static boolean matchesCurrentView(Minecraft minecraft, ItemRenderType type) {
+        return minecraft.gameSettings.thirdPersonView == 0 ? type == ItemRenderType.EQUIPPED_FIRST_PERSON
+            : type == ItemRenderType.EQUIPPED;
+    }
+
+    private static SpellDefinition resolveReadySpell(EntityPlayer player, ItemStack stack) {
+        if (stack == null || !(stack.getItem() instanceof WandItem wand)) {
+            return null;
+        }
+        int capacity = wand.getManaCapacity(stack);
+        int slotCount = wand.getSpellSlotCount(stack);
+        if (capacity <= 0 || slotCount <= 0) {
+            return null;
+        }
+        int selectedSlot = WandData.getSelectedSlot(stack, slotCount);
+        ResourceLocation spellId = WandData.getSelectedSpell(stack, slotCount);
+        if (WandData.EMPTY_SPELL.equals(spellId)) {
+            return null;
+        }
+        SpellDefinition definition = SpellDataManager.current()
+            .get(spellId);
+        if (definition == null || !SpellCastSource.WAND.isEnabledFor(definition)
+            || definition.getTier()
+                .ordinal()
+                > wand.getTier(stack)
+                    .ordinal()
+            || WandData.getCooldown(stack, slotCount, selectedSlot) > 0) {
+            return null;
+        }
+        int cost = ResolvedSpellProfile.resolve(definition, wand.getSpellModifiers(stack))
+            .getManaCost();
+        return player.capabilities.isCreativeMode || WandData.getMana(stack, capacity) >= cost ? definition : null;
+    }
+
+    private WandReadyEffects() {}
+}

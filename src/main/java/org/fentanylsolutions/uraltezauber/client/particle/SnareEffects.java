@@ -77,6 +77,10 @@ public final class SnareEffects {
         }
     }
 
+    static IIcon[] leafIcons() {
+        return LEAF_ICONS;
+    }
+
     public static void spawnDartDespawn(double x, double y, double z, int hitSide) {
         Minecraft minecraft = Minecraft.getMinecraft();
         World world = minecraft.theWorld;

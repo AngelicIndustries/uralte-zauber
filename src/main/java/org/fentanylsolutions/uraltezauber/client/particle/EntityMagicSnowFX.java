@@ -43,4 +43,9 @@ final class EntityMagicSnowFX extends EntityFX {
     public int getFXLayer() {
         return 1;
     }
+
+    EntityMagicSnowFX scale(float multiplier) {
+        particleScale *= multiplier;
+        return this;
+    }
 }

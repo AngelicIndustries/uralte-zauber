@@ -9,6 +9,8 @@ import net.minecraftforge.client.IItemRenderer.ItemRenderType;
 
 import org.fentanylsolutions.uraltezauber.api.item.ConjuredItemData;
 import org.fentanylsolutions.uraltezauber.client.render.WandCastingAnimations;
+import org.fentanylsolutions.uraltezauber.client.render.WandHelixPreview;
+import org.fentanylsolutions.uraltezauber.client.render.WandReadyEffects;
 import org.lwjgl.opengl.GL11;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -27,6 +29,13 @@ public abstract class MixinItemRenderer {
     @Shadow
     private ItemStack itemToRender;
 
+    @Inject(method = "renderItemInFirstPerson", at = @At("HEAD"), cancellable = true)
+    private void uraltezauber$hideHeldItemForHelixPreview(float partialTicks, CallbackInfo callback) {
+        if (WandHelixPreview.isEnabled()) {
+            callback.cancel();
+        }
+    }
+
     @Inject(
         method = "renderItem(Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/item/ItemStack;I"
             + "Lnet/minecraftforge/client/IItemRenderer$ItemRenderType;)V",
@@ -41,6 +50,23 @@ public abstract class MixinItemRenderer {
         ItemRenderType type, CallbackInfo callback) {
         if (holder instanceof EntityPlayer player) {
             WandCastingAnimations.transformRenderedIcon(player, stack, type);
+        }
+    }
+
+    @Inject(
+        method = "renderItem(Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/item/ItemStack;I"
+            + "Lnet/minecraftforge/client/IItemRenderer$ItemRenderType;)V",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/ItemRenderer;renderItemIn2D("
+                + "Lnet/minecraft/client/renderer/Tessellator;FFFFIIF)V",
+            ordinal = 0,
+            shift = At.Shift.AFTER),
+        remap = false)
+    private void uraltezauber$renderReadyWandEffect(EntityLivingBase holder, ItemStack stack, int pass,
+        ItemRenderType type, CallbackInfo callback) {
+        if (holder instanceof EntityPlayer player) {
+            WandReadyEffects.renderAfterWand(player, stack, pass, type);
         }
     }
 

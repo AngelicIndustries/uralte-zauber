@@ -36,5 +36,9 @@ public final class ClientConfig {
     @Config.DefaultBoolean(true)
     public static boolean enableCastingAnimations = true;
 
+    @Config.Comment("Show an elemental particle helix around a wand when its selected spell is ready to cast.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableWandReadyEffects = true;
+
     private ClientConfig() {}
 }

@@ -15,11 +15,13 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
+import net.minecraftforge.client.ClientCommandHandler;
 import net.minecraftforge.common.MinecraftForge;
 
 import org.fentanylsolutions.uraltezauber.client.ClientConnectionEvents;
 import org.fentanylsolutions.uraltezauber.client.audio.ContinuousSpellSounds;
 import org.fentanylsolutions.uraltezauber.client.audio.WandChargeEffects;
+import org.fentanylsolutions.uraltezauber.client.command.CommandWandHelix;
 import org.fentanylsolutions.uraltezauber.client.entity.EntityHealBuffFX;
 import org.fentanylsolutions.uraltezauber.client.entity.EntityLightningArcFX;
 import org.fentanylsolutions.uraltezauber.client.gui.GuiSpellBook;
@@ -81,6 +83,8 @@ import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenc
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityMagicLightRenderer;
 import org.fentanylsolutions.uraltezauber.client.render.TransportationMarkers;
 import org.fentanylsolutions.uraltezauber.client.render.WandCastingDiagnostics;
+import org.fentanylsolutions.uraltezauber.client.render.WandHelixPreview;
+import org.fentanylsolutions.uraltezauber.client.render.WandHelixTuning;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityBubble;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFireSigil;
@@ -138,6 +142,7 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void preInit(FMLPreInitializationEvent event) {
         super.preInit(event);
+        WandHelixTuning.init(event.getModConfigurationDirectory());
         try {
             ConfigurationManager.registerConfig(ClientConfig.class);
         } catch (ConfigException exception) {
@@ -148,12 +153,14 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void init(FMLInitializationEvent event) {
         super.init(event);
+        ClientCommandHandler.instance.registerCommand(new CommandWandHelix());
         hideSpectralSwordFromNei();
         WandControls.init();
         WandHud.init();
         ContinuousSpellSounds.init();
         WandChargeEffects.init();
         WandCastingDiagnostics.init();
+        WandHelixPreview.init();
         TransportationMarkers.init();
         MagicLightHighlights.init();
         FirebombShockwaves.init();

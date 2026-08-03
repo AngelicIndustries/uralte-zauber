@@ -1,6 +1,7 @@
 package org.fentanylsolutions.uraltezauber.client.render;
 
 import java.nio.FloatBuffer;
+import java.nio.IntBuffer;
 import java.util.Locale;
 
 import net.minecraft.client.Minecraft;
@@ -66,8 +67,7 @@ public final class WandCastingDiagnostics {
     public void captureFirstPersonWorldView(RenderWorldLastEvent event) {
         Minecraft minecraft = Minecraft.getMinecraft();
         lastPartialTicks = event.partialTicks;
-        if (ClientConfig.enableCastingAnimations && minecraft.thePlayer != null
-            && minecraft.gameSettings.thirdPersonView == 0) {
+        if (capturesWandMatrices() && minecraft.thePlayer != null && minecraft.gameSettings.thirdPersonView == 0) {
             captureWorldView(minecraft.thePlayer, event.partialTicks, 0);
         }
     }
@@ -75,7 +75,7 @@ public final class WandCastingDiagnostics {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void captureThirdPersonWorldView(RenderLivingEvent.Pre event) {
         Minecraft minecraft = Minecraft.getMinecraft();
-        if (ClientConfig.enableCastingAnimations && minecraft.thePlayer != null
+        if (capturesWandMatrices() && minecraft.thePlayer != null
             && event.entity == minecraft.thePlayer
             && minecraft.gameSettings.thirdPersonView != 0) {
             captureWorldView(minecraft.thePlayer, lastPartialTicks, minecraft.gameSettings.thirdPersonView);
@@ -117,7 +117,8 @@ public final class WandCastingDiagnostics {
 
         Vec3 eye = eye(player);
         Vec3 look = player.getLookVec();
-        Vec3 computedRayOrigin = RayCasting.visualOrigin(player);
+        Vec3 computedRayOrigin = view == 0 ? WandCastingAnimations.firstPersonRayOrigin(player, hand)
+            : RayCasting.visualOrigin(player);
 
         UralteZauber.debug(
             "[WAND_RAY_RENDER] view={} renderType={} tick={} useTicks={} spell={} hand={} "
@@ -260,6 +261,50 @@ public final class WandCastingDiagnostics {
         return Vec3.createVectorHelper(worldDirection.x, worldDirection.y, worldDirection.z);
     }
 
+    /** Converts a point in the currently rendered item icon into an absolute world position. */
+    public static Vec3 currentItemPositionToWorld(EntityPlayer player, ItemRenderType type, Vec3 localPosition) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        int view = minecraft.gameSettings.thirdPersonView;
+        if (player == null || localPosition == null
+            || inverseWorldView == null
+            || matrixView != view
+            || Math.abs(player.ticksExisted - matrixTick) > 1
+            || view == 0 && type != ItemRenderType.EQUIPPED_FIRST_PERSON
+            || view != 0 && type != ItemRenderType.EQUIPPED) {
+            return null;
+        }
+        return renderedWorldPosition(
+            currentModelView(),
+            new Vector4f((float) localPosition.xCoord, (float) localPosition.yCoord, (float) localPosition.zCoord, 1),
+            view);
+    }
+
+    /** Projects a point in the currently rendered item icon to physical framebuffer pixels. */
+    public static Vec3 currentItemPositionToScreen(Vec3 localPosition) {
+        if (localPosition == null) {
+            return null;
+        }
+        Vector4f eyePosition = Matrix4f.transform(
+            currentModelView(),
+            new Vector4f((float) localPosition.xCoord, (float) localPosition.yCoord, (float) localPosition.zCoord, 1),
+            null);
+        Vector4f clipPosition = Matrix4f.transform(currentProjection(), eyePosition, null);
+        if (Math.abs(clipPosition.w) < 1.0E-6F) {
+            return null;
+        }
+
+        IntBuffer viewport = BufferUtils.createIntBuffer(16);
+        GL11.glGetInteger(GL11.GL_VIEWPORT, viewport);
+        double inverseW = 1 / clipPosition.w;
+        double ndcX = clipPosition.x * inverseW;
+        double ndcY = clipPosition.y * inverseW;
+        double ndcZ = clipPosition.z * inverseW;
+        double x = viewport.get(0) + (ndcX + 1) * viewport.get(2) * 0.5;
+        double bottomY = viewport.get(1) + (ndcY + 1) * viewport.get(3) * 0.5;
+        double y = Minecraft.getMinecraft().displayHeight - bottomY;
+        return Vec3.createVectorHelper(x, y, (ndcZ + 1) * 0.5);
+    }
+
     /** Returns the most recently rendered local-player wand tip when it is still current. */
     public static Vec3 latestRenderedTip(EntityPlayer player, ResourceLocation spellId) {
         Minecraft minecraft = Minecraft.getMinecraft();
@@ -292,8 +337,16 @@ public final class WandCastingDiagnostics {
     }
 
     private static Matrix4f currentModelView() {
+        return currentMatrix(GL11.GL_MODELVIEW_MATRIX);
+    }
+
+    private static Matrix4f currentProjection() {
+        return currentMatrix(GL11.GL_PROJECTION_MATRIX);
+    }
+
+    private static Matrix4f currentMatrix(int matrixName) {
         FloatBuffer buffer = BufferUtils.createFloatBuffer(16);
-        GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, buffer);
+        GL11.glGetFloat(matrixName, buffer);
         buffer.rewind();
         Matrix4f matrix = new Matrix4f();
         matrix.load(buffer);
@@ -314,6 +367,10 @@ public final class WandCastingDiagnostics {
 
     private static Vec3 copy(Vec3 vector) {
         return Vec3.createVectorHelper(vector.xCoord, vector.yCoord, vector.zCoord);
+    }
+
+    private static boolean capturesWandMatrices() {
+        return ClientConfig.enableCastingAnimations || ClientConfig.enableWandReadyEffects;
     }
 
     private static String viewName(int view) {
