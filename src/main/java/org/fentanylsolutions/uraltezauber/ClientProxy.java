@@ -26,6 +26,7 @@ import org.fentanylsolutions.uraltezauber.client.gui.GuiSpellBook;
 import org.fentanylsolutions.uraltezauber.client.gui.WandHud;
 import org.fentanylsolutions.uraltezauber.client.input.WandControls;
 import org.fentanylsolutions.uraltezauber.client.particle.BanishEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.BlinkEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.BuffSpellEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.CrystalFlowerEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.CureEffectsEffects;
@@ -108,6 +109,7 @@ import org.fentanylsolutions.uraltezauber.common.network.PacketSpellGlyphData;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellEffectIds;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 import org.fentanylsolutions.uraltezauber.common.statue.FrozenEntityState;
 import org.fentanylsolutions.uraltezauber.common.statue.MultipartEntitySupport;
@@ -505,6 +507,14 @@ public class ClientProxy extends CommonProxy {
                         x,
                         y,
                         z);
+                    return;
+                }
+                if (SpellIds.BLINK.equals(effectId)) {
+                    BlinkEffects.spawnDeparture(Minecraft.getMinecraft().theWorld, entity, x, y, z);
+                    return;
+                }
+                if (SpellEffectIds.BLINK_ARRIVAL.equals(effectId)) {
+                    BlinkEffects.spawnArrival(Minecraft.getMinecraft().theWorld, entity, x, y, z);
                     return;
                 }
                 if (SpellIds.INTIMIDATE.equals(effectId)) {

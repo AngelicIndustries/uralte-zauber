@@ -18,7 +18,7 @@ import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
-/** Eight-tick first-person flash and FOV pulse used when a player is banished. */
+/** Wizardry's shared eight-tick first-person flash and FOV pulse. */
 @SideOnly(Side.CLIENT)
 public final class BanishBlinkEffect {
 
@@ -30,6 +30,9 @@ public final class BanishBlinkEffect {
         "textures/gui/blink_overlay.png");
 
     private int remainingTicks;
+    private float red = 1;
+    private float green = 1;
+    private float blue = 1;
 
     public static void init() {
         MinecraftForge.EVENT_BUS.register(INSTANCE);
@@ -39,8 +42,20 @@ public final class BanishBlinkEffect {
     }
 
     public static void play() {
+        play(1, 1, 1);
+    }
+
+    public static void playEndermanPurple() {
+        // Exact colour ratio used by 1.7's vanilla portal particle.
+        play(0.9F, 0.3F, 1);
+    }
+
+    private static void play(float red, float green, float blue) {
         if (ClientConfig.enableBlinkEffect) {
             INSTANCE.remainingTicks = DURATION_TICKS;
+            INSTANCE.red = red;
+            INSTANCE.green = green;
+            INSTANCE.blue = blue;
         }
     }
 
@@ -82,7 +97,7 @@ public final class BanishBlinkEffect {
             GL11.glDepthMask(false);
             GL11.glEnable(GL11.GL_BLEND);
             OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ZERO);
-            GL11.glColor4f(1, 1, 1, alpha);
+            GL11.glColor4f(red, green, blue, alpha);
             Minecraft.getMinecraft()
                 .getTextureManager()
                 .bindTexture(OVERLAY);

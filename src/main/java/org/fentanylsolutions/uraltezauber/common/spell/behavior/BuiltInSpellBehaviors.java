@@ -53,6 +53,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.SUMMON_SPIRIT_WOLF, new SummonSpiritWolfBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.SIXTH_SENSE, new SixthSenseBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.DARKVISION, new DarkvisionBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.BLINK, new BlinkBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

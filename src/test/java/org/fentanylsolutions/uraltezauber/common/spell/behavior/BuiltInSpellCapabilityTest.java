@@ -29,14 +29,20 @@ import org.junit.Test;
 public class BuiltInSpellCapabilityTest {
 
     private static final Set<ResourceLocation> ENTITY_ONLY = new HashSet<>(
-        Arrays.asList(SpellIds.LEAP, SpellIds.TRANSPORTATION, SpellIds.SUMMON_SPIRIT_WOLF, SpellIds.SIXTH_SENSE));
+        Arrays.asList(
+            SpellIds.LEAP,
+            SpellIds.TRANSPORTATION,
+            SpellIds.SUMMON_SPIRIT_WOLF,
+            SpellIds.SIXTH_SENSE,
+            SpellIds.BLINK));
     private static final Set<ResourceLocation> DISPENSER_UNSUPPORTED = new HashSet<>(
         Arrays.asList(
             SpellIds.LEAP,
             SpellIds.TRANSPORTATION,
             SpellIds.INTIMIDATE,
             SpellIds.SUMMON_SPIRIT_WOLF,
-            SpellIds.SIXTH_SENSE));
+            SpellIds.SIXTH_SENSE,
+            SpellIds.BLINK));
     private static final Set<ResourceLocation> NPC_UNSUPPORTED = new HashSet<>(
         Arrays.asList(
             SpellIds.SNOWBALL,
@@ -124,6 +130,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.SUMMON_SPIRIT_WOLF, new SummonSpiritWolfBehavior());
         behaviors.put(SpellIds.SIXTH_SENSE, new SixthSenseBehavior());
         behaviors.put(SpellIds.DARKVISION, new DarkvisionBehavior());
+        behaviors.put(SpellIds.BLINK, new BlinkBehavior());
         return behaviors;
     }
 

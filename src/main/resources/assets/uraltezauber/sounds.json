@@ -564,5 +564,12 @@
     "sounds": [
       "uraltezauber:heal"
     ]
+  },
+  "spell.blink": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/endermen/portal",
+      "minecraft:mob/endermen/portal2"
+    ]
   }
 }
