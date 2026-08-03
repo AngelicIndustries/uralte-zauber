@@ -131,6 +131,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.SIXTH_SENSE, new SixthSenseBehavior());
         behaviors.put(SpellIds.DARKVISION, new DarkvisionBehavior());
         behaviors.put(SpellIds.BLINK, new BlinkBehavior());
+        behaviors.put(SpellIds.AGILITY, new AgilityBehavior());
         return behaviors;
     }
 

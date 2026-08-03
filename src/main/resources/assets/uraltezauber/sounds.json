@@ -571,5 +571,11 @@
       "minecraft:mob/endermen/portal",
       "minecraft:mob/endermen/portal2"
     ]
+  },
+  "spell.agility": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:heal"
+    ]
   }
 }
