@@ -19,6 +19,8 @@ import cpw.mods.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public final class RenderSpiritWolf extends RenderWolf {
 
+    // Keep this in sync with the alpha multiplier baked into spirit_wolf.png. The collar uses its own opaque texture.
+    private static final float TEXTURE_OPACITY = 0.6F;
     private static final ResourceLocation TEXTURE = new ResourceLocation(
         UralteZauber.MODID,
         "textures/entity/spirit_wolf.png");
@@ -50,8 +52,7 @@ public final class RenderSpiritWolf extends RenderWolf {
     @Override
     protected void renderModel(EntityLivingBase entity, float limbSwing, float limbSwingAmount, float ageInTicks,
         float netHeadYaw, float headPitch, float scale) {
-        if (!(entity instanceof EntitySpiritWolf wolf) || wolf.getOpacity(currentPartialTicks) >= 1
-            || entity.isInvisible()) {
+        if (!(entity instanceof EntitySpiritWolf wolf) || entity.isInvisible()) {
             super.renderModel(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
             return;
         }
@@ -74,6 +75,11 @@ public final class RenderSpiritWolf extends RenderWolf {
 
     @Override
     protected int shouldRenderPass(EntityWolf wolf, int pass, float partialTicks) {
+        // Vanilla redraws a wet wolf with its own fully opaque wolf.png during pass zero. Besides stacking opacity,
+        // that completely replaces the spirit texture whenever it rains or the wolf shakes off water.
+        if (pass == 0 && wolf instanceof EntitySpiritWolf) {
+            return -1;
+        }
         int result = super.shouldRenderPass(wolf, pass, partialTicks);
         if (result <= 0 || !(wolf instanceof EntitySpiritWolf spiritWolf)) {
             return result;
@@ -84,7 +90,7 @@ public final class RenderSpiritWolf extends RenderWolf {
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         if (pass == 1 && wolf.isTamed()) {
             float[] collar = EntitySheep.fleeceColorTable[wolf.getCollarColor()];
-            GL11.glColor4f(collar[0], collar[1], collar[2], opacity);
+            GL11.glColor4f(collar[0], collar[1], collar[2], opacity * TEXTURE_OPACITY);
         } else {
             float shade = wolf.getBrightness(partialTicks) * wolf.getShadingWhileShaking(partialTicks);
             GL11.glColor4f(shade, shade, shade, opacity);
