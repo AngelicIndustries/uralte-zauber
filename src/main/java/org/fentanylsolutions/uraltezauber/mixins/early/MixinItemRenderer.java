@@ -9,6 +9,7 @@ import net.minecraftforge.client.IItemRenderer.ItemRenderType;
 
 import org.fentanylsolutions.uraltezauber.api.item.ConjuredItemData;
 import org.fentanylsolutions.uraltezauber.client.render.WandCastingAnimations;
+import org.fentanylsolutions.uraltezauber.client.render.WandCastingDiagnostics;
 import org.fentanylsolutions.uraltezauber.client.render.WandHelixPreview;
 import org.fentanylsolutions.uraltezauber.client.render.WandReadyEffects;
 import org.lwjgl.opengl.GL11;
@@ -31,6 +32,7 @@ public abstract class MixinItemRenderer {
 
     @Inject(method = "renderItemInFirstPerson", at = @At("HEAD"), cancellable = true)
     private void uraltezauber$hideHeldItemForHelixPreview(float partialTicks, CallbackInfo callback) {
+        WandCastingDiagnostics.captureFirstPersonHandFrame(partialTicks);
         if (WandHelixPreview.isEnabled()) {
             callback.cancel();
         }

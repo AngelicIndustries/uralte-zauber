@@ -8,6 +8,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ActiveRenderInfo;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 import net.minecraftforge.client.IItemRenderer.ItemRenderType;
@@ -16,9 +18,13 @@ import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.common.MinecraftForge;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.api.wand.WandData;
+import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.client.audio.ContinuousSpellSounds;
 import org.fentanylsolutions.uraltezauber.common.casting.RayCasting;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.config.ClientConfig;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
@@ -52,15 +58,36 @@ public final class WandCastingDiagnostics {
     private static Matrix4f worldView;
     private static Matrix4f inverseWorldView;
     private static Vec3 cameraPosition;
+    private static Matrix4f firstPersonHandBase;
+    private static Matrix4f inverseFirstPersonHandBase;
+    private static int firstPersonHandTick = Integer.MIN_VALUE;
     private static int matrixView = -1;
     private static int matrixTick = Integer.MIN_VALUE;
     private static float lastPartialTicks;
     private static Vec3 lastRayOrigin;
     private static Vec3 lastRayEnd;
     private static ResourceLocation lastRaySpell;
+    private static long rayAlignmentSequence;
+    private static FirstPersonRayAlignment pendingFirstPersonRayAlignment;
 
     public static void init() {
         MinecraftForge.EVENT_BUS.register(INSTANCE);
+    }
+
+    static float renderPartialTicks() {
+        return lastPartialTicks;
+    }
+
+    /** Captures the live hand-frame matrix before ItemRenderer applies equip, swing, and icon transforms. */
+    public static void captureFirstPersonHandFrame(float partialTicks) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        lastPartialTicks = partialTicks;
+        firstPersonHandBase = currentModelView();
+        inverseFirstPersonHandBase = Matrix4f.invert(firstPersonHandBase, null);
+        firstPersonHandTick = minecraft.thePlayer == null ? Integer.MIN_VALUE : minecraft.thePlayer.ticksExisted;
+        if (minecraft.thePlayer != null) {
+            cameraPosition = firstPersonCameraBasis(minecraft.thePlayer, partialTicks).eye;
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -102,6 +129,7 @@ public final class WandCastingDiagnostics {
         lastRenderedTip[view] = tip;
         lastRenderedTipTick[view] = player.ticksExisted;
         lastRenderedSpell[view] = spellId;
+        logFirstPersonWalkingAlignment(player, type, hand, spellId, renderedMatrix, tip);
         if (!UralteZauber.isDebugMode()) {
             return;
         }
@@ -146,6 +174,180 @@ public final class WandCastingDiagnostics {
             vector(lastRayOrigin),
             vector(lastRayEnd),
             vector(difference(lastRayOrigin, tip)),
+            matrixView < 0 ? "NONE" : viewName(matrixView),
+            matrixTick);
+    }
+
+    static void captureFirstPersonRayAlignment(EntityPlayer player, CastingHand hand, Vec3 worldTarget,
+        Vec3 localTarget, Vec3 rotatedTip, Vec3 correction) {
+        if (!UralteZauber.isDebugMode() || player == null) {
+            return;
+        }
+        pendingFirstPersonRayAlignment = new FirstPersonRayAlignment(
+            player.ticksExisted,
+            hand,
+            lastPartialTicks,
+            copy(worldTarget),
+            copy(localTarget),
+            copy(rotatedTip),
+            copy(correction),
+            currentModelView());
+    }
+
+    static void logFirstPersonRayAlignmentFailure(EntityPlayer player, ItemRenderType type, CastingHand hand,
+        Vec3 worldTarget) {
+        if (!UralteZauber.isDebugMode() || player == null || !isWalking(player)) {
+            return;
+        }
+        UralteZauber.debug(
+            "[WAND_RAY_ALIGN_FAIL] seq={} tick={} partial={} renderType={} hand={} prevPos={} pos={} "
+                + "step={} renderPos={} camera={} targetWorld={} matrixView={} matrixTick={} worldView={} itemMatrix={}",
+            ++rayAlignmentSequence,
+            player.ticksExisted,
+            number(lastPartialTicks),
+            type,
+            hand,
+            vector(player.prevPosX, player.prevPosY, player.prevPosZ),
+            vector(player.posX, player.posY, player.posZ),
+            vector(player.posX - player.prevPosX, player.posY - player.prevPosY, player.posZ - player.prevPosZ),
+            vector(RenderManager.renderPosX, RenderManager.renderPosY, RenderManager.renderPosZ),
+            vector(cameraPosition),
+            vector(worldTarget),
+            matrixView < 0 ? "NONE" : viewName(matrixView),
+            matrixTick,
+            matrix(worldView),
+            matrix(currentModelView()));
+    }
+
+    static void logSkippedFirstPersonRayTransform(EntityPlayer player, ItemStack renderedStack, ItemRenderType type,
+        String reason) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        if (!UralteZauber.isDebugMode() || player == null
+            || player != minecraft.thePlayer
+            || minecraft.gameSettings.thirdPersonView != 0
+            || type != ItemRenderType.EQUIPPED_FIRST_PERSON
+            || renderedStack == null
+            || !(renderedStack.getItem() instanceof WandItem wand)
+            || !isWalking(player)) {
+            return;
+        }
+        int slotCount = wand.getSpellSlotCount(renderedStack);
+        if (slotCount <= 0) {
+            return;
+        }
+        ResourceLocation spellId = WandData.getSelectedSpell(renderedStack, slotCount);
+        if (!SpellCasting.isContinuousRaySpell(spellId)) {
+            return;
+        }
+        CastingHand renderedHand = WandCastingAnimations.renderedHand(player, renderedStack);
+        ItemStack activeStack = player.getItemInUse();
+        boolean soundConfirmed = ContinuousSpellSounds.INSTANCE.isCasting(player.getEntityId(), spellId);
+        UralteZauber.debug(
+            "[WAND_RAY_TRANSFORM_SKIP] seq={} tick={} partial={} reason={} renderType={} spell={} "
+                + "renderedHand={} activeHand={} using={} useTicks={} renderedIsActive={} renderedIsHeld={} "
+                + "soundConfirmed={} prevPos={} pos={} step={} walk={} prevWalk={} itemMatrix={}",
+            ++rayAlignmentSequence,
+            player.ticksExisted,
+            number(lastPartialTicks),
+            reason,
+            type,
+            spellId,
+            renderedHand,
+            PlayerHandCompat.getActiveHand(player),
+            player.isUsingItem(),
+            player.getItemInUseDuration(),
+            renderedStack == activeStack,
+            renderedHand != null && renderedStack == PlayerHandCompat.getItem(player, renderedHand),
+            soundConfirmed,
+            vector(player.prevPosX, player.prevPosY, player.prevPosZ),
+            vector(player.posX, player.posY, player.posZ),
+            vector(player.posX - player.prevPosX, player.posY - player.prevPosY, player.posZ - player.prevPosZ),
+            number(player.distanceWalkedModified),
+            number(player.prevDistanceWalkedModified),
+            matrix(currentModelView()));
+    }
+
+    private static void logFirstPersonWalkingAlignment(EntityPlayer player, ItemRenderType type, CastingHand hand,
+        ResourceLocation spellId, Matrix4f renderedMatrix, Vec3 renderedTip) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        if (!UralteZauber.isDebugMode() || minecraft.gameSettings.thirdPersonView != 0
+            || type != ItemRenderType.EQUIPPED_FIRST_PERSON
+            || !isWalking(player)) {
+            return;
+        }
+
+        FirstPersonRayAlignment alignment = pendingFirstPersonRayAlignment;
+        pendingFirstPersonRayAlignment = null;
+        if (alignment == null || alignment.tick != player.ticksExisted || alignment.hand != hand) {
+            UralteZauber.debug(
+                "[WAND_RAY_WALK_MISSING] seq={} tick={} partial={} useTicks={} spell={} hand={} "
+                    + "pendingTick={} pendingHand={} prevPos={} pos={} step={} walk={} prevWalk={} matrixView={} "
+                    + "matrixTick={} finalItem={}",
+                ++rayAlignmentSequence,
+                player.ticksExisted,
+                number(lastPartialTicks),
+                player.getItemInUseDuration(),
+                spellId,
+                hand,
+                alignment == null ? "NONE" : alignment.tick,
+                alignment == null ? "NONE" : alignment.hand,
+                vector(player.prevPosX, player.prevPosY, player.prevPosZ),
+                vector(player.posX, player.posY, player.posZ),
+                vector(player.posX - player.prevPosX, player.posY - player.prevPosY, player.posZ - player.prevPosZ),
+                number(player.distanceWalkedModified),
+                number(player.prevDistanceWalkedModified),
+                matrixView < 0 ? "NONE" : viewName(matrixView),
+                matrixTick,
+                matrix(renderedMatrix));
+            return;
+        }
+
+        float partialTicks = MathHelper.clamp_float(alignment.partialTicks, 0, 1);
+        double interpolatedX = player.prevPosX + (player.posX - player.prevPosX) * partialTicks;
+        double interpolatedY = player.prevPosY + (player.posY - player.prevPosY) * partialTicks;
+        double interpolatedZ = player.prevPosZ + (player.posZ - player.prevPosZ) * partialTicks;
+        Vec3 interpolatedLook = player.getLook(partialTicks);
+        Vec3 targetMinusTip = difference(alignment.worldTarget, renderedTip);
+        UralteZauber.debug(
+            "[WAND_RAY_WALK] seq={} tick={} partial={} useTicks={} spell={} hand={} "
+                + "prevPos={} pos={} interpolatedPos={} step={} motion={} renderPos={} camera={} "
+                + "walk={} prevWalk={} cameraYaw={} prevCameraYaw={} cameraPitch={} prevCameraPitch={} "
+                + "yaw={} prevYaw={} pitch={} prevPitch={} look={} targetWorld={} targetLocal={} "
+                + "rotatedTipLocal={} correction={} renderedTip={} targetMinusTip={} "
+                + "preItem={} finalItem={} worldView={} matrixView={} matrixTick={}",
+            ++rayAlignmentSequence,
+            player.ticksExisted,
+            number(partialTicks),
+            player.getItemInUseDuration(),
+            spellId,
+            hand,
+            vector(player.prevPosX, player.prevPosY, player.prevPosZ),
+            vector(player.posX, player.posY, player.posZ),
+            vector(interpolatedX, interpolatedY, interpolatedZ),
+            vector(player.posX - player.prevPosX, player.posY - player.prevPosY, player.posZ - player.prevPosZ),
+            vector(player.motionX, player.motionY, player.motionZ),
+            vector(RenderManager.renderPosX, RenderManager.renderPosY, RenderManager.renderPosZ),
+            vector(cameraPosition),
+            number(player.distanceWalkedModified),
+            number(player.prevDistanceWalkedModified),
+            number(player.cameraYaw),
+            number(player.prevCameraYaw),
+            number(player.cameraPitch),
+            number(player.prevCameraPitch),
+            number(player.rotationYaw),
+            number(player.prevRotationYaw),
+            number(player.rotationPitch),
+            number(player.prevRotationPitch),
+            vector(interpolatedLook),
+            vector(alignment.worldTarget),
+            vector(alignment.localTarget),
+            vector(alignment.rotatedTip),
+            vector(alignment.correction),
+            vector(renderedTip),
+            vector(targetMinusTip),
+            matrix(alignment.itemMatrix),
+            matrix(renderedMatrix),
+            matrix(worldView),
             matrixView < 0 ? "NONE" : viewName(matrixView),
             matrixTick);
     }
@@ -214,6 +416,9 @@ public final class WandCastingDiagnostics {
     public static Vec3 worldToCurrentItemSpace(EntityPlayer player, ItemRenderType type, Vec3 worldPosition) {
         Minecraft minecraft = Minecraft.getMinecraft();
         int view = minecraft.gameSettings.thirdPersonView;
+        if (view == 0) {
+            return worldToFirstPersonItemSpace(player, type, worldPosition);
+        }
         if (player == null || worldPosition == null
             || worldView == null
             || matrixView != view
@@ -233,6 +438,38 @@ public final class WandCastingDiagnostics {
             (float) (worldPosition.zCoord - RenderManager.renderPosZ),
             1);
         Vector4f eyePosition = Matrix4f.transform(worldView, relativeWorldPosition, null);
+        Vector4f localPosition = Matrix4f.transform(inverseItemMatrix, eyePosition, null);
+        if (Math.abs(localPosition.w) < 1.0E-6F) {
+            return null;
+        }
+        double inverseW = 1 / localPosition.w;
+        return Vec3
+            .createVectorHelper(localPosition.x * inverseW, localPosition.y * inverseW, localPosition.z * inverseW);
+    }
+
+    private static Vec3 worldToFirstPersonItemSpace(EntityPlayer player, ItemRenderType type, Vec3 worldPosition) {
+        if (player == null || worldPosition == null
+            || type != ItemRenderType.EQUIPPED_FIRST_PERSON
+            || firstPersonHandBase == null
+            || firstPersonHandTick != player.ticksExisted) {
+            return null;
+        }
+        Matrix4f inverseItemMatrix = Matrix4f.invert(currentModelView(), null);
+        if (inverseItemMatrix == null) {
+            return null;
+        }
+
+        CameraBasis camera = firstPersonCameraBasis(player, lastPartialTicks);
+        Vec3 relative = Vec3.createVectorHelper(
+            worldPosition.xCoord - camera.eye.xCoord,
+            worldPosition.yCoord - camera.eye.yCoord,
+            worldPosition.zCoord - camera.eye.zCoord);
+        Vector4f unbobbedEyePosition = new Vector4f(
+            (float) relative.dotProduct(camera.right),
+            (float) relative.dotProduct(camera.up),
+            (float) -relative.dotProduct(camera.forward),
+            1);
+        Vector4f eyePosition = Matrix4f.transform(firstPersonHandBase, unbobbedEyePosition, null);
         Vector4f localPosition = Matrix4f.transform(inverseItemMatrix, eyePosition, null);
         if (Math.abs(localPosition.w) < 1.0E-6F) {
             return null;
@@ -321,6 +558,9 @@ public final class WandCastingDiagnostics {
     }
 
     private static Vec3 renderedWorldPosition(Matrix4f renderedMatrix, Vector4f localPosition, int view) {
+        if (view == 0) {
+            return renderedFirstPersonWorldPosition(renderedMatrix, localPosition);
+        }
         if (inverseWorldView == null || matrixView != view) {
             return null;
         }
@@ -334,6 +574,48 @@ public final class WandCastingDiagnostics {
             RenderManager.renderPosX + relativeWorldPosition.x * inverseW,
             RenderManager.renderPosY + relativeWorldPosition.y * inverseW,
             RenderManager.renderPosZ + relativeWorldPosition.z * inverseW);
+    }
+
+    private static Vec3 renderedFirstPersonWorldPosition(Matrix4f renderedMatrix, Vector4f localPosition) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        EntityPlayer player = minecraft.thePlayer;
+        if (player == null || inverseFirstPersonHandBase == null || firstPersonHandTick != player.ticksExisted) {
+            return null;
+        }
+        Vector4f bobbedEyePosition = Matrix4f.transform(renderedMatrix, localPosition, null);
+        Vector4f eyePosition = Matrix4f.transform(inverseFirstPersonHandBase, bobbedEyePosition, null);
+        if (Math.abs(eyePosition.w) < 1.0E-6F) {
+            return null;
+        }
+        double inverseW = 1 / eyePosition.w;
+        double eyeX = eyePosition.x * inverseW;
+        double eyeY = eyePosition.y * inverseW;
+        double eyeZ = eyePosition.z * inverseW;
+        CameraBasis camera = firstPersonCameraBasis(player, lastPartialTicks);
+        return camera.eye.addVector(
+            camera.right.xCoord * eyeX + camera.up.xCoord * eyeY - camera.forward.xCoord * eyeZ,
+            camera.right.yCoord * eyeX + camera.up.yCoord * eyeY - camera.forward.yCoord * eyeZ,
+            camera.right.zCoord * eyeX + camera.up.zCoord * eyeY - camera.forward.zCoord * eyeZ);
+    }
+
+    private static CameraBasis firstPersonCameraBasis(EntityPlayer player, float partialTicks) {
+        float clampedPartialTicks = MathHelper.clamp_float(partialTicks, 0, 1);
+        Vec3 forward = player.getLook(clampedPartialTicks)
+            .normalize();
+        double horizontalLength = Math.sqrt(forward.xCoord * forward.xCoord + forward.zCoord * forward.zCoord);
+        Vec3 right = horizontalLength < 1.0E-6 ? Vec3.createVectorHelper(1, 0, 0)
+            : Vec3.createVectorHelper(-forward.zCoord / horizontalLength, 0, forward.xCoord / horizontalLength);
+        Vec3 up = Vec3
+            .createVectorHelper(
+                -right.zCoord * forward.yCoord,
+                right.zCoord * forward.xCoord - right.xCoord * forward.zCoord,
+                right.xCoord * forward.yCoord)
+            .normalize();
+        Vec3 eye = Vec3.createVectorHelper(
+            player.prevPosX + (player.posX - player.prevPosX) * clampedPartialTicks,
+            player.prevPosY + (player.posY - player.prevPosY) * clampedPartialTicks + player.getEyeHeight(),
+            player.prevPosZ + (player.posZ - player.prevPosZ) * clampedPartialTicks);
+        return new CameraBasis(eye, right, up, forward);
     }
 
     private static Matrix4f currentModelView() {
@@ -369,6 +651,13 @@ public final class WandCastingDiagnostics {
         return Vec3.createVectorHelper(vector.xCoord, vector.yCoord, vector.zCoord);
     }
 
+    private static boolean isWalking(EntityPlayer player) {
+        double stepX = player.posX - player.prevPosX;
+        double stepZ = player.posZ - player.prevPosZ;
+        return stepX * stepX + stepZ * stepZ > 1.0E-8
+            || Math.abs(player.distanceWalkedModified - player.prevDistanceWalkedModified) > 1.0E-5;
+    }
+
     private static boolean capturesWandMatrices() {
         return ClientConfig.enableCastingAnimations || ClientConfig.enableWandReadyEffects;
     }
@@ -392,6 +681,66 @@ public final class WandCastingDiagnostics {
 
     private static String number(double value) {
         return String.format(Locale.ROOT, "%.5f", value);
+    }
+
+    private static String matrix(Matrix4f matrix) {
+        if (matrix == null) {
+            return "UNAVAILABLE";
+        }
+        return String.format(
+            Locale.ROOT,
+            "x=(%.5f,%.5f,%.5f) y=(%.5f,%.5f,%.5f) z=(%.5f,%.5f,%.5f) t=(%.5f,%.5f,%.5f)",
+            matrix.m00,
+            matrix.m01,
+            matrix.m02,
+            matrix.m10,
+            matrix.m11,
+            matrix.m12,
+            matrix.m20,
+            matrix.m21,
+            matrix.m22,
+            matrix.m30,
+            matrix.m31,
+            matrix.m32);
+    }
+
+    private static final class CameraBasis {
+
+        private final Vec3 eye;
+        private final Vec3 right;
+        private final Vec3 up;
+        private final Vec3 forward;
+
+        private CameraBasis(Vec3 eye, Vec3 right, Vec3 up, Vec3 forward) {
+            this.eye = eye;
+            this.right = right;
+            this.up = up;
+            this.forward = forward;
+        }
+    }
+
+    private static final class FirstPersonRayAlignment {
+
+        private final int tick;
+        private final CastingHand hand;
+        private final float partialTicks;
+        private final Vec3 worldTarget;
+        private final Vec3 localTarget;
+        private final Vec3 rotatedTip;
+        private final Vec3 correction;
+        private final Matrix4f itemMatrix;
+
+        private FirstPersonRayAlignment(int tick, CastingHand hand, float partialTicks, Vec3 worldTarget,
+            Vec3 localTarget, Vec3 rotatedTip, Vec3 correction, Matrix4f itemMatrix) {
+            this.tick = tick;
+            this.hand = hand;
+            this.partialTicks = partialTicks;
+            this.worldTarget = worldTarget;
+            this.localTarget = localTarget;
+            this.rotatedTip = rotatedTip;
+            this.correction = correction;
+            this.itemMatrix = itemMatrix;
+        }
     }
 
     private WandCastingDiagnostics() {}

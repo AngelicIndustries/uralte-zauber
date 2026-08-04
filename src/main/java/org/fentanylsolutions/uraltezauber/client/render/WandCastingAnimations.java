@@ -82,7 +82,13 @@ public final class WandCastingAnimations {
     /** Applies the pointing-model delta in the final rendered icon plane. */
     public static void transformRenderedIcon(EntityPlayer player, ItemStack renderedStack, ItemRenderType type) {
         ActiveCast cast = resolve(player, renderedStack);
-        if (cast == null || !pointsWand(cast.action)) {
+        if (cast == null) {
+            WandCastingDiagnostics.logSkippedFirstPersonRayTransform(player, renderedStack, type, "NO_ACTIVE_CAST");
+            return;
+        }
+        if (!pointsWand(cast.action)) {
+            WandCastingDiagnostics
+                .logSkippedFirstPersonRayTransform(player, renderedStack, type, "ACTION_" + cast.action);
             return;
         }
         boolean ray = SpellCasting.isContinuousRaySpell(cast.definition.getId());
@@ -115,9 +121,10 @@ public final class WandCastingAnimations {
      */
     private static boolean alignRayTip(EntityPlayer player, ItemRenderType type, CastingHand hand,
         float rotationDegrees) {
-        Vec3 localTarget = WandCastingDiagnostics
-            .worldToCurrentItemSpace(player, type, firstPersonRayOrigin(player, hand));
+        Vec3 worldTarget = firstPersonRayOrigin(player, hand);
+        Vec3 localTarget = WandCastingDiagnostics.worldToCurrentItemSpace(player, type, worldTarget);
         if (localTarget == null) {
+            WandCastingDiagnostics.logFirstPersonRayAlignmentFailure(player, type, hand, worldTarget);
             return false;
         }
 
@@ -128,11 +135,15 @@ public final class WandCastingAnimations {
         double tipY = ICON_TIP_Y - ICON_CENTER;
         double rotatedTipX = ICON_CENTER + tipX * cosine - tipY * sine;
         double rotatedTipY = ICON_CENTER + tipX * sine + tipY * cosine;
-
-        GL11.glTranslated(
+        Vec3 rotatedTip = Vec3.createVectorHelper(rotatedTipX, rotatedTipY, ICON_TIP_Z);
+        Vec3 correction = Vec3.createVectorHelper(
             localTarget.xCoord - rotatedTipX,
             localTarget.yCoord - rotatedTipY,
             localTarget.zCoord - ICON_TIP_Z);
+        WandCastingDiagnostics
+            .captureFirstPersonRayAlignment(player, hand, worldTarget, localTarget, rotatedTip, correction);
+
+        GL11.glTranslated(correction.xCoord, correction.yCoord, correction.zCoord);
         rotateIcon(rotationDegrees);
         return true;
     }
@@ -142,10 +153,19 @@ public final class WandCastingAnimations {
      * visibly converges from the wand instead of disappearing behind it.
      */
     public static Vec3 firstPersonRayOrigin(EntityPlayer player, CastingHand hand) {
-        Vec3 origin = RayCasting.visualOrigin(player);
-        double yaw = Math.toRadians(player.rotationYaw);
-        double rightX = -Math.cos(yaw);
-        double rightZ = -Math.sin(yaw);
+        float partialTicks = MathHelper.clamp_float(WandCastingDiagnostics.renderPartialTicks(), 0, 1);
+        Vec3 look = player.getLook(partialTicks)
+            .normalize();
+        double x = player.prevPosX + (player.posX - player.prevPosX) * partialTicks;
+        double y = player.prevPosY + (player.posY - player.prevPosY) * partialTicks;
+        double z = player.prevPosZ + (player.posZ - player.prevPosZ) * partialTicks;
+        Vec3 origin = Vec3.createVectorHelper(
+            x + look.xCoord * RayCasting.VISUAL_FORWARD_OFFSET,
+            y + player.getEyeHeight() - RayCasting.VISUAL_Y_OFFSET + look.yCoord * RayCasting.VISUAL_FORWARD_OFFSET,
+            z + look.zCoord * RayCasting.VISUAL_FORWARD_OFFSET);
+        double horizontalLength = Math.sqrt(look.xCoord * look.xCoord + look.zCoord * look.zCoord);
+        double rightX = horizontalLength < 1.0E-6 ? 0 : -look.zCoord / horizontalLength;
+        double rightZ = horizontalLength < 1.0E-6 ? 0 : look.xCoord / horizontalLength;
         double handedOffset = hand == CastingHand.OFF_HAND ? -FIRST_PERSON_RAY_LATERAL_OFFSET
             : FIRST_PERSON_RAY_LATERAL_OFFSET;
         return origin.addVector(rightX * handedOffset, 0, rightZ * handedOffset);
