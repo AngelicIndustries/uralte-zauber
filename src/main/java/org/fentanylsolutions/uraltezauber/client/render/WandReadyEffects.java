@@ -79,6 +79,7 @@ public final class WandReadyEffects {
     private static final double LIGHTNING_CORONA_FADE_IN = 0.1;
     private static final double LIGHTNING_CORONA_FADE_OUT_START = 0.68;
     private static final double READINESS_FADE_OUT_PER_SECOND = 7.5;
+    private static final double SPELL_SWITCH_TRANSITION_SECONDS = 0.32;
     private static final double MAX_VISUAL_DELTA_SECONDS = 0.05;
     private static final double DEPTH_WRITE_READINESS_THRESHOLD = 0.18;
     private static final List<Vec3[]> NO_LIGHTNING_FORKS = Collections.emptyList();
@@ -101,25 +102,19 @@ public final class WandReadyEffects {
         }
         ItemStack heldStack = PlayerHandCompat.getItem(player, hand);
         ReadySpellState spellState = resolveReadySpell(player, heldStack);
-        if (spellState == null) {
-            readyVisualStates[hand.ordinal()].reset();
-            return;
-        }
-
-        SpellDefinition readySpell = spellState.spell;
-        Palette palette = ReadySpellParticles.palette(readySpell.getElement());
         Profile profile = WandHelixTuning.shared();
         double time = Minecraft.getSystemTime() / 1000.0;
-        ReadyVisualFrame visual = readyVisualStates[hand.ordinal()]
-            .update(readySpell.getId(), spellState.readiness, profile.speed(), time);
-        renderCrystalAura(
-            minecraft,
-            readySpell,
-            palette,
-            profile,
-            visual,
-            crystalMask(player.getItemIcon(renderedStack, pass)));
-        logGeometry(player, type, hand, readySpell, profile, visual.rotationPhase);
+        ReadyEffectTransition transition = readyVisualStates[hand.ordinal()].update(
+            spellState == null ? null : spellState.spell,
+            spellState == null ? 0 : spellState.readiness,
+            profile.speed(),
+            time);
+        ResourceLocation mask = crystalMask(player.getItemIcon(renderedStack, pass));
+        renderEffectFrame(minecraft, transition.outgoing, profile, mask);
+        renderEffectFrame(minecraft, transition.current, profile, mask);
+        if (transition.current != null) {
+            logGeometry(player, type, hand, transition.current.spell, profile, transition.current.visual.rotationPhase);
+        }
     }
 
     static void renderPreview(Minecraft minecraft, EntityPlayer player, ItemStack stack, IIcon icon) {
@@ -138,6 +133,20 @@ public final class WandReadyEffects {
             profile,
             ReadyVisualFrame.fullyReady(profile, time),
             crystalMask(icon));
+    }
+
+    private static void renderEffectFrame(Minecraft minecraft, ReadyEffectFrame effect, Profile profile,
+        ResourceLocation crystalMask) {
+        if (effect == null) {
+            return;
+        }
+        renderCrystalAura(
+            minecraft,
+            effect.spell,
+            ReadySpellParticles.palette(effect.spell.getElement()),
+            profile,
+            effect.visual,
+            crystalMask);
     }
 
     private static void renderCrystalAura(Minecraft minecraft, SpellDefinition spell, Palette palette, Profile profile,
@@ -1209,47 +1218,180 @@ public final class WandReadyEffects {
 
     private static final class ReadyVisualState {
 
-        private ResourceLocation spellId;
+        private SpellDefinition currentSpell;
+        private ReadyEffectTrack outgoing;
         private double displayedReadiness;
         private double rotationPhase;
         private double effectTime;
         private double coronaPhase;
+        private double transitionProgress = 1;
         private double lastTime = Double.NaN;
 
-        private ReadyVisualFrame update(ResourceLocation currentSpellId, double targetReadiness, double fullSpeed,
+        private ReadyEffectTransition update(SpellDefinition requestedSpell, double targetReadiness, double fullSpeed,
             double time) {
             double target = clamp01(targetReadiness);
-            if (!currentSpellId.equals(spellId) || !Double.isFinite(lastTime)) {
-                spellId = currentSpellId;
+            if (!Double.isFinite(lastTime)) {
+                currentSpell = requestedSpell;
                 displayedReadiness = target;
                 rotationPhase = time * fullSpeed;
                 effectTime = time;
                 coronaPhase = time * LIGHTNING_CORONA_CYCLE_RATE;
                 lastTime = time;
-                return snapshot();
+                transitionProgress = requestedSpell == null ? 1 : 0;
+                return transitionFrames();
             }
 
             double delta = Math.max(0, Math.min(MAX_VISUAL_DELTA_SECONDS, time - lastTime));
             lastTime = time;
+            boolean spellChanged = hasSpellChanged(requestedSpell);
+            if (spellChanged && hasSameElement(requestedSpell)) {
+                currentSpell = requestedSpell;
+                updateReadiness(target, delta);
+                advanceCurrent(delta, fullSpeed, 1);
+                outgoing = null;
+                transitionProgress = 1;
+                return transitionFrames();
+            }
+            if (spellChanged) {
+                beginTransition(requestedSpell, target, fullSpeed, time);
+                return transitionFrames();
+            }
+
+            updateReadiness(target, delta);
+            if (outgoing != null || transitionProgress < 1) {
+                transitionProgress = Math.min(1, transitionProgress + delta / SPELL_SWITCH_TRANSITION_SECONDS);
+            }
+            double currentWeight = smootherStep(transitionProgress);
+            double outgoingWeight = 1 - currentWeight;
+            advanceCurrent(delta, fullSpeed, currentWeight);
+            if (outgoing != null) {
+                outgoing.advance(delta, fullSpeed, outgoingWeight);
+                if (transitionProgress >= 1) {
+                    outgoing = null;
+                }
+            }
+            return transitionFrames();
+        }
+
+        private boolean hasSpellChanged(SpellDefinition requestedSpell) {
+            if (currentSpell == null || requestedSpell == null) {
+                return currentSpell != requestedSpell;
+            }
+            return !currentSpell.getId()
+                .equals(requestedSpell.getId());
+        }
+
+        private boolean hasSameElement(SpellDefinition requestedSpell) {
+            return currentSpell != null && requestedSpell != null
+                && currentSpell.getElement() == requestedSpell.getElement();
+        }
+
+        private void beginTransition(SpellDefinition requestedSpell, double target, double fullSpeed, double time) {
+            double currentWeight = smootherStep(transitionProgress);
+            ReadyEffectTrack previousCurrent = currentSpell == null ? null
+                : new ReadyEffectTrack(currentSpell, snapshot().scaled(currentWeight));
+            ReadyEffectTrack previousOutgoing = outgoing == null ? null : outgoing.scaled(1 - currentWeight);
+            outgoing = stronger(previousCurrent, previousOutgoing);
+
+            currentSpell = requestedSpell;
+            displayedReadiness = target;
+            rotationPhase = time * fullSpeed;
+            effectTime = time;
+            coronaPhase = time * LIGHTNING_CORONA_CYCLE_RATE;
+            transitionProgress = 0;
+        }
+
+        private static ReadyEffectTrack stronger(ReadyEffectTrack first, ReadyEffectTrack second) {
+            if (first == null) {
+                return second;
+            }
+            if (second == null) {
+                return first;
+            }
+            return first.readiness >= second.readiness ? first : second;
+        }
+
+        private void updateReadiness(double target, double delta) {
             if (target < displayedReadiness) {
                 displayedReadiness = Math.max(target, displayedReadiness - delta * READINESS_FADE_OUT_PER_SECOND);
             } else {
                 // The recovery path intentionally mirrors the real cooldown/mana fraction exactly.
                 displayedReadiness = target;
             }
-            rotationPhase += delta * fullSpeed * displayedReadiness;
-            effectTime += delta * displayedReadiness;
-            coronaPhase += delta * LIGHTNING_CORONA_CYCLE_RATE * displayedReadiness;
-            return snapshot();
+        }
+
+        private void advanceCurrent(double delta, double fullSpeed, double transitionWeight) {
+            double effectiveReadiness = displayedReadiness * transitionWeight;
+            rotationPhase += delta * fullSpeed * effectiveReadiness;
+            effectTime += delta * effectiveReadiness;
+            coronaPhase += delta * LIGHTNING_CORONA_CYCLE_RATE * effectiveReadiness;
+        }
+
+        private ReadyEffectTransition transitionFrames() {
+            double currentWeight = smootherStep(transitionProgress);
+            ReadyEffectFrame current = currentSpell == null ? null
+                : new ReadyEffectFrame(currentSpell, snapshot().scaled(currentWeight));
+            ReadyEffectFrame previous = outgoing == null ? null
+                : new ReadyEffectFrame(outgoing.spell, outgoing.frame(1 - currentWeight));
+            return new ReadyEffectTransition(current, previous);
         }
 
         private ReadyVisualFrame snapshot() {
             return new ReadyVisualFrame(displayedReadiness, rotationPhase, effectTime, coronaPhase);
         }
+    }
 
-        private void reset() {
-            spellId = null;
-            lastTime = Double.NaN;
+    private static final class ReadyEffectTrack {
+
+        private final SpellDefinition spell;
+        private double readiness;
+        private double rotationPhase;
+        private double effectTime;
+        private double coronaPhase;
+
+        private ReadyEffectTrack(SpellDefinition spell, ReadyVisualFrame frame) {
+            this.spell = spell;
+            readiness = frame.readiness;
+            rotationPhase = frame.rotationPhase;
+            effectTime = frame.effectTime;
+            coronaPhase = frame.coronaPhase;
+        }
+
+        private void advance(double delta, double fullSpeed, double transitionWeight) {
+            double effectiveReadiness = readiness * transitionWeight;
+            rotationPhase += delta * fullSpeed * effectiveReadiness;
+            effectTime += delta * effectiveReadiness;
+            coronaPhase += delta * LIGHTNING_CORONA_CYCLE_RATE * effectiveReadiness;
+        }
+
+        private ReadyEffectTrack scaled(double factor) {
+            return new ReadyEffectTrack(spell, frame(factor));
+        }
+
+        private ReadyVisualFrame frame(double transitionWeight) {
+            return new ReadyVisualFrame(readiness * transitionWeight, rotationPhase, effectTime, coronaPhase);
+        }
+    }
+
+    private static final class ReadyEffectTransition {
+
+        private final ReadyEffectFrame current;
+        private final ReadyEffectFrame outgoing;
+
+        private ReadyEffectTransition(ReadyEffectFrame current, ReadyEffectFrame outgoing) {
+            this.current = current;
+            this.outgoing = outgoing;
+        }
+    }
+
+    private static final class ReadyEffectFrame {
+
+        private final SpellDefinition spell;
+        private final ReadyVisualFrame visual;
+
+        private ReadyEffectFrame(SpellDefinition spell, ReadyVisualFrame visual) {
+            this.spell = spell;
+            this.visual = visual;
         }
     }
 
@@ -1269,6 +1411,10 @@ public final class WandReadyEffects {
 
         private static ReadyVisualFrame fullyReady(Profile profile, double time) {
             return new ReadyVisualFrame(1, time * profile.speed(), time, time * LIGHTNING_CORONA_CYCLE_RATE);
+        }
+
+        private ReadyVisualFrame scaled(double factor) {
+            return new ReadyVisualFrame(readiness * factor, rotationPhase, effectTime, coronaPhase);
         }
     }
 
