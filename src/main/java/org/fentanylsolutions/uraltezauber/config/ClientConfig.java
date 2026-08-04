@@ -40,5 +40,9 @@ public final class ClientConfig {
     @Config.DefaultBoolean(true)
     public static boolean enableWandReadyEffects = true;
 
+    @Config.Comment("Break the lightning ready-wand helix into gapped arcs with branching electrical ends.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableLightningReadyEffectGaps = true;
+
     private ClientConfig() {}
 }

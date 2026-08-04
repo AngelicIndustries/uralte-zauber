@@ -63,6 +63,9 @@ public final class WandReadyEffects {
     private static final double EMISSIVE_SCALE = 1.08;
     private static final float EMISSIVE_ALPHA = 0.28F;
     private static final int LIGHTNING_BRANCH_DEPTH = 3;
+    private static final int LIGHTNING_GAP_COUNT = 3;
+    private static final double LIGHTNING_GAP_HALF_WIDTH = 0.0275;
+    private static final double LIGHTNING_TREE_MORPH_RATE = 3.2;
     private static final List<Vec3[]> NO_LIGHTNING_FORKS = Collections.emptyList();
     private static final int[] lastGeometryLogTick = { Integer.MIN_VALUE, Integer.MIN_VALUE };
 
@@ -460,7 +463,6 @@ public final class WandReadyEffects {
         double radialX = axisY;
         double radialY = -axisX;
         double crackleFrame = Math.floor(time * 22);
-        double branchFrame = Math.floor(time * 7);
         List<Vec3> points = new ArrayList<>(pointCount);
         for (int point = 0; point < pointCount; point++) {
             double progress = (double) point / (pointCount - 1);
@@ -485,76 +487,115 @@ public final class WandReadyEffects {
             return;
         }
 
-        List<List<Vec3[]>> branches = createLightningBranches(points, branchFrame, profile.size() * itemScale);
+        List<List<Vec3>> sections = ClientConfig.enableLightningReadyEffectGaps ? splitLightningPath(points)
+            : Collections.singletonList(points);
+        List<LightningTree> trees = createLightningTrees(sections, time, profile.size() * itemScale);
         RenderLightningArc.bindNeutralTexture();
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
         GL11.glPushMatrix();
         GL11.glLoadIdentity();
         double baseWidth = profile.size() * itemScale;
-        drawLightningHierarchy(points, branches, baseWidth * 0.1, 0.2F, 0.6F, 1, 0.3F);
-        drawLightningHierarchy(points, branches, baseWidth * 0.06, 0.6F, 0.8F, 1, 0.65F);
-        drawLightningHierarchy(points, branches, baseWidth * 0.025, 1, 1, 1, 1);
-        writeLightningDepth(points, branches, baseWidth * 0.025);
+        drawLightningHierarchy(sections, trees, baseWidth * 0.1, 0.2F, 0.6F, 1, 0.3F);
+        drawLightningHierarchy(sections, trees, baseWidth * 0.06, 0.6F, 0.8F, 1, 0.65F);
+        drawLightningHierarchy(sections, trees, baseWidth * 0.025, 1, 1, 1, 1);
+        writeLightningDepth(sections, trees, baseWidth * 0.025);
         GL11.glPopMatrix();
     }
 
-    private static void writeLightningDepth(List<Vec3> points, List<List<Vec3[]>> branches, double halfWidth) {
+    private static void writeLightningDepth(List<List<Vec3>> sections, List<LightningTree> trees, double halfWidth) {
         GL11.glColorMask(false, false, false, false);
         GL11.glDepthMask(true);
         GL11.glDisable(GL11.GL_BLEND);
-        drawLightningHierarchy(points, branches, halfWidth, 1, 1, 1, 1);
+        drawLightningHierarchy(sections, trees, halfWidth, 1, 1, 1, 1);
         GL11.glColorMask(true, true, true, true);
         GL11.glDepthMask(false);
         GL11.glEnable(GL11.GL_BLEND);
     }
 
-    private static void drawLightningHierarchy(List<Vec3> points, List<List<Vec3[]>> branches, double halfWidth,
+    private static void drawLightningHierarchy(List<List<Vec3>> sections, List<LightningTree> trees, double halfWidth,
         float red, float green, float blue, float alpha) {
-        RenderLightningArc.drawLayer(points, NO_LIGHTNING_FORKS, halfWidth, red, green, blue, alpha);
-        for (int depth = 0; depth < branches.size(); depth++) {
-            double branchWidth = halfWidth * 0.78 * Math.pow(0.62, depth);
-            RenderLightningArc.drawForkLayer(branches.get(depth), branchWidth, red, green, blue, alpha);
+        for (List<Vec3> section : sections) {
+            RenderLightningArc.drawLayer(section, NO_LIGHTNING_FORKS, halfWidth, red, green, blue, alpha);
+        }
+        for (LightningTree tree : trees) {
+            for (int depth = 0; depth < tree.branches.size(); depth++) {
+                double branchWidth = halfWidth * 0.78 * Math.pow(0.62, depth);
+                RenderLightningArc
+                    .drawForkLayer(tree.branches.get(depth), branchWidth, red, green, blue, alpha * tree.alpha);
+            }
         }
     }
 
-    private static List<List<Vec3[]>> createLightningBranches(List<Vec3> points, double branchFrame, double baseSize) {
+    private static List<List<Vec3>> splitLightningPath(List<Vec3> points) {
+        List<List<Vec3>> sections = new ArrayList<>(LIGHTNING_GAP_COUNT + 1);
+        List<Vec3> current = null;
+        int segmentCount = points.size() - 1;
+        for (int segment = 0; segment < segmentCount; segment++) {
+            double progress = (segment + 0.5) / segmentCount;
+            if (isLightningGap(progress)) {
+                current = null;
+                continue;
+            }
+            if (current == null) {
+                current = new ArrayList<>();
+                current.add(points.get(segment));
+                sections.add(current);
+            }
+            current.add(points.get(segment + 1));
+        }
+        return sections;
+    }
+
+    private static boolean isLightningGap(double progress) {
+        for (int gap = 0; gap < LIGHTNING_GAP_COUNT; gap++) {
+            double centre = (gap + 1.0) / (LIGHTNING_GAP_COUNT + 1.0);
+            if (Math.abs(progress - centre) <= LIGHTNING_GAP_HALF_WIDTH) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static List<LightningTree> createLightningTrees(List<List<Vec3>> sections, double time, double baseSize) {
+        List<LightningTree> trees = new ArrayList<>(sections.size() * 2);
+        int endpoint = 0;
+        for (List<Vec3> section : sections) {
+            if (section.size() < 2) {
+                continue;
+            }
+            trees.add(createLightningTree(section, true, endpoint++, time, baseSize));
+            trees.add(createLightningTree(section, false, endpoint++, time, baseSize));
+        }
+        return trees;
+    }
+
+    private static LightningTree createLightningTree(List<Vec3> section, boolean start, int endpoint, double time,
+        double baseSize) {
+        int last = section.size() - 1;
+        Vec3 origin = section.get(start ? 0 : last);
+        Vec3 neighbour = section.get(start ? 1 : last - 1);
+        Vec3 outward = normalized(
+            Vec3.createVectorHelper(
+                origin.xCoord - neighbour.xCoord,
+                origin.yCoord - neighbour.yCoord,
+                origin.zCoord - neighbour.zCoord));
+        double morphTime = time * LIGHTNING_TREE_MORPH_RATE + endpoint * 0.137;
+        double seed = endpoint * 181 + 23;
+        Vec3 direction = morphingBranchDirection(outward, seed, morphTime, 2.2);
+        double pulse = 0.88 + 0.12 * Math.sin(time * 4.6 + endpoint * 1.73);
+        double length = baseSize * 0.4 * pulse;
+        int maximumDepth = endpoint % 3 == 0 ? 3 : 2;
         List<List<Vec3[]>> branches = new ArrayList<>(LIGHTNING_BRANCH_DEPTH);
         for (int depth = 0; depth < LIGHTNING_BRANCH_DEPTH; depth++) {
             branches.add(new ArrayList<>());
         }
-
-        int last = points.size() - 1;
-        for (int root = 1; root <= 3; root++) {
-            int index = last * root / 4;
-            Vec3 tangent = tangentAt(points, index);
-            double seed = branchFrame * 101 + root * 37;
-            Vec3 direction = branchDirection(tangent, seed, 1.5);
-            growLightningBranch(branches, points.get(index), direction, baseSize * 0.65, 0, 3, seed + 13);
-        }
-
-        Vec3 firstTangent = tangentAt(points, 0);
-        Vec3 lastTangent = tangentAt(points, last);
-        growLightningBranch(
-            branches,
-            points.get(0),
-            branchDirection(firstTangent, branchFrame * 131 + 17, -1.6),
-            baseSize * 0.3,
-            0,
-            2,
-            branchFrame * 149 + 23);
-        growLightningBranch(
-            branches,
-            points.get(last),
-            branchDirection(lastTangent, branchFrame * 157 + 29, 1.6),
-            baseSize * 0.3,
-            0,
-            2,
-            branchFrame * 167 + 31);
-        return branches;
+        growLightningBranch(branches, origin, direction, length, 0, maximumDepth, seed + 41, morphTime);
+        float alpha = (float) (0.72 + 0.28 * (0.5 + 0.5 * Math.sin(time * 5.2 + endpoint * 2.11)));
+        return new LightningTree(branches, alpha);
     }
 
     private static void growLightningBranch(List<List<Vec3[]>> branches, Vec3 start, Vec3 direction, double length,
-        int depth, int maximumDepth, double seed) {
+        int depth, int maximumDepth, double seed, double morphTime) {
         Vec3 end = start.addVector(direction.xCoord * length, direction.yCoord * length, direction.zCoord * length);
         branches.get(depth)
             .add(new Vec3[] { start, end });
@@ -562,24 +603,19 @@ public final class WandReadyEffects {
             return;
         }
 
-        Vec3 continuation = bendDirection(direction, seed + 19, 0.3);
-        growLightningBranch(branches, end, continuation, length * 0.55, depth + 1, maximumDepth, seed + 41);
-        Vec3 side = branchDirection(direction, seed + 61, 1.1);
-        growLightningBranch(branches, end, side, length * 0.42, depth + 1, maximumDepth, seed + 83);
+        Vec3 continuation = morphingBendDirection(direction, seed + 19, morphTime, 0.24);
+        growLightningBranch(branches, end, continuation, length * 0.55, depth + 1, maximumDepth, seed + 41, morphTime);
+        Vec3 side = morphingBranchDirection(direction, seed + 61, morphTime, 1.35);
+        growLightningBranch(branches, end, side, length * 0.42, depth + 1, maximumDepth, seed + 83, morphTime);
     }
 
-    private static Vec3 tangentAt(List<Vec3> points, int index) {
-        Vec3 before = points.get(Math.max(0, index - 1));
-        Vec3 after = points.get(Math.min(points.size() - 1, index + 1));
-        return normalized(
-            Vec3.createVectorHelper(
-                after.xCoord - before.xCoord,
-                after.yCoord - before.yCoord,
-                after.zCoord - before.zCoord));
+    private static double smootherStep(double value) {
+        double clamped = Math.max(0, Math.min(1, value));
+        return clamped * clamped * clamped * (clamped * (clamped * 6 - 15) + 10);
     }
 
-    private static Vec3 branchDirection(Vec3 tangent, double seed, double tangentBias) {
-        Vec3 random = randomDirection(seed);
+    private static Vec3 morphingBranchDirection(Vec3 tangent, double seed, double time, double tangentBias) {
+        Vec3 random = morphingRandomDirection(seed, time);
         double projection = random.dotProduct(tangent);
         Vec3 perpendicular = Vec3.createVectorHelper(
             random.xCoord - tangent.xCoord * projection,
@@ -596,13 +632,25 @@ public final class WandReadyEffects {
                 perpendicular.zCoord + tangent.zCoord * tangentBias));
     }
 
-    private static Vec3 bendDirection(Vec3 direction, double seed, double amount) {
-        Vec3 random = randomDirection(seed);
+    private static Vec3 morphingBendDirection(Vec3 direction, double seed, double time, double amount) {
+        Vec3 random = morphingRandomDirection(seed, time);
         return normalized(
             Vec3.createVectorHelper(
                 direction.xCoord + random.xCoord * amount,
                 direction.yCoord + random.yCoord * amount,
                 direction.zCoord + random.zCoord * amount));
+    }
+
+    private static Vec3 morphingRandomDirection(double seed, double time) {
+        double frame = Math.floor(time);
+        double blend = smootherStep(time - frame);
+        Vec3 first = randomDirection(seed + frame * 43);
+        Vec3 second = randomDirection(seed + (frame + 1) * 43);
+        return normalized(
+            Vec3.createVectorHelper(
+                first.xCoord + (second.xCoord - first.xCoord) * blend,
+                first.yCoord + (second.yCoord - first.yCoord) * blend,
+                first.zCoord + (second.zCoord - first.zCoord) * blend));
     }
 
     private static Vec3 randomDirection(double seed) {
@@ -770,6 +818,17 @@ public final class WandReadyEffects {
         int cost = ResolvedSpellProfile.resolve(definition, wand.getSpellModifiers(stack))
             .getManaCost();
         return player.capabilities.isCreativeMode || WandData.getMana(stack, capacity) >= cost ? definition : null;
+    }
+
+    private static final class LightningTree {
+
+        private final List<List<Vec3[]>> branches;
+        private final float alpha;
+
+        private LightningTree(List<List<Vec3[]>> branches, float alpha) {
+            this.branches = branches;
+            this.alpha = alpha;
+        }
     }
 
     private WandReadyEffects() {}

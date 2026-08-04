@@ -9,6 +9,7 @@ uraltezauber.config.client.enableDynamicLights=Enable spell dynamic lights
 uraltezauber.config.client.enableBlinkEffect=Enable spell blink effects
 uraltezauber.config.client.enableCastingAnimations=Enable wand casting animations
 uraltezauber.config.client.enableWandReadyEffects=Enable ready-wand effects
+uraltezauber.config.client.enableLightningReadyEffectGaps=Use gapped lightning ready effect
 uraltezauber.config.gameplay.enableSpellDiscovery=Enable spell discovery
 uraltezauber.config.gameplay.unknownSpellForfeitChance=Unknown spell forfeit chance
 uraltezauber.config.gameplay.allowFriendlyFire=Allow friendly fire
