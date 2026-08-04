@@ -83,6 +83,7 @@ import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenc
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityMagicLightRenderer;
 import org.fentanylsolutions.uraltezauber.client.render.TransportationMarkers;
 import org.fentanylsolutions.uraltezauber.client.render.WandCastingDiagnostics;
+import org.fentanylsolutions.uraltezauber.client.render.WandCrystalMaskTexture;
 import org.fentanylsolutions.uraltezauber.client.render.WandHelixPreview;
 import org.fentanylsolutions.uraltezauber.client.render.WandHelixTuning;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityBubble;
@@ -160,6 +161,7 @@ public class ClientProxy extends CommonProxy {
         ContinuousSpellSounds.init();
         WandChargeEffects.init();
         WandCastingDiagnostics.init();
+        WandCrystalMaskTexture.init();
         WandHelixPreview.init();
         TransportationMarkers.init();
         MagicLightHighlights.init();

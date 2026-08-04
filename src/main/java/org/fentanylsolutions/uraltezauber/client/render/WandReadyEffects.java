@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Locale;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ItemRenderer;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.TextureMap;
@@ -44,8 +45,8 @@ import cpw.mods.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public final class WandReadyEffects {
 
-    private static final double ITEM_MID_DEPTH = -0.03125;
-    private static final double FRONT_OVERLAY_DEPTH = 0.001;
+    private static final double ITEM_THICKNESS = 0.0625;
+    private static final double ITEM_MID_DEPTH = -ITEM_THICKNESS * 0.5;
     // Centre of the crystal's actual 16x16 texture footprint. This is lower
     // than the ray-tip anchor, which sits on the crystal's outermost pixel.
     private static final double CRYSTAL_X = 0.125;
@@ -59,9 +60,13 @@ public final class WandReadyEffects {
     private static final double TRAIL_PHASE_STEP = 0.13;
     private static final double TRAIL_END_ALPHA = 0.08;
     private static final double TRAIL_FADE_EXPONENT = 2.2;
-    private static final float PARTICLE_DEPTH_ALPHA_THRESHOLD = 0.04F;
-    private static final double EMISSIVE_SCALE = 1.08;
-    private static final float EMISSIVE_ALPHA = 0.28F;
+    private static final float PARTICLE_CORE_DEPTH_ALPHA_THRESHOLD = 0.18F;
+    private static final double VANILLA_EMISSIVE_SCALE = 1.08;
+    private static final float VANILLA_EMISSIVE_ALPHA = 0.28F;
+    private static final double SHADER_EMISSIVE_OUTER_SCALE = 1.25;
+    private static final float SHADER_EMISSIVE_OUTER_ALPHA = 0.36F;
+    private static final double SHADER_EMISSIVE_CORE_SCALE = 1.05;
+    private static final float SHADER_EMISSIVE_CORE_ALPHA = 0.9F;
     private static final int LIGHTNING_BRANCH_DEPTH = 3;
     private static final int LIGHTNING_GAP_COUNT = 3;
     private static final double LIGHTNING_GAP_HALF_WIDTH = 0.0275;
@@ -92,7 +97,13 @@ public final class WandReadyEffects {
         Palette palette = ReadySpellParticles.palette(readySpell.getElement());
         Profile profile = WandHelixTuning.shared();
         double time = Minecraft.getSystemTime() / 1000.0;
-        renderCrystalAura(minecraft, player.getItemIcon(renderedStack, pass), readySpell, palette, profile, time);
+        renderCrystalAura(
+            minecraft,
+            readySpell,
+            palette,
+            profile,
+            time,
+            crystalMask(player.getItemIcon(renderedStack, pass)));
         logGeometry(player, type, hand, readySpell, profile, time);
     }
 
@@ -104,20 +115,18 @@ public final class WandReadyEffects {
         Palette palette = ReadySpellParticles.palette(readySpell.getElement());
         renderCrystalAura(
             minecraft,
-            icon,
             readySpell,
             palette,
             WandHelixTuning.shared(),
-            Minecraft.getSystemTime() / 1000.0);
+            Minecraft.getSystemTime() / 1000.0,
+            crystalMask(icon));
     }
 
-    private static void renderCrystalAura(Minecraft minecraft, IIcon wandIcon, SpellDefinition spell, Palette palette,
-        Profile profile, double time) {
-        if (wandIcon == null) {
-            return;
-        }
+    private static void renderCrystalAura(Minecraft minecraft, SpellDefinition spell, Palette palette, Profile profile,
+        double time, ResourceLocation crystalMask) {
         Matrix4f itemMatrix = currentModelView();
         double itemScale = itemScale(itemMatrix);
+        boolean shaderPackActive = ShaderPackCompatibility.isShaderPackActive();
         int activeTexture = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
         float previousLightX = OpenGlHelper.lastBrightnessX;
         float previousLightY = OpenGlHelper.lastBrightnessY;
@@ -127,21 +136,15 @@ public final class WandReadyEffects {
             GL11.glDisable(GL11.GL_LIGHTING);
             GL11.glDisable(GL11.GL_CULL_FACE);
             GL11.glDisable(GL11.GL_ALPHA_TEST);
-            GL11.glDisable(GL11.GL_DEPTH_TEST);
+            GL11.glEnable(GL11.GL_DEPTH_TEST);
+            GL11.glDepthFunc(GL11.GL_LEQUAL);
             GL11.glDepthMask(false);
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240, 240);
-            minecraft.getTextureManager()
-                .bindTexture(TextureMap.locationItemsTexture);
-
-            double pulse = 0.5 + 0.5 * Math.sin(time * 3.6);
-            drawCrystalPulse(
-                wandIcon,
-                palette.fadeRed(),
-                palette.fadeGreen(),
-                palette.fadeBlue(),
-                (float) (0.16 + pulse * 0.26));
+            if (crystalMask != null) {
+                drawCrystalGlow(crystalMask, palette, time, shaderPackActive);
+            }
 
             if (profile.occlusion()) {
                 GL11.glEnable(GL11.GL_DEPTH_TEST);
@@ -152,7 +155,15 @@ public final class WandReadyEffects {
             if (spell.getElement() == SpellElement.LIGHTNING) {
                 renderLightningHelix(time, profile, itemMatrix, itemScale);
             } else {
-                renderParticleHelix(minecraft, spell.getElement(), time, palette, profile, itemMatrix, itemScale);
+                renderParticleHelix(
+                    minecraft,
+                    spell.getElement(),
+                    time,
+                    palette,
+                    profile,
+                    itemMatrix,
+                    itemScale,
+                    shaderPackActive);
             }
         } finally {
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, previousLightX, previousLightY);
@@ -176,18 +187,18 @@ public final class WandReadyEffects {
             Vec3.createVectorHelper(1, 0, 0),
             Vec3.createVectorHelper(1, 1, 0),
             Vec3.createVectorHelper(0, 1, 0));
-        String pulseBounds = screenPoints(
-            Vec3.createVectorHelper(0, 0.625, FRONT_OVERLAY_DEPTH),
-            Vec3.createVectorHelper(0.25, 0.625, FRONT_OVERLAY_DEPTH),
-            Vec3.createVectorHelper(0.25, 1, FRONT_OVERLAY_DEPTH),
-            Vec3.createVectorHelper(0, 1, FRONT_OVERLAY_DEPTH));
+        String maskBounds = screenPoints(
+            Vec3.createVectorHelper(0, 0, 0),
+            Vec3.createVectorHelper(1, 0, 0),
+            Vec3.createVectorHelper(1, 1, 0),
+            Vec3.createVectorHelper(0, 1, 0));
         Vec3 crystalCentre = crystalCentre(profile);
         Vec3 crystalScreen = WandCastingDiagnostics.currentItemPositionToScreen(crystalCentre);
         Vec3 crystalWorld = WandCastingDiagnostics.currentItemPositionToWorld(player, type, crystalCentre);
 
         UralteZauber.debug(
             "[WAND_READY_GEOMETRY] view={} type={} tick={} hand={} spell={} display={}x{} "
-                + "wandQuadScreen={} crystalLocal={} crystalScreen={} crystalWorld={} pulseBoundsScreen={}",
+                + "wandQuadScreen={} crystalLocal={} crystalScreen={} crystalWorld={} maskBoundsScreen={}",
             viewName(Minecraft.getMinecraft().gameSettings.thirdPersonView),
             type,
             player.ticksExisted,
@@ -199,7 +210,7 @@ public final class WandReadyEffects {
             point(crystalCentre),
             point(crystalScreen),
             point(crystalWorld),
-            pulseBounds);
+            maskBounds);
 
         StringBuilder helix = new StringBuilder();
         double axis = Math.toRadians(profile.axis() + 45);
@@ -261,29 +272,30 @@ public final class WandReadyEffects {
         };
     }
 
-    private static void drawCrystalPulse(IIcon icon, float red, float green, float blue, float alpha) {
+    private static void drawCrystalGlow(ResourceLocation crystalMask, Palette palette, double time,
+        boolean shaderPackActive) {
+        WandCrystalMaskTexture.Mask mask = WandCrystalMaskTexture.bind(crystalMask);
+        if (mask == null) {
+            return;
+        }
+        double pulse = 0.5 + 0.5 * Math.sin(time * 3.6);
+        float baseAlpha = shaderPackActive ? 0.85F : 0.34F;
+        float pulseAlpha = shaderPackActive ? (float) (0.65 + pulse * 0.3) : (float) (0.18 + pulse * 0.14);
+        drawCrystalMaskOnAllFaces(mask, palette.red(), palette.green(), palette.blue(), baseAlpha);
+        drawCrystalMaskOnAllFaces(mask, palette.fadeRed(), palette.fadeGreen(), palette.fadeBlue(), pulseAlpha);
+    }
+
+    private static void drawCrystalMaskOnAllFaces(WandCrystalMaskTexture.Mask mask, float red, float green, float blue,
+        float alpha) {
         GL11.glColor4f(red, green, blue, alpha);
-        Tessellator tessellator = Tessellator.instance;
-        tessellator.startDrawingQuads();
-        tessellator.setBrightness(0xF000F0);
-        double minX = 0;
-        double maxX = 0.25;
-        double minY = 0.625;
-        double maxY = 1;
-        double z = FRONT_OVERLAY_DEPTH;
-        double leftU = icon.getMaxU();
-        double rightU = icon.getInterpolatedU(12);
-        double bottomV = icon.getInterpolatedV(6);
-        double topV = icon.getMinV();
-        tessellator.addVertexWithUV(minX, minY, z, leftU, bottomV);
-        tessellator.addVertexWithUV(maxX, minY, z, rightU, bottomV);
-        tessellator.addVertexWithUV(maxX, maxY, z, rightU, topV);
-        tessellator.addVertexWithUV(minX, maxY, z, leftU, topV);
-        tessellator.draw();
+        // Use the same geometry routine which just rendered the wand. A hand-built shell creates internal walls at
+        // the mask boundary and exposes them as a seam where the crystal joins the rest of the item.
+        ItemRenderer
+            .renderItemIn2D(Tessellator.instance, 1, 0, 0, 1, mask.width(), mask.height(), (float) ITEM_THICKNESS);
     }
 
     private static void renderParticleHelix(Minecraft minecraft, SpellElement element, double time, Palette palette,
-        Profile profile, Matrix4f itemMatrix, double itemScale) {
+        Profile profile, Matrix4f itemMatrix, double itemScale, boolean shaderPackActive) {
         if (element == SpellElement.NECROMANCY) {
             minecraft.getTextureManager()
                 .bindTexture(VANILLA_PARTICLES);
@@ -291,17 +303,51 @@ public final class WandReadyEffects {
             minecraft.getTextureManager()
                 .bindTexture(TextureMap.locationBlocksTexture);
         }
-        renderParticleTrail(element, time, palette, profile, itemMatrix, itemScale, false);
+        renderParticleTrail(element, time, palette, profile, itemMatrix, itemScale, false, 1, 1);
 
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
-        renderParticleTrail(element, time, palette, profile, itemMatrix, itemScale, true);
+        if (shaderPackActive) {
+            renderParticleTrail(
+                element,
+                time,
+                palette,
+                profile,
+                itemMatrix,
+                itemScale,
+                true,
+                SHADER_EMISSIVE_OUTER_SCALE,
+                SHADER_EMISSIVE_OUTER_ALPHA);
+            renderParticleTrail(
+                element,
+                time,
+                palette,
+                profile,
+                itemMatrix,
+                itemScale,
+                true,
+                SHADER_EMISSIVE_CORE_SCALE,
+                SHADER_EMISSIVE_CORE_ALPHA);
+        } else {
+            renderParticleTrail(
+                element,
+                time,
+                palette,
+                profile,
+                itemMatrix,
+                itemScale,
+                true,
+                VANILLA_EMISSIVE_SCALE,
+                VANILLA_EMISSIVE_ALPHA);
+        }
 
         GL11.glColorMask(false, false, false, false);
         GL11.glDepthMask(true);
         GL11.glDisable(GL11.GL_BLEND);
         GL11.glEnable(GL11.GL_ALPHA_TEST);
-        GL11.glAlphaFunc(GL11.GL_GREATER, PARTICLE_DEPTH_ALPHA_THRESHOLD);
-        renderParticleTrail(element, time, palette, profile, itemMatrix, itemScale, false);
+        GL11.glAlphaFunc(GL11.GL_GREATER, PARTICLE_CORE_DEPTH_ALPHA_THRESHOLD);
+        // Match the lightning renderer: only the visually solid current particle records depth. Letting every
+        // translucent trail sample write depth produces hard, incorrectly sorted holes in shader water.
+        renderParticleTrail(element, time, palette, profile, itemMatrix, itemScale, true, 1, 1);
         GL11.glColorMask(true, true, true, true);
         GL11.glDepthMask(false);
         GL11.glDisable(GL11.GL_ALPHA_TEST);
@@ -309,7 +355,7 @@ public final class WandReadyEffects {
     }
 
     private static void renderParticleTrail(SpellElement element, double time, Palette palette, Profile profile,
-        Matrix4f itemMatrix, double itemScale, boolean emissivePass) {
+        Matrix4f itemMatrix, double itemScale, boolean emissivePass, double emissiveScale, float emissiveAlpha) {
         double axis = Math.toRadians(profile.axis() + 45);
         double axisX = Math.cos(axis);
         double axisY = Math.sin(axis);
@@ -354,9 +400,9 @@ public final class WandReadyEffects {
                     x,
                     y,
                     z,
-                    size * (emissivePass ? EMISSIVE_SCALE : 1),
+                    size * (emissivePass ? emissiveScale : 1),
                     palette,
-                    alpha * (emissivePass ? EMISSIVE_ALPHA : 1),
+                    alpha * (emissivePass ? emissiveAlpha : 1),
                     emissivePass);
             }
         }
@@ -789,6 +835,19 @@ public final class WandReadyEffects {
     private static boolean matchesCurrentView(Minecraft minecraft, ItemRenderType type) {
         return minecraft.gameSettings.thirdPersonView == 0 ? type == ItemRenderType.EQUIPPED_FIRST_PERSON
             : type == ItemRenderType.EQUIPPED;
+    }
+
+    private static ResourceLocation crystalMask(IIcon icon) {
+        if (icon == null || icon.getIconName() == null
+            || icon.getIconName()
+                .isEmpty()) {
+            return null;
+        }
+        String iconName = icon.getIconName();
+        int separator = iconName.indexOf(':');
+        String domain = separator < 0 ? UralteZauber.MODID : iconName.substring(0, separator);
+        String path = separator < 0 ? iconName : iconName.substring(separator + 1);
+        return new ResourceLocation(domain, "textures/items/" + path + "_mask.png");
     }
 
     private static SpellDefinition resolveReadySpell(EntityPlayer player, ItemStack stack) {
