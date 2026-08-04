@@ -7,11 +7,13 @@ import net.minecraft.util.ResourceLocation;
 import org.fentanylsolutions.uraltezauber.api.ownership.ISpellOwned;
 
 /**
- * Common contract for temporary creatures created by spells.
+ * Common contract for creatures created by summoning spells.
  *
  * <p>
- * Implementations retain only their owner's UUID and entity-local lifetime.
- * They must not add bookkeeping to the owner's persistent data.
+ * Implementations retain only their owner's UUID and entity-local lifetime. A
+ * bounded owner-side reference for a unique permanent companion is also
+ * permitted; implementations must not accumulate summon histories in player
+ * data.
  * </p>
  */
 public interface ISummonedCreature extends ISpellOwned {

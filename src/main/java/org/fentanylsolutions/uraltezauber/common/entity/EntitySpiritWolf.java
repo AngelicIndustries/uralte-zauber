@@ -31,12 +31,13 @@ import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.MathHelper;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
-import org.fentanylsolutions.uraltezauber.api.ownership.ISpellOwned;
+import org.fentanylsolutions.uraltezauber.api.minion.ISummonedCreature;
 import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.common.damage.SpellDamage;
@@ -51,7 +52,7 @@ import cpw.mods.fml.common.registry.IEntityAdditionalSpawnData;
 import io.netty.buffer.ByteBuf;
 
 /** Permanent, player-owned companion used by Summon Spirit Wolf. */
-public final class EntitySpiritWolf extends EntityWolf implements ISpellOwned, IEntityAdditionalSpawnData {
+public final class EntitySpiritWolf extends EntityWolf implements ISummonedCreature, IEntityAdditionalSpawnData {
 
     public static final int DISPEL_TICKS = 10;
 
@@ -164,6 +165,11 @@ public final class EntitySpiritWolf extends EntityWolf implements ISpellOwned, I
         }
     }
 
+    @Override
+    public void dismiss() {
+        startDismissal(true);
+    }
+
     public float getOpacity(float partialTicks) {
         int timer = getDispelTimer();
         if (timer <= 0) {
@@ -216,6 +222,11 @@ public final class EntitySpiritWolf extends EntityWolf implements ISpellOwned, I
         return target != this && target.isEntityAlive()
             && (!(target instanceof EntityPlayer player) || !player.capabilities.disableDamage)
             && SpellDamage.canAffect(getOwnerIdentity(), target);
+    }
+
+    @Override
+    public boolean isValidMinionTarget(EntityLivingBase target) {
+        return isValidCompanionTarget(target);
     }
 
     @Override
@@ -274,6 +285,22 @@ public final class EntitySpiritWolf extends EntityWolf implements ISpellOwned, I
     @Override
     public Entity getSpellOwnerEntity() {
         return getLoadedOwner();
+    }
+
+    @Override
+    public EntityLivingBase getSummoner() {
+        Entity owner = getLoadedOwner();
+        return owner instanceof EntityLivingBase living ? living : null;
+    }
+
+    @Override
+    public int getRemainingLifetimeTicks() {
+        return 0;
+    }
+
+    @Override
+    public ResourceLocation getSummoningSpellId() {
+        return SpellIds.SUMMON_SPIRIT_WOLF;
     }
 
     @Override
