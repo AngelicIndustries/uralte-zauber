@@ -13,6 +13,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifie
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellRounding;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
+import org.fentanylsolutions.uraltezauber.common.item.ItemSpectralSword;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
@@ -31,7 +32,19 @@ public final class ConjureSwordBehavior implements SpellBehavior {
 
     @Override
     public boolean cast(SpellCastContext context) {
-        if (!(context.getCaster() instanceof EntityPlayer caster) || hasSpectralSword(caster)) {
+        if (!(context.getCaster() instanceof EntityPlayer caster)) {
+            return false;
+        }
+        if (caster.isSneaking()) {
+            if (!dismissSpectralSwords(caster)) {
+                return false;
+            }
+            caster.inventory.markDirty();
+            UralteZauberNetwork.sendSpellEntityEffect(SpellIds.CONJURE_SWORD, caster);
+            SpellBehaviorEffects.playSound(context, CAST_SOUND, 1, 0.8F);
+            return true;
+        }
+        if (hasSpectralSword(caster)) {
             return false;
         }
 
@@ -76,5 +89,26 @@ public final class ConjureSwordBehavior implements SpellBehavior {
         }
         ItemStack carried = player.inventory.getItemStack();
         return carried != null && carried.getItem() == ModItems.SPECTRAL_SWORD;
+    }
+
+    private static boolean dismissSpectralSwords(EntityPlayer player) {
+        long worldTime = player.worldObj.getTotalWorldTime();
+        boolean dismissed = beginDismissal(player.inventory.mainInventory, worldTime);
+        dismissed |= beginDismissal(player.inventory.armorInventory, worldTime);
+        ItemStack carried = player.inventory.getItemStack();
+        if (carried != null && carried.getItem() == ModItems.SPECTRAL_SWORD) {
+            dismissed |= ConjuredItemData.beginDismissal(carried, worldTime, ItemSpectralSword.TRANSITION_TICKS);
+        }
+        return dismissed;
+    }
+
+    private static boolean beginDismissal(ItemStack[] inventory, long worldTime) {
+        boolean dismissed = false;
+        for (ItemStack stack : inventory) {
+            if (stack != null && stack.getItem() == ModItems.SPECTRAL_SWORD) {
+                dismissed |= ConjuredItemData.beginDismissal(stack, worldTime, ItemSpectralSword.TRANSITION_TICKS);
+            }
+        }
+        return dismissed;
     }
 }

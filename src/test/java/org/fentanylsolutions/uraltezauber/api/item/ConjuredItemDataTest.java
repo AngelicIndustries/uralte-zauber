@@ -96,6 +96,23 @@ public class ConjuredItemDataTest {
         assertEquals(0x2ed1e4, ConjuredItemData.getTimerBarColor(1));
     }
 
+    @Test
+    public void dismissalUsesTheExistingExpiryTransitionWithoutExtendingIt() {
+        ItemStack stack = new ItemStack(CONJURED_ITEM);
+        ConjuredItemData.initialize(stack, 100, 1200, 1);
+
+        assertTrue(ConjuredItemData.beginDismissal(stack, 200, 8));
+        assertTrue(ConjuredItemData.isDismissing(stack));
+        assertEquals(8, ConjuredItemData.getRemainingLifetime(stack, 200, 1200));
+        assertFalse(ConjuredItemData.beginDismissal(stack, 201, 8));
+        assertTrue(ConjuredItemData.hasExpired(stack, 208, 1200));
+
+        ItemStack nearlyExpired = new ItemStack(CONJURED_ITEM);
+        ConjuredItemData.initialize(nearlyExpired, 100, 5, 1);
+        assertTrue(ConjuredItemData.beginDismissal(nearlyExpired, 102, 8));
+        assertEquals(3, ConjuredItemData.getRemainingLifetime(nearlyExpired, 102, 5));
+    }
+
     private static final class TestConjuredItem extends Item implements ConjuredItem {
     }
 }

@@ -94,7 +94,7 @@ public final class WandCastingDiagnostics {
     public void captureFirstPersonWorldView(RenderWorldLastEvent event) {
         Minecraft minecraft = Minecraft.getMinecraft();
         lastPartialTicks = event.partialTicks;
-        if (capturesWandMatrices() && minecraft.thePlayer != null && minecraft.gameSettings.thirdPersonView == 0) {
+        if (capturesItemMatrices(minecraft.thePlayer) && minecraft.gameSettings.thirdPersonView == 0) {
             captureWorldView(minecraft.thePlayer, event.partialTicks, 0);
         }
     }
@@ -102,8 +102,7 @@ public final class WandCastingDiagnostics {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void captureThirdPersonWorldView(RenderLivingEvent.Pre event) {
         Minecraft minecraft = Minecraft.getMinecraft();
-        if (capturesWandMatrices() && minecraft.thePlayer != null
-            && event.entity == minecraft.thePlayer
+        if (capturesItemMatrices(minecraft.thePlayer) && event.entity == minecraft.thePlayer
             && minecraft.gameSettings.thirdPersonView != 0) {
             captureWorldView(minecraft.thePlayer, lastPartialTicks, minecraft.gameSettings.thirdPersonView);
         }
@@ -658,8 +657,9 @@ public final class WandCastingDiagnostics {
             || Math.abs(player.distanceWalkedModified - player.prevDistanceWalkedModified) > 1.0E-5;
     }
 
-    private static boolean capturesWandMatrices() {
-        return ClientConfig.enableCastingAnimations || ClientConfig.enableWandReadyEffects;
+    private static boolean capturesItemMatrices(EntityPlayer player) {
+        return player != null && (ClientConfig.enableCastingAnimations || ClientConfig.enableWandReadyEffects
+            || SpectralSwordEffects.needsMatrixCapture(player));
     }
 
     private static String viewName(int view) {

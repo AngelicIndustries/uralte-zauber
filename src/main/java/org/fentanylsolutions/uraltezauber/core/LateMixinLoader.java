@@ -27,6 +27,8 @@ public class LateMixinLoader implements ILateMixinLoader {
         List<String> mixins = new ArrayList<>();
         if (FMLLaunchHandler.side()
             .isClient() && loadedMods.contains("angelica")) {
+            mixins.add("MixinAngelicaHandRenderer");
+            mixins.add("MixinAngelicaWorldRenderingPipeline");
             mixins.add("MixinEntityHomingSparkDynamicLight");
             mixins.add("MixinEntitySpellDynamicLights");
         }

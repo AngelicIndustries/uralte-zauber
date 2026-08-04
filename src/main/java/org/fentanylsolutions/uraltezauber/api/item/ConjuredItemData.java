@@ -14,6 +14,7 @@ public final class ConjuredItemData {
     private static final String DURATION_KEY = "duration";
     private static final String USAGE_KEY = "usage";
     private static final String POTENCY_KEY = "potency";
+    private static final String DISMISSING_KEY = "dismissing";
 
     private static final int TIMER_START_COLOR = 0x8bffe0;
     private static final int TIMER_END_COLOR = 0x2ed1e4;
@@ -100,6 +101,29 @@ public final class ConjuredItemData {
         NBTTagCompound data = data(stack);
         int usage = Math.max(0, data.getInteger(USAGE_KEY));
         data.setInteger(USAGE_KEY, usage > Integer.MAX_VALUE - amount ? Integer.MAX_VALUE : usage + amount);
+    }
+
+    /** Shortens an item's remaining lifetime so its normal expiry animation plays instead of deleting it abruptly. */
+    public static boolean beginDismissal(ItemStack stack, long currentWorldTime, int transitionTicks) {
+        if (!isInitialized(stack) || currentWorldTime < 0 || transitionTicks <= 0 || isDismissing(stack)) {
+            return false;
+        }
+        NBTTagCompound data = data(stack);
+        int duration = data.getInteger(DURATION_KEY);
+        int remaining = getRemainingLifetime(stack, currentWorldTime, duration);
+        int dismissalDuration = Math.min(remaining, transitionTicks);
+        if (dismissalDuration <= 0) {
+            return false;
+        }
+        data.setLong(EXPIRES_AT_KEY, saturatingAdd(currentWorldTime, dismissalDuration));
+        data.setInteger(USAGE_KEY, 0);
+        data.setBoolean(DISMISSING_KEY, true);
+        return true;
+    }
+
+    public static boolean isDismissing(ItemStack stack) {
+        NBTTagCompound data = data(stack);
+        return isInitialized(stack) && data != null && data.getBoolean(DISMISSING_KEY);
     }
 
     public static int getRemainingLifetime(ItemStack stack, long currentWorldTime, int fallbackDuration) {

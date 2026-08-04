@@ -79,6 +79,7 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderSnowGolemMinion;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSpiritWolf;
 import org.fentanylsolutions.uraltezauber.client.render.RenderZombieMinion;
 import org.fentanylsolutions.uraltezauber.client.render.SixthSenseOverlay;
+import org.fentanylsolutions.uraltezauber.client.render.SpectralSwordEffects;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenchRenderer;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityMagicLightRenderer;
 import org.fentanylsolutions.uraltezauber.client.render.TransportationMarkers;
@@ -162,6 +163,7 @@ public class ClientProxy extends CommonProxy {
         WandChargeEffects.init();
         WandCastingDiagnostics.init();
         WandCrystalMaskTexture.init();
+        SpectralSwordEffects.init();
         WandHelixPreview.init();
         TransportationMarkers.init();
         MagicLightHighlights.init();

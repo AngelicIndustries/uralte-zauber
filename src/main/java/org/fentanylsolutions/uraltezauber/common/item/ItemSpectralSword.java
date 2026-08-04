@@ -16,6 +16,7 @@ import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.api.item.ConjuredItem;
 import org.fentanylsolutions.uraltezauber.api.item.ConjuredItemData;
+import org.fentanylsolutions.uraltezauber.client.render.SpectralSwordEffects;
 
 import com.google.common.collect.Multimap;
 
@@ -26,8 +27,8 @@ import cpw.mods.fml.relauncher.SideOnly;
 public final class ItemSpectralSword extends ItemSword implements ConjuredItem {
 
     public static final int DEFAULT_LIFETIME = 1200;
+    public static final int TRANSITION_TICKS = 8;
 
-    private static final int ANIMATION_FRAMES = 8;
     private static final UUID POTENCY_MODIFIER = UUID.fromString("da067ea6-0b35-4140-8436-5476224de9dd");
 
     @SideOnly(Side.CLIENT)
@@ -117,15 +118,15 @@ public final class ItemSpectralSword extends ItemSword implements ConjuredItem {
     @Override
     @SideOnly(Side.CLIENT)
     public boolean hasEffect(ItemStack stack, int pass) {
-        return true;
+        return !SpectralSwordEffects.suppressesVanillaGlint(stack);
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public void registerIcons(IIconRegister register) {
         super.registerIcons(register);
-        transitionIcons = new IIcon[ANIMATION_FRAMES];
-        for (int frame = 0; frame < ANIMATION_FRAMES; frame++) {
+        transitionIcons = new IIcon[TRANSITION_TICKS];
+        for (int frame = 0; frame < TRANSITION_TICKS; frame++) {
             transitionIcons[frame] = register.registerIcon("uraltezauber:spectral_sword_conjuring_" + frame);
         }
     }
@@ -144,7 +145,7 @@ public final class ItemSpectralSword extends ItemSword implements ConjuredItem {
 
     @SideOnly(Side.CLIENT)
     private IIcon getAnimatedIcon(ItemStack stack) {
-        int frame = ConjuredItemData.getAnimationFrame(stack.getItemDamage(), getMaxDamage(stack), ANIMATION_FRAMES);
+        int frame = ConjuredItemData.getAnimationFrame(stack.getItemDamage(), getMaxDamage(stack), TRANSITION_TICKS);
         return frame < 0 || transitionIcons == null ? itemIcon : transitionIcons[frame];
     }
 
