@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Random;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemRenderer;
@@ -32,6 +33,7 @@ import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.config.ClientConfig;
+import org.fentanylsolutions.uraltezauber.config.ClientConfig.LightningReadyEffectMode;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
@@ -72,8 +74,16 @@ public final class WandReadyEffects {
     private static final int LIGHTNING_GAP_COUNT = 3;
     private static final double LIGHTNING_GAP_HALF_WIDTH = 0.0275;
     private static final double LIGHTNING_TREE_MORPH_RATE = 3.2;
+    private static final int LIGHTNING_CORONA_ARC_COUNT = 3;
+    private static final double LIGHTNING_CORONA_CYCLE_RATE = 13.3;
+    private static final double LIGHTNING_CORONA_FADE_IN = 0.1;
+    private static final double LIGHTNING_CORONA_FADE_OUT_START = 0.68;
+    private static final double READINESS_FADE_OUT_PER_SECOND = 7.5;
+    private static final double MAX_VISUAL_DELTA_SECONDS = 0.05;
+    private static final double DEPTH_WRITE_READINESS_THRESHOLD = 0.18;
     private static final List<Vec3[]> NO_LIGHTNING_FORKS = Collections.emptyList();
     private static final int[] lastGeometryLogTick = { Integer.MIN_VALUE, Integer.MIN_VALUE };
+    private static final ReadyVisualState[] readyVisualStates = { new ReadyVisualState(), new ReadyVisualState() };
 
     public static void renderAfterWand(EntityPlayer player, ItemStack renderedStack, int pass, ItemRenderType type) {
         Minecraft minecraft = Minecraft.getMinecraft();
@@ -90,11 +100,34 @@ public final class WandReadyEffects {
             return;
         }
         ItemStack heldStack = PlayerHandCompat.getItem(player, hand);
-        SpellDefinition readySpell = resolveReadySpell(player, heldStack);
-        if (readySpell == null) {
+        ReadySpellState spellState = resolveReadySpell(player, heldStack);
+        if (spellState == null) {
+            readyVisualStates[hand.ordinal()].reset();
             return;
         }
 
+        SpellDefinition readySpell = spellState.spell;
+        Palette palette = ReadySpellParticles.palette(readySpell.getElement());
+        Profile profile = WandHelixTuning.shared();
+        double time = Minecraft.getSystemTime() / 1000.0;
+        ReadyVisualFrame visual = readyVisualStates[hand.ordinal()]
+            .update(readySpell.getId(), spellState.readiness, profile.speed(), time);
+        renderCrystalAura(
+            minecraft,
+            readySpell,
+            palette,
+            profile,
+            visual,
+            crystalMask(player.getItemIcon(renderedStack, pass)));
+        logGeometry(player, type, hand, readySpell, profile, visual.rotationPhase);
+    }
+
+    static void renderPreview(Minecraft minecraft, EntityPlayer player, ItemStack stack, IIcon icon) {
+        ReadySpellState spellState = resolveReadySpell(player, stack);
+        if (spellState == null || icon == null) {
+            return;
+        }
+        SpellDefinition readySpell = spellState.spell;
         Palette palette = ReadySpellParticles.palette(readySpell.getElement());
         Profile profile = WandHelixTuning.shared();
         double time = Minecraft.getSystemTime() / 1000.0;
@@ -103,28 +136,12 @@ public final class WandReadyEffects {
             readySpell,
             palette,
             profile,
-            time,
-            crystalMask(player.getItemIcon(renderedStack, pass)));
-        logGeometry(player, type, hand, readySpell, profile, time);
-    }
-
-    static void renderPreview(Minecraft minecraft, EntityPlayer player, ItemStack stack, IIcon icon) {
-        SpellDefinition readySpell = resolveReadySpell(player, stack);
-        if (readySpell == null || icon == null) {
-            return;
-        }
-        Palette palette = ReadySpellParticles.palette(readySpell.getElement());
-        renderCrystalAura(
-            minecraft,
-            readySpell,
-            palette,
-            WandHelixTuning.shared(),
-            Minecraft.getSystemTime() / 1000.0,
+            ReadyVisualFrame.fullyReady(profile, time),
             crystalMask(icon));
     }
 
     private static void renderCrystalAura(Minecraft minecraft, SpellDefinition spell, Palette palette, Profile profile,
-        double time, ResourceLocation crystalMask) {
+        ReadyVisualFrame visual, ResourceLocation crystalMask) {
         Matrix4f itemMatrix = currentModelView();
         double itemScale = itemScale(itemMatrix);
         boolean shaderPackActive = ShaderPackCompatibility.isShaderPackActive();
@@ -144,7 +161,7 @@ public final class WandReadyEffects {
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240, 240);
             if (crystalMask != null) {
-                drawCrystalGlow(crystalMask, palette, time, shaderPackActive);
+                drawCrystalGlow(crystalMask, palette, visual.effectTime, shaderPackActive, visual.readiness);
             }
 
             if (profile.occlusion()) {
@@ -154,12 +171,22 @@ public final class WandReadyEffects {
             }
             GL11.glDepthFunc(GL11.GL_LEQUAL);
             if (spell.getElement() == SpellElement.LIGHTNING) {
-                renderLightningHelix(time, profile, itemMatrix, itemScale);
+                LightningReadyEffectMode mode = ClientConfig.lightningReadyEffectMode;
+                if (mode == null || mode == LightningReadyEffectMode.CRACKLING_CORONA) {
+                    renderLightningCorona(visual, profile, itemMatrix, itemScale);
+                } else {
+                    renderLightningHelix(
+                        visual,
+                        profile,
+                        itemMatrix,
+                        itemScale,
+                        mode == LightningReadyEffectMode.GAPPED_HELIX);
+                }
             } else {
                 renderParticleHelix(
                     minecraft,
                     spell.getElement(),
-                    time,
+                    visual,
                     palette,
                     profile,
                     itemMatrix,
@@ -175,7 +202,7 @@ public final class WandReadyEffects {
     }
 
     private static void logGeometry(EntityPlayer player, ItemRenderType type, CastingHand hand,
-        SpellDefinition readySpell, Profile profile, double time) {
+        SpellDefinition readySpell, Profile profile, double rotationPhase) {
         int previousLogTick = lastGeometryLogTick[hand.ordinal()];
         if (!UralteZauber.isDebugMode()
             || previousLogTick != Integer.MIN_VALUE && player.ticksExisted - previousLogTick < 10) {
@@ -221,8 +248,7 @@ public final class WandReadyEffects {
         double radialY = -axisX;
         for (int segment = 0; segment < profile.count(); segment++) {
             double progress = (double) segment / (profile.count() - 1);
-            double angle = time * profile.speed() + Math.toRadians(profile.phase())
-                + progress * Math.PI * 2 * profile.turns();
+            double angle = rotationPhase + Math.toRadians(profile.phase()) + progress * Math.PI * 2 * profile.turns();
             double along = -profile.length() * 0.5 + progress * profile.length();
             double radial = Math.cos(angle) * profile.radius();
             double depthPhase = Math.sin(angle);
@@ -274,7 +300,7 @@ public final class WandReadyEffects {
     }
 
     private static void drawCrystalGlow(ResourceLocation crystalMask, Palette palette, double time,
-        boolean shaderPackActive) {
+        boolean shaderPackActive, double readiness) {
         WandCrystalMaskTexture.Mask mask = WandCrystalMaskTexture.bind(crystalMask);
         if (mask == null) {
             return;
@@ -286,6 +312,8 @@ public final class WandReadyEffects {
             baseAlpha *= BSL_CRYSTAL_GLOW_SCALE;
             pulseAlpha *= BSL_CRYSTAL_GLOW_SCALE;
         }
+        baseAlpha *= (float) readiness;
+        pulseAlpha *= (float) readiness;
         drawCrystalMaskOnAllFaces(mask, palette.red(), palette.green(), palette.blue(), baseAlpha);
         drawCrystalMaskOnAllFaces(mask, palette.fadeRed(), palette.fadeGreen(), palette.fadeBlue(), pulseAlpha);
     }
@@ -299,8 +327,8 @@ public final class WandReadyEffects {
             .renderItemIn2D(Tessellator.instance, 1, 0, 0, 1, mask.width(), mask.height(), (float) ITEM_THICKNESS);
     }
 
-    private static void renderParticleHelix(Minecraft minecraft, SpellElement element, double time, Palette palette,
-        Profile profile, Matrix4f itemMatrix, double itemScale, boolean shaderPackActive) {
+    private static void renderParticleHelix(Minecraft minecraft, SpellElement element, ReadyVisualFrame visual,
+        Palette palette, Profile profile, Matrix4f itemMatrix, double itemScale, boolean shaderPackActive) {
         if (element == SpellElement.NECROMANCY) {
             minecraft.getTextureManager()
                 .bindTexture(VANILLA_PARTICLES);
@@ -308,13 +336,13 @@ public final class WandReadyEffects {
             minecraft.getTextureManager()
                 .bindTexture(TextureMap.locationBlocksTexture);
         }
-        renderParticleTrail(element, time, palette, profile, itemMatrix, itemScale, false, 1, 1);
+        renderParticleTrail(element, visual, palette, profile, itemMatrix, itemScale, false, 1, 1);
 
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
         if (shaderPackActive) {
             renderParticleTrail(
                 element,
-                time,
+                visual,
                 palette,
                 profile,
                 itemMatrix,
@@ -324,7 +352,7 @@ public final class WandReadyEffects {
                 SHADER_EMISSIVE_OUTER_ALPHA);
             renderParticleTrail(
                 element,
-                time,
+                visual,
                 palette,
                 profile,
                 itemMatrix,
@@ -335,7 +363,7 @@ public final class WandReadyEffects {
         } else {
             renderParticleTrail(
                 element,
-                time,
+                visual,
                 palette,
                 profile,
                 itemMatrix,
@@ -345,30 +373,36 @@ public final class WandReadyEffects {
                 VANILLA_EMISSIVE_ALPHA);
         }
 
-        GL11.glColorMask(false, false, false, false);
-        GL11.glDepthMask(true);
-        GL11.glDisable(GL11.GL_BLEND);
-        GL11.glEnable(GL11.GL_ALPHA_TEST);
-        GL11.glAlphaFunc(GL11.GL_GREATER, PARTICLE_CORE_DEPTH_ALPHA_THRESHOLD);
-        // Match the lightning renderer: only the visually solid current particle records depth. Letting every
-        // translucent trail sample write depth produces hard, incorrectly sorted holes in shader water.
-        renderParticleTrail(element, time, palette, profile, itemMatrix, itemScale, true, 1, 1);
-        GL11.glColorMask(true, true, true, true);
-        GL11.glDepthMask(false);
-        GL11.glDisable(GL11.GL_ALPHA_TEST);
-        GL11.glEnable(GL11.GL_BLEND);
+        if (visual.readiness >= DEPTH_WRITE_READINESS_THRESHOLD) {
+            GL11.glColorMask(false, false, false, false);
+            GL11.glDepthMask(true);
+            GL11.glDisable(GL11.GL_BLEND);
+            GL11.glEnable(GL11.GL_ALPHA_TEST);
+            GL11.glAlphaFunc(GL11.GL_GREATER, PARTICLE_CORE_DEPTH_ALPHA_THRESHOLD);
+            // Match the lightning renderer: only the visually solid current particle records depth. Letting every
+            // translucent trail sample write depth produces hard, incorrectly sorted holes in shader water.
+            renderParticleTrail(element, visual, palette, profile, itemMatrix, itemScale, true, 1, 1);
+            GL11.glColorMask(true, true, true, true);
+            GL11.glDepthMask(false);
+            GL11.glDisable(GL11.GL_ALPHA_TEST);
+            GL11.glEnable(GL11.GL_BLEND);
+        }
     }
 
-    private static void renderParticleTrail(SpellElement element, double time, Palette palette, Profile profile,
-        Matrix4f itemMatrix, double itemScale, boolean emissivePass, double emissiveScale, float emissiveAlpha) {
+    private static void renderParticleTrail(SpellElement element, ReadyVisualFrame visual, Palette palette,
+        Profile profile, Matrix4f itemMatrix, double itemScale, boolean emissivePass, double emissiveScale,
+        float emissiveAlpha) {
         double axis = Math.toRadians(profile.axis() + 45);
         double axisX = Math.cos(axis);
         double axisY = Math.sin(axis);
         double radialX = axisY;
         double radialY = -axisX;
         double movementDirection = profile.speed() < 0 ? -1 : 1;
-        int segmentCount = Math.max(2, profile.count());
-        for (int trail = TRAIL_SAMPLES; trail >= 0; trail--) {
+        int segmentCount = Math.max(1, profile.count());
+        int visibleSegments = activeCount(visual.readiness, segmentCount);
+        int fullTrailCount = TRAIL_SAMPLES + 1;
+        int visibleTrails = activeCount(visual.readiness, fullTrailCount);
+        for (int trail = visibleTrails - 1; trail >= 0; trail--) {
             if (emissivePass && trail != 0) {
                 continue;
             }
@@ -379,11 +413,14 @@ public final class WandReadyEffects {
                 GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
             }
             double phaseOffset = -movementDirection * trail * TRAIL_PHASE_STEP;
-            float trailAlpha = trailAlpha(trail);
+            double trailActivation = memberActivation(visual.readiness, fullTrailCount, trail);
+            float trailAlpha = trailAlpha(trail) * (float) trailActivation;
             double trailSize = 0.72 + trailAlpha * 0.28;
-            for (int segment = 0; segment < segmentCount; segment++) {
-                double progress = (double) segment / (segmentCount - 1);
-                double angle = time * profile.speed() + Math.toRadians(profile.phase())
+            for (int ordinal = 0; ordinal < visibleSegments; ordinal++) {
+                int segment = distributedIndex(ordinal, segmentCount);
+                double segmentActivation = memberActivation(visual.readiness, segmentCount, ordinal);
+                double progress = segmentCount == 1 ? 0.5 : (double) segment / (segmentCount - 1);
+                double angle = visual.rotationPhase + Math.toRadians(profile.phase())
                     + progress * Math.PI * 2 * profile.turns()
                     + phaseOffset;
                 double along = -profile.length() * 0.5 + progress * profile.length();
@@ -393,7 +430,8 @@ public final class WandReadyEffects {
                 double y = anchorY(profile) + axisY * along + radialY * radial;
                 double z = ITEM_MID_DEPTH + profile.z() + depthPhase * profile.depth();
                 float alpha = (float) (profile.backAlpha()
-                    + (profile.frontAlpha() - profile.backAlpha()) * (depthPhase + 1) * 0.5) * trailAlpha;
+                    + (profile.frontAlpha() - profile.backAlpha()) * (depthPhase + 1) * 0.5) * trailAlpha
+                    * (float) (visual.readiness * segmentActivation);
                 double size = profile.size() * (1 + profile.nearScale() * depthPhase) * trailSize;
                 drawElementParticle(
                     element,
@@ -411,6 +449,39 @@ public final class WandReadyEffects {
                     emissivePass);
             }
         }
+    }
+
+    private static int activeCount(double readiness, int fullCount) {
+        if (fullCount <= 0) {
+            return 0;
+        }
+        return Math.min(fullCount, (int) Math.floor(clamp01(readiness) * fullCount) + 1);
+    }
+
+    private static double memberActivation(double readiness, int fullCount, int ordinal) {
+        return clamp01(clamp01(readiness) * fullCount - ordinal);
+    }
+
+    private static int distributedIndex(int ordinal, int count) {
+        if (count <= 1) {
+            return 0;
+        }
+        int step = Math.max(1, (int) Math.round(count * 0.6180339887498948));
+        while (greatestCommonDivisor(step, count) != 1) {
+            step++;
+        }
+        return Math.floorMod(count / 2 + ordinal * step, count);
+    }
+
+    private static int greatestCommonDivisor(int first, int second) {
+        int left = Math.abs(first);
+        int right = Math.abs(second);
+        while (right != 0) {
+            int remainder = left % right;
+            left = right;
+            right = remainder;
+        }
+        return left;
     }
 
     private static float trailAlpha(int trail) {
@@ -506,18 +577,237 @@ public final class WandReadyEffects {
         return (float) (raw - Math.floor(raw));
     }
 
-    private static void renderLightningHelix(double time, Profile profile, Matrix4f itemMatrix, double itemScale) {
+    /**
+     * Experimental mode inspired by practical high-voltage corona: several independently timed, stable crackles form
+     * an irregular three-dimensional cage around the crystal, then collapse before their geometry is regenerated.
+     */
+    private static void renderLightningCorona(ReadyVisualFrame visual, Profile profile, Matrix4f itemMatrix,
+        double itemScale) {
+        List<LightningCoronaArc> arcs = new ArrayList<>(LIGHTNING_CORONA_ARC_COUNT);
+        double cycleTime = visual.coronaPhase;
+        int visibleArcs = activeCount(visual.readiness, LIGHTNING_CORONA_ARC_COUNT);
+        for (int arcIndex = 0; arcIndex < visibleArcs; arcIndex++) {
+            double localTime = cycleTime + arcIndex * 0.6180339887498948;
+            long cycle = (long) Math.floor(localTime);
+            double age = localTime - Math.floor(localTime);
+            double activation = memberActivation(visual.readiness, LIGHTNING_CORONA_ARC_COUNT, arcIndex);
+            double alpha = lightningCoronaEnvelope(age) * visual.readiness * activation;
+            if (alpha <= 0.001) {
+                continue;
+            }
+            long seed = cycle * 0x9E3779B97F4A7C15L ^ (long) (arcIndex + 1) * 0xBF58476D1CE4E5B9L;
+            LightningCoronaArc arc = createLightningCoronaArc(
+                new Random(seed),
+                arcIndex,
+                profile,
+                itemMatrix,
+                (float) alpha);
+            if (arc != null) {
+                arcs.add(arc);
+            }
+        }
+        if (arcs.isEmpty()) {
+            return;
+        }
+
+        RenderLightningArc.bindNeutralTexture();
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+        GL11.glPushMatrix();
+        GL11.glLoadIdentity();
+        double baseWidth = profile.size() * itemScale;
+        drawLightningCorona(arcs, baseWidth * 0.09, 0.1F, 0.48F, 1, 0.28F);
+        drawLightningCorona(arcs, baseWidth * 0.052, 0.5F, 0.8F, 1, 0.68F);
+        drawLightningCorona(arcs, baseWidth * 0.021, 0.92F, 1, 1, 1);
+        writeLightningCoronaDepth(arcs, baseWidth * 0.021);
+        GL11.glPopMatrix();
+    }
+
+    private static double lightningCoronaEnvelope(double age) {
+        if (age < LIGHTNING_CORONA_FADE_IN) {
+            return smootherStep(age / LIGHTNING_CORONA_FADE_IN);
+        }
+        if (age > LIGHTNING_CORONA_FADE_OUT_START) {
+            return 1 - smootherStep((age - LIGHTNING_CORONA_FADE_OUT_START) / (1 - LIGHTNING_CORONA_FADE_OUT_START));
+        }
+        double flicker = 0.82 + 0.18 * Math.sin(age * Math.PI * 18);
+        return Math.max(0.55, flicker);
+    }
+
+    private static LightningCoronaArc createLightningCoronaArc(Random random, int arcIndex, Profile profile,
+        Matrix4f itemMatrix, float alpha) {
+        double centerX = anchorX(profile);
+        double centerY = anchorY(profile);
+        double centerZ = ITEM_MID_DEPTH + profile.z();
+        double radiusXY = Math.max(profile.radius() * 1.15, profile.length() * 1.25);
+        double radiusZ = Math.max(profile.depth() * 1.45, radiusXY * 0.52);
+
+        Vec3 planeNormal = randomDirection(random);
+        Vec3 reference = Math.abs(planeNormal.yCoord) > 0.82 ? Vec3.createVectorHelper(1, 0, 0)
+            : Vec3.createVectorHelper(0, 1, 0);
+        Vec3 firstAxis = normalized(crossProduct(planeNormal, reference));
+        Vec3 secondAxis = normalized(crossProduct(planeNormal, firstAxis));
+        double startAngle = random.nextDouble() * Math.PI * 2;
+        double direction = random.nextBoolean() ? 1 : -1;
+        double span = direction * (1.35 + random.nextDouble() * 2.8);
+        double wavePhase = random.nextDouble() * Math.PI * 2;
+        double waveFrequency = 1.5 + random.nextDouble() * 2.5;
+        boolean coreConnected = arcIndex % 3 != 2;
+        int pointCount = 11 + random.nextInt(7);
+        List<Vec3> localPoints = new ArrayList<>(pointCount);
+        List<Vec3> eyePoints = new ArrayList<>(pointCount);
+        for (int point = 0; point < pointCount; point++) {
+            double progress = (double) point / (pointCount - 1);
+            double angle = startAngle + span * progress;
+            double cosine = Math.cos(angle);
+            double sine = Math.sin(angle);
+            double wave = Math.sin(progress * Math.PI * 2 * waveFrequency + wavePhase) * 0.22;
+            double radialNoise = 0.84 + 0.22 * Math.sin(progress * Math.PI * (3 + arcIndex % 3) + wavePhase)
+                + (random.nextDouble() - 0.5) * 0.1;
+            double coreRamp = coreConnected ? smootherStep(Math.min(1, progress * 3.5)) : 1;
+            Vec3 shell = Vec3.createVectorHelper(
+                firstAxis.xCoord * cosine + secondAxis.xCoord * sine + planeNormal.xCoord * wave,
+                firstAxis.yCoord * cosine + secondAxis.yCoord * sine + planeNormal.yCoord * wave,
+                firstAxis.zCoord * cosine + secondAxis.zCoord * sine + planeNormal.zCoord * wave);
+            double jitter = point == 0 || point == pointCount - 1 ? 0 : radiusXY * 0.035;
+            Vec3 local = Vec3.createVectorHelper(
+                centerX + shell.xCoord * radiusXY * radialNoise * coreRamp + (random.nextDouble() - 0.5) * jitter,
+                centerY + shell.yCoord * radiusXY * radialNoise * coreRamp + (random.nextDouble() - 0.5) * jitter,
+                centerZ + shell.zCoord * radiusZ * radialNoise * coreRamp + (random.nextDouble() - 0.5) * jitter);
+            Vec3 eye = toEye(itemMatrix, local.xCoord, local.yCoord, local.zCoord);
+            if (eye == null) {
+                return null;
+            }
+            localPoints.add(local);
+            eyePoints.add(eye);
+        }
+
+        List<Vec3[]> branches = createLightningCoronaBranches(
+            random,
+            localPoints,
+            eyePoints,
+            itemMatrix,
+            Vec3.createVectorHelper(centerX, centerY, centerZ),
+            radiusXY);
+        return new LightningCoronaArc(eyePoints, branches, alpha);
+    }
+
+    private static List<Vec3[]> createLightningCoronaBranches(Random random, List<Vec3> localPoints,
+        List<Vec3> eyePoints, Matrix4f itemMatrix, Vec3 center, double radius) {
+        List<Vec3[]> branches = new ArrayList<>();
+        int branchCount = 2 + random.nextInt(3);
+        for (int branch = 0; branch < branchCount; branch++) {
+            int point = 2 + random.nextInt(localPoints.size() - 4);
+            Vec3 localStart = localPoints.get(point);
+            Vec3 outward = normalized(
+                Vec3.createVectorHelper(
+                    localStart.xCoord - center.xCoord,
+                    localStart.yCoord - center.yCoord,
+                    localStart.zCoord - center.zCoord));
+            Vec3 randomBend = randomDirection(random);
+            Vec3 direction = normalized(
+                Vec3.createVectorHelper(
+                    outward.xCoord * 0.72 + randomBend.xCoord,
+                    outward.yCoord * 0.72 + randomBend.yCoord,
+                    outward.zCoord * 0.72 + randomBend.zCoord));
+            double length = radius * (0.18 + random.nextDouble() * 0.24);
+            Vec3 localMiddle = localStart.addVector(
+                direction.xCoord * length * 0.58,
+                direction.yCoord * length * 0.58,
+                direction.zCoord * length * 0.58);
+            Vec3 continuationBend = randomDirection(random);
+            Vec3 continuation = normalized(
+                Vec3.createVectorHelper(
+                    direction.xCoord + continuationBend.xCoord * 0.36,
+                    direction.yCoord + continuationBend.yCoord * 0.36,
+                    direction.zCoord + continuationBend.zCoord * 0.36));
+            Vec3 localEnd = localMiddle.addVector(
+                continuation.xCoord * length * 0.42,
+                continuation.yCoord * length * 0.42,
+                continuation.zCoord * length * 0.42);
+            Vec3 eyeMiddle = toEye(itemMatrix, localMiddle.xCoord, localMiddle.yCoord, localMiddle.zCoord);
+            Vec3 eyeEnd = toEye(itemMatrix, localEnd.xCoord, localEnd.yCoord, localEnd.zCoord);
+            if (eyeMiddle == null || eyeEnd == null) {
+                continue;
+            }
+            branches.add(new Vec3[] { eyePoints.get(point), eyeMiddle });
+            branches.add(new Vec3[] { eyeMiddle, eyeEnd });
+
+            if (random.nextDouble() < 0.72) {
+                Vec3 forkBend = randomDirection(random);
+                Vec3 forkDirection = normalized(
+                    Vec3.createVectorHelper(
+                        direction.xCoord * 0.35 + forkBend.xCoord,
+                        direction.yCoord * 0.35 + forkBend.yCoord,
+                        direction.zCoord * 0.35 + forkBend.zCoord));
+                Vec3 localFork = localMiddle.addVector(
+                    forkDirection.xCoord * length * 0.46,
+                    forkDirection.yCoord * length * 0.46,
+                    forkDirection.zCoord * length * 0.46);
+                Vec3 eyeFork = toEye(itemMatrix, localFork.xCoord, localFork.yCoord, localFork.zCoord);
+                if (eyeFork != null) {
+                    branches.add(new Vec3[] { eyeMiddle, eyeFork });
+                }
+            }
+        }
+        return branches;
+    }
+
+    private static void drawLightningCorona(List<LightningCoronaArc> arcs, double halfWidth, float red, float green,
+        float blue, float alpha) {
+        for (LightningCoronaArc arc : arcs) {
+            RenderLightningArc
+                .drawLayer(arc.points, NO_LIGHTNING_FORKS, halfWidth, red, green, blue, alpha * arc.alpha);
+            RenderLightningArc.drawForkLayer(arc.branches, halfWidth * 0.68, red, green, blue, alpha * arc.alpha);
+        }
+    }
+
+    private static void writeLightningCoronaDepth(List<LightningCoronaArc> arcs, double halfWidth) {
+        GL11.glColorMask(false, false, false, false);
+        GL11.glDepthMask(true);
+        GL11.glDisable(GL11.GL_BLEND);
+        for (LightningCoronaArc arc : arcs) {
+            if (arc.alpha < 0.35F) {
+                continue;
+            }
+            RenderLightningArc.drawLayer(arc.points, NO_LIGHTNING_FORKS, halfWidth, 1, 1, 1, 1);
+            RenderLightningArc.drawForkLayer(arc.branches, halfWidth * 0.68, 1, 1, 1, 1);
+        }
+        GL11.glColorMask(true, true, true, true);
+        GL11.glDepthMask(false);
+        GL11.glEnable(GL11.GL_BLEND);
+    }
+
+    private static Vec3 crossProduct(Vec3 first, Vec3 second) {
+        return Vec3.createVectorHelper(
+            first.yCoord * second.zCoord - first.zCoord * second.yCoord,
+            first.zCoord * second.xCoord - first.xCoord * second.zCoord,
+            first.xCoord * second.yCoord - first.yCoord * second.xCoord);
+    }
+
+    private static Vec3 randomDirection(Random random) {
+        Vec3 direction;
+        do {
+            direction = Vec3.createVectorHelper(
+                random.nextDouble() * 2 - 1,
+                random.nextDouble() * 2 - 1,
+                random.nextDouble() * 2 - 1);
+        } while (direction.lengthVector() < 0.1);
+        return normalized(direction);
+    }
+
+    private static void renderLightningHelix(ReadyVisualFrame visual, Profile profile, Matrix4f itemMatrix,
+        double itemScale, boolean gapped) {
         int pointCount = Math.max(28, profile.count() * 4);
         double axis = Math.toRadians(profile.axis() + 45);
         double axisX = Math.cos(axis);
         double axisY = Math.sin(axis);
         double radialX = axisY;
         double radialY = -axisX;
-        double crackleFrame = Math.floor(time * 22);
+        double crackleFrame = Math.floor(visual.effectTime * 22);
         List<Vec3> points = new ArrayList<>(pointCount);
         for (int point = 0; point < pointCount; point++) {
             double progress = (double) point / (pointCount - 1);
-            double angle = time * profile.speed() + Math.toRadians(profile.phase())
+            double angle = visual.rotationPhase + Math.toRadians(profile.phase())
                 + progress * Math.PI * 2 * profile.turns();
             double along = -profile.length() * 0.5 + progress * profile.length();
             double endFade = Math.sin(progress * Math.PI);
@@ -538,18 +828,20 @@ public final class WandReadyEffects {
             return;
         }
 
-        List<List<Vec3>> sections = ClientConfig.enableLightningReadyEffectGaps ? splitLightningPath(points)
-            : Collections.singletonList(points);
-        List<LightningTree> trees = createLightningTrees(sections, time, profile.size() * itemScale);
+        List<List<Vec3>> sections = gapped ? splitLightningPath(points) : Collections.singletonList(points);
+        List<LightningTree> trees = createLightningTrees(sections, visual.effectTime, profile.size() * itemScale);
         RenderLightningArc.bindNeutralTexture();
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
         GL11.glPushMatrix();
         GL11.glLoadIdentity();
         double baseWidth = profile.size() * itemScale;
-        drawLightningHierarchy(sections, trees, baseWidth * 0.1, 0.2F, 0.6F, 1, 0.3F);
-        drawLightningHierarchy(sections, trees, baseWidth * 0.06, 0.6F, 0.8F, 1, 0.65F);
-        drawLightningHierarchy(sections, trees, baseWidth * 0.025, 1, 1, 1, 1);
-        writeLightningDepth(sections, trees, baseWidth * 0.025);
+        float readiness = (float) visual.readiness;
+        drawLightningHierarchy(sections, trees, baseWidth * 0.1, 0.2F, 0.6F, 1, 0.3F * readiness);
+        drawLightningHierarchy(sections, trees, baseWidth * 0.06, 0.6F, 0.8F, 1, 0.65F * readiness);
+        drawLightningHierarchy(sections, trees, baseWidth * 0.025, 1, 1, 1, readiness);
+        if (visual.readiness >= DEPTH_WRITE_READINESS_THRESHOLD) {
+            writeLightningDepth(sections, trees, baseWidth * 0.025);
+        }
         GL11.glPopMatrix();
     }
 
@@ -661,8 +953,12 @@ public final class WandReadyEffects {
     }
 
     private static double smootherStep(double value) {
-        double clamped = Math.max(0, Math.min(1, value));
+        double clamped = clamp01(value);
         return clamped * clamped * clamped * (clamped * (clamped * 6 - 15) + 10);
+    }
+
+    private static double clamp01(double value) {
+        return Math.max(0, Math.min(1, value));
     }
 
     private static Vec3 morphingBranchDirection(Vec3 tangent, double seed, double time, double tangentBias) {
@@ -855,7 +1151,7 @@ public final class WandReadyEffects {
         return new ResourceLocation(domain, "textures/items/" + path + "_mask.png");
     }
 
-    private static SpellDefinition resolveReadySpell(EntityPlayer player, ItemStack stack) {
+    private static ReadySpellState resolveReadySpell(EntityPlayer player, ItemStack stack) {
         if (stack == null || !(stack.getItem() instanceof WandItem wand)) {
             return null;
         }
@@ -875,13 +1171,105 @@ public final class WandReadyEffects {
             || definition.getTier()
                 .ordinal()
                 > wand.getTier(stack)
-                    .ordinal()
-            || WandData.getCooldown(stack, slotCount, selectedSlot) > 0) {
+                    .ordinal()) {
             return null;
         }
-        int cost = ResolvedSpellProfile.resolve(definition, wand.getSpellModifiers(stack))
-            .getManaCost();
-        return player.capabilities.isCreativeMode || WandData.getMana(stack, capacity) >= cost ? definition : null;
+        if (player.capabilities.isCreativeMode) {
+            return new ReadySpellState(definition, 1);
+        }
+
+        ResolvedSpellProfile resolved = ResolvedSpellProfile.resolve(definition, wand.getSpellModifiers(stack));
+        int remainingCooldown = WandData.getCooldown(stack, slotCount, selectedSlot);
+        int maximumCooldown = WandData.getMaximumCooldown(stack, slotCount, selectedSlot);
+        double cooldownReadiness = 1;
+        if (remainingCooldown > 0) {
+            if (maximumCooldown <= 0) {
+                maximumCooldown = Math.max(remainingCooldown, resolved.getCooldownTicks());
+            }
+            double interpolatedRemaining = Math
+                .max(0, remainingCooldown - clamp01(WandCastingDiagnostics.renderPartialTicks()));
+            cooldownReadiness = maximumCooldown <= 0 ? 1 : clamp01(1 - interpolatedRemaining / maximumCooldown);
+        }
+
+        int cost = resolved.getManaCost();
+        double manaReadiness = cost <= 0 ? 1 : clamp01((double) WandData.getMana(stack, capacity) / cost);
+        return new ReadySpellState(definition, Math.min(cooldownReadiness, manaReadiness));
+    }
+
+    private static final class ReadySpellState {
+
+        private final SpellDefinition spell;
+        private final double readiness;
+
+        private ReadySpellState(SpellDefinition spell, double readiness) {
+            this.spell = spell;
+            this.readiness = clamp01(readiness);
+        }
+    }
+
+    private static final class ReadyVisualState {
+
+        private ResourceLocation spellId;
+        private double displayedReadiness;
+        private double rotationPhase;
+        private double effectTime;
+        private double coronaPhase;
+        private double lastTime = Double.NaN;
+
+        private ReadyVisualFrame update(ResourceLocation currentSpellId, double targetReadiness, double fullSpeed,
+            double time) {
+            double target = clamp01(targetReadiness);
+            if (!currentSpellId.equals(spellId) || !Double.isFinite(lastTime)) {
+                spellId = currentSpellId;
+                displayedReadiness = target;
+                rotationPhase = time * fullSpeed;
+                effectTime = time;
+                coronaPhase = time * LIGHTNING_CORONA_CYCLE_RATE;
+                lastTime = time;
+                return snapshot();
+            }
+
+            double delta = Math.max(0, Math.min(MAX_VISUAL_DELTA_SECONDS, time - lastTime));
+            lastTime = time;
+            if (target < displayedReadiness) {
+                displayedReadiness = Math.max(target, displayedReadiness - delta * READINESS_FADE_OUT_PER_SECOND);
+            } else {
+                // The recovery path intentionally mirrors the real cooldown/mana fraction exactly.
+                displayedReadiness = target;
+            }
+            rotationPhase += delta * fullSpeed * displayedReadiness;
+            effectTime += delta * displayedReadiness;
+            coronaPhase += delta * LIGHTNING_CORONA_CYCLE_RATE * displayedReadiness;
+            return snapshot();
+        }
+
+        private ReadyVisualFrame snapshot() {
+            return new ReadyVisualFrame(displayedReadiness, rotationPhase, effectTime, coronaPhase);
+        }
+
+        private void reset() {
+            spellId = null;
+            lastTime = Double.NaN;
+        }
+    }
+
+    private static final class ReadyVisualFrame {
+
+        private final double readiness;
+        private final double rotationPhase;
+        private final double effectTime;
+        private final double coronaPhase;
+
+        private ReadyVisualFrame(double readiness, double rotationPhase, double effectTime, double coronaPhase) {
+            this.readiness = clamp01(readiness);
+            this.rotationPhase = rotationPhase;
+            this.effectTime = effectTime;
+            this.coronaPhase = coronaPhase;
+        }
+
+        private static ReadyVisualFrame fullyReady(Profile profile, double time) {
+            return new ReadyVisualFrame(1, time * profile.speed(), time, time * LIGHTNING_CORONA_CYCLE_RATE);
+        }
     }
 
     private static final class LightningTree {
@@ -890,6 +1278,19 @@ public final class WandReadyEffects {
         private final float alpha;
 
         private LightningTree(List<List<Vec3[]>> branches, float alpha) {
+            this.branches = branches;
+            this.alpha = alpha;
+        }
+    }
+
+    private static final class LightningCoronaArc {
+
+        private final List<Vec3> points;
+        private final List<Vec3[]> branches;
+        private final float alpha;
+
+        private LightningCoronaArc(List<Vec3> points, List<Vec3[]> branches, float alpha) {
+            this.points = points;
             this.branches = branches;
             this.alpha = alpha;
         }

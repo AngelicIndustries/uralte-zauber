@@ -40,9 +40,16 @@ public final class ClientConfig {
     @Config.DefaultBoolean(true)
     public static boolean enableWandReadyEffects = true;
 
-    @Config.Comment("Break the lightning ready-wand helix into gapped arcs with branching electrical ends.")
-    @Config.DefaultBoolean(true)
-    public static boolean enableLightningReadyEffectGaps = true;
+    @Config.Comment("Select the lightning effect shown around a wand whose selected spell is ready to cast.")
+    @Config.DefaultEnum("CRACKLING_CORONA")
+    public static LightningReadyEffectMode lightningReadyEffectMode = LightningReadyEffectMode.CRACKLING_CORONA;
+
+    public enum LightningReadyEffectMode {
+
+        CRACKLING_CORONA,
+        GAPPED_HELIX,
+        CONTINUOUS_HELIX
+    }
 
     private ClientConfig() {}
 }
