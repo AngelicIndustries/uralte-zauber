@@ -32,18 +32,25 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
-/** Shader-safe spectral-sword pane, glow and sparse full-blade movement trail. */
+/** Shader-safe spectral-item slabs and glow, plus the sword's sparse full-blade movement trail. */
 @SideOnly(Side.CLIENT)
-public final class SpectralSwordEffects {
+public final class SpectralItemEffects {
 
-    private static final SpectralSwordEffects INSTANCE = new SpectralSwordEffects();
+    private static final SpectralItemEffects INSTANCE = new SpectralItemEffects();
     private static final float ITEM_THICKNESS = 0.0625F;
     private static final double ITEM_MID_DEPTH = -ITEM_THICKNESS * 0.5;
-    private static final int SWORD_TEXTURE_SIZE = 16;
-    private static final String[] SWORD_SILHOUETTE = { ".............###", "............####", "...........#####",
-        "..........#####.", ".........#####..", "........#####...", "..##...#####....", "..###.#####.....",
-        "...#######......", "...######.......", "....####........", "...######.......", "..###.####......",
-        "####....##......", "###.............", "###............." };
+    private static final RenderProfile SWORD_PROFILE = new RenderProfile(
+        new String[] { ".............###", "............####", "...........#####", "..........#####.",
+            ".........#####..", "........#####...", "..##...#####....", "..###.#####.....", "...#######......",
+            "...######.......", "....####........", "...######.......", "..###.####......", "####....##......",
+            "###.............", "###............." },
+        true);
+    private static final RenderProfile PICKAXE_PROFILE = new RenderProfile(
+        new String[] { "................", "................", "......#####.....", ".....#########..",
+            "......########..", "..........####..", ".........######.", "........###.###.", ".......###..###.",
+            "......###...###.", ".....###....###.", "....###......#..", "...###..........", "..###...........",
+            "..##............", "................" },
+        false);
     private static final Vec3[] SWORD_POINTS = { Vec3.createVectorHelper(0.1, 0.9, ITEM_MID_DEPTH),
         Vec3.createVectorHelper(0.3, 0.7, ITEM_MID_DEPTH), Vec3.createVectorHelper(0.5, 0.5, ITEM_MID_DEPTH),
         Vec3.createVectorHelper(0.7, 0.3, ITEM_MID_DEPTH), Vec3.createVectorHelper(0.9, 0.1, ITEM_MID_DEPTH) };
@@ -58,7 +65,7 @@ public final class SpectralSwordEffects {
     }
 
     public static boolean usesCustomRender(ItemStack stack) {
-        return isSpectralSword(stack);
+        return profileFor(stack) != null;
     }
 
     public static boolean isShaderPackActive() {
@@ -82,12 +89,13 @@ public final class SpectralSwordEffects {
     }
 
     static boolean needsMatrixCapture(EntityPlayer player) {
-        return isSpectralSword(PlayerHandCompat.getItem(player, CastingHand.MAIN_HAND))
-            || isSpectralSword(PlayerHandCompat.getItem(player, CastingHand.OFF_HAND));
+        return usesCustomRender(PlayerHandCompat.getItem(player, CastingHand.MAIN_HAND))
+            || usesCustomRender(PlayerHandCompat.getItem(player, CastingHand.OFF_HAND));
     }
 
-    public static void renderAfterSword(EntityPlayer player, ItemStack stack, int pass, ItemRenderType type) {
-        if (player == null || !isSpectralSword(stack)
+    public static void renderAfterItem(EntityPlayer player, ItemStack stack, int pass, ItemRenderType type) {
+        RenderProfile profile = profileFor(stack);
+        if (player == null || profile == null
             || pass != 0
             || type != ItemRenderType.EQUIPPED && type != ItemRenderType.EQUIPPED_FIRST_PERSON) {
             return;
@@ -97,32 +105,34 @@ public final class SpectralSwordEffects {
             return;
         }
         if (type == ItemRenderType.EQUIPPED) {
-            captureDeferredRender(player, icon);
+            captureDeferredRender(player, icon, profile);
         } else {
-            renderImmediateSword(icon, ShaderPackCompatibility.isShaderPackActive());
+            renderImmediateItem(icon, profile, ShaderPackCompatibility.isShaderPackActive());
         }
-        updateTrail(player, type);
+        if (profile.hasMovementTrail) {
+            updateTrail(player, type);
+        }
     }
 
     @SubscribeEvent
-    public void renderVanillaDeferredSword(RenderWorldLastEvent event) {
+    public void renderVanillaDeferredItems(RenderWorldLastEvent event) {
         if (!ShaderPackCompatibility.isShaderPackActive()) {
-            renderDeferredWorldSword(false);
+            renderDeferredWorldItems(false);
         }
     }
 
     /** Called from Angelica immediately before its final composite, while the real world depth is still attached. */
-    public static void renderAngelicaDeferredSword() {
+    public static void renderAngelicaDeferredItems() {
         if (ShaderPackCompatibility.isShaderPackActive()) {
-            renderDeferredWorldSword(true);
+            renderDeferredWorldItems(true);
         }
     }
 
-    public static boolean hasDeferredWorldSword() {
+    public static boolean hasDeferredWorldItems() {
         return !DEFERRED_RENDERS.isEmpty();
     }
 
-    private static void renderDeferredWorldSword(boolean shaders) {
+    private static void renderDeferredWorldItems(boolean shaders) {
         if (DEFERRED_RENDERS.isEmpty()) {
             return;
         }
@@ -131,11 +141,17 @@ public final class SpectralSwordEffects {
         renderDeferredSnapshots(snapshots, shaders);
     }
 
-    private static boolean isSpectralSword(ItemStack stack) {
-        return stack != null && stack.getItem() == ModItems.SPECTRAL_SWORD;
+    private static RenderProfile profileFor(ItemStack stack) {
+        if (stack == null) {
+            return null;
+        }
+        if (stack.getItem() == ModItems.SPECTRAL_SWORD) {
+            return SWORD_PROFILE;
+        }
+        return stack.getItem() == ModItems.SPECTRAL_PICKAXE ? PICKAXE_PROFILE : null;
     }
 
-    private static void captureDeferredRender(EntityPlayer player, IIcon icon) {
+    private static void captureDeferredRender(EntityPlayer player, IIcon icon, RenderProfile profile) {
         if (DEFERRED_RENDERS.size() >= 128) {
             DEFERRED_RENDERS.clear();
         }
@@ -145,10 +161,10 @@ public final class SpectralSwordEffects {
         if (!pass.isCameraPass(projection)) {
             return;
         }
-        DEFERRED_RENDERS.add(new RenderSnapshot(icon, modelView, projection));
+        DEFERRED_RENDERS.add(new RenderSnapshot(icon, profile, modelView, projection));
     }
 
-    private static void renderImmediateSword(IIcon icon, boolean shaders) {
+    private static void renderImmediateItem(IIcon icon, RenderProfile profile, boolean shaders) {
         int activeTexture = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
         float previousLightX = OpenGlHelper.lastBrightnessX;
         float previousLightY = OpenGlHelper.lastBrightnessY;
@@ -160,9 +176,9 @@ public final class SpectralSwordEffects {
                 .getTextureManager()
                 .bindTexture(TextureMap.locationItemsTexture);
             OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ZERO, GL11.GL_ONE);
-            drawSwordSlab(icon, 1, 1, 1, 1);
+            drawItemSlab(icon, profile, 1, 1, 1, 1);
             OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE);
-            drawGlowLayers(icon, shaders);
+            drawGlowLayers(icon, profile, shaders);
         } finally {
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, previousLightX, previousLightY);
             GL11.glColor4f(1, 1, 1, 1);
@@ -192,9 +208,9 @@ public final class SpectralSwordEffects {
                 loadMatrix(snapshot.modelView);
 
                 OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ZERO, GL11.GL_ONE);
-                drawSwordSlab(snapshot.icon, 1, 1, 1, 1);
+                drawItemSlab(snapshot.icon, snapshot.profile, 1, 1, 1, 1);
                 OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE);
-                drawGlowLayers(snapshot.icon, shaders);
+                drawGlowLayers(snapshot.icon, snapshot.profile, shaders);
 
                 GL11.glPopMatrix();
                 GL11.glMatrixMode(GL11.GL_PROJECTION);
@@ -221,12 +237,13 @@ public final class SpectralSwordEffects {
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240, 240);
     }
 
-    private static void drawGlowLayers(IIcon icon, boolean shaders) {
-        drawSwordSlab(icon, 0.33F, 1, 0.52F, shaders ? 0.72F : 0.34F);
-        drawSwordSlab(icon, 0.78F, 1, 0.84F, shaders ? 0.58F : 0.22F);
+    private static void drawGlowLayers(IIcon icon, RenderProfile profile, boolean shaders) {
+        drawItemSlab(icon, profile, 0.33F, 1, 0.52F, shaders ? 0.72F : 0.34F);
+        drawItemSlab(icon, profile, 0.78F, 1, 0.84F, shaders ? 0.58F : 0.22F);
     }
 
-    private static void drawSwordSlab(IIcon icon, float red, float green, float blue, float alpha) {
+    private static void drawItemSlab(IIcon icon, RenderProfile profile, float red, float green, float blue,
+        float alpha) {
         GL11.glColor4f(red, green, blue, alpha);
         Tessellator tessellator = Tessellator.instance;
         tessellator.startDrawingQuads();
@@ -241,35 +258,35 @@ public final class SpectralSwordEffects {
         tessellator.addVertexWithUV(1, 1, -ITEM_THICKNESS, icon.getMinU(), icon.getMinV());
         tessellator.addVertexWithUV(1, 0, -ITEM_THICKNESS, icon.getMinU(), icon.getMaxV());
         tessellator.addVertexWithUV(0, 0, -ITEM_THICKNESS, icon.getMaxU(), icon.getMaxV());
-        drawSilhouetteEdges(tessellator, icon);
+        drawSilhouetteEdges(tessellator, icon, profile);
         tessellator.draw();
     }
 
     /** Adds only alpha-boundary walls, avoiding vanilla's visible grid of per-row and per-column slice walls. */
-    private static void drawSilhouetteEdges(Tessellator tessellator, IIcon icon) {
-        for (int pixelY = 0; pixelY < SWORD_TEXTURE_SIZE; pixelY++) {
-            for (int pixelX = 0; pixelX < SWORD_TEXTURE_SIZE; pixelX++) {
-                if (!isSwordPixel(pixelX, pixelY)) {
+    private static void drawSilhouetteEdges(Tessellator tessellator, IIcon icon, RenderProfile profile) {
+        for (int pixelY = 0; pixelY < profile.textureSize; pixelY++) {
+            for (int pixelX = 0; pixelX < profile.textureSize; pixelX++) {
+                if (!profile.isOpaque(pixelX, pixelY)) {
                     continue;
                 }
-                double lowX = 1 - (pixelX + 1D) / SWORD_TEXTURE_SIZE;
-                double highX = 1 - pixelX / (double) SWORD_TEXTURE_SIZE;
-                double lowY = 1 - (pixelY + 1D) / SWORD_TEXTURE_SIZE;
-                double highY = 1 - pixelY / (double) SWORD_TEXTURE_SIZE;
+                double lowX = 1 - (pixelX + 1D) / profile.textureSize;
+                double highX = 1 - pixelX / (double) profile.textureSize;
+                double lowY = 1 - (pixelY + 1D) / profile.textureSize;
+                double highY = 1 - pixelY / (double) profile.textureSize;
                 double textureU = icon.getMinU()
-                    + (icon.getMaxU() - icon.getMinU()) * (pixelX + 0.5) / SWORD_TEXTURE_SIZE;
+                    + (icon.getMaxU() - icon.getMinU()) * (pixelX + 0.5) / profile.textureSize;
                 double textureV = icon.getMinV()
-                    + (icon.getMaxV() - icon.getMinV()) * (pixelY + 0.5) / SWORD_TEXTURE_SIZE;
-                if (!isSwordPixel(pixelX - 1, pixelY)) {
+                    + (icon.getMaxV() - icon.getMinV()) * (pixelY + 0.5) / profile.textureSize;
+                if (!profile.isOpaque(pixelX - 1, pixelY)) {
                     addEdge(tessellator, highX, lowY, highX, highY, textureU, textureV);
                 }
-                if (!isSwordPixel(pixelX + 1, pixelY)) {
+                if (!profile.isOpaque(pixelX + 1, pixelY)) {
                     addEdge(tessellator, lowX, highY, lowX, lowY, textureU, textureV);
                 }
-                if (!isSwordPixel(pixelX, pixelY - 1)) {
+                if (!profile.isOpaque(pixelX, pixelY - 1)) {
                     addEdge(tessellator, lowX, highY, highX, highY, textureU, textureV);
                 }
-                if (!isSwordPixel(pixelX, pixelY + 1)) {
+                if (!profile.isOpaque(pixelX, pixelY + 1)) {
                     addEdge(tessellator, highX, lowY, lowX, lowY, textureU, textureV);
                 }
             }
@@ -282,13 +299,6 @@ public final class SpectralSwordEffects {
         tessellator.addVertexWithUV(x2, y2, 0, textureU, textureV);
         tessellator.addVertexWithUV(x2, y2, -ITEM_THICKNESS, textureU, textureV);
         tessellator.addVertexWithUV(x1, y1, -ITEM_THICKNESS, textureU, textureV);
-    }
-
-    private static boolean isSwordPixel(int x, int y) {
-        return x >= 0 && x < SWORD_TEXTURE_SIZE
-            && y >= 0
-            && y < SWORD_TEXTURE_SIZE
-            && SWORD_SILHOUETTE[y].charAt(x) == '#';
     }
 
     private static void updateTrail(EntityPlayer player, ItemRenderType type) {
@@ -371,13 +381,32 @@ public final class SpectralSwordEffects {
     private static final class RenderSnapshot {
 
         private final IIcon icon;
+        private final RenderProfile profile;
         private final Matrix4f modelView;
         private final Matrix4f projection;
 
-        private RenderSnapshot(IIcon icon, Matrix4f modelView, Matrix4f projection) {
+        private RenderSnapshot(IIcon icon, RenderProfile profile, Matrix4f modelView, Matrix4f projection) {
             this.icon = icon;
+            this.profile = profile;
             this.modelView = modelView;
             this.projection = projection;
+        }
+    }
+
+    private static final class RenderProfile {
+
+        private final String[] silhouette;
+        private final int textureSize;
+        private final boolean hasMovementTrail;
+
+        private RenderProfile(String[] silhouette, boolean hasMovementTrail) {
+            this.silhouette = silhouette;
+            this.textureSize = silhouette.length;
+            this.hasMovementTrail = hasMovementTrail;
+        }
+
+        private boolean isOpaque(int x, int y) {
+            return x >= 0 && x < textureSize && y >= 0 && y < textureSize && silhouette[y].charAt(x) == '#';
         }
     }
 
@@ -408,5 +437,5 @@ public final class SpectralSwordEffects {
         }
     }
 
-    private SpectralSwordEffects() {}
+    private SpectralItemEffects() {}
 }

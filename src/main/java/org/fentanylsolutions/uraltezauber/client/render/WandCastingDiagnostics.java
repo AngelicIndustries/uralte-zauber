@@ -659,7 +659,7 @@ public final class WandCastingDiagnostics {
 
     private static boolean capturesItemMatrices(EntityPlayer player) {
         return player != null && (ClientConfig.enableCastingAnimations || ClientConfig.enableWandReadyEffects
-            || SpectralSwordEffects.needsMatrixCapture(player));
+            || SpectralItemEffects.needsMatrixCapture(player));
     }
 
     private static String viewName(int view) {

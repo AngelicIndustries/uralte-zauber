@@ -56,6 +56,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.BLINK, new BlinkBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.AGILITY, new AgilityBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.CONJURE_SWORD, new ConjureSwordBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.CONJURE_PICKAXE, new ConjurePickaxeBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

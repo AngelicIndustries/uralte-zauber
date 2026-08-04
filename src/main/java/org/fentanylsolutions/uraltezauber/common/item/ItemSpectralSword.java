@@ -16,7 +16,7 @@ import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.api.item.ConjuredItem;
 import org.fentanylsolutions.uraltezauber.api.item.ConjuredItemData;
-import org.fentanylsolutions.uraltezauber.client.render.SpectralSwordEffects;
+import org.fentanylsolutions.uraltezauber.client.render.SpectralItemEffects;
 
 import com.google.common.collect.Multimap;
 
@@ -118,7 +118,7 @@ public final class ItemSpectralSword extends ItemSword implements ConjuredItem {
     @Override
     @SideOnly(Side.CLIENT)
     public boolean hasEffect(ItemStack stack, int pass) {
-        return !SpectralSwordEffects.suppressesVanillaGlint(stack);
+        return !SpectralItemEffects.suppressesVanillaGlint(stack);
     }
 
     @Override

@@ -12,21 +12,28 @@ import cpw.mods.fml.relauncher.SideOnly;
 public final class ConjurationEffects {
 
     public static void spawn(EntityLivingBase caster) {
+        spawn(caster.worldObj, caster, caster.posX, caster.posY, caster.posZ);
+    }
+
+    /** Uses packet coordinates when the caster is not yet tracked by the receiving client. */
+    public static void spawn(World world, EntityLivingBase caster, double x, double y, double z) {
         if (MagicMissileEffects.sparkleIcons()[0] == null) {
             return;
         }
         Minecraft minecraft = Minecraft.getMinecraft();
-        World world = caster.worldObj;
+        double centerX = caster == null ? x : caster.posX;
+        double centerY = caster == null ? y + 1.3 : caster.posY + caster.getEyeHeight() - 0.5;
+        double centerZ = caster == null ? z : caster.posZ;
         for (int index = 0; index < 10; index++) {
-            double x = caster.posX + world.rand.nextDouble() * 2 - 1;
-            double y = caster.posY + caster.getEyeHeight() - 0.5 + world.rand.nextDouble();
-            double z = caster.posZ + world.rand.nextDouble() * 2 - 1;
+            double particleX = centerX + world.rand.nextDouble() * 2 - 1;
+            double particleY = centerY + world.rand.nextDouble();
+            double particleZ = centerZ + world.rand.nextDouble() * 2 - 1;
             minecraft.effectRenderer.addEffect(
                 new EntityMagicSparkleFX(
                     world,
-                    x,
-                    y,
-                    z,
+                    particleX,
+                    particleY,
+                    particleZ,
                     0,
                     0.1,
                     0,

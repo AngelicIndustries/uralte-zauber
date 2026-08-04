@@ -8,7 +8,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.client.IItemRenderer.ItemRenderType;
 
 import org.fentanylsolutions.uraltezauber.api.item.ConjuredItemData;
-import org.fentanylsolutions.uraltezauber.client.render.SpectralSwordEffects;
+import org.fentanylsolutions.uraltezauber.client.render.SpectralItemEffects;
 import org.fentanylsolutions.uraltezauber.client.render.WandCastingAnimations;
 import org.fentanylsolutions.uraltezauber.client.render.WandCastingDiagnostics;
 import org.fentanylsolutions.uraltezauber.client.render.WandHelixPreview;
@@ -69,7 +69,7 @@ public abstract class MixinItemRenderer {
     private void uraltezauber$renderReadyWandEffect(EntityLivingBase holder, ItemStack stack, int pass,
         ItemRenderType type, CallbackInfo callback) {
         if (holder instanceof EntityPlayer player) {
-            SpectralSwordEffects.renderAfterSword(player, stack, pass, type);
+            SpectralItemEffects.renderAfterItem(player, stack, pass, type);
             WandReadyEffects.renderAfterWand(player, stack, pass, type);
         }
     }
@@ -83,18 +83,18 @@ public abstract class MixinItemRenderer {
         ItemRenderType type, CallbackInfo callback, @Share("blendWasEnabled") LocalBooleanRef blendWasEnabled,
         @Share("depthWriteWasEnabled") LocalBooleanRef depthWriteWasEnabled,
         @Share("colorWriteWasEnabled") LocalBooleanRef colorWriteWasEnabled,
-        @Share("customSwordRender") LocalBooleanRef customSwordRender) {
+        @Share("customSpectralRender") LocalBooleanRef customSpectralRender) {
         if (!ConjuredItemData.isConjuredItem(stack)) {
             return;
         }
         blendWasEnabled.set(GL11.glIsEnabled(GL11.GL_BLEND));
         depthWriteWasEnabled.set(GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK));
         colorWriteWasEnabled.set(GL11.glGetBoolean(GL11.GL_COLOR_WRITEMASK));
-        customSwordRender.set(SpectralSwordEffects.usesCustomRender(stack));
-        SpectralSwordEffects.beginCustomRender(stack);
+        customSpectralRender.set(SpectralItemEffects.usesCustomRender(stack));
+        SpectralItemEffects.beginCustomRender(stack);
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glDepthMask(false);
-        if (customSwordRender.get()) {
+        if (customSpectralRender.get()) {
             GL11.glColorMask(false, false, false, false);
         }
         // Preserve the destination alpha used by deferred shader water while blending the spectral RGB normally.
@@ -110,16 +110,16 @@ public abstract class MixinItemRenderer {
         ItemRenderType type, CallbackInfo callback, @Share("blendWasEnabled") LocalBooleanRef blendWasEnabled,
         @Share("depthWriteWasEnabled") LocalBooleanRef depthWriteWasEnabled,
         @Share("colorWriteWasEnabled") LocalBooleanRef colorWriteWasEnabled,
-        @Share("customSwordRender") LocalBooleanRef customSwordRender) {
+        @Share("customSpectralRender") LocalBooleanRef customSpectralRender) {
         if (!ConjuredItemData.isConjuredItem(stack)) {
             return;
         }
         GL11.glDepthMask(depthWriteWasEnabled.get());
-        if (customSwordRender.get()) {
+        if (customSpectralRender.get()) {
             boolean colorWrite = colorWriteWasEnabled.get();
             GL11.glColorMask(colorWrite, colorWrite, colorWrite, colorWrite);
         }
-        SpectralSwordEffects.endCustomRender(stack);
+        SpectralItemEffects.endCustomRender(stack);
         if (blendWasEnabled.get()) {
             GL11.glEnable(GL11.GL_BLEND);
             OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);

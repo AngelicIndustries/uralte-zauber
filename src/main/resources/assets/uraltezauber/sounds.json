@@ -159,6 +159,12 @@
       "uraltezauber:conjure"
     ]
   },
+  "spell.conjure_pickaxe": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:conjure"
+    ]
+  },
   "entity.dart.hit": {
     "category": "neutral",
     "sounds": [

@@ -79,7 +79,7 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderSnowGolemMinion;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSpiritWolf;
 import org.fentanylsolutions.uraltezauber.client.render.RenderZombieMinion;
 import org.fentanylsolutions.uraltezauber.client.render.SixthSenseOverlay;
-import org.fentanylsolutions.uraltezauber.client.render.SpectralSwordEffects;
+import org.fentanylsolutions.uraltezauber.client.render.SpectralItemEffects;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenchRenderer;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityMagicLightRenderer;
 import org.fentanylsolutions.uraltezauber.client.render.TransportationMarkers;
@@ -156,14 +156,14 @@ public class ClientProxy extends CommonProxy {
     public void init(FMLInitializationEvent event) {
         super.init(event);
         ClientCommandHandler.instance.registerCommand(new CommandWandHelix());
-        hideSpectralSwordFromNei();
+        hideConjuredItemsFromNei();
         WandControls.init();
         WandHud.init();
         ContinuousSpellSounds.init();
         WandChargeEffects.init();
         WandCastingDiagnostics.init();
         WandCrystalMaskTexture.init();
-        SpectralSwordEffects.init();
+        SpectralItemEffects.init();
         WandHelixPreview.init();
         TransportationMarkers.init();
         MagicLightHighlights.init();
@@ -554,6 +554,15 @@ public class ClientProxy extends CommonProxy {
                         z);
                     return;
                 }
+                if (SpellIds.CONJURE_SWORD.equals(effectId) || SpellIds.CONJURE_PICKAXE.equals(effectId)) {
+                    ConjurationEffects.spawn(
+                        Minecraft.getMinecraft().theWorld,
+                        entity instanceof net.minecraft.entity.EntityLivingBase living ? living : null,
+                        x,
+                        y,
+                        z);
+                    return;
+                }
                 if (entity instanceof net.minecraft.entity.EntityLivingBase living) {
                     if (SpellIds.HEAL.equals(effectId)) {
                         HealEffects.spawn(living);
@@ -565,8 +574,6 @@ public class ClientProxy extends CommonProxy {
                         BuffSpellEffects.spawn(living, 10, 0, 0.4F, 0.7F);
                     } else if (SpellIds.AGILITY.equals(effectId)) {
                         BuffSpellEffects.spawn(living, 10, 0.4F, 1, 0.8F);
-                    } else if (SpellIds.CONJURE_SWORD.equals(effectId)) {
-                        ConjurationEffects.spawn(living);
                     } else if (SpellIds.MIND_TRICK.equals(effectId)) {
                         MindTrickEffects.spawn(living);
                     } else if (SpellIds.LEAP.equals(effectId)) {
@@ -576,7 +583,7 @@ public class ClientProxy extends CommonProxy {
             });
     }
 
-    private static void hideSpectralSwordFromNei() {
+    private static void hideConjuredItemsFromNei() {
         if (!cpw.mods.fml.common.Loader.isModLoaded("NotEnoughItems")) {
             return;
         }
@@ -584,8 +591,11 @@ public class ClientProxy extends CommonProxy {
             Class.forName("codechicken.nei.api.API")
                 .getMethod("hideItem", ItemStack.class)
                 .invoke(null, new ItemStack(ModItems.SPECTRAL_SWORD));
+            Class.forName("codechicken.nei.api.API")
+                .getMethod("hideItem", ItemStack.class)
+                .invoke(null, new ItemStack(ModItems.SPECTRAL_PICKAXE));
         } catch (ReflectiveOperationException | LinkageError exception) {
-            UralteZauber.LOG.warn("Unable to hide the conjured spectral sword from NEI", exception);
+            UralteZauber.LOG.warn("Unable to hide conjured spectral items from NEI", exception);
         }
     }
 
