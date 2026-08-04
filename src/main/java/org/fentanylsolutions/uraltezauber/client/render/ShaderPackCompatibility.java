@@ -1,6 +1,7 @@
 package org.fentanylsolutions.uraltezauber.client.render;
 
 import java.lang.reflect.Method;
+import java.util.Locale;
 
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.relauncher.Side;
@@ -13,6 +14,7 @@ final class ShaderPackCompatibility {
     private static boolean lookupComplete;
     private static Object irisApi;
     private static Method isShaderPackInUse;
+    private static Method currentShaderPackName;
 
     private ShaderPackCompatibility() {}
 
@@ -25,6 +27,19 @@ final class ShaderPackCompatibility {
         }
         try {
             return Boolean.TRUE.equals(isShaderPackInUse.invoke(irisApi));
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            return false;
+        }
+    }
+
+    static boolean isCurrentShaderPack(String nameFragment) {
+        if (!isShaderPackActive() || currentShaderPackName == null || nameFragment == null) {
+            return false;
+        }
+        try {
+            Object packName = currentShaderPackName.invoke(null);
+            return packName instanceof String && ((String) packName).toLowerCase(Locale.ROOT)
+                .contains(nameFragment.toLowerCase(Locale.ROOT));
         } catch (ReflectiveOperationException | LinkageError ignored) {
             return false;
         }
@@ -43,6 +58,12 @@ final class ShaderPackCompatibility {
         } catch (ReflectiveOperationException | LinkageError ignored) {
             irisApi = null;
             isShaderPackInUse = null;
+        }
+        try {
+            currentShaderPackName = Class.forName("net.coderbot.iris.Iris")
+                .getMethod("getCurrentPackName");
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            currentShaderPackName = null;
         }
     }
 }

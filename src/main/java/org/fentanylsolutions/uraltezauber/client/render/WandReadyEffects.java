@@ -67,6 +67,7 @@ public final class WandReadyEffects {
     private static final float SHADER_EMISSIVE_OUTER_ALPHA = 0.36F;
     private static final double SHADER_EMISSIVE_CORE_SCALE = 1.05;
     private static final float SHADER_EMISSIVE_CORE_ALPHA = 0.9F;
+    private static final float BSL_CRYSTAL_GLOW_SCALE = 0.52F;
     private static final int LIGHTNING_BRANCH_DEPTH = 3;
     private static final int LIGHTNING_GAP_COUNT = 3;
     private static final double LIGHTNING_GAP_HALF_WIDTH = 0.0275;
@@ -281,6 +282,10 @@ public final class WandReadyEffects {
         double pulse = 0.5 + 0.5 * Math.sin(time * 3.6);
         float baseAlpha = shaderPackActive ? 0.85F : 0.34F;
         float pulseAlpha = shaderPackActive ? (float) (0.65 + pulse * 0.3) : (float) (0.18 + pulse * 0.14);
+        if (ShaderPackCompatibility.isCurrentShaderPack("bsl")) {
+            baseAlpha *= BSL_CRYSTAL_GLOW_SCALE;
+            pulseAlpha *= BSL_CRYSTAL_GLOW_SCALE;
+        }
         drawCrystalMaskOnAllFaces(mask, palette.red(), palette.green(), palette.blue(), baseAlpha);
         drawCrystalMaskOnAllFaces(mask, palette.fadeRed(), palette.fadeGreen(), palette.fadeBlue(), pulseAlpha);
     }
