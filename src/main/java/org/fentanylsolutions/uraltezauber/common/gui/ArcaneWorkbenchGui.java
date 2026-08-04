@@ -58,7 +58,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 
 public final class ArcaneWorkbenchGui {
 
-    private static final String BOOK_GROUP = "workbench_books";
+    static final String BOOK_GROUP = "workbench_books";
     private static final String WAND_GROUP = "workbench_wand";
     private static final String CRYSTAL_GROUP = "workbench_crystal";
     private static final String UPGRADE_GROUP = "workbench_upgrades";
@@ -98,6 +98,7 @@ public final class ArcaneWorkbenchGui {
     public static ModularPanel build(TileEntityArcaneWorkbench workbench, PosGuiData guiData,
         PanelSyncManager syncManager, UISettings settings) {
         settings.canInteractWith(workbench::canPlayerUse);
+        settings.customContainer(() -> new ArcaneWorkbenchContainer(workbench));
         syncManager.registerSlotGroup(WAND_GROUP, 1, 10);
         syncManager.registerSlotGroup(CRYSTAL_GROUP, 1, 15);
         syncManager.registerSlotGroup(BOOK_GROUP, TileEntityArcaneWorkbench.BOOK_SLOT_COUNT, 20);
