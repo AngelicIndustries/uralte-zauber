@@ -153,6 +153,12 @@
       "uraltezauber:conjure"
     ]
   },
+  "spell.pocket_workbench": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:conjure"
+    ]
+  },
   "spell.conjure_sword": {
     "category": "player",
     "sounds": [

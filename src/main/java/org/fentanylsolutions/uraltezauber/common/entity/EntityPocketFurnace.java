@@ -21,6 +21,7 @@ import org.fentanylsolutions.uraltezauber.common.compat.etfuturum.EtFuturumAsset
 import org.fentanylsolutions.uraltezauber.common.item.ItemStackConfigMatcher;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellProtections;
 import org.fentanylsolutions.uraltezauber.common.spell.PocketFurnaceStats;
+import org.fentanylsolutions.uraltezauber.common.world.ActiveConstructData.ConstructType;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 
 import io.netty.buffer.ByteBuf;
@@ -95,13 +96,18 @@ public final class EntityPocketFurnace extends EntityMagicConstruct {
             visualRotation += isCooking() ? 2.2F : 0.8F;
             UralteZauber.proxy.spawnPocketFurnaceAmbient(this);
         } else {
+            if ((ticksExisted == 1 || ticksExisted % 20 == 0)
+                && !ActiveConstructs.claimOrValidate(this, ConstructType.POCKET_FURNACE)) {
+                despawn();
+                return;
+            }
             updateCooking();
         }
     }
 
     private void updateCooking() {
         if (remainingCapacity <= 0) {
-            setDead();
+            despawn();
             return;
         }
         int blockX = MathHelper.floor_double(posX);
@@ -142,7 +148,7 @@ public final class EntityPocketFurnace extends EntityMagicConstruct {
         worldObj.setEntityState(this, COMPLETION_STATUS);
         resetCooking();
         if (remainingCapacity <= 0) {
-            setDead();
+            despawn();
         }
     }
 
@@ -298,6 +304,14 @@ public final class EntityPocketFurnace extends EntityMagicConstruct {
     @Override
     public boolean isWandDispellable() {
         return true;
+    }
+
+    @Override
+    public void despawn() {
+        if (worldObj != null && !worldObj.isRemote) {
+            ActiveConstructs.release(this, ConstructType.POCKET_FURNACE);
+        }
+        super.despawn();
     }
 
     @Override

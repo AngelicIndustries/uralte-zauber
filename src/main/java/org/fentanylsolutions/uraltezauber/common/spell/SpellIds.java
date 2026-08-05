@@ -64,6 +64,7 @@ public final class SpellIds {
     public static final ResourceLocation CONJURE_BOW = id("conjure_bow");
     public static final ResourceLocation FORCE_ARROW = id("force_arrow");
     public static final ResourceLocation CLAIRVOYANCE = id("clairvoyance");
+    public static final ResourceLocation POCKET_WORKBENCH = id("pocket_workbench");
     public static final ResourceLocation NONE = WandData.EMPTY_SPELL;
 
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");

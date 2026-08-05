@@ -10,9 +10,11 @@ import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
 import org.fentanylsolutions.uraltezauber.common.compat.etfuturum.EtFuturumAssets;
+import org.fentanylsolutions.uraltezauber.common.entity.ActiveConstructs;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityPocketFurnace;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellProtections;
 import org.fentanylsolutions.uraltezauber.common.spell.PocketFurnaceStats;
+import org.fentanylsolutions.uraltezauber.common.world.ActiveConstructData.ConstructType;
 
 /** Places Uralte Zauber's explicit dropped-item Pocket Furnace construct. */
 public final class PocketFurnaceBehavior extends RaySpellBehavior {
@@ -46,11 +48,16 @@ public final class PocketFurnaceBehavior extends RaySpellBehavior {
             stats);
         List<EntityPocketFurnace> overlaps = context.getWorld()
             .getEntitiesWithinAABB(EntityPocketFurnace.class, furnace.boundingBox);
-        if (!overlaps.isEmpty()) {
+        if (ActiveConstructs.hasForeignOverlap(
+            overlaps,
+            context.getOwner()
+                .getId())
+            || !context.getWorld()
+                .spawnEntityInWorld(furnace)) {
             return false;
         }
-        return context.getWorld()
-            .spawnEntityInWorld(furnace);
+        ActiveConstructs.activate(furnace, ConstructType.POCKET_FURNACE);
+        return true;
     }
 
     @Override

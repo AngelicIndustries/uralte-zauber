@@ -34,6 +34,7 @@ public final class ModEntities {
     private static final int SPIRIT_WOLF_ID = 23;
     private static final int CONJURED_ARROW_ID = 24;
     private static final int FORCE_ARROW_ID = 25;
+    private static final int POCKET_WORKBENCH_ID = 26;
 
     public static void register() {
         EntityRegistry.registerModEntity(
@@ -225,6 +226,14 @@ public final class ModEntities {
             128,
             PROJECTILE_UPDATE_FREQUENCY,
             true);
+        EntityRegistry.registerModEntity(
+            EntityPocketWorkbench.class,
+            "pocket_workbench",
+            POCKET_WORKBENCH_ID,
+            UralteZauber.MODID,
+            160,
+            3,
+            false);
     }
 
     private ModEntities() {}

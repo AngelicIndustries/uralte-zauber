@@ -76,6 +76,7 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderMagicArrow;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicMissile;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicProjectile;
 import org.fentanylsolutions.uraltezauber.client.render.RenderPocketFurnace;
+import org.fentanylsolutions.uraltezauber.client.render.RenderPocketWorkbench;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSigil;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSkeletonMinion;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSnowGolemMinion;
@@ -107,6 +108,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityPocketFurnace;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityPocketWorkbench;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityPoisonBomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySkeletonMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySkeletonMinionArrow;
@@ -223,6 +225,7 @@ public class ClientProxy extends CommonProxy {
             EntityLightningSigil.class,
             new RenderSigil(new ResourceLocation(UralteZauber.MODID, "textures/entity/lightning_sigil.png"), 0.6F));
         RenderingRegistry.registerEntityRenderingHandler(EntityPocketFurnace.class, new RenderPocketFurnace());
+        RenderingRegistry.registerEntityRenderingHandler(EntityPocketWorkbench.class, new RenderPocketWorkbench());
         RenderingRegistry.registerEntityRenderingHandler(
             EntityFirebolt.class,
             new RenderMagicProjectile(
