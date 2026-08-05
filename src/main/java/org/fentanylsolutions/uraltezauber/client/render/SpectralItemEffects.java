@@ -51,6 +51,30 @@ public final class SpectralItemEffects {
             "......###...###.", ".....###....###.", "....###......#..", "...###..........", "..###...........",
             "..##............", "................" },
         false);
+    private static final RenderProfile BOW_STANDBY_PROFILE = new RenderProfile(
+        new String[] { "................", "...........####.", "........###....#", "......##...####.",
+            ".....#..###..#..", "....#..#....#...", "...#..#....#....", "...#.#....#.....", "..#.#....#......",
+            "..#.#...#.......", "..#.#..#........", ".#.#..#.........", ".#.#.#..........", ".#.##...........",
+            ".#.#............", "..#............." },
+        false);
+    private static final RenderProfile BOW_PULLING_0_PROFILE = new RenderProfile(
+        new String[] { ".#..............", ".##........####.", "..##....###....#", "...##.##...####.",
+            "....##..###...#.", "....####.....#..", "...#..##.....#..", "...#.#.##...#...", "..#.#...##.#....",
+            "..#.#....###....", "..#.#.....#.....", ".#.#....##......", ".#.#...#........", ".#.#.##.........",
+            ".#.##...........", "..#............." },
+        false);
+    private static final RenderProfile BOW_PULLING_1_PROFILE = new RenderProfile(
+        new String[] { "................", "..#.........###.", "..##....####...#", "...##.##....###.",
+            "....##..####..#.", "....####......#.", "...#..##.....#..", "...#.#.##....#..", "..#.#...##..#...",
+            "..#.#....##.#...", "..#.#.....##....", "..#.#.....#.....", ".#.#....##......", ".#.#..##........",
+            ".#.###..........", "..#............." },
+        false);
+    private static final RenderProfile BOW_PULLING_2_PROFILE = new RenderProfile(
+        new String[] { "................", "................", "...#....#######.", "...##.##.......#",
+            "....##..#######.", "....####......#.", "...#..##......#.", "...#.#.##....#..", "..#.#...##...#..",
+            "..#.#....##..#..", "..#.#.....##.#..", "..#.#......##...", "..#.#......#....", "..#.#..####.....",
+            "..#.###.........", "...#............" },
+        false);
     private static final Vec3[] SWORD_POINTS = { Vec3.createVectorHelper(0.1, 0.9, ITEM_MID_DEPTH),
         Vec3.createVectorHelper(0.3, 0.7, ITEM_MID_DEPTH), Vec3.createVectorHelper(0.5, 0.5, ITEM_MID_DEPTH),
         Vec3.createVectorHelper(0.7, 0.3, ITEM_MID_DEPTH), Vec3.createVectorHelper(0.9, 0.1, ITEM_MID_DEPTH) };
@@ -65,7 +89,7 @@ public final class SpectralItemEffects {
     }
 
     public static boolean usesCustomRender(ItemStack stack) {
-        return profileFor(stack) != null;
+        return profileFor(stack, null) != null;
     }
 
     public static boolean isShaderPackActive() {
@@ -94,14 +118,13 @@ public final class SpectralItemEffects {
     }
 
     public static void renderAfterItem(EntityPlayer player, ItemStack stack, int pass, ItemRenderType type) {
-        RenderProfile profile = profileFor(stack);
-        if (player == null || profile == null
-            || pass != 0
+        if (player == null || pass != 0
             || type != ItemRenderType.EQUIPPED && type != ItemRenderType.EQUIPPED_FIRST_PERSON) {
             return;
         }
         IIcon icon = player.getItemIcon(stack, pass);
-        if (icon == null) {
+        RenderProfile profile = profileFor(stack, icon);
+        if (icon == null || profile == null) {
             return;
         }
         if (type == ItemRenderType.EQUIPPED) {
@@ -141,14 +164,27 @@ public final class SpectralItemEffects {
         renderDeferredSnapshots(snapshots, shaders);
     }
 
-    private static RenderProfile profileFor(ItemStack stack) {
+    private static RenderProfile profileFor(ItemStack stack, IIcon icon) {
         if (stack == null) {
             return null;
         }
         if (stack.getItem() == ModItems.SPECTRAL_SWORD) {
             return SWORD_PROFILE;
         }
-        return stack.getItem() == ModItems.SPECTRAL_PICKAXE ? PICKAXE_PROFILE : null;
+        if (stack.getItem() == ModItems.SPECTRAL_PICKAXE) {
+            return PICKAXE_PROFILE;
+        }
+        if (stack.getItem() != ModItems.SPECTRAL_BOW || icon == null) {
+            return stack.getItem() == ModItems.SPECTRAL_BOW ? BOW_STANDBY_PROFILE : null;
+        }
+        String iconName = icon.getIconName();
+        if (iconName.endsWith("spectral_bow_pulling_0")) {
+            return BOW_PULLING_0_PROFILE;
+        }
+        if (iconName.endsWith("spectral_bow_pulling_1")) {
+            return BOW_PULLING_1_PROFILE;
+        }
+        return iconName.endsWith("spectral_bow_pulling_2") ? BOW_PULLING_2_PROFILE : BOW_STANDBY_PROFILE;
     }
 
     private static void captureDeferredRender(EntityPlayer player, IIcon icon, RenderProfile profile) {

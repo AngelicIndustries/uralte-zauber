@@ -36,7 +36,8 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.SIXTH_SENSE,
             SpellIds.BLINK,
             SpellIds.CONJURE_SWORD,
-            SpellIds.CONJURE_PICKAXE));
+            SpellIds.CONJURE_PICKAXE,
+            SpellIds.CONJURE_BOW));
     private static final Set<ResourceLocation> DISPENSER_UNSUPPORTED = new HashSet<>(
         Arrays.asList(
             SpellIds.LEAP,
@@ -46,7 +47,8 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.SIXTH_SENSE,
             SpellIds.BLINK,
             SpellIds.CONJURE_SWORD,
-            SpellIds.CONJURE_PICKAXE));
+            SpellIds.CONJURE_PICKAXE,
+            SpellIds.CONJURE_BOW));
     private static final Set<ResourceLocation> NPC_UNSUPPORTED = new HashSet<>(
         Arrays.asList(
             SpellIds.SNOWBALL,
@@ -59,7 +61,8 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.SIXTH_SENSE,
             SpellIds.DARKVISION,
             SpellIds.CONJURE_SWORD,
-            SpellIds.CONJURE_PICKAXE));
+            SpellIds.CONJURE_PICKAXE,
+            SpellIds.CONJURE_BOW));
 
     @Test
     public void implementedSpellsMatchOfficialNpcAndDispenserFamilies() {
@@ -140,6 +143,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.AGILITY, new AgilityBehavior());
         behaviors.put(SpellIds.CONJURE_SWORD, new ConjureSwordBehavior());
         behaviors.put(SpellIds.CONJURE_PICKAXE, new ConjurePickaxeBehavior());
+        behaviors.put(SpellIds.CONJURE_BOW, new ConjureBowBehavior());
         return behaviors;
     }
 

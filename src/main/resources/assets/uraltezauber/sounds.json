@@ -165,6 +165,12 @@
       "uraltezauber:conjure"
     ]
   },
+  "spell.conjure_bow": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:conjure"
+    ]
+  },
   "entity.dart.hit": {
     "category": "neutral",
     "sounds": [

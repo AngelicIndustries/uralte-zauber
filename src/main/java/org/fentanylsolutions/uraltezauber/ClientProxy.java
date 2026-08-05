@@ -88,6 +88,7 @@ import org.fentanylsolutions.uraltezauber.client.render.WandCrystalMaskTexture;
 import org.fentanylsolutions.uraltezauber.client.render.WandHelixPreview;
 import org.fentanylsolutions.uraltezauber.client.render.WandHelixTuning;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityBubble;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityConjuredArrow;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFireSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebolt;
@@ -257,6 +258,7 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntityZombieMinion.class, new RenderZombieMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntitySkeletonMinion.class, new RenderSkeletonMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntitySkeletonMinionArrow.class, new RenderArrow());
+        RenderingRegistry.registerEntityRenderingHandler(EntityConjuredArrow.class, new RenderArrow());
         RenderingRegistry.registerEntityRenderingHandler(EntitySnowGolemMinion.class, new RenderSnowGolemMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntitySpiritWolf.class, new RenderSpiritWolf());
         RenderingRegistry.registerEntityRenderingHandler(EntityBubble.class, new RenderBubble());
@@ -554,7 +556,8 @@ public class ClientProxy extends CommonProxy {
                         z);
                     return;
                 }
-                if (SpellIds.CONJURE_SWORD.equals(effectId) || SpellIds.CONJURE_PICKAXE.equals(effectId)) {
+                if (SpellIds.CONJURE_SWORD.equals(effectId) || SpellIds.CONJURE_PICKAXE.equals(effectId)
+                    || SpellIds.CONJURE_BOW.equals(effectId)) {
                     ConjurationEffects.spawn(
                         Minecraft.getMinecraft().theWorld,
                         entity instanceof net.minecraft.entity.EntityLivingBase living ? living : null,
@@ -594,6 +597,9 @@ public class ClientProxy extends CommonProxy {
             Class.forName("codechicken.nei.api.API")
                 .getMethod("hideItem", ItemStack.class)
                 .invoke(null, new ItemStack(ModItems.SPECTRAL_PICKAXE));
+            Class.forName("codechicken.nei.api.API")
+                .getMethod("hideItem", ItemStack.class)
+                .invoke(null, new ItemStack(ModItems.SPECTRAL_BOW));
         } catch (ReflectiveOperationException | LinkageError exception) {
             UralteZauber.LOG.warn("Unable to hide conjured spectral items from NEI", exception);
         }

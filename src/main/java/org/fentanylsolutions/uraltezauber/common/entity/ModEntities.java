@@ -32,6 +32,7 @@ public final class ModEntities {
     private static final int BUBBLE_ID = 21;
     private static final int POISON_BOMB_ID = 22;
     private static final int SPIRIT_WOLF_ID = 23;
+    private static final int CONJURED_ARROW_ID = 24;
 
     public static void register() {
         EntityRegistry.registerModEntity(
@@ -207,6 +208,14 @@ public final class ModEntities {
             true);
         EntityRegistry
             .registerModEntity(EntitySpiritWolf.class, "spirit_wolf", SPIRIT_WOLF_ID, UralteZauber.MODID, 80, 3, false);
+        EntityRegistry.registerModEntity(
+            EntityConjuredArrow.class,
+            "conjured_arrow",
+            CONJURED_ARROW_ID,
+            UralteZauber.MODID,
+            128,
+            PROJECTILE_UPDATE_FREQUENCY,
+            true);
     }
 
     private ModEntities() {}

@@ -56,6 +56,7 @@ public final class ModItems {
     public static final ItemSparkBomb SPARK_BOMB = new ItemSparkBomb();
     public static final ItemSpectralSword SPECTRAL_SWORD = new ItemSpectralSword();
     public static final ItemSpectralPickaxe SPECTRAL_PICKAXE = new ItemSpectralPickaxe();
+    public static final ItemSpectralBow SPECTRAL_BOW = new ItemSpectralBow();
     public static final ItemArtefact CHARM_LIGHT = new ItemArtefact(
         "charm_light",
         ArtefactType.CHARM,
@@ -113,6 +114,7 @@ public final class ModItems {
         GameRegistry.registerItem(SPARK_BOMB, "spark_bomb");
         GameRegistry.registerItem(SPECTRAL_SWORD, "spectral_sword");
         GameRegistry.registerItem(SPECTRAL_PICKAXE, "spectral_pickaxe");
+        GameRegistry.registerItem(SPECTRAL_BOW, "spectral_bow");
         GameRegistry.registerItem(CHARM_LIGHT, "charm_light");
         GameRegistry.registerItem(CHARM_TRANSPORTATION, "charm_transportation");
     }
