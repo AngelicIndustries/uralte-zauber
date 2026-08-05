@@ -144,6 +144,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.CONJURE_SWORD, new ConjureSwordBehavior());
         behaviors.put(SpellIds.CONJURE_PICKAXE, new ConjurePickaxeBehavior());
         behaviors.put(SpellIds.CONJURE_BOW, new ConjureBowBehavior());
+        behaviors.put(SpellIds.FORCE_ARROW, new ForceArrowBehavior());
         return behaviors;
     }
 

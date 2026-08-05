@@ -412,7 +412,7 @@ public abstract class EntityMagicArrow extends Entity
 
     private void impactEntity(Entity target) {
         boolean damaged = SpellDamage
-            .attackIndirect(getSpellId(), this, this, target, getSpellDamage(), getSpellDamageType());
+            .attackIndirectProjectile(getSpellId(), this, this, target, getSpellDamage(), getSpellDamageType());
         if (damaged && target instanceof EntityLivingBase living) {
             onLivingHit(living);
             EntityLivingBase caster = getThrower();

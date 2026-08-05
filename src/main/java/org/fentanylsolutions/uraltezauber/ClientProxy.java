@@ -36,6 +36,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.CureEffectsEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FireboltEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FirebombEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FlameRayEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.ForceArrowEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FrostRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HealEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HomingSparkEffects;
@@ -65,6 +66,7 @@ import org.fentanylsolutions.uraltezauber.client.render.MagicLightHighlights;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBlank;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBomb;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBubble;
+import org.fentanylsolutions.uraltezauber.client.render.RenderForceArrow;
 import org.fentanylsolutions.uraltezauber.client.render.RenderFrozenNagaSegment;
 import org.fentanylsolutions.uraltezauber.client.render.RenderHealBuff;
 import org.fentanylsolutions.uraltezauber.client.render.RenderHomingSpark;
@@ -93,6 +95,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFireSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebomb;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityForceArrow;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFrostSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityHomingSpark;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityIceShard;
@@ -259,6 +262,7 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntitySkeletonMinion.class, new RenderSkeletonMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntitySkeletonMinionArrow.class, new RenderArrow());
         RenderingRegistry.registerEntityRenderingHandler(EntityConjuredArrow.class, new RenderArrow());
+        RenderingRegistry.registerEntityRenderingHandler(EntityForceArrow.class, new RenderForceArrow());
         RenderingRegistry.registerEntityRenderingHandler(EntitySnowGolemMinion.class, new RenderSnowGolemMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntitySpiritWolf.class, new RenderSpiritWolf());
         RenderingRegistry.registerEntityRenderingHandler(EntityBubble.class, new RenderBubble());
@@ -487,6 +491,10 @@ public class ClientProxy extends CommonProxy {
                 }
                 if (SpellIds.LIGHTNING_ARROW.equals(effectId)) {
                     LightningArrowEffects.spawnImpact(Minecraft.getMinecraft().theWorld, x, y, z);
+                    return;
+                }
+                if (SpellIds.FORCE_ARROW.equals(effectId)) {
+                    ForceArrowEffects.spawnImpact(Minecraft.getMinecraft().theWorld, x, y, z);
                     return;
                 }
                 if (SpellIds.ICE_STATUE.equals(effectId)) {

@@ -96,6 +96,8 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/entity/lightning_sigil.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/lightning_sigil.png` | Namespace/path only |
 | `textures/spells/lightning_arrow.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/lightning_arrow.png` | Namespace/path only |
 | `textures/entity/lightning_arrow.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/lightning_arrow.png` | Namespace/path only |
+| `textures/spells/force_arrow.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/force_arrow.png` | Namespace/path only; SHA-256 `15f9d0de80456b8594088c3c19540726f5a5f00b74c31d07eff95cb41e2e717b` |
+| `textures/entity/force_arrow.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/force_arrow.png` | Namespace/path only; SHA-256 `232fa2e07ac4c0ea3a083ba983265cd97fb4b66d72192b496401a4803be6aabf` |
 | `textures/spells/life_drain.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/life_drain.png` | Namespace/path only |
 | `textures/spells/summon_skeleton.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/summon_skeleton.png` | Namespace/path only |
 | `textures/spells/metamorphosis.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/metamorphosis.png` | Namespace/path only |
@@ -153,6 +155,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/gui/potion_icons/sixth_sense.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/sixth_sense.png` | Moved to the 1.7 custom potion-icon path; SHA-256 `15f6640ba4832080c2b8980c86c4be97ba1a1f23b95489675d4c9b0e73e6c8be` |
 | `sounds/effect1.ogg`, `sounds/effect2.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/effect1.ogg`, `common/src/main/resources/assets/ebwizardry/sounds/effect2.ogg` | Namespace/path only |
 | `sounds/combust.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/combust.ogg` | Namespace/path only |
+| `sounds/force.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/force.ogg` | Namespace/path only; SHA-256 `b49461171b277343a086e90a8bb597d67efac0956017878444f649c7b15b1d93` |
 
 ## Electroblob's Wizardry 1.12 placeholders
 

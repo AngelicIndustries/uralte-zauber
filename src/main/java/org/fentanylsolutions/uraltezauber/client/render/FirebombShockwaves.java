@@ -10,6 +10,8 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.RenderManager;
+import net.minecraft.util.MathHelper;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -22,7 +24,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
-/** Short-lived spherical screen refraction used by Firebomb impacts. */
+/** Late-rendered magical impact refraction and shader-safe flashes. */
 @SideOnly(Side.CLIENT)
 public final class FirebombShockwaves {
 
@@ -33,8 +35,11 @@ public final class FirebombShockwaves {
     private static final double DURATION_TICKS = 12;
     private static final double INITIAL_RADIUS = 0.12;
     private static final double MAXIMUM_RADIUS = 2.15;
+    private static final double FLASH_DURATION_TICKS = 6;
+    private static final ResourceLocation PARTICLE_TEXTURE = new ResourceLocation("textures/particle/particles.png");
 
     private final List<Shockwave> shockwaves = new ArrayList<>();
+    private final List<Flash> flashes = new ArrayList<>();
     private int capturedTexture = -1;
     private int capturedWidth;
     private int capturedHeight;
@@ -50,12 +55,20 @@ public final class FirebombShockwaves {
         }
     }
 
+    public static void spawnFlash(World world, double x, double y, double z, float red, float green, float blue,
+        float scale) {
+        if (world != null) {
+            INSTANCE.flashes.add(new Flash(world, x, y, z, red, green, blue, scale, world.getTotalWorldTime()));
+        }
+    }
+
     @SubscribeEvent
     public void onRenderWorldLast(RenderWorldLastEvent event) {
         Minecraft minecraft = Minecraft.getMinecraft();
         World world = minecraft.theWorld;
         if (world == null) {
             shockwaves.clear();
+            flashes.clear();
             return;
         }
 
@@ -67,7 +80,14 @@ public final class FirebombShockwaves {
                 iterator.remove();
             }
         }
-        if (shockwaves.isEmpty()) {
+        Iterator<Flash> flashIterator = flashes.iterator();
+        while (flashIterator.hasNext()) {
+            Flash flash = flashIterator.next();
+            if (flash.world != world || now - flash.startTick >= FLASH_DURATION_TICKS) {
+                flashIterator.remove();
+            }
+        }
+        if (shockwaves.isEmpty() && flashes.isEmpty()) {
             return;
         }
 
@@ -85,16 +105,80 @@ public final class FirebombShockwaves {
 
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
         try {
-            captureFramebuffer(viewport.get(0), viewport.get(1), width, height);
-            configureRefractionState();
-            for (Shockwave shockwave : shockwaves) {
-                double progress = clamp((now - shockwave.startTick) / DURATION_TICKS, 0, 1);
-                renderShockwave(shockwave, progress, modelView, projection, viewport);
+            if (!shockwaves.isEmpty()) {
+                captureFramebuffer(viewport.get(0), viewport.get(1), width, height);
+                configureRefractionState();
+                for (Shockwave shockwave : shockwaves) {
+                    double progress = clamp((now - shockwave.startTick) / DURATION_TICKS, 0, 1);
+                    renderShockwave(shockwave, progress, modelView, projection, viewport);
+                }
+            }
+            if (!flashes.isEmpty()) {
+                renderFlashes(minecraft, now);
             }
         } finally {
             GL11.glPopAttrib();
             GL11.glColor4f(1, 1, 1, 1);
         }
+    }
+
+    private static void renderFlashes(Minecraft minecraft, double now) {
+        configureFlashState();
+        minecraft.getTextureManager()
+            .bindTexture(PARTICLE_TEXTURE);
+        int minimumFilter = GL11.glGetTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER);
+        int magnificationFilter = GL11.glGetTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+        for (Flash flash : INSTANCE.flashes) {
+            renderFlash(flash, now);
+        }
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, minimumFilter);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, magnificationFilter);
+    }
+
+    private static void configureFlashState() {
+        GL11.glEnable(GL11.GL_TEXTURE_2D);
+        GL11.glDisable(GL11.GL_DEPTH_TEST);
+        GL11.glDepthMask(false);
+        GL11.glDisable(GL11.GL_LIGHTING);
+        GL11.glDisable(GL11.GL_CULL_FACE);
+        GL11.glDisable(GL11.GL_ALPHA_TEST);
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+    }
+
+    private static void renderFlash(Flash flash, double now) {
+        double age = now - flash.startTick;
+        float scale = flash.scale * MathHelper.sin((float) ((age - 1) / FLASH_DURATION_TICKS * Math.PI));
+        float alpha = (float) (0.6 - (age - 1) / FLASH_DURATION_TICKS * 0.5);
+        double centerX = flash.x - RenderManager.renderPosX;
+        double centerY = flash.y - RenderManager.renderPosY;
+        double centerZ = flash.z - RenderManager.renderPosZ;
+        Basis basis = Basis.facingViewer(centerX, centerY, centerZ);
+        if (basis == null) {
+            return;
+        }
+
+        Tessellator tessellator = Tessellator.instance;
+        tessellator.startDrawingQuads();
+        tessellator.setBrightness(15728880);
+        tessellator.setColorRGBA_F(flash.red, flash.green, flash.blue, alpha);
+        addFlashVertex(tessellator, centerX, centerY, centerZ, basis, -scale, -scale, 0.5, 0.375);
+        addFlashVertex(tessellator, centerX, centerY, centerZ, basis, -scale, scale, 0.5, 0.125);
+        addFlashVertex(tessellator, centerX, centerY, centerZ, basis, scale, scale, 0.25, 0.125);
+        addFlashVertex(tessellator, centerX, centerY, centerZ, basis, scale, -scale, 0.25, 0.375);
+        tessellator.draw();
+    }
+
+    private static void addFlashVertex(Tessellator tessellator, double centerX, double centerY, double centerZ,
+        Basis basis, double right, double up, double textureX, double textureY) {
+        tessellator.addVertexWithUV(
+            centerX + basis.rightX * right + basis.upX * up,
+            centerY + basis.rightY * right + basis.upY * up,
+            centerZ + basis.rightZ * right + basis.upZ * up,
+            textureX,
+            textureY);
     }
 
     private void captureFramebuffer(int x, int y, int width, int height) {
@@ -309,6 +393,32 @@ public final class FirebombShockwaves {
             this.y = y;
             this.z = z;
             this.blastMultiplier = blastMultiplier;
+            this.startTick = startTick;
+        }
+    }
+
+    private static final class Flash {
+
+        private final World world;
+        private final double x;
+        private final double y;
+        private final double z;
+        private final float red;
+        private final float green;
+        private final float blue;
+        private final float scale;
+        private final long startTick;
+
+        private Flash(World world, double x, double y, double z, float red, float green, float blue, float scale,
+            long startTick) {
+            this.world = world;
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.red = red;
+            this.green = green;
+            this.blue = blue;
+            this.scale = scale;
             this.startTick = startTick;
         }
     }

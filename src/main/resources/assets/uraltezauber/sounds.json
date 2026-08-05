@@ -171,6 +171,18 @@
       "uraltezauber:conjure"
     ]
   },
+  "spell.force_arrow": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:force"
+    ]
+  },
+  "entity.force_arrow.hit": {
+    "category": "neutral",
+    "sounds": [
+      "minecraft:random/explode"
+    ]
+  },
   "entity.dart.hit": {
     "category": "neutral",
     "sounds": [
