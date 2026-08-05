@@ -27,7 +27,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(56, snapshot.size());
+        Assert.assertEquals(57, snapshot.size());
         SpellDefinition magicMissile = snapshot.require(id("magic_missile"));
         Assert.assertEquals(SpellTier.NOVICE, magicMissile.getTier());
         Assert.assertEquals(SpellElement.MAGIC, magicMissile.getElement());
@@ -933,6 +933,21 @@ public class SpellDataLoaderTest {
         Assert.assertFalse(pocketWorkbench.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(pocketWorkbench.isAvailableFrom(SpellAvailability.COMMANDS));
 
+        SpellDefinition imbueWeapon = snapshot.require(id("imbue_weapon"));
+        Assert.assertEquals(SpellTier.APPRENTICE, imbueWeapon.getTier());
+        Assert.assertEquals(SpellElement.SORCERY, imbueWeapon.getElement());
+        Assert.assertEquals(SpellCastingAction.IMBUE, imbueWeapon.getCastingAction());
+        Assert.assertEquals(20, imbueWeapon.getManaCost());
+        Assert.assertEquals(0, imbueWeapon.getChargeUpTicks());
+        Assert.assertEquals(50, imbueWeapon.getCooldownTicks());
+        Assert.assertEquals(
+            Integer.valueOf(900),
+            imbueWeapon.getBaseProperties()
+                .require(BuiltInSpellProperties.EFFECT_DURATION));
+        Assert.assertFalse(imbueWeapon.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertFalse(imbueWeapon.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertTrue(imbueWeapon.isAvailableFrom(SpellAvailability.COMMANDS));
+
         SpellDefinition summonSnowGolem = snapshot.require(id("summon_snow_golem"));
         Assert.assertEquals(SpellTier.APPRENTICE, summonSnowGolem.getTier());
         Assert.assertEquals(SpellElement.ICE, summonSnowGolem.getElement());
@@ -958,7 +973,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("5db2c8540b2bb942f5db21fbd2e1a93b1c54951318255c497ea2ec5462219fa0", first.getHash());
+        Assert.assertEquals("fff98043538185cc9776989913123b28a7e9259de5d5baf49106d94fccde500e", first.getHash());
     }
 
     @Test

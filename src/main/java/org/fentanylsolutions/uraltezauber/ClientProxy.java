@@ -41,6 +41,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.FrostRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HealEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HomingSparkEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.IceShardEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.ImbueWeaponEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.IntimidateEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LeapEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LightningArrowEffects;
@@ -591,6 +592,8 @@ public class ClientProxy extends CommonProxy {
                         BuffSpellEffects.spawn(living, 10, 0, 0.4F, 0.7F);
                     } else if (SpellIds.AGILITY.equals(effectId)) {
                         BuffSpellEffects.spawn(living, 10, 0.4F, 1, 0.8F);
+                    } else if (SpellIds.IMBUE_WEAPON.equals(effectId)) {
+                        ImbueWeaponEffects.spawn(living);
                     } else if (SpellIds.MIND_TRICK.equals(effectId)) {
                         MindTrickEffects.spawn(living);
                     } else if (SpellIds.LEAP.equals(effectId)) {

@@ -77,6 +77,30 @@ public final class GameplayConfig {
     @Config.DefaultStringList({ "minecraft:cobblestone", "minecraft:netherrack" })
     public static String[] pocketFurnaceItemBlacklist = { "minecraft:cobblestone", "minecraft:netherrack" };
 
+    @Config.Comment({ "Registry names which Imbue Weapon may treat as swords.",
+        "Use modid:item or modid:item:metadata. Vanilla entries may omit the minecraft namespace." })
+    @Config.DefaultStringList({ "minecraft:wooden_sword", "minecraft:stone_sword", "minecraft:iron_sword",
+        "minecraft:golden_sword", "minecraft:diamond_sword", "uraltezauber:spectral_sword" })
+    public static String[] imbueWeaponSwordWhitelist = { "minecraft:wooden_sword", "minecraft:stone_sword",
+        "minecraft:iron_sword", "minecraft:golden_sword", "minecraft:diamond_sword", "uraltezauber:spectral_sword" };
+
+    @Config.Comment({ "Registry names which Imbue Weapon may treat as bows.",
+        "Use modid:item or modid:item:metadata. Vanilla entries may omit the minecraft namespace." })
+    @Config.DefaultStringList({ "minecraft:bow", "uraltezauber:spectral_bow" })
+    public static String[] imbueWeaponBowWhitelist = { "minecraft:bow", "uraltezauber:spectral_bow" };
+
+    @Config.Comment("Numeric enchantment ID reserved for Imbue Weapon's temporary sword bonus.")
+    @Config.DefaultInt(180)
+    @Config.RangeInt(min = 63, max = 255)
+    @Config.RequiresMcRestart
+    public static int magicSwordEnchantmentId = 180;
+
+    @Config.Comment("Numeric enchantment ID reserved for Imbue Weapon's temporary bow bonus.")
+    @Config.DefaultInt(181)
+    @Config.RangeInt(min = 63, max = 255)
+    @Config.RequiresMcRestart
+    public static int magicBowEnchantmentId = 181;
+
     @Config.Comment("Enable the Ancient Compass transportation charm and its four remembered destinations.")
     @Config.DefaultBoolean(true)
     public static boolean enableAncientCompass = true;

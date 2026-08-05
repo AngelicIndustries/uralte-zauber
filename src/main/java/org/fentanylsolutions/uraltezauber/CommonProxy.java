@@ -28,6 +28,8 @@ import org.fentanylsolutions.uraltezauber.common.effect.FearEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.FrostEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.MindTrickEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.ModPotions;
+import org.fentanylsolutions.uraltezauber.common.enchantment.ImbuementEventHandler;
+import org.fentanylsolutions.uraltezauber.common.enchantment.ModEnchantments;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityBubbleEventHandler;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebolt;
@@ -91,6 +93,7 @@ public class CommonProxy {
         BuiltInWandUpgrades.register();
         BuiltInMetamorphoses.register();
         ModPotions.register();
+        ModEnchantments.register();
         ModItems.register();
         ModBlocks.register();
         ModRecipes.register();
@@ -122,6 +125,7 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(FrozenEntityEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(EntityBubbleEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(ConjuredItemEventHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(ImbuementEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(SummonedCreatureEventHandler.INSTANCE);
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
@@ -132,6 +136,9 @@ public class CommonProxy {
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(ConjuredItemEventHandler.INSTANCE);
+        cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(ImbuementEventHandler.INSTANCE);
     }
 
     public void postInit(FMLPostInitializationEvent event) {}

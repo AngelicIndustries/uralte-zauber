@@ -159,6 +159,12 @@
       "uraltezauber:conjure"
     ]
   },
+  "spell.imbue_weapon": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:buff"
+    ]
+  },
   "spell.conjure_sword": {
     "category": "player",
     "sounds": [
