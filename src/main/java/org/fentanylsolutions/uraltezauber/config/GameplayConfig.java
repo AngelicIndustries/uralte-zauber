@@ -56,6 +56,12 @@ public final class GameplayConfig {
     @Config.DefaultBoolean(true)
     public static boolean dispenserBlockDamage = true;
 
+    @Config.Comment({ "Maximum path nodes Clairvoyance may examine during one cast.",
+        "Higher values can solve more complicated routes but spend more time on the server tick." })
+    @Config.DefaultInt(5000)
+    @Config.RangeInt(min = 200, max = 50000)
+    public static int clairvoyancePathNodeBudget = 5000;
+
     @Config.Comment("Replace vanilla Blaze and Ghast fireballs with Wizardry-style magic fireballs.")
     @Config.DefaultBoolean(true)
     @Config.RequiresWorldRestart

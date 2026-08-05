@@ -60,6 +60,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.ThunderboltEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.TransportationEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.TransportationStoneEffects;
 import org.fentanylsolutions.uraltezauber.client.render.BanishBlinkEffect;
+import org.fentanylsolutions.uraltezauber.client.render.ClairvoyancePathEffects;
 import org.fentanylsolutions.uraltezauber.client.render.FirebombShockwaves;
 import org.fentanylsolutions.uraltezauber.client.render.FrozenEntityRenderHandler;
 import org.fentanylsolutions.uraltezauber.client.render.MagicLightHighlights;
@@ -89,6 +90,7 @@ import org.fentanylsolutions.uraltezauber.client.render.WandCastingDiagnostics;
 import org.fentanylsolutions.uraltezauber.client.render.WandCrystalMaskTexture;
 import org.fentanylsolutions.uraltezauber.client.render.WandHelixPreview;
 import org.fentanylsolutions.uraltezauber.client.render.WandHelixTuning;
+import org.fentanylsolutions.uraltezauber.common.clairvoyance.ClairvoyancePath;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityBubble;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityConjuredArrow;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
@@ -174,6 +176,7 @@ public class ClientProxy extends CommonProxy {
         FirebombShockwaves.init();
         BanishBlinkEffect.init();
         SixthSenseOverlay.init();
+        ClairvoyancePathEffects.init();
         FMLCommonHandler.instance()
             .bus()
             .register(ClientConnectionEvents.INSTANCE);
@@ -670,6 +673,12 @@ public class ClientProxy extends CommonProxy {
     public void handleTransportationEffect(int x, int y, int z, int dismountEntityId) {
         Minecraft.getMinecraft()
             .func_152344_a(() -> TransportationEffects.spawn(x, y, z, dismountEntityId));
+    }
+
+    @Override
+    public void handleClairvoyancePath(ClairvoyancePath path, int durationTicks) {
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> ClairvoyancePathEffects.spawn(path, durationTicks));
     }
 
     @Override

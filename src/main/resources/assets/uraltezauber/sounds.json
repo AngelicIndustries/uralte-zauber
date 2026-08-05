@@ -177,6 +177,12 @@
       "uraltezauber:force"
     ]
   },
+  "spell.clairvoyance": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:conjure"
+    ]
+  },
   "entity.force_arrow.hit": {
     "category": "neutral",
     "sounds": [

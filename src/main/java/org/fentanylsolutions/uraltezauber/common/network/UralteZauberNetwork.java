@@ -13,6 +13,7 @@ import net.minecraft.util.ResourceLocation;
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
 import org.fentanylsolutions.uraltezauber.api.transportation.TransportationDestination;
+import org.fentanylsolutions.uraltezauber.common.clairvoyance.ClairvoyancePath;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
@@ -109,6 +110,11 @@ public final class UralteZauberNetwork {
             PacketFrozenEntityState.Handler.class,
             PacketFrozenEntityState.class,
             NetworkProtocol.FROZEN_ENTITY_STATE_PACKET_ID,
+            Side.CLIENT);
+        CHANNEL.registerMessage(
+            PacketClairvoyancePath.Handler.class,
+            PacketClairvoyancePath.class,
+            NetworkProtocol.CLAIRVOYANCE_PATH_PACKET_ID,
             Side.CLIENT);
         FMLCommonHandler.instance()
             .bus()
@@ -214,6 +220,13 @@ public final class UralteZauberNetwork {
     public static void sendTransportationEffect(TransportationDestination destination, int dismountEntityId) {
         CHANNEL
             .sendToDimension(new PacketTransportationEffect(destination, dismountEntityId), destination.getDimension());
+    }
+
+    public static void sendClairvoyancePath(EntityPlayerMP player, ClairvoyancePath path, int durationTicks) {
+        if (player == null || path == null || player.worldObj == null || player.worldObj.isRemote) {
+            return;
+        }
+        CHANNEL.sendTo(new PacketClairvoyancePath(path, durationTicks), player);
     }
 
     public static void syncFrozenEntity(EntityLivingBase entity) {

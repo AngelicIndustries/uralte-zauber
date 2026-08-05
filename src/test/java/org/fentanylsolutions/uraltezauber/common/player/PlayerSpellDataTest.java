@@ -27,6 +27,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellType;
 import org.fentanylsolutions.uraltezauber.api.spell.property.SpellProperties;
 import org.fentanylsolutions.uraltezauber.api.transportation.TransportationDestination;
+import org.fentanylsolutions.uraltezauber.common.clairvoyance.ClairvoyanceTarget;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 import org.junit.Test;
@@ -161,6 +162,41 @@ public class PlayerSpellDataTest {
             Collections.singletonList(new TransportationDestination(7, 12, 64, -18)),
             data.getTransportationDestinations());
         assertNull(data.getActiveSpiritWolfId());
+    }
+
+    @Test
+    public void clairvoyanceTargetIsSparsePersistentValidatedAndDurable() {
+        PlayerSpellData source = new PlayerSpellData();
+        assertNull(source.getClairvoyanceTarget());
+        assertFalse(
+            source.writePersistentData()
+                .hasKey("clairvoyanceTarget", NBT.TAG_COMPOUND));
+
+        ClairvoyanceTarget target = new ClairvoyanceTarget(-1, 120, 73, -45);
+        assertTrue(source.setClairvoyanceTarget(target));
+        assertFalse(source.setClairvoyanceTarget(target));
+        NBTTagCompound persisted = source.writePersistentData();
+        assertTrue(persisted.hasKey("clairvoyanceTarget", NBT.TAG_COMPOUND));
+
+        PlayerSpellData decoded = new PlayerSpellData();
+        decoded.readPersistentData(persisted, snapshot(2));
+        assertEquals(target, decoded.getClairvoyanceTarget());
+
+        PlayerSpellData clone = new PlayerSpellData();
+        clone.copyDurableFrom(decoded);
+        assertEquals(target, clone.getClairvoyanceTarget());
+
+        persisted.setInteger("version", 4);
+        PlayerSpellData versionFour = new PlayerSpellData();
+        versionFour.readPersistentData(persisted, snapshot(2));
+        assertNull(versionFour.getClairvoyanceTarget());
+
+        persisted.setInteger("version", PlayerSpellData.DATA_VERSION);
+        persisted.getCompoundTag("clairvoyanceTarget")
+            .setInteger("y", 256);
+        PlayerSpellData invalid = new PlayerSpellData();
+        invalid.readPersistentData(persisted, snapshot(2));
+        assertNull(invalid.getClairvoyanceTarget());
     }
 
     @Test

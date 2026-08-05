@@ -21,9 +21,11 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastResult;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
+import org.fentanylsolutions.uraltezauber.common.clairvoyance.ClairvoyanceTargeting;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellTranslations;
 import org.fentanylsolutions.uraltezauber.common.world.SpellGlyphData;
 
@@ -87,6 +89,13 @@ public final class ItemSpellScroll extends Item implements SpellScrollItem {
             }
         }
         return !continuous ? PlayerHandCompat.markClientInteraction(stack, world.isRemote) : stack;
+    }
+
+    @Override
+    public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side,
+        float hitX, float hitY, float hitZ) {
+        return player.isSneaking() && SpellIds.CLAIRVOYANCE.equals(getSpellId(stack))
+            && ClairvoyanceTargeting.remember(player, world, x, y, z, side);
     }
 
     @Override

@@ -25,6 +25,7 @@ import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellSnapshot;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.api.transportation.TransportationDestination;
+import org.fentanylsolutions.uraltezauber.common.clairvoyance.ClairvoyanceTarget;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
@@ -35,7 +36,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     public static final String IDENTIFIER = UralteZauber.MODID + ":player_data";
 
     static final String NBT_KEY = "UralteZauberPlayer";
-    public static final int DATA_VERSION = 4;
+    public static final int DATA_VERSION = 5;
     static final int RECENT_SPELL_LIMIT = 5;
     static final int ALLY_LIMIT = 1024;
     public static final int TRANSPORTATION_DESTINATION_LIMIT = 4;
@@ -45,6 +46,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private static final int RECENT_SPELL_DATA_VERSION = 2;
     private static final int TRANSPORTATION_DATA_VERSION = 3;
     private static final int SPIRIT_WOLF_DATA_VERSION = 4;
+    private static final int CLAIRVOYANCE_DATA_VERSION = 5;
     private static final String VERSION_KEY = "version";
     private static final String DISCOVERED_KEY = "discovered";
     private static final String ALLIES_KEY = "allies";
@@ -63,6 +65,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private static final String DESTINATION_Y_KEY = "y";
     private static final String DESTINATION_Z_KEY = "z";
     private static final String ACTIVE_SPIRIT_WOLF_KEY = "activeSpiritWolf";
+    private static final String CLAIRVOYANCE_TARGET_KEY = "clairvoyanceTarget";
 
     private final Set<ResourceLocation> discoveredSpells = new LinkedHashSet<>();
     private final Set<UUID> allies = new LinkedHashSet<>();
@@ -76,6 +79,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private int scrollCooldownTicks;
     private int transportationCountdown;
     private UUID activeSpiritWolfId;
+    private ClairvoyanceTarget clairvoyanceTarget;
 
     public static void register(EntityPlayer player) {
         if (get(player) == null) {
@@ -337,6 +341,18 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         return Objects.equals(activeSpiritWolfId, wolfId) && setActiveSpiritWolfId(null);
     }
 
+    public ClairvoyanceTarget getClairvoyanceTarget() {
+        return clairvoyanceTarget;
+    }
+
+    public boolean setClairvoyanceTarget(ClairvoyanceTarget target) {
+        Objects.requireNonNull(target, "target");
+        boolean changed = !target.equals(clairvoyanceTarget);
+        clairvoyanceTarget = target;
+        syncIfChanged(changed);
+        return changed;
+    }
+
     public int getTransportationCountdown() {
         return transportationCountdown;
     }
@@ -404,6 +420,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         transportationDestinations.addAll(source.transportationDestinations);
         highestTierReached = source.highestTierReached;
         activeSpiritWolfId = source.activeSpiritWolfId;
+        clairvoyanceTarget = source.clairvoyanceTarget;
     }
 
     NBTTagCompound writePersistentData() {
@@ -421,6 +438,14 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
             wolf.setLong(UUID_MOST_KEY, activeSpiritWolfId.getMostSignificantBits());
             wolf.setLong(UUID_LEAST_KEY, activeSpiritWolfId.getLeastSignificantBits());
             data.setTag(ACTIVE_SPIRIT_WOLF_KEY, wolf);
+        }
+        if (clairvoyanceTarget != null) {
+            NBTTagCompound target = new NBTTagCompound();
+            target.setInteger(DESTINATION_DIMENSION_KEY, clairvoyanceTarget.dimension());
+            target.setInteger(DESTINATION_X_KEY, clairvoyanceTarget.x());
+            target.setInteger(DESTINATION_Y_KEY, clairvoyanceTarget.y());
+            target.setInteger(DESTINATION_Z_KEY, clairvoyanceTarget.z());
+            data.setTag(CLAIRVOYANCE_TARGET_KEY, target);
         }
         return data;
     }
@@ -461,6 +486,15 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
                 activeSpiritWolfId = wolfId;
             }
         }
+        if (version >= CLAIRVOYANCE_DATA_VERSION && data.hasKey(CLAIRVOYANCE_TARGET_KEY, NBT.TAG_COMPOUND)) {
+            NBTTagCompound target = data.getCompoundTag(CLAIRVOYANCE_TARGET_KEY);
+            int x = target.getInteger(DESTINATION_X_KEY);
+            int y = target.getInteger(DESTINATION_Y_KEY);
+            int z = target.getInteger(DESTINATION_Z_KEY);
+            if (ClairvoyanceTarget.isValid(x, y, z)) {
+                clairvoyanceTarget = new ClairvoyanceTarget(target.getInteger(DESTINATION_DIMENSION_KEY), x, y, z);
+            }
+        }
     }
 
     public void readSyncData(NBTTagCompound data, SpellSnapshot spells) {
@@ -484,6 +518,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         scrollCooldownTicks = 0;
         transportationCountdown = 0;
         activeSpiritWolfId = null;
+        clairvoyanceTarget = null;
     }
 
     void clearTransientState() {

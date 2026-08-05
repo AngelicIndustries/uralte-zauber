@@ -22,10 +22,12 @@ import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.api.wand.WandUpgradeData;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
+import org.fentanylsolutions.uraltezauber.common.clairvoyance.ClairvoyanceTargeting;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicConstruct;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellTranslations;
 import org.fentanylsolutions.uraltezauber.common.wand.WandProgression;
 import org.fentanylsolutions.uraltezauber.common.wand.WandUpgradeEffects;
@@ -71,6 +73,10 @@ abstract class ItemWizardWand extends Item implements WandItem {
     @Override
     public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side,
         float hitX, float hitY, float hitZ) {
+        if (player.isSneaking()
+            && SpellIds.CLAIRVOYANCE.equals(WandData.getSelectedSpell(stack, getSpellSlotCount(stack)))) {
+            return ClairvoyanceTargeting.remember(player, world, x, y, z, side);
+        }
         return player.isSneaking() && EntityMagicConstruct.dispelOwnedAt(player, world, x + hitX, y + hitY, z + hitZ);
     }
 

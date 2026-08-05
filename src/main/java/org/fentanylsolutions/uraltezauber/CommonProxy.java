@@ -17,6 +17,7 @@ import org.fentanylsolutions.uraltezauber.common.block.ModBlocks;
 import org.fentanylsolutions.uraltezauber.common.casting.ContinuousSpellSessions;
 import org.fentanylsolutions.uraltezauber.common.casting.DispenserCasting;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
+import org.fentanylsolutions.uraltezauber.common.clairvoyance.ClairvoyancePath;
 import org.fentanylsolutions.uraltezauber.common.command.CommandCastSpell;
 import org.fentanylsolutions.uraltezauber.common.command.CommandDiscoverSpell;
 import org.fentanylsolutions.uraltezauber.common.command.CommandSpellBook;
@@ -219,6 +220,8 @@ public class CommonProxy {
         int[] secondaryTargetIds) {}
 
     public void handleTransportationEffect(int x, int y, int z, int dismountEntityId) {}
+
+    public void handleClairvoyancePath(ClairvoyancePath path, int durationTicks) {}
 
     public void handleContinuousCastState(int casterEntityId, ResourceLocation spellId, boolean casting) {}
 
