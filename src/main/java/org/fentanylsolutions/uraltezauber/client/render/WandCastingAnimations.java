@@ -73,6 +73,9 @@ public final class WandCastingAnimations {
             case THRUST -> thrust(model, arm, player, right);
             case IMBUE -> imbue(model, arm, player, hand, right, elapsed);
             case GRAPPLE -> point(player, arm, right, partialTicks);
+            case BLOCK -> {
+                // Vanilla's EnumAction.block pose is supplied by the wand/scroll.
+            }
             case NONE -> {
                 // Handled above; retained to keep the switch exhaustive.
             }

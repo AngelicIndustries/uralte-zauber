@@ -12,7 +12,8 @@ public enum SpellCastingAction {
     SUMMON,
     THRUST,
     IMBUE,
-    GRAPPLE;
+    GRAPPLE,
+    BLOCK;
 
     public String getSerializedName() {
         return name().toLowerCase(Locale.ROOT);

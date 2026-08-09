@@ -12,6 +12,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellSnapshot;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellType;
 import org.fentanylsolutions.uraltezauber.api.spell.property.SpellPropertyRegistry;
 import org.junit.Assert;
 import org.junit.Rule;
@@ -27,7 +28,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(57, snapshot.size());
+        Assert.assertEquals(58, snapshot.size());
         SpellDefinition magicMissile = snapshot.require(id("magic_missile"));
         Assert.assertEquals(SpellTier.NOVICE, magicMissile.getTier());
         Assert.assertEquals(SpellElement.MAGIC, magicMissile.getElement());
@@ -948,6 +949,22 @@ public class SpellDataLoaderTest {
         Assert.assertFalse(imbueWeapon.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(imbueWeapon.isAvailableFrom(SpellAvailability.COMMANDS));
 
+        SpellDefinition shield = snapshot.require(id("shield"));
+        Assert.assertEquals(SpellTier.APPRENTICE, shield.getTier());
+        Assert.assertEquals(SpellElement.HEALING, shield.getElement());
+        Assert.assertEquals(SpellType.DEFENCE, shield.getType());
+        Assert.assertEquals(SpellCastingAction.BLOCK, shield.getCastingAction());
+        Assert.assertEquals(5, shield.getManaCost());
+        Assert.assertEquals(0, shield.getChargeUpTicks());
+        Assert.assertEquals(0, shield.getCooldownTicks());
+        Assert.assertEquals(
+            Integer.valueOf(0),
+            shield.getBaseProperties()
+                .require(BuiltInSpellProperties.EFFECT_STRENGTH));
+        Assert.assertTrue(shield.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertTrue(shield.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertTrue(shield.isAvailableFrom(SpellAvailability.COMMANDS));
+
         SpellDefinition summonSnowGolem = snapshot.require(id("summon_snow_golem"));
         Assert.assertEquals(SpellTier.APPRENTICE, summonSnowGolem.getTier());
         Assert.assertEquals(SpellElement.ICE, summonSnowGolem.getElement());
@@ -973,7 +990,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("fff98043538185cc9776989913123b28a7e9259de5d5baf49106d94fccde500e", first.getHash());
+        Assert.assertEquals("1256fbc0d02a8b2f68e22ccffce15b54ef079f52b9997f461d5307775d4152ef", first.getHash());
     }
 
     @Test

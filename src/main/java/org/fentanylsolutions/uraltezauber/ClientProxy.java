@@ -83,6 +83,7 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderSkeletonMinion;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSnowGolemMinion;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSpiritWolf;
 import org.fentanylsolutions.uraltezauber.client.render.RenderZombieMinion;
+import org.fentanylsolutions.uraltezauber.client.render.ShieldRenderHandler;
 import org.fentanylsolutions.uraltezauber.client.render.SixthSenseOverlay;
 import org.fentanylsolutions.uraltezauber.client.render.SpectralItemEffects;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenchRenderer;
@@ -111,6 +112,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityPocketFurnace;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityPocketWorkbench;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityPoisonBomb;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityShield;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySkeletonMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySkeletonMinionArrow;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySmokeBomb;
@@ -180,6 +182,7 @@ public class ClientProxy extends CommonProxy {
         BanishBlinkEffect.init();
         SixthSenseOverlay.init();
         ClairvoyancePathEffects.init();
+        ShieldRenderHandler.init();
         FMLCommonHandler.instance()
             .bus()
             .register(ClientConnectionEvents.INSTANCE);
@@ -227,6 +230,7 @@ public class ClientProxy extends CommonProxy {
             new RenderSigil(new ResourceLocation(UralteZauber.MODID, "textures/entity/lightning_sigil.png"), 0.6F));
         RenderingRegistry.registerEntityRenderingHandler(EntityPocketFurnace.class, new RenderPocketFurnace());
         RenderingRegistry.registerEntityRenderingHandler(EntityPocketWorkbench.class, new RenderPocketWorkbench());
+        RenderingRegistry.registerEntityRenderingHandler(EntityShield.class, new RenderBlank());
         RenderingRegistry.registerEntityRenderingHandler(
             EntityFirebolt.class,
             new RenderMagicProjectile(

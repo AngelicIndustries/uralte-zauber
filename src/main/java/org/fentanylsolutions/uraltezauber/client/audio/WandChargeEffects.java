@@ -116,6 +116,17 @@ public final class WandChargeEffects {
         if (spellId == null) {
             return;
         }
+        boolean confirmedContinuousUse = player != null && held != null
+            && SpellCasting.isContinuousSpell(spellId)
+            && ContinuousSpellSounds.INSTANCE.isCasting(player.getEntityId(), spellId)
+            && PlayerHandCompat.isHeld(player, held)
+            && minecraft.gameSettings.keyBindUseItem.getIsKeyPressed();
+        if (confirmedContinuousUse && (!player.isUsingItem() || !sameItem(player.getItemInUse(), held))) {
+            // A mana update replaces the client-side ItemStack even though the
+            // server is still casting. 1.7 then clears EnumAction.block on the
+            // stale reference, which periodically snaps Shield back to idle.
+            player.setItemInUse(held, held.getMaxItemUseDuration());
+        }
         if (player == null || held == null
             || !(held.getItem() instanceof WandItem)
             || !player.isUsingItem()

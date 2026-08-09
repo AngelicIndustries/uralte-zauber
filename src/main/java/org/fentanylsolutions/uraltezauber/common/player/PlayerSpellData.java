@@ -78,6 +78,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private int activeTicks;
     private int scrollCooldownTicks;
     private int transportationCountdown;
+    private int activeShieldId = -1;
     private UUID activeSpiritWolfId;
     private ClairvoyanceTarget clairvoyanceTarget;
 
@@ -386,6 +387,23 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         return activeTicks;
     }
 
+    public int getActiveShieldId() {
+        return activeShieldId;
+    }
+
+    public void setActiveShieldId(int entityId) {
+        if (entityId <= 0) {
+            throw new IllegalArgumentException("Active shield entity ID must be positive");
+        }
+        activeShieldId = entityId;
+    }
+
+    public void clearActiveShieldId(int entityId) {
+        if (activeShieldId == entityId) {
+            activeShieldId = -1;
+        }
+    }
+
     public void startContinuousCast(ResourceLocation spellId) {
         requireKnownSpell(spellId);
         activeSpell = spellId;
@@ -517,6 +535,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         activeTicks = 0;
         scrollCooldownTicks = 0;
         transportationCountdown = 0;
+        activeShieldId = -1;
         activeSpiritWolfId = null;
         clairvoyanceTarget = null;
     }
@@ -524,6 +543,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     void clearTransientState() {
         activeSpell = null;
         activeTicks = 0;
+        activeShieldId = -1;
     }
 
     private void requireKnownSpell(ResourceLocation spellId) {

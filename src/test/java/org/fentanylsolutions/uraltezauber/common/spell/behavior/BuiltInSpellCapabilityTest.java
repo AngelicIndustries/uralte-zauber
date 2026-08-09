@@ -40,7 +40,8 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.CONJURE_BOW,
             SpellIds.CLAIRVOYANCE,
             SpellIds.POCKET_WORKBENCH,
-            SpellIds.IMBUE_WEAPON));
+            SpellIds.IMBUE_WEAPON,
+            SpellIds.SHIELD));
     private static final Set<ResourceLocation> DISPENSER_UNSUPPORTED = new HashSet<>(
         Arrays.asList(
             SpellIds.LEAP,
@@ -54,7 +55,8 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.CONJURE_BOW,
             SpellIds.CLAIRVOYANCE,
             SpellIds.POCKET_WORKBENCH,
-            SpellIds.IMBUE_WEAPON));
+            SpellIds.IMBUE_WEAPON,
+            SpellIds.SHIELD));
     private static final Set<ResourceLocation> NPC_UNSUPPORTED = new HashSet<>(
         Arrays.asList(
             SpellIds.SNOWBALL,
@@ -71,7 +73,8 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.CONJURE_BOW,
             SpellIds.CLAIRVOYANCE,
             SpellIds.POCKET_WORKBENCH,
-            SpellIds.IMBUE_WEAPON));
+            SpellIds.IMBUE_WEAPON,
+            SpellIds.SHIELD));
 
     @Test
     public void implementedSpellsMatchOfficialNpcAndDispenserFamilies() {
@@ -157,6 +160,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.CLAIRVOYANCE, new ClairvoyanceBehavior());
         behaviors.put(SpellIds.POCKET_WORKBENCH, new PocketWorkbenchBehavior());
         behaviors.put(SpellIds.IMBUE_WEAPON, new ImbueWeaponBehavior());
+        behaviors.put(SpellIds.SHIELD, new ShieldBehavior());
         return behaviors;
     }
 

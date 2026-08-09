@@ -96,7 +96,8 @@ abstract class ItemWizardWand extends Item implements WandItem {
 
     @Override
     public EnumAction getItemUseAction(ItemStack stack) {
-        return EnumAction.none;
+        return SpellIds.SHIELD.equals(WandData.getSelectedSpell(stack, getSpellSlotCount(stack))) ? EnumAction.block
+            : EnumAction.none;
     }
 
     @Override

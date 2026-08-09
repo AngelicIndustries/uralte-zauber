@@ -35,6 +35,7 @@ public final class ModEntities {
     private static final int CONJURED_ARROW_ID = 24;
     private static final int FORCE_ARROW_ID = 25;
     private static final int POCKET_WORKBENCH_ID = 26;
+    private static final int SHIELD_ID = 27;
 
     public static void register() {
         EntityRegistry.registerModEntity(
@@ -234,6 +235,7 @@ public final class ModEntities {
             160,
             3,
             false);
+        EntityRegistry.registerModEntity(EntityShield.class, "shield", SHIELD_ID, UralteZauber.MODID, 160, 2, true);
     }
 
     private ModEntities() {}

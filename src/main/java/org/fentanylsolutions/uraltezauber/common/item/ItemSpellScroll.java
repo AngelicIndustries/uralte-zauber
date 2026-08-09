@@ -122,7 +122,7 @@ public final class ItemSpellScroll extends Item implements SpellScrollItem {
 
     @Override
     public EnumAction getItemUseAction(ItemStack stack) {
-        return EnumAction.none;
+        return SpellIds.SHIELD.equals(getSpellId(stack)) ? EnumAction.block : EnumAction.none;
     }
 
     @Override

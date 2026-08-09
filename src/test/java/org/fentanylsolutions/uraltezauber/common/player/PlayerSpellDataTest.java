@@ -119,6 +119,31 @@ public class PlayerSpellDataTest {
     }
 
     @Test
+    public void activeShieldReferenceIsTransientAndConditionallyCleared() {
+        PlayerSpellData data = new PlayerSpellData();
+
+        assertEquals(-1, data.getActiveShieldId());
+        data.setActiveShieldId(42);
+        assertEquals(42, data.getActiveShieldId());
+        data.clearActiveShieldId(41);
+        assertEquals(42, data.getActiveShieldId());
+        data.clearActiveShieldId(42);
+        assertEquals(-1, data.getActiveShieldId());
+
+        data.setActiveShieldId(73);
+        data.clearTransientState();
+        assertEquals(-1, data.getActiveShieldId());
+        assertFalse(
+            data.writePersistentData()
+                .hasKey("activeShield"));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void activeShieldRejectsInvalidEntityIds() {
+        new PlayerSpellData().setActiveShieldId(0);
+    }
+
+    @Test
     public void activeSpiritWolfIsOneSparseConditionalReference() {
         UUID firstWolf = UUID.fromString("b7802eb8-4a88-481e-9fb2-75924c2bb0be");
         UUID otherWolf = UUID.fromString("233821da-a8d8-4a7a-9247-04200a36dcdf");

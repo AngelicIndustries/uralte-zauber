@@ -625,5 +625,30 @@
     "sounds": [
       "uraltezauber:heal"
     ]
+  },
+  "spell.shield.start": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:small_aura_start"
+    ]
+  },
+  "spell.shield.loop": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:small_aura_loop"
+    ]
+  },
+  "spell.shield.end": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:small_aura_end"
+    ]
+  },
+  "entity.shield.deflect": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:effect1",
+      "uraltezauber:effect2"
+    ]
   }
 }
