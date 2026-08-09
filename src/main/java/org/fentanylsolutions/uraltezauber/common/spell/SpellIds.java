@@ -67,6 +67,7 @@ public final class SpellIds {
     public static final ResourceLocation POCKET_WORKBENCH = id("pocket_workbench");
     public static final ResourceLocation IMBUE_WEAPON = id("imbue_weapon");
     public static final ResourceLocation SHIELD = id("shield");
+    public static final ResourceLocation REPLENISH_HUNGER = id("replenish_hunger");
     public static final ResourceLocation NONE = WandData.EMPTY_SPELL;
 
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");

@@ -28,7 +28,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(58, snapshot.size());
+        Assert.assertEquals(59, snapshot.size());
         SpellDefinition magicMissile = snapshot.require(id("magic_missile"));
         Assert.assertEquals(SpellTier.NOVICE, magicMissile.getTier());
         Assert.assertEquals(SpellElement.MAGIC, magicMissile.getElement());
@@ -965,6 +965,26 @@ public class SpellDataLoaderTest {
         Assert.assertTrue(shield.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(shield.isAvailableFrom(SpellAvailability.COMMANDS));
 
+        SpellDefinition replenishHunger = snapshot.require(id("replenish_hunger"));
+        Assert.assertEquals(SpellTier.APPRENTICE, replenishHunger.getTier());
+        Assert.assertEquals(SpellElement.HEALING, replenishHunger.getElement());
+        Assert.assertEquals(SpellType.BUFF, replenishHunger.getType());
+        Assert.assertEquals(SpellCastingAction.POINT_UP, replenishHunger.getCastingAction());
+        Assert.assertEquals(10, replenishHunger.getManaCost());
+        Assert.assertEquals(0, replenishHunger.getChargeUpTicks());
+        Assert.assertEquals(30, replenishHunger.getCooldownTicks());
+        Assert.assertEquals(
+            Integer.valueOf(6),
+            replenishHunger.getBaseProperties()
+                .require(BuiltInSpellProperties.HUNGER_POINTS));
+        Assert.assertEquals(
+            Double.valueOf(0.1),
+            replenishHunger.getBaseProperties()
+                .require(BuiltInSpellProperties.SATURATION_MODIFIER));
+        Assert.assertTrue(replenishHunger.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertTrue(replenishHunger.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertTrue(replenishHunger.isAvailableFrom(SpellAvailability.COMMANDS));
+
         SpellDefinition summonSnowGolem = snapshot.require(id("summon_snow_golem"));
         Assert.assertEquals(SpellTier.APPRENTICE, summonSnowGolem.getTier());
         Assert.assertEquals(SpellElement.ICE, summonSnowGolem.getElement());
@@ -990,7 +1010,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("1256fbc0d02a8b2f68e22ccffce15b54ef079f52b9997f461d5307775d4152ef", first.getHash());
+        Assert.assertEquals("0d083fe3326fcca5badcdf4f1b3bce55a7afdeda6ff8f25e2e0a4e7a296e18cf", first.getHash());
     }
 
     @Test

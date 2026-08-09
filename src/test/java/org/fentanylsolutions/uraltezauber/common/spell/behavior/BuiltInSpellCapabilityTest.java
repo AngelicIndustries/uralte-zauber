@@ -41,7 +41,8 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.CLAIRVOYANCE,
             SpellIds.POCKET_WORKBENCH,
             SpellIds.IMBUE_WEAPON,
-            SpellIds.SHIELD));
+            SpellIds.SHIELD,
+            SpellIds.REPLENISH_HUNGER));
     private static final Set<ResourceLocation> DISPENSER_UNSUPPORTED = new HashSet<>(
         Arrays.asList(
             SpellIds.LEAP,
@@ -56,7 +57,8 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.CLAIRVOYANCE,
             SpellIds.POCKET_WORKBENCH,
             SpellIds.IMBUE_WEAPON,
-            SpellIds.SHIELD));
+            SpellIds.SHIELD,
+            SpellIds.REPLENISH_HUNGER));
     private static final Set<ResourceLocation> NPC_UNSUPPORTED = new HashSet<>(
         Arrays.asList(
             SpellIds.SNOWBALL,
@@ -74,7 +76,8 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.CLAIRVOYANCE,
             SpellIds.POCKET_WORKBENCH,
             SpellIds.IMBUE_WEAPON,
-            SpellIds.SHIELD));
+            SpellIds.SHIELD,
+            SpellIds.REPLENISH_HUNGER));
 
     @Test
     public void implementedSpellsMatchOfficialNpcAndDispenserFamilies() {
@@ -161,6 +164,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.POCKET_WORKBENCH, new PocketWorkbenchBehavior());
         behaviors.put(SpellIds.IMBUE_WEAPON, new ImbueWeaponBehavior());
         behaviors.put(SpellIds.SHIELD, new ShieldBehavior());
+        behaviors.put(SpellIds.REPLENISH_HUNGER, new ReplenishHungerBehavior());
         return behaviors;
     }
 

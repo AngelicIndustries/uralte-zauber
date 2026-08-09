@@ -63,6 +63,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.POCKET_WORKBENCH, new PocketWorkbenchBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.IMBUE_WEAPON, new ImbueWeaponBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.SHIELD, new ShieldBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.REPLENISH_HUNGER, new ReplenishHungerBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

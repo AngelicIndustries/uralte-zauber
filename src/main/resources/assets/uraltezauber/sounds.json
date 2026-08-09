@@ -650,5 +650,11 @@
       "uraltezauber:effect1",
       "uraltezauber:effect2"
     ]
+  },
+  "spell.replenish_hunger": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:heal"
+    ]
   }
 }
