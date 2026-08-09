@@ -12,12 +12,19 @@ import cpw.mods.fml.relauncher.SideOnly;
 public final class EntityHealBuffFX extends Entity {
 
     public static final int LIFETIME = 15;
+    public static final float DEFAULT_RADIUS = 0.6F;
+    public static final float DEFAULT_HALF_HEIGHT = 0.42F;
     private static final int FULL_BRIGHTNESS = 0xF000F0;
-    private static final double RISE_SPEED = 0.162;
+    private static final double DEFAULT_RISE_SPEED = 0.162;
+    private static final float MAX_RADIUS = 4;
+    private static final float MAX_HALF_HEIGHT = 1.25F;
 
     private final EntityLivingBase target;
     private final boolean mirrored;
     private final int customColor;
+    private final float radius;
+    private final float halfHeight;
+    private final double riseSpeed;
 
     public EntityHealBuffFX(World world, EntityLivingBase target) {
         this(world, target, -1);
@@ -28,6 +35,11 @@ public final class EntityHealBuffFX extends Entity {
         this.target = target;
         this.customColor = customColor;
         mirrored = rand.nextBoolean();
+        double targetWidth = Math.max(target.boundingBox.maxX - target.boundingBox.minX, target.width);
+        double targetHeight = Math.max(target.boundingBox.maxY - target.boundingBox.minY, target.height);
+        radius = (float) Math.max(DEFAULT_RADIUS, Math.min(MAX_RADIUS, targetWidth * 0.65));
+        halfHeight = (float) Math.max(DEFAULT_HALF_HEIGHT, Math.min(MAX_HALF_HEIGHT, targetHeight * 0.22));
+        riseSpeed = Math.max(DEFAULT_RISE_SPEED, (targetHeight + halfHeight) / LIFETIME);
         ignoreFrustumCheck = true;
         setSize(0, 0);
         setPosition(target.posX, target.boundingBox.minY, target.posZ);
@@ -38,6 +50,9 @@ public final class EntityHealBuffFX extends Entity {
         target = null;
         this.customColor = customColor;
         mirrored = rand.nextBoolean();
+        radius = DEFAULT_RADIUS;
+        halfHeight = DEFAULT_HALF_HEIGHT;
+        riseSpeed = DEFAULT_RISE_SPEED;
         ignoreFrustumCheck = true;
         setSize(0, 0);
         setPosition(x, y, z);
@@ -51,9 +66,9 @@ public final class EntityHealBuffFX extends Entity {
             return;
         }
         if (target != null && target.isEntityAlive()) {
-            setPosition(target.posX, target.boundingBox.minY + ticksExisted * RISE_SPEED, target.posZ);
+            setPosition(target.posX, target.boundingBox.minY + ticksExisted * riseSpeed, target.posZ);
         } else {
-            setPosition(posX, posY + RISE_SPEED, posZ);
+            setPosition(posX, posY + riseSpeed, posZ);
         }
     }
 
@@ -63,6 +78,14 @@ public final class EntityHealBuffFX extends Entity {
 
     public int getCustomColor() {
         return customColor;
+    }
+
+    public float getRadius() {
+        return radius;
+    }
+
+    public float getHalfHeight() {
+        return halfHeight;
     }
 
     @Override

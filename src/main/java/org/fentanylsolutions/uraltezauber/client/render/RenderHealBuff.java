@@ -21,8 +21,6 @@ public final class RenderHealBuff extends Render {
     private static final ResourceLocation TEXTURE = new ResourceLocation(
         UralteZauber.MODID,
         "textures/particle/buff.png");
-    private static final float RADIUS = 0.6F;
-    private static final float HALF_HEIGHT = 0.42F;
     private static final float HALO_SCALE = 1.08F;
     private static final float CORE_SCALE = 0.985F;
 
@@ -83,6 +81,8 @@ public final class RenderHealBuff extends Render {
         float lowerV = 0.875F - 0.125F * MathHelper.floor_float(progress * 8 - 0.000001F);
         float upperV = lowerV + 0.125F;
         float visibleAlpha = Math.max(0, alpha);
+        float radius = effect.getRadius();
+        float halfHeight = effect.getHalfHeight();
 
         if (effect.getCustomColor() >= 0) {
             float red = (effect.getCustomColor() >> 16 & 255) / 255F;
@@ -92,19 +92,19 @@ public final class RenderHealBuff extends Render {
                 effect,
                 lowerV,
                 upperV,
-                RADIUS * HALO_SCALE,
-                HALF_HEIGHT * HALO_SCALE,
+                radius * HALO_SCALE,
+                halfHeight * HALO_SCALE,
                 red * 0.65F,
                 green * 0.65F,
                 blue * 0.65F,
                 visibleAlpha * 0.35F);
-            drawHelixLayer(effect, lowerV, upperV, RADIUS, HALF_HEIGHT, red, green, blue, visibleAlpha * 0.85F);
+            drawHelixLayer(effect, lowerV, upperV, radius, halfHeight, red, green, blue, visibleAlpha * 0.85F);
             drawHelixLayer(
                 effect,
                 lowerV,
                 upperV,
-                RADIUS * CORE_SCALE,
-                HALF_HEIGHT * CORE_SCALE,
+                radius * CORE_SCALE,
+                halfHeight * CORE_SCALE,
                 red + (1 - red) * 0.55F,
                 green + (1 - green) * 0.55F,
                 blue + (1 - blue) * 0.55F,
@@ -116,19 +116,19 @@ public final class RenderHealBuff extends Render {
             effect,
             lowerV,
             upperV,
-            RADIUS * HALO_SCALE,
-            HALF_HEIGHT * HALO_SCALE,
+            radius * HALO_SCALE,
+            halfHeight * HALO_SCALE,
             1,
             0.65F,
             0.08F,
             visibleAlpha * 0.35F);
-        drawHelixLayer(effect, lowerV, upperV, RADIUS, HALF_HEIGHT, 1, 1, 0.3F, visibleAlpha * 0.85F);
+        drawHelixLayer(effect, lowerV, upperV, radius, halfHeight, 1, 1, 0.3F, visibleAlpha * 0.85F);
         drawHelixLayer(
             effect,
             lowerV,
             upperV,
-            RADIUS * CORE_SCALE,
-            HALF_HEIGHT * CORE_SCALE,
+            radius * CORE_SCALE,
+            halfHeight * CORE_SCALE,
             1,
             1,
             0.8F,

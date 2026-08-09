@@ -77,7 +77,8 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.POCKET_WORKBENCH,
             SpellIds.IMBUE_WEAPON,
             SpellIds.SHIELD,
-            SpellIds.REPLENISH_HUNGER));
+            SpellIds.REPLENISH_HUNGER,
+            SpellIds.HEAL_ALLY));
 
     @Test
     public void implementedSpellsMatchOfficialNpcAndDispenserFamilies() {
@@ -165,6 +166,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.IMBUE_WEAPON, new ImbueWeaponBehavior());
         behaviors.put(SpellIds.SHIELD, new ShieldBehavior());
         behaviors.put(SpellIds.REPLENISH_HUNGER, new ReplenishHungerBehavior());
+        behaviors.put(SpellIds.HEAL_ALLY, new HealAllyBehavior());
         return behaviors;
     }
 

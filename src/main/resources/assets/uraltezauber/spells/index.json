@@ -59,6 +59,7 @@
     "uraltezauber:pocket_workbench",
     "uraltezauber:imbue_weapon",
     "uraltezauber:shield",
-    "uraltezauber:replenish_hunger"
+    "uraltezauber:replenish_hunger",
+    "uraltezauber:heal_ally"
   ]
 }

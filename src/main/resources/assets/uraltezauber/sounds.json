@@ -656,5 +656,11 @@
     "sounds": [
       "uraltezauber:heal"
     ]
+  },
+  "spell.heal_ally": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:heal"
+    ]
   }
 }

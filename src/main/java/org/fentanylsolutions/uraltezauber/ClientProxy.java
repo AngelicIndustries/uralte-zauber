@@ -586,7 +586,7 @@ public class ClientProxy extends CommonProxy {
                     return;
                 }
                 if (entity instanceof net.minecraft.entity.EntityLivingBase living) {
-                    if (SpellIds.HEAL.equals(effectId)) {
+                    if (SpellIds.HEAL.equals(effectId) || SpellIds.HEAL_ALLY.equals(effectId)) {
                         HealEffects.spawn(living);
                     } else if (SpellIds.LIGHTNING_RAY.equals(effectId)) {
                         LightningRayEffects.spawnImpact(living);
