@@ -167,6 +167,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.SHIELD, new ShieldBehavior());
         behaviors.put(SpellIds.REPLENISH_HUNGER, new ReplenishHungerBehavior());
         behaviors.put(SpellIds.HEAL_ALLY, new HealAllyBehavior());
+        behaviors.put(SpellIds.INVIGORATING_PRESENCE, new InvigoratingPresenceBehavior());
         return behaviors;
     }
 

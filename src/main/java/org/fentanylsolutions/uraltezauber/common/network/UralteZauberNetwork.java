@@ -9,6 +9,7 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
@@ -116,6 +117,11 @@ public final class UralteZauberNetwork {
             PacketClairvoyancePath.class,
             NetworkProtocol.CLAIRVOYANCE_PATH_PACKET_ID,
             Side.CLIENT);
+        CHANNEL.registerMessage(
+            PacketSpellAreaEffect.Handler.class,
+            PacketSpellAreaEffect.class,
+            NetworkProtocol.SPELL_AREA_EFFECT_PACKET_ID,
+            Side.CLIENT);
         FMLCommonHandler.instance()
             .bus()
             .register(new UralteZauberNetwork());
@@ -172,6 +178,19 @@ public final class UralteZauberNetwork {
         CHANNEL.sendToAllAround(
             new PacketSpellEntityEffect(effectId, 0, x, y, z),
             new NetworkRegistry.TargetPoint(dimension, x, y, z, 32));
+    }
+
+    public static void sendSpellAreaEffect(ResourceLocation effectId, World world, double x, double y, double z,
+        double radius) {
+        if (world == null || world.isRemote
+            || !Double.isFinite(radius)
+            || radius < 0
+            || radius > PacketSpellAreaEffect.MAX_RADIUS) {
+            return;
+        }
+        CHANNEL.sendToAllAround(
+            new PacketSpellAreaEffect(effectId, x, y, z, radius),
+            new NetworkRegistry.TargetPoint(world.provider.dimensionId, x, y, z, Math.max(32, radius + 16)));
     }
 
     public static void sendBombEffect(ResourceLocation effectId, Entity entity, float blastMultiplier) {

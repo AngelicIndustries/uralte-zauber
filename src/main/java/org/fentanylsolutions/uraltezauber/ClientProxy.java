@@ -43,6 +43,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.HomingSparkEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.IceShardEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.ImbueWeaponEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.IntimidateEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.InvigoratingPresenceEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LeapEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LightningArrowEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LightningRayEffects;
@@ -605,6 +606,16 @@ public class ClientProxy extends CommonProxy {
                     } else if (SpellIds.LEAP.equals(effectId)) {
                         LeapEffects.spawn(living.worldObj, x, y, z);
                     }
+                }
+            });
+    }
+
+    @Override
+    public void handleSpellAreaEffect(ResourceLocation effectId, double x, double y, double z, double radius) {
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> {
+                if (SpellIds.INVIGORATING_PRESENCE.equals(effectId) && Minecraft.getMinecraft().theWorld != null) {
+                    InvigoratingPresenceEffects.spawn(Minecraft.getMinecraft().theWorld, x, y, z, radius);
                 }
             });
     }

@@ -662,5 +662,11 @@
     "sounds": [
       "uraltezauber:heal"
     ]
+  },
+  "spell.invigorating_presence": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:heal"
+    ]
   }
 }

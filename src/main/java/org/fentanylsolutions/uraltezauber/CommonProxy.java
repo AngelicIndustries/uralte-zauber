@@ -223,6 +223,8 @@ public class CommonProxy {
 
     public void handleSpellEntityEffect(ResourceLocation effectId, int entityId, double x, double y, double z) {}
 
+    public void handleSpellAreaEffect(ResourceLocation effectId, double x, double y, double z, double radius) {}
+
     public void handleBombEffect(ResourceLocation effectId, double x, double y, double z, float blastMultiplier,
         int[] secondaryTargetIds) {}
 
