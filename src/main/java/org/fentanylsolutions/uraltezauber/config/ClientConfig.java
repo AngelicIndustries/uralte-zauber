@@ -16,6 +16,10 @@ public final class ClientConfig {
     @Config.DefaultBoolean(true)
     public static boolean showChargeMeter = true;
 
+    @Config.Comment("Allow Shift plus the mouse wheel to select the previous or next wand spell.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableShiftScrollSpellSelection = true;
+
     @Config.Comment("Show Ancient Compass destination markers while Transportation is selected.")
     @Config.DefaultBoolean(true)
     public static boolean showTransportationMarkers = true;

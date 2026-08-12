@@ -3,6 +3,7 @@ uraltezauber.config.worldgen=World Generation
 uraltezauber.config.client=Client
 uraltezauber.config.client.showWandHud=Show wand HUD
 uraltezauber.config.client.showChargeMeter=Show wand charge meter
+uraltezauber.config.client.enableShiftScrollSpellSelection=Enable Shift-scroll spell selection
 uraltezauber.config.client.showTransportationMarkers=Show Ancient Compass markers
 uraltezauber.config.client.booksPauseGame=Spell books pause singleplayer
 uraltezauber.config.client.enableDynamicLights=Enable spell dynamic lights
