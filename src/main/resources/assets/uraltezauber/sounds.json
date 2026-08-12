@@ -604,6 +604,18 @@
       "minecraft:mob/wither/idle4"
     ]
   },
+  "spell.ring_of_fire": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:combust"
+    ]
+  },
+  "entity.fire_ring.ambient": {
+    "category": "neutral",
+    "sounds": [
+      "minecraft:fire/fire"
+    ]
+  },
   "entity.spirit_wolf.vanish": {
     "category": "neutral",
     "sounds": [

@@ -1,5 +1,6 @@
 package org.fentanylsolutions.uraltezauber.client.render;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Locale;
 
@@ -15,6 +16,7 @@ final class ShaderPackCompatibility {
     private static Object irisApi;
     private static Method isShaderPackInUse;
     private static Method currentShaderPackName;
+    private static Field shadowPassActive;
 
     private ShaderPackCompatibility() {}
 
@@ -45,6 +47,20 @@ final class ShaderPackCompatibility {
         }
     }
 
+    static boolean isShadowPass() {
+        if (!lookupComplete) {
+            findIrisApi();
+        }
+        if (shadowPassActive == null) {
+            return false;
+        }
+        try {
+            return shadowPassActive.getBoolean(null);
+        } catch (IllegalAccessException | LinkageError ignored) {
+            return false;
+        }
+    }
+
     private static void findIrisApi() {
         lookupComplete = true;
         if (!Loader.isModLoaded("angelica")) {
@@ -64,6 +80,12 @@ final class ShaderPackCompatibility {
                 .getMethod("getCurrentPackName");
         } catch (ReflectiveOperationException | LinkageError ignored) {
             currentShaderPackName = null;
+        }
+        try {
+            shadowPassActive = Class.forName("net.coderbot.iris.pipeline.ShadowRenderer")
+                .getField("ACTIVE");
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            shadowPassActive = null;
         }
     }
 }

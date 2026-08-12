@@ -14,6 +14,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityPocketFurnace;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityRingOfFire;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySparkBomb;
 import org.fentanylsolutions.uraltezauber.config.ClientConfig;
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,7 +25,8 @@ import com.gtnewhorizons.angelica.dynamiclights.IDynamicLightSource;
 /** Adds appropriately colored Angelica lights to persistent luminous spell entities. */
 @Mixin({ EntityMagicMissile.class, EntityMagicFireball.class, EntityFirebomb.class, EntitySparkBomb.class,
     EntityFireSigil.class, EntityFrostSigil.class, EntityLightningSigil.class, EntityLightningArrow.class,
-    EntityForceArrow.class, EntityPocketFurnace.class, EntityBlazeMinion.class, EntityBlazeMinionFireball.class })
+    EntityForceArrow.class, EntityPocketFurnace.class, EntityBlazeMinion.class, EntityBlazeMinionFireball.class,
+    EntityRingOfFire.class })
 public abstract class MixinEntitySpellDynamicLights implements IDynamicLightSource {
 
     @Override
@@ -47,6 +49,9 @@ public abstract class MixinEntitySpellDynamicLights implements IDynamicLightSour
         }
         if (spellEntity instanceof EntityBlazeMinionFireball) {
             return 10;
+        }
+        if (spellEntity instanceof EntityRingOfFire) {
+            return 12;
         }
         if (spellEntity instanceof EntityFirebomb || spellEntity instanceof EntitySparkBomb) {
             return 12;
@@ -92,6 +97,9 @@ public abstract class MixinEntitySpellDynamicLights implements IDynamicLightSour
         }
         if (spellEntity instanceof EntityBlazeMinionFireball) {
             return BlockLightProvider.packRGB(10, 5, 1);
+        }
+        if (spellEntity instanceof EntityRingOfFire) {
+            return BlockLightProvider.packRGB(12, 6, 1);
         }
         if (spellEntity instanceof EntityFirebomb) {
             return BlockLightProvider.packRGB(12, 6, 1);

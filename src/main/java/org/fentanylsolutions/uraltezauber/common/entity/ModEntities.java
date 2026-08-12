@@ -38,6 +38,7 @@ public final class ModEntities {
     private static final int SHIELD_ID = 27;
     private static final int BLAZE_MINION_ID = 28;
     private static final int BLAZE_MINION_FIREBALL_ID = 29;
+    private static final int RING_OF_FIRE_ID = 30;
 
     public static void register() {
         EntityRegistry.registerModEntity(
@@ -254,6 +255,14 @@ public final class ModEntities {
             64,
             PROJECTILE_UPDATE_FREQUENCY,
             true);
+        EntityRegistry.registerModEntity(
+            EntityRingOfFire.class,
+            "ring_of_fire",
+            RING_OF_FIRE_ID,
+            UralteZauber.MODID,
+            160,
+            3,
+            false);
     }
 
     private ModEntities() {}

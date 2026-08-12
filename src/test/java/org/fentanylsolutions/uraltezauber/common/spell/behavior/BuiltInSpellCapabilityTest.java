@@ -170,6 +170,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.INVIGORATING_PRESENCE, new InvigoratingPresenceBehavior());
         behaviors.put(SpellIds.OAKFLESH, new OakfleshBehavior());
         behaviors.put(SpellIds.SUMMON_BLAZE, new SummonBlazeBehavior());
+        behaviors.put(SpellIds.RING_OF_FIRE, new RingOfFireBehavior());
         return behaviors;
     }
 
