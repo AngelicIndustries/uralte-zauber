@@ -18,7 +18,7 @@
   "element": "ice",
   "type": "minion",
   "cost": 15,
-  "chargeup": 0,
+  "chargeup": 10,
   "cooldown": 20,
   "base_properties": {
     "minion_lifetime": 600,

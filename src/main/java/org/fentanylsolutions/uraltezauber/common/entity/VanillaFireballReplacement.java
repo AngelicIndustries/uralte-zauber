@@ -24,7 +24,7 @@ public final class VanillaFireballReplacement {
         if (event.entity instanceof EntityLargeFireball vanilla) {
             event.setCanceled(true);
             event.world.spawnEntityInWorld(fromVanilla(vanilla));
-        } else if (event.entity instanceof EntitySmallFireball vanilla) {
+        } else if (event.entity instanceof EntitySmallFireball vanilla && shouldReplace(vanilla)) {
             event.setCanceled(true);
             event.world.spawnEntityInWorld(fromVanilla(vanilla));
         }
@@ -37,6 +37,10 @@ public final class VanillaFireballReplacement {
         replacement.setBurnDuration(5);
         replacement.setLifetime(40);
         return replacement;
+    }
+
+    static boolean shouldReplace(EntitySmallFireball fireball) {
+        return !(fireball instanceof EntityBlazeMinionFireball);
     }
 
     static EntityLargeMagicFireball fromVanilla(EntityLargeFireball vanilla) {

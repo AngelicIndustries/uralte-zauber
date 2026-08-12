@@ -18,7 +18,7 @@
   "element": "necromancy",
   "type": "minion",
   "cost": 10,
-  "chargeup": 0,
+  "chargeup": 10,
   "cooldown": 40,
   "base_properties": {
     "minion_lifetime": 600,

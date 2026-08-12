@@ -2,6 +2,8 @@ package org.fentanylsolutions.uraltezauber.mixins.late;
 
 import net.minecraft.entity.Entity;
 
+import org.fentanylsolutions.uraltezauber.common.entity.EntityBlazeMinion;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityBlazeMinionFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFireSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityForceArrow;
@@ -22,7 +24,7 @@ import com.gtnewhorizons.angelica.dynamiclights.IDynamicLightSource;
 /** Adds appropriately colored Angelica lights to persistent luminous spell entities. */
 @Mixin({ EntityMagicMissile.class, EntityMagicFireball.class, EntityFirebomb.class, EntitySparkBomb.class,
     EntityFireSigil.class, EntityFrostSigil.class, EntityLightningSigil.class, EntityLightningArrow.class,
-    EntityForceArrow.class, EntityPocketFurnace.class })
+    EntityForceArrow.class, EntityPocketFurnace.class, EntityBlazeMinion.class, EntityBlazeMinionFireball.class })
 public abstract class MixinEntitySpellDynamicLights implements IDynamicLightSource {
 
     @Override
@@ -39,6 +41,12 @@ public abstract class MixinEntitySpellDynamicLights implements IDynamicLightSour
         }
         if (spellEntity instanceof EntityMagicFireball) {
             return 13;
+        }
+        if (spellEntity instanceof EntityBlazeMinion) {
+            return 12;
+        }
+        if (spellEntity instanceof EntityBlazeMinionFireball) {
+            return 10;
         }
         if (spellEntity instanceof EntityFirebomb || spellEntity instanceof EntitySparkBomb) {
             return 12;
@@ -78,6 +86,12 @@ public abstract class MixinEntitySpellDynamicLights implements IDynamicLightSour
         }
         if (spellEntity instanceof EntityMagicFireball) {
             return BlockLightProvider.packRGB(13, 7, 1);
+        }
+        if (spellEntity instanceof EntityBlazeMinion) {
+            return BlockLightProvider.packRGB(12, 6, 1);
+        }
+        if (spellEntity instanceof EntityBlazeMinionFireball) {
+            return BlockLightProvider.packRGB(10, 5, 1);
         }
         if (spellEntity instanceof EntityFirebomb) {
             return BlockLightProvider.packRGB(12, 6, 1);

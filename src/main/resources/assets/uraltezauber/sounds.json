@@ -595,6 +595,15 @@
       "uraltezauber:conjure_large"
     ]
   },
+  "spell.summon_blaze": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/wither/idle1",
+      "minecraft:mob/wither/idle2",
+      "minecraft:mob/wither/idle3",
+      "minecraft:mob/wither/idle4"
+    ]
+  },
   "entity.spirit_wolf.vanish": {
     "category": "neutral",
     "sounds": [

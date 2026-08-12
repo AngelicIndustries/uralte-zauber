@@ -1,7 +1,9 @@
 package org.fentanylsolutions.uraltezauber.common.entity;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import net.minecraft.entity.monster.EntityZombie;
 import net.minecraft.entity.projectile.EntityLargeFireball;
@@ -11,6 +13,12 @@ import net.minecraft.world.World;
 import org.junit.Test;
 
 public class VanillaFireballReplacementTest {
+
+    @Test
+    public void summonedBlazeFireballsAreNotReplacedAgain() {
+        assertTrue(VanillaFireballReplacement.shouldReplace(new EntitySmallFireball(null)));
+        assertFalse(VanillaFireballReplacement.shouldReplace(new EntityBlazeMinionFireball(null)));
+    }
 
     @Test
     public void smallReplacementCopiesShooterAndConvertsAccelerationToVelocity() {

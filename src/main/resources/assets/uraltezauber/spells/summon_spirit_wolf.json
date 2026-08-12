@@ -18,7 +18,7 @@
   "element": "earth",
   "type": "minion",
   "cost": 25,
-  "chargeup": 0,
+  "chargeup": 10,
   "cooldown": 100,
   "base_properties": {
     "summon_radius": 2

@@ -36,6 +36,8 @@ public final class ModEntities {
     private static final int FORCE_ARROW_ID = 25;
     private static final int POCKET_WORKBENCH_ID = 26;
     private static final int SHIELD_ID = 27;
+    private static final int BLAZE_MINION_ID = 28;
+    private static final int BLAZE_MINION_FIREBALL_ID = 29;
 
     public static void register() {
         EntityRegistry.registerModEntity(
@@ -236,6 +238,22 @@ public final class ModEntities {
             3,
             false);
         EntityRegistry.registerModEntity(EntityShield.class, "shield", SHIELD_ID, UralteZauber.MODID, 160, 2, true);
+        EntityRegistry.registerModEntity(
+            EntityBlazeMinion.class,
+            "blaze_minion",
+            BLAZE_MINION_ID,
+            UralteZauber.MODID,
+            80,
+            3,
+            false);
+        EntityRegistry.registerModEntity(
+            EntityBlazeMinionFireball.class,
+            "blaze_minion_fireball",
+            BLAZE_MINION_FIREBALL_ID,
+            UralteZauber.MODID,
+            64,
+            PROJECTILE_UPDATE_FREQUENCY,
+            true);
     }
 
     private ModEntities() {}

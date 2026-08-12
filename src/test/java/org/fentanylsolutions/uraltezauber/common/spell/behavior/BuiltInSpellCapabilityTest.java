@@ -169,6 +169,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.HEAL_ALLY, new HealAllyBehavior());
         behaviors.put(SpellIds.INVIGORATING_PRESENCE, new InvigoratingPresenceBehavior());
         behaviors.put(SpellIds.OAKFLESH, new OakfleshBehavior());
+        behaviors.put(SpellIds.SUMMON_BLAZE, new SummonBlazeBehavior());
         return behaviors;
     }
 
