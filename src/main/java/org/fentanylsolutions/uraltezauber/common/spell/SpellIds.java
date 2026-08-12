@@ -73,6 +73,7 @@ public final class SpellIds {
     public static final ResourceLocation OAKFLESH = id("oakflesh");
     public static final ResourceLocation SUMMON_BLAZE = id("summon_blaze");
     public static final ResourceLocation RING_OF_FIRE = id("ring_of_fire");
+    public static final ResourceLocation DETONATE = id("detonate");
     public static final ResourceLocation NONE = WandData.EMPTY_SPELL;
 
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");

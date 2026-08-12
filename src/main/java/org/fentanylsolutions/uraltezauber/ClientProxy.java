@@ -34,6 +34,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.BuffSpellEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.ConjurationEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.CrystalFlowerEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.CureEffectsEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.DetonateEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FireboltEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FirebombEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FlameRayEffects;
@@ -627,6 +628,8 @@ public class ClientProxy extends CommonProxy {
             .func_152344_a(() -> {
                 if (SpellIds.INVIGORATING_PRESENCE.equals(effectId) && Minecraft.getMinecraft().theWorld != null) {
                     InvigoratingPresenceEffects.spawn(Minecraft.getMinecraft().theWorld, x, y, z, radius);
+                } else if (SpellIds.DETONATE.equals(effectId) && Minecraft.getMinecraft().theWorld != null) {
+                    DetonateEffects.spawnExplosion(Minecraft.getMinecraft().theWorld, x, y, z);
                 }
             });
     }

@@ -28,7 +28,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(64, snapshot.size());
+        Assert.assertEquals(65, snapshot.size());
         for (SpellDefinition definition : snapshot.values()) {
             if (definition.getType() == SpellType.MINION) {
                 Assert.assertEquals(definition.getId() + " summon charge-up", 10, definition.getChargeUpTicks());
@@ -1107,6 +1107,30 @@ public class SpellDataLoaderTest {
         Assert.assertTrue(ringOfFire.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(ringOfFire.isAvailableFrom(SpellAvailability.COMMANDS));
 
+        SpellDefinition detonate = snapshot.require(id("detonate"));
+        Assert.assertEquals(SpellTier.ADVANCED, detonate.getTier());
+        Assert.assertEquals(SpellElement.FIRE, detonate.getElement());
+        Assert.assertEquals(SpellType.ATTACK, detonate.getType());
+        Assert.assertEquals(SpellCastingAction.POINT, detonate.getCastingAction());
+        Assert.assertEquals(45, detonate.getManaCost());
+        Assert.assertEquals(0, detonate.getChargeUpTicks());
+        Assert.assertEquals(50, detonate.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(16),
+            detonate.getBaseProperties()
+                .require(BuiltInSpellProperties.RANGE));
+        Assert.assertEquals(
+            Double.valueOf(12),
+            detonate.getBaseProperties()
+                .require(BuiltInSpellProperties.MAX_DAMAGE));
+        Assert.assertEquals(
+            Double.valueOf(3),
+            detonate.getBaseProperties()
+                .require(BuiltInSpellProperties.BLAST_RADIUS));
+        Assert.assertTrue(detonate.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertTrue(detonate.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertTrue(detonate.isAvailableFrom(SpellAvailability.COMMANDS));
+
         SpellDefinition summonSnowGolem = snapshot.require(id("summon_snow_golem"));
         Assert.assertEquals(SpellTier.APPRENTICE, summonSnowGolem.getTier());
         Assert.assertEquals(SpellElement.ICE, summonSnowGolem.getElement());
@@ -1133,7 +1157,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("17a97e76d975999b5b62e3f10c25da0611cc2cea77524a3f3ea4422a35ee1e59", first.getHash());
+        Assert.assertEquals("ab31bdf295f655bb1f2971663f2c05dd439d4f6a6a1a74ac6f2744d3e0234165", first.getHash());
     }
 
     @Test

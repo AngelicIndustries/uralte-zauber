@@ -18,6 +18,10 @@ final class LargeExplosionEffects {
         spawn(world, x, y, z, true);
     }
 
+    static void spawnHuge(World world, double x, double y, double z) {
+        Minecraft.getMinecraft().effectRenderer.addEffect(new EntityDepthSafeHugeExplodeFX(world, x, y, z));
+    }
+
     private static void spawn(World world, double x, double y, double z, boolean additive) {
         Minecraft minecraft = Minecraft.getMinecraft();
         minecraft.effectRenderer

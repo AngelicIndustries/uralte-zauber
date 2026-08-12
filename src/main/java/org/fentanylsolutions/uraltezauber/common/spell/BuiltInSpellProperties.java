@@ -10,6 +10,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.property.SpellPropertyRegist
 public final class BuiltInSpellProperties {
 
     public static final SpellPropertyKey<Double> DAMAGE = nonNegativeDouble("damage");
+    public static final SpellPropertyKey<Double> MAX_DAMAGE = nonNegativeDouble("max_damage");
     public static final SpellPropertyKey<Double> DIRECT_DAMAGE = nonNegativeDouble("direct_damage");
     public static final SpellPropertyKey<Double> SPLASH_DAMAGE = nonNegativeDouble("splash_damage");
     public static final SpellPropertyKey<Double> RANGE = nonNegativeDouble("range");
@@ -53,6 +54,7 @@ public final class BuiltInSpellProperties {
     public static SpellPropertyRegistry createRegistry() {
         SpellPropertyRegistry registry = new SpellPropertyRegistry();
         registry.register(DAMAGE);
+        registry.register(MAX_DAMAGE);
         registry.register(DIRECT_DAMAGE);
         registry.register(SPLASH_DAMAGE);
         registry.register(RANGE);

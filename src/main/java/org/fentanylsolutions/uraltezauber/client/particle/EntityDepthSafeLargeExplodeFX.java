@@ -18,7 +18,12 @@ final class EntityDepthSafeLargeExplodeFX extends EntityLargeExplodeFX {
 
     EntityDepthSafeLargeExplodeFX(TextureManager textureManager, World world, double x, double y, double z,
         boolean additive) {
-        super(textureManager, world, x, y, z, 0, 0, 0);
+        this(textureManager, world, x, y, z, 0, additive);
+    }
+
+    EntityDepthSafeLargeExplodeFX(TextureManager textureManager, World world, double x, double y, double z,
+        double scalePhase, boolean additive) {
+        super(textureManager, world, x, y, z, scalePhase, 0, 0);
         this.additive = additive;
     }
 

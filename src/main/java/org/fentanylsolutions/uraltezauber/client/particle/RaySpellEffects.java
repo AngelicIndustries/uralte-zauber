@@ -88,7 +88,21 @@ public final class RaySpellEffects {
                 spawnFreeze(minecraft, world, origin, direction, distance);
             } else if (SpellIds.SNARE.equals(effectId)) {
                 SnareEffects.spawn(origin, direction, distance);
+            } else if (SpellIds.DETONATE.equals(effectId)) {
+                spawnDetonate(world, origin, direction, distance);
             }
+    }
+
+    private static void spawnDetonate(World world, Vec3 origin, Vec3 direction, double distance) {
+        for (double position = PARTICLE_SPACING; position <= distance; position += PARTICLE_SPACING) {
+            double x = origin.xCoord + position * direction.xCoord
+                + PARTICLE_JITTER * (world.rand.nextDouble() * 2 - 1);
+            double y = origin.yCoord + position * direction.yCoord
+                + PARTICLE_JITTER * (world.rand.nextDouble() * 2 - 1);
+            double z = origin.zCoord + position * direction.zCoord
+                + PARTICLE_JITTER * (world.rand.nextDouble() * 2 - 1);
+            world.spawnParticle("flame", x, y, z, 0, 0, 0);
+        }
     }
 
     private static void spawnFreeze(Minecraft minecraft, World world, Vec3 origin, Vec3 direction, double distance) {
