@@ -133,6 +133,28 @@ public final class GameplayConfig {
     @Config.RequiresMcRestart
     public static int sixthSensePotionId = 183;
 
+    @Config.Comment("Numeric potion ID reserved for the Oakflesh effect.")
+    @Config.DefaultInt(184)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int oakfleshPotionId = 184;
+
+    @Config.Comment("Whether Oakflesh and later flesh spells apply their official movement penalty.")
+    @Config.DefaultBoolean(true)
+    @Config.RequiresMcRestart
+    public static boolean fleshSpellsCauseSlowness = true;
+
+    @Config.Comment("Armor points granted per level of Oakflesh.")
+    @Config.DefaultDouble(3)
+    @Config.RangeDouble(min = 0, max = 20)
+    public static double oakfleshArmorBonus = 3;
+
+    @Config.Comment("Fraction of base maximum health granted per level of Oakflesh. 0.2 means 20 percent.")
+    @Config.DefaultDouble(0.2)
+    @Config.RangeDouble(min = 0, max = 10)
+    @Config.RequiresMcRestart
+    public static double oakfleshHealthBonus = 0.2;
+
     @Config.Comment("Fraction of movement speed removed by each level of Frostbite.")
     @Config.DefaultDouble(0.5)
     @Config.RangeDouble(min = 0, max = 1)

@@ -668,5 +668,11 @@
     "sounds": [
       "uraltezauber:heal"
     ]
+  },
+  "spell.oakflesh": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:buff"
+    ]
   }
 }

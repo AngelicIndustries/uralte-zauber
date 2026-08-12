@@ -66,6 +66,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.REPLENISH_HUNGER, new ReplenishHungerBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.HEAL_ALLY, new HealAllyBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.INVIGORATING_PRESENCE, new InvigoratingPresenceBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.OAKFLESH, new OakfleshBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

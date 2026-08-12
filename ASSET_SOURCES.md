@@ -116,6 +116,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/spells/darkvision.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/dark_vision.png` | Canonical 1.12 spell ID retained while adapting the Redux alias; SHA-256 `76071c8c9f83398160866def746519beadb1b32fc0e8e4b91bab3f6b1e14aa37` |
 | `textures/spells/blink.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/blink.png` | Namespace/path only; SHA-256 `df05538b693a73604d2c6123cc5f7d49679625ae5c18cdfbde032f51cc6d6bf8` |
 | `textures/spells/agility.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/agility.png` | Namespace/path only; SHA-256 `40b28be654c56ad2f67f68b590232ae9dc79754884b59ad39941d1d06a702b64` |
+| `textures/spells/oakflesh.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/oakflesh.png` | Namespace/path only; SHA-256 `00737df6ad31e761c0648bdd61fae162d1cd8b96b06d99e81dfd13d34d3f733e` |
 | `textures/spells/conjure_sword.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/conjure_sword.png` | Namespace/path only; SHA-256 `be9199ef9c23bc68bf2ad48a307faa1c55a6c515d9141811b46d801e5e4fb556` |
 | `textures/items/spectral_sword.png`, `textures/items/spectral_sword_conjuring_0.png` through `textures/items/spectral_sword_conjuring_7.png` | Matching files under `common/src/main/resources/assets/ebwizardry/textures/item/` | Namespace/path only; base SHA-256 `8b9d4d17c884d8bdc0df2fbb494896fe4ababed3786e9a4fbe9bcdf940c07545` |
 | `textures/spells/conjure_pickaxe.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/conjure_pickaxe.png` | Namespace/path only; SHA-256 `02e82dda94a6534b111c8becabc1693f995c8b279953b9905ea7e0e603c6dc17` |
@@ -163,6 +164,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/gui/potion_icons/mind_trick.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/mind_trick.png` | Namespace/path only |
 | `textures/gui/potion_icons/fear.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/fear.png` | Namespace/path only |
 | `textures/gui/potion_icons/sixth_sense.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/sixth_sense.png` | Moved to the 1.7 custom potion-icon path; SHA-256 `15f6640ba4832080c2b8980c86c4be97ba1a1f23b95489675d4c9b0e73e6c8be` |
+| `textures/gui/potion_icons/oakflesh.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/oakflesh.png` | Moved to the 1.7 custom potion-icon path; SHA-256 `75f2e44975541d31ef9690d30b67e225c25b276490dcd8af743f7f9b0489742b` |
 | `sounds/effect1.ogg`, `sounds/effect2.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/effect1.ogg`, `common/src/main/resources/assets/ebwizardry/sounds/effect2.ogg` | Namespace/path only |
 | `sounds/combust.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/combust.ogg` | Namespace/path only |
 | `sounds/force.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/force.ogg` | Namespace/path only; SHA-256 `b49461171b277343a086e90a8bb597d67efac0956017878444f649c7b15b1d93` |

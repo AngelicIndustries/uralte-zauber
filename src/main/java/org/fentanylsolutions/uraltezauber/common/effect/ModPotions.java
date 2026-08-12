@@ -10,6 +10,7 @@ public final class ModPotions {
     public static PotionMagicEffect mindTrick;
     public static PotionMagicEffect fear;
     public static PotionMagicEffect sixthSense;
+    public static PotionOakflesh oakflesh;
 
     public static void register() {
         int id = requireAvailable("Frostbite", "frostPotionId", GameplayConfig.frostPotionId);
@@ -38,6 +39,9 @@ public final class ModPotions {
             0xc6ff01,
             "potion.uraltezauber.sixth_sense",
             "textures/gui/potion_icons/sixth_sense.png");
+
+        id = requireAvailable("Oakflesh", "oakfleshPotionId", GameplayConfig.oakfleshPotionId);
+        oakflesh = new PotionOakflesh(id, GameplayConfig.fleshSpellsCauseSlowness, GameplayConfig.oakfleshHealthBonus);
     }
 
     private static int requireAvailable(String effectName, String configField, int id) {
