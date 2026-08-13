@@ -1,0 +1,27 @@
+{
+  "schema": 2,
+  "id": "uraltezauber:fire_resistance",
+  "behavior": "uraltezauber:fire_resistance",
+  "action": "point_up",
+  "enabled": {
+    "book": true,
+    "scroll": true,
+    "wands": true,
+    "npcs": true,
+    "dispensers": true,
+    "commands": true,
+    "treasure": true,
+    "trades": true,
+    "looting": true
+  },
+  "tier": "advanced",
+  "element": "fire",
+  "type": "defence",
+  "cost": 20,
+  "chargeup": 15,
+  "cooldown": 80,
+  "base_properties": {
+    "effect_duration": 600,
+    "effect_strength": 0
+  }
+}

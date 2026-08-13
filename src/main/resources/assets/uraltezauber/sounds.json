@@ -619,6 +619,12 @@
       "minecraft:random/explode4"
     ]
   },
+  "spell.fire_resistance": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:buff"
+    ]
+  },
   "entity.fire_ring.ambient": {
     "category": "neutral",
     "sounds": [
