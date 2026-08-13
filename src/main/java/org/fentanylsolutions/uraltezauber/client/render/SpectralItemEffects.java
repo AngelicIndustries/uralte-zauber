@@ -51,6 +51,19 @@ public final class SpectralItemEffects {
             "......###...###.", ".....###....###.", "....###......#..", "...###..........", "..###...........",
             "..##............", "................" },
         false);
+    private static final RenderProfile FLAMING_AXE_PROFILE = new RenderProfile(
+        new String[] { ".........###.#..", "........#####..#", ".......######.#.", "......#########.",
+            "......#######.##", ".....#########.#", ".....##########.", "......#########.", "......########..",
+            "......####......", ".....###........", "....####........", "...###..........", "..###...........",
+            "..##............", "................" },
+        true,
+        1,
+        0.28F,
+        0.03F,
+        1,
+        0.68F,
+        0.12F,
+        true);
     private static final RenderProfile BOW_STANDBY_PROFILE = new RenderProfile(
         new String[] { "................", "...........####.", "........###....#", "......##...####.",
             ".....#..###..#..", "....#..#....#...", "...#..#....#....", "...#.#....#.....", "..#.#....#......",
@@ -80,7 +93,7 @@ public final class SpectralItemEffects {
         Vec3.createVectorHelper(0.7, 0.3, ITEM_MID_DEPTH), Vec3.createVectorHelper(0.9, 0.1, ITEM_MID_DEPTH) };
     private static final double MINIMUM_TRAIL_STEP = 0.035;
     private static final double MAXIMUM_TRAIL_STEP = 1.5;
-    private static final Map<EntityPlayer, TrailState> TRAILS = new WeakHashMap<>();
+    private static final Map<EntityPlayer, TrailState[]> TRAILS = new WeakHashMap<>();
     private static final List<RenderSnapshot> DEFERRED_RENDERS = new ArrayList<>();
     private static final ThreadLocal<Integer> CUSTOM_RENDER_DEPTH = ThreadLocal.withInitial(() -> 0);
 
@@ -133,7 +146,7 @@ public final class SpectralItemEffects {
             renderImmediateItem(icon, profile, ShaderPackCompatibility.isShaderPackActive());
         }
         if (profile.hasMovementTrail) {
-            updateTrail(player, type);
+            updateTrail(player, stack, type, profile);
         }
     }
 
@@ -173,6 +186,9 @@ public final class SpectralItemEffects {
         }
         if (stack.getItem() == ModItems.SPECTRAL_PICKAXE) {
             return PICKAXE_PROFILE;
+        }
+        if (stack.getItem() == ModItems.FLAMING_AXE) {
+            return FLAMING_AXE_PROFILE;
         }
         if (stack.getItem() != ModItems.SPECTRAL_BOW || icon == null) {
             return stack.getItem() == ModItems.SPECTRAL_BOW ? BOW_STANDBY_PROFILE : null;
@@ -274,8 +290,20 @@ public final class SpectralItemEffects {
     }
 
     private static void drawGlowLayers(IIcon icon, RenderProfile profile, boolean shaders) {
-        drawItemSlab(icon, profile, 0.33F, 1, 0.52F, shaders ? 0.72F : 0.34F);
-        drawItemSlab(icon, profile, 0.78F, 1, 0.84F, shaders ? 0.58F : 0.22F);
+        drawItemSlab(
+            icon,
+            profile,
+            profile.glowOneRed,
+            profile.glowOneGreen,
+            profile.glowOneBlue,
+            shaders ? 0.72F : 0.34F);
+        drawItemSlab(
+            icon,
+            profile,
+            profile.glowTwoRed,
+            profile.glowTwoGreen,
+            profile.glowTwoBlue,
+            shaders ? 0.58F : 0.22F);
     }
 
     private static void drawItemSlab(IIcon icon, RenderProfile profile, float red, float green, float blue,
@@ -337,9 +365,13 @@ public final class SpectralItemEffects {
         tessellator.addVertexWithUV(x1, y1, -ITEM_THICKNESS, textureU, textureV);
     }
 
-    private static void updateTrail(EntityPlayer player, ItemRenderType type) {
+    private static void updateTrail(EntityPlayer player, ItemStack stack, ItemRenderType type, RenderProfile profile) {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (player != minecraft.thePlayer || !matchesCurrentView(minecraft, type)) {
+            return;
+        }
+        CastingHand hand = WandCastingAnimations.renderedHand(player, stack);
+        if (hand == null) {
             return;
         }
         Vec3[] positions = renderedSwordPoints(player, type);
@@ -347,10 +379,16 @@ public final class SpectralItemEffects {
             return;
         }
 
-        TrailState state = TRAILS.computeIfAbsent(player, ignored -> new TrailState());
+        TrailState[] states = TRAILS.computeIfAbsent(player, ignored -> new TrailState[CastingHand.values().length]);
+        int handIndex = hand.getNetworkId();
+        TrailState state = states[handIndex];
+        if (state == null || state.profile != profile) {
+            state = new TrailState(profile);
+            states[handIndex] = state;
+        }
         int tick = player.ticksExisted;
         if (state.positions != null && tick > state.tick && tick - state.tick <= 2 && tick % 2 == 0) {
-            spawnSparseTrail(player, state.positions, positions, tick);
+            spawnSparseTrail(player, state.positions, positions, tick, profile);
         }
         if (tick > state.tick) {
             state.tick = tick;
@@ -369,19 +407,24 @@ public final class SpectralItemEffects {
         return positions;
     }
 
-    private static void spawnSparseTrail(EntityPlayer player, Vec3[] previous, Vec3[] current, int tick) {
+    private static void spawnSparseTrail(EntityPlayer player, Vec3[] previous, Vec3[] current, int tick,
+        RenderProfile profile) {
         int firstPoint = Math.floorMod(tick / 2, current.length);
         for (int offset = 0; offset < current.length; offset++) {
             int point = (firstPoint + offset) % current.length;
             double distance = previous[point].distanceTo(current[point]);
             if (distance >= MINIMUM_TRAIL_STEP && distance <= MAXIMUM_TRAIL_STEP) {
                 double progress = 0.25 + player.worldObj.rand.nextDouble() * 0.5;
-                SpectralSwordTrailEffects.spawn(
-                    player.worldObj,
-                    Vec3.createVectorHelper(
-                        previous[point].xCoord + (current[point].xCoord - previous[point].xCoord) * progress,
-                        previous[point].yCoord + (current[point].yCoord - previous[point].yCoord) * progress,
-                        previous[point].zCoord + (current[point].zCoord - previous[point].zCoord) * progress));
+                Vec3 position = Vec3.createVectorHelper(
+                    previous[point].xCoord + (current[point].xCoord - previous[point].xCoord) * progress,
+                    previous[point].yCoord + (current[point].yCoord - previous[point].yCoord) * progress,
+                    previous[point].zCoord + (current[point].zCoord - previous[point].zCoord) * progress);
+                if (profile.flameTrail) {
+                    player.worldObj
+                        .spawnParticle("flame", position.xCoord, position.yCoord, position.zCoord, 0, 0.01, 0);
+                } else {
+                    SpectralSwordTrailEffects.spawn(player.worldObj, position);
+                }
                 return;
             }
         }
@@ -410,8 +453,13 @@ public final class SpectralItemEffects {
 
     private static final class TrailState {
 
+        private final RenderProfile profile;
         private int tick = Integer.MIN_VALUE;
         private Vec3[] positions;
+
+        private TrailState(RenderProfile profile) {
+            this.profile = profile;
+        }
     }
 
     private static final class RenderSnapshot {
@@ -434,11 +482,44 @@ public final class SpectralItemEffects {
         private final String[] silhouette;
         private final int textureSize;
         private final boolean hasMovementTrail;
+        private final boolean flameTrail;
+        private final float glowOneRed;
+        private final float glowOneGreen;
+        private final float glowOneBlue;
+        private final float glowTwoRed;
+        private final float glowTwoGreen;
+        private final float glowTwoBlue;
 
         private RenderProfile(String[] silhouette, boolean hasMovementTrail) {
+            this(silhouette, hasMovementTrail, 0.33F, 1, 0.52F, 0.78F, 1, 0.84F, false);
+        }
+
+        private RenderProfile(String[] silhouette, boolean hasMovementTrail, float glowOneRed, float glowOneGreen,
+            float glowOneBlue, float glowTwoRed, float glowTwoGreen, float glowTwoBlue) {
+            this(
+                silhouette,
+                hasMovementTrail,
+                glowOneRed,
+                glowOneGreen,
+                glowOneBlue,
+                glowTwoRed,
+                glowTwoGreen,
+                glowTwoBlue,
+                false);
+        }
+
+        private RenderProfile(String[] silhouette, boolean hasMovementTrail, float glowOneRed, float glowOneGreen,
+            float glowOneBlue, float glowTwoRed, float glowTwoGreen, float glowTwoBlue, boolean flameTrail) {
             this.silhouette = silhouette;
             this.textureSize = silhouette.length;
             this.hasMovementTrail = hasMovementTrail;
+            this.flameTrail = flameTrail;
+            this.glowOneRed = glowOneRed;
+            this.glowOneGreen = glowOneGreen;
+            this.glowOneBlue = glowOneBlue;
+            this.glowTwoRed = glowTwoRed;
+            this.glowTwoGreen = glowTwoGreen;
+            this.glowTwoBlue = glowTwoBlue;
         }
 
         private boolean isOpaque(int x, int y) {

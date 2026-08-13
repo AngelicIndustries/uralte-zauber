@@ -38,6 +38,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.CONJURE_SWORD,
             SpellIds.CONJURE_PICKAXE,
             SpellIds.CONJURE_BOW,
+            SpellIds.FLAMING_AXE,
             SpellIds.CLAIRVOYANCE,
             SpellIds.POCKET_WORKBENCH,
             SpellIds.IMBUE_WEAPON,
@@ -54,6 +55,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.CONJURE_SWORD,
             SpellIds.CONJURE_PICKAXE,
             SpellIds.CONJURE_BOW,
+            SpellIds.FLAMING_AXE,
             SpellIds.CLAIRVOYANCE,
             SpellIds.POCKET_WORKBENCH,
             SpellIds.IMBUE_WEAPON,
@@ -73,6 +75,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.CONJURE_SWORD,
             SpellIds.CONJURE_PICKAXE,
             SpellIds.CONJURE_BOW,
+            SpellIds.FLAMING_AXE,
             SpellIds.CLAIRVOYANCE,
             SpellIds.POCKET_WORKBENCH,
             SpellIds.IMBUE_WEAPON,
@@ -174,6 +177,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.DETONATE, new DetonateBehavior());
         behaviors.put(SpellIds.FIRE_RESISTANCE, new FireResistanceBehavior());
         behaviors.put(SpellIds.FIRESKIN, new FireskinBehavior());
+        behaviors.put(SpellIds.FLAMING_AXE, new FlamingAxeBehavior());
         return behaviors;
     }
 

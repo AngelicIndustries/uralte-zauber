@@ -38,6 +38,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.DetonateEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FireboltEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FirebombEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FlameRayEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.FlamingAxeEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.ForceArrowEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FrostRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HealEffects;
@@ -596,6 +597,15 @@ public class ClientProxy extends CommonProxy {
                         z);
                     return;
                 }
+                if (SpellIds.FLAMING_AXE.equals(effectId)) {
+                    FlamingAxeEffects.spawn(
+                        Minecraft.getMinecraft().theWorld,
+                        entity instanceof net.minecraft.entity.EntityLivingBase living ? living : null,
+                        x,
+                        y,
+                        z);
+                    return;
+                }
                 if (entity instanceof net.minecraft.entity.EntityLivingBase living) {
                     if (SpellIds.HEAL.equals(effectId) || SpellIds.HEAL_ALLY.equals(effectId)) {
                         HealEffects.spawn(living);
@@ -652,6 +662,9 @@ public class ClientProxy extends CommonProxy {
             Class.forName("codechicken.nei.api.API")
                 .getMethod("hideItem", ItemStack.class)
                 .invoke(null, new ItemStack(ModItems.SPECTRAL_BOW));
+            Class.forName("codechicken.nei.api.API")
+                .getMethod("hideItem", ItemStack.class)
+                .invoke(null, new ItemStack(ModItems.FLAMING_AXE));
         } catch (ReflectiveOperationException | LinkageError exception) {
             UralteZauber.LOG.warn("Unable to hide conjured spectral items from NEI", exception);
         }

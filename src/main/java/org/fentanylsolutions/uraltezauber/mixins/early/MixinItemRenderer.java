@@ -33,7 +33,7 @@ public abstract class MixinItemRenderer {
 
     @Inject(method = "renderItemInFirstPerson", at = @At("HEAD"), cancellable = true)
     private void uraltezauber$hideHeldItemForHelixPreview(float partialTicks, CallbackInfo callback) {
-        WandCastingDiagnostics.captureFirstPersonHandFrame(partialTicks);
+        WandCastingDiagnostics.captureFirstPersonHandFrame(partialTicks, itemToRender);
         if (WandHelixPreview.isEnabled()) {
             callback.cancel();
         }

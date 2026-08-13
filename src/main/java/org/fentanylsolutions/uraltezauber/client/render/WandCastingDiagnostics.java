@@ -61,6 +61,7 @@ public final class WandCastingDiagnostics {
     private static Matrix4f firstPersonHandBase;
     private static Matrix4f inverseFirstPersonHandBase;
     private static int firstPersonHandTick = Integer.MIN_VALUE;
+    private static float firstPersonHandPartialTicks = Float.NaN;
     private static int matrixView = -1;
     private static int matrixTick = Integer.MIN_VALUE;
     private static float lastPartialTicks;
@@ -79,14 +80,22 @@ public final class WandCastingDiagnostics {
     }
 
     /** Captures the live hand-frame matrix before ItemRenderer applies equip, swing, and icon transforms. */
-    public static void captureFirstPersonHandFrame(float partialTicks) {
+    public static void captureFirstPersonHandFrame(float partialTicks, ItemStack renderedStack) {
         Minecraft minecraft = Minecraft.getMinecraft();
         lastPartialTicks = partialTicks;
+        EntityPlayer player = minecraft.thePlayer;
+        CastingHand renderedHand = player == null ? null : WandCastingAnimations.renderedHand(player, renderedStack);
+        int tick = player == null ? Integer.MIN_VALUE : player.ticksExisted;
+        if (!FirstPersonHandFrameCapture
+            .shouldReplace(renderedHand, tick, partialTicks, firstPersonHandTick, firstPersonHandPartialTicks)) {
+            return;
+        }
         firstPersonHandBase = currentModelView();
         inverseFirstPersonHandBase = Matrix4f.invert(firstPersonHandBase, null);
-        firstPersonHandTick = minecraft.thePlayer == null ? Integer.MIN_VALUE : minecraft.thePlayer.ticksExisted;
-        if (minecraft.thePlayer != null) {
-            cameraPosition = firstPersonCameraBasis(minecraft.thePlayer, partialTicks).eye;
+        firstPersonHandTick = tick;
+        firstPersonHandPartialTicks = partialTicks;
+        if (player != null) {
+            cameraPosition = firstPersonCameraBasis(player, partialTicks).eye;
         }
     }
 
