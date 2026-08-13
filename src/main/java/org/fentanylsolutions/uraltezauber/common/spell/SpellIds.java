@@ -78,6 +78,7 @@ public final class SpellIds {
     public static final ResourceLocation FIRESKIN = id("fireskin");
     public static final ResourceLocation FLAMING_AXE = id("flaming_axe");
     public static final ResourceLocation GREATER_FIREBALL = id("greater_fireball");
+    public static final ResourceLocation FLAMING_WEAPON = id("flaming_weapon");
     public static final ResourceLocation NONE = WandData.EMPTY_SPELL;
 
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");

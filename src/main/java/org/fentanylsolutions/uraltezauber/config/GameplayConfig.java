@@ -101,6 +101,12 @@ public final class GameplayConfig {
     @Config.RequiresMcRestart
     public static int magicBowEnchantmentId = 181;
 
+    @Config.Comment("Numeric enchantment ID reserved for Flaming Weapon's temporary fire effect.")
+    @Config.DefaultInt(182)
+    @Config.RangeInt(min = 63, max = 255)
+    @Config.RequiresMcRestart
+    public static int flamingWeaponEnchantmentId = 182;
+
     @Config.Comment("Enable the Ancient Compass transportation charm and its four remembered destinations.")
     @Config.DefaultBoolean(true)
     public static boolean enableAncientCompass = true;

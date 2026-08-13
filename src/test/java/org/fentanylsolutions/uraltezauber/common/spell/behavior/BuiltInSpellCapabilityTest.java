@@ -42,6 +42,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.CLAIRVOYANCE,
             SpellIds.POCKET_WORKBENCH,
             SpellIds.IMBUE_WEAPON,
+            SpellIds.FLAMING_WEAPON,
             SpellIds.SHIELD,
             SpellIds.REPLENISH_HUNGER));
     private static final Set<ResourceLocation> DISPENSER_UNSUPPORTED = new HashSet<>(
@@ -59,6 +60,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.CLAIRVOYANCE,
             SpellIds.POCKET_WORKBENCH,
             SpellIds.IMBUE_WEAPON,
+            SpellIds.FLAMING_WEAPON,
             SpellIds.SHIELD,
             SpellIds.REPLENISH_HUNGER));
     private static final Set<ResourceLocation> NPC_UNSUPPORTED = new HashSet<>(
@@ -79,6 +81,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.CLAIRVOYANCE,
             SpellIds.POCKET_WORKBENCH,
             SpellIds.IMBUE_WEAPON,
+            SpellIds.FLAMING_WEAPON,
             SpellIds.SHIELD,
             SpellIds.REPLENISH_HUNGER,
             SpellIds.HEAL_ALLY));
@@ -179,6 +182,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.FIRESKIN, new FireskinBehavior());
         behaviors.put(SpellIds.FLAMING_AXE, new FlamingAxeBehavior());
         behaviors.put(SpellIds.GREATER_FIREBALL, new GreaterFireballBehavior());
+        behaviors.put(SpellIds.FLAMING_WEAPON, new FlamingWeaponBehavior());
         return behaviors;
     }
 

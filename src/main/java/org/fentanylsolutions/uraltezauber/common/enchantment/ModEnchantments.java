@@ -8,21 +8,30 @@ public final class ModEnchantments {
 
     public static Enchantment magicSword;
     public static Enchantment magicBow;
+    public static Enchantment flamingWeapon;
 
     public static void register() {
-        if (magicSword != null || magicBow != null) {
+        if (magicSword != null && magicBow != null && flamingWeapon != null) {
             return;
+        }
+        if (magicSword != null || magicBow != null || flamingWeapon != null) {
+            throw new IllegalStateException("Uralte Zauber enchantments were only partially registered");
         }
         int swordId = requireAvailable(
             "Magic Sword",
             "magicSwordEnchantmentId",
             GameplayConfig.magicSwordEnchantmentId);
         int bowId = requireAvailable("Magic Bow", "magicBowEnchantmentId", GameplayConfig.magicBowEnchantmentId);
-        if (swordId == bowId) {
-            throw new IllegalStateException("Magic Sword and Magic Bow cannot share enchantment ID " + swordId);
+        int flamingId = requireAvailable(
+            "Flaming Weapon",
+            "flamingWeaponEnchantmentId",
+            GameplayConfig.flamingWeaponEnchantmentId);
+        if (swordId == bowId || swordId == flamingId || bowId == flamingId) {
+            throw new IllegalStateException("Uralte Zauber temporary enchantments cannot share numeric IDs");
         }
         magicSword = new EnchantmentMagicSword(swordId);
         magicBow = new EnchantmentMagicBow(bowId);
+        flamingWeapon = new EnchantmentFlamingWeapon(flamingId);
     }
 
     private static int requireAvailable(String name, String configField, int id) {

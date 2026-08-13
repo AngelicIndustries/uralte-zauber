@@ -22,6 +22,10 @@ import net.minecraftforge.common.MinecraftForge;
 import org.fentanylsolutions.uraltezauber.client.particle.SpectralSwordTrailEffects;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
+import org.fentanylsolutions.uraltezauber.common.enchantment.ImbuementType;
+import org.fentanylsolutions.uraltezauber.common.enchantment.ImbuementWeapons;
+import org.fentanylsolutions.uraltezauber.common.enchantment.ItemImbuementData;
+import org.fentanylsolutions.uraltezauber.common.enchantment.ModEnchantments;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
@@ -56,6 +60,16 @@ public final class SpectralItemEffects {
             "......#######.##", ".....#########.#", ".....##########.", "......#########.", "......########..",
             "......####......", ".....###........", "....####........", "...###..........", "..###...........",
             "..##............", "................" },
+        true,
+        1,
+        0.28F,
+        0.03F,
+        1,
+        0.68F,
+        0.12F,
+        true);
+    private static final RenderProfile FLAMING_SWORD_TRAIL_PROFILE = new RenderProfile(
+        SWORD_PROFILE.silhouette,
         true,
         1,
         0.28F,
@@ -127,7 +141,9 @@ public final class SpectralItemEffects {
 
     static boolean needsMatrixCapture(EntityPlayer player) {
         return usesCustomRender(PlayerHandCompat.getItem(player, CastingHand.MAIN_HAND))
-            || usesCustomRender(PlayerHandCompat.getItem(player, CastingHand.OFF_HAND));
+            || usesCustomRender(PlayerHandCompat.getItem(player, CastingHand.OFF_HAND))
+            || hasFlamingSwordTrail(player, PlayerHandCompat.getItem(player, CastingHand.MAIN_HAND))
+            || hasFlamingSwordTrail(player, PlayerHandCompat.getItem(player, CastingHand.OFF_HAND));
     }
 
     public static void renderAfterItem(EntityPlayer player, ItemStack stack, int pass, ItemRenderType type) {
@@ -137,17 +153,32 @@ public final class SpectralItemEffects {
         }
         IIcon icon = player.getItemIcon(stack, pass);
         RenderProfile profile = profileFor(stack, icon);
-        if (icon == null || profile == null) {
+        boolean flamingSwordTrail = hasFlamingSwordTrail(player, stack);
+        if (icon == null || profile == null && !flamingSwordTrail) {
             return;
         }
-        if (type == ItemRenderType.EQUIPPED) {
-            captureDeferredRender(player, icon, profile);
-        } else {
-            renderImmediateItem(icon, profile, ShaderPackCompatibility.isShaderPackActive());
+        if (profile != null) {
+            if (type == ItemRenderType.EQUIPPED) {
+                captureDeferredRender(player, icon, profile);
+            } else {
+                renderImmediateItem(icon, profile, ShaderPackCompatibility.isShaderPackActive());
+            }
         }
-        if (profile.hasMovementTrail) {
-            updateTrail(player, stack, type, profile);
+        RenderProfile trailProfile = flamingSwordTrail ? FLAMING_SWORD_TRAIL_PROFILE : profile;
+        if (trailProfile != null && trailProfile.hasMovementTrail) {
+            updateTrail(player, stack, type, trailProfile);
         }
+    }
+
+    private static boolean hasFlamingSwordTrail(EntityPlayer player, ItemStack stack) {
+        return player != null && player.worldObj != null
+            && ModEnchantments.flamingWeapon != null
+            && ImbuementWeapons.isSword(stack)
+            && ItemImbuementData.isActive(
+                stack,
+                ImbuementType.FLAMING_WEAPON,
+                player.getUniqueID(),
+                player.worldObj.getTotalWorldTime());
     }
 
     @SubscribeEvent

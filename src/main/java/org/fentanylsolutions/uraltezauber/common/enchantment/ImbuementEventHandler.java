@@ -3,18 +3,23 @@ package org.fentanylsolutions.uraltezauber.common.enchantment;
 import java.util.Iterator;
 import java.util.UUID;
 
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.projectile.EntityArrow;
 import net.minecraft.item.ItemStack;
+import net.minecraft.world.WorldServer;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.event.entity.item.ItemTossEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 
+import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
+import org.fentanylsolutions.uraltezauber.common.damage.SpellDamage;
 
 import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -53,17 +58,63 @@ public final class ImbuementEventHandler {
             ItemImbuementData.stripAll(item.getEntityItem());
             return;
         }
-        if (!(event.entity instanceof EntityArrow arrow) || !(arrow.shootingEntity instanceof EntityPlayer player)
-            || arrow.getEntityData()
-                .getBoolean(BOW_DAMAGE_APPLIED_KEY)) {
+        if (!(event.entity instanceof EntityArrow arrow) || !(arrow.shootingEntity instanceof EntityPlayer player)) {
             return;
         }
-        int level = activeBowLevel(player);
-        if (level > 0) {
-            arrow.setDamage(ImbuementWeapons.bowDamage(arrow.getDamage(), level));
-            arrow.getEntityData()
-                .setBoolean(BOW_DAMAGE_APPLIED_KEY, true);
+        if (!arrow.getEntityData()
+            .getBoolean(BOW_DAMAGE_APPLIED_KEY)) {
+            int level = activeBowLevel(player, ImbuementType.MAGIC_BOW);
+            if (level > 0) {
+                arrow.setDamage(ImbuementWeapons.bowDamage(arrow.getDamage(), level));
+                arrow.getEntityData()
+                    .setBoolean(BOW_DAMAGE_APPLIED_KEY, true);
+            }
         }
+        if (activeBowLevel(player, ImbuementType.FLAMING_WEAPON) > 0) {
+            arrow.setFire(100);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public void onLivingHurt(LivingHurtEvent event) {
+        if (event.entityLiving.worldObj.isRemote || !(event.source.getEntity() instanceof EntityPlayer player)) {
+            return;
+        }
+        ItemStack weapon = PlayerHandCompat.getItem(player, CastingHand.MAIN_HAND);
+        UUID owner = player.getUniqueID();
+        long time = player.worldObj.getTotalWorldTime();
+        ItemImbuementData.sanitize(weapon, owner, time);
+        int level = ImbuementWeapons.isSword(weapon)
+            ? ItemImbuementData.getActiveLevel(weapon, ImbuementType.FLAMING_WEAPON, owner, time)
+            : 0;
+        if (ignite(event.entityLiving, level)) {
+            spawnHitFlames(event.entityLiving);
+        }
+    }
+
+    static boolean ignite(EntityLivingBase target, int level) {
+        if (level <= 0 || SpellDamage.isImmune(SpellDamageType.FIRE, target)) {
+            return false;
+        }
+        target.setFire(level * 4);
+        return true;
+    }
+
+    private static void spawnHitFlames(EntityLivingBase target) {
+        if (!(target.worldObj instanceof WorldServer server)) {
+            return;
+        }
+        double height = Math.max(target.boundingBox.maxY - target.boundingBox.minY, target.height);
+        server.func_147487_a(
+            "flame",
+            target.posX,
+            target.boundingBox.minY + height * 0.5,
+            target.posZ,
+            16,
+            Math.max(0.2, target.width * 0.45),
+            Math.max(0.25, height * 0.4),
+            Math.max(0.2, target.width * 0.45),
+            0.025);
     }
 
     @SubscribeEvent
@@ -120,7 +171,7 @@ public final class ImbuementEventHandler {
         return changed;
     }
 
-    private static int activeBowLevel(EntityPlayer player) {
+    private static int activeBowLevel(EntityPlayer player, ImbuementType type) {
         UUID owner = player.getUniqueID();
         long time = player.worldObj.getTotalWorldTime();
         ItemStack main = PlayerHandCompat.getItem(player, CastingHand.MAIN_HAND);
@@ -128,8 +179,8 @@ public final class ImbuementEventHandler {
         ItemImbuementData.sanitize(main, owner, time);
         ItemImbuementData.sanitize(off, owner, time);
         return Math.max(
-            ItemImbuementData.getActiveLevel(main, ImbuementType.MAGIC_BOW, owner, time),
-            ItemImbuementData.getActiveLevel(off, ImbuementType.MAGIC_BOW, owner, time));
+            ImbuementWeapons.isBow(main) ? ItemImbuementData.getActiveLevel(main, type, owner, time) : 0,
+            ImbuementWeapons.isBow(off) ? ItemImbuementData.getActiveLevel(off, type, owner, time) : 0);
     }
 
     private static boolean sanitize(ItemStack[] stacks, UUID owner, long time) {

@@ -5,7 +5,8 @@ import net.minecraft.enchantment.Enchantment;
 public enum ImbuementType {
 
     MAGIC_SWORD("magic_sword"),
-    MAGIC_BOW("magic_bow");
+    MAGIC_BOW("magic_bow"),
+    FLAMING_WEAPON("flaming_weapon");
 
     private final String key;
 
@@ -18,6 +19,10 @@ public enum ImbuementType {
     }
 
     public Enchantment enchantment() {
-        return this == MAGIC_SWORD ? ModEnchantments.magicSword : ModEnchantments.magicBow;
+        return switch (this) {
+            case MAGIC_SWORD -> ModEnchantments.magicSword;
+            case MAGIC_BOW -> ModEnchantments.magicBow;
+            case FLAMING_WEAPON -> ModEnchantments.flamingWeapon;
+        };
     }
 }

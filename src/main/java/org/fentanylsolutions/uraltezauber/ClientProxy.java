@@ -625,7 +625,7 @@ public class ClientProxy extends CommonProxy {
                         BuffSpellEffects.spawn(living, 10, 1, 0.5F, 0);
                     } else if (SpellIds.FIRESKIN.equals(effectId)) {
                         BuffSpellEffects.spawn(living, 10, 1, 0.5F, 0);
-                    } else if (SpellIds.IMBUE_WEAPON.equals(effectId)) {
+                    } else if (SpellIds.IMBUE_WEAPON.equals(effectId) || SpellIds.FLAMING_WEAPON.equals(effectId)) {
                         ImbueWeaponEffects.spawn(living);
                     } else if (SpellIds.MIND_TRICK.equals(effectId)) {
                         MindTrickEffects.spawn(living);
