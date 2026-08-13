@@ -847,7 +847,7 @@ public class SpellDataLoaderTest {
         Assert.assertEquals(SpellElement.SORCERY, conjureSword.getElement());
         Assert.assertEquals(SpellCastingAction.IMBUE, conjureSword.getCastingAction());
         Assert.assertEquals(25, conjureSword.getManaCost());
-        Assert.assertEquals(0, conjureSword.getChargeUpTicks());
+        Assert.assertEquals(10, conjureSword.getChargeUpTicks());
         Assert.assertEquals(50, conjureSword.getCooldownTicks());
         Assert.assertEquals(
             Integer.valueOf(1200),
@@ -862,7 +862,7 @@ public class SpellDataLoaderTest {
         Assert.assertEquals(SpellElement.SORCERY, conjurePickaxe.getElement());
         Assert.assertEquals(SpellCastingAction.IMBUE, conjurePickaxe.getCastingAction());
         Assert.assertEquals(25, conjurePickaxe.getManaCost());
-        Assert.assertEquals(0, conjurePickaxe.getChargeUpTicks());
+        Assert.assertEquals(10, conjurePickaxe.getChargeUpTicks());
         Assert.assertEquals(50, conjurePickaxe.getCooldownTicks());
         Assert.assertEquals(
             Integer.valueOf(1200),
@@ -877,7 +877,7 @@ public class SpellDataLoaderTest {
         Assert.assertEquals(SpellElement.SORCERY, conjureBow.getElement());
         Assert.assertEquals(SpellCastingAction.IMBUE, conjureBow.getCastingAction());
         Assert.assertEquals(40, conjureBow.getManaCost());
-        Assert.assertEquals(0, conjureBow.getChargeUpTicks());
+        Assert.assertEquals(10, conjureBow.getChargeUpTicks());
         Assert.assertEquals(50, conjureBow.getCooldownTicks());
         Assert.assertEquals(
             Integer.valueOf(1200),
@@ -1225,7 +1225,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("cf270d69c2b3161340ff6eb2f71d405f67162f7d087e950750e5c24326ca2bf6", first.getHash());
+        Assert.assertEquals("c2eaaf82f9a6a9265ce395144fea4ce7f7b03fc583678ab0be9c77815ad1552c", first.getHash());
     }
 
     @Test
