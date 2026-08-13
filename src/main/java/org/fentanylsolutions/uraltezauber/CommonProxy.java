@@ -25,6 +25,7 @@ import org.fentanylsolutions.uraltezauber.common.command.CommandSpellScroll;
 import org.fentanylsolutions.uraltezauber.common.command.CommandWand;
 import org.fentanylsolutions.uraltezauber.common.compat.CompatManager;
 import org.fentanylsolutions.uraltezauber.common.effect.FearEffectHandler;
+import org.fentanylsolutions.uraltezauber.common.effect.FireskinEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.FrostEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.MindTrickEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.ModPotions;
@@ -121,6 +122,7 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(FearEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(MindTrickEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(OakfleshEffectHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(FireskinEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(WandUpgradeEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(CrystalFlowerBonemealHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(VanillaFireballReplacement.INSTANCE);

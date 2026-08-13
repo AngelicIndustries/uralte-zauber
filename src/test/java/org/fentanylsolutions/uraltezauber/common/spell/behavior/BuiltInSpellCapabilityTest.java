@@ -173,6 +173,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.RING_OF_FIRE, new RingOfFireBehavior());
         behaviors.put(SpellIds.DETONATE, new DetonateBehavior());
         behaviors.put(SpellIds.FIRE_RESISTANCE, new FireResistanceBehavior());
+        behaviors.put(SpellIds.FIRESKIN, new FireskinBehavior());
         return behaviors;
     }
 

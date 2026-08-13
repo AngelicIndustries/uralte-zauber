@@ -613,6 +613,8 @@ public class ClientProxy extends CommonProxy {
                         BuffSpellEffects.spawn(living, 10, 0.6F, 0.5F, 0.4F);
                     } else if (SpellIds.FIRE_RESISTANCE.equals(effectId)) {
                         BuffSpellEffects.spawn(living, 10, 1, 0.5F, 0);
+                    } else if (SpellIds.FIRESKIN.equals(effectId)) {
+                        BuffSpellEffects.spawn(living, 10, 1, 0.5F, 0);
                     } else if (SpellIds.IMBUE_WEAPON.equals(effectId)) {
                         ImbueWeaponEffects.spawn(living);
                     } else if (SpellIds.MIND_TRICK.equals(effectId)) {

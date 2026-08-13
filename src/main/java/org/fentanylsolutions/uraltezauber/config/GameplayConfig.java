@@ -139,6 +139,12 @@ public final class GameplayConfig {
     @Config.RequiresMcRestart
     public static int oakfleshPotionId = 184;
 
+    @Config.Comment("Numeric potion ID reserved for the Fireskin effect.")
+    @Config.DefaultInt(185)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int fireskinPotionId = 185;
+
     @Config.Comment("Whether Oakflesh and later flesh spells apply their official movement penalty.")
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart

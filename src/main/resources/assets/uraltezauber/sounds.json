@@ -625,6 +625,12 @@
       "uraltezauber:buff"
     ]
   },
+  "spell.fireskin": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:buff"
+    ]
+  },
   "entity.fire_ring.ambient": {
     "category": "neutral",
     "sounds": [

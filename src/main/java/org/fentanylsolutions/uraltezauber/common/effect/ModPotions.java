@@ -11,6 +11,7 @@ public final class ModPotions {
     public static PotionMagicEffect fear;
     public static PotionMagicEffect sixthSense;
     public static PotionOakflesh oakflesh;
+    public static PotionFireskin fireskin;
 
     public static void register() {
         int id = requireAvailable("Frostbite", "frostPotionId", GameplayConfig.frostPotionId);
@@ -42,6 +43,9 @@ public final class ModPotions {
 
         id = requireAvailable("Oakflesh", "oakfleshPotionId", GameplayConfig.oakfleshPotionId);
         oakflesh = new PotionOakflesh(id, GameplayConfig.fleshSpellsCauseSlowness, GameplayConfig.oakfleshHealthBonus);
+
+        id = requireAvailable("Fireskin", "fireskinPotionId", GameplayConfig.fireskinPotionId);
+        fireskin = new PotionFireskin(id);
     }
 
     private static int requireAvailable(String effectName, String configField, int id) {
