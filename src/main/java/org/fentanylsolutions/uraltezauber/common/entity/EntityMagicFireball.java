@@ -7,6 +7,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -101,7 +102,7 @@ public class EntityMagicFireball extends EntityMagicProjectile {
         if (impact.entityHit != null) {
             if (SpellDamage.canAffect(this, impact.entityHit)) {
                 SpellDamage.attackIndirectProjectile(
-                    SpellIds.FIREBALL,
+                    getImpactSpellId(),
                     this,
                     this,
                     impact.entityHit,
@@ -134,6 +135,10 @@ public class EntityMagicFireball extends EntityMagicProjectile {
 
     protected SpellDamageType getDamageType(Entity target) {
         return SpellDamageType.FIRE;
+    }
+
+    protected ResourceLocation getImpactSpellId() {
+        return SpellIds.FIREBALL;
     }
 
     @Override

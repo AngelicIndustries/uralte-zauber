@@ -178,6 +178,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.FIRE_RESISTANCE, new FireResistanceBehavior());
         behaviors.put(SpellIds.FIRESKIN, new FireskinBehavior());
         behaviors.put(SpellIds.FLAMING_AXE, new FlamingAxeBehavior());
+        behaviors.put(SpellIds.GREATER_FIREBALL, new GreaterFireballBehavior());
         return behaviors;
     }
 

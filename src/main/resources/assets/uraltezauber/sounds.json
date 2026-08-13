@@ -483,6 +483,12 @@
       "minecraft:mob/ghast/fireball4"
     ]
   },
+  "spell.greater_fireball": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/ghast/fireball4"
+    ]
+  },
   "spell.firebomb": {
     "category": "player",
     "sounds": [
