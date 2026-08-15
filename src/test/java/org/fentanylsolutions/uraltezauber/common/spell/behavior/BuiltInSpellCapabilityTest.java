@@ -39,6 +39,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.CONJURE_PICKAXE,
             SpellIds.CONJURE_BOW,
             SpellIds.FLAMING_AXE,
+            SpellIds.FROST_AXE,
             SpellIds.CLAIRVOYANCE,
             SpellIds.POCKET_WORKBENCH,
             SpellIds.IMBUE_WEAPON,
@@ -57,6 +58,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.CONJURE_PICKAXE,
             SpellIds.CONJURE_BOW,
             SpellIds.FLAMING_AXE,
+            SpellIds.FROST_AXE,
             SpellIds.CLAIRVOYANCE,
             SpellIds.POCKET_WORKBENCH,
             SpellIds.IMBUE_WEAPON,
@@ -78,6 +80,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.CONJURE_PICKAXE,
             SpellIds.CONJURE_BOW,
             SpellIds.FLAMING_AXE,
+            SpellIds.FROST_AXE,
             SpellIds.CLAIRVOYANCE,
             SpellIds.POCKET_WORKBENCH,
             SpellIds.IMBUE_WEAPON,
@@ -187,6 +190,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.SUMMON_ICE_WRAITH, new SummonIceWraithBehavior());
         behaviors.put(SpellIds.ICE_SHROUD, new IceShroudBehavior());
         behaviors.put(SpellIds.ICE_CHARGE, new IceChargeBehavior());
+        behaviors.put(SpellIds.FROST_AXE, new FrostAxeBehavior());
         return behaviors;
     }
 

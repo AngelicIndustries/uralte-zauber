@@ -788,5 +788,11 @@
     "sounds": [
       "uraltezauber:ice"
     ]
+  },
+  "spell.frost_axe": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:buff"
+    ]
   }
 }

@@ -19,6 +19,7 @@ import net.minecraftforge.client.IItemRenderer.ItemRenderType;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.common.MinecraftForge;
 
+import org.fentanylsolutions.uraltezauber.client.particle.FrostAxeEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.SpectralSwordTrailEffects;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
@@ -77,6 +78,20 @@ public final class SpectralItemEffects {
         1,
         0.68F,
         0.12F,
+        true);
+    private static final RenderProfile FROST_AXE_PROFILE = new RenderProfile(
+        new String[] { "................", ".........####...", "........#####...", ".......#####....",
+            "......#######...", "......########..", "......########..", "......#########.", ".......#######..",
+            "......###.#..#..", "....#####.......", "...#####........", "..#####.........", "..###.#.........",
+            "..###...........", "................" },
+        true,
+        0.03F,
+        0.55F,
+        1,
+        0.2F,
+        0.85F,
+        1,
+        false,
         true);
     private static final RenderProfile BOW_STANDBY_PROFILE = new RenderProfile(
         new String[] { "................", "...........####.", "........###....#", "......##...####.",
@@ -220,6 +235,9 @@ public final class SpectralItemEffects {
         }
         if (stack.getItem() == ModItems.FLAMING_AXE) {
             return FLAMING_AXE_PROFILE;
+        }
+        if (stack.getItem() == ModItems.FROST_AXE) {
+            return FROST_AXE_PROFILE;
         }
         if (stack.getItem() != ModItems.SPECTRAL_BOW || icon == null) {
             return stack.getItem() == ModItems.SPECTRAL_BOW ? BOW_STANDBY_PROFILE : null;
@@ -453,6 +471,8 @@ public final class SpectralItemEffects {
                 if (profile.flameTrail) {
                     player.worldObj
                         .spawnParticle("flame", position.xCoord, position.yCoord, position.zCoord, 0, 0.01, 0);
+                } else if (profile.frostTrail) {
+                    FrostAxeEffects.spawnTrail(player.worldObj, position);
                 } else {
                     SpectralSwordTrailEffects.spawn(player.worldObj, position);
                 }
@@ -514,6 +534,7 @@ public final class SpectralItemEffects {
         private final int textureSize;
         private final boolean hasMovementTrail;
         private final boolean flameTrail;
+        private final boolean frostTrail;
         private final float glowOneRed;
         private final float glowOneGreen;
         private final float glowOneBlue;
@@ -522,7 +543,7 @@ public final class SpectralItemEffects {
         private final float glowTwoBlue;
 
         private RenderProfile(String[] silhouette, boolean hasMovementTrail) {
-            this(silhouette, hasMovementTrail, 0.33F, 1, 0.52F, 0.78F, 1, 0.84F, false);
+            this(silhouette, hasMovementTrail, 0.33F, 1, 0.52F, 0.78F, 1, 0.84F, false, false);
         }
 
         private RenderProfile(String[] silhouette, boolean hasMovementTrail, float glowOneRed, float glowOneGreen,
@@ -536,15 +557,33 @@ public final class SpectralItemEffects {
                 glowTwoRed,
                 glowTwoGreen,
                 glowTwoBlue,
+                false,
                 false);
         }
 
         private RenderProfile(String[] silhouette, boolean hasMovementTrail, float glowOneRed, float glowOneGreen,
             float glowOneBlue, float glowTwoRed, float glowTwoGreen, float glowTwoBlue, boolean flameTrail) {
+            this(
+                silhouette,
+                hasMovementTrail,
+                glowOneRed,
+                glowOneGreen,
+                glowOneBlue,
+                glowTwoRed,
+                glowTwoGreen,
+                glowTwoBlue,
+                flameTrail,
+                false);
+        }
+
+        private RenderProfile(String[] silhouette, boolean hasMovementTrail, float glowOneRed, float glowOneGreen,
+            float glowOneBlue, float glowTwoRed, float glowTwoGreen, float glowTwoBlue, boolean flameTrail,
+            boolean frostTrail) {
             this.silhouette = silhouette;
             this.textureSize = silhouette.length;
             this.hasMovementTrail = hasMovementTrail;
             this.flameTrail = flameTrail;
+            this.frostTrail = frostTrail;
             this.glowOneRed = glowOneRed;
             this.glowOneGreen = glowOneGreen;
             this.glowOneBlue = glowOneBlue;

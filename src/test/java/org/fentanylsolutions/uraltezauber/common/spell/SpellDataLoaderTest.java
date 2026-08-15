@@ -28,7 +28,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(74, snapshot.size());
+        Assert.assertEquals(75, snapshot.size());
         for (SpellDefinition definition : snapshot.values()) {
             if (definition.getType() == SpellType.MINION) {
                 Assert.assertEquals(definition.getId() + " summon charge-up", 10, definition.getChargeUpTicks());
@@ -1347,6 +1347,34 @@ public class SpellDataLoaderTest {
         Assert.assertTrue(iceCharge.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(iceCharge.isAvailableFrom(SpellAvailability.COMMANDS));
 
+        SpellDefinition frostAxe = snapshot.require(id("frost_axe"));
+        Assert.assertEquals(SpellTier.ADVANCED, frostAxe.getTier());
+        Assert.assertEquals(SpellElement.ICE, frostAxe.getElement());
+        Assert.assertEquals(SpellType.UTILITY, frostAxe.getType());
+        Assert.assertEquals(SpellCastingAction.IMBUE, frostAxe.getCastingAction());
+        Assert.assertEquals(45, frostAxe.getManaCost());
+        Assert.assertEquals(10, frostAxe.getChargeUpTicks());
+        Assert.assertEquals(50, frostAxe.getCooldownTicks());
+        Assert.assertEquals(
+            Integer.valueOf(1200),
+            frostAxe.getBaseProperties()
+                .require(BuiltInSpellProperties.ITEM_LIFETIME));
+        Assert.assertEquals(
+            Double.valueOf(8),
+            frostAxe.getBaseProperties()
+                .require(BuiltInSpellProperties.DAMAGE));
+        Assert.assertEquals(
+            Integer.valueOf(160),
+            frostAxe.getBaseProperties()
+                .require(BuiltInSpellProperties.EFFECT_DURATION));
+        Assert.assertEquals(
+            Integer.valueOf(1),
+            frostAxe.getBaseProperties()
+                .require(BuiltInSpellProperties.EFFECT_STRENGTH));
+        Assert.assertFalse(frostAxe.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertFalse(frostAxe.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertTrue(frostAxe.isAvailableFrom(SpellAvailability.COMMANDS));
+
         SpellDefinition summonSnowGolem = snapshot.require(id("summon_snow_golem"));
         Assert.assertEquals(SpellTier.APPRENTICE, summonSnowGolem.getTier());
         Assert.assertEquals(SpellElement.ICE, summonSnowGolem.getElement());
@@ -1373,7 +1401,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("f37bcc042240b75ec597650f7f11d55aa864fab2ee712beb713aa5d0a6979b98", first.getHash());
+        Assert.assertEquals("5754a6eeaadc23a46c43ac27e2995fa9ca44ec1049d668aaf7bee2c0db8a756c", first.getHash());
     }
 
     @Test
