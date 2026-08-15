@@ -5,6 +5,7 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
 
+import org.fentanylsolutions.uraltezauber.common.entity.EntityIceWraith;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySnowGolemMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpiritWolf;
 
@@ -49,6 +50,51 @@ public final class MinionEffects {
         double y = minion.boundingBox.minY + world.rand.nextDouble() * minion.height;
         double z = minion.posZ + (world.rand.nextDouble() - 0.5) * minion.width;
         world.spawnParticle("snowshovel", x, y, z, 0, 0.015, 0);
+    }
+
+    public static void spawnIceWraithAmbient(EntityIceWraith wraith) {
+        World world = wraith.worldObj;
+        for (int index = 0; index < 2; index++) {
+            world.spawnParticle(
+                "cloud",
+                wraith.posX + (world.rand.nextDouble() - 0.5) * wraith.width,
+                wraith.boundingBox.minY + world.rand.nextDouble() * wraith.height,
+                wraith.posZ + (world.rand.nextDouble() - 0.5) * wraith.width,
+                0,
+                0,
+                0);
+        }
+    }
+
+    public static void spawnIceWraithTransition(EntityIceWraith wraith) {
+        IIcon[] sparkleIcons = MagicMissileEffects.sparkleIcons();
+        if (sparkleIcons[0] == null) {
+            return;
+        }
+        World world = wraith.worldObj;
+        for (int index = 0; index < 15; index++) {
+            float brightness = 0.5F + world.rand.nextFloat() * 0.5F;
+            double x = wraith.posX + (world.rand.nextDouble() - 0.5) * wraith.width;
+            double y = wraith.boundingBox.minY + world.rand.nextDouble() * wraith.height;
+            double z = wraith.posZ + (world.rand.nextDouble() - 0.5) * wraith.width;
+            Minecraft.getMinecraft().effectRenderer.addEffect(
+                new EntityMagicSparkleFX(
+                    world,
+                    x,
+                    y,
+                    z,
+                    0,
+                    0.05,
+                    0,
+                    20 + world.rand.nextInt(10),
+                    sparkleIcons,
+                    brightness,
+                    Math.min(1, brightness + 0.1F),
+                    1,
+                    brightness,
+                    Math.min(1, brightness + 0.1F),
+                    1));
+        }
     }
 
     public static void spawnSpiritWolfAppearance(EntitySpiritWolf wolf) {

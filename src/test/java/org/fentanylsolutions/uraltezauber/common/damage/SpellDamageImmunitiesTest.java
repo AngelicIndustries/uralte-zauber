@@ -11,6 +11,7 @@ import net.minecraft.entity.monster.EntityZombie;
 import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityIceWraith;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 import org.junit.Test;
 
@@ -19,6 +20,7 @@ public class SpellDamageImmunitiesTest {
     @Test
     public void includesOfficialVanillaFrostImmunity() {
         assertTrue(SpellDamageImmunities.isImmune(SpellDamageType.FROST, new EntitySnowman((World) null)));
+        assertTrue(SpellDamageImmunities.isImmune(SpellDamageType.FROST, new EntityIceWraith(null)));
         assertFalse(SpellDamageImmunities.isImmune(SpellDamageType.FROST, new EntityZombie((World) null)));
     }
 

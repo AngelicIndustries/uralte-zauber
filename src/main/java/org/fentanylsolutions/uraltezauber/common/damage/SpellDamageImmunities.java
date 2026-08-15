@@ -15,6 +15,7 @@ import net.minecraft.entity.monster.EntitySpider;
 
 import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityConfigMatcher;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityIceWraith;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 
 /**
@@ -27,6 +28,7 @@ public final class SpellDamageImmunities {
 
     static {
         register(EntitySnowman.class, SpellDamageType.FROST);
+        register(EntityIceWraith.class, SpellDamageType.FROST);
     }
 
     public static synchronized void register(Class<? extends Entity> entityType, SpellDamageType... types) {

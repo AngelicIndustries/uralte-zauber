@@ -28,7 +28,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(71, snapshot.size());
+        Assert.assertEquals(72, snapshot.size());
         for (SpellDefinition definition : snapshot.values()) {
             if (definition.getType() == SpellType.MINION) {
                 Assert.assertEquals(definition.getId() + " summon charge-up", 10, definition.getChargeUpTicks());
@@ -1267,6 +1267,30 @@ public class SpellDataLoaderTest {
         Assert.assertTrue(blizzard.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(blizzard.isAvailableFrom(SpellAvailability.COMMANDS));
 
+        SpellDefinition summonIceWraith = snapshot.require(id("summon_ice_wraith"));
+        Assert.assertEquals(SpellTier.ADVANCED, summonIceWraith.getTier());
+        Assert.assertEquals(SpellElement.ICE, summonIceWraith.getElement());
+        Assert.assertEquals(SpellType.MINION, summonIceWraith.getType());
+        Assert.assertEquals(SpellCastingAction.SUMMON, summonIceWraith.getCastingAction());
+        Assert.assertEquals(40, summonIceWraith.getManaCost());
+        Assert.assertEquals(10, summonIceWraith.getChargeUpTicks());
+        Assert.assertEquals(200, summonIceWraith.getCooldownTicks());
+        Assert.assertEquals(
+            Integer.valueOf(600),
+            summonIceWraith.getBaseProperties()
+                .require(BuiltInSpellProperties.MINION_LIFETIME));
+        Assert.assertEquals(
+            Integer.valueOf(1),
+            summonIceWraith.getBaseProperties()
+                .require(BuiltInSpellProperties.MINION_COUNT));
+        Assert.assertEquals(
+            Double.valueOf(2),
+            summonIceWraith.getBaseProperties()
+                .require(BuiltInSpellProperties.SUMMON_RADIUS));
+        Assert.assertTrue(summonIceWraith.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertTrue(summonIceWraith.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertTrue(summonIceWraith.isAvailableFrom(SpellAvailability.COMMANDS));
+
         SpellDefinition summonSnowGolem = snapshot.require(id("summon_snow_golem"));
         Assert.assertEquals(SpellTier.APPRENTICE, summonSnowGolem.getTier());
         Assert.assertEquals(SpellElement.ICE, summonSnowGolem.getElement());
@@ -1293,7 +1317,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("eb788af85888b5e65d8076a24040594c18900a4ce18f2bda7d930908a2550e97", first.getHash());
+        Assert.assertEquals("e381809202277a113fc5a918b98254d94adfadd647c988c03afb023ae3f9801c", first.getHash());
     }
 
     @Test

@@ -78,6 +78,7 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderForceArrow;
 import org.fentanylsolutions.uraltezauber.client.render.RenderFrozenNagaSegment;
 import org.fentanylsolutions.uraltezauber.client.render.RenderHealBuff;
 import org.fentanylsolutions.uraltezauber.client.render.RenderHomingSpark;
+import org.fentanylsolutions.uraltezauber.client.render.RenderIceWraith;
 import org.fentanylsolutions.uraltezauber.client.render.RenderLightningArc;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicArrow;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicMissile;
@@ -114,6 +115,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityForceArrow;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFrostSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityHomingSpark;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityIceShard;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityIceWraith;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLargeMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningArrow;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningSigil;
@@ -291,6 +293,7 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntityBlazeMinionFireball.class, new RenderFireball(0.5F));
         RenderingRegistry.registerEntityRenderingHandler(EntityRingOfFire.class, new RenderRingOfFire());
         RenderingRegistry.registerEntityRenderingHandler(EntityBlizzard.class, new RenderBlank());
+        RenderingRegistry.registerEntityRenderingHandler(EntityIceWraith.class, new RenderIceWraith());
         RenderingRegistry.registerEntityRenderingHandler(EntityBubble.class, new RenderBubble());
         RenderingRegistry.registerEntityRenderingHandler(EntityLightningArcFX.class, new RenderLightningArc());
         RenderingRegistry.registerEntityRenderingHandler(EntityHealBuffFX.class, new RenderHealBuff());
@@ -497,6 +500,16 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void spawnBlizzardParticles(EntityBlizzard blizzard) {
         BlizzardEffects.spawn(blizzard);
+    }
+
+    @Override
+    public void spawnIceWraithAmbientParticles(EntityIceWraith wraith) {
+        MinionEffects.spawnIceWraithAmbient(wraith);
+    }
+
+    @Override
+    public void spawnIceWraithTransition(EntityIceWraith wraith) {
+        MinionEffects.spawnIceWraithTransition(wraith);
     }
 
     @Override
