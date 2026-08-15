@@ -75,6 +75,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.FLAMING_AXE, new FlamingAxeBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.GREATER_FIREBALL, new GreaterFireballBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.FLAMING_WEAPON, new FlamingWeaponBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.BLIZZARD, new BlizzardBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

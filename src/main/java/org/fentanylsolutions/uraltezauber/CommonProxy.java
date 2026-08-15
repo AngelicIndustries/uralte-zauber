@@ -32,6 +32,7 @@ import org.fentanylsolutions.uraltezauber.common.effect.ModPotions;
 import org.fentanylsolutions.uraltezauber.common.effect.OakfleshEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.enchantment.ImbuementEventHandler;
 import org.fentanylsolutions.uraltezauber.common.enchantment.ModEnchantments;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityBlizzard;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityBubbleEventHandler;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebolt;
@@ -216,6 +217,8 @@ public class CommonProxy {
     public void spawnLightningSigilAmbientParticle(EntityLightningSigil sigil) {}
 
     public void spawnLightningArrowTrail(EntityLightningArrow arrow) {}
+
+    public void spawnBlizzardParticles(EntityBlizzard blizzard) {}
 
     public void spawnCrystalFlowerSparkle(World world, double x, double y, double z, float red, float green, float blue,
         int lifetime) {}

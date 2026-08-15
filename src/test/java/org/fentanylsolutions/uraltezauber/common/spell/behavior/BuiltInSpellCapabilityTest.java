@@ -183,6 +183,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.FLAMING_AXE, new FlamingAxeBehavior());
         behaviors.put(SpellIds.GREATER_FIREBALL, new GreaterFireballBehavior());
         behaviors.put(SpellIds.FLAMING_WEAPON, new FlamingWeaponBehavior());
+        behaviors.put(SpellIds.BLIZZARD, new BlizzardBehavior());
         return behaviors;
     }
 

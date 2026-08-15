@@ -39,6 +39,7 @@ public final class ModEntities {
     private static final int BLAZE_MINION_ID = 28;
     private static final int BLAZE_MINION_FIREBALL_ID = 29;
     private static final int RING_OF_FIRE_ID = 30;
+    private static final int BLIZZARD_ID = 31;
 
     public static void register() {
         EntityRegistry.registerModEntity(
@@ -263,6 +264,8 @@ public final class ModEntities {
             160,
             3,
             false);
+        EntityRegistry
+            .registerModEntity(EntityBlizzard.class, "blizzard", BLIZZARD_ID, UralteZauber.MODID, 160, 3, false);
     }
 
     private ModEntities() {}

@@ -60,6 +60,10 @@ public final class SmokeBombEffects {
         }
     }
 
+    static IIcon randomCloudIcon(World world) {
+        return CLOUD_TEXTURES[0] == null ? null : CLOUD_TEXTURES[world.rand.nextInt(CLOUD_VARIANTS)];
+    }
+
     private static double[] randomPointInSphere(Random random, double x, double y, double z, double radius) {
         if (radius <= 0) {
             return new double[] { x, y, z };

@@ -10,7 +10,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 
 /** Optional Angelica/Iris bridge which does not make either mod a classloading dependency. */
 @SideOnly(Side.CLIENT)
-final class ShaderPackCompatibility {
+public final class ShaderPackCompatibility {
 
     private static boolean lookupComplete;
     private static Object irisApi;
@@ -20,7 +20,7 @@ final class ShaderPackCompatibility {
 
     private ShaderPackCompatibility() {}
 
-    static boolean isShaderPackActive() {
+    public static boolean isShaderPackActive() {
         if (!lookupComplete) {
             findIrisApi();
         }
@@ -47,7 +47,7 @@ final class ShaderPackCompatibility {
         }
     }
 
-    static boolean isShadowPass() {
+    public static boolean isShadowPass() {
         if (!lookupComplete) {
             findIrisApi();
         }

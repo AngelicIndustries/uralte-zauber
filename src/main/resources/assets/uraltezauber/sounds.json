@@ -734,5 +734,17 @@
     "sounds": [
       "uraltezauber:buff"
     ]
+  },
+  "spell.blizzard": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:ice_age"
+    ]
+  },
+  "entity.blizzard.ambient": {
+    "category": "neutral",
+    "sounds": [
+      "uraltezauber:wind"
+    ]
   }
 }

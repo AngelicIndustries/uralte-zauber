@@ -126,6 +126,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/spells/flaming_axe.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/flaming_axe.png` | Namespace/path only; SHA-256 `4030ece3db9be1881b3cb172c829d85d1b5f85b7c983ac89d34224c489139ec0` |
 | `textures/spells/greater_fireball.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/greater_fireball.png` | Namespace/path only; SHA-256 `83509cf6b3223b56c95ab012c607e394543c609bbea96d28ed8f5db1c929d2ff` |
 | `textures/spells/flaming_weapon.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/flaming_weapon.png` | Namespace/path only; SHA-256 `d1b2f20054739a6de7f96d15d9ba8ee35d9227094abc96b9ddba7050d05dec5c` |
+| `textures/spells/blizzard.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/blizzard.png` | Namespace/path only; SHA-256 `27aa6a5f27e1dd0ccab5c2283adc0c2cd912d1c1793cbcc7dea7d22ac23f6745` |
 | `textures/items/flaming_axe.png`, `textures/items/flaming_axe.png.mcmeta`, and `textures/items/flaming_axe_conjuring_0.png` through `textures/items/flaming_axe_conjuring_7.png` with their available `.mcmeta` files | Matching files under `common/src/main/resources/assets/ebwizardry/textures/item/` | Namespace/path only; animated base SHA-256 `30d06da4db2c3874ff9a729edd3725b174ea1268e128a4c3071781ba63858c9f` |
 | `textures/entity/spirit_wolf.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/spirit_wolf.png` | Namespace/path only; SHA-256 `f63a50ef3b9d3c1a87057b8082614a4250ec2ead37113e4b21fc61faf66c2732` |
 | `textures/spells/firebolt.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/firebolt.png` | Namespace/path only |
@@ -171,6 +172,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `sounds/spellbind.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/spellbind.ogg` | Namespace/path only |
 | `sounds/book.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/book.ogg` | Namespace/path only |
 | `sounds/chargeup.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/chargeup.ogg` | Namespace/path only |
+| `sounds/ice_age.ogg`, `sounds/wind.ogg` | Matching files under `common/src/main/resources/assets/ebwizardry/sounds/` | Namespace/path only; SHA-256 `2b32a4dc4b88a3f25e25acf9f19e78d30e46c2bd61b6549e3d3c6e7de9fe3d8a` and `f6bbb93781e7f36a00ed9975b1de3ef21a6031b5f5a552b49faa15efd097fd43` |
 | `textures/gui/potion_icons/frost.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/frost.png` | Namespace/path only |
 | `textures/gui/potion_icons/mind_trick.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/mind_trick.png` | Namespace/path only |
 | `textures/gui/potion_icons/fear.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/fear.png` | Namespace/path only |
