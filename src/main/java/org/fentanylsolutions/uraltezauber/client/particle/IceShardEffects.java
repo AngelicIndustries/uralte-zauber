@@ -52,8 +52,16 @@ public final class IceShardEffects {
                     offsetY,
                     offsetZ,
                     20 + world.rand.nextInt(10),
-                    ICE_ICONS[world.rand.nextInt(ICE_VARIANTS)]));
+                    randomIceIcon(world)));
         }
+    }
+
+    static IIcon randomIceIcon(World world) {
+        return ICE_ICONS[world.rand.nextInt(ICE_VARIANTS)];
+    }
+
+    static boolean iceIconsReady() {
+        return ICE_ICONS[0] != null;
     }
 
     private IceShardEffects() {}

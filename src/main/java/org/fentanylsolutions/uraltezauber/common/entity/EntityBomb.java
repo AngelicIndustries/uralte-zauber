@@ -166,6 +166,11 @@ public abstract class EntityBomb extends EntityThrowable
         return blastMultiplier;
     }
 
+    protected final OwnerIdentity getOwnerIdentity() {
+        Entity owner = getSpellOwnerEntity();
+        return owner == null ? OwnerIdentity.of(getSpellOwnerId()) : OwnerIdentity.of(getSpellOwnerId(), owner);
+    }
+
     private static float requireNonNegativeFinite(float value, String name) {
         if (value < 0 || Float.isNaN(value) || Float.isInfinite(value)) {
             throw new IllegalArgumentException(name + " must be a non-negative finite number");

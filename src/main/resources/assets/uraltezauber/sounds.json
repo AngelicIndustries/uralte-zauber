@@ -767,5 +767,26 @@
     "sounds": [
       "uraltezauber:buff"
     ]
+  },
+  "spell.ice_charge": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:whoosh1",
+      "uraltezauber:whoosh2"
+    ]
+  },
+  "entity.ice_charge.smash": {
+    "category": "neutral",
+    "sounds": [
+      "minecraft:random/glass1",
+      "minecraft:random/glass2",
+      "minecraft:random/glass3"
+    ]
+  },
+  "entity.ice_charge.ice": {
+    "category": "neutral",
+    "sounds": [
+      "uraltezauber:ice"
+    ]
   }
 }

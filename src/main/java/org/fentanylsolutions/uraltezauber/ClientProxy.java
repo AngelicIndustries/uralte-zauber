@@ -45,6 +45,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.ForceArrowEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FrostRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HealEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HomingSparkEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.IceChargeEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.IceShardEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.IceShroudEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.ImbueWeaponEffects;
@@ -116,6 +117,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityForceArrow;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFrostSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityHomingSpark;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityIceCharge;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityIceShard;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityIceWraith;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLargeMagicFireball;
@@ -228,6 +230,9 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(
             EntityPoisonBomb.class,
             new RenderBomb(new ResourceLocation(UralteZauber.MODID, "textures/items/poison_bomb.png"), 0.6F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityIceCharge.class,
+            new RenderBomb(new ResourceLocation(UralteZauber.MODID, "textures/entity/ice_charge.png"), 0.6F));
         RenderingRegistry.registerEntityRenderingHandler(
             EntitySparkBomb.class,
             new RenderBomb(new ResourceLocation(UralteZauber.MODID, "textures/items/spark_bomb.png"), 0.6F));
@@ -711,6 +716,8 @@ public class ClientProxy extends CommonProxy {
                     FirebombEffects.spawn(x, y, z, blastMultiplier);
                 } else if (SpellIds.POISON_BOMB.equals(effectId)) {
                     PoisonBombEffects.spawn(x, y, z, blastMultiplier);
+                } else if (SpellIds.ICE_CHARGE.equals(effectId)) {
+                    IceChargeEffects.spawn(x, y, z, blastMultiplier);
                 } else if (SpellIds.SPARK_BOMB.equals(effectId)) {
                     SparkBombEffects.spawn(x, y, z, blastMultiplier, secondaryTargetIds);
                 } else if (SpellIds.LIGHTNING_SIGIL.equals(effectId)) {

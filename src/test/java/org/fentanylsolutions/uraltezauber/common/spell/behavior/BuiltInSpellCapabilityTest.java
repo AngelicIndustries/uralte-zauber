@@ -186,6 +186,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.BLIZZARD, new BlizzardBehavior());
         behaviors.put(SpellIds.SUMMON_ICE_WRAITH, new SummonIceWraithBehavior());
         behaviors.put(SpellIds.ICE_SHROUD, new IceShroudBehavior());
+        behaviors.put(SpellIds.ICE_CHARGE, new IceChargeBehavior());
         return behaviors;
     }
 
