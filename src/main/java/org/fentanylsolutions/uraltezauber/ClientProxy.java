@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.entity.RenderArrow;
 import net.minecraft.client.renderer.entity.RenderFireball;
 import net.minecraft.client.renderer.entity.RenderSnowball;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
@@ -45,6 +46,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.FrostRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HealEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HomingSparkEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.IceShardEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.IceShroudEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.ImbueWeaponEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.IntimidateEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.InvigoratingPresenceEffects;
@@ -513,6 +515,11 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
+    public void spawnIceShroudAmbient(EntityLivingBase entity) {
+        IceShroudEffects.spawnAmbient(entity);
+    }
+
+    @Override
     public void handleSpellRayEffect(ResourceLocation effectId, Vec3 origin, Vec3 direction, double distance,
         int casterEntityId, int targetEntityId) {
         Minecraft.getMinecraft()
@@ -646,6 +653,8 @@ public class ClientProxy extends CommonProxy {
                         BuffSpellEffects.spawn(living, 10, 1, 0.5F, 0);
                     } else if (SpellIds.FIRESKIN.equals(effectId)) {
                         BuffSpellEffects.spawn(living, 10, 1, 0.5F, 0);
+                    } else if (SpellIds.ICE_SHROUD.equals(effectId)) {
+                        BuffSpellEffects.spawn(living, 10, 0.3F, 0.5F, 1);
                     } else if (SpellIds.IMBUE_WEAPON.equals(effectId) || SpellIds.FLAMING_WEAPON.equals(effectId)) {
                         ImbueWeaponEffects.spawn(living);
                     } else if (SpellIds.MIND_TRICK.equals(effectId)) {

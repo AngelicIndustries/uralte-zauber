@@ -81,6 +81,11 @@ final class EntityMagicSparkleFX extends EntityFX {
         return this;
     }
 
+    EntityMagicSparkleFX gravity(float gravity) {
+        particleGravity = gravity;
+        return this;
+    }
+
     private static float mix(float first, float second, float proportion) {
         return first + (second - first) * proportion;
     }

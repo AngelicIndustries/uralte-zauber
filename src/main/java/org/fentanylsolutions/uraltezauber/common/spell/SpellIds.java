@@ -81,6 +81,7 @@ public final class SpellIds {
     public static final ResourceLocation FLAMING_WEAPON = id("flaming_weapon");
     public static final ResourceLocation BLIZZARD = id("blizzard");
     public static final ResourceLocation SUMMON_ICE_WRAITH = id("summon_ice_wraith");
+    public static final ResourceLocation ICE_SHROUD = id("ice_shroud");
     public static final ResourceLocation NONE = WandData.EMPTY_SPELL;
 
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");

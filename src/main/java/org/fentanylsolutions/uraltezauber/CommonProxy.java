@@ -2,6 +2,7 @@ package org.fentanylsolutions.uraltezauber;
 
 import java.util.UUID;
 
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.MovingObjectPosition;
@@ -27,6 +28,7 @@ import org.fentanylsolutions.uraltezauber.common.compat.CompatManager;
 import org.fentanylsolutions.uraltezauber.common.effect.FearEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.FireskinEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.FrostEffectHandler;
+import org.fentanylsolutions.uraltezauber.common.effect.IceShroudEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.MindTrickEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.ModPotions;
 import org.fentanylsolutions.uraltezauber.common.effect.OakfleshEffectHandler;
@@ -125,6 +127,7 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(MindTrickEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(OakfleshEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FireskinEffectHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(IceShroudEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(WandUpgradeEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(CrystalFlowerBonemealHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(VanillaFireballReplacement.INSTANCE);
@@ -224,6 +227,8 @@ public class CommonProxy {
     public void spawnIceWraithAmbientParticles(EntityIceWraith wraith) {}
 
     public void spawnIceWraithTransition(EntityIceWraith wraith) {}
+
+    public void spawnIceShroudAmbient(EntityLivingBase entity) {}
 
     public void spawnCrystalFlowerSparkle(World world, double x, double y, double z, float red, float green, float blue,
         int lifetime) {}

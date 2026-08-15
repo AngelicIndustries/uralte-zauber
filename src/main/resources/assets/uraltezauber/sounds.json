@@ -761,5 +761,11 @@
     "sounds": [
       "uraltezauber:wind"
     ]
+  },
+  "spell.ice_shroud": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:buff"
+    ]
   }
 }

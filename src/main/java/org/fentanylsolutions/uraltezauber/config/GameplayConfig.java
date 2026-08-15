@@ -151,6 +151,12 @@ public final class GameplayConfig {
     @Config.RequiresMcRestart
     public static int fireskinPotionId = 185;
 
+    @Config.Comment("Numeric potion ID reserved for the Ice Shroud effect.")
+    @Config.DefaultInt(186)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int iceShroudPotionId = 186;
+
     @Config.Comment("Whether Oakflesh and later flesh spells apply their official movement penalty.")
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
