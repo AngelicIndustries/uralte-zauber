@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
+import net.minecraft.entity.ai.attributes.BaseAttributeMap;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.ResourceLocation;
@@ -21,7 +22,7 @@ public final class PotionFrost extends Potion {
         "textures/gui/potion_icons/frost.png");
 
     PotionFrost(int id, double slownessPerLevel) {
-        super(id, true, 0x38DDEC);
+        super(id, true, 0);
         setPotionName("potion.uraltezauber.frost");
         func_111184_a(SharedMonsterAttributes.movementSpeed, SPEED_MODIFIER_ID, -slownessPerLevel, 2);
     }
@@ -32,16 +33,23 @@ public final class PotionFrost extends Potion {
     }
 
     @Override
+    public void applyAttributesModifiersToEntity(EntityLivingBase entity, BaseAttributeMap attributes, int amplifier) {
+        super.applyAttributesModifiersToEntity(entity, attributes, amplifier);
+        PotionEffectNetworkSync.broadcastApplied(this, entity);
+    }
+
+    @Override
+    public void removeAttributesModifiersFromEntity(EntityLivingBase entity, BaseAttributeMap attributes,
+        int amplifier) {
+        super.removeAttributesModifiersFromEntity(entity, attributes, amplifier);
+        PotionEffectNetworkSync.broadcastRemoved(this, entity, amplifier);
+    }
+
+    @Override
     public void performEffect(EntityLivingBase entity, int amplifier) {
         if (entity.isBurning()) {
             entity.removePotionEffect(id);
             entity.extinguish();
-        }
-        if (entity.worldObj.isRemote && entity.worldObj.rand.nextInt(3) == 0) {
-            double x = entity.posX + (entity.worldObj.rand.nextDouble() - 0.5) * entity.width;
-            double y = entity.posY + entity.worldObj.rand.nextDouble() * entity.height;
-            double z = entity.posZ + (entity.worldObj.rand.nextDouble() - 0.5) * entity.width;
-            entity.worldObj.spawnParticle("snowshovel", x, y, z, 0, 0, 0);
         }
     }
 

@@ -1,12 +1,16 @@
 package org.fentanylsolutions.uraltezauber.client.particle;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 import net.minecraftforge.client.event.TextureStitchEvent;
+import net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.common.effect.ModPotions;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFrostSigil;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -37,6 +41,27 @@ public final class FrostRayEffects {
         for (int variant = 0; variant < SNOW_VARIANTS; variant++) {
             SNOW_ICONS[variant] = event.map.registerIcon(UralteZauber.MODID + ":particle/snow_" + variant);
         }
+    }
+
+    @SubscribeEvent
+    public void onLivingUpdate(LivingUpdateEvent event) {
+        EntityLivingBase entity = event.entityLiving;
+        PotionEffect frost = ModPotions.frost == null ? null : entity.getActivePotionEffect(ModPotions.frost);
+        if (!entity.worldObj.isRemote || frost == null || frost.getDuration() <= 0 || SNOW_ICONS[0] == null) {
+            return;
+        }
+        World world = entity.worldObj;
+        Minecraft.getMinecraft().effectRenderer.addEffect(
+            new EntityMagicSnowFX(
+                world,
+                entity.posX + (world.rand.nextDouble() - 0.5) * entity.width,
+                entity.posY + world.rand.nextDouble() * entity.height,
+                entity.posZ + (world.rand.nextDouble() - 0.5) * entity.width,
+                0,
+                -0.02,
+                0,
+                15 + world.rand.nextInt(5),
+                randomSnowIcon(world)));
     }
 
     public static void spawn(Vec3 origin, Vec3 direction, double distance) {

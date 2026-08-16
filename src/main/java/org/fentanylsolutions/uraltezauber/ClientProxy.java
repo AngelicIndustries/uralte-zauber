@@ -73,6 +73,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.TransportationStoneEff
 import org.fentanylsolutions.uraltezauber.client.render.BanishBlinkEffect;
 import org.fentanylsolutions.uraltezauber.client.render.ClairvoyancePathEffects;
 import org.fentanylsolutions.uraltezauber.client.render.FirebombShockwaves;
+import org.fentanylsolutions.uraltezauber.client.render.FrostScreenOverlay;
 import org.fentanylsolutions.uraltezauber.client.render.FrozenEntityRenderHandler;
 import org.fentanylsolutions.uraltezauber.client.render.MagicLightHighlights;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBlank;
@@ -214,6 +215,7 @@ public class ClientProxy extends CommonProxy {
         MinecraftForge.EVENT_BUS.register(SnareEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(TransportationStoneEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FrozenEntityRenderHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(FrostScreenOverlay.INSTANCE);
         RenderingRegistry.registerEntityRenderingHandler(EntityMagicMissile.class, new RenderMagicMissile());
         ResourceLocation fireballTexture = new ResourceLocation(
             UralteZauber.MODID,

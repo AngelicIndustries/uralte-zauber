@@ -3,10 +3,6 @@ package org.fentanylsolutions.uraltezauber.common.effect;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.BaseAttributeMap;
-import net.minecraft.network.play.server.S1DPacketEntityEffect;
-import net.minecraft.network.play.server.S1EPacketRemoveEntityEffect;
-import net.minecraft.potion.PotionEffect;
-import net.minecraft.world.WorldServer;
 
 /** Official Oakflesh attributes adapted to Minecraft 1.7's attribute system. */
 public final class PotionOakflesh extends PotionMagicEffect {
@@ -30,25 +26,13 @@ public final class PotionOakflesh extends PotionMagicEffect {
     @Override
     public void applyAttributesModifiersToEntity(EntityLivingBase entity, BaseAttributeMap attributes, int amplifier) {
         super.applyAttributesModifiersToEntity(entity, attributes, amplifier);
-        if (!(entity.worldObj instanceof WorldServer)) {
-            return;
-        }
-        PotionEffect effect = entity.getActivePotionEffect(this);
-        if (effect != null) {
-            ((WorldServer) entity.worldObj).getEntityTracker()
-                .func_151247_a(entity, new S1DPacketEntityEffect(entity.getEntityId(), effect));
-        }
+        PotionEffectNetworkSync.broadcastApplied(this, entity);
     }
 
     @Override
     public void removeAttributesModifiersFromEntity(EntityLivingBase entity, BaseAttributeMap attributes,
         int amplifier) {
         super.removeAttributesModifiersFromEntity(entity, attributes, amplifier);
-        if (entity.worldObj instanceof WorldServer) {
-            ((WorldServer) entity.worldObj).getEntityTracker()
-                .func_151247_a(
-                    entity,
-                    new S1EPacketRemoveEntityEffect(entity.getEntityId(), new PotionEffect(id, 0, amplifier)));
-        }
+        PotionEffectNetworkSync.broadcastRemoved(this, entity, amplifier);
     }
 }
