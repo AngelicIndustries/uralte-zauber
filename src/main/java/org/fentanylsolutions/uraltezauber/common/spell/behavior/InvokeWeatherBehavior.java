@@ -1,0 +1,73 @@
+package org.fentanylsolutions.uraltezauber.common.spell.behavior;
+
+import java.util.Random;
+
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.world.storage.WorldInfo;
+
+import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
+import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
+import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
+
+/** Toggles Overworld rain for the official randomized five-to-fifteen-minute interval. */
+public final class InvokeWeatherBehavior implements SpellBehavior {
+
+    static final int MIN_WEATHER_TICKS = 300 * 20;
+    static final int VARIABLE_WEATHER_SECONDS = 600;
+
+    private static final String CAST_SOUND = UralteZauber.MODID + ":spell.invoke_weather";
+    private static final String RAIN_MESSAGE = "spell.uraltezauber.invoke_weather.rain";
+    private static final String SUN_MESSAGE = "spell.uraltezauber.invoke_weather.sun";
+
+    @Override
+    public boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
+        return origin.getCaster() instanceof EntityPlayer && source != SpellCastSource.NPC
+            && source != SpellCastSource.DISPENSER;
+    }
+
+    @Override
+    public boolean cast(SpellCastContext context) {
+        if (!(context.getCaster() instanceof EntityPlayer player) || context.getWorld().provider.dimensionId != 0) {
+            return false;
+        }
+        double thunderstormChance = context.getProfile()
+            .getDefinition()
+            .getBaseProperties()
+            .require(BuiltInSpellProperties.THUNDERSTORM_CHANCE);
+        if (!Double.isFinite(thunderstormChance) || thunderstormChance < 0 || thunderstormChance > 1) {
+            return false;
+        }
+
+        boolean startedRaining = toggleWeather(
+            context.getWorld()
+                .getWorldInfo(),
+            context.getWorld().rand,
+            thunderstormChance);
+        if (player instanceof EntityPlayerMP serverPlayer) {
+            UralteZauberNetwork.sendStatusMessage(serverPlayer, startedRaining ? RAIN_MESSAGE : SUN_MESSAGE);
+        }
+        UralteZauberNetwork.sendSpellEntityEffect(SpellIds.INVOKE_WEATHER, player);
+        SpellBehaviorEffects.playSound(context, CAST_SOUND, 0.5F, 1);
+        return true;
+    }
+
+    static boolean toggleWeather(WorldInfo worldInfo, Random random, double thunderstormChance) {
+        int duration = randomWeatherDuration(random);
+        boolean startedRaining = !worldInfo.isRaining();
+        worldInfo.setRainTime(duration);
+        worldInfo.setThunderTime(duration);
+        worldInfo.setRaining(startedRaining);
+        worldInfo.setThundering(startedRaining && random.nextDouble() < thunderstormChance);
+        return startedRaining;
+    }
+
+    static int randomWeatherDuration(Random random) {
+        return MIN_WEATHER_TICKS + random.nextInt(VARIABLE_WEATHER_SECONDS) * 20;
+    }
+}

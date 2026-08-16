@@ -53,6 +53,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.IceShroudEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.ImbueWeaponEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.IntimidateEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.InvigoratingPresenceEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.InvokeWeatherEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LeapEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LightningArrowEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LightningRayEffects;
@@ -694,6 +695,8 @@ public class ClientProxy extends CommonProxy {
                     } else if (SpellIds.IMBUE_WEAPON.equals(effectId) || SpellIds.FLAMING_WEAPON.equals(effectId)
                         || SpellIds.FREEZING_WEAPON.equals(effectId)) {
                             ImbueWeaponEffects.spawn(living);
+                        } else if (SpellIds.INVOKE_WEATHER.equals(effectId)) {
+                            InvokeWeatherEffects.spawn(living);
                         } else if (SpellIds.MIND_TRICK.equals(effectId)) {
                             MindTrickEffects.spawn(living);
                         } else if (SpellIds.LEAP.equals(effectId)) {
@@ -701,6 +704,14 @@ public class ClientProxy extends CommonProxy {
                         }
                 }
             });
+    }
+
+    @Override
+    public void handleStatusMessage(String translationKey) {
+        Minecraft.getMinecraft()
+            .func_152344_a(
+                () -> Minecraft.getMinecraft().ingameGUI
+                    .func_110326_a(net.minecraft.client.resources.I18n.format(translationKey), false));
     }
 
     @Override

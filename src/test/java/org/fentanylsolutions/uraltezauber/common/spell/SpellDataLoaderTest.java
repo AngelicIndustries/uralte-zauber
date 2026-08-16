@@ -28,7 +28,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(78, snapshot.size());
+        Assert.assertEquals(79, snapshot.size());
         for (SpellDefinition definition : snapshot.values()) {
             if (definition.getType() == SpellType.MINION) {
                 Assert.assertEquals(definition.getId() + " summon charge-up", 10, definition.getChargeUpTicks());
@@ -1459,6 +1459,22 @@ public class SpellDataLoaderTest {
         Assert.assertTrue(iceSpikes.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(iceSpikes.isAvailableFrom(SpellAvailability.COMMANDS));
 
+        SpellDefinition invokeWeather = snapshot.require(id("invoke_weather"));
+        Assert.assertEquals(SpellTier.ADVANCED, invokeWeather.getTier());
+        Assert.assertEquals(SpellElement.LIGHTNING, invokeWeather.getElement());
+        Assert.assertEquals(SpellType.UTILITY, invokeWeather.getType());
+        Assert.assertEquals(SpellCastingAction.POINT_UP, invokeWeather.getCastingAction());
+        Assert.assertEquals(30, invokeWeather.getManaCost());
+        Assert.assertEquals(15, invokeWeather.getChargeUpTicks());
+        Assert.assertEquals(100, invokeWeather.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(0.2),
+            invokeWeather.getBaseProperties()
+                .require(BuiltInSpellProperties.THUNDERSTORM_CHANCE));
+        Assert.assertFalse(invokeWeather.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertFalse(invokeWeather.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertTrue(invokeWeather.isAvailableFrom(SpellAvailability.COMMANDS));
+
         SpellDefinition summonSnowGolem = snapshot.require(id("summon_snow_golem"));
         Assert.assertEquals(SpellTier.APPRENTICE, summonSnowGolem.getTier());
         Assert.assertEquals(SpellElement.ICE, summonSnowGolem.getElement());
@@ -1485,7 +1501,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("ab27189dd1d944902968b18b4124c33713e3b40b9681e0ee9866eb6c35310024", first.getHash());
+        Assert.assertEquals("e628f14bd702bd075e4df56a85c78f2af701154da4b351e09967c3332f55bb55", first.getHash());
     }
 
     @Test
@@ -1540,6 +1556,25 @@ public class SpellDataLoaderTest {
         File unknownPropertyDirectory = temporaryFolder.newFolder("unknown-property");
         write(new File(unknownPropertyDirectory, "magic_missile.json"), "{\"base_properties\":{\"typo_damage\":4}}");
         Assert.assertThrows(IllegalArgumentException.class, () -> load(unknownPropertyDirectory));
+    }
+
+    @Test
+    public void configuresInvokeWeatherThunderChanceWithinProbabilityBounds() throws Exception {
+        File configuredDirectory = temporaryFolder.newFolder("invoke-weather-configured");
+        write(
+            new File(configuredDirectory, "invoke_weather.json"),
+            "{\"base_properties\":{\"thunderstorm_chance\":0.75}}");
+        Assert.assertEquals(
+            Double.valueOf(0.75),
+            load(configuredDirectory).require(id("invoke_weather"))
+                .getBaseProperties()
+                .require(BuiltInSpellProperties.THUNDERSTORM_CHANCE));
+
+        File invalidDirectory = temporaryFolder.newFolder("invoke-weather-invalid");
+        write(
+            new File(invalidDirectory, "invoke_weather.json"),
+            "{\"base_properties\":{\"thunderstorm_chance\":1.01}}");
+        Assert.assertThrows(IllegalArgumentException.class, () -> load(invalidDirectory));
     }
 
     @Test

@@ -45,6 +45,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.IMBUE_WEAPON,
             SpellIds.FLAMING_WEAPON,
             SpellIds.FREEZING_WEAPON,
+            SpellIds.INVOKE_WEATHER,
             SpellIds.SHIELD,
             SpellIds.REPLENISH_HUNGER));
     private static final Set<ResourceLocation> DISPENSER_UNSUPPORTED = new HashSet<>(
@@ -65,6 +66,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.IMBUE_WEAPON,
             SpellIds.FLAMING_WEAPON,
             SpellIds.FREEZING_WEAPON,
+            SpellIds.INVOKE_WEATHER,
             SpellIds.SHIELD,
             SpellIds.REPLENISH_HUNGER));
     private static final Set<ResourceLocation> NPC_UNSUPPORTED = new HashSet<>(
@@ -88,6 +90,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.IMBUE_WEAPON,
             SpellIds.FLAMING_WEAPON,
             SpellIds.FREEZING_WEAPON,
+            SpellIds.INVOKE_WEATHER,
             SpellIds.SHIELD,
             SpellIds.REPLENISH_HUNGER,
             SpellIds.HEAL_ALLY));
@@ -197,6 +200,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.ICE_LANCE, new IceLanceBehavior());
         behaviors.put(SpellIds.FREEZING_WEAPON, new FreezingWeaponBehavior());
         behaviors.put(SpellIds.ICE_SPIKES, new IceSpikesBehavior());
+        behaviors.put(SpellIds.INVOKE_WEATHER, new InvokeWeatherBehavior());
         return behaviors;
     }
 

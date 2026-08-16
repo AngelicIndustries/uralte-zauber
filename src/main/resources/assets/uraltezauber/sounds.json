@@ -835,5 +835,13 @@
       "uraltezauber:whoosh1",
       "uraltezauber:whoosh2"
     ]
+  },
+  "spell.invoke_weather": {
+    "category": "player",
+    "sounds": [
+      "minecraft:ambient/weather/thunder1",
+      "minecraft:ambient/weather/thunder2",
+      "minecraft:ambient/weather/thunder3"
+    ]
   }
 }

@@ -55,6 +55,7 @@ public final class BuiltInSpellProperties {
     public static final SpellPropertyKey<Integer> ITEM_LIFETIME = positiveInteger("item_lifetime");
     public static final SpellPropertyKey<Integer> ICE_SHARDS = nonNegativeInteger("ice_shards");
     public static final SpellPropertyKey<Integer> ICE_SPIKE_COUNT = nonNegativeInteger("ice_spike_count");
+    public static final SpellPropertyKey<Double> THUNDERSTORM_CHANCE = probability("thunderstorm_chance");
 
     public static SpellPropertyRegistry createRegistry() {
         SpellPropertyRegistry registry = new SpellPropertyRegistry();
@@ -102,6 +103,7 @@ public final class BuiltInSpellProperties {
         registry.register(ITEM_LIFETIME);
         registry.register(ICE_SHARDS);
         registry.register(ICE_SPIKE_COUNT);
+        registry.register(THUNDERSTORM_CHANCE);
         return registry;
     }
 
@@ -130,6 +132,15 @@ public final class BuiltInSpellProperties {
             SpellPropertyCodecs.INTEGER,
             value -> value > 0,
             "a positive integer");
+    }
+
+    private static SpellPropertyKey<Double> probability(String path) {
+        return new SpellPropertyKey<>(
+            id(path),
+            Double.class,
+            SpellPropertyCodecs.DOUBLE,
+            value -> value >= 0 && value <= 1,
+            "a finite probability from 0 to 1");
     }
 
     private static ResourceLocation id(String path) {

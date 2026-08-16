@@ -122,6 +122,11 @@ public final class UralteZauberNetwork {
             PacketSpellAreaEffect.class,
             NetworkProtocol.SPELL_AREA_EFFECT_PACKET_ID,
             Side.CLIENT);
+        CHANNEL.registerMessage(
+            PacketStatusMessage.Handler.class,
+            PacketStatusMessage.class,
+            NetworkProtocol.STATUS_MESSAGE_PACKET_ID,
+            Side.CLIENT);
         FMLCommonHandler.instance()
             .bus()
             .register(new UralteZauberNetwork());
@@ -191,6 +196,12 @@ public final class UralteZauberNetwork {
         CHANNEL.sendToAllAround(
             new PacketSpellAreaEffect(effectId, x, y, z, radius),
             new NetworkRegistry.TargetPoint(world.provider.dimensionId, x, y, z, Math.max(32, radius + 16)));
+    }
+
+    public static void sendStatusMessage(EntityPlayerMP player, String translationKey) {
+        if (player != null && translationKey != null) {
+            CHANNEL.sendTo(new PacketStatusMessage(translationKey), player);
+        }
     }
 
     public static void sendBombEffect(ResourceLocation effectId, Entity entity, float blastMultiplier) {
