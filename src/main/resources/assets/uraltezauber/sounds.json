@@ -794,5 +794,27 @@
     "sounds": [
       "uraltezauber:buff"
     ]
+  },
+  "spell.ice_lance": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:ice"
+    ]
+  },
+  "entity.ice_lance.hit": {
+    "category": "neutral",
+    "sounds": [
+      "minecraft:damage/hit1",
+      "minecraft:damage/hit2",
+      "minecraft:damage/hit3"
+    ]
+  },
+  "entity.ice_lance.smash": {
+    "category": "neutral",
+    "sounds": [
+      "minecraft:random/glass1",
+      "minecraft:random/glass2",
+      "minecraft:random/glass3"
+    ]
   }
 }

@@ -84,6 +84,7 @@ public final class SpellIds {
     public static final ResourceLocation ICE_SHROUD = id("ice_shroud");
     public static final ResourceLocation ICE_CHARGE = id("ice_charge");
     public static final ResourceLocation FROST_AXE = id("frost_axe");
+    public static final ResourceLocation ICE_LANCE = id("ice_lance");
     public static final ResourceLocation NONE = WandData.EMPTY_SPELL;
 
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");

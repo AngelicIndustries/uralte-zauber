@@ -47,6 +47,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.FrostRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HealEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HomingSparkEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.IceChargeEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.IceLanceEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.IceShardEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.IceShroudEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.ImbueWeaponEffects;
@@ -119,6 +120,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityForceArrow;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFrostSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityHomingSpark;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityIceCharge;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityIceLance;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityIceShard;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityIceWraith;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLargeMagicFireball;
@@ -278,6 +280,16 @@ public class ClientProxy extends CommonProxy {
                 8,
                 2,
                 16,
+                5,
+                false));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityIceLance.class,
+            new RenderMagicArrow(
+                new ResourceLocation(UralteZauber.MODID, "textures/entity/ice_lance.png"),
+                false,
+                16,
+                3,
+                22,
                 5,
                 false));
         RenderingRegistry.registerEntityRenderingHandler(
@@ -544,6 +556,10 @@ public class ClientProxy extends CommonProxy {
                 }
                 if (SpellIds.ICE_SHARD.equals(effectId)) {
                     IceShardEffects.spawnImpact(Minecraft.getMinecraft().theWorld, x, y, z);
+                    return;
+                }
+                if (SpellIds.ICE_LANCE.equals(effectId)) {
+                    IceLanceEffects.spawnImpact(Minecraft.getMinecraft().theWorld, x, y, z);
                     return;
                 }
                 if (SpellIds.LIGHTNING_ARROW.equals(effectId)) {
