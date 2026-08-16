@@ -6,7 +6,8 @@ public enum ImbuementType {
 
     MAGIC_SWORD("magic_sword"),
     MAGIC_BOW("magic_bow"),
-    FLAMING_WEAPON("flaming_weapon");
+    FLAMING_WEAPON("flaming_weapon"),
+    FREEZING_WEAPON("freezing_weapon");
 
     private final String key;
 
@@ -23,6 +24,7 @@ public enum ImbuementType {
             case MAGIC_SWORD -> ModEnchantments.magicSword;
             case MAGIC_BOW -> ModEnchantments.magicBow;
             case FLAMING_WEAPON -> ModEnchantments.flamingWeapon;
+            case FREEZING_WEAPON -> ModEnchantments.freezingWeapon;
         };
     }
 }

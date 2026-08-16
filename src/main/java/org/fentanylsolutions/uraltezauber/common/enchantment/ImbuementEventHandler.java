@@ -8,6 +8,7 @@ import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.projectile.EntityArrow;
 import net.minecraft.item.ItemStack;
+import net.minecraft.potion.PotionEffect;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.event.entity.item.ItemTossEvent;
@@ -20,6 +21,8 @@ import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.common.damage.SpellDamage;
+import org.fentanylsolutions.uraltezauber.common.effect.ModPotions;
+import org.fentanylsolutions.uraltezauber.common.spell.behavior.FreezingWeaponBehavior;
 
 import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -30,6 +33,8 @@ public final class ImbuementEventHandler {
 
     public static final ImbuementEventHandler INSTANCE = new ImbuementEventHandler();
     private static final String BOW_DAMAGE_APPLIED_KEY = "uraltezauber:magic_bow_applied";
+    private static final int SWORD_FROST_TICKS_PER_LEVEL = 200;
+    private static final int ARROW_FROST_TICKS_PER_LEVEL = 150;
 
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
@@ -73,22 +78,38 @@ public final class ImbuementEventHandler {
         if (activeBowLevel(player, ImbuementType.FLAMING_WEAPON) > 0) {
             arrow.setFire(100);
         }
+        int freezingLevel = activeBowLevel(player, ImbuementType.FREEZING_WEAPON);
+        if (freezingLevel > 0) {
+            arrow.getEntityData()
+                .setInteger(FreezingWeaponBehavior.FREEZING_ARROW_NBT_KEY, freezingLevel);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
     public void onLivingHurt(LivingHurtEvent event) {
-        if (event.entityLiving.worldObj.isRemote || !(event.source.getEntity() instanceof EntityPlayer player)) {
+        if (event.entityLiving.worldObj.isRemote) {
             return;
         }
-        ItemStack weapon = PlayerHandCompat.getItem(player, CastingHand.MAIN_HAND);
-        UUID owner = player.getUniqueID();
-        long time = player.worldObj.getTotalWorldTime();
-        ItemImbuementData.sanitize(weapon, owner, time);
-        int level = ImbuementWeapons.isSword(weapon)
-            ? ItemImbuementData.getActiveLevel(weapon, ImbuementType.FLAMING_WEAPON, owner, time)
-            : 0;
-        if (ignite(event.entityLiving, level)) {
-            spawnHitFlames(event.entityLiving);
+        if (event.source.getEntity() instanceof EntityPlayer player) {
+            ItemStack weapon = PlayerHandCompat.getItem(player, CastingHand.MAIN_HAND);
+            UUID owner = player.getUniqueID();
+            long time = player.worldObj.getTotalWorldTime();
+            ItemImbuementData.sanitize(weapon, owner, time);
+            int flamingLevel = ImbuementWeapons.isSword(weapon)
+                ? ItemImbuementData.getActiveLevel(weapon, ImbuementType.FLAMING_WEAPON, owner, time)
+                : 0;
+            if (ignite(event.entityLiving, flamingLevel)) {
+                spawnHitFlames(event.entityLiving);
+            }
+            int freezingLevel = ImbuementWeapons.isSword(weapon)
+                ? ItemImbuementData.getActiveLevel(weapon, ImbuementType.FREEZING_WEAPON, owner, time)
+                : 0;
+            freeze(event.entityLiving, freezingLevel, SWORD_FROST_TICKS_PER_LEVEL);
+        }
+        if (event.source.getSourceOfDamage() instanceof EntityArrow arrow) {
+            int freezingLevel = arrow.getEntityData()
+                .getInteger(FreezingWeaponBehavior.FREEZING_ARROW_NBT_KEY);
+            freeze(event.entityLiving, freezingLevel, ARROW_FROST_TICKS_PER_LEVEL);
         }
     }
 
@@ -97,6 +118,16 @@ public final class ImbuementEventHandler {
             return false;
         }
         target.setFire(level * 4);
+        return true;
+    }
+
+    static boolean freeze(EntityLivingBase target, int level, int ticksPerLevel) {
+        if (level <= 0 || ticksPerLevel <= 0
+            || ModPotions.frost == null
+            || SpellDamage.isImmune(SpellDamageType.FROST, target)) {
+            return false;
+        }
+        target.addPotionEffect(new PotionEffect(ModPotions.frost.id, level * ticksPerLevel, 0));
         return true;
     }
 

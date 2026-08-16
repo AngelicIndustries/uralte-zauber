@@ -81,6 +81,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.ICE_CHARGE, new IceChargeBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.FROST_AXE, new FrostAxeBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.ICE_LANCE, new IceLanceBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.FREEZING_WEAPON, new FreezingWeaponBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

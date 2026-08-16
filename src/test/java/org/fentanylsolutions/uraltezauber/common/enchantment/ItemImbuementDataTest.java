@@ -23,6 +23,7 @@ public class ItemImbuementDataTest {
             ModEnchantments.magicSword = new EnchantmentMagicSword(250);
             ModEnchantments.magicBow = new EnchantmentMagicBow(251);
             ModEnchantments.flamingWeapon = new EnchantmentFlamingWeapon(252);
+            ModEnchantments.freezingWeapon = new EnchantmentFreezingWeapon(253);
         }
     }
 
@@ -38,6 +39,20 @@ public class ItemImbuementDataTest {
         assertTrue(ItemImbuementData.sanitize(stack, owner, 80));
         assertEquals(2, ItemImbuementData.getActiveLevel(stack, ImbuementType.MAGIC_SWORD, owner, 80));
         assertEquals(0, ItemImbuementData.getActiveLevel(stack, ImbuementType.FLAMING_WEAPON, owner, 80));
+    }
+
+    @Test
+    public void freezingWeaponCanCoexistWithFlamingWeapon() {
+        UUID owner = UUID.randomUUID();
+        ItemStack stack = new ItemStack(new Item());
+        ItemImbuementData.apply(stack, ImbuementType.FLAMING_WEAPON, owner, 100, 2);
+        ItemImbuementData.apply(stack, ImbuementType.FREEZING_WEAPON, owner, 80, 3);
+
+        assertEquals(2, ItemImbuementData.getActiveLevel(stack, ImbuementType.FLAMING_WEAPON, owner, 50));
+        assertEquals(3, ItemImbuementData.getActiveLevel(stack, ImbuementType.FREEZING_WEAPON, owner, 50));
+        assertTrue(ItemImbuementData.sanitize(stack, owner, 80));
+        assertEquals(2, ItemImbuementData.getActiveLevel(stack, ImbuementType.FLAMING_WEAPON, owner, 80));
+        assertEquals(0, ItemImbuementData.getActiveLevel(stack, ImbuementType.FREEZING_WEAPON, owner, 80));
     }
 
     @Test

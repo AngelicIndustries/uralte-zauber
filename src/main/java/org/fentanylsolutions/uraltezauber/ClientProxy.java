@@ -688,13 +688,14 @@ public class ClientProxy extends CommonProxy {
                         BuffSpellEffects.spawn(living, 10, 1, 0.5F, 0);
                     } else if (SpellIds.ICE_SHROUD.equals(effectId)) {
                         BuffSpellEffects.spawn(living, 10, 0.3F, 0.5F, 1);
-                    } else if (SpellIds.IMBUE_WEAPON.equals(effectId) || SpellIds.FLAMING_WEAPON.equals(effectId)) {
-                        ImbueWeaponEffects.spawn(living);
-                    } else if (SpellIds.MIND_TRICK.equals(effectId)) {
-                        MindTrickEffects.spawn(living);
-                    } else if (SpellIds.LEAP.equals(effectId)) {
-                        LeapEffects.spawn(living.worldObj, x, y, z);
-                    }
+                    } else if (SpellIds.IMBUE_WEAPON.equals(effectId) || SpellIds.FLAMING_WEAPON.equals(effectId)
+                        || SpellIds.FREEZING_WEAPON.equals(effectId)) {
+                            ImbueWeaponEffects.spawn(living);
+                        } else if (SpellIds.MIND_TRICK.equals(effectId)) {
+                            MindTrickEffects.spawn(living);
+                        } else if (SpellIds.LEAP.equals(effectId)) {
+                            LeapEffects.spawn(living.worldObj, x, y, z);
+                        }
                 }
             });
     }

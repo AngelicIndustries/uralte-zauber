@@ -649,6 +649,12 @@
       "uraltezauber:buff"
     ]
   },
+  "spell.freezing_weapon": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:buff"
+    ]
+  },
   "entity.fire_ring.ambient": {
     "category": "neutral",
     "sounds": [

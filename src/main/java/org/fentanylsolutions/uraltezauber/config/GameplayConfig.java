@@ -107,6 +107,12 @@ public final class GameplayConfig {
     @Config.RequiresMcRestart
     public static int flamingWeaponEnchantmentId = 182;
 
+    @Config.Comment("Numeric enchantment ID reserved for Freezing Weapon's temporary frost effect.")
+    @Config.DefaultInt(183)
+    @Config.RangeInt(min = 63, max = 255)
+    @Config.RequiresMcRestart
+    public static int freezingWeaponEnchantmentId = 183;
+
     @Config.Comment("Enable the Ancient Compass transportation charm and its four remembered destinations.")
     @Config.DefaultBoolean(true)
     public static boolean enableAncientCompass = true;
