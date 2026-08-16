@@ -7,8 +7,8 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
-import org.fentanylsolutions.uraltezauber.client.audio.ContinuousSpellSounds;
 import org.fentanylsolutions.uraltezauber.client.entity.EntityLightningArcFX;
+import org.fentanylsolutions.uraltezauber.client.render.FirstPersonLightningRootEffects;
 import org.fentanylsolutions.uraltezauber.client.render.WandCastingAnimations;
 import org.fentanylsolutions.uraltezauber.client.render.WandCastingDiagnostics;
 import org.fentanylsolutions.uraltezauber.common.casting.RayCasting;
@@ -34,18 +34,22 @@ public final class RaySpellEffects {
         }
         Entity casterEntity = casterEntityId < 0 ? null : world.getEntityByID(casterEntityId);
         EntityLivingBase caster = casterEntity instanceof EntityLivingBase ? (EntityLivingBase) casterEntity : null;
-        boolean trackLocalCaster = caster == minecraft.thePlayer && SpellCasting.isContinuousRaySpell(effectId)
-            && ContinuousSpellSounds.INSTANCE.isCasting(casterEntityId, effectId);
-        if (trackLocalCaster) {
+        // The first visual packets arrive before the looping sound state is established. The packet itself is enough
+        // to prove that the local continuous ray is active; waiting for audio made its opening frames use the generic
+        // player-centred origin even when an exact rendered wand tip was already cached.
+        boolean trackLocalCaster = caster == minecraft.thePlayer && SpellCasting.isContinuousRaySpell(effectId);
+        boolean trackChainCaster = caster == minecraft.thePlayer && SpellIds.CHAIN_LIGHTNING.equals(effectId);
+        if (trackLocalCaster || trackChainCaster) {
             Vec3 effectEnd = origin
                 .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
             boolean firstPerson = minecraft.gameSettings.thirdPersonView == 0;
-            Vec3 renderedTip = firstPerson ? null
-                : WandCastingDiagnostics.latestRenderedTip(minecraft.thePlayer, effectId);
-            origin = firstPerson
-                ? WandCastingAnimations
-                    .firstPersonRayOrigin(minecraft.thePlayer, PlayerHandCompat.getActiveHand(minecraft.thePlayer))
-                : renderedTip == null ? RayCasting.visualOrigin(caster) : renderedTip;
+            Vec3 renderedTip = WandCastingDiagnostics
+                .latestRenderedTip(minecraft.thePlayer, effectId, PlayerHandCompat.getActiveHand(minecraft.thePlayer));
+            origin = renderedTip != null ? renderedTip
+                : firstPerson
+                    ? WandCastingAnimations
+                        .firstPersonRayOrigin(minecraft.thePlayer, PlayerHandCompat.getActiveHand(minecraft.thePlayer))
+                    : RayCasting.visualOrigin(caster);
             Entity target = targetEntityId < 0 ? null : world.getEntityByID(targetEntityId);
             if (target != null && !target.isDead) {
                 effectEnd = Vec3.createVectorHelper(target.posX, target.posY + target.height / 2, target.posZ);
@@ -63,8 +67,19 @@ public final class RaySpellEffects {
             }
         }
         WandCastingDiagnostics.logRayEffect(effectId, origin, direction, distance, targetEntityId);
+        if (trackLocalCaster || trackChainCaster) {
+            FirstPersonLightningRootEffects.track(caster, effectId);
+        }
         if (SpellIds.ARC.equals(effectId) || SpellIds.CHAIN_LIGHTNING.equals(effectId)) {
-            spawnArc(minecraft, world, origin, direction, distance, targetEntityId);
+            spawnArc(
+                minecraft,
+                world,
+                origin,
+                direction,
+                distance,
+                targetEntityId,
+                trackChainCaster ? caster : null,
+                effectId);
         } else if (SpellIds.LIGHTNING_RAY.equals(effectId)) {
             LightningRayEffects.spawnArc(origin, direction, distance, targetEntityId, trackLocalCaster ? caster : null);
         } else if (SpellIds.FLAME_RAY.equals(effectId)) {
@@ -136,11 +151,12 @@ public final class RaySpellEffects {
     }
 
     private static void spawnArc(Minecraft minecraft, World world, Vec3 origin, Vec3 direction, double distance,
-        int targetEntityId) {
+        int targetEntityId, EntityLivingBase trackedCaster, ResourceLocation effectId) {
         Entity target = targetEntityId < 0 ? null : world.getEntityByID(targetEntityId);
         Vec3 end = origin
             .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
-        world.spawnEntityInWorld(new EntityLightningArcFX(world, origin, end, target));
+        world.spawnEntityInWorld(
+            new EntityLightningArcFX(world, origin, end, target, trackedCaster, distance, effectId));
         if (MagicMissileEffects.lightningIcons()[0] == null) {
             return;
         }

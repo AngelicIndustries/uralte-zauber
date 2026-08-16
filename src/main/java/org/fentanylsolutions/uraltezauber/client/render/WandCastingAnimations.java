@@ -35,9 +35,9 @@ public final class WandCastingAnimations {
     private static final float THIRD_PERSON_POINT_ROTATION = 50;
     private static final float THIRD_PERSON_POINT_RAISE = 0.35F;
     private static final float ICON_CENTER = 0.5F;
-    private static final float ICON_TIP_X = 0.12F;
-    private static final float ICON_TIP_Y = 0.88F;
-    private static final float ICON_TIP_Z = -0.03125F;
+    private static final float FIRST_PERSON_RAY_POSE_X = 0.12F;
+    private static final float FIRST_PERSON_RAY_POSE_Y = 0.88F;
+    private static final float FIRST_PERSON_RAY_POSE_Z = -0.03125F;
     private static final float ICON_HANDLE_X = 0.88F;
     private static final float ICON_HANDLE_Y = 0.12F;
 
@@ -87,6 +87,10 @@ public final class WandCastingAnimations {
     public static void transformRenderedIcon(EntityPlayer player, ItemStack renderedStack, ItemRenderType type) {
         ActiveCast cast = resolve(player, renderedStack);
         if (cast == null) {
+            cast = resolveCadCast(player, renderedStack, type);
+        }
+        if (cast == null) {
+            WandCastingDiagnostics.captureSelectedWandTip(player, renderedStack, type);
             WandCastingDiagnostics.logSkippedFirstPersonRayTransform(player, renderedStack, type, "NO_ACTIVE_CAST");
             return;
         }
@@ -95,14 +99,16 @@ public final class WandCastingAnimations {
                 .logSkippedFirstPersonRayTransform(player, renderedStack, type, "ACTION_" + cast.action);
             return;
         }
-        boolean ray = SpellCasting.isContinuousRaySpell(cast.definition.getId());
+        boolean ray = SpellCasting.isContinuousRaySpell(cast.definition.getId())
+            || type == ItemRenderType.EQUIPPED_FIRST_PERSON && LightningWandTipCad.isEnabled()
+                && LightningWandTipPolicy.usesExactTip(cast.definition.getId());
         if (type == ItemRenderType.EQUIPPED_FIRST_PERSON) {
             // Backhand mirrors the entire vanilla first-person item matrix before
             // asking ItemRenderer to draw the offhand. Mirroring our icon rotation
             // again would cancel that handedness and leave the wand standing
             // upright in the middle of the screen, detached from the offhand.
             float rotation = -FIRST_PERSON_POINT_ROTATION;
-            if (!ray || !alignRayTip(player, type, cast.hand, rotation)) {
+            if (!ray || !alignFirstPersonRayPose(player, type, cast.hand, rotation)) {
                 rotateIcon(rotation);
             }
         } else if (type == ItemRenderType.EQUIPPED) {
@@ -118,12 +124,8 @@ public final class WandCastingAnimations {
         WandCastingDiagnostics.logRenderedWand(player, type, cast.hand, cast.definition.getId());
     }
 
-    /**
-     * Maps the cosmetic ray origin through the captured world-view matrix and
-     * the inverse of the current item matrix. This gives the exact point in the
-     * icon's local coordinate system at which its textured tip must land.
-     */
-    private static boolean alignRayTip(EntityPlayer player, ItemRenderType type, CastingHand hand,
+    /** Keeps the established ray-casting pose fixed while the independently calibrated origin moves over it. */
+    private static boolean alignFirstPersonRayPose(EntityPlayer player, ItemRenderType type, CastingHand hand,
         float rotationDegrees) {
         Vec3 worldTarget = firstPersonRayOrigin(player, hand);
         Vec3 localTarget = WandCastingDiagnostics.worldToCurrentItemSpace(player, type, worldTarget);
@@ -135,15 +137,15 @@ public final class WandCastingAnimations {
         double radians = Math.toRadians(rotationDegrees);
         double cosine = Math.cos(radians);
         double sine = Math.sin(radians);
-        double tipX = ICON_TIP_X - ICON_CENTER;
-        double tipY = ICON_TIP_Y - ICON_CENTER;
+        double tipX = FIRST_PERSON_RAY_POSE_X - ICON_CENTER;
+        double tipY = FIRST_PERSON_RAY_POSE_Y - ICON_CENTER;
         double rotatedTipX = ICON_CENTER + tipX * cosine - tipY * sine;
         double rotatedTipY = ICON_CENTER + tipX * sine + tipY * cosine;
-        Vec3 rotatedTip = Vec3.createVectorHelper(rotatedTipX, rotatedTipY, ICON_TIP_Z);
+        Vec3 rotatedTip = Vec3.createVectorHelper(rotatedTipX, rotatedTipY, FIRST_PERSON_RAY_POSE_Z);
         Vec3 correction = Vec3.createVectorHelper(
             localTarget.xCoord - rotatedTipX,
             localTarget.yCoord - rotatedTipY,
-            localTarget.zCoord - ICON_TIP_Z);
+            localTarget.zCoord - FIRST_PERSON_RAY_POSE_Z);
         WandCastingDiagnostics
             .captureFirstPersonRayAlignment(player, hand, worldTarget, localTarget, rotatedTip, correction);
 
@@ -208,8 +210,8 @@ public final class WandCastingAnimations {
             double radians = Math.toRadians(rotation);
             double cosine = Math.cos(radians);
             double sine = Math.sin(radians);
-            double deltaX = ICON_TIP_X - ICON_HANDLE_X;
-            double deltaY = ICON_TIP_Y - ICON_HANDLE_Y;
+            double deltaX = LightningWandTipPolicy.iconTipX() - ICON_HANDLE_X;
+            double deltaY = LightningWandTipPolicy.iconTipY() - ICON_HANDLE_Y;
             double rotatedX = deltaX * cosine - deltaY * sine;
             double rotatedY = deltaX * sine + deltaY * cosine;
             Vec3 worldDirection = Vec3.createVectorHelper(
@@ -258,6 +260,30 @@ public final class WandCastingAnimations {
             && ContinuousSpellSounds.INSTANCE.isCasting(player.getEntityId(), spellId);
         boolean chargedOneShotAwaitingRelease = WandChargeEffects.INSTANCE.isAwaitingRelease(player, spellId);
         return shouldUseCastingPose(localUse, confirmedContinuousCast, chargedOneShotAwaitingRelease)
+            ? new ActiveCast(heldStack, hand, definition, definition.getCastingAction())
+            : null;
+    }
+
+    private static ActiveCast resolveCadCast(EntityPlayer player, ItemStack renderedStack, ItemRenderType type) {
+        if (!LightningWandTipCad.isEnabled() || type != ItemRenderType.EQUIPPED_FIRST_PERSON
+            || player == null
+            || renderedStack == null
+            || !(renderedStack.getItem() instanceof WandItem wand)) {
+            return null;
+        }
+        CastingHand hand = renderedHand(player, renderedStack);
+        ItemStack heldStack = hand == null ? null : PlayerHandCompat.getItem(player, hand);
+        if (!sameItem(renderedStack, heldStack)) {
+            return null;
+        }
+        int slotCount = wand.getSpellSlotCount(heldStack);
+        if (slotCount <= 0) {
+            return null;
+        }
+        ResourceLocation spellId = WandData.getSelectedSpell(heldStack, slotCount);
+        SpellDefinition definition = SpellDataManager.current()
+            .get(spellId);
+        return definition != null && LightningWandTipPolicy.usesExactTip(spellId)
             ? new ActiveCast(heldStack, hand, definition, definition.getCastingAction())
             : null;
     }

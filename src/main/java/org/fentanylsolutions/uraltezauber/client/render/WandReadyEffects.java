@@ -91,6 +91,7 @@ public final class WandReadyEffects {
         if (!ClientConfig.enableWandReadyEffects || player == null
             || player != minecraft.thePlayer
             || WandHelixPreview.isEnabled()
+            || LightningWandTipCad.isEnabled()
             || renderedStack == null
             || pass != 0
             || !matchesCurrentView(minecraft, type)) {
@@ -98,6 +99,9 @@ public final class WandReadyEffects {
         }
         CastingHand hand = WandCastingAnimations.renderedHand(player, renderedStack);
         if (hand == null) {
+            return;
+        }
+        if (FirstPersonLightningRootEffects.isActive(player, hand)) {
             return;
         }
         ItemStack heldStack = PlayerHandCompat.getItem(player, hand);

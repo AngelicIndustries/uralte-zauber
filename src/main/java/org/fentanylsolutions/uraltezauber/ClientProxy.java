@@ -23,6 +23,7 @@ import net.minecraftforge.common.MinecraftForge;
 import org.fentanylsolutions.uraltezauber.client.ClientConnectionEvents;
 import org.fentanylsolutions.uraltezauber.client.audio.ContinuousSpellSounds;
 import org.fentanylsolutions.uraltezauber.client.audio.WandChargeEffects;
+import org.fentanylsolutions.uraltezauber.client.command.CommandLightningWandTipCad;
 import org.fentanylsolutions.uraltezauber.client.command.CommandWandHelix;
 import org.fentanylsolutions.uraltezauber.client.entity.EntityHealBuffFX;
 import org.fentanylsolutions.uraltezauber.client.entity.EntityLightningArcFX;
@@ -76,6 +77,8 @@ import org.fentanylsolutions.uraltezauber.client.render.ClairvoyancePathEffects;
 import org.fentanylsolutions.uraltezauber.client.render.FirebombShockwaves;
 import org.fentanylsolutions.uraltezauber.client.render.FrostScreenOverlay;
 import org.fentanylsolutions.uraltezauber.client.render.FrozenEntityRenderHandler;
+import org.fentanylsolutions.uraltezauber.client.render.LightningWandTipCad;
+import org.fentanylsolutions.uraltezauber.client.render.LightningWandTipTuning;
 import org.fentanylsolutions.uraltezauber.client.render.MagicLightHighlights;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBlank;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBlazeMinion;
@@ -179,6 +182,7 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void preInit(FMLPreInitializationEvent event) {
         super.preInit(event);
+        LightningWandTipTuning.init(event.getModConfigurationDirectory());
         WandHelixTuning.init(event.getModConfigurationDirectory());
         try {
             ConfigurationManager.registerConfig(ClientConfig.class);
@@ -190,6 +194,7 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void init(FMLInitializationEvent event) {
         super.init(event);
+        ClientCommandHandler.instance.registerCommand(new CommandLightningWandTipCad());
         ClientCommandHandler.instance.registerCommand(new CommandWandHelix());
         hideConjuredItemsFromNei();
         WandControls.init();
@@ -198,6 +203,7 @@ public class ClientProxy extends CommonProxy {
         WandChargeEffects.init();
         WandCastingDiagnostics.init();
         WandCrystalMaskTexture.init();
+        LightningWandTipCad.init();
         SpectralItemEffects.init();
         WandHelixPreview.init();
         TransportationMarkers.init();

@@ -1,12 +1,30 @@
 package org.fentanylsolutions.uraltezauber.client.render;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import java.util.List;
+
+import net.minecraft.util.Vec3;
+
 import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
+import org.junit.After;
 import org.junit.Test;
+import org.lwjgl.util.vector.Matrix4f;
+import org.lwjgl.util.vector.Vector4f;
 
 public class WandCastingDiagnosticsTest {
+
+    private static final double EPSILON = 1.0E-6;
+
+    @After
+    public void resetLightningTip() {
+        LightningWandTipTuning.reset();
+    }
 
     @Test
     public void recursiveBackhandPassKeepsOuterFirstPersonFrame() {
@@ -14,5 +32,117 @@ public class WandCastingDiagnosticsTest {
         assertFalse(FirstPersonHandFrameCapture.shouldReplace(CastingHand.OFF_HAND, 42, 0.5F, 42, 0.5F));
         assertTrue(FirstPersonHandFrameCapture.shouldReplace(CastingHand.OFF_HAND, 43, 0.5F, 42, 0.5F));
         assertTrue(FirstPersonHandFrameCapture.shouldReplace(CastingHand.OFF_HAND, 42, 0.75F, 42, 0.5F));
+    }
+
+    @Test
+    public void exactTipCaptureIncludesBothPlayerOriginLightningSpells() {
+        assertTrue(LightningWandTipPolicy.usesExactTip(SpellIds.LIGHTNING_RAY));
+        assertTrue(LightningWandTipPolicy.usesExactTip(SpellIds.CHAIN_LIGHTNING));
+        assertFalse(LightningWandTipPolicy.usesExactTip(SpellIds.ARC));
+    }
+
+    @Test
+    public void iconAnchorStartsAtTheLastKnownCalibration() {
+        assertEquals(LightningWandTipTuning.DEFAULT_X, LightningWandTipPolicy.iconTipX(), 0);
+        assertEquals(LightningWandTipTuning.DEFAULT_Y, LightningWandTipPolicy.iconTipY(), 0);
+        assertEquals(LightningWandTipTuning.DEFAULT_Z, LightningWandTipPolicy.iconTipZ(), 0);
+    }
+
+    @Test
+    public void liveCalibrationImmediatelyFeedsTheSharedTipPolicy() {
+        LightningWandTipTuning.set(0.2, 0.8, -0.05);
+
+        assertEquals(0.2F, LightningWandTipPolicy.iconTipX(), 0);
+        assertEquals(0.8F, LightningWandTipPolicy.iconTipY(), 0);
+        assertEquals(-0.05F, LightningWandTipPolicy.iconTipZ(), 0);
+    }
+
+    @Test
+    public void cadArrowMovementIsSolvedInScreenSpace() {
+        Vec3 adjustment = LightningWandTipCad
+            .solveScreenAdjustment(point(100, 100), point(101.5625, 100), point(100, 98.4375), 8, -4);
+
+        assertNotNull(adjustment);
+        assertEquals(0.08, adjustment.xCoord, EPSILON);
+        assertEquals(0.04, adjustment.yCoord, EPSILON);
+    }
+
+    @Test
+    public void cadFallsBackWhenTheRenderedAxesAreDegenerate() {
+        Vec3 origin = point(100, 100);
+
+        assertNull(LightningWandTipCad.solveScreenAdjustment(origin, point(101, 100), point(102, 100), 8, 0));
+    }
+
+    @Test
+    public void firstPersonTipReprojectionPreservesScreenPositionAcrossDifferentFovs() {
+        Matrix4f handProjection = perspective(70, 16F / 9F, 0.05F, 512);
+        Matrix4f worldProjection = perspective(105, 16F / 9F, 0.05F, 512);
+        Matrix4f inverseWorldProjection = Matrix4f.invert(worldProjection, null);
+        Vector4f handEyePosition = new Vector4f(0.28F, -0.12F, -0.6F, 1);
+
+        Vector4f worldEyePosition = WandCastingDiagnostics
+            .reprojectEyePosition(handEyePosition, handProjection, inverseWorldProjection);
+
+        assertNotNull(worldEyePosition);
+        assertNormalizedPositionEquals(
+            project(handProjection, handEyePosition),
+            project(worldProjection, worldEyePosition));
+        assertTrue(Math.abs(worldEyePosition.x) > Math.abs(handEyePosition.x));
+        assertTrue(Math.abs(worldEyePosition.y) > Math.abs(handEyePosition.y));
+    }
+
+    @Test
+    public void firstPersonTipReprojectionRejectsPointsOnTheProjectionPlane() {
+        Matrix4f projection = perspective(70, 16F / 9F, 0.05F, 512);
+
+        assertNull(
+            WandCastingDiagnostics
+                .reprojectEyePosition(new Vector4f(0, 0, 0, 1), projection, Matrix4f.invert(projection, null)));
+    }
+
+    @Test
+    public void firstPersonLightningRootKeepsItsTipAndJoinPointExact() {
+        Vec3 tip = Vec3.createVectorHelper(0.1, 0.9, -0.03);
+        Vec3 adjustment = Vec3.createVectorHelper(-0.2, 0.15, 0);
+
+        List<Vec3> path = FirstPersonLightningRootEffects.createLocalPath(tip, adjustment, 42);
+
+        assertPoint(path.get(0), tip.xCoord, tip.yCoord, tip.zCoord);
+        assertPoint(path.get(path.size() - 1), -0.1, 1.05, -0.03);
+    }
+
+    private static Vec3 point(double x, double y) {
+        return Vec3.createVectorHelper(x, y, 0);
+    }
+
+    private static void assertPoint(Vec3 point, double x, double y, double z) {
+        assertEquals(x, point.xCoord, EPSILON);
+        assertEquals(y, point.yCoord, EPSILON);
+        assertEquals(z, point.zCoord, EPSILON);
+    }
+
+    private static Matrix4f perspective(float verticalFovDegrees, float aspect, float near, float far) {
+        float cotangent = (float) (1 / Math.tan(Math.toRadians(verticalFovDegrees) / 2));
+        Matrix4f projection = new Matrix4f();
+        projection.setZero();
+        projection.m00 = cotangent / aspect;
+        projection.m11 = cotangent;
+        projection.m22 = (far + near) / (near - far);
+        projection.m23 = -1;
+        projection.m32 = 2 * far * near / (near - far);
+        return projection;
+    }
+
+    private static Vector4f project(Matrix4f projection, Vector4f eyePosition) {
+        Vector4f clipPosition = Matrix4f.transform(projection, eyePosition, null);
+        clipPosition.scale(1 / clipPosition.w);
+        return clipPosition;
+    }
+
+    private static void assertNormalizedPositionEquals(Vector4f expected, Vector4f actual) {
+        assertEquals(expected.x, actual.x, EPSILON);
+        assertEquals(expected.y, actual.y, EPSILON);
+        assertEquals(expected.z, actual.z, EPSILON);
     }
 }

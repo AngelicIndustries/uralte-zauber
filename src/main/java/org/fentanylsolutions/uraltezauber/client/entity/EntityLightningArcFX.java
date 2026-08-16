@@ -4,12 +4,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.client.render.WandCastingAnimations;
 import org.fentanylsolutions.uraltezauber.client.render.WandCastingDiagnostics;
 import org.fentanylsolutions.uraltezauber.common.casting.RayCasting;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 
@@ -26,6 +28,8 @@ public final class EntityLightningArcFX extends Entity {
     private final Vec3 fixedEnd;
     private final EntityLivingBase trackedCaster;
     private final double trackedDistance;
+    private final ResourceLocation tipSpellId;
+    private final CastingHand tipHand;
     private final long visualSeed;
 
     public EntityLightningArcFX(World world, Vec3 origin, Vec3 end, Entity target) {
@@ -34,11 +38,20 @@ public final class EntityLightningArcFX extends Entity {
 
     public EntityLightningArcFX(World world, Vec3 origin, Vec3 end, Entity target, EntityLivingBase trackedCaster,
         double trackedDistance) {
+        this(world, origin, end, target, trackedCaster, trackedDistance, SpellIds.LIGHTNING_RAY);
+    }
+
+    public EntityLightningArcFX(World world, Vec3 origin, Vec3 end, Entity target, EntityLivingBase trackedCaster,
+        double trackedDistance, ResourceLocation tipSpellId) {
         super(world);
         this.target = target;
         fixedEnd = copy(end);
         this.trackedCaster = trackedCaster;
         this.trackedDistance = trackedDistance;
+        this.tipSpellId = tipSpellId;
+        tipHand = trackedCaster == Minecraft.getMinecraft().thePlayer
+            ? PlayerHandCompat.getActiveHand(Minecraft.getMinecraft().thePlayer)
+            : null;
         visualSeed = rand.nextLong();
         ignoreFrustumCheck = true;
         setSize(0, 0);
@@ -63,16 +76,15 @@ public final class EntityLightningArcFX extends Entity {
             return Vec3.createVectorHelper(posX, posY, posZ);
         }
         if (trackedCaster == Minecraft.getMinecraft().thePlayer) {
-            if (Minecraft.getMinecraft().gameSettings.thirdPersonView == 0) {
-                return WandCastingAnimations.firstPersonRayOrigin(
-                    Minecraft.getMinecraft().thePlayer,
-                    PlayerHandCompat.getActiveHand(Minecraft.getMinecraft().thePlayer),
-                    partialTicks);
-            }
-            Vec3 tip = WandCastingDiagnostics
-                .latestRenderedTip(Minecraft.getMinecraft().thePlayer, SpellIds.LIGHTNING_RAY);
+            boolean firstPerson = Minecraft.getMinecraft().gameSettings.thirdPersonView == 0;
+            Vec3 tip = tipSpellId == null ? null
+                : WandCastingDiagnostics.latestRenderedTip(Minecraft.getMinecraft().thePlayer, tipSpellId, tipHand);
             if (tip != null) {
                 return tip;
+            }
+            if (firstPerson) {
+                return WandCastingAnimations
+                    .firstPersonRayOrigin(Minecraft.getMinecraft().thePlayer, tipHand, partialTicks);
             }
         }
         return interpolatedVisualOrigin(trackedCaster, partialTicks);

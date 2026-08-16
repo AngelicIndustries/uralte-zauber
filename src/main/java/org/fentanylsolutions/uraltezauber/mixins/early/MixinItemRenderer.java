@@ -8,6 +8,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.client.IItemRenderer.ItemRenderType;
 
 import org.fentanylsolutions.uraltezauber.api.item.ConjuredItemData;
+import org.fentanylsolutions.uraltezauber.client.render.FirstPersonLightningRootEffects;
 import org.fentanylsolutions.uraltezauber.client.render.SpectralItemEffects;
 import org.fentanylsolutions.uraltezauber.client.render.WandCastingAnimations;
 import org.fentanylsolutions.uraltezauber.client.render.WandCastingDiagnostics;
@@ -71,6 +72,7 @@ public abstract class MixinItemRenderer {
         if (holder instanceof EntityPlayer player) {
             SpectralItemEffects.renderAfterItem(player, stack, pass, type);
             WandReadyEffects.renderAfterWand(player, stack, pass, type);
+            FirstPersonLightningRootEffects.renderAfterWand(player, stack, pass, type);
         }
     }
 
