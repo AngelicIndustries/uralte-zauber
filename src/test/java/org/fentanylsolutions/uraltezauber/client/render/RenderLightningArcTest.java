@@ -1,6 +1,7 @@
 package org.fentanylsolutions.uraltezauber.client.render;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Random;
@@ -80,6 +81,13 @@ public class RenderLightningArcTest {
 
         assertTrue(foundMultiSegmentFork);
         assertTrue(foundNestedFork);
+    }
+
+    @Test
+    public void readyEffectRenderingIsOnlySelectedForComplementary() {
+        assertFalse(RenderLightningArc.usesReadyEffectStyle(null));
+        assertFalse(RenderLightningArc.usesReadyEffectStyle("BSL_v10.1.3.zip"));
+        assertTrue(RenderLightningArc.usesReadyEffectStyle("ComplementaryReimagined_r5.8.1.zip"));
     }
 
     private static void assertPoint(Vec3 point, double x, double y, double z) {

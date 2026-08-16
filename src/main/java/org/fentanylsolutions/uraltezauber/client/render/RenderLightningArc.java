@@ -39,6 +39,8 @@ public final class RenderLightningArc extends Render {
     private static final float FORK_CHANCE = 0.3F;
     private static final double ORIGINAL_FIRST_PERSON_FORWARD_OFFSET = 1.2;
     static final double BASE_HALF_WIDTH = 0.04;
+    private static final double READY_CORONA_MIDDLE_WIDTH_SCALE = 0.052 / 0.09;
+    private static final double READY_CORONA_CORE_WIDTH_SCALE = 0.021 / 0.09;
 
     private static ResourceLocation neutralTexture;
     private static int lastDiagnosticTick = Integer.MIN_VALUE;
@@ -96,14 +98,41 @@ public final class RenderLightningArc extends Render {
             GL11.glDepthMask(false);
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240, 240);
 
-            OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE);
             boolean shaders = ShaderPackCompatibility.isShaderPackActive();
-            String mode = shaders ? "shader additive tube" : "vanilla additive tube";
-            recordDiagnostics(arc, geometry, length, mode);
-            drawLightningLayer(geometry, BASE_HALF_WIDTH * 0.25, 1, 1, 1, 1);
-            drawLightningLayer(geometry, BASE_HALF_WIDTH * 0.6, 0.6F, 0.8F, 1, 0.65F);
-            drawLightningLayer(geometry, BASE_HALF_WIDTH, 0.2F, 0.6F, 1, 0.3F);
-            writeCoreDepth(geometry);
+            String packName = shaders ? ShaderPackCompatibility.currentShaderPackName() : null;
+            boolean readyEffectStyle = usesReadyEffectStyle(packName);
+            String mode;
+            if (readyEffectStyle) {
+                // This is the exact color, blend and tube recipe used by the ready lightning corona, scaled up so
+                // its outer layer reaches the ray's established width.
+                GL11.glDisable(GL11.GL_CULL_FACE);
+                GL11.glDisable(GL11.GL_ALPHA_TEST);
+                GL11.glDepthFunc(GL11.GL_LEQUAL);
+                GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+                mode = "shader ready-effect tube";
+            } else {
+                OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE);
+                mode = shaders ? "shader additive tube" : "vanilla additive tube";
+            }
+            recordDiagnostics(arc, geometry, length, mode, packName);
+            if (readyEffectStyle) {
+                drawLightningLayer(geometry, BASE_HALF_WIDTH, 0.1F, 0.48F, 1, 0.28F, true);
+                drawLightningLayer(
+                    geometry,
+                    BASE_HALF_WIDTH * READY_CORONA_MIDDLE_WIDTH_SCALE,
+                    0.5F,
+                    0.8F,
+                    1,
+                    0.68F,
+                    true);
+                drawLightningLayer(geometry, BASE_HALF_WIDTH * READY_CORONA_CORE_WIDTH_SCALE, 0.92F, 1, 1, 1, true);
+                writeCoreDepth(geometry, BASE_HALF_WIDTH * READY_CORONA_CORE_WIDTH_SCALE, 0.92F, 1, 1, true);
+            } else {
+                drawLightningLayer(geometry, BASE_HALF_WIDTH * 0.25, 1, 1, 1, 1, false);
+                drawLightningLayer(geometry, BASE_HALF_WIDTH * 0.6, 0.6F, 0.8F, 1, 0.65F, false);
+                drawLightningLayer(geometry, BASE_HALF_WIDTH, 0.2F, 0.6F, 1, 0.3F, false);
+                writeCoreDepth(geometry, BASE_HALF_WIDTH * 0.25, 1, 1, 1, false);
+            }
         } finally {
             GL11.glPopAttrib();
             GL11.glPopMatrix();
@@ -112,14 +141,15 @@ public final class RenderLightningArc extends Render {
         }
     }
 
-    private static void writeCoreDepth(ArcGeometry geometry) {
+    private static void writeCoreDepth(ArcGeometry geometry, double halfWidth, float red, float green, float blue,
+        boolean readyEffectStyle) {
         // The translucent shells must all be drawn before anything writes depth, otherwise each shell hides the
         // brighter layers inside it. The white core is opaque, though, so recording only its finished silhouette
         // lets clouds rendered later respect the ray without changing the ray's appearance.
         GL11.glColorMask(false, false, false, false);
         GL11.glDepthMask(true);
         GL11.glDisable(GL11.GL_BLEND);
-        drawLightningLayer(geometry, BASE_HALF_WIDTH * 0.25, 1, 1, 1, 1);
+        drawLightningLayer(geometry, halfWidth, red, green, blue, 1, readyEffectStyle);
     }
 
     static ArcGeometry createGeometry(Random random, double length, boolean freeEnd) {
@@ -193,14 +223,14 @@ public final class RenderLightningArc extends Render {
     }
 
     private static void drawLightningLayer(ArcGeometry geometry, double halfWidth, float red, float green, float blue,
-        float alpha) {
+        float alpha, boolean readyEffectStyle) {
         Tessellator tessellator = Tessellator.instance;
         tessellator.startDrawingQuads();
         tessellator.setBrightness(FULL_BRIGHTNESS);
         tessellator.setColorRGBA_F(red, green, blue, alpha);
-        drawShearedPath(tessellator, geometry.points, halfWidth);
+        drawArcPath(tessellator, geometry.points, halfWidth, readyEffectStyle);
         for (Branch branch : geometry.branches) {
-            drawShearedPath(tessellator, branch.points, halfWidth * branch.widthScale);
+            drawArcPath(tessellator, branch.points, halfWidth * branch.widthScale, readyEffectStyle);
         }
         tessellator.draw();
     }
@@ -209,7 +239,13 @@ public final class RenderLightningArc extends Render {
         return diagnosticSummary;
     }
 
-    private static void recordDiagnostics(EntityLightningArcFX arc, ArcGeometry geometry, double length, String mode) {
+    static boolean usesReadyEffectStyle(String packName) {
+        return packName != null && packName.toLowerCase(Locale.ROOT)
+            .contains("complementary");
+    }
+
+    private static void recordDiagnostics(EntityLightningArcFX arc, ArcGeometry geometry, double length, String mode,
+        String packName) {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (minecraft.thePlayer == null || !UralteZauber.isDebugMode() && !LightningWandTipCad.isEnabled()) {
             return;
@@ -224,7 +260,6 @@ public final class RenderLightningArc extends Render {
         double endHalfPixels = projectedHalfWidth(endPoint, BASE_HALF_WIDTH, modelView, projection, minecraft);
         Vec3 startEye = toEye(point(0, 0, 0), modelView);
         Vec3 endEye = toEye(point(0, 0, length), modelView);
-        String packName = ShaderPackCompatibility.currentShaderPackName();
         if (packName == null) {
             packName = ShaderPackCompatibility.isShaderPackActive() ? "unknown shader" : "shaders off";
         }
@@ -318,6 +353,28 @@ public final class RenderLightningArc extends Render {
 
     private static String decimal(double value) {
         return String.format(Locale.ROOT, "%.3f", value);
+    }
+
+    private static void drawArcPath(Tessellator tessellator, List<Vec3> points, double halfWidth,
+        boolean readyEffectStyle) {
+        if (!readyEffectStyle) {
+            drawShearedPath(tessellator, points, halfWidth);
+            return;
+        }
+        for (int index = 0; index < points.size() - 1; index++) {
+            drawSegment(tessellator, points.get(index), points.get(index + 1), halfWidth);
+        }
+    }
+
+    private static void drawArcPath(Tessellator tessellator, Vec3[] points, double halfWidth,
+        boolean readyEffectStyle) {
+        if (!readyEffectStyle) {
+            drawShearedPath(tessellator, points, halfWidth);
+            return;
+        }
+        for (int index = 0; index < points.length - 1; index++) {
+            drawSegment(tessellator, points[index], points[index + 1], halfWidth);
+        }
     }
 
     private static void drawShearedPath(Tessellator tessellator, List<Vec3> points, double halfWidth) {

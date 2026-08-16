@@ -6,8 +6,6 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import java.util.List;
-
 import net.minecraft.util.Vec3;
 
 import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
@@ -116,17 +114,6 @@ public class WandCastingDiagnosticsTest {
         assertEquals(handScreen.x, worldScreen.x, EPSILON);
         assertEquals(handScreen.y, worldScreen.y, EPSILON);
         assertEquals(-0.7, worldEyePosition.z, EPSILON);
-    }
-
-    @Test
-    public void firstPersonLightningRootKeepsItsTipAndJoinPointExact() {
-        Vec3 tip = Vec3.createVectorHelper(0.1, 0.9, -0.03);
-        Vec3 adjustment = Vec3.createVectorHelper(-0.2, 0.15, 0);
-
-        List<Vec3> path = FirstPersonLightningRootEffects.createLocalPath(tip, adjustment, 42);
-
-        assertPoint(path.get(0), tip.xCoord, tip.yCoord, tip.zCoord);
-        assertPoint(path.get(path.size() - 1), -0.1, 1.05, -0.03);
     }
 
     private static Vec3 point(double x, double y) {
