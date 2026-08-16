@@ -14,6 +14,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.client.audio.ContinuousSpellSounds;
+import org.fentanylsolutions.uraltezauber.client.audio.WandChargeEffects;
 import org.fentanylsolutions.uraltezauber.common.casting.RayCasting;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
@@ -250,9 +251,15 @@ public final class WandCastingAnimations {
         boolean localUse = player.isUsingItem() && sameItem(activeStack, heldStack);
         boolean confirmedContinuousCast = SpellCasting.isContinuousSpell(spellId)
             && ContinuousSpellSounds.INSTANCE.isCasting(player.getEntityId(), spellId);
-        return localUse || confirmedContinuousCast
+        boolean chargedOneShotAwaitingRelease = WandChargeEffects.INSTANCE.isAwaitingRelease(player, spellId);
+        return shouldUseCastingPose(localUse, confirmedContinuousCast, chargedOneShotAwaitingRelease)
             ? new ActiveCast(heldStack, hand, definition, definition.getCastingAction())
             : null;
+    }
+
+    static boolean shouldUseCastingPose(boolean localUse, boolean confirmedContinuousCast,
+        boolean chargedOneShotAwaitingRelease) {
+        return confirmedContinuousCast || localUse && !chargedOneShotAwaitingRelease;
     }
 
     static CastingHand renderedHand(EntityPlayer player, ItemStack renderedStack) {

@@ -31,6 +31,7 @@ public final class WandChargeEffects {
     private int chargeTicks;
     private ChargeSound sound;
     private boolean awaitingRelease;
+    private ResourceLocation awaitingReleaseSpellId;
 
     public static void init() {
         FMLCommonHandler.instance()
@@ -51,6 +52,7 @@ public final class WandChargeEffects {
                 && player.isUsingItem()
                 && sameItem(player.getItemInUse(), held)
                 && minecraft.gameSettings.keyBindUseItem.getIsKeyPressed();
+            awaitingReleaseSpellId = awaitingRelease && chargeTicks > 0 ? spellId : null;
             if (!awaitingRelease) {
                 clearLocalWandUse();
             }
@@ -58,6 +60,7 @@ public final class WandChargeEffects {
         }
 
         awaitingRelease = false;
+        awaitingReleaseSpellId = null;
         Minecraft minecraft = Minecraft.getMinecraft();
         EntityPlayer player = minecraft.thePlayer;
         ItemStack held = activeWand(player);
@@ -92,6 +95,13 @@ public final class WandChargeEffects {
         return SpellCasting.chargeProgress(elapsed, chargeTicks, partialTicks);
     }
 
+    public boolean isAwaitingRelease(EntityPlayer player, ResourceLocation spellId) {
+        return player != null && player == Minecraft.getMinecraft().thePlayer
+            && awaitingRelease
+            && spellId != null
+            && spellId.equals(awaitingReleaseSpellId);
+    }
+
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
@@ -107,6 +117,7 @@ public final class WandChargeEffects {
                 && minecraft.gameSettings.keyBindUseItem.getIsKeyPressed();
             if (!stillHeld) {
                 awaitingRelease = false;
+                awaitingReleaseSpellId = null;
                 clearLocalWandUse();
             } else if (!player.isUsingItem() || !sameItem(player.getItemInUse(), held)) {
                 player.setItemInUse(held, held.getMaxItemUseDuration());
