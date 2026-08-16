@@ -9,18 +9,23 @@ public class WandCastingAnimationsTest {
 
     @Test
     public void chargedOneShotReturnsToNormalPoseWhileAwaitingRelease() {
-        assertFalse(WandCastingAnimations.shouldUseCastingPose(true, false, true));
+        assertFalse(WandCastingAnimations.shouldUseCastingPose(true, false, true, false));
+    }
+
+    @Test
+    public void successfulChainLightningHoldsItsReleasePoseWhileTheArcIsVisible() {
+        assertTrue(WandCastingAnimations.shouldUseCastingPose(true, false, true, true));
     }
 
     @Test
     public void chargingAndContinuousCastsKeepTheirCastingPoses() {
-        assertTrue(WandCastingAnimations.shouldUseCastingPose(true, false, false));
-        assertTrue(WandCastingAnimations.shouldUseCastingPose(true, true, false));
-        assertTrue(WandCastingAnimations.shouldUseCastingPose(true, true, true));
+        assertTrue(WandCastingAnimations.shouldUseCastingPose(true, false, false, false));
+        assertTrue(WandCastingAnimations.shouldUseCastingPose(true, true, false, false));
+        assertTrue(WandCastingAnimations.shouldUseCastingPose(true, true, true, false));
     }
 
     @Test
     public void idleWandUsesNormalPose() {
-        assertFalse(WandCastingAnimations.shouldUseCastingPose(false, false, false));
+        assertFalse(WandCastingAnimations.shouldUseCastingPose(false, false, false, false));
     }
 }

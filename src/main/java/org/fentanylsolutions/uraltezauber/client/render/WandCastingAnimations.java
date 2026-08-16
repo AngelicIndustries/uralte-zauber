@@ -259,9 +259,15 @@ public final class WandCastingAnimations {
         boolean confirmedContinuousCast = SpellCasting.isContinuousSpell(spellId)
             && ContinuousSpellSounds.INSTANCE.isCasting(player.getEntityId(), spellId);
         boolean chargedOneShotAwaitingRelease = WandChargeEffects.INSTANCE.isAwaitingRelease(player, spellId);
-        return shouldUseCastingPose(localUse, confirmedContinuousCast, chargedOneShotAwaitingRelease)
-            ? new ActiveCast(heldStack, hand, definition, definition.getCastingAction())
-            : null;
+        boolean successfulChainLightningRelease = FirstPersonLightningRootEffects
+            .shouldHoldCastingPose(player, hand, spellId);
+        return shouldUseCastingPose(
+            localUse,
+            confirmedContinuousCast,
+            chargedOneShotAwaitingRelease,
+            successfulChainLightningRelease)
+                ? new ActiveCast(heldStack, hand, definition, definition.getCastingAction())
+                : null;
     }
 
     private static ActiveCast resolveCadCast(EntityPlayer player, ItemStack renderedStack, ItemRenderType type) {
@@ -289,8 +295,8 @@ public final class WandCastingAnimations {
     }
 
     static boolean shouldUseCastingPose(boolean localUse, boolean confirmedContinuousCast,
-        boolean chargedOneShotAwaitingRelease) {
-        return confirmedContinuousCast || localUse && !chargedOneShotAwaitingRelease;
+        boolean chargedOneShotAwaitingRelease, boolean successfulChainLightningRelease) {
+        return successfulChainLightningRelease || confirmedContinuousCast || localUse && !chargedOneShotAwaitingRelease;
     }
 
     static CastingHand renderedHand(EntityPlayer player, ItemStack renderedStack) {
