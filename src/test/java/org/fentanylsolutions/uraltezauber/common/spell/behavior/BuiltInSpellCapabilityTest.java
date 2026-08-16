@@ -196,6 +196,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.FROST_AXE, new FrostAxeBehavior());
         behaviors.put(SpellIds.ICE_LANCE, new IceLanceBehavior());
         behaviors.put(SpellIds.FREEZING_WEAPON, new FreezingWeaponBehavior());
+        behaviors.put(SpellIds.ICE_SPIKES, new IceSpikesBehavior());
         return behaviors;
     }
 
