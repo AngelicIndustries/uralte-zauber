@@ -158,6 +158,11 @@ public final class WandCastingAnimations {
      */
     public static Vec3 firstPersonRayOrigin(EntityPlayer player, CastingHand hand) {
         float partialTicks = MathHelper.clamp_float(WandCastingDiagnostics.renderPartialTicks(), 0, 1);
+        return firstPersonRayOrigin(player, hand, partialTicks);
+    }
+
+    public static Vec3 firstPersonRayOrigin(EntityPlayer player, CastingHand hand, float partialTicks) {
+        partialTicks = MathHelper.clamp_float(partialTicks, 0, 1);
         Vec3 look = player.getLook(partialTicks)
             .normalize();
         double x = player.prevPosX + (player.posX - player.prevPosX) * partialTicks;

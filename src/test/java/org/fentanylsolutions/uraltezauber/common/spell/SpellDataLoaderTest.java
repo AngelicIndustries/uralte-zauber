@@ -28,7 +28,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(79, snapshot.size());
+        Assert.assertEquals(80, snapshot.size());
         for (SpellDefinition definition : snapshot.values()) {
             if (definition.getType() == SpellType.MINION) {
                 Assert.assertEquals(definition.getId() + " summon charge-up", 10, definition.getChargeUpTicks());
@@ -1475,6 +1475,50 @@ public class SpellDataLoaderTest {
         Assert.assertFalse(invokeWeather.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(invokeWeather.isAvailableFrom(SpellAvailability.COMMANDS));
 
+        SpellDefinition chainLightning = snapshot.require(id("chain_lightning"));
+        Assert.assertEquals(SpellTier.ADVANCED, chainLightning.getTier());
+        Assert.assertEquals(SpellElement.LIGHTNING, chainLightning.getElement());
+        Assert.assertEquals(SpellType.ATTACK, chainLightning.getType());
+        Assert.assertEquals(SpellCastingAction.POINT, chainLightning.getCastingAction());
+        Assert.assertEquals(25, chainLightning.getManaCost());
+        Assert.assertEquals(5, chainLightning.getChargeUpTicks());
+        Assert.assertEquals(50, chainLightning.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(10),
+            chainLightning.getBaseProperties()
+                .require(BuiltInSpellProperties.PRIMARY_DAMAGE));
+        Assert.assertEquals(
+            Double.valueOf(8),
+            chainLightning.getBaseProperties()
+                .require(BuiltInSpellProperties.SECONDARY_DAMAGE));
+        Assert.assertEquals(
+            Double.valueOf(6),
+            chainLightning.getBaseProperties()
+                .require(BuiltInSpellProperties.TERTIARY_DAMAGE));
+        Assert.assertEquals(
+            Double.valueOf(10),
+            chainLightning.getBaseProperties()
+                .require(BuiltInSpellProperties.RANGE));
+        Assert.assertEquals(
+            Double.valueOf(5),
+            chainLightning.getBaseProperties()
+                .require(BuiltInSpellProperties.SECONDARY_RANGE));
+        Assert.assertEquals(
+            Double.valueOf(5),
+            chainLightning.getBaseProperties()
+                .require(BuiltInSpellProperties.TERTIARY_RANGE));
+        Assert.assertEquals(
+            Integer.valueOf(5),
+            chainLightning.getBaseProperties()
+                .require(BuiltInSpellProperties.SECONDARY_MAX_TARGETS));
+        Assert.assertEquals(
+            Integer.valueOf(2),
+            chainLightning.getBaseProperties()
+                .require(BuiltInSpellProperties.TERTIARY_MAX_TARGETS));
+        Assert.assertTrue(chainLightning.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertTrue(chainLightning.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertTrue(chainLightning.isAvailableFrom(SpellAvailability.COMMANDS));
+
         SpellDefinition summonSnowGolem = snapshot.require(id("summon_snow_golem"));
         Assert.assertEquals(SpellTier.APPRENTICE, summonSnowGolem.getTier());
         Assert.assertEquals(SpellElement.ICE, summonSnowGolem.getElement());
@@ -1501,7 +1545,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("e628f14bd702bd075e4df56a85c78f2af701154da4b351e09967c3332f55bb55", first.getHash());
+        Assert.assertEquals("fb7f3357cfad8bfde8f5982878b9b6e62f48390f333de98042015632168b791b", first.getHash());
     }
 
     @Test

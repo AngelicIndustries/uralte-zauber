@@ -843,5 +843,13 @@
       "minecraft:ambient/weather/thunder2",
       "minecraft:ambient/weather/thunder3"
     ]
+  },
+  "spell.chain_lightning": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:arc1",
+      "uraltezauber:arc2",
+      "uraltezauber:arc3"
+    ]
   }
 }

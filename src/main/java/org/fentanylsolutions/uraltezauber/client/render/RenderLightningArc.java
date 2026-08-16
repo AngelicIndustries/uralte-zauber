@@ -17,6 +17,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 
 import org.fentanylsolutions.uraltezauber.client.entity.EntityLightningArcFX;
+import org.fentanylsolutions.uraltezauber.common.casting.RayCasting;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 
@@ -29,9 +30,12 @@ public final class RenderLightningArc extends Render {
 
     private static final int FULL_BRIGHTNESS = 0xF000F0;
     private static final double MAX_SEGMENT_LENGTH = 0.6;
-    private static final double VERTEX_JITTER = 0.18;
+    private static final double MIN_SEGMENT_LENGTH = 0.2;
+    private static final double VERTEX_JITTER = 0.15;
+    private static final int MAX_FORK_SEGMENTS = 3;
     private static final float FORK_CHANCE = 0.3F;
-    private static final double BASE_HALF_WIDTH = 0.04 * 2.4;
+    private static final double ORIGINAL_FIRST_PERSON_FORWARD_OFFSET = 1.2;
+    static final double BASE_HALF_WIDTH = 0.04;
     private static final float COMPLEMENTARY_BRIGHTNESS_BOOST = 1;
 
     private static ResourceLocation neutralTexture;
@@ -45,8 +49,8 @@ public final class RenderLightningArc extends Render {
     @Override
     public void doRender(Entity entity, double x, double y, double z, float yaw, float partialTicks) {
         EntityLightningArcFX arc = (EntityLightningArcFX) entity;
-        Vec3 start = arc.getRenderStart();
-        Vec3 end = arc.getRenderEnd(partialTicks);
+        Vec3 start = arc.getRenderStart(partialTicks);
+        Vec3 end = arc.getRenderEnd(partialTicks, start);
         double endX = end.xCoord - start.xCoord;
         double endY = end.yCoord - start.yCoord;
         double endZ = end.zCoord - start.zCoord;
@@ -55,10 +59,11 @@ public final class RenderLightningArc extends Render {
             return;
         }
 
-        Random random = new Random(arc.getVisualSeed() + arc.ticksExisted);
-        int segmentCount = Math.max(1, (int) Math.round(length / MAX_SEGMENT_LENGTH));
-        List<Vec3> points = createMainPath(random, endX, endY, endZ, segmentCount);
-        List<Vec3[]> forks = createForks(random, points, endX / length, endY / length, endZ / length);
+        ArcGeometry geometry = createGeometry(
+            new Random(arc.getVisualSeed() + arc.ticksExisted),
+            length,
+            !arc.hasTarget(),
+            arc.usesFirstPersonWandTip());
 
         int activeTexture = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
         float previousLightX = OpenGlHelper.lastBrightnessX;
@@ -75,6 +80,10 @@ public final class RenderLightningArc extends Render {
                 start.xCoord - RenderManager.renderPosX,
                 start.yCoord - RenderManager.renderPosY,
                 start.zCoord - RenderManager.renderPosZ);
+            float arcYaw = (float) Math.toDegrees(Math.atan2(endX, endZ));
+            float arcPitch = (float) Math.toDegrees(-Math.atan2(endY, Math.sqrt(endX * endX + endZ * endZ)));
+            GL11.glRotatef(arcYaw, 0, 1, 0);
+            GL11.glRotatef(arcPitch, 1, 0, 0);
             bindNeutralTexture();
             GL11.glDisable(GL11.GL_LIGHTING);
             GL11.glEnable(GL11.GL_BLEND);
@@ -82,15 +91,21 @@ public final class RenderLightningArc extends Render {
             GL11.glDepthMask(false);
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240, 240);
 
-            drawLayer(points, forks, BASE_HALF_WIDTH, 0.2F, 0.6F, 1, 0.3F);
-            drawLayer(points, forks, BASE_HALF_WIDTH * 0.6, 0.6F, 0.8F, 1, 0.65F);
-            drawLayer(points, forks, BASE_HALF_WIDTH * 0.25, 1, 1, 1, 1);
+            drawLightningLayer(geometry, BASE_HALF_WIDTH * 0.25, 1, 1, 1, 1);
+            drawLightningLayer(geometry, BASE_HALF_WIDTH * 0.6, 0.6F, 0.8F, 1, 0.65F);
+            drawLightningLayer(geometry, BASE_HALF_WIDTH, 0.2F, 0.6F, 1, 0.3F);
             if (isComplementaryShaderPackActive()) {
-                drawLayer(points, forks, BASE_HALF_WIDTH, 0.2F, 0.6F, 1, 0.3F * COMPLEMENTARY_BRIGHTNESS_BOOST);
-                drawLayer(points, forks, BASE_HALF_WIDTH * 0.6, 0.6F, 0.8F, 1, 0.65F * COMPLEMENTARY_BRIGHTNESS_BOOST);
-                drawLayer(points, forks, BASE_HALF_WIDTH * 0.25, 1, 1, 1, COMPLEMENTARY_BRIGHTNESS_BOOST);
+                drawLightningLayer(geometry, BASE_HALF_WIDTH * 0.25, 1, 1, 1, COMPLEMENTARY_BRIGHTNESS_BOOST);
+                drawLightningLayer(
+                    geometry,
+                    BASE_HALF_WIDTH * 0.6,
+                    0.6F,
+                    0.8F,
+                    1,
+                    0.65F * COMPLEMENTARY_BRIGHTNESS_BOOST);
+                drawLightningLayer(geometry, BASE_HALF_WIDTH, 0.2F, 0.6F, 1, 0.3F * COMPLEMENTARY_BRIGHTNESS_BOOST);
             }
-            writeCoreDepth(points, forks);
+            writeCoreDepth(geometry);
         } finally {
             GL11.glPopAttrib();
             GL11.glPopMatrix();
@@ -99,47 +114,124 @@ public final class RenderLightningArc extends Render {
         }
     }
 
-    private static void writeCoreDepth(List<Vec3> points, List<Vec3[]> forks) {
+    private static void writeCoreDepth(ArcGeometry geometry) {
         // The translucent shells must all be drawn before anything writes depth, otherwise each shell hides the
         // brighter layers inside it. The white core is opaque, though, so recording only its finished silhouette
         // lets clouds rendered later respect the ray without changing the ray's appearance.
         GL11.glColorMask(false, false, false, false);
         GL11.glDepthMask(true);
         GL11.glDisable(GL11.GL_BLEND);
-        drawLayer(points, forks, BASE_HALF_WIDTH * 0.25, 1, 1, 1, 1);
+        drawLightningLayer(geometry, BASE_HALF_WIDTH * 0.25, 1, 1, 1, 1);
     }
 
-    private static List<Vec3> createMainPath(Random random, double endX, double endY, double endZ, int segmentCount) {
+    static ArcGeometry createGeometry(Random random, double length, boolean freeEnd) {
+        return createGeometry(random, length, freeEnd, false);
+    }
+
+    static ArcGeometry createGeometry(Random random, double length, boolean freeEnd, boolean stabilizeWandTip) {
+        int segmentCount = Math.max(1, (int) Math.round(length / MAX_SEGMENT_LENGTH));
         List<Vec3> points = new ArrayList<>(segmentCount + 1);
-        points.add(Vec3.createVectorHelper(0, 0, 0));
-        for (int segment = 1; segment < segmentCount; segment++) {
-            double progress = (double) segment / segmentCount;
-            points.add(
-                Vec3.createVectorHelper(
-                    endX * progress + jitter(random),
-                    endY * progress + jitter(random),
-                    endZ * progress + jitter(random)));
+        List<Branch> branches = new ArrayList<>();
+        double x = 0;
+        double y = 0;
+        double z = 0;
+        points.add(point(x, y, z));
+
+        for (int segment = 0; segment < segmentCount - 1; segment++) {
+            double nextZ = z + length / segmentCount;
+            double nextScale = jitterScale(nextZ, stabilizeWandTip);
+            double nextX = jitter(random) * nextScale;
+            double nextY = jitter(random) * nextScale;
+            points.add(point(nextX, nextY, nextZ));
+
+            if (random.nextFloat() < FORK_CHANCE) {
+                List<Vec3> forkPoints = new ArrayList<>();
+                double forkX = x;
+                double forkY = y;
+                double forkZ = z;
+                forkPoints.add(point(forkX, forkY, forkZ));
+
+                // The condition deliberately samples again on every pass, matching Wizardry 1.12.2 exactly.
+                for (int forkSegment = 0; forkSegment < random.nextInt(MAX_FORK_SEGMENTS - 1) + 1; forkSegment++) {
+                    double forkJitterX = jitter(random);
+                    double forkJitterY = jitter(random);
+                    double nextForkZ = forkZ + MIN_SEGMENT_LENGTH
+                        + random.nextDouble() * (MAX_SEGMENT_LENGTH - MIN_SEGMENT_LENGTH);
+                    double forkScale = jitterScale(nextForkZ, stabilizeWandTip);
+                    double nextForkX = forkX + forkJitterX * forkScale;
+                    double nextForkY = forkY + forkJitterY * forkScale;
+                    forkPoints.add(point(nextForkX, nextForkY, nextForkZ));
+
+                    if (random.nextFloat() < FORK_CHANCE) {
+                        double nestedJitterX = jitter(random);
+                        double nestedJitterY = jitter(random);
+                        double nestedZ = forkZ + MIN_SEGMENT_LENGTH
+                            + random.nextDouble() * (MAX_SEGMENT_LENGTH - MIN_SEGMENT_LENGTH);
+                        double nestedScale = jitterScale(nestedZ, stabilizeWandTip);
+                        branches.add(
+                            new Branch(
+                                new Vec3[] { point(forkX, forkY, forkZ),
+                                    point(
+                                        forkX + nestedJitterX * nestedScale,
+                                        forkY + nestedJitterY * nestedScale,
+                                        nestedZ) },
+                                0.6));
+                    }
+                    forkX = nextForkX;
+                    forkY = nextForkY;
+                    forkZ = nextForkZ;
+                }
+                branches.add(new Branch(forkPoints.toArray(new Vec3[forkPoints.size()]), 0.8));
+            }
+            x = nextX;
+            y = nextY;
+            z = nextZ;
         }
-        points.add(Vec3.createVectorHelper(endX, endY, endZ));
-        return points;
+
+        double endpointScale = jitterScale(length, stabilizeWandTip);
+        points.add(
+            point(freeEnd ? jitter(random) * endpointScale : 0, freeEnd ? jitter(random) * endpointScale : 0, length));
+        return new ArcGeometry(points, branches);
     }
 
-    private static List<Vec3[]> createForks(Random random, List<Vec3> points, double directionX, double directionY,
-        double directionZ) {
-        List<Vec3[]> forks = new ArrayList<>();
-        for (int index = 1; index < points.size() - 1; index++) {
-            if (random.nextFloat() >= FORK_CHANCE) {
-                continue;
-            }
-            Vec3 start = points.get(index);
-            double length = 0.2 + random.nextDouble() * 0.4;
-            Vec3 end = Vec3.createVectorHelper(
-                start.xCoord + directionX * length + jitter(random) * 2,
-                start.yCoord + directionY * length + jitter(random) * 2,
-                start.zCoord + directionZ * length + jitter(random) * 2);
-            forks.add(new Vec3[] { start, end });
+    private static void drawLightningLayer(ArcGeometry geometry, double halfWidth, float red, float green, float blue,
+        float alpha) {
+        Tessellator tessellator = Tessellator.instance;
+        tessellator.startDrawingQuads();
+        tessellator.setBrightness(FULL_BRIGHTNESS);
+        tessellator.setColorRGBA_F(red, green, blue, alpha);
+        drawShearedPath(tessellator, geometry.points, halfWidth);
+        for (Branch branch : geometry.branches) {
+            drawShearedPath(tessellator, branch.points, halfWidth * branch.widthScale);
         }
-        return forks;
+        tessellator.draw();
+    }
+
+    private static void drawShearedPath(Tessellator tessellator, List<Vec3> points, double halfWidth) {
+        for (int index = 0; index < points.size() - 1; index++) {
+            drawShearedSegment(tessellator, points.get(index), points.get(index + 1), halfWidth);
+        }
+    }
+
+    private static void drawShearedPath(Tessellator tessellator, Vec3[] points, double halfWidth) {
+        for (int index = 0; index < points.length - 1; index++) {
+            drawShearedSegment(tessellator, points[index], points[index + 1], halfWidth);
+        }
+    }
+
+    private static void drawShearedSegment(Tessellator tessellator, Vec3 start, Vec3 end, double halfWidth) {
+        addShearedSide(tessellator, start, end, -halfWidth, -halfWidth, -halfWidth, halfWidth);
+        addShearedSide(tessellator, start, end, -halfWidth, halfWidth, halfWidth, halfWidth);
+        addShearedSide(tessellator, start, end, halfWidth, halfWidth, halfWidth, -halfWidth);
+        addShearedSide(tessellator, start, end, halfWidth, -halfWidth, -halfWidth, -halfWidth);
+    }
+
+    private static void addShearedSide(Tessellator tessellator, Vec3 start, Vec3 end, double firstX, double firstY,
+        double secondX, double secondY) {
+        tessellator.addVertexWithUV(start.xCoord + firstX, start.yCoord + firstY, start.zCoord, 0, 0);
+        tessellator.addVertexWithUV(end.xCoord + firstX, end.yCoord + firstY, end.zCoord, 1, 0);
+        tessellator.addVertexWithUV(end.xCoord + secondX, end.yCoord + secondY, end.zCoord, 1, 1);
+        tessellator.addVertexWithUV(start.xCoord + secondX, start.yCoord + secondY, start.zCoord, 0, 1);
     }
 
     static void drawLayer(List<Vec3> points, List<Vec3[]> forks, double halfWidth, float red, float green, float blue,
@@ -153,7 +245,9 @@ public final class RenderLightningArc extends Render {
         }
 
         for (Vec3[] fork : forks) {
-            drawSegment(tessellator, fork[0], fork[1], halfWidth * 0.75);
+            for (int index = 0; index < fork.length - 1; index++) {
+                drawSegment(tessellator, fork[index], fork[index + 1], halfWidth * 0.75);
+            }
         }
         tessellator.draw();
     }
@@ -167,7 +261,9 @@ public final class RenderLightningArc extends Render {
         tessellator.setBrightness(FULL_BRIGHTNESS);
         tessellator.setColorRGBA_F(red, green, blue, alpha);
         for (Vec3[] fork : forks) {
-            drawSegment(tessellator, fork[0], fork[1], halfWidth);
+            for (int index = 0; index < fork.length - 1; index++) {
+                drawSegment(tessellator, fork[index], fork[index + 1], halfWidth);
+            }
         }
         tessellator.draw();
     }
@@ -282,6 +378,43 @@ public final class RenderLightningArc extends Render {
 
     private static double jitter(Random random) {
         return (random.nextDouble() * 2 - 1) * VERTEX_JITTER;
+    }
+
+    private static double jitterScale(double axialDistance, boolean stabilizeWandTip) {
+        if (!stabilizeWandTip) {
+            return 1;
+        }
+        // Our ray begins at the visible wand tip, 0.6 blocks in front of the camera, while the original particle
+        // began 1.2 blocks forward. Compensating for that projection distance preserves the intentional tip origin
+        // without magnifying near-camera kinks and forks into violent screen-space jumps.
+        double distance = Math.max(0, axialDistance);
+        return (RayCasting.VISUAL_FORWARD_OFFSET + distance) / (ORIGINAL_FIRST_PERSON_FORWARD_OFFSET + distance);
+    }
+
+    private static Vec3 point(double x, double y, double z) {
+        return Vec3.createVectorHelper(x, y, z);
+    }
+
+    static final class ArcGeometry {
+
+        final List<Vec3> points;
+        final List<Branch> branches;
+
+        ArcGeometry(List<Vec3> points, List<Branch> branches) {
+            this.points = points;
+            this.branches = branches;
+        }
+    }
+
+    static final class Branch {
+
+        final Vec3[] points;
+        final double widthScale;
+
+        Branch(Vec3[] points, double widthScale) {
+            this.points = points;
+            this.widthScale = widthScale;
+        }
     }
 
     @Override

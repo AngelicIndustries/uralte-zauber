@@ -63,7 +63,7 @@ public final class RaySpellEffects {
             }
         }
         WandCastingDiagnostics.logRayEffect(effectId, origin, direction, distance, targetEntityId);
-        if (SpellIds.ARC.equals(effectId)) {
+        if (SpellIds.ARC.equals(effectId) || SpellIds.CHAIN_LIGHTNING.equals(effectId)) {
             spawnArc(minecraft, world, origin, direction, distance, targetEntityId);
         } else if (SpellIds.LIGHTNING_RAY.equals(effectId)) {
             LightningRayEffects.spawnArc(origin, direction, distance, targetEntityId, trackLocalCaster ? caster : null);

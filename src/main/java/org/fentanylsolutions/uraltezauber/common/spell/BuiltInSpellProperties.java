@@ -10,6 +10,9 @@ import org.fentanylsolutions.uraltezauber.api.spell.property.SpellPropertyRegist
 public final class BuiltInSpellProperties {
 
     public static final SpellPropertyKey<Double> DAMAGE = nonNegativeDouble("damage");
+    public static final SpellPropertyKey<Double> PRIMARY_DAMAGE = nonNegativeDouble("primary_damage");
+    public static final SpellPropertyKey<Double> SECONDARY_DAMAGE = nonNegativeDouble("secondary_damage");
+    public static final SpellPropertyKey<Double> TERTIARY_DAMAGE = nonNegativeDouble("tertiary_damage");
     public static final SpellPropertyKey<Double> MAX_DAMAGE = nonNegativeDouble("max_damage");
     public static final SpellPropertyKey<Double> DIRECT_DAMAGE = nonNegativeDouble("direct_damage");
     public static final SpellPropertyKey<Double> SPLASH_DAMAGE = nonNegativeDouble("splash_damage");
@@ -19,6 +22,7 @@ public final class BuiltInSpellProperties {
     public static final SpellPropertyKey<Double> EXPLOSION_POWER = nonNegativeDouble("explosion_power");
     public static final SpellPropertyKey<Double> EFFECT_RADIUS = nonNegativeDouble("effect_radius");
     public static final SpellPropertyKey<Double> SECONDARY_RANGE = nonNegativeDouble("secondary_range");
+    public static final SpellPropertyKey<Double> TERTIARY_RANGE = nonNegativeDouble("tertiary_range");
     public static final SpellPropertyKey<Double> MINIMUM_TELEPORT_DISTANCE = nonNegativeDouble(
         "minimum_teleport_distance");
     public static final SpellPropertyKey<Double> MAXIMUM_TELEPORT_DISTANCE = nonNegativeDouble(
@@ -48,6 +52,7 @@ public final class BuiltInSpellProperties {
     public static final SpellPropertyKey<Integer> ITEMS_SMELTED = positiveInteger("items_smelted");
     public static final SpellPropertyKey<Integer> COOK_TIME = positiveInteger("cook_time");
     public static final SpellPropertyKey<Integer> SECONDARY_MAX_TARGETS = nonNegativeInteger("secondary_max_targets");
+    public static final SpellPropertyKey<Integer> TERTIARY_MAX_TARGETS = nonNegativeInteger("tertiary_max_targets");
     public static final SpellPropertyKey<Integer> DIRECT_EFFECT_DURATION = nonNegativeInteger("direct_effect_duration");
     public static final SpellPropertyKey<Integer> DIRECT_EFFECT_STRENGTH = nonNegativeInteger("direct_effect_strength");
     public static final SpellPropertyKey<Integer> SPLASH_EFFECT_DURATION = nonNegativeInteger("splash_effect_duration");
@@ -60,6 +65,9 @@ public final class BuiltInSpellProperties {
     public static SpellPropertyRegistry createRegistry() {
         SpellPropertyRegistry registry = new SpellPropertyRegistry();
         registry.register(DAMAGE);
+        registry.register(PRIMARY_DAMAGE);
+        registry.register(SECONDARY_DAMAGE);
+        registry.register(TERTIARY_DAMAGE);
         registry.register(MAX_DAMAGE);
         registry.register(DIRECT_DAMAGE);
         registry.register(SPLASH_DAMAGE);
@@ -69,6 +77,7 @@ public final class BuiltInSpellProperties {
         registry.register(EXPLOSION_POWER);
         registry.register(EFFECT_RADIUS);
         registry.register(SECONDARY_RANGE);
+        registry.register(TERTIARY_RANGE);
         registry.register(MINIMUM_TELEPORT_DISTANCE);
         registry.register(MAXIMUM_TELEPORT_DISTANCE);
         registry.register(SEEKING_STRENGTH);
@@ -96,6 +105,7 @@ public final class BuiltInSpellProperties {
         registry.register(ITEMS_SMELTED);
         registry.register(COOK_TIME);
         registry.register(SECONDARY_MAX_TARGETS);
+        registry.register(TERTIARY_MAX_TARGETS);
         registry.register(DIRECT_EFFECT_DURATION);
         registry.register(DIRECT_EFFECT_STRENGTH);
         registry.register(SPLASH_EFFECT_DURATION);

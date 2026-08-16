@@ -38,9 +38,7 @@ public final class EntityLightningArcFX extends Entity {
         this.target = target;
         fixedEnd = copy(end);
         this.trackedCaster = trackedCaster;
-        this.trackedDistance = trackedCaster == null ? trackedDistance
-            : RayCasting.visualOrigin(trackedCaster)
-                .distanceTo(end);
+        this.trackedDistance = trackedDistance;
         visualSeed = rand.nextLong();
         ignoreFrustumCheck = true;
         setSize(0, 0);
@@ -50,12 +48,17 @@ public final class EntityLightningArcFX extends Entity {
     @Override
     public void onUpdate() {
         super.onUpdate();
-        if (ticksExisted >= LIFETIME) {
+        if (hasExpired(ticksExisted)) {
             setDead();
         }
     }
 
-    public Vec3 getRenderStart() {
+    static boolean hasExpired(int age) {
+        // ParticleLightning uses Particle's post-increment age check: maxAge 3 expires on the fourth update.
+        return age > LIFETIME;
+    }
+
+    public Vec3 getRenderStart(float partialTicks) {
         if (trackedCaster == null || trackedCaster.isDead) {
             return Vec3.createVectorHelper(posX, posY, posZ);
         }
@@ -63,7 +66,8 @@ public final class EntityLightningArcFX extends Entity {
             if (Minecraft.getMinecraft().gameSettings.thirdPersonView == 0) {
                 return WandCastingAnimations.firstPersonRayOrigin(
                     Minecraft.getMinecraft().thePlayer,
-                    PlayerHandCompat.getActiveHand(Minecraft.getMinecraft().thePlayer));
+                    PlayerHandCompat.getActiveHand(Minecraft.getMinecraft().thePlayer),
+                    partialTicks);
             }
             Vec3 tip = WandCastingDiagnostics
                 .latestRenderedTip(Minecraft.getMinecraft().thePlayer, SpellIds.LIGHTNING_RAY);
@@ -71,18 +75,17 @@ public final class EntityLightningArcFX extends Entity {
                 return tip;
             }
         }
-        return RayCasting.visualOrigin(trackedCaster);
+        return interpolatedVisualOrigin(trackedCaster, partialTicks);
     }
 
-    public Vec3 getRenderEnd(float partialTicks) {
+    public Vec3 getRenderEnd(float partialTicks, Vec3 renderStart) {
         if (target == null || target.isDead) {
             if (trackedCaster == null || trackedCaster.isDead) {
                 return copy(fixedEnd);
             }
-            Vec3 aimOrigin = RayCasting.visualOrigin(trackedCaster);
-            Vec3 look = trackedCaster.getLookVec()
+            Vec3 look = trackedCaster.getLook(partialTicks)
                 .normalize();
-            return aimOrigin
+            return renderStart
                 .addVector(look.xCoord * trackedDistance, look.yCoord * trackedDistance, look.zCoord * trackedDistance);
         }
         return Vec3.createVectorHelper(
@@ -93,6 +96,15 @@ public final class EntityLightningArcFX extends Entity {
 
     public long getVisualSeed() {
         return visualSeed;
+    }
+
+    public boolean hasTarget() {
+        return target != null;
+    }
+
+    public boolean usesFirstPersonWandTip() {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        return trackedCaster == minecraft.thePlayer && minecraft.gameSettings.thirdPersonView == 0;
     }
 
     @Override
@@ -116,5 +128,17 @@ public final class EntityLightningArcFX extends Entity {
 
     private static Vec3 copy(Vec3 vector) {
         return Vec3.createVectorHelper(vector.xCoord, vector.yCoord, vector.zCoord);
+    }
+
+    private static Vec3 interpolatedVisualOrigin(EntityLivingBase caster, float partialTicks) {
+        Vec3 look = caster.getLook(partialTicks)
+            .normalize();
+        double x = caster.prevPosX + (caster.posX - caster.prevPosX) * partialTicks;
+        double y = caster.prevPosY + (caster.posY - caster.prevPosY) * partialTicks;
+        double z = caster.prevPosZ + (caster.posZ - caster.prevPosZ) * partialTicks;
+        return Vec3.createVectorHelper(
+            x + look.xCoord * RayCasting.VISUAL_FORWARD_OFFSET,
+            y + caster.getEyeHeight() - RayCasting.VISUAL_Y_OFFSET + look.yCoord * RayCasting.VISUAL_FORWARD_OFFSET,
+            z + look.zCoord * RayCasting.VISUAL_FORWARD_OFFSET);
     }
 }
