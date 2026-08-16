@@ -46,6 +46,7 @@ public final class WandCastingDiagnostics {
     private static final int HAND_COUNT = CastingHand.values().length;
     private static final int LOG_INTERVAL_TICKS = 10;
     private static final float ICON_DEPTH_CENTER = -0.03125F;
+    private static final double FIRST_PERSON_LIGHTNING_EYE_DEPTH = 0.7;
     private static final Vector4f ICON_HANDLE = new Vector4f(0.88F, 0.12F, ICON_DEPTH_CENTER, 1);
     private static final Vector4f ICON_CENTER = new Vector4f(0.5F, 0.5F, ICON_DEPTH_CENTER, 1);
 
@@ -599,10 +600,18 @@ public final class WandCastingDiagnostics {
         }
         Vec3 localTip = LightningWandTipPolicy.localTip();
         LightningWandTipCad.captureItemProjection(player, type, hand, spellId, localTip);
-        Vec3 tip = renderedWorldPosition(
-            currentModelView(),
-            new Vector4f((float) localTip.xCoord, (float) localTip.yCoord, (float) localTip.zCoord, 1),
-            view);
+        Matrix4f renderedMatrix = currentModelView();
+        Vector4f renderedLocalTip = new Vector4f(
+            (float) localTip.xCoord,
+            (float) localTip.yCoord,
+            (float) localTip.zCoord,
+            1);
+        Vec3 tip = view == 0
+            ? renderedFirstPersonWorldPositionAtDepth(
+                renderedMatrix,
+                renderedLocalTip,
+                FIRST_PERSON_LIGHTNING_EYE_DEPTH)
+            : renderedWorldPosition(renderedMatrix, renderedLocalTip, view);
         if (tip != null) {
             int slot = tipSlot(view, hand);
             lastRenderedTip[slot] = tip;
@@ -663,6 +672,44 @@ public final class WandCastingDiagnostics {
             RenderManager.renderPosZ + relativeWorldPosition.z * inverseW);
     }
 
+    /**
+     * Places a first-person point on the same framebuffer pixel at a stable world-camera depth. Item projection depth
+     * is intentionally ignored: shader packs use a much shallower hand projection than the world, which otherwise
+     * puts the captured wand tip almost on the near plane and turns the lightning tube into a huge ribbon.
+     */
+    private static Vec3 renderedFirstPersonWorldPositionAtDepth(Matrix4f renderedMatrix, Vector4f localPosition,
+        double eyeDepth) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        EntityPlayer player = minecraft.thePlayer;
+        if (player == null || inverseWorldView == null
+            || inverseWorldProjection == null
+            || matrixView != 0
+            || Math.abs(player.ticksExisted - matrixTick) > 1
+            || firstPersonHandTick != player.ticksExisted) {
+            return null;
+        }
+
+        Vector4f handEyePosition = Matrix4f.transform(renderedMatrix, localPosition, null);
+        Vector4f worldEyePosition = reprojectEyePositionAtDepth(
+            handEyePosition,
+            currentProjection(),
+            inverseWorldProjection,
+            eyeDepth);
+        if (worldEyePosition == null) {
+            return null;
+        }
+
+        Vector4f relativeWorldPosition = Matrix4f.transform(inverseWorldView, worldEyePosition, null);
+        if (Math.abs(relativeWorldPosition.w) < 1.0E-6F) {
+            return null;
+        }
+        double inverseW = 1 / relativeWorldPosition.w;
+        return Vec3.createVectorHelper(
+            RenderManager.renderPosX + relativeWorldPosition.x * inverseW,
+            RenderManager.renderPosY + relativeWorldPosition.y * inverseW,
+            RenderManager.renderPosZ + relativeWorldPosition.z * inverseW);
+    }
+
     /** Maps an eye-space point between projections while preserving its exact normalized screen position. */
     static Vector4f reprojectEyePosition(Vector4f sourceEyePosition, Matrix4f sourceProjection,
         Matrix4f inverseTargetProjection) {
@@ -687,6 +734,48 @@ public final class WandCastingDiagnostics {
         targetEyePosition.scale(inverseEyeW);
         targetEyePosition.w = 1;
         return targetEyePosition;
+    }
+
+    /** Maps an eye-space point between projections while choosing an explicit target-camera depth. */
+    static Vector4f reprojectEyePositionAtDepth(Vector4f sourceEyePosition, Matrix4f sourceProjection,
+        Matrix4f inverseTargetProjection, double targetEyeDepth) {
+        if (sourceEyePosition == null || sourceProjection == null
+            || inverseTargetProjection == null
+            || !Double.isFinite(targetEyeDepth)
+            || targetEyeDepth <= 0) {
+            return null;
+        }
+        Vector4f sourceClipPosition = Matrix4f.transform(sourceProjection, sourceEyePosition, null);
+        if (Math.abs(sourceClipPosition.w) < 1.0E-6F) {
+            return null;
+        }
+        float inverseClipW = 1 / sourceClipPosition.w;
+        float normalizedX = sourceClipPosition.x * inverseClipW;
+        float normalizedY = sourceClipPosition.y * inverseClipW;
+        Vector4f near = unprojectNormalized(normalizedX, normalizedY, -1, inverseTargetProjection);
+        Vector4f far = unprojectNormalized(normalizedX, normalizedY, 1, inverseTargetProjection);
+        if (near == null || far == null || Math.abs(far.z - near.z) < 1.0E-6F) {
+            return null;
+        }
+        double progress = (-targetEyeDepth - near.z) / (far.z - near.z);
+        if (!Double.isFinite(progress)) {
+            return null;
+        }
+        return new Vector4f(
+            (float) (near.x + (far.x - near.x) * progress),
+            (float) (near.y + (far.y - near.y) * progress),
+            (float) -targetEyeDepth,
+            1);
+    }
+
+    private static Vector4f unprojectNormalized(float x, float y, float z, Matrix4f inverseProjection) {
+        Vector4f eyePosition = Matrix4f.transform(inverseProjection, new Vector4f(x, y, z, 1), null);
+        if (Math.abs(eyePosition.w) < 1.0E-6F) {
+            return null;
+        }
+        eyePosition.scale(1 / eyePosition.w);
+        eyePosition.w = 1;
+        return eyePosition;
     }
 
     private static CameraBasis firstPersonCameraBasis(EntityPlayer player, float partialTicks) {

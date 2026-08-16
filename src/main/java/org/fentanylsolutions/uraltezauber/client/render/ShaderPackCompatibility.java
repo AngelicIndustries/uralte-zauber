@@ -15,7 +15,7 @@ public final class ShaderPackCompatibility {
     private static boolean lookupComplete;
     private static Object irisApi;
     private static Method isShaderPackInUse;
-    private static Method currentShaderPackName;
+    private static Method currentShaderPackNameMethod;
     private static Field shadowPassActive;
 
     private ShaderPackCompatibility() {}
@@ -35,15 +35,23 @@ public final class ShaderPackCompatibility {
     }
 
     static boolean isCurrentShaderPack(String nameFragment) {
-        if (!isShaderPackActive() || currentShaderPackName == null || nameFragment == null) {
+        String packName = currentShaderPackName();
+        if (packName == null || nameFragment == null) {
             return false;
         }
+        return packName.toLowerCase(Locale.ROOT)
+            .contains(nameFragment.toLowerCase(Locale.ROOT));
+    }
+
+    public static String currentShaderPackName() {
+        if (!isShaderPackActive() || currentShaderPackNameMethod == null) {
+            return null;
+        }
         try {
-            Object packName = currentShaderPackName.invoke(null);
-            return packName instanceof String && ((String) packName).toLowerCase(Locale.ROOT)
-                .contains(nameFragment.toLowerCase(Locale.ROOT));
+            Object packName = currentShaderPackNameMethod.invoke(null);
+            return packName instanceof String ? (String) packName : null;
         } catch (ReflectiveOperationException | LinkageError ignored) {
-            return false;
+            return null;
         }
     }
 
@@ -76,10 +84,10 @@ public final class ShaderPackCompatibility {
             isShaderPackInUse = null;
         }
         try {
-            currentShaderPackName = Class.forName("net.coderbot.iris.Iris")
+            currentShaderPackNameMethod = Class.forName("net.coderbot.iris.Iris")
                 .getMethod("getCurrentPackName");
         } catch (ReflectiveOperationException | LinkageError ignored) {
-            currentShaderPackName = null;
+            currentShaderPackNameMethod = null;
         }
         try {
             shadowPassActive = Class.forName("net.coderbot.iris.pipeline.ShadowRenderer")

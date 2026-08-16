@@ -102,6 +102,23 @@ public class WandCastingDiagnosticsTest {
     }
 
     @Test
+    public void firstPersonLightningTipKeepsItsScreenPositionAtStableWorldDepth() {
+        Matrix4f handProjection = perspective(70, 16F / 9F, 0.05F, 512);
+        Matrix4f worldProjection = perspective(105, 16F / 9F, 0.05F, 512);
+        Vector4f handEyePosition = new Vector4f(0.28F, -0.12F, -0.11F, 1);
+
+        Vector4f worldEyePosition = WandCastingDiagnostics
+            .reprojectEyePositionAtDepth(handEyePosition, handProjection, Matrix4f.invert(worldProjection, null), 0.7);
+
+        assertNotNull(worldEyePosition);
+        Vector4f handScreen = project(handProjection, handEyePosition);
+        Vector4f worldScreen = project(worldProjection, worldEyePosition);
+        assertEquals(handScreen.x, worldScreen.x, EPSILON);
+        assertEquals(handScreen.y, worldScreen.y, EPSILON);
+        assertEquals(-0.7, worldEyePosition.z, EPSILON);
+    }
+
+    @Test
     public void firstPersonLightningRootKeepsItsTipAndJoinPointExact() {
         Vec3 tip = Vec3.createVectorHelper(0.1, 0.9, -0.03);
         Vec3 adjustment = Vec3.createVectorHelper(-0.2, 0.15, 0);

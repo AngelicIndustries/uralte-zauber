@@ -14,6 +14,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 import net.minecraftforge.client.IItemRenderer.ItemRenderType;
 
+import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
@@ -32,15 +33,18 @@ import cpw.mods.fml.relauncher.SideOnly;
 public final class FirstPersonLightningRootEffects {
 
     private static final int ROOT_LIFETIME_TICKS = 4;
-    private static final double ROOT_SCREEN_HEIGHT_FRACTION = 0.07;
+    private static final double ROOT_SCREEN_HEIGHT_FRACTION = 0.04;
     private static final double PROBE_DISTANCE = 1.0 / 64;
     private static final double MAX_LOCAL_ROOT_LENGTH = 0.5;
     private static final double PATH_JITTER = 0.028;
     private static final int PATH_POINT_COUNT = 7;
+    private static final double ROOT_HALO_HALF_WIDTH = RenderLightningArc.BASE_HALF_WIDTH * 0.35;
+    private static final double ROOT_CORE_HALF_WIDTH = RenderLightningArc.BASE_HALF_WIDTH * 0.12;
 
     private static ResourceLocation trackedSpell;
     private static CastingHand trackedHand;
     private static int expiresAtTick = Integer.MIN_VALUE;
+    private static int lastDiagnosticTick = Integer.MIN_VALUE;
 
     public static void track(EntityLivingBase caster, ResourceLocation spellId) {
         Minecraft minecraft = Minecraft.getMinecraft();
@@ -109,6 +113,7 @@ public final class FirstPersonLightningRootEffects {
             createLocalPath(localTip, localAdjustment, Minecraft.getSystemTime() * 0.018 + trackedSpell.hashCode()),
             itemMatrix);
         if (eyePath.size() >= 2) {
+            recordDiagnostics(eyePath);
             draw(eyePath);
         }
     }
@@ -149,6 +154,26 @@ public final class FirstPersonLightningRootEffects {
         return eyePath;
     }
 
+    private static void recordDiagnostics(List<Vec3> eyePath) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        if (!UralteZauber.isDebugMode() || minecraft.thePlayer == null
+            || !ShaderPackCompatibility.isShaderPackActive()) {
+            return;
+        }
+        int tick = minecraft.thePlayer.ticksExisted;
+        if (lastDiagnosticTick != Integer.MIN_VALUE && tick - lastDiagnosticTick < 20) {
+            return;
+        }
+        lastDiagnosticTick = tick;
+        String packName = ShaderPackCompatibility.currentShaderPackName();
+        UralteZauber.debug(
+            "[LIGHTNING_ROOT_RENDER] pack={} points={} eyeDepth={}..{}",
+            packName == null ? "shaders off" : packName,
+            eyePath.size(),
+            String.format(java.util.Locale.ROOT, "%.3f", -eyePath.get(0).zCoord),
+            String.format(java.util.Locale.ROOT, "%.3f", -eyePath.get(eyePath.size() - 1).zCoord));
+    }
+
     private static void draw(List<Vec3> eyePath) {
         int activeTexture = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
         float previousLightX = OpenGlHelper.lastBrightnessX;
@@ -164,14 +189,14 @@ public final class FirstPersonLightningRootEffects {
             GL11.glLoadIdentity();
             RenderLightningArc.bindNeutralTexture();
             GL11.glDisable(GL11.GL_LIGHTING);
+            GL11.glDisable(GL11.GL_CULL_FACE);
             GL11.glDisable(GL11.GL_DEPTH_TEST);
             GL11.glEnable(GL11.GL_BLEND);
-            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
             GL11.glDepthMask(false);
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240, 240);
-            drawRibbon(eyePath, RenderLightningArc.BASE_HALF_WIDTH, 0.2F, 0.6F, 1, 0.3F);
-            drawRibbon(eyePath, RenderLightningArc.BASE_HALF_WIDTH * 0.6, 0.6F, 0.8F, 1, 0.65F);
-            drawRibbon(eyePath, RenderLightningArc.BASE_HALF_WIDTH * 0.25, 1, 1, 1, 1);
+            OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ZERO, GL11.GL_ONE);
+            drawTaperedRibbon(eyePath, ROOT_HALO_HALF_WIDTH, 0.35F, 0.75F, 1, 0.42F);
+            drawTaperedRibbon(eyePath, ROOT_CORE_HALF_WIDTH, 1, 1, 1, 0.9F);
         } finally {
             GL11.glPopAttrib();
             GL11.glPopMatrix();
@@ -180,12 +205,11 @@ public final class FirstPersonLightningRootEffects {
         }
     }
 
-    private static void drawRibbon(List<Vec3> points, double halfWidth, float red, float green, float blue,
+    private static void drawTaperedRibbon(List<Vec3> points, double halfWidth, float red, float green, float blue,
         float alpha) {
         Tessellator tessellator = Tessellator.instance;
         tessellator.startDrawing(GL11.GL_QUAD_STRIP);
         tessellator.setBrightness(0xF000F0);
-        tessellator.setColorRGBA_F(red, green, blue, alpha);
         for (int index = 0; index < points.size(); index++) {
             Vec3 previous = points.get(Math.max(0, index - 1));
             Vec3 next = points.get(Math.min(points.size() - 1, index + 1));
@@ -197,12 +221,15 @@ public final class FirstPersonLightningRootEffects {
                 tangentY = 0;
                 tangentLength = 1;
             }
+
+            Vec3 point = points.get(index);
+            double progress = (double) index / (points.size() - 1);
+            double smoothProgress = progress * progress * (3 - 2 * progress);
             double sideX = -tangentY / tangentLength * halfWidth;
             double sideY = tangentX / tangentLength * halfWidth;
-            double textureU = (double) index / (points.size() - 1);
-            Vec3 point = points.get(index);
-            tessellator.addVertexWithUV(point.xCoord + sideX, point.yCoord + sideY, point.zCoord, textureU, 0);
-            tessellator.addVertexWithUV(point.xCoord - sideX, point.yCoord - sideY, point.zCoord, textureU, 1);
+            tessellator.setColorRGBA_F(red, green, blue, alpha * (float) (1 - smoothProgress));
+            tessellator.addVertexWithUV(point.xCoord + sideX, point.yCoord + sideY, point.zCoord, progress, 0);
+            tessellator.addVertexWithUV(point.xCoord - sideX, point.yCoord - sideY, point.zCoord, progress, 1);
         }
         tessellator.draw();
     }

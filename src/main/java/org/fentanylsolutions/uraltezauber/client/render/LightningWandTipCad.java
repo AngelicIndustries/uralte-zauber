@@ -137,10 +137,11 @@ public final class LightningWandTipCad {
             8,
             String.format(Locale.ROOT, "Lightning Tip CAD | %s | %s", LightningWandTipTuning.describe(), status),
             0xFFFFFF);
+        drawCentered(minecraft, event, 20, RenderLightningArc.diagnosticSummary(), 0xFFD080);
         drawCentered(
             minecraft,
             event,
-            20,
+            32,
             "Arrows: move lightning origin | Shift: fine | PgUp/PgDn: depth | Home: reset | autosaved",
             0x80FFFF);
     }

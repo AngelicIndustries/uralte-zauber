@@ -1,6 +1,6 @@
 package org.fentanylsolutions.uraltezauber.client.render;
 
-import java.lang.reflect.Method;
+import java.nio.FloatBuffer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -16,12 +16,15 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 
+import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.client.entity.EntityLightningArcFX;
 import org.fentanylsolutions.uraltezauber.common.casting.RayCasting;
+import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
+import org.lwjgl.util.vector.Matrix4f;
+import org.lwjgl.util.vector.Vector4f;
 
-import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
@@ -36,11 +39,10 @@ public final class RenderLightningArc extends Render {
     private static final float FORK_CHANCE = 0.3F;
     private static final double ORIGINAL_FIRST_PERSON_FORWARD_OFFSET = 1.2;
     static final double BASE_HALF_WIDTH = 0.04;
-    private static final float COMPLEMENTARY_BRIGHTNESS_BOOST = 1;
 
     private static ResourceLocation neutralTexture;
-    private static boolean shaderPackLookupComplete;
-    private static Method currentShaderPackNameMethod;
+    private static int lastDiagnosticTick = Integer.MIN_VALUE;
+    private static String diagnosticSummary = "Lightning render: waiting for an arc";
 
     public RenderLightningArc() {
         shadowSize = 0;
@@ -48,6 +50,9 @@ public final class RenderLightningArc extends Render {
 
     @Override
     public void doRender(Entity entity, double x, double y, double z, float yaw, float partialTicks) {
+        if (ShaderPackCompatibility.isShadowPass()) {
+            return;
+        }
         EntityLightningArcFX arc = (EntityLightningArcFX) entity;
         Vec3 start = arc.getRenderStart(partialTicks);
         Vec3 end = arc.getRenderEnd(partialTicks, start);
@@ -86,25 +91,18 @@ public final class RenderLightningArc extends Render {
             GL11.glRotatef(arcPitch, 1, 0, 0);
             bindNeutralTexture();
             GL11.glDisable(GL11.GL_LIGHTING);
+            GL11.glEnable(GL11.GL_CULL_FACE);
             GL11.glEnable(GL11.GL_BLEND);
-            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
             GL11.glDepthMask(false);
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240, 240);
 
+            OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE);
+            boolean shaders = ShaderPackCompatibility.isShaderPackActive();
+            String mode = shaders ? "shader additive tube" : "vanilla additive tube";
+            recordDiagnostics(arc, geometry, length, mode);
             drawLightningLayer(geometry, BASE_HALF_WIDTH * 0.25, 1, 1, 1, 1);
             drawLightningLayer(geometry, BASE_HALF_WIDTH * 0.6, 0.6F, 0.8F, 1, 0.65F);
             drawLightningLayer(geometry, BASE_HALF_WIDTH, 0.2F, 0.6F, 1, 0.3F);
-            if (isComplementaryShaderPackActive()) {
-                drawLightningLayer(geometry, BASE_HALF_WIDTH * 0.25, 1, 1, 1, COMPLEMENTARY_BRIGHTNESS_BOOST);
-                drawLightningLayer(
-                    geometry,
-                    BASE_HALF_WIDTH * 0.6,
-                    0.6F,
-                    0.8F,
-                    1,
-                    0.65F * COMPLEMENTARY_BRIGHTNESS_BOOST);
-                drawLightningLayer(geometry, BASE_HALF_WIDTH, 0.2F, 0.6F, 1, 0.3F * COMPLEMENTARY_BRIGHTNESS_BOOST);
-            }
             writeCoreDepth(geometry);
         } finally {
             GL11.glPopAttrib();
@@ -205,6 +203,121 @@ public final class RenderLightningArc extends Render {
             drawShearedPath(tessellator, branch.points, halfWidth * branch.widthScale);
         }
         tessellator.draw();
+    }
+
+    static String diagnosticSummary() {
+        return diagnosticSummary;
+    }
+
+    private static void recordDiagnostics(EntityLightningArcFX arc, ArcGeometry geometry, double length, String mode) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        if (minecraft.thePlayer == null || !UralteZauber.isDebugMode() && !LightningWandTipCad.isEnabled()) {
+            return;
+        }
+        Matrix4f modelView = currentModelView();
+        Matrix4f projection = currentProjection();
+        Vec3 startPoint = geometry.points.get(0);
+        Vec3 nearPoint = geometry.points.size() > 1 ? geometry.points.get(1) : geometry.points.get(0);
+        Vec3 endPoint = geometry.points.get(geometry.points.size() - 1);
+        double startHalfPixels = projectedHalfWidth(startPoint, BASE_HALF_WIDTH, modelView, projection, minecraft);
+        double nearHalfPixels = projectedHalfWidth(nearPoint, BASE_HALF_WIDTH, modelView, projection, minecraft);
+        double endHalfPixels = projectedHalfWidth(endPoint, BASE_HALF_WIDTH, modelView, projection, minecraft);
+        Vec3 startEye = toEye(point(0, 0, 0), modelView);
+        Vec3 endEye = toEye(point(0, 0, length), modelView);
+        String packName = ShaderPackCompatibility.currentShaderPackName();
+        if (packName == null) {
+            packName = ShaderPackCompatibility.isShaderPackActive() ? "unknown shader" : "shaders off";
+        }
+        int activeTipArcs = countActiveTipArcs(minecraft);
+        diagnosticSummary = String.format(
+            Locale.ROOT,
+            "Lightning render: %s | %s | outer half-width %.1f / %.1f / %.1f px | %d live arcs",
+            packName,
+            mode,
+            startHalfPixels,
+            nearHalfPixels,
+            endHalfPixels,
+            activeTipArcs);
+
+        int tick = minecraft.thePlayer.ticksExisted;
+        if (lastDiagnosticTick != Integer.MIN_VALUE && tick - lastDiagnosticTick < 20) {
+            return;
+        }
+        lastDiagnosticTick = tick;
+        UralteZauber.debug(
+            "[LIGHTNING_RENDER] pack={} mode={} firstPersonTip={} display={}x{} length={} eyeDepth={}..{} "
+                + "outerHalfPixels=start:{}/near:{}/end:{} nearDistance={} activeTipArcs={} "
+                + "blend={}/{} cull={} depthTest={}",
+            packName,
+            mode,
+            arc.usesFirstPersonWandTip(),
+            minecraft.displayWidth,
+            minecraft.displayHeight,
+            decimal(length),
+            decimal(-startEye.zCoord),
+            decimal(-endEye.zCoord),
+            decimal(startHalfPixels),
+            decimal(nearHalfPixels),
+            decimal(endHalfPixels),
+            decimal(nearPoint.zCoord),
+            activeTipArcs,
+            GL11.glGetInteger(GL11.GL_BLEND_SRC),
+            GL11.glGetInteger(GL11.GL_BLEND_DST),
+            GL11.glIsEnabled(GL11.GL_CULL_FACE),
+            GL11.glIsEnabled(GL11.GL_DEPTH_TEST));
+    }
+
+    private static int countActiveTipArcs(Minecraft minecraft) {
+        if (minecraft.theWorld == null) {
+            return 0;
+        }
+        int count = 0;
+        for (Object loadedEntity : minecraft.theWorld.loadedEntityList) {
+            if (loadedEntity instanceof EntityLightningArcFX) {
+                EntityLightningArcFX loadedArc = (EntityLightningArcFX) loadedEntity;
+                if (!loadedArc.isDead && loadedArc.usesFirstPersonWandTip()) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
+    private static double projectedHalfWidth(Vec3 centerPoint, double halfWidth, Matrix4f modelView,
+        Matrix4f projection, Minecraft minecraft) {
+        Vec3 center = projectToScreen(centerPoint, modelView, projection, minecraft);
+        Vec3 xEdge = projectToScreen(centerPoint.addVector(halfWidth, 0, 0), modelView, projection, minecraft);
+        Vec3 yEdge = projectToScreen(centerPoint.addVector(0, halfWidth, 0), modelView, projection, minecraft);
+        if (center == null || xEdge == null || yEdge == null) {
+            return Double.NaN;
+        }
+        return Math.max(screenDistance(center, xEdge), screenDistance(center, yEdge));
+    }
+
+    private static Vec3 projectToScreen(Vec3 local, Matrix4f modelView, Matrix4f projection, Minecraft minecraft) {
+        Vector4f eye = Matrix4f.transform(
+            modelView,
+            new Vector4f((float) local.xCoord, (float) local.yCoord, (float) local.zCoord, 1),
+            null);
+        Vector4f clip = Matrix4f.transform(projection, eye, null);
+        if (Math.abs(clip.w) < 1.0E-6F) {
+            return null;
+        }
+        double inverseW = 1 / clip.w;
+        return Vec3.createVectorHelper(
+            (clip.x * inverseW * 0.5 + 0.5) * minecraft.displayWidth,
+            (0.5 - clip.y * inverseW * 0.5) * minecraft.displayHeight,
+            clip.z * inverseW);
+    }
+
+    private static double screenDistance(Vec3 first, Vec3 second) {
+        double x = second.xCoord - first.xCoord;
+        double y = second.yCoord - first.yCoord;
+        return Math.sqrt(x * x + y * y);
+    }
+
+    private static String decimal(double value) {
+        return String.format(Locale.ROOT, "%.3f", value);
     }
 
     private static void drawShearedPath(Tessellator tessellator, List<Vec3> points, double halfWidth) {
@@ -352,30 +465,6 @@ public final class RenderLightningArc extends Render {
             .bindTexture(neutralTexture);
     }
 
-    private static boolean isComplementaryShaderPackActive() {
-        if (!shaderPackLookupComplete) {
-            shaderPackLookupComplete = true;
-            if (Loader.isModLoaded("angelica")) {
-                try {
-                    currentShaderPackNameMethod = Class.forName("net.coderbot.iris.Iris")
-                        .getMethod("getCurrentPackName");
-                } catch (ReflectiveOperationException ignored) {
-                    currentShaderPackNameMethod = null;
-                }
-            }
-        }
-        if (currentShaderPackNameMethod == null) {
-            return false;
-        }
-        try {
-            Object packName = currentShaderPackNameMethod.invoke(null);
-            return packName instanceof String && ((String) packName).toLowerCase(Locale.ROOT)
-                .contains("complementary");
-        } catch (ReflectiveOperationException ignored) {
-            return false;
-        }
-    }
-
     private static double jitter(Random random) {
         return (random.nextDouble() * 2 - 1) * VERTEX_JITTER;
     }
@@ -393,6 +482,30 @@ public final class RenderLightningArc extends Render {
 
     private static Vec3 point(double x, double y, double z) {
         return Vec3.createVectorHelper(x, y, z);
+    }
+
+    private static Vec3 toEye(Vec3 point, Matrix4f matrix) {
+        Vector4f eye = Matrix4f
+            .transform(matrix, new Vector4f((float) point.xCoord, (float) point.yCoord, (float) point.zCoord, 1), null);
+        double inverseW = Math.abs(eye.w) < 1.0E-6F ? 1 : 1 / eye.w;
+        return Vec3.createVectorHelper(eye.x * inverseW, eye.y * inverseW, eye.z * inverseW);
+    }
+
+    private static Matrix4f currentModelView() {
+        return currentMatrix(GL11.GL_MODELVIEW_MATRIX);
+    }
+
+    static Matrix4f currentProjection() {
+        return currentMatrix(GL11.GL_PROJECTION_MATRIX);
+    }
+
+    private static Matrix4f currentMatrix(int matrixName) {
+        FloatBuffer buffer = BufferUtils.createFloatBuffer(16);
+        GL11.glGetFloat(matrixName, buffer);
+        buffer.rewind();
+        Matrix4f matrix = new Matrix4f();
+        matrix.load(buffer);
+        return matrix;
     }
 
     static final class ArcGeometry {
