@@ -212,6 +212,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.LIGHTNING_PULSE, new LightningPulseBehavior());
         behaviors.put(SpellIds.MIND_CONTROL, new MindControlBehavior());
         behaviors.put(SpellIds.SUMMON_WITHER_SKELETON, new SummonWitherSkeletonBehavior());
+        behaviors.put(SpellIds.ENTRAPMENT, new EntrapmentBehavior());
         return behaviors;
     }
 

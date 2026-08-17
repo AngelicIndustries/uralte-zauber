@@ -920,5 +920,23 @@
       "uraltezauber:summon1",
       "uraltezauber:summon2"
     ]
+  },
+  "spell.entrapment": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:dark_aura_start"
+    ]
+  },
+  "entity.entrapment.ambient": {
+    "category": "neutral",
+    "sounds": [
+      "minecraft:portal/portal"
+    ]
+  },
+  "entity.entrapment.vanish": {
+    "category": "neutral",
+    "sounds": [
+      "minecraft:portal/trigger"
+    ]
   }
 }

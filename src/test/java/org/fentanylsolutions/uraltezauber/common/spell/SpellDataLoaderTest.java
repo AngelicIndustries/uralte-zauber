@@ -28,7 +28,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(87, snapshot.size());
+        Assert.assertEquals(88, snapshot.size());
         for (SpellDefinition definition : snapshot.values()) {
             if (definition.getType() == SpellType.MINION) {
                 Assert.assertEquals(definition.getId() + " summon charge-up", 10, definition.getChargeUpTicks());
@@ -1679,6 +1679,30 @@ public class SpellDataLoaderTest {
         Assert.assertTrue(summonWitherSkeleton.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(summonWitherSkeleton.isAvailableFrom(SpellAvailability.COMMANDS));
 
+        SpellDefinition entrapment = snapshot.require(id("entrapment"));
+        Assert.assertEquals(SpellTier.ADVANCED, entrapment.getTier());
+        Assert.assertEquals(SpellElement.NECROMANCY, entrapment.getElement());
+        Assert.assertEquals(SpellType.ATTACK, entrapment.getType());
+        Assert.assertEquals(SpellCastingAction.POINT, entrapment.getCastingAction());
+        Assert.assertEquals(35, entrapment.getManaCost());
+        Assert.assertEquals(10, entrapment.getChargeUpTicks());
+        Assert.assertEquals(75, entrapment.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(10),
+            entrapment.getBaseProperties()
+                .require(BuiltInSpellProperties.RANGE));
+        Assert.assertEquals(
+            Integer.valueOf(200),
+            entrapment.getBaseProperties()
+                .require(BuiltInSpellProperties.EFFECT_DURATION));
+        Assert.assertEquals(
+            Integer.valueOf(30),
+            entrapment.getBaseProperties()
+                .require(BuiltInSpellProperties.DAMAGE_INTERVAL));
+        Assert.assertTrue(entrapment.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertTrue(entrapment.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertTrue(entrapment.isAvailableFrom(SpellAvailability.COMMANDS));
+
         SpellDefinition summonSnowGolem = snapshot.require(id("summon_snow_golem"));
         Assert.assertEquals(SpellTier.APPRENTICE, summonSnowGolem.getTier());
         Assert.assertEquals(SpellElement.ICE, summonSnowGolem.getElement());
@@ -1705,7 +1729,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("a1e9073c9fdd14618cf12c4d79325f48ca05534f073007a0190dac802b6af866", first.getHash());
+        Assert.assertEquals("7dd70066d307ee41fe2ec7ecbbb18894c57749c56e17d99e593de9c8f7496863", first.getHash());
     }
 
     @Test

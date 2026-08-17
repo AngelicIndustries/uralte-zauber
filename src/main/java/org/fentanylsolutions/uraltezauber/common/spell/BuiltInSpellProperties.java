@@ -32,6 +32,7 @@ public final class BuiltInSpellProperties {
     public static final SpellPropertyKey<Integer> BURN_DURATION = nonNegativeInteger("burn_duration");
     public static final SpellPropertyKey<Integer> EFFECT_DURATION = nonNegativeInteger("effect_duration");
     public static final SpellPropertyKey<Integer> DURATION = nonNegativeInteger("duration");
+    public static final SpellPropertyKey<Integer> DAMAGE_INTERVAL = positiveInteger("damage_interval");
     public static final SpellPropertyKey<Integer> EFFECT_STRENGTH = nonNegativeInteger("effect_strength");
     public static final SpellPropertyKey<Integer> ICE_SHROUD_DURATION = nonNegativeInteger("ice_shroud_duration");
     public static final SpellPropertyKey<Integer> ICE_SHROUD_STRENGTH = nonNegativeInteger("ice_shroud_strength");
@@ -87,6 +88,7 @@ public final class BuiltInSpellProperties {
         registry.register(BURN_DURATION);
         registry.register(EFFECT_DURATION);
         registry.register(DURATION);
+        registry.register(DAMAGE_INTERVAL);
         registry.register(EFFECT_STRENGTH);
         registry.register(ICE_SHROUD_DURATION);
         registry.register(ICE_SHROUD_STRENGTH);

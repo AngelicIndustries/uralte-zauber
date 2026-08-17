@@ -11,7 +11,8 @@ public final class EntityBubbleEventHandler {
 
     @SubscribeEvent
     public void onLivingAttack(LivingAttackEvent event) {
-        if (!event.entityLiving.worldObj.isRemote && event.entityLiving.ridingEntity instanceof EntityBubble bubble) {
+        if (!event.entityLiving.worldObj.isRemote && event.entityLiving.ridingEntity instanceof EntityBubble bubble
+            && bubble.burstsWhenCaptiveIsAttacked()) {
             bubble.pop();
         }
     }

@@ -3,6 +3,7 @@ package org.fentanylsolutions.uraltezauber.common.entity;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import net.minecraft.entity.monster.EntityGhast;
@@ -117,5 +118,82 @@ public class EntityBubbleTest {
         assertEquals(0.9, decoded.getVisualWidth(), 0.0001);
         assertEquals(0.9, decoded.getVisualHeight(), 0.0001);
         assertEquals(0.7, decoded.getVisualCenterYOffset(), 0.0001);
+    }
+
+    @Test
+    public void entrapmentSpawnDataRetainsDarkOrbDamageState() {
+        EntityZombie owner = new EntityZombie((World) null);
+        EntityZombie captive = new EntityZombie((World) null);
+        EntityBubble original = new EntityBubble(null, OwnerIdentity.of(owner), 200, captive, 17, 2.5F);
+        ByteBuf buffer = Unpooled.buffer();
+
+        original.writeSpawnData(buffer);
+        EntityBubble decoded = new EntityBubble(null);
+        decoded.readSpawnData(buffer);
+
+        assertTrue(decoded.isDarkOrb());
+        assertFalse(decoded.burstsWhenCaptiveIsAttacked());
+        assertEquals(17, decoded.getDamageInterval());
+        assertEquals(2.5, decoded.getDamageMultiplier(), 0.0001);
+    }
+
+    @Test
+    public void entrapmentPersistentDataRetainsDarkOrbDamageState() {
+        EntityZombie owner = new EntityZombie((World) null);
+        EntityZombie captive = new EntityZombie((World) null);
+        EntityBubble original = new EntityBubble(null, OwnerIdentity.of(owner), 240, captive, 30, 0.75F);
+        NBTTagCompound data = new NBTTagCompound();
+
+        original.writeEntityToNBT(data);
+        EntityBubble decoded = new EntityBubble(null);
+        decoded.readEntityFromNBT(data);
+
+        assertTrue(decoded.isDarkOrb());
+        assertEquals(30, decoded.getDamageInterval());
+        assertEquals(0.75, decoded.getDamageMultiplier(), 0.0001);
+    }
+
+    @Test
+    public void entrapmentUsesTheCaptiveCenterInsteadOfOrdinaryBubbleShapeCorrections() {
+        EntityZombie owner = new EntityZombie((World) null);
+        EntityGhast captive = new EntityGhast((World) null);
+        EntityBubble bubble = new EntityBubble(null, OwnerIdentity.of(owner), 200, captive, 30, 1);
+
+        assertEquals(captive.height / 2, bubble.getVisualCenterYOffset(), 0.0001);
+        captive.mountEntity(bubble);
+
+        assertEquals(captive.height / 2, bubble.getVisualCenterYOffset(), 0.0001);
+    }
+
+    @Test
+    public void ordinaryBubbleDefaultsRemainBackwardCompatible() {
+        EntityBubble bubble = new EntityBubble(null);
+
+        assertFalse(bubble.isDarkOrb());
+        assertTrue(bubble.burstsWhenCaptiveIsAttacked());
+        assertEquals(30, bubble.getDamageInterval());
+        assertEquals(1, bubble.getDamageMultiplier(), 0.0001);
+    }
+
+    @Test
+    public void entrapmentDamageUsesTheConfiguredCaptiveAgeCadence() {
+        assertTrue(EntityBubble.isDamageTick(0, 30));
+        assertTrue(EntityBubble.isDamageTick(30, 30));
+        assertTrue(EntityBubble.isDamageTick(60, 30));
+        assertFalse(EntityBubble.isDamageTick(29, 30));
+        assertFalse(EntityBubble.isDamageTick(31, 30));
+    }
+
+    @Test
+    public void rejectsInvalidEntrapmentDamageState() {
+        EntityZombie owner = new EntityZombie((World) null);
+        EntityZombie captive = new EntityZombie((World) null);
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new EntityBubble(null, OwnerIdentity.of(owner), 200, captive, 0, 1));
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new EntityBubble(null, OwnerIdentity.of(owner), 200, captive, 30, Float.NaN));
     }
 }
