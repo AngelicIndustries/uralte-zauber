@@ -206,6 +206,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.SUMMON_LIGHTNING_WRAITH, new SummonLightningWraithBehavior());
         behaviors.put(SpellIds.STATIC_AURA, new StaticAuraBehavior());
         behaviors.put(SpellIds.LIGHTNING_DISC, new LightningDiscBehavior());
+        behaviors.put(SpellIds.LIGHTNING_PULSE, new LightningPulseBehavior());
         return behaviors;
     }
 

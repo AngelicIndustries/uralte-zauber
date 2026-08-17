@@ -58,6 +58,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.InvokeWeatherEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LeapEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LightningArrowEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LightningDiscEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.LightningPulseEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LightningRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LightningSigilEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MagicMissileEffects;
@@ -229,6 +230,7 @@ public class ClientProxy extends CommonProxy {
         MinecraftForge.EVENT_BUS.register(SmokeBombEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(SnareEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(TransportationStoneEffects.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(LightningPulseEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FrozenEntityRenderHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FrostScreenOverlay.INSTANCE);
         RenderingRegistry.registerEntityRenderingHandler(EntityMagicMissile.class, new RenderMagicMissile());
@@ -758,6 +760,8 @@ public class ClientProxy extends CommonProxy {
                     InvigoratingPresenceEffects.spawn(Minecraft.getMinecraft().theWorld, x, y, z, radius);
                 } else if (SpellIds.DETONATE.equals(effectId) && Minecraft.getMinecraft().theWorld != null) {
                     DetonateEffects.spawnExplosion(Minecraft.getMinecraft().theWorld, x, y, z);
+                } else if (SpellIds.LIGHTNING_PULSE.equals(effectId) && Minecraft.getMinecraft().theWorld != null) {
+                    LightningPulseEffects.spawn(Minecraft.getMinecraft().theWorld, x, y, z, radius);
                 }
             });
     }

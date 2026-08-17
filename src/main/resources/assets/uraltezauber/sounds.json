@@ -888,5 +888,17 @@
       "uraltezauber:arc2",
       "uraltezauber:arc3"
     ]
+  },
+  "spell.lightning_pulse.spark": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:lightning_ray_start"
+    ]
+  },
+  "spell.lightning_pulse.explosion": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:shockwave"
+    ]
   }
 }
