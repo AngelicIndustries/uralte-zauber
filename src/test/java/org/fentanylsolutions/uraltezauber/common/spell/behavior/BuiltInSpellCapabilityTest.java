@@ -46,6 +46,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.FLAMING_WEAPON,
             SpellIds.FREEZING_WEAPON,
             SpellIds.INVOKE_WEATHER,
+            SpellIds.MIND_CONTROL,
             SpellIds.SHIELD,
             SpellIds.REPLENISH_HUNGER));
     private static final Set<ResourceLocation> DISPENSER_UNSUPPORTED = new HashSet<>(
@@ -67,6 +68,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.FLAMING_WEAPON,
             SpellIds.FREEZING_WEAPON,
             SpellIds.INVOKE_WEATHER,
+            SpellIds.MIND_CONTROL,
             SpellIds.SHIELD,
             SpellIds.REPLENISH_HUNGER));
     private static final Set<ResourceLocation> NPC_UNSUPPORTED = new HashSet<>(
@@ -91,6 +93,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.FLAMING_WEAPON,
             SpellIds.FREEZING_WEAPON,
             SpellIds.INVOKE_WEATHER,
+            SpellIds.MIND_CONTROL,
             SpellIds.SHIELD,
             SpellIds.REPLENISH_HUNGER,
             SpellIds.HEAL_ALLY));
@@ -207,6 +210,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.STATIC_AURA, new StaticAuraBehavior());
         behaviors.put(SpellIds.LIGHTNING_DISC, new LightningDiscBehavior());
         behaviors.put(SpellIds.LIGHTNING_PULSE, new LightningPulseBehavior());
+        behaviors.put(SpellIds.MIND_CONTROL, new MindControlBehavior());
         return behaviors;
     }
 

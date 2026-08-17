@@ -28,6 +28,7 @@ public final class EtFuturumAssets {
     public static final String ELDER_GUARDIAN_AMBIENT = "entity.elder_guardian.ambient";
     public static final String SHULKER_SHOOT = "entity.shulker.shoot";
     public static final String EVOKER_PREPARE_SUMMON = "entity.evoker.prepare_summon";
+    public static final String EVOKER_PREPARE_WOLOLO = "entity.evoker.prepare_wololo";
     public static final String ENDER_CHEST_OPEN = "block.ender_chest.open";
     public static final String FIREWORK_ROCKET_BLAST = "entity.firework_rocket.blast";
 
@@ -44,7 +45,7 @@ public final class EtFuturumAssets {
     private static final String[] SPELL_SOUND_EVENTS = { ENDER_EYE_DEATH, ILLUSIONER_PREPARE_BLINDNESS,
         EVOKER_PREPARE_ATTACK, ELDER_GUARDIAN_CURSE, ELYTRA_FLYING, GUARDIAN_ATTACK, EVOKER_CAST_SPELL,
         ILLUSIONER_PREPARE_MIRROR, ELDER_GUARDIAN_DEATH, FURNACE_FIRE_CRACKLE, ELDER_GUARDIAN_AMBIENT, SHULKER_SHOOT,
-        EVOKER_PREPARE_SUMMON, ENDER_CHEST_OPEN, FIREWORK_ROCKET_BLAST };
+        EVOKER_PREPARE_SUMMON, EVOKER_PREPARE_WOLOLO, ENDER_CHEST_OPEN, FIREWORK_ROCKET_BLAST };
 
     /** Registers the modern sound events early enough for AssetDirector's pre-init fetch. */
     public static void registerSoundAssets() {

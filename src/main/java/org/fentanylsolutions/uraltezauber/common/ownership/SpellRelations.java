@@ -11,6 +11,7 @@ import net.minecraft.util.ResourceLocation;
 
 import org.fentanylsolutions.uraltezauber.api.ownership.AllianceProvider;
 import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
+import org.fentanylsolutions.uraltezauber.common.effect.MindControlEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 
 public final class SpellRelations {
@@ -30,6 +31,10 @@ public final class SpellRelations {
     }
 
     public static boolean isAllied(OwnerIdentity owner, OwnerIdentity target) {
+        return isAllied(owner, target, true);
+    }
+
+    private static boolean isAllied(OwnerIdentity owner, OwnerIdentity target, boolean includeMindControl) {
         Objects.requireNonNull(owner, "owner");
         Objects.requireNonNull(target, "target");
         if (owner.equals(target)) {
@@ -45,6 +50,12 @@ public final class SpellRelations {
         if (ownerEntity instanceof EntityPlayer ownerPlayer) {
             PlayerSpellData ownerData = PlayerSpellData.get(ownerPlayer);
             if (ownerData != null && ownerData.isAllied(target.getId())) {
+                return true;
+            }
+        }
+        if (includeMindControl && targetEntity instanceof EntityLivingBase targetLiving) {
+            OwnerIdentity controller = MindControlEffectHandler.getControllerIdentity(targetLiving);
+            if (controller != null && (owner.equals(controller) || isAllied(owner, controller, false))) {
                 return true;
             }
         }

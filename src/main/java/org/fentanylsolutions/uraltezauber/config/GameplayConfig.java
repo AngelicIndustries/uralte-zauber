@@ -48,6 +48,12 @@ public final class GameplayConfig {
     @Config.DefaultStringList({})
     public static String[] poisonImmuneEntities = {};
 
+    @Config.Comment({ "Additional living entities immune to Mind Control.",
+        "Entries may be 1.7 entity names or fully qualified Java class names. Class names include subclasses.",
+        "Players, NPCs, and bosses are always immune." })
+    @Config.DefaultStringList({})
+    public static String[] mindControlTargetBlacklist = {};
+
     @Config.Comment("Allow spells cast by players to place, break, or transform blocks.")
     @Config.DefaultBoolean(true)
     public static boolean playerBlockDamage = true;
@@ -168,6 +174,12 @@ public final class GameplayConfig {
     @Config.RangeInt(min = 24, max = 255)
     @Config.RequiresMcRestart
     public static int staticAuraPotionId = 187;
+
+    @Config.Comment("Numeric potion ID reserved for the Mind Control effect.")
+    @Config.DefaultInt(188)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int mindControlPotionId = 188;
 
     @Config.Comment("Whether Oakflesh and later flesh spells apply their official movement penalty.")
     @Config.DefaultBoolean(true)

@@ -63,6 +63,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.LightningRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LightningSigilEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MagicMissileEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MetamorphosisEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.MindControlEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MindTrickEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MinionEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.PocketFurnaceEffects;
@@ -737,6 +738,8 @@ public class ClientProxy extends CommonProxy {
                             InvokeWeatherEffects.spawn(living);
                         } else if (SpellIds.MIND_TRICK.equals(effectId)) {
                             MindTrickEffects.spawn(living);
+                        } else if (SpellIds.MIND_CONTROL.equals(effectId)) {
+                            MindControlEffects.spawn(living);
                         } else if (SpellIds.LEAP.equals(effectId)) {
                             LeapEffects.spawn(living.worldObj, x, y, z);
                         }

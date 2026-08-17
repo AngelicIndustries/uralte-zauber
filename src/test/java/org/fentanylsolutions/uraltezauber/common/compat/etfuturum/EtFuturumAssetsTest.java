@@ -39,6 +39,7 @@ public class EtFuturumAssetsTest {
         assertEquals("minecraft_1.21.10:entity.elder_guardian.ambient", modern(EtFuturumAssets.ELDER_GUARDIAN_AMBIENT));
         assertEquals("minecraft_1.21.10:entity.shulker.shoot", modern(EtFuturumAssets.SHULKER_SHOOT));
         assertEquals("minecraft_1.21.10:entity.evoker.prepare_summon", modern(EtFuturumAssets.EVOKER_PREPARE_SUMMON));
+        assertEquals("minecraft_1.21.10:entity.evoker.prepare_wololo", modern(EtFuturumAssets.EVOKER_PREPARE_WOLOLO));
         assertEquals("minecraft_1.21.10:block.ender_chest.open", modern(EtFuturumAssets.ENDER_CHEST_OPEN));
         assertEquals("minecraft_1.21.10:entity.firework_rocket.blast", modern(EtFuturumAssets.FIREWORK_ROCKET_BLAST));
     }
@@ -50,7 +51,7 @@ public class EtFuturumAssetsTest {
         for (String event : events) {
             unique.add(event);
         }
-        assertEquals(15, events.length);
+        assertEquals(16, events.length);
         assertEquals(events.length, unique.size());
     }
 

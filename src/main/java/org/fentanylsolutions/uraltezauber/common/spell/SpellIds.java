@@ -94,6 +94,7 @@ public final class SpellIds {
     public static final ResourceLocation STATIC_AURA = id("static_aura");
     public static final ResourceLocation LIGHTNING_DISC = id("lightning_disc");
     public static final ResourceLocation LIGHTNING_PULSE = id("lightning_pulse");
+    public static final ResourceLocation MIND_CONTROL = id("mind_control");
     public static final ResourceLocation NONE = WandData.EMPTY_SPELL;
 
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");

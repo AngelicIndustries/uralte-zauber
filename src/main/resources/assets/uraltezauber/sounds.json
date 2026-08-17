@@ -900,5 +900,18 @@
     "sounds": [
       "uraltezauber:shockwave"
     ]
+  },
+  "spell.mind_control": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:dark_aura_start"
+    ]
+  },
+  "spell.mind_control.wololo": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:effect1",
+      "uraltezauber:effect2"
+    ]
   }
 }

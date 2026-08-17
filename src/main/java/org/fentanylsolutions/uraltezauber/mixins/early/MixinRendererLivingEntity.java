@@ -29,6 +29,9 @@ public abstract class MixinRendererLivingEntity {
     private static final ResourceLocation URALTEZAUBER$FROST_TEXTURE = new ResourceLocation(
         "uraltezauber",
         "textures/entity/frost_overlay.png");
+    private static final ResourceLocation URALTEZAUBER$MIND_CONTROL_TEXTURE = new ResourceLocation(
+        "uraltezauber",
+        "textures/entity/mind_control_overlay.png");
 
     @Shadow
     protected ModelBase mainModel;
@@ -104,6 +107,16 @@ public abstract class MixinRendererLivingEntity {
                 headPitch,
                 scale);
         }
+        if (uraltezauber$hasMindControl(entity)) {
+            uraltezauber$renderMindControlOverlay(
+                entity,
+                limbSwing,
+                limbSwingAmount,
+                ageInTicks,
+                netHeadYaw,
+                headPitch,
+                scale);
+        }
     }
 
     private static boolean uraltezauber$hasOakflesh(EntityLivingBase entity) {
@@ -113,6 +126,12 @@ public abstract class MixinRendererLivingEntity {
 
     private static boolean uraltezauber$hasFrost(EntityLivingBase entity) {
         PotionEffect effect = ModPotions.frost == null ? null : entity.getActivePotionEffect(ModPotions.frost);
+        return !entity.isInvisible() && effect != null && effect.getDuration() > 0;
+    }
+
+    private static boolean uraltezauber$hasMindControl(EntityLivingBase entity) {
+        PotionEffect effect = ModPotions.mindControl == null ? null
+            : entity.getActivePotionEffect(ModPotions.mindControl);
         return !entity.isInvisible() && effect != null && effect.getDuration() > 0;
     }
 
@@ -140,6 +159,48 @@ public abstract class MixinRendererLivingEntity {
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
             GL11.glDepthMask(true);
             GL11.glColor4f(1, 1, 1, 1);
+            mainModel.render(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
+        } finally {
+            GL11.glMatrixMode(GL11.GL_TEXTURE);
+            GL11.glPopMatrix();
+            GL11.glMatrixMode(previousMatrixMode);
+            GL11.glPopAttrib();
+            GL11.glColor4f(1, 1, 1, 1);
+        }
+    }
+
+    private void uraltezauber$renderMindControlOverlay(EntityLivingBase entity, float limbSwing, float limbSwingAmount,
+        float ageInTicks, float netHeadYaw, float headPitch, float scale) {
+        PotionEffect effect = entity.getActivePotionEffect(ModPotions.mindControl);
+        if (effect == null) {
+            return;
+        }
+        int previousMatrixMode = GL11.glGetInteger(GL11.GL_MATRIX_MODE);
+        GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
+        GL11.glMatrixMode(GL11.GL_TEXTURE);
+        GL11.glPushMatrix();
+        try {
+            Minecraft.getMinecraft()
+                .getTextureManager()
+                .bindTexture(URALTEZAUBER$MIND_CONTROL_TEXTURE);
+            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL11.GL_REPEAT);
+            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL11.GL_REPEAT);
+            GL11.glLoadIdentity();
+            if (mainModel.boxList != null && !mainModel.boxList.isEmpty() && mainModel.boxList.get(0) != null) {
+                ModelRenderer firstPart = mainModel.boxList.get(0);
+                GL11.glScaled(firstPart.textureWidth / 16D, firstPart.textureHeight / 16D, 1);
+            } else {
+                GL11.glScaled(mainModel.textureWidth / 16D, mainModel.textureHeight / 16D, 1);
+            }
+            float partialTicks = Math.max(0, Math.min(1, ageInTicks - entity.ticksExisted));
+            float offset = (entity.ticksExisted + partialTicks) * 0.003F;
+            GL11.glTranslatef(offset, offset, 0);
+            GL11.glMatrixMode(GL11.GL_MODELVIEW);
+            GL11.glEnable(GL11.GL_BLEND);
+            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+            GL11.glDepthMask(true);
+            float alpha = Math.max(0, Math.min(1, (effect.getDuration() - partialTicks) / 20F));
+            GL11.glColor4f(1, 1, 1, alpha);
             mainModel.render(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
         } finally {
             GL11.glMatrixMode(GL11.GL_TEXTURE);

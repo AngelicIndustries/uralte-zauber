@@ -27,6 +27,9 @@ public abstract class RaySpellBehavior implements SpellBehavior {
         if (source == SpellCastSource.NPC && !supportsNpcCast()) {
             return false;
         }
+        if (!origin.hasCaster() && !supportsCasterlessCast()) {
+            return false;
+        }
         return origin.hasCaster() || source == SpellCastSource.DISPENSER
             || source == SpellCastSource.COMMAND
             || source == SpellCastSource.OTHER;
@@ -102,6 +105,11 @@ public abstract class RaySpellBehavior implements SpellBehavior {
     }
 
     protected boolean supportsNpcCast() {
+        return true;
+    }
+
+    /** Whether position-only dispensers, commands, and other origins may cast this ray. */
+    protected boolean supportsCasterlessCast() {
         return true;
     }
 
