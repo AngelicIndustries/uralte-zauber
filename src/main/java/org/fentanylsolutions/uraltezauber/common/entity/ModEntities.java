@@ -44,6 +44,7 @@ public final class ModEntities {
     private static final int ICE_CHARGE_ID = 33;
     private static final int ICE_LANCE_ID = 34;
     private static final int ICE_SPIKE_ID = 35;
+    private static final int LIGHTNING_WRAITH_ID = 36;
 
     public static void register() {
         EntityRegistry.registerModEntity(
@@ -272,6 +273,14 @@ public final class ModEntities {
             .registerModEntity(EntityBlizzard.class, "blizzard", BLIZZARD_ID, UralteZauber.MODID, 160, 3, false);
         EntityRegistry
             .registerModEntity(EntityIceWraith.class, "ice_wraith", ICE_WRAITH_ID, UralteZauber.MODID, 80, 3, false);
+        EntityRegistry.registerModEntity(
+            EntityLightningWraith.class,
+            "lightning_wraith",
+            LIGHTNING_WRAITH_ID,
+            UralteZauber.MODID,
+            80,
+            3,
+            false);
         EntityRegistry.registerModEntity(
             EntityIceCharge.class,
             "ice_charge",

@@ -43,6 +43,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityHomingSpark;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityIceWraith;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningArrow;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningSigil;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningWraith;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityPocketFurnace;
@@ -229,6 +230,10 @@ public class CommonProxy {
     public void spawnIceWraithAmbientParticles(EntityIceWraith wraith) {}
 
     public void spawnIceWraithTransition(EntityIceWraith wraith) {}
+
+    public void spawnLightningWraithAmbientParticles(EntityLightningWraith wraith) {}
+
+    public void spawnLightningWraithTransition(EntityLightningWraith wraith) {}
 
     public void spawnIceShroudAmbient(EntityLivingBase entity) {}
 

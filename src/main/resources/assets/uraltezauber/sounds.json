@@ -851,5 +851,14 @@
       "uraltezauber:arc2",
       "uraltezauber:arc3"
     ]
+  },
+  "spell.summon_lightning_wraith": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/wither/idle1",
+      "minecraft:mob/wither/idle2",
+      "minecraft:mob/wither/idle3",
+      "minecraft:mob/wither/idle4"
+    ]
   }
 }

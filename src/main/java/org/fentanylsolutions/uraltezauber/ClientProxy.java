@@ -91,6 +91,7 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderHomingSpark;
 import org.fentanylsolutions.uraltezauber.client.render.RenderIceSpike;
 import org.fentanylsolutions.uraltezauber.client.render.RenderIceWraith;
 import org.fentanylsolutions.uraltezauber.client.render.RenderLightningArc;
+import org.fentanylsolutions.uraltezauber.client.render.RenderLightningWraith;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicArrow;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicMissile;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicProjectile;
@@ -133,6 +134,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityIceWraith;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLargeMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningArrow;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningSigil;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningWraith;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityPocketFurnace;
@@ -325,6 +327,7 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntityRingOfFire.class, new RenderRingOfFire());
         RenderingRegistry.registerEntityRenderingHandler(EntityBlizzard.class, new RenderBlank());
         RenderingRegistry.registerEntityRenderingHandler(EntityIceWraith.class, new RenderIceWraith());
+        RenderingRegistry.registerEntityRenderingHandler(EntityLightningWraith.class, new RenderLightningWraith());
         RenderingRegistry.registerEntityRenderingHandler(EntityIceSpike.class, new RenderIceSpike());
         RenderingRegistry.registerEntityRenderingHandler(EntityBubble.class, new RenderBubble());
         RenderingRegistry.registerEntityRenderingHandler(EntityLightningArcFX.class, new RenderLightningArc());
@@ -542,6 +545,16 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void spawnIceWraithTransition(EntityIceWraith wraith) {
         MinionEffects.spawnIceWraithTransition(wraith);
+    }
+
+    @Override
+    public void spawnLightningWraithAmbientParticles(EntityLightningWraith wraith) {
+        MinionEffects.spawnLightningWraithAmbient(wraith);
+    }
+
+    @Override
+    public void spawnLightningWraithTransition(EntityLightningWraith wraith) {
+        MinionEffects.spawnLightningWraithTransition(wraith);
     }
 
     @Override
