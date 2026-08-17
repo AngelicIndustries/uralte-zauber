@@ -202,6 +202,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.ICE_SPIKES, new IceSpikesBehavior());
         behaviors.put(SpellIds.INVOKE_WEATHER, new InvokeWeatherBehavior());
         behaviors.put(SpellIds.CHAIN_LIGHTNING, new ChainLightningBehavior());
+        behaviors.put(SpellIds.LIGHTNING_BOLT, new LightningBoltBehavior());
         return behaviors;
     }
 

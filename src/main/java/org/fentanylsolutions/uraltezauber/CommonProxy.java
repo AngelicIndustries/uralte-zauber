@@ -52,6 +52,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntitySpiritWolf;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityThunderbolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityZombieMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.ModEntities;
+import org.fentanylsolutions.uraltezauber.common.entity.SpellLightningEventHandler;
 import org.fentanylsolutions.uraltezauber.common.entity.VanillaFireballReplacement;
 import org.fentanylsolutions.uraltezauber.common.item.ConjuredItemEventHandler;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
@@ -133,6 +134,7 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(VanillaFireballReplacement.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FrozenEntityEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(EntityBubbleEventHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(SpellLightningEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(ConjuredItemEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(ImbuementEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(SummonedCreatureEventHandler.INSTANCE);

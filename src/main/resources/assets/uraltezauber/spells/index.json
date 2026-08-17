@@ -80,6 +80,7 @@
     "uraltezauber:freezing_weapon",
     "uraltezauber:ice_spikes",
     "uraltezauber:invoke_weather",
-    "uraltezauber:chain_lightning"
+    "uraltezauber:chain_lightning",
+    "uraltezauber:lightning_bolt"
   ]
 }
