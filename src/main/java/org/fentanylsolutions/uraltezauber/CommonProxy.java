@@ -32,6 +32,7 @@ import org.fentanylsolutions.uraltezauber.common.effect.IceShroudEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.MindTrickEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.ModPotions;
 import org.fentanylsolutions.uraltezauber.common.effect.OakfleshEffectHandler;
+import org.fentanylsolutions.uraltezauber.common.effect.StaticAuraEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.enchantment.ImbuementEventHandler;
 import org.fentanylsolutions.uraltezauber.common.enchantment.ModEnchantments;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityBlizzard;
@@ -130,6 +131,7 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(OakfleshEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FireskinEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(IceShroudEffectHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(StaticAuraEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(WandUpgradeEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(CrystalFlowerBonemealHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(VanillaFireballReplacement.INSTANCE);
@@ -236,6 +238,8 @@ public class CommonProxy {
     public void spawnLightningWraithTransition(EntityLightningWraith wraith) {}
 
     public void spawnIceShroudAmbient(EntityLivingBase entity) {}
+
+    public void spawnStaticAuraAmbient(EntityLivingBase entity) {}
 
     public void spawnCrystalFlowerSparkle(World world, double x, double y, double z, float red, float green, float blue,
         int lifetime) {}

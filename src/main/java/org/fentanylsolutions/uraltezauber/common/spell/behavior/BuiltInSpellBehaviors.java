@@ -87,6 +87,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.CHAIN_LIGHTNING, new ChainLightningBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.LIGHTNING_BOLT, new LightningBoltBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.SUMMON_LIGHTNING_WRAITH, new SummonLightningWraithBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.STATIC_AURA, new StaticAuraBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

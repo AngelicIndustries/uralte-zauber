@@ -13,6 +13,7 @@ public final class ModPotions {
     public static PotionOakflesh oakflesh;
     public static PotionFireskin fireskin;
     public static PotionIceShroud iceShroud;
+    public static PotionStaticAura staticAura;
 
     public static void register() {
         int id = requireAvailable("Frostbite", "frostPotionId", GameplayConfig.frostPotionId);
@@ -50,6 +51,9 @@ public final class ModPotions {
 
         id = requireAvailable("Ice Shroud", "iceShroudPotionId", GameplayConfig.iceShroudPotionId);
         iceShroud = new PotionIceShroud(id);
+
+        id = requireAvailable("Static Aura", "staticAuraPotionId", GameplayConfig.staticAuraPotionId);
+        staticAura = new PotionStaticAura(id);
     }
 
     private static int requireAvailable(String effectName, String configField, int id) {

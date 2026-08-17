@@ -70,7 +70,8 @@ public final class RaySpellEffects {
         if (trackLocalCaster || trackChainCaster) {
             FirstPersonLightningRootEffects.track(caster, effectId);
         }
-        if (SpellIds.ARC.equals(effectId) || SpellIds.CHAIN_LIGHTNING.equals(effectId)) {
+        if (SpellIds.ARC.equals(effectId) || SpellIds.CHAIN_LIGHTNING.equals(effectId)
+            || SpellIds.STATIC_AURA.equals(effectId)) {
             spawnArc(
                 minecraft,
                 world,

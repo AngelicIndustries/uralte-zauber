@@ -28,7 +28,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(82, snapshot.size());
+        Assert.assertEquals(83, snapshot.size());
         for (SpellDefinition definition : snapshot.values()) {
             if (definition.getType() == SpellType.MINION) {
                 Assert.assertEquals(definition.getId() + " summon charge-up", 10, definition.getChargeUpTicks());
@@ -1563,6 +1563,30 @@ public class SpellDataLoaderTest {
         Assert.assertTrue(summonLightningWraith.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(summonLightningWraith.isAvailableFrom(SpellAvailability.COMMANDS));
 
+        SpellDefinition staticAura = snapshot.require(id("static_aura"));
+        Assert.assertEquals(SpellTier.ADVANCED, staticAura.getTier());
+        Assert.assertEquals(SpellElement.LIGHTNING, staticAura.getElement());
+        Assert.assertEquals(SpellType.DEFENCE, staticAura.getType());
+        Assert.assertEquals(SpellCastingAction.POINT_UP, staticAura.getCastingAction());
+        Assert.assertEquals(40, staticAura.getManaCost());
+        Assert.assertEquals(0, staticAura.getChargeUpTicks());
+        Assert.assertEquals(250, staticAura.getCooldownTicks());
+        Assert.assertEquals(
+            Integer.valueOf(600),
+            staticAura.getBaseProperties()
+                .require(BuiltInSpellProperties.STATIC_AURA_DURATION));
+        Assert.assertEquals(
+            Integer.valueOf(0),
+            staticAura.getBaseProperties()
+                .require(BuiltInSpellProperties.STATIC_AURA_STRENGTH));
+        Assert.assertEquals(
+            Double.valueOf(4),
+            staticAura.getBaseProperties()
+                .require(BuiltInSpellProperties.DAMAGE));
+        Assert.assertTrue(staticAura.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertTrue(staticAura.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertTrue(staticAura.isAvailableFrom(SpellAvailability.COMMANDS));
+
         SpellDefinition summonSnowGolem = snapshot.require(id("summon_snow_golem"));
         Assert.assertEquals(SpellTier.APPRENTICE, summonSnowGolem.getTier());
         Assert.assertEquals(SpellElement.ICE, summonSnowGolem.getElement());
@@ -1589,7 +1613,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("791e329d595673e52b9d5c6dff758a459fe9144abd7305a1149e3cfbdb49febc", first.getHash());
+        Assert.assertEquals("b2bf65c00e5f8640b8f06b4ab9d9773ceb60a478b0d3d93b7b5411bbcad1ccbc", first.getHash());
     }
 
     @Test

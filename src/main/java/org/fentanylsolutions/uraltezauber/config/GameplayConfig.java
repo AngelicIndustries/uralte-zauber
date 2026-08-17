@@ -163,6 +163,12 @@ public final class GameplayConfig {
     @Config.RequiresMcRestart
     public static int iceShroudPotionId = 186;
 
+    @Config.Comment("Numeric potion ID reserved for the Static Aura effect.")
+    @Config.DefaultInt(187)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int staticAuraPotionId = 187;
+
     @Config.Comment("Whether Oakflesh and later flesh spells apply their official movement penalty.")
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart

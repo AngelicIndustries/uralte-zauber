@@ -69,6 +69,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.RaySpellEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.SmokeBombEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.SnareEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.SparkBombEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.StaticAuraEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.ThunderboltEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.TransportationEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.TransportationStoneEffects;
@@ -563,6 +564,11 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
+    public void spawnStaticAuraAmbient(EntityLivingBase entity) {
+        StaticAuraEffects.spawnAmbient(entity);
+    }
+
+    @Override
     public void handleSpellRayEffect(ResourceLocation effectId, Vec3 origin, Vec3 direction, double distance,
         int casterEntityId, int targetEntityId) {
         Minecraft.getMinecraft()
@@ -711,6 +717,8 @@ public class ClientProxy extends CommonProxy {
                         BuffSpellEffects.spawn(living, 10, 1, 0.5F, 0);
                     } else if (SpellIds.ICE_SHROUD.equals(effectId)) {
                         BuffSpellEffects.spawn(living, 10, 0.3F, 0.5F, 1);
+                    } else if (SpellIds.STATIC_AURA.equals(effectId)) {
+                        BuffSpellEffects.spawn(living, 10, 0, 0.5F, 0.7F);
                     } else if (SpellIds.IMBUE_WEAPON.equals(effectId) || SpellIds.FLAMING_WEAPON.equals(effectId)
                         || SpellIds.FREEZING_WEAPON.equals(effectId)) {
                             ImbueWeaponEffects.spawn(living);

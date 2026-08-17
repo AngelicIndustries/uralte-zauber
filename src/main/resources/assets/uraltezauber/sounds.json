@@ -860,5 +860,19 @@
       "minecraft:mob/wither/idle3",
       "minecraft:mob/wither/idle4"
     ]
+  },
+  "spell.static_aura": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:buff"
+    ]
+  },
+  "spell.static_aura.retaliate": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:arc1",
+      "uraltezauber:arc2",
+      "uraltezauber:arc3"
+    ]
   }
 }
