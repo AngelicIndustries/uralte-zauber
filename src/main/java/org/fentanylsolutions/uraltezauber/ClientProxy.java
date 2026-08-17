@@ -110,6 +110,7 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderSkeletonMinion;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSnowGolemMinion;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSpiritWolf;
 import org.fentanylsolutions.uraltezauber.client.render.RenderZombieMinion;
+import org.fentanylsolutions.uraltezauber.client.render.ShadowWardRenderHandler;
 import org.fentanylsolutions.uraltezauber.client.render.ShieldRenderHandler;
 import org.fentanylsolutions.uraltezauber.client.render.SixthSenseOverlay;
 import org.fentanylsolutions.uraltezauber.client.render.SpectralItemEffects;
@@ -225,6 +226,7 @@ public class ClientProxy extends CommonProxy {
         SixthSenseOverlay.init();
         ClairvoyancePathEffects.init();
         ShieldRenderHandler.init();
+        ShadowWardRenderHandler.init();
         FMLCommonHandler.instance()
             .bus()
             .register(ClientConnectionEvents.INSTANCE);

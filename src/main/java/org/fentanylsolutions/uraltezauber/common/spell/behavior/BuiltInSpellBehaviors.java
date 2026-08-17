@@ -95,6 +95,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.ENTRAPMENT, new EntrapmentBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.WITHER_SKULL, new WitherSkullBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.DARKNESS_ORB, new DarknessOrbBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.SHADOW_WARD, new ShadowWardBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

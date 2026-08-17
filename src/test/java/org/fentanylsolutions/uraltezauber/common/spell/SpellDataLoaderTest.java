@@ -28,7 +28,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(90, snapshot.size());
+        Assert.assertEquals(91, snapshot.size());
         for (SpellDefinition definition : snapshot.values()) {
             if (definition.getType() == SpellType.MINION) {
                 Assert.assertEquals(definition.getId() + " summon charge-up", 10, definition.getChargeUpTicks());
@@ -1747,6 +1747,22 @@ public class SpellDataLoaderTest {
         Assert.assertTrue(darknessOrb.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(darknessOrb.isAvailableFrom(SpellAvailability.COMMANDS));
 
+        SpellDefinition shadowWard = snapshot.require(id("shadow_ward"));
+        Assert.assertEquals(SpellTier.ADVANCED, shadowWard.getTier());
+        Assert.assertEquals(SpellElement.NECROMANCY, shadowWard.getElement());
+        Assert.assertEquals(SpellType.DEFENCE, shadowWard.getType());
+        Assert.assertEquals(SpellCastingAction.BLOCK, shadowWard.getCastingAction());
+        Assert.assertEquals(10, shadowWard.getManaCost());
+        Assert.assertEquals(0, shadowWard.getChargeUpTicks());
+        Assert.assertEquals(0, shadowWard.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(0.5),
+            shadowWard.getBaseProperties()
+                .require(BuiltInSpellProperties.REFLECTED_FRACTION));
+        Assert.assertTrue(shadowWard.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertTrue(shadowWard.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertTrue(shadowWard.isAvailableFrom(SpellAvailability.COMMANDS));
+
         SpellDefinition summonSnowGolem = snapshot.require(id("summon_snow_golem"));
         Assert.assertEquals(SpellTier.APPRENTICE, summonSnowGolem.getTier());
         Assert.assertEquals(SpellElement.ICE, summonSnowGolem.getElement());
@@ -1773,7 +1789,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("e170b4fe4b14b99d31ebc22bee2a88480e2e968d915c195694bb891d4c44c7ea", first.getHash());
+        Assert.assertEquals("ec0446b59045047b05a6cc08064bfa65e17d1ea00aa5476d96445d75ca7fa237", first.getHash());
     }
 
     @Test
@@ -1846,6 +1862,21 @@ public class SpellDataLoaderTest {
         write(
             new File(invalidDirectory, "invoke_weather.json"),
             "{\"base_properties\":{\"thunderstorm_chance\":1.01}}");
+        Assert.assertThrows(IllegalArgumentException.class, () -> load(invalidDirectory));
+    }
+
+    @Test
+    public void configuresShadowWardReflectionWithinProbabilityBounds() throws Exception {
+        File configuredDirectory = temporaryFolder.newFolder("shadow-ward-configured");
+        write(new File(configuredDirectory, "shadow_ward.json"), "{\"base_properties\":{\"reflected_fraction\":0.75}}");
+        Assert.assertEquals(
+            Double.valueOf(0.75),
+            load(configuredDirectory).require(id("shadow_ward"))
+                .getBaseProperties()
+                .require(BuiltInSpellProperties.REFLECTED_FRACTION));
+
+        File invalidDirectory = temporaryFolder.newFolder("shadow-ward-invalid");
+        write(new File(invalidDirectory, "shadow_ward.json"), "{\"base_properties\":{\"reflected_fraction\":-0.01}}");
         Assert.assertThrows(IllegalArgumentException.class, () -> load(invalidDirectory));
     }
 

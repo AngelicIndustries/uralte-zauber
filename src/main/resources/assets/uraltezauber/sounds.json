@@ -959,5 +959,23 @@
       "minecraft:mob/wither/hurt3",
       "minecraft:mob/wither/hurt4"
     ]
+  },
+  "spell.shadow_ward.start": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:dark_aura_start"
+    ]
+  },
+  "spell.shadow_ward.loop": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:dark_aura_loop"
+    ]
+  },
+  "spell.shadow_ward.end": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:dark_aura_end"
+    ]
   }
 }

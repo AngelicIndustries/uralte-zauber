@@ -127,7 +127,7 @@ public final class ContinuousSpellSounds {
         if (SpellIds.FLAME_RAY.equals(spellId)) {
             return 2.5F;
         }
-        return SpellIds.LIFE_DRAIN.equals(spellId) ? 0.6F : 1;
+        return SpellIds.LIFE_DRAIN.equals(spellId) || SpellIds.SHADOW_WARD.equals(spellId) ? 0.6F : 1;
     }
 
     private static final class SoundLoop {

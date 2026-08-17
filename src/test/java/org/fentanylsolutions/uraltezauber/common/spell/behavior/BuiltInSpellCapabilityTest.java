@@ -48,6 +48,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.INVOKE_WEATHER,
             SpellIds.MIND_CONTROL,
             SpellIds.SHIELD,
+            SpellIds.SHADOW_WARD,
             SpellIds.REPLENISH_HUNGER));
     private static final Set<ResourceLocation> DISPENSER_UNSUPPORTED = new HashSet<>(
         Arrays.asList(
@@ -70,6 +71,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.INVOKE_WEATHER,
             SpellIds.MIND_CONTROL,
             SpellIds.SHIELD,
+            SpellIds.SHADOW_WARD,
             SpellIds.REPLENISH_HUNGER));
     private static final Set<ResourceLocation> NPC_UNSUPPORTED = new HashSet<>(
         Arrays.asList(
@@ -95,6 +97,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.INVOKE_WEATHER,
             SpellIds.MIND_CONTROL,
             SpellIds.SHIELD,
+            SpellIds.SHADOW_WARD,
             SpellIds.REPLENISH_HUNGER,
             SpellIds.HEAL_ALLY));
 
@@ -215,6 +218,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.ENTRAPMENT, new EntrapmentBehavior());
         behaviors.put(SpellIds.WITHER_SKULL, new WitherSkullBehavior());
         behaviors.put(SpellIds.DARKNESS_ORB, new DarknessOrbBehavior());
+        behaviors.put(SpellIds.SHADOW_WARD, new ShadowWardBehavior());
         return behaviors;
     }
 
