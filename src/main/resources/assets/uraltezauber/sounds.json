@@ -874,5 +874,19 @@
       "uraltezauber:arc2",
       "uraltezauber:arc3"
     ]
+  },
+  "spell.lightning_disc": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:lightning_ray_start"
+    ]
+  },
+  "entity.lightning_disc.hit": {
+    "category": "neutral",
+    "sounds": [
+      "uraltezauber:arc1",
+      "uraltezauber:arc2",
+      "uraltezauber:arc3"
+    ]
   }
 }

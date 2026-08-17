@@ -57,6 +57,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.InvigoratingPresenceEf
 import org.fentanylsolutions.uraltezauber.client.particle.InvokeWeatherEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LeapEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LightningArrowEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.LightningDiscEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LightningRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LightningSigilEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.MagicMissileEffects;
@@ -92,6 +93,7 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderHomingSpark;
 import org.fentanylsolutions.uraltezauber.client.render.RenderIceSpike;
 import org.fentanylsolutions.uraltezauber.client.render.RenderIceWraith;
 import org.fentanylsolutions.uraltezauber.client.render.RenderLightningArc;
+import org.fentanylsolutions.uraltezauber.client.render.RenderLightningDisc;
 import org.fentanylsolutions.uraltezauber.client.render.RenderLightningWraith;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicArrow;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicMissile;
@@ -134,6 +136,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityIceSpike;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityIceWraith;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLargeMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningArrow;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningDisc;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningWraith;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
@@ -329,6 +332,7 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntityBlizzard.class, new RenderBlank());
         RenderingRegistry.registerEntityRenderingHandler(EntityIceWraith.class, new RenderIceWraith());
         RenderingRegistry.registerEntityRenderingHandler(EntityLightningWraith.class, new RenderLightningWraith());
+        RenderingRegistry.registerEntityRenderingHandler(EntityLightningDisc.class, new RenderLightningDisc());
         RenderingRegistry.registerEntityRenderingHandler(EntityIceSpike.class, new RenderIceSpike());
         RenderingRegistry.registerEntityRenderingHandler(EntityBubble.class, new RenderBubble());
         RenderingRegistry.registerEntityRenderingHandler(EntityLightningArcFX.class, new RenderLightningArc());
@@ -531,6 +535,11 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void spawnLightningArrowTrail(EntityLightningArrow arrow) {
         LightningArrowEffects.spawnTrail(arrow);
+    }
+
+    @Override
+    public void spawnLightningDiscTrail(EntityLightningDisc disc) {
+        LightningDiscEffects.spawnTrail(disc);
     }
 
     @Override

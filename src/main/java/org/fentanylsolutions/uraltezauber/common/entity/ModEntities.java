@@ -45,6 +45,7 @@ public final class ModEntities {
     private static final int ICE_LANCE_ID = 34;
     private static final int ICE_SPIKE_ID = 35;
     private static final int LIGHTNING_WRAITH_ID = 36;
+    private static final int LIGHTNING_DISC_ID = 37;
 
     public static void register() {
         EntityRegistry.registerModEntity(
@@ -299,6 +300,14 @@ public final class ModEntities {
             true);
         EntityRegistry
             .registerModEntity(EntityIceSpike.class, "ice_spike", ICE_SPIKE_ID, UralteZauber.MODID, 160, 3, false);
+        EntityRegistry.registerModEntity(
+            EntityLightningDisc.class,
+            "lightning_disc",
+            LIGHTNING_DISC_ID,
+            UralteZauber.MODID,
+            64,
+            PROJECTILE_UPDATE_FREQUENCY,
+            true);
     }
 
     private ModEntities() {}
