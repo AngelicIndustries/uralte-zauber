@@ -913,5 +913,12 @@
       "uraltezauber:effect1",
       "uraltezauber:effect2"
     ]
+  },
+  "spell.summon_wither_skeleton": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:summon1",
+      "uraltezauber:summon2"
+    ]
   }
 }

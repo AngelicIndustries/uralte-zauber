@@ -6,6 +6,7 @@ import net.minecraft.command.IEntitySelector;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityFlying;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -16,6 +17,7 @@ import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemBow;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.Potion;
@@ -64,10 +66,12 @@ public final class EntitySkeletonMinion extends EntitySkeleton
     private static final String NAMEPLATE_KEY = "entity.uraltezauber.summoned_creature.nameplate";
     private static final String NAMEPLATE_FALLBACK_KEY = "entity.uraltezauber.summoned_creature.nameplate_fallback";
     private static final int AMBIENT_PARTICLE_CHANCE = 8;
+    private static final String WITHER_SUMMON_KEY = "uralteZauberWitherSkeletonSummon";
     private static final String VARIANT_KEY = "uralteZauberSkeletonVariant";
 
     private final SummonedCreatureData summonedData = new SummonedCreatureData(this);
     private boolean removalEffectPlayed;
+    private boolean witherSkeletonSummon;
     private Variant variant = Variant.NORMAL;
 
     public EntitySkeletonMinion(World world) {
@@ -83,15 +87,26 @@ public final class EntitySkeletonMinion extends EntitySkeleton
 
     public EntitySkeletonMinion(World world, OwnerIdentity owner, int lifetimeTicks, double potency,
         double healthMultiplier) {
+        this(world, owner, lifetimeTicks, potency, healthMultiplier, Variant.NORMAL);
+    }
+
+    public EntitySkeletonMinion(World world, OwnerIdentity owner, int lifetimeTicks, double potency,
+        double healthMultiplier, Variant summonedVariant) {
         this(world);
         summonedData.setOwner(owner);
         summonedData.setRemainingLifetimeTicks(lifetimeTicks);
-        getEntityAttribute(SharedMonsterAttributes.attackDamage).setBaseValue(
-            getEntityAttribute(SharedMonsterAttributes.attackDamage).getBaseValue()
-                * requireNonNegativeFinite(potency, "potency"));
+        setMinionVariant(summonedVariant);
+        witherSkeletonSummon = summonedVariant == Variant.WITHER;
+        double baseAttackDamage = summonedVariant == Variant.WITHER ? 4
+            : getEntityAttribute(SharedMonsterAttributes.attackDamage).getBaseValue();
+        getEntityAttribute(SharedMonsterAttributes.attackDamage)
+            .setBaseValue(baseAttackDamage * requireNonNegativeFinite(potency, "potency"));
         getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(
             getEntityAttribute(SharedMonsterAttributes.maxHealth).getBaseValue()
                 * requirePositiveFinite(healthMultiplier, "healthMultiplier"));
+        getLastActiveItems()[0] = new ItemStack(summonedVariant == Variant.WITHER ? Items.stone_sword : Items.bow);
+        equipmentDropChances[0] = 0;
+        setCombatTask();
         setHealth(getMaxHealth());
     }
 
@@ -158,7 +173,7 @@ public final class EntitySkeletonMinion extends EntitySkeleton
         }
         float damage = (float) getEntityAttribute(SharedMonsterAttributes.attackDamage).getAttributeValue();
         boolean attacked = SpellDamage
-            .attackIndirect(SpellIds.SUMMON_SKELETON, this, this, target, damage, SpellDamageType.MAGIC);
+            .attackIndirect(getSummoningSpellId(), this, this, target, damage, SpellDamageType.MAGIC);
         if (attacked && variant == Variant.WITHER) {
             living.addPotionEffect(new PotionEffect(Potion.wither.id, 200, 0));
         }
@@ -204,6 +219,13 @@ public final class EntitySkeletonMinion extends EntitySkeleton
     }
 
     @Override
+    public boolean canAttackClass(Class<? extends Entity> entityType) {
+        ItemStack heldItem = getHeldItem();
+        return !EntityFlying.class.isAssignableFrom(entityType)
+            || heldItem != null && heldItem.getItem() instanceof ItemBow;
+    }
+
+    @Override
     public UUID getSpellOwnerId() {
         return summonedData.getOwnerId();
     }
@@ -225,7 +247,7 @@ public final class EntitySkeletonMinion extends EntitySkeleton
 
     @Override
     public ResourceLocation getSummoningSpellId() {
-        return SpellIds.SUMMON_SKELETON;
+        return witherSkeletonSummon ? SpellIds.SUMMON_WITHER_SKELETON : SpellIds.SUMMON_SKELETON;
     }
 
     @Override
@@ -323,6 +345,7 @@ public final class EntitySkeletonMinion extends EntitySkeleton
         super.writeEntityToNBT(compound);
         summonedData.writeToNbt(compound);
         compound.setByte(VARIANT_KEY, (byte) variant.ordinal());
+        compound.setBoolean(WITHER_SUMMON_KEY, witherSkeletonSummon);
     }
 
     @Override
@@ -330,6 +353,7 @@ public final class EntitySkeletonMinion extends EntitySkeleton
         super.readEntityFromNBT(compound);
         summonedData.readFromNbt(compound);
         setMinionVariant(Variant.fromOrdinal(compound.getByte(VARIANT_KEY)));
+        witherSkeletonSummon = compound.getBoolean(WITHER_SUMMON_KEY);
         equipmentDropChances[0] = 0;
         setCanPickUpLoot(false);
     }
@@ -338,12 +362,14 @@ public final class EntitySkeletonMinion extends EntitySkeleton
     public void writeSpawnData(ByteBuf buffer) {
         summonedData.writeSpawnData(buffer);
         buffer.writeByte(variant.ordinal());
+        buffer.writeBoolean(witherSkeletonSummon);
     }
 
     @Override
     public void readSpawnData(ByteBuf buffer) {
         summonedData.readSpawnData(buffer);
         setMinionVariant(Variant.fromOrdinal(buffer.readUnsignedByte()));
+        witherSkeletonSummon = buffer.readBoolean();
     }
 
     @Override
