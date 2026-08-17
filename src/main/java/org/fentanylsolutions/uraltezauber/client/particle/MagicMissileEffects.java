@@ -106,6 +106,13 @@ public final class MagicMissileEffects {
         return LIGHTNING_ICONS;
     }
 
+    /** Returns one frame from the same animated Spark artwork used by lightning spell particles. */
+    public static IIcon lightningIcon(int variant, int frame) {
+        int wrappedVariant = Math.floorMod(variant, LIGHTNING_VARIANTS);
+        int clampedFrame = Math.max(0, Math.min(frame, LIGHTNING_FRAMES_PER_VARIANT - 1));
+        return LIGHTNING_ANIMATIONS[wrappedVariant][clampedFrame];
+    }
+
     static IIcon[] randomLightningAnimation(Random random) {
         return LIGHTNING_ANIMATIONS[random.nextInt(LIGHTNING_VARIANTS)];
     }

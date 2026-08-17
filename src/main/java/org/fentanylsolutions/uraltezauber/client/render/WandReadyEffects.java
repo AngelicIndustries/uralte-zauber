@@ -26,6 +26,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.client.particle.MagicMissileEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.ReadySpellParticles;
 import org.fentanylsolutions.uraltezauber.client.particle.ReadySpellParticles.Palette;
 import org.fentanylsolutions.uraltezauber.client.render.WandHelixTuning.Profile;
@@ -78,6 +79,10 @@ public final class WandReadyEffects {
     private static final double LIGHTNING_CORONA_CYCLE_RATE = 13.3;
     private static final double LIGHTNING_CORONA_FADE_IN = 0.1;
     private static final double LIGHTNING_CORONA_FADE_OUT_START = 0.68;
+    private static final int LIGHTNING_SPARK_MAX_AGE = 3;
+    private static final int LIGHTNING_SPARK_ANIMATION_FRAMES = 4;
+    private static final double LIGHTNING_SPARK_TICKS_PER_SECOND = 20;
+    private static final long LIGHTNING_SPARK_SEED_MULTIPLIER = 0x9E3779B97F4A7C15L;
     private static final double READINESS_FADE_OUT_PER_SECOND = 7.5;
     private static final double SPELL_SWITCH_TRANSITION_SECONDS = 0.32;
     private static final double MAX_VISUAL_DELTA_SECONDS = 0.05;
@@ -185,7 +190,9 @@ public final class WandReadyEffects {
             GL11.glDepthFunc(GL11.GL_LEQUAL);
             if (spell.getElement() == SpellElement.LIGHTNING) {
                 LightningReadyEffectMode mode = ClientConfig.lightningReadyEffectMode;
-                if (mode == null || mode == LightningReadyEffectMode.CRACKLING_CORONA) {
+                if (mode == null || mode == LightningReadyEffectMode.ANIMATED_SPARKS) {
+                    renderLightningSparks(minecraft, visual, profile, itemMatrix, itemScale);
+                } else if (mode == LightningReadyEffectMode.CRACKLING_CORONA) {
                     renderLightningCorona(visual, profile, itemMatrix, itemScale);
                 } else {
                     renderLightningHelix(
@@ -211,6 +218,61 @@ public final class WandReadyEffects {
             GL11.glColor4f(1, 1, 1, 1);
             GL11.glPopAttrib();
             OpenGlHelper.setActiveTexture(activeTexture);
+        }
+    }
+
+    /**
+     * Recreates a small, deterministic population of the three-tick Spark particles used by Static Aura and Lightning
+     * Disc. Rendering the sprites in item-local space keeps them attached to the wand through both hand animation and
+     * third-person rendering without spawning duplicate world particles from the item render hook.
+     */
+    private static void renderLightningSparks(Minecraft minecraft, ReadyVisualFrame visual, Profile profile,
+        Matrix4f itemMatrix, double itemScale) {
+        try (ShaderPackCompatibility.PhaseScope ignored = ShaderPackCompatibility.enterParticlePhase()) {
+            minecraft.getTextureManager()
+                .bindTexture(TextureMap.locationBlocksTexture);
+            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            double particleTime = visual.effectTime * LIGHTNING_SPARK_TICKS_PER_SECOND;
+            long currentTick = (long) Math.floor(particleTime);
+            int population = LIGHTNING_SPARK_MAX_AGE + 1;
+            int visibleSparks = activeCount(visual.readiness, population);
+            double axis = Math.toRadians(profile.axis() + 45);
+            double axisX = Math.cos(axis);
+            double axisY = Math.sin(axis);
+            double radialX = axisY;
+            double radialY = -axisX;
+            for (int age = visibleSparks - 1; age >= 0; age--) {
+                double activation = memberActivation(visual.readiness, population, age);
+                if (activation <= 0) {
+                    continue;
+                }
+                long birthTick = currentTick - age;
+                Random random = new Random(birthTick * LIGHTNING_SPARK_SEED_MULTIPLIER);
+                double angle = random.nextDouble() * Math.PI * 2;
+                double along = (random.nextDouble() - 0.5) * profile.length();
+                double radial = Math.sqrt(random.nextDouble()) * profile.radius();
+                double x = anchorX(profile) + axisX * along + radialX * Math.cos(angle) * radial;
+                double y = anchorY(profile) + axisY * along + radialY * Math.cos(angle) * radial;
+                double z = ITEM_MID_DEPTH + profile.z() + Math.sin(angle) * profile.depth();
+                double size = profile.size() * (0.9 + random.nextDouble() * 0.5);
+                int variant = random.nextInt();
+                int frame = Math.min(
+                    age * LIGHTNING_SPARK_ANIMATION_FRAMES / LIGHTNING_SPARK_MAX_AGE,
+                    LIGHTNING_SPARK_ANIMATION_FRAMES - 1);
+                drawBillboardIcon(
+                    MagicMissileEffects.lightningIcon(variant, frame),
+                    itemMatrix,
+                    itemScale,
+                    x,
+                    y,
+                    z,
+                    size,
+                    0,
+                    1,
+                    1,
+                    1,
+                    (float) (visual.readiness * activation));
+            }
         }
     }
 

@@ -45,11 +45,12 @@ public final class ClientConfig {
     public static boolean enableWandReadyEffects = true;
 
     @Config.Comment("Select the lightning effect shown around a wand whose selected spell is ready to cast.")
-    @Config.DefaultEnum("CRACKLING_CORONA")
-    public static LightningReadyEffectMode lightningReadyEffectMode = LightningReadyEffectMode.CRACKLING_CORONA;
+    @Config.DefaultEnum("ANIMATED_SPARKS")
+    public static LightningReadyEffectMode lightningReadyEffectMode = LightningReadyEffectMode.ANIMATED_SPARKS;
 
     public enum LightningReadyEffectMode {
 
+        ANIMATED_SPARKS,
         CRACKLING_CORONA,
         GAPPED_HELIX,
         CONTINUOUS_HELIX
