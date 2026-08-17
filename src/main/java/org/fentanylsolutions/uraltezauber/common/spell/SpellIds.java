@@ -97,6 +97,7 @@ public final class SpellIds {
     public static final ResourceLocation MIND_CONTROL = id("mind_control");
     public static final ResourceLocation SUMMON_WITHER_SKELETON = id("summon_wither_skeleton");
     public static final ResourceLocation ENTRAPMENT = id("entrapment");
+    public static final ResourceLocation WITHER_SKULL = id("wither_skull");
     public static final ResourceLocation NONE = WandData.EMPTY_SPELL;
 
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");

@@ -93,6 +93,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.MIND_CONTROL, new MindControlBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.SUMMON_WITHER_SKELETON, new SummonWitherSkeletonBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.ENTRAPMENT, new EntrapmentBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.WITHER_SKULL, new WitherSkullBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

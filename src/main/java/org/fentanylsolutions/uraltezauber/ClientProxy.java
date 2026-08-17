@@ -9,6 +9,7 @@ import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.renderer.entity.RenderArrow;
 import net.minecraft.client.renderer.entity.RenderFireball;
 import net.minecraft.client.renderer.entity.RenderSnowball;
+import net.minecraft.client.renderer.tileentity.RenderWitherSkull;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
@@ -154,6 +155,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntitySmokeBomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySnowGolemMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySparkBomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpellSnowball;
+import org.fentanylsolutions.uraltezauber.common.entity.EntitySpellWitherSkull;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpiritWolf;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityThunderbolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityZombieMinion;
@@ -338,6 +340,7 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntityLightningDisc.class, new RenderLightningDisc());
         RenderingRegistry.registerEntityRenderingHandler(EntityIceSpike.class, new RenderIceSpike());
         RenderingRegistry.registerEntityRenderingHandler(EntityBubble.class, new RenderBubble());
+        RenderingRegistry.registerEntityRenderingHandler(EntitySpellWitherSkull.class, new RenderWitherSkull());
         RenderingRegistry.registerEntityRenderingHandler(EntityLightningArcFX.class, new RenderLightningArc());
         RenderingRegistry.registerEntityRenderingHandler(EntityHealBuffFX.class, new RenderHealBuff());
         ClientRegistry

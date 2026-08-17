@@ -28,7 +28,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(88, snapshot.size());
+        Assert.assertEquals(89, snapshot.size());
         for (SpellDefinition definition : snapshot.values()) {
             if (definition.getType() == SpellType.MINION) {
                 Assert.assertEquals(definition.getId() + " summon charge-up", 10, definition.getChargeUpTicks());
@@ -1703,6 +1703,22 @@ public class SpellDataLoaderTest {
         Assert.assertTrue(entrapment.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(entrapment.isAvailableFrom(SpellAvailability.COMMANDS));
 
+        SpellDefinition witherSkull = snapshot.require(id("wither_skull"));
+        Assert.assertEquals(SpellTier.ADVANCED, witherSkull.getTier());
+        Assert.assertEquals(SpellElement.NECROMANCY, witherSkull.getElement());
+        Assert.assertEquals(SpellType.ATTACK, witherSkull.getType());
+        Assert.assertEquals(SpellCastingAction.NONE, witherSkull.getCastingAction());
+        Assert.assertEquals(20, witherSkull.getManaCost());
+        Assert.assertEquals(5, witherSkull.getChargeUpTicks());
+        Assert.assertEquals(30, witherSkull.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(0.1),
+            witherSkull.getBaseProperties()
+                .require(BuiltInSpellProperties.ACCELERATION));
+        Assert.assertTrue(witherSkull.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertTrue(witherSkull.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertTrue(witherSkull.isAvailableFrom(SpellAvailability.COMMANDS));
+
         SpellDefinition summonSnowGolem = snapshot.require(id("summon_snow_golem"));
         Assert.assertEquals(SpellTier.APPRENTICE, summonSnowGolem.getTier());
         Assert.assertEquals(SpellElement.ICE, summonSnowGolem.getElement());
@@ -1729,7 +1745,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("7dd70066d307ee41fe2ec7ecbbb18894c57749c56e17d99e593de9c8f7496863", first.getHash());
+        Assert.assertEquals("1fe6acd720d321f8d8e3b4b2ab8aa709a8e5a48688cd327f80a60d7eacfbae71", first.getHash());
     }
 
     @Test

@@ -29,6 +29,7 @@ public final class BuiltInSpellProperties {
         "maximum_teleport_distance");
     public static final SpellPropertyKey<Double> SEEKING_STRENGTH = nonNegativeDouble("seeking_strength");
     public static final SpellPropertyKey<Double> REPULSION_VELOCITY = nonNegativeDouble("repulsion_velocity");
+    public static final SpellPropertyKey<Double> ACCELERATION = nonNegativeDouble("acceleration");
     public static final SpellPropertyKey<Integer> BURN_DURATION = nonNegativeInteger("burn_duration");
     public static final SpellPropertyKey<Integer> EFFECT_DURATION = nonNegativeInteger("effect_duration");
     public static final SpellPropertyKey<Integer> DURATION = nonNegativeInteger("duration");
@@ -85,6 +86,7 @@ public final class BuiltInSpellProperties {
         registry.register(MAXIMUM_TELEPORT_DISTANCE);
         registry.register(SEEKING_STRENGTH);
         registry.register(REPULSION_VELOCITY);
+        registry.register(ACCELERATION);
         registry.register(BURN_DURATION);
         registry.register(EFFECT_DURATION);
         registry.register(DURATION);

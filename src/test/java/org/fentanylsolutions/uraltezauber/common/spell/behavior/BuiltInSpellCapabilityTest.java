@@ -213,6 +213,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.MIND_CONTROL, new MindControlBehavior());
         behaviors.put(SpellIds.SUMMON_WITHER_SKELETON, new SummonWitherSkeletonBehavior());
         behaviors.put(SpellIds.ENTRAPMENT, new EntrapmentBehavior());
+        behaviors.put(SpellIds.WITHER_SKULL, new WitherSkullBehavior());
         return behaviors;
     }
 

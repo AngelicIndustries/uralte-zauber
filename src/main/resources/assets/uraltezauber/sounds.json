@@ -938,5 +938,11 @@
     "sounds": [
       "minecraft:portal/trigger"
     ]
+  },
+  "spell.wither_skull": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/wither/shoot"
+    ]
   }
 }
