@@ -38,6 +38,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.BuffSpellEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.ConjurationEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.CrystalFlowerEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.CureEffectsEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.DarknessOrbEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.DetonateEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FireboltEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FirebombEffects;
@@ -125,6 +126,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityBlazeMinionFirebal
 import org.fentanylsolutions.uraltezauber.common.entity.EntityBlizzard;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityBubble;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityConjuredArrow;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityDarknessOrb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFireSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebolt;
@@ -282,6 +284,12 @@ public class ClientProxy extends CommonProxy {
                 0.2F,
                 new ResourceLocation(UralteZauber.MODID, "textures/entity/firebolt.png"),
                 false));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityDarknessOrb.class,
+            new RenderMagicProjectile(
+                0.6F,
+                new ResourceLocation(UralteZauber.MODID, "textures/entity/darkness_orb.png"),
+                true));
         RenderingRegistry.registerEntityRenderingHandler(EntitySpellSnowball.class, new RenderSnowball(Items.snowball));
         RenderingRegistry.registerEntityRenderingHandler(EntityThunderbolt.class, new RenderBlank());
         RenderingRegistry.registerEntityRenderingHandler(
@@ -546,6 +554,11 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void spawnLightningDiscTrail(EntityLightningDisc disc) {
         LightningDiscEffects.spawnTrail(disc);
+    }
+
+    @Override
+    public void spawnDarknessOrbTrail(EntityDarknessOrb orb) {
+        DarknessOrbEffects.spawnTrail(orb);
     }
 
     @Override

@@ -944,5 +944,20 @@
     "sounds": [
       "minecraft:mob/wither/shoot"
     ]
+  },
+  "spell.darkness_orb": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/wither/shoot"
+    ]
+  },
+  "entity.darkness_orb.hit": {
+    "category": "neutral",
+    "sounds": [
+      "minecraft:mob/wither/hurt1",
+      "minecraft:mob/wither/hurt2",
+      "minecraft:mob/wither/hurt3",
+      "minecraft:mob/wither/hurt4"
+    ]
   }
 }

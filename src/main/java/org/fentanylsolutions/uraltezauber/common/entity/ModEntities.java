@@ -47,6 +47,7 @@ public final class ModEntities {
     private static final int LIGHTNING_WRAITH_ID = 36;
     private static final int LIGHTNING_DISC_ID = 37;
     private static final int SPELL_WITHER_SKULL_ID = 38;
+    private static final int DARKNESS_ORB_ID = 39;
 
     public static void register() {
         EntityRegistry.registerModEntity(
@@ -313,6 +314,14 @@ public final class ModEntities {
             EntitySpellWitherSkull.class,
             "spell_wither_skull",
             SPELL_WITHER_SKULL_ID,
+            UralteZauber.MODID,
+            64,
+            PROJECTILE_UPDATE_FREQUENCY,
+            true);
+        EntityRegistry.registerModEntity(
+            EntityDarknessOrb.class,
+            "darkness_orb",
+            DARKNESS_ORB_ID,
             UralteZauber.MODID,
             64,
             PROJECTILE_UPDATE_FREQUENCY,

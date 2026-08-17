@@ -214,6 +214,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.SUMMON_WITHER_SKELETON, new SummonWitherSkeletonBehavior());
         behaviors.put(SpellIds.ENTRAPMENT, new EntrapmentBehavior());
         behaviors.put(SpellIds.WITHER_SKULL, new WitherSkullBehavior());
+        behaviors.put(SpellIds.DARKNESS_ORB, new DarknessOrbBehavior());
         return behaviors;
     }
 

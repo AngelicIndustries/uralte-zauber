@@ -38,6 +38,7 @@ import org.fentanylsolutions.uraltezauber.common.enchantment.ImbuementEventHandl
 import org.fentanylsolutions.uraltezauber.common.enchantment.ModEnchantments;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityBlizzard;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityBubbleEventHandler;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityDarknessOrb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFrostSigil;
@@ -233,6 +234,8 @@ public class CommonProxy {
     public void spawnLightningArrowTrail(EntityLightningArrow arrow) {}
 
     public void spawnLightningDiscTrail(EntityLightningDisc disc) {}
+
+    public void spawnDarknessOrbTrail(EntityDarknessOrb orb) {}
 
     public void spawnBlizzardParticles(EntityBlizzard blizzard) {}
 
