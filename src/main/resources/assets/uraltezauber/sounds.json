@@ -977,5 +977,17 @@
     "sounds": [
       "uraltezauber:dark_aura_end"
     ]
+  },
+  "spell.decay": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/wither/shoot"
+    ]
+  },
+  "entity.decay.ambient": {
+    "category": "neutral",
+    "sounds": [
+      "minecraft:liquid/lava"
+    ]
   }
 }

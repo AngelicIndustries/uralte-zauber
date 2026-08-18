@@ -25,6 +25,7 @@ import org.fentanylsolutions.uraltezauber.common.command.CommandSpellBook;
 import org.fentanylsolutions.uraltezauber.common.command.CommandSpellScroll;
 import org.fentanylsolutions.uraltezauber.common.command.CommandWand;
 import org.fentanylsolutions.uraltezauber.common.compat.CompatManager;
+import org.fentanylsolutions.uraltezauber.common.effect.DecayEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.FearEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.FireskinEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.FrostEffectHandler;
@@ -41,6 +42,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityBlizzard;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityBubbleEventHandler;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityDarknessOrb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityDecay;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFrostSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityHomingSpark;
@@ -139,6 +141,7 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(IceShroudEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(StaticAuraEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(ShadowWardEventHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(DecayEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(WandUpgradeEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(CrystalFlowerBonemealHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(VanillaFireballReplacement.INSTANCE);
@@ -238,6 +241,8 @@ public class CommonProxy {
     public void spawnLightningDiscTrail(EntityLightningDisc disc) {}
 
     public void spawnDarknessOrbTrail(EntityDarknessOrb orb) {}
+
+    public void spawnDecayAmbientParticle(EntityDecay decay) {}
 
     public void spawnBlizzardParticles(EntityBlizzard blizzard) {}
 

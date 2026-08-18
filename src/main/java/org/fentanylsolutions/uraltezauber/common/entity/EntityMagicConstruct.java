@@ -56,6 +56,18 @@ public abstract class EntityMagicConstruct extends Entity implements ISpellOwned
         }
     }
 
+    /**
+     * Stationary constructs deliberately intersect the floor and may overlap
+     * higher neighbouring terrain. Vanilla's client sync tries to unstick such
+     * entities, lifting the whole construct to the highest collision in its
+     * bounding box whenever a position packet arrives.
+     */
+    @Override
+    public void setPositionAndRotation2(double x, double y, double z, float yaw, float pitch, int increments) {
+        setPosition(x, y, z);
+        setRotation(yaw, pitch);
+    }
+
     public void despawn() {
         setDead();
     }

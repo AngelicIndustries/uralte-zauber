@@ -64,6 +64,7 @@ public final class BuiltInSpellProperties {
     public static final SpellPropertyKey<Integer> ITEM_LIFETIME = positiveInteger("item_lifetime");
     public static final SpellPropertyKey<Integer> ICE_SHARDS = nonNegativeInteger("ice_shards");
     public static final SpellPropertyKey<Integer> ICE_SPIKE_COUNT = nonNegativeInteger("ice_spike_count");
+    public static final SpellPropertyKey<Integer> DECAY_PATCHES_SPAWNED = nonNegativeInteger("decay_patches_spawned");
     public static final SpellPropertyKey<Double> THUNDERSTORM_CHANCE = probability("thunderstorm_chance");
     public static final SpellPropertyKey<Double> REFLECTED_FRACTION = probability("reflected_fraction");
 
@@ -122,6 +123,7 @@ public final class BuiltInSpellProperties {
         registry.register(ITEM_LIFETIME);
         registry.register(ICE_SHARDS);
         registry.register(ICE_SPIKE_COUNT);
+        registry.register(DECAY_PATCHES_SPAWNED);
         registry.register(THUNDERSTORM_CHANCE);
         registry.register(REFLECTED_FRACTION);
         return registry;

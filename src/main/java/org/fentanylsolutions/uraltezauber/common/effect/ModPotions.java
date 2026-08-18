@@ -15,6 +15,7 @@ public final class ModPotions {
     public static PotionIceShroud iceShroud;
     public static PotionStaticAura staticAura;
     public static PotionMindControl mindControl;
+    public static PotionDecay decay;
 
     public static void register() {
         int id = requireAvailable("Frostbite", "frostPotionId", GameplayConfig.frostPotionId);
@@ -58,6 +59,9 @@ public final class ModPotions {
 
         id = requireAvailable("Mind Control", "mindControlPotionId", GameplayConfig.mindControlPotionId);
         mindControl = new PotionMindControl(id);
+
+        id = requireAvailable("Decay", "decayPotionId", GameplayConfig.decayPotionId);
+        decay = new PotionDecay(id);
     }
 
     private static int requireAvailable(String effectName, String configField, int id) {

@@ -100,6 +100,7 @@ public final class SpellIds {
     public static final ResourceLocation WITHER_SKULL = id("wither_skull");
     public static final ResourceLocation DARKNESS_ORB = id("darkness_orb");
     public static final ResourceLocation SHADOW_WARD = id("shadow_ward");
+    public static final ResourceLocation DECAY = id("decay");
     public static final ResourceLocation NONE = WandData.EMPTY_SPELL;
 
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");

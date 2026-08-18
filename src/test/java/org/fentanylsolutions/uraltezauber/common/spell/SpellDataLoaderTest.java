@@ -28,7 +28,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(91, snapshot.size());
+        Assert.assertEquals(92, snapshot.size());
         for (SpellDefinition definition : snapshot.values()) {
             if (definition.getType() == SpellType.MINION) {
                 Assert.assertEquals(definition.getId() + " summon charge-up", 10, definition.getChargeUpTicks());
@@ -1763,6 +1763,34 @@ public class SpellDataLoaderTest {
         Assert.assertTrue(shadowWard.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(shadowWard.isAvailableFrom(SpellAvailability.COMMANDS));
 
+        SpellDefinition decay = snapshot.require(id("decay"));
+        Assert.assertEquals(SpellTier.ADVANCED, decay.getTier());
+        Assert.assertEquals(SpellElement.NECROMANCY, decay.getElement());
+        Assert.assertEquals(SpellType.ATTACK, decay.getType());
+        Assert.assertEquals(SpellCastingAction.POINT, decay.getCastingAction());
+        Assert.assertEquals(50, decay.getManaCost());
+        Assert.assertEquals(10, decay.getChargeUpTicks());
+        Assert.assertEquals(200, decay.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(12),
+            decay.getBaseProperties()
+                .require(BuiltInSpellProperties.RANGE));
+        Assert.assertEquals(
+            Integer.valueOf(400),
+            decay.getBaseProperties()
+                .require(BuiltInSpellProperties.DURATION));
+        Assert.assertEquals(
+            Integer.valueOf(400),
+            decay.getBaseProperties()
+                .require(BuiltInSpellProperties.EFFECT_DURATION));
+        Assert.assertEquals(
+            Integer.valueOf(5),
+            decay.getBaseProperties()
+                .require(BuiltInSpellProperties.DECAY_PATCHES_SPAWNED));
+        Assert.assertTrue(decay.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertTrue(decay.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertTrue(decay.isAvailableFrom(SpellAvailability.COMMANDS));
+
         SpellDefinition summonSnowGolem = snapshot.require(id("summon_snow_golem"));
         Assert.assertEquals(SpellTier.APPRENTICE, summonSnowGolem.getTier());
         Assert.assertEquals(SpellElement.ICE, summonSnowGolem.getElement());
@@ -1789,7 +1817,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("ec0446b59045047b05a6cc08064bfa65e17d1ea00aa5476d96445d75ca7fa237", first.getHash());
+        Assert.assertEquals("f21c47b58597604e211e6094101d9674c058c7a4f60ce639592721f1660a0d2d", first.getHash());
     }
 
     @Test
@@ -1877,6 +1905,21 @@ public class SpellDataLoaderTest {
 
         File invalidDirectory = temporaryFolder.newFolder("shadow-ward-invalid");
         write(new File(invalidDirectory, "shadow_ward.json"), "{\"base_properties\":{\"reflected_fraction\":-0.01}}");
+        Assert.assertThrows(IllegalArgumentException.class, () -> load(invalidDirectory));
+    }
+
+    @Test
+    public void configuresDecayPatchCountAsANonNegativeInteger() throws Exception {
+        File configuredDirectory = temporaryFolder.newFolder("decay-configured");
+        write(new File(configuredDirectory, "decay.json"), "{\"base_properties\":{\"decay_patches_spawned\":8}}");
+        Assert.assertEquals(
+            Integer.valueOf(8),
+            load(configuredDirectory).require(id("decay"))
+                .getBaseProperties()
+                .require(BuiltInSpellProperties.DECAY_PATCHES_SPAWNED));
+
+        File invalidDirectory = temporaryFolder.newFolder("decay-invalid");
+        write(new File(invalidDirectory, "decay.json"), "{\"base_properties\":{\"decay_patches_spawned\":-1}}");
         Assert.assertThrows(IllegalArgumentException.class, () -> load(invalidDirectory));
     }
 

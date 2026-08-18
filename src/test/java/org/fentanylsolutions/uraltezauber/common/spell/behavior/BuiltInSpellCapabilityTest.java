@@ -219,6 +219,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.WITHER_SKULL, new WitherSkullBehavior());
         behaviors.put(SpellIds.DARKNESS_ORB, new DarknessOrbBehavior());
         behaviors.put(SpellIds.SHADOW_WARD, new ShadowWardBehavior());
+        behaviors.put(SpellIds.DECAY, new DecayBehavior());
         return behaviors;
     }
 

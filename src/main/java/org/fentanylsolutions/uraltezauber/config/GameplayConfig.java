@@ -181,6 +181,12 @@ public final class GameplayConfig {
     @Config.RequiresMcRestart
     public static int mindControlPotionId = 188;
 
+    @Config.Comment("Numeric potion ID reserved for the Decay effect.")
+    @Config.DefaultInt(189)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int decayPotionId = 189;
+
     @Config.Comment("Whether Oakflesh and later flesh spells apply their official movement penalty.")
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart

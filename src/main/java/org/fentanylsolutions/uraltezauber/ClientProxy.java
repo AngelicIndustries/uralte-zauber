@@ -39,6 +39,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.ConjurationEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.CrystalFlowerEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.CureEffectsEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.DarknessOrbEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.DecayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.DetonateEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FireboltEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FirebombEffects;
@@ -90,6 +91,7 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderBlank;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBlazeMinion;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBomb;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBubble;
+import org.fentanylsolutions.uraltezauber.client.render.RenderDecay;
 import org.fentanylsolutions.uraltezauber.client.render.RenderForceArrow;
 import org.fentanylsolutions.uraltezauber.client.render.RenderFrozenNagaSegment;
 import org.fentanylsolutions.uraltezauber.client.render.RenderHealBuff;
@@ -129,6 +131,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityBubble;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityConjuredArrow;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityDarknessOrb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityDart;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityDecay;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFireSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebomb;
@@ -344,6 +347,7 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntityBlazeMinion.class, new RenderBlazeMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntityBlazeMinionFireball.class, new RenderFireball(0.5F));
         RenderingRegistry.registerEntityRenderingHandler(EntityRingOfFire.class, new RenderRingOfFire());
+        RenderingRegistry.registerEntityRenderingHandler(EntityDecay.class, new RenderDecay());
         RenderingRegistry.registerEntityRenderingHandler(EntityBlizzard.class, new RenderBlank());
         RenderingRegistry.registerEntityRenderingHandler(EntityIceWraith.class, new RenderIceWraith());
         RenderingRegistry.registerEntityRenderingHandler(EntityLightningWraith.class, new RenderLightningWraith());
@@ -561,6 +565,11 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void spawnDarknessOrbTrail(EntityDarknessOrb orb) {
         DarknessOrbEffects.spawnTrail(orb);
+    }
+
+    @Override
+    public void spawnDecayAmbientParticle(EntityDecay decay) {
+        DecayEffects.spawnAmbient(decay);
     }
 
     @Override
