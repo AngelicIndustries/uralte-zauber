@@ -36,9 +36,10 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     public static final String IDENTIFIER = UralteZauber.MODID + ":player_data";
 
     static final String NBT_KEY = "UralteZauberPlayer";
-    public static final int DATA_VERSION = 5;
+    public static final int DATA_VERSION = 6;
     static final int RECENT_SPELL_LIMIT = 5;
     static final int ALLY_LIMIT = 1024;
+    static final int SOULBOUND_TARGET_LIMIT = 1024;
     public static final int TRANSPORTATION_DESTINATION_LIMIT = 4;
     private static final int TRANSPORTATION_DESTINATION_READ_LIMIT = 64;
 
@@ -47,6 +48,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private static final int TRANSPORTATION_DATA_VERSION = 3;
     private static final int SPIRIT_WOLF_DATA_VERSION = 4;
     private static final int CLAIRVOYANCE_DATA_VERSION = 5;
+    private static final int SOULBINDING_DATA_VERSION = 6;
     private static final String VERSION_KEY = "version";
     private static final String DISCOVERED_KEY = "discovered";
     private static final String ALLIES_KEY = "allies";
@@ -66,11 +68,13 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private static final String DESTINATION_Z_KEY = "z";
     private static final String ACTIVE_SPIRIT_WOLF_KEY = "activeSpiritWolf";
     private static final String CLAIRVOYANCE_TARGET_KEY = "clairvoyanceTarget";
+    private static final String SOULBOUND_TARGETS_KEY = "soulboundTargets";
 
     private final Set<ResourceLocation> discoveredSpells = new LinkedHashSet<>();
     private final Set<UUID> allies = new LinkedHashSet<>();
     private final Deque<RecentSpellCast> recentSpells = new ArrayDeque<>();
     private final Deque<TransportationDestination> transportationDestinations = new ArrayDeque<>();
+    private final Set<UUID> soulboundTargets = new LinkedHashSet<>();
 
     private EntityPlayer player;
     private SpellTier highestTierReached = SpellTier.NOVICE;
@@ -185,6 +189,27 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         }
         syncIfChanged(changed);
         return changed;
+    }
+
+    /** Target entities linked to this player's current life by Curse of Soulbinding. */
+    public Set<UUID> getSoulboundTargets() {
+        return Collections.unmodifiableSet(soulboundTargets);
+    }
+
+    public boolean addSoulboundTarget(UUID targetId) {
+        Objects.requireNonNull(targetId, "targetId");
+        if (soulboundTargets.size() >= SOULBOUND_TARGET_LIMIT && !soulboundTargets.contains(targetId)) {
+            return false;
+        }
+        return soulboundTargets.add(targetId);
+    }
+
+    public boolean removeSoulboundTarget(UUID targetId) {
+        return soulboundTargets.remove(Objects.requireNonNull(targetId, "targetId"));
+    }
+
+    public void clearSoulboundTargets() {
+        soulboundTargets.clear();
     }
 
     public int getScrollCooldown() {
@@ -431,6 +456,9 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
 
     public void copyDurableFrom(PlayerSpellData source) {
         Objects.requireNonNull(source, "source");
+        if (source == this) {
+            return;
+        }
         reset();
         discoveredSpells.addAll(source.discoveredSpells);
         allies.addAll(source.allies);
@@ -441,6 +469,16 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         clairvoyanceTarget = source.clairvoyanceTarget;
     }
 
+    /** Copies state which survives a dimension clone but deliberately not a death clone. */
+    public void copyDimensionPersistentFrom(PlayerSpellData source) {
+        Objects.requireNonNull(source, "source");
+        if (source == this) {
+            return;
+        }
+        soulboundTargets.clear();
+        soulboundTargets.addAll(source.soulboundTargets);
+    }
+
     NBTTagCompound writePersistentData() {
         NBTTagCompound data = new NBTTagCompound();
         data.setInteger(VERSION_KEY, DATA_VERSION);
@@ -448,6 +486,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         setTagIfNotEmpty(data, ALLIES_KEY, writeAllies());
         setTagIfNotEmpty(data, RECENT_KEY, writeRecentSpells());
         setTagIfNotEmpty(data, TRANSPORTATION_DESTINATIONS_KEY, writeTransportationDestinations());
+        setTagIfNotEmpty(data, SOULBOUND_TARGETS_KEY, writeUuidList(soulboundTargets));
         if (highestTierReached != SpellTier.NOVICE) {
             data.setString(HIGHEST_TIER_KEY, highestTierReached.getSerializedName());
         }
@@ -470,6 +509,9 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
 
     public NBTTagCompound writeSyncData() {
         NBTTagCompound data = writePersistentData();
+        // The link set is server-authoritative and can be large; clients never
+        // use it, so keep it out of routine player-data synchronization.
+        data.removeTag(SOULBOUND_TARGETS_KEY);
         if (activeSpell != null) {
             data.setString(ACTIVE_SPELL_KEY, activeSpell.toString());
             data.setInteger(ACTIVE_TICKS_KEY, activeTicks);
@@ -513,10 +555,17 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
                 clairvoyanceTarget = new ClairvoyanceTarget(target.getInteger(DESTINATION_DIMENSION_KEY), x, y, z);
             }
         }
+        if (version >= SOULBINDING_DATA_VERSION) {
+            readUuidSet(
+                data.getTagList(SOULBOUND_TARGETS_KEY, NBT.TAG_COMPOUND),
+                soulboundTargets,
+                SOULBOUND_TARGET_LIMIT);
+        }
     }
 
     public void readSyncData(NBTTagCompound data, SpellSnapshot spells) {
         readPersistentData(data, spells);
+        soulboundTargets.clear();
         ResourceLocation syncedActiveSpell = readKnownSpell(data.getString(ACTIVE_SPELL_KEY), spells);
         if (syncedActiveSpell != null) {
             activeSpell = syncedActiveSpell;
@@ -530,6 +579,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         allies.clear();
         recentSpells.clear();
         transportationDestinations.clear();
+        soulboundTargets.clear();
         highestTierReached = SpellTier.NOVICE;
         activeSpell = null;
         activeTicks = 0;
@@ -564,13 +614,17 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     }
 
     private NBTTagList writeAllies() {
-        List<UUID> sorted = new ArrayList<>(allies);
+        return writeUuidList(allies);
+    }
+
+    private static NBTTagList writeUuidList(Set<UUID> values) {
+        List<UUID> sorted = new ArrayList<>(values);
         sorted.sort(Comparator.comparing(UUID::toString));
         NBTTagList result = new NBTTagList();
-        for (UUID ally : sorted) {
+        for (UUID value : sorted) {
             NBTTagCompound entry = new NBTTagCompound();
-            entry.setLong(UUID_MOST_KEY, ally.getMostSignificantBits());
-            entry.setLong(UUID_LEAST_KEY, ally.getLeastSignificantBits());
+            entry.setLong(UUID_MOST_KEY, value.getMostSignificantBits());
+            entry.setLong(UUID_LEAST_KEY, value.getLeastSignificantBits());
             result.appendTag(entry);
         }
         return result;
@@ -630,12 +684,16 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     }
 
     private void readAllies(NBTTagList list) {
-        int limit = Math.min(list.tagCount(), ALLY_LIMIT);
+        readUuidSet(list, allies, ALLY_LIMIT);
+    }
+
+    private static void readUuidSet(NBTTagList list, Set<UUID> destination, int maximumSize) {
+        int limit = Math.min(list.tagCount(), maximumSize);
         for (int index = 0; index < limit; index++) {
             NBTTagCompound entry = list.getCompoundTagAt(index);
-            UUID ally = new UUID(entry.getLong(UUID_MOST_KEY), entry.getLong(UUID_LEAST_KEY));
-            if (ally.getMostSignificantBits() != 0 || ally.getLeastSignificantBits() != 0) {
-                allies.add(ally);
+            UUID value = new UUID(entry.getLong(UUID_MOST_KEY), entry.getLong(UUID_LEAST_KEY));
+            if (value.getMostSignificantBits() != 0 || value.getLeastSignificantBits() != 0) {
+                destination.add(value);
             }
         }
     }

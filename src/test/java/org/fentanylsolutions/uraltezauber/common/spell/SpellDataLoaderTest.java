@@ -28,7 +28,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(92, snapshot.size());
+        Assert.assertEquals(93, snapshot.size());
         for (SpellDefinition definition : snapshot.values()) {
             if (definition.getType() == SpellType.MINION) {
                 Assert.assertEquals(definition.getId() + " summon charge-up", 10, definition.getChargeUpTicks());
@@ -1791,6 +1791,22 @@ public class SpellDataLoaderTest {
         Assert.assertTrue(decay.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(decay.isAvailableFrom(SpellAvailability.COMMANDS));
 
+        SpellDefinition soulbinding = snapshot.require(id("curse_of_soulbinding"));
+        Assert.assertEquals(SpellTier.ADVANCED, soulbinding.getTier());
+        Assert.assertEquals(SpellElement.NECROMANCY, soulbinding.getElement());
+        Assert.assertEquals(SpellType.ALTERATION, soulbinding.getType());
+        Assert.assertEquals(SpellCastingAction.POINT, soulbinding.getCastingAction());
+        Assert.assertEquals(35, soulbinding.getManaCost());
+        Assert.assertEquals(10, soulbinding.getChargeUpTicks());
+        Assert.assertEquals(100, soulbinding.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(10),
+            soulbinding.getBaseProperties()
+                .require(BuiltInSpellProperties.RANGE));
+        Assert.assertFalse(soulbinding.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertFalse(soulbinding.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertTrue(soulbinding.isAvailableFrom(SpellAvailability.COMMANDS));
+
         SpellDefinition summonSnowGolem = snapshot.require(id("summon_snow_golem"));
         Assert.assertEquals(SpellTier.APPRENTICE, summonSnowGolem.getTier());
         Assert.assertEquals(SpellElement.ICE, summonSnowGolem.getElement());
@@ -1817,7 +1833,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("f21c47b58597604e211e6094101d9674c058c7a4f60ce639592721f1660a0d2d", first.getHash());
+        Assert.assertEquals("0fb1210e19f94928f95dd2735a5a90015499558b6ec7ac5b8b66b453bff8202e", first.getHash());
     }
 
     @Test

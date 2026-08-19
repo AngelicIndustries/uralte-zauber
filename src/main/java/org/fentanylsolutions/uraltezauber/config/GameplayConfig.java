@@ -187,6 +187,12 @@ public final class GameplayConfig {
     @Config.RequiresMcRestart
     public static int decayPotionId = 189;
 
+    @Config.Comment("Numeric potion ID reserved for the Curse of Soulbinding effect.")
+    @Config.DefaultInt(190)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int soulbindingPotionId = 190;
+
     @Config.Comment("Whether Oakflesh and later flesh spells apply their official movement penalty.")
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart

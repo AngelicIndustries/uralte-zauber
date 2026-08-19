@@ -5,6 +5,7 @@ import net.minecraftforge.event.entity.EntityEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
+import org.fentanylsolutions.uraltezauber.common.effect.SoulbindingEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.statue.FrozenEntityState;
 import org.fentanylsolutions.uraltezauber.common.transportation.TransportationTravel;
@@ -29,6 +30,12 @@ public final class PlayerSpellEventHandler {
         PlayerSpellData clone = PlayerSpellData.getOrCreate(event.entityPlayer);
         if (original != null) {
             clone.copyDurableFrom(original);
+            if (!event.wasDeath) {
+                clone.copyDimensionPersistentFrom(original);
+            }
+        }
+        if (!event.wasDeath) {
+            SoulbindingEffectHandler.copyDimensionTargetState(event.original, event.entityPlayer);
         }
     }
 

@@ -225,6 +225,50 @@ public class PlayerSpellDataTest {
     }
 
     @Test
+    public void soulbindingTargetsPersistAcrossDimensionsButNotDeathOrClientSync() {
+        UUID firstTarget = UUID.fromString("615ac184-c9e4-490b-b0b4-e076313e2531");
+        UUID secondTarget = UUID.fromString("4e54eeca-c117-49db-a75d-9ac4a29873f4");
+        PlayerSpellData source = new PlayerSpellData();
+        assertTrue(source.addSoulboundTarget(firstTarget));
+        assertTrue(source.addSoulboundTarget(secondTarget));
+        assertFalse(source.addSoulboundTarget(firstTarget));
+
+        NBTTagCompound persisted = source.writePersistentData();
+        assertTrue(persisted.hasKey("soulboundTargets", NBT.TAG_LIST));
+        assertFalse(
+            source.writeSyncData()
+                .hasKey("soulboundTargets"));
+
+        PlayerSpellData decoded = new PlayerSpellData();
+        decoded.readPersistentData(persisted, snapshot(2));
+        assertEquals(
+            new java.util.LinkedHashSet<>(java.util.Arrays.asList(firstTarget, secondTarget)),
+            decoded.getSoulboundTargets());
+
+        PlayerSpellData dimensionClone = new PlayerSpellData();
+        dimensionClone.copyDurableFrom(decoded);
+        dimensionClone.copyDimensionPersistentFrom(decoded);
+        assertEquals(decoded.getSoulboundTargets(), dimensionClone.getSoulboundTargets());
+
+        PlayerSpellData deathClone = new PlayerSpellData();
+        deathClone.copyDurableFrom(decoded);
+        assertTrue(
+            deathClone.getSoulboundTargets()
+                .isEmpty());
+
+        decoded.copyDurableFrom(decoded);
+        decoded.copyDimensionPersistentFrom(decoded);
+        assertEquals(dimensionClone.getSoulboundTargets(), decoded.getSoulboundTargets());
+
+        persisted.setInteger("version", 5);
+        PlayerSpellData versionFive = new PlayerSpellData();
+        versionFive.readPersistentData(persisted, snapshot(2));
+        assertTrue(
+            versionFive.getSoulboundTargets()
+                .isEmpty());
+    }
+
+    @Test
     public void durableCopyKeepsProgressButClearsTransientAndObsoleteState() {
         PlayerSpellData source = new PlayerSpellData();
         NBTTagCompound sync = new NBTTagCompound();

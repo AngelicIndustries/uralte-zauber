@@ -97,6 +97,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.DARKNESS_ORB, new DarknessOrbBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.SHADOW_WARD, new ShadowWardBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.DECAY, new DecayBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.CURSE_OF_SOULBINDING, new CurseOfSoulbindingBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

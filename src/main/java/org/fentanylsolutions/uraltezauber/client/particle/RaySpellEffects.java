@@ -91,6 +91,8 @@ public final class RaySpellEffects {
             LifeDrainEffects.spawn(origin, direction, distance);
         } else if (SpellIds.WITHER.equals(effectId)) {
             WitherEffects.spawn(origin, direction, distance);
+        } else if (SpellIds.CURSE_OF_SOULBINDING.equals(effectId)) {
+            SoulbindingEffects.spawn(origin, direction, distance);
         } else if (SpellIds.ENTRAPMENT.equals(effectId)) {
             EntrapmentEffects.spawn(origin, direction, distance);
         } else if (SpellIds.BANISH.equals(effectId)) {

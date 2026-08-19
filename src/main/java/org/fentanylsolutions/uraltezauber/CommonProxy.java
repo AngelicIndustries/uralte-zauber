@@ -35,6 +35,7 @@ import org.fentanylsolutions.uraltezauber.common.effect.MindTrickEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.ModPotions;
 import org.fentanylsolutions.uraltezauber.common.effect.OakfleshEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.ShadowWardEventHandler;
+import org.fentanylsolutions.uraltezauber.common.effect.SoulbindingEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.StaticAuraEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.enchantment.ImbuementEventHandler;
 import org.fentanylsolutions.uraltezauber.common.enchantment.ModEnchantments;
@@ -142,6 +143,7 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(StaticAuraEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(ShadowWardEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(DecayEffectHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(SoulbindingEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(WandUpgradeEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(CrystalFlowerBonemealHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(VanillaFireballReplacement.INSTANCE);
