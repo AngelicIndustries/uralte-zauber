@@ -59,6 +59,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntitySkeletonMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySnowGolemMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpiritWolf;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityThunderbolt;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityTornado;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityZombieMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.ModEntities;
 import org.fentanylsolutions.uraltezauber.common.entity.SpellLightningEventHandler;
@@ -247,6 +248,8 @@ public class CommonProxy {
     public void spawnDecayAmbientParticle(EntityDecay decay) {}
 
     public void spawnBlizzardParticles(EntityBlizzard blizzard) {}
+
+    public void spawnTornadoParticles(EntityTornado tornado) {}
 
     public void spawnIceWraithAmbientParticles(EntityIceWraith wraith) {}
 

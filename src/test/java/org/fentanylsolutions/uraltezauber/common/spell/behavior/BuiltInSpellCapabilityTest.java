@@ -226,6 +226,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.DECAY, new DecayBehavior());
         behaviors.put(SpellIds.CURSE_OF_SOULBINDING, new CurseOfSoulbindingBehavior());
         behaviors.put(SpellIds.WATER_BREATHING, new WaterBreathingBehavior());
+        behaviors.put(SpellIds.TORNADO, new TornadoBehavior());
         return behaviors;
     }
 

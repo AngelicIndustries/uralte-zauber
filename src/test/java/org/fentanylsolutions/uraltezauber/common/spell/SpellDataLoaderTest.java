@@ -28,7 +28,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(94, snapshot.size());
+        Assert.assertEquals(95, snapshot.size());
         for (SpellDefinition definition : snapshot.values()) {
             if (definition.getType() == SpellType.MINION) {
                 Assert.assertEquals(definition.getId() + " summon charge-up", 10, definition.getChargeUpTicks());
@@ -1827,6 +1827,38 @@ public class SpellDataLoaderTest {
         Assert.assertTrue(waterBreathing.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(waterBreathing.isAvailableFrom(SpellAvailability.COMMANDS));
 
+        SpellDefinition tornado = snapshot.require(id("tornado"));
+        Assert.assertEquals(SpellTier.ADVANCED, tornado.getTier());
+        Assert.assertEquals(SpellElement.EARTH, tornado.getElement());
+        Assert.assertEquals(SpellType.ATTACK, tornado.getType());
+        Assert.assertEquals(SpellCastingAction.POINT, tornado.getCastingAction());
+        Assert.assertEquals(35, tornado.getManaCost());
+        Assert.assertEquals(10, tornado.getChargeUpTicks());
+        Assert.assertEquals(80, tornado.getCooldownTicks());
+        Assert.assertEquals(
+            Integer.valueOf(200),
+            tornado.getBaseProperties()
+                .require(BuiltInSpellProperties.DURATION));
+        Assert.assertEquals(
+            Double.valueOf(0.33),
+            tornado.getBaseProperties()
+                .require(BuiltInSpellProperties.SPEED));
+        Assert.assertEquals(
+            Double.valueOf(4),
+            tornado.getBaseProperties()
+                .require(BuiltInSpellProperties.EFFECT_RADIUS));
+        Assert.assertEquals(
+            Double.valueOf(1),
+            tornado.getBaseProperties()
+                .require(BuiltInSpellProperties.DAMAGE));
+        Assert.assertEquals(
+            Double.valueOf(0.2),
+            tornado.getBaseProperties()
+                .require(BuiltInSpellProperties.UPWARD_ACCELERATION));
+        Assert.assertTrue(tornado.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertTrue(tornado.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertTrue(tornado.isAvailableFrom(SpellAvailability.COMMANDS));
+
         SpellDefinition summonSnowGolem = snapshot.require(id("summon_snow_golem"));
         Assert.assertEquals(SpellTier.APPRENTICE, summonSnowGolem.getTier());
         Assert.assertEquals(SpellElement.ICE, summonSnowGolem.getElement());
@@ -1853,7 +1885,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("8c9694216358589e05f6aa9aa03afea6b5c79e4b13481a2a5f6398b0fef1dcbc", first.getHash());
+        Assert.assertEquals("39c6e3dc2669438576e5b9a2a87bae491c44e1fc077703e931b114e3a38ce8ee", first.getHash());
     }
 
     @Test

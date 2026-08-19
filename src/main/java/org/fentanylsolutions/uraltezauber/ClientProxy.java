@@ -77,6 +77,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.SnareEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.SparkBombEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.StaticAuraEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.ThunderboltEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.TornadoEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.TransportationEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.TransportationStoneEffects;
 import org.fentanylsolutions.uraltezauber.client.render.BanishBlinkEffect;
@@ -164,6 +165,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntitySpellSnowball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpellWitherSkull;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpiritWolf;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityThunderbolt;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityTornado;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityZombieMinion;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.network.NetworkProtocol;
@@ -349,6 +351,7 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntityRingOfFire.class, new RenderRingOfFire());
         RenderingRegistry.registerEntityRenderingHandler(EntityDecay.class, new RenderDecay());
         RenderingRegistry.registerEntityRenderingHandler(EntityBlizzard.class, new RenderBlank());
+        RenderingRegistry.registerEntityRenderingHandler(EntityTornado.class, new RenderBlank());
         RenderingRegistry.registerEntityRenderingHandler(EntityIceWraith.class, new RenderIceWraith());
         RenderingRegistry.registerEntityRenderingHandler(EntityLightningWraith.class, new RenderLightningWraith());
         RenderingRegistry.registerEntityRenderingHandler(EntityLightningDisc.class, new RenderLightningDisc());
@@ -575,6 +578,11 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void spawnBlizzardParticles(EntityBlizzard blizzard) {
         BlizzardEffects.spawn(blizzard);
+    }
+
+    @Override
+    public void spawnTornadoParticles(EntityTornado tornado) {
+        TornadoEffects.spawn(tornado);
     }
 
     @Override

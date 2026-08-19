@@ -99,6 +99,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.DECAY, new DecayBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.CURSE_OF_SOULBINDING, new CurseOfSoulbindingBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.WATER_BREATHING, new WaterBreathingBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.TORNADO, new TornadoBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

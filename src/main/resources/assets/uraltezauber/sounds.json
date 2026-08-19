@@ -1010,5 +1010,19 @@
     "sounds": [
       "uraltezauber:buff"
     ]
+  },
+  "spell.tornado": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:zoom1",
+      "uraltezauber:zoom2",
+      "uraltezauber:zoom3"
+    ]
+  },
+  "entity.tornado.ambient": {
+    "category": "neutral",
+    "sounds": [
+      "uraltezauber:wind"
+    ]
   }
 }

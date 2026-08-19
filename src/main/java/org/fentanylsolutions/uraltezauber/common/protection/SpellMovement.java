@@ -5,6 +5,7 @@ import java.util.Objects;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 
+import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.common.ownership.SpellOwnership;
 import org.fentanylsolutions.uraltezauber.common.ownership.SpellRelations;
@@ -20,17 +21,26 @@ public final class SpellMovement {
             return false;
         }
 
-        EntityLivingBase caster = context.getCaster();
-        if (target instanceof EntityPlayer targetPlayer && caster instanceof EntityPlayer casterPlayer) {
+        return canMove(context.getOwner(), target);
+    }
+
+    /** Applies the same movement policy to persistent spell-owned entities. */
+    public static boolean canMove(OwnerIdentity owner, EntityLivingBase target) {
+        Objects.requireNonNull(owner, "owner");
+        Objects.requireNonNull(target, "target");
+        if (target.worldObj == null || target.worldObj.isRemote) {
+            return false;
+        }
+
+        if (target instanceof EntityPlayer targetPlayer && owner.getEntity() instanceof EntityPlayer casterPlayer) {
             if (!GameplayConfig.playersMoveEachOther || !casterPlayer.canAttackPlayer(targetPlayer)) {
                 return false;
             }
         }
-        if (!GameplayConfig.allowFriendlyFire
-            && SpellRelations.isAllied(context.getOwner(), SpellOwnership.resolve(target))) {
+        if (!GameplayConfig.allowFriendlyFire && SpellRelations.isAllied(owner, SpellOwnership.resolve(target))) {
             return false;
         }
-        return SpellProtections.canMove(context.getOwner(), target);
+        return SpellProtections.canMove(owner, target);
     }
 
     private SpellMovement() {}
