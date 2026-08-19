@@ -106,6 +106,7 @@ public final class SpellIds {
     public static final ResourceLocation TORNADO = id("tornado");
     public static final ResourceLocation GLIDE = id("glide");
     public static final ResourceLocation SUMMON_SPIRIT_HORSE = id("summon_spirit_horse");
+    public static final ResourceLocation SPIDER_SWARM = id("spider_swarm");
     public static final ResourceLocation NONE = WandData.EMPTY_SPELL;
 
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");

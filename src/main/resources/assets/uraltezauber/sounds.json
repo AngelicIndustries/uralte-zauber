@@ -1060,5 +1060,11 @@
     "sounds": [
       "uraltezauber:conjure_large"
     ]
+  },
+  "spell.spider_swarm": {
+    "category": "player",
+    "sounds": [
+      "minecraft:random/fizz"
+    ]
   }
 }

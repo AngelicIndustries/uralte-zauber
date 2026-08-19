@@ -235,6 +235,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.TORNADO, new TornadoBehavior());
         behaviors.put(SpellIds.GLIDE, new GlideBehavior());
         behaviors.put(SpellIds.SUMMON_SPIRIT_HORSE, new SummonSpiritHorseBehavior());
+        behaviors.put(SpellIds.SPIDER_SWARM, new SpiderSwarmBehavior());
         return behaviors;
     }
 

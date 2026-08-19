@@ -7,6 +7,7 @@ import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.renderer.entity.RenderArrow;
+import net.minecraft.client.renderer.entity.RenderCaveSpider;
 import net.minecraft.client.renderer.entity.RenderFireball;
 import net.minecraft.client.renderer.entity.RenderSnowball;
 import net.minecraft.client.renderer.tileentity.RenderWitherSkull;
@@ -165,6 +166,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntitySnowGolemMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySparkBomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpellSnowball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpellWitherSkull;
+import org.fentanylsolutions.uraltezauber.common.entity.EntitySpiderMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpiritHorse;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpiritWolf;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityThunderbolt;
@@ -351,6 +353,7 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntitySnowGolemMinion.class, new RenderSnowGolemMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntitySpiritWolf.class, new RenderSpiritWolf());
         RenderingRegistry.registerEntityRenderingHandler(EntitySpiritHorse.class, new RenderSpiritHorse());
+        RenderingRegistry.registerEntityRenderingHandler(EntitySpiderMinion.class, new RenderCaveSpider());
         RenderingRegistry.registerEntityRenderingHandler(EntityBlazeMinion.class, new RenderBlazeMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntityBlazeMinionFireball.class, new RenderFireball(0.5F));
         RenderingRegistry.registerEntityRenderingHandler(EntityRingOfFire.class, new RenderRingOfFire());
@@ -558,6 +561,16 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void spawnSpiritHorseAmbientParticle(EntitySpiritHorse horse) {
         MinionEffects.spawnSpiritHorseAmbient(horse);
+    }
+
+    @Override
+    public void spawnSpiderMinionTransition(EntitySpiderMinion minion) {
+        MinionEffects.spawnSpiderTransition(minion);
+    }
+
+    @Override
+    public void spawnSpiderMinionAmbientParticle(EntitySpiderMinion minion) {
+        MinionEffects.spawnSpiderAmbient(minion);
     }
 
     @Override

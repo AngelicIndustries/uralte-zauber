@@ -8,6 +8,7 @@ import net.minecraft.world.World;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityIceWraith;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningWraith;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySnowGolemMinion;
+import org.fentanylsolutions.uraltezauber.common.entity.EntitySpiderMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpiritHorse;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpiritWolf;
 
@@ -228,6 +229,34 @@ public final class MinionEffects {
         double y = horse.posY + horse.height * world.rand.nextFloat() + 0.2;
         double z = horse.posZ + (world.rand.nextFloat() - 0.5) * horse.width;
         Minecraft.getMinecraft().effectRenderer.addEffect(new EntitySpiritDustFX(world, x, y, z));
+    }
+
+    public static void spawnSpiderTransition(EntitySpiderMinion minion) {
+        World world = minion.worldObj;
+        for (int index = 0; index < 15; index++) {
+            Minecraft.getMinecraft().effectRenderer.addEffect(
+                new EntityDarkMagicFX(
+                    world,
+                    minion.posX + world.rand.nextFloat(),
+                    minion.posY + world.rand.nextFloat(),
+                    minion.posZ + world.rand.nextFloat(),
+                    0.1F,
+                    0.2F,
+                    0));
+        }
+    }
+
+    public static void spawnSpiderAmbient(EntitySpiderMinion minion) {
+        World world = minion.worldObj;
+        Minecraft.getMinecraft().effectRenderer.addEffect(
+            new EntityDarkMagicFX(
+                world,
+                minion.posX,
+                minion.posY + world.rand.nextDouble() * 1.5,
+                minion.posZ,
+                0.1F,
+                0,
+                0));
     }
 
     public static void spawnSnowTransitionParticle(EntitySnowGolemMinion minion) {

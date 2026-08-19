@@ -28,7 +28,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(97, snapshot.size());
+        Assert.assertEquals(98, snapshot.size());
         for (SpellDefinition definition : snapshot.values()) {
             if (definition.getType() == SpellType.MINION) {
                 Assert.assertEquals(definition.getId() + " summon charge-up", 10, definition.getChargeUpTicks());
@@ -1899,6 +1899,30 @@ public class SpellDataLoaderTest {
         Assert.assertTrue(summonSpiritHorse.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(summonSpiritHorse.isAvailableFrom(SpellAvailability.COMMANDS));
 
+        SpellDefinition spiderSwarm = snapshot.require(id("spider_swarm"));
+        Assert.assertEquals(SpellTier.ADVANCED, spiderSwarm.getTier());
+        Assert.assertEquals(SpellElement.EARTH, spiderSwarm.getElement());
+        Assert.assertEquals(SpellType.MINION, spiderSwarm.getType());
+        Assert.assertEquals(SpellCastingAction.SUMMON, spiderSwarm.getCastingAction());
+        Assert.assertEquals(45, spiderSwarm.getManaCost());
+        Assert.assertEquals(10, spiderSwarm.getChargeUpTicks());
+        Assert.assertEquals(200, spiderSwarm.getCooldownTicks());
+        Assert.assertEquals(
+            Integer.valueOf(600),
+            spiderSwarm.getBaseProperties()
+                .require(BuiltInSpellProperties.MINION_LIFETIME));
+        Assert.assertEquals(
+            Integer.valueOf(5),
+            spiderSwarm.getBaseProperties()
+                .require(BuiltInSpellProperties.MINION_COUNT));
+        Assert.assertEquals(
+            Double.valueOf(3),
+            spiderSwarm.getBaseProperties()
+                .require(BuiltInSpellProperties.SUMMON_RADIUS));
+        Assert.assertTrue(spiderSwarm.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertTrue(spiderSwarm.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertTrue(spiderSwarm.isAvailableFrom(SpellAvailability.COMMANDS));
+
         SpellDefinition summonSnowGolem = snapshot.require(id("summon_snow_golem"));
         Assert.assertEquals(SpellTier.APPRENTICE, summonSnowGolem.getTier());
         Assert.assertEquals(SpellElement.ICE, summonSnowGolem.getElement());
@@ -1925,7 +1949,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("ea60aedb804b78731bf48d39ce40d6c9109201a0a47028aae862196eef9ad296", first.getHash());
+        Assert.assertEquals("050bcadd950f9dbdeabb587d1d515f22d2b8d4363a80449a850c8ebf2951e20c", first.getHash());
     }
 
     @Test
