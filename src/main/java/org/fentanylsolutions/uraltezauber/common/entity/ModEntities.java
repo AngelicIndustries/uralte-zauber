@@ -50,6 +50,7 @@ public final class ModEntities {
     private static final int DARKNESS_ORB_ID = 39;
     private static final int DECAY_ID = 40;
     private static final int TORNADO_ID = 41;
+    private static final int SPIRIT_HORSE_ID = 42;
 
     public static void register() {
         EntityRegistry.registerModEntity(
@@ -330,6 +331,14 @@ public final class ModEntities {
             true);
         EntityRegistry.registerModEntity(EntityDecay.class, "decay", DECAY_ID, UralteZauber.MODID, 160, 3, false);
         EntityRegistry.registerModEntity(EntityTornado.class, "tornado", TORNADO_ID, UralteZauber.MODID, 160, 3, false);
+        EntityRegistry.registerModEntity(
+            EntitySpiritHorse.class,
+            "spirit_horse",
+            SPIRIT_HORSE_ID,
+            UralteZauber.MODID,
+            80,
+            3,
+            false);
     }
 
     private ModEntities() {}

@@ -57,6 +57,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityPocketFurnace;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySkeletonMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySnowGolemMinion;
+import org.fentanylsolutions.uraltezauber.common.entity.EntitySpiritHorse;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpiritWolf;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityThunderbolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityTornado;
@@ -234,6 +235,10 @@ public class CommonProxy {
     public void spawnSpiritWolfAppearance(EntitySpiritWolf wolf) {}
 
     public void spawnSpiritWolfAmbientParticle(EntitySpiritWolf wolf) {}
+
+    public void spawnSpiritHorseAppearance(EntitySpiritHorse horse) {}
+
+    public void spawnSpiritHorseAmbientParticle(EntitySpiritHorse horse) {}
 
     public void spawnFrostSigilAmbientParticle(EntityFrostSigil sigil) {}
 

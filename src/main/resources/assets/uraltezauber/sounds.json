@@ -1048,5 +1048,17 @@
     "sounds": [
       "uraltezauber:glide_end"
     ]
+  },
+  "spell.summon_spirit_horse": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:conjure_large"
+    ]
+  },
+  "entity.spirit_horse.vanish": {
+    "category": "neutral",
+    "sounds": [
+      "uraltezauber:conjure_large"
+    ]
   }
 }

@@ -36,7 +36,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     public static final String IDENTIFIER = UralteZauber.MODID + ":player_data";
 
     static final String NBT_KEY = "UralteZauberPlayer";
-    public static final int DATA_VERSION = 6;
+    public static final int DATA_VERSION = 7;
     static final int RECENT_SPELL_LIMIT = 5;
     static final int ALLY_LIMIT = 1024;
     static final int SOULBOUND_TARGET_LIMIT = 1024;
@@ -49,6 +49,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private static final int SPIRIT_WOLF_DATA_VERSION = 4;
     private static final int CLAIRVOYANCE_DATA_VERSION = 5;
     private static final int SOULBINDING_DATA_VERSION = 6;
+    private static final int SPIRIT_HORSE_DATA_VERSION = 7;
     private static final String VERSION_KEY = "version";
     private static final String DISCOVERED_KEY = "discovered";
     private static final String ALLIES_KEY = "allies";
@@ -67,6 +68,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private static final String DESTINATION_Y_KEY = "y";
     private static final String DESTINATION_Z_KEY = "z";
     private static final String ACTIVE_SPIRIT_WOLF_KEY = "activeSpiritWolf";
+    private static final String ACTIVE_SPIRIT_HORSE_KEY = "activeSpiritHorse";
     private static final String CLAIRVOYANCE_TARGET_KEY = "clairvoyanceTarget";
     private static final String SOULBOUND_TARGETS_KEY = "soulboundTargets";
 
@@ -84,6 +86,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private int transportationCountdown;
     private int activeShieldId = -1;
     private UUID activeSpiritWolfId;
+    private UUID activeSpiritHorseId;
     private ClairvoyanceTarget clairvoyanceTarget;
 
     public static void register(EntityPlayer player) {
@@ -367,6 +370,24 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         return Objects.equals(activeSpiritWolfId, wolfId) && setActiveSpiritWolfId(null);
     }
 
+    /** Returns the one spirit horse currently assigned to this player, or {@code null}. */
+    public UUID getActiveSpiritHorseId() {
+        return activeSpiritHorseId;
+    }
+
+    public boolean setActiveSpiritHorseId(UUID horseId) {
+        boolean changed = !Objects.equals(activeSpiritHorseId, horseId);
+        activeSpiritHorseId = horseId;
+        syncIfChanged(changed);
+        return changed;
+    }
+
+    /** Clears the active reference only when it still points at this horse. */
+    public boolean clearActiveSpiritHorseId(UUID horseId) {
+        Objects.requireNonNull(horseId, "horseId");
+        return Objects.equals(activeSpiritHorseId, horseId) && setActiveSpiritHorseId(null);
+    }
+
     public ClairvoyanceTarget getClairvoyanceTarget() {
         return clairvoyanceTarget;
     }
@@ -466,6 +487,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         transportationDestinations.addAll(source.transportationDestinations);
         highestTierReached = source.highestTierReached;
         activeSpiritWolfId = source.activeSpiritWolfId;
+        activeSpiritHorseId = source.activeSpiritHorseId;
         clairvoyanceTarget = source.clairvoyanceTarget;
     }
 
@@ -495,6 +517,12 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
             wolf.setLong(UUID_MOST_KEY, activeSpiritWolfId.getMostSignificantBits());
             wolf.setLong(UUID_LEAST_KEY, activeSpiritWolfId.getLeastSignificantBits());
             data.setTag(ACTIVE_SPIRIT_WOLF_KEY, wolf);
+        }
+        if (activeSpiritHorseId != null) {
+            NBTTagCompound horse = new NBTTagCompound();
+            horse.setLong(UUID_MOST_KEY, activeSpiritHorseId.getMostSignificantBits());
+            horse.setLong(UUID_LEAST_KEY, activeSpiritHorseId.getLeastSignificantBits());
+            data.setTag(ACTIVE_SPIRIT_HORSE_KEY, horse);
         }
         if (clairvoyanceTarget != null) {
             NBTTagCompound target = new NBTTagCompound();
@@ -546,6 +574,13 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
                 activeSpiritWolfId = wolfId;
             }
         }
+        if (version >= SPIRIT_HORSE_DATA_VERSION && data.hasKey(ACTIVE_SPIRIT_HORSE_KEY, NBT.TAG_COMPOUND)) {
+            NBTTagCompound horse = data.getCompoundTag(ACTIVE_SPIRIT_HORSE_KEY);
+            UUID horseId = new UUID(horse.getLong(UUID_MOST_KEY), horse.getLong(UUID_LEAST_KEY));
+            if (horseId.getMostSignificantBits() != 0 || horseId.getLeastSignificantBits() != 0) {
+                activeSpiritHorseId = horseId;
+            }
+        }
         if (version >= CLAIRVOYANCE_DATA_VERSION && data.hasKey(CLAIRVOYANCE_TARGET_KEY, NBT.TAG_COMPOUND)) {
             NBTTagCompound target = data.getCompoundTag(CLAIRVOYANCE_TARGET_KEY);
             int x = target.getInteger(DESTINATION_X_KEY);
@@ -587,6 +622,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         transportationCountdown = 0;
         activeShieldId = -1;
         activeSpiritWolfId = null;
+        activeSpiritHorseId = null;
         clairvoyanceTarget = null;
     }
 

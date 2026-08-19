@@ -112,6 +112,7 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderRingOfFire;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSigil;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSkeletonMinion;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSnowGolemMinion;
+import org.fentanylsolutions.uraltezauber.client.render.RenderSpiritHorse;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSpiritWolf;
 import org.fentanylsolutions.uraltezauber.client.render.RenderZombieMinion;
 import org.fentanylsolutions.uraltezauber.client.render.ShadowWardRenderHandler;
@@ -164,6 +165,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntitySnowGolemMinion;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySparkBomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpellSnowball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpellWitherSkull;
+import org.fentanylsolutions.uraltezauber.common.entity.EntitySpiritHorse;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpiritWolf;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityThunderbolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityTornado;
@@ -348,6 +350,7 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntityForceArrow.class, new RenderForceArrow());
         RenderingRegistry.registerEntityRenderingHandler(EntitySnowGolemMinion.class, new RenderSnowGolemMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntitySpiritWolf.class, new RenderSpiritWolf());
+        RenderingRegistry.registerEntityRenderingHandler(EntitySpiritHorse.class, new RenderSpiritHorse());
         RenderingRegistry.registerEntityRenderingHandler(EntityBlazeMinion.class, new RenderBlazeMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntityBlazeMinionFireball.class, new RenderFireball(0.5F));
         RenderingRegistry.registerEntityRenderingHandler(EntityRingOfFire.class, new RenderRingOfFire());
@@ -545,6 +548,16 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void spawnSpiritWolfAmbientParticle(EntitySpiritWolf wolf) {
         MinionEffects.spawnSpiritWolfAmbient(wolf);
+    }
+
+    @Override
+    public void spawnSpiritHorseAppearance(EntitySpiritHorse horse) {
+        MinionEffects.spawnSpiritHorseAppearance(horse);
+    }
+
+    @Override
+    public void spawnSpiritHorseAmbientParticle(EntitySpiritHorse horse) {
+        MinionEffects.spawnSpiritHorseAmbient(horse);
     }
 
     @Override

@@ -101,6 +101,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.WATER_BREATHING, new WaterBreathingBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.TORNADO, new TornadoBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.GLIDE, new GlideBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.SUMMON_SPIRIT_HORSE, new SummonSpiritHorseBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

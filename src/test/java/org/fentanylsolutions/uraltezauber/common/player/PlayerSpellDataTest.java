@@ -168,6 +168,35 @@ public class PlayerSpellDataTest {
     }
 
     @Test
+    public void activeSpiritHorseIsOneSparseConditionalReference() {
+        UUID firstHorse = UUID.fromString("c13d41ca-2ee2-445d-bf80-1e7081de1105");
+        UUID otherHorse = UUID.fromString("b4927754-da70-4464-9ba2-12de127e1663");
+        PlayerSpellData original = new PlayerSpellData();
+
+        assertNull(original.getActiveSpiritHorseId());
+        assertTrue(original.setActiveSpiritHorseId(firstHorse));
+        assertFalse(original.setActiveSpiritHorseId(firstHorse));
+        assertFalse(original.clearActiveSpiritHorseId(otherHorse));
+
+        NBTTagCompound persisted = original.writePersistentData();
+        assertTrue(persisted.hasKey("activeSpiritHorse", NBT.TAG_COMPOUND));
+
+        PlayerSpellData decoded = new PlayerSpellData();
+        decoded.readPersistentData(persisted, snapshot(2));
+        assertEquals(firstHorse, decoded.getActiveSpiritHorseId());
+        assertTrue(decoded.clearActiveSpiritHorseId(firstHorse));
+        assertNull(decoded.getActiveSpiritHorseId());
+        assertFalse(
+            decoded.writePersistentData()
+                .hasKey("activeSpiritHorse"));
+
+        persisted.setInteger("version", 6);
+        PlayerSpellData versionSix = new PlayerSpellData();
+        versionSix.readPersistentData(persisted, snapshot(2));
+        assertNull(versionSix.getActiveSpiritHorseId());
+    }
+
+    @Test
     public void versionThreeTransportationDataSurvivesSpiritWolfMigration() {
         NBTTagCompound input = new NBTTagCompound();
         input.setInteger("version", 3);
@@ -279,7 +308,9 @@ public class PlayerSpellDataTest {
         sync.setInteger("activeTicks", 20);
         source.readSyncData(sync, snapshot(2));
         UUID spiritWolf = UUID.fromString("b7802eb8-4a88-481e-9fb2-75924c2bb0be");
+        UUID spiritHorse = UUID.fromString("c13d41ca-2ee2-445d-bf80-1e7081de1105");
         source.setActiveSpiritWolfId(spiritWolf);
+        source.setActiveSpiritHorseId(spiritHorse);
         source.tick();
 
         PlayerSpellData clone = new PlayerSpellData();
@@ -293,6 +324,7 @@ public class PlayerSpellDataTest {
         assertEquals(0, clone.getActiveTicks());
         assertEquals(0, clone.getScrollCooldown());
         assertEquals(spiritWolf, clone.getActiveSpiritWolfId());
+        assertEquals(spiritHorse, clone.getActiveSpiritHorseId());
     }
 
     @Test

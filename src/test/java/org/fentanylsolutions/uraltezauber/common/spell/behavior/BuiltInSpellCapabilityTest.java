@@ -51,6 +51,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.SHIELD,
             SpellIds.SHADOW_WARD,
             SpellIds.GLIDE,
+            SpellIds.SUMMON_SPIRIT_HORSE,
             SpellIds.REPLENISH_HUNGER));
     private static final Set<ResourceLocation> DISPENSER_UNSUPPORTED = new HashSet<>(
         Arrays.asList(
@@ -76,6 +77,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.SHIELD,
             SpellIds.SHADOW_WARD,
             SpellIds.GLIDE,
+            SpellIds.SUMMON_SPIRIT_HORSE,
             SpellIds.REPLENISH_HUNGER));
     private static final Set<ResourceLocation> NPC_UNSUPPORTED = new HashSet<>(
         Arrays.asList(
@@ -105,6 +107,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.SHIELD,
             SpellIds.SHADOW_WARD,
             SpellIds.GLIDE,
+            SpellIds.SUMMON_SPIRIT_HORSE,
             SpellIds.REPLENISH_HUNGER,
             SpellIds.HEAL_ALLY));
 
@@ -231,6 +234,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.WATER_BREATHING, new WaterBreathingBehavior());
         behaviors.put(SpellIds.TORNADO, new TornadoBehavior());
         behaviors.put(SpellIds.GLIDE, new GlideBehavior());
+        behaviors.put(SpellIds.SUMMON_SPIRIT_HORSE, new SummonSpiritHorseBehavior());
         return behaviors;
     }
 

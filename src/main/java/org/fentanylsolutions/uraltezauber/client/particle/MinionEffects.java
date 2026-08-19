@@ -8,6 +8,7 @@ import net.minecraft.world.World;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityIceWraith;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningWraith;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySnowGolemMinion;
+import org.fentanylsolutions.uraltezauber.common.entity.EntitySpiritHorse;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySpiritWolf;
 
 import cpw.mods.fml.relauncher.Side;
@@ -188,6 +189,44 @@ public final class MinionEffects {
         double x = wolf.posX + (world.rand.nextFloat() - 0.5) * wolf.width;
         double y = wolf.posY + wolf.height * world.rand.nextFloat() + 0.2;
         double z = wolf.posZ + (world.rand.nextFloat() - 0.5) * wolf.width;
+        Minecraft.getMinecraft().effectRenderer.addEffect(new EntitySpiritDustFX(world, x, y, z));
+    }
+
+    public static void spawnSpiritHorseAppearance(EntitySpiritHorse horse) {
+        IIcon[] sparkleIcons = MagicMissileEffects.sparkleIcons();
+        if (sparkleIcons[0] == null) {
+            return;
+        }
+        World world = horse.worldObj;
+        for (int index = 0; index < 15; index++) {
+            double x = horse.posX + (world.rand.nextFloat() - 0.5) * horse.width;
+            double y = horse.posY + horse.height * world.rand.nextFloat() + 0.2;
+            double z = horse.posZ + (world.rand.nextFloat() - 0.5) * horse.width;
+            Minecraft.getMinecraft().effectRenderer.addEffect(
+                new EntityMagicSparkleFX(
+                    world,
+                    x,
+                    y,
+                    z,
+                    0,
+                    0,
+                    0,
+                    48 + world.rand.nextInt(13),
+                    sparkleIcons,
+                    0.8F,
+                    0.8F,
+                    1,
+                    0.8F,
+                    0.8F,
+                    1));
+        }
+    }
+
+    public static void spawnSpiritHorseAmbient(EntitySpiritHorse horse) {
+        World world = horse.worldObj;
+        double x = horse.posX + (world.rand.nextFloat() - 0.5) * horse.width;
+        double y = horse.posY + horse.height * world.rand.nextFloat() + 0.2;
+        double z = horse.posZ + (world.rand.nextFloat() - 0.5) * horse.width;
         Minecraft.getMinecraft().effectRenderer.addEffect(new EntitySpiritDustFX(world, x, y, z));
     }
 
