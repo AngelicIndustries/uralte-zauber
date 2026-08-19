@@ -31,6 +31,7 @@ public final class BuiltInSpellProperties {
     public static final SpellPropertyKey<Double> REPULSION_VELOCITY = nonNegativeDouble("repulsion_velocity");
     public static final SpellPropertyKey<Double> ACCELERATION = nonNegativeDouble("acceleration");
     public static final SpellPropertyKey<Double> SPEED = nonNegativeDouble("speed");
+    public static final SpellPropertyKey<Double> FALL_SPEED = nonNegativeDouble("fall_speed");
     public static final SpellPropertyKey<Double> UPWARD_ACCELERATION = nonNegativeDouble("upward_acceleration");
     public static final SpellPropertyKey<Integer> BURN_DURATION = nonNegativeInteger("burn_duration");
     public static final SpellPropertyKey<Integer> EFFECT_DURATION = nonNegativeInteger("effect_duration");
@@ -92,6 +93,7 @@ public final class BuiltInSpellProperties {
         registry.register(REPULSION_VELOCITY);
         registry.register(ACCELERATION);
         registry.register(SPEED);
+        registry.register(FALL_SPEED);
         registry.register(UPWARD_ACCELERATION);
         registry.register(BURN_DURATION);
         registry.register(EFFECT_DURATION);

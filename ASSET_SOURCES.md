@@ -182,6 +182,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/gui/potion_icons/curse_of_soulbinding.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/curse_of_soulbinding.png` | Redux mob-effect icon mapped to the 1.7 potion-icon path; SHA-256 `cb799ddf6bf45ba4a116ea2db46762e6999236c0914666b0be02cfb5794e3839` |
 | `textures/spells/water_breathing.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/water_breathing.png` | Namespace/path only; SHA-256 `8fbcb855cd3561ae9e52435be20a3f524f0cef3389178c40fe11e92945556715` |
 | `textures/spells/tornado.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/tornado.png` | Namespace/path only; SHA-256 `f95eafc6aa6de6723eb8bf1881f6d732c4511f8f533981c2c6f27764a5c68f07` |
+| `textures/spells/glide.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/glide.png` | Namespace/path only; SHA-256 `34ef565f4e460c464d98b2f47666be6e8e4a638d144e349e3277769fa1d1bb22` |
 | `textures/entity/decay/decay_0.png` through `textures/entity/decay/decay_9.png` | Matching files under `common/src/main/resources/assets/ebwizardry/textures/entity/decay/` | Namespace/path only; SHA-256 values `51849486556f49b8fec5fbe55cda86b19638f39f8668242476c1d2c6e09c4e97`, `0df0ad5e6d8ff493e734d438fde22bede4f905c52857dff56966b68f7451e3c7`, `fb1cacd205285ed5f7e17c566b8d0f6fac0971122a41972517a81c77f0a01a8a`, `a93132fed28d2a7c8482d7745c245838fd41c97b685a3ed011459005c11877a4`, `a0f13211d68ba66fd3749454b63d2954a7befd30bdb42082a46424412adf86e6`, `4c8b50f375b151b8b66b262615fd10343b13d83c618a49fe473ef207e491300c`, `babb78d0be6fe414cacd9a2f0298735c0f40025d1e7c85870726c7664b110916`, `708953692a2ba4ef1df427e46fdd80da55051630d6e8f4dcb01c53633ae977e1`, `4bf746b932d54f4a9f1d58bfaa2530fcc13f7e493f3b616cb50bca2cf4046d5f`, and `08b27f4f7bf96c7796ba5d15843c5ca4aff630d52bed33df20a037ff335e9f4d` |
 | `textures/spells/ring_of_fire.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/ring_of_fire.png` | Namespace/path only; SHA-256 `0cb2e1b2150530c1413186d7d0c3a972dd543abae230f84c828e9c19dbbb6d8e` |
 | `textures/spells/detonate.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/detonate.png` | Namespace/path only; SHA-256 `2b7f3f4a770fe3d383f8b994864fcf2faebd70c3faf5c4e85dce2671835b67e6` |
@@ -226,6 +227,18 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `sounds/effect1.ogg`, `sounds/effect2.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/effect1.ogg`, `common/src/main/resources/assets/ebwizardry/sounds/effect2.ogg` | Namespace/path only |
 | `sounds/combust.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/combust.ogg` | Namespace/path only |
 | `sounds/force.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/force.ogg` | Namespace/path only; SHA-256 `b49461171b277343a086e90a8bb597d67efac0956017878444f649c7b15b1d93` |
+
+## Minecraft 1.12 compatibility sounds
+
+Source: Minecraft Java Edition 1.12 asset index
+
+The official Glide spell references sounds introduced after Minecraft 1.7.
+These compatibility copies preserve that sound design on the older runtime.
+
+| Uralte Zauber path | Upstream asset | Changes |
+| --- | --- | --- |
+| `sounds/glide_loop.ogg` | `minecraft/sounds/item/elytra/elytra_loop.ogg` (SHA-1 `90d599a1760137a7c4d7a52c77f5c65c02f137d4`) | Downmixed from stereo 48 kHz to positional mono 44.1 kHz Ogg Vorbis; SHA-256 `29faeaf22c3d398fae47ddec4e774f0e1e9580745ba4bcd5782a89e63db11ed6` |
+| `sounds/glide_end.ogg` | `minecraft/sounds/ui/toast/out.ogg` (SHA-1 `167a4f93c12d2d03d9ce266b8cb67065281bd218`) | Downmixed from stereo 48 kHz to positional mono 44.1 kHz Ogg Vorbis; SHA-256 `3339623486387b1c589aceb43f15b8d13767d1e3f5740edf67066e7169b32572` |
 
 ## Electroblob's Wizardry 1.12 placeholders
 

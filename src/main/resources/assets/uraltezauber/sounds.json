@@ -1024,5 +1024,29 @@
     "sounds": [
       "uraltezauber:wind"
     ]
+  },
+  "spell.glide.start": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "uraltezauber:glide_loop",
+        "volume": 0.6
+      }
+    ]
+  },
+  "spell.glide.loop": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "uraltezauber:glide_loop",
+        "volume": 0.6
+      }
+    ]
+  },
+  "spell.glide.end": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:glide_end"
+    ]
   }
 }

@@ -50,6 +50,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.CURSE_OF_SOULBINDING,
             SpellIds.SHIELD,
             SpellIds.SHADOW_WARD,
+            SpellIds.GLIDE,
             SpellIds.REPLENISH_HUNGER));
     private static final Set<ResourceLocation> DISPENSER_UNSUPPORTED = new HashSet<>(
         Arrays.asList(
@@ -74,6 +75,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.CURSE_OF_SOULBINDING,
             SpellIds.SHIELD,
             SpellIds.SHADOW_WARD,
+            SpellIds.GLIDE,
             SpellIds.REPLENISH_HUNGER));
     private static final Set<ResourceLocation> NPC_UNSUPPORTED = new HashSet<>(
         Arrays.asList(
@@ -102,6 +104,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.WATER_BREATHING,
             SpellIds.SHIELD,
             SpellIds.SHADOW_WARD,
+            SpellIds.GLIDE,
             SpellIds.REPLENISH_HUNGER,
             SpellIds.HEAL_ALLY));
 
@@ -227,6 +230,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.CURSE_OF_SOULBINDING, new CurseOfSoulbindingBehavior());
         behaviors.put(SpellIds.WATER_BREATHING, new WaterBreathingBehavior());
         behaviors.put(SpellIds.TORNADO, new TornadoBehavior());
+        behaviors.put(SpellIds.GLIDE, new GlideBehavior());
         return behaviors;
     }
 

@@ -48,6 +48,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.FlamingAxeEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.ForceArrowEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FrostAxeEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FrostRayEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.GlideEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HealEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.HomingSparkEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.IceChargeEffects;
@@ -218,6 +219,7 @@ public class ClientProxy extends CommonProxy {
         WandControls.init();
         WandHud.init();
         ContinuousSpellSounds.init();
+        GlideEffects.init();
         WandChargeEffects.init();
         WandCastingDiagnostics.init();
         WandCrystalMaskTexture.init();

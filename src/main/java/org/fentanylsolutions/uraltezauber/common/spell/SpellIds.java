@@ -104,6 +104,7 @@ public final class SpellIds {
     public static final ResourceLocation CURSE_OF_SOULBINDING = id("curse_of_soulbinding");
     public static final ResourceLocation WATER_BREATHING = id("water_breathing");
     public static final ResourceLocation TORNADO = id("tornado");
+    public static final ResourceLocation GLIDE = id("glide");
     public static final ResourceLocation NONE = WandData.EMPTY_SPELL;
 
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");
