@@ -1004,5 +1004,11 @@
       "minecraft:mob/wither/hurt3",
       "minecraft:mob/wither/hurt4"
     ]
+  },
+  "spell.water_breathing": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:buff"
+    ]
   }
 }

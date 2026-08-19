@@ -99,6 +99,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.INVOKE_WEATHER,
             SpellIds.MIND_CONTROL,
             SpellIds.CURSE_OF_SOULBINDING,
+            SpellIds.WATER_BREATHING,
             SpellIds.SHIELD,
             SpellIds.SHADOW_WARD,
             SpellIds.REPLENISH_HUNGER,
@@ -224,6 +225,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.SHADOW_WARD, new ShadowWardBehavior());
         behaviors.put(SpellIds.DECAY, new DecayBehavior());
         behaviors.put(SpellIds.CURSE_OF_SOULBINDING, new CurseOfSoulbindingBehavior());
+        behaviors.put(SpellIds.WATER_BREATHING, new WaterBreathingBehavior());
         return behaviors;
     }
 
