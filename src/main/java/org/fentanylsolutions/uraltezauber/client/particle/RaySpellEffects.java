@@ -101,6 +101,8 @@ public final class RaySpellEffects {
             PoisonEffects.spawn(origin, direction, distance);
         } else if (SpellIds.BUBBLE.equals(effectId)) {
             BubbleEffects.spawn(origin, direction, distance);
+        } else if (SpellIds.SLIME.equals(effectId)) {
+            SlimeEffects.spawn(origin, direction, distance);
         } else if (SpellIds.WHIRLWIND.equals(effectId)) {
             WhirlwindEffects.spawn(origin, direction, distance);
         } else if ((SpellIds.FREEZE.equals(effectId) || SpellIds.ICE_STATUE.equals(effectId))

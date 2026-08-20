@@ -52,6 +52,7 @@ public final class ModEntities {
     private static final int TORNADO_ID = 41;
     private static final int SPIRIT_HORSE_ID = 42;
     private static final int SPIDER_MINION_ID = 43;
+    private static final int MAGIC_SLIME_ID = 44;
 
     public static void register() {
         EntityRegistry.registerModEntity(
@@ -348,6 +349,8 @@ public final class ModEntities {
             80,
             3,
             false);
+        EntityRegistry
+            .registerModEntity(EntityMagicSlime.class, "magic_slime", MAGIC_SLIME_ID, UralteZauber.MODID, 80, 3, false);
     }
 
     private ModEntities() {}

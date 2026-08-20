@@ -6,9 +6,11 @@ import java.util.UUID;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
+import net.minecraft.client.model.ModelSlime;
 import net.minecraft.client.renderer.entity.RenderArrow;
 import net.minecraft.client.renderer.entity.RenderCaveSpider;
 import net.minecraft.client.renderer.entity.RenderFireball;
+import net.minecraft.client.renderer.entity.RenderSlime;
 import net.minecraft.client.renderer.entity.RenderSnowball;
 import net.minecraft.client.renderer.tileentity.RenderWitherSkull;
 import net.minecraft.entity.Entity;
@@ -154,6 +156,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningWraith;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicSlime;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityPocketFurnace;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityPocketWorkbench;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityPoisonBomb;
@@ -354,6 +357,9 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntitySpiritWolf.class, new RenderSpiritWolf());
         RenderingRegistry.registerEntityRenderingHandler(EntitySpiritHorse.class, new RenderSpiritHorse());
         RenderingRegistry.registerEntityRenderingHandler(EntitySpiderMinion.class, new RenderCaveSpider());
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityMagicSlime.class,
+            new RenderSlime(new ModelSlime(16), new ModelSlime(0), 0.25F));
         RenderingRegistry.registerEntityRenderingHandler(EntityBlazeMinion.class, new RenderBlazeMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntityBlazeMinionFireball.class, new RenderFireball(0.5F));
         RenderingRegistry.registerEntityRenderingHandler(EntityRingOfFire.class, new RenderRingOfFire());

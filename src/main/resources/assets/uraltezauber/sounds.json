@@ -1066,5 +1066,44 @@
     "sounds": [
       "minecraft:random/fizz"
     ]
+  },
+  "spell.slime.shoot": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:ice"
+    ]
+  },
+  "spell.slime.squelch": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "minecraft:mob/slime/attack1",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/slime/attack2",
+        "pitch": 0.5
+      }
+    ]
+  },
+  "entity.magic_slime.attack": {
+    "category": "hostile",
+    "sounds": [
+      "minecraft:mob/slime/attack1",
+      "minecraft:mob/slime/attack2"
+    ]
+  },
+  "entity.magic_slime.explode": {
+    "category": "hostile",
+    "sounds": [
+      "minecraft:fireworks/blast_far1"
+    ]
+  },
+  "entity.magic_slime.splat": {
+    "category": "hostile",
+    "sounds": [
+      "minecraft:mob/slime/attack1",
+      "minecraft:mob/slime/attack2"
+    ]
   }
 }
