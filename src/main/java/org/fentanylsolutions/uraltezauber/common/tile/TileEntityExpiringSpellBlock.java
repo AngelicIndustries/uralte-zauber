@@ -96,8 +96,13 @@ public class TileEntityExpiringSpellBlock extends TileEntity {
             return;
         }
         if (!initialized || isExpiredAt(worldObj.getTotalWorldTime())) {
-            worldObj.setBlockToAir(xCoord, yCoord, zCoord);
+            removeExpiredBlock();
         }
+    }
+
+    /** Removes this temporary block once its saved lifetime has elapsed. */
+    protected void removeExpiredBlock() {
+        worldObj.setBlockToAir(xCoord, yCoord, zCoord);
     }
 
     @Override

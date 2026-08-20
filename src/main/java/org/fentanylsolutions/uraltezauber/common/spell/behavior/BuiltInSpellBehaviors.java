@@ -104,6 +104,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.SUMMON_SPIRIT_HORSE, new SummonSpiritHorseBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.SPIDER_SWARM, new SpiderSwarmBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.SLIME, new SlimeBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.COBWEBS, new CobwebsBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

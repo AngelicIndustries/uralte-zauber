@@ -7,6 +7,7 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 
+import org.fentanylsolutions.uraltezauber.common.block.ModBlocks;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellProtections;
 
 /** The persistent extinguishing, flame-particle, and contact-smelting portion of Fireskin. */
@@ -71,8 +72,11 @@ public final class PotionFireskin extends PotionMagicEffect {
         return removed;
     }
 
-    private static boolean isSmeltableOnContact(Block block) {
-        return block == Blocks.web || block == Blocks.snow_layer || block == Blocks.snow || block == Blocks.ice;
+    static boolean isSmeltableOnContact(Block block) {
+        return block == Blocks.web || block == ModBlocks.VANISHING_COBWEB
+            || block == Blocks.snow_layer
+            || block == Blocks.snow
+            || block == Blocks.ice;
     }
 
     private static boolean smeltBlock(World world, int x, int y, int z, Block block) {

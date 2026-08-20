@@ -1105,5 +1105,11 @@
       "minecraft:mob/slime/attack1",
       "minecraft:mob/slime/attack2"
     ]
+  },
+  "spell.cobwebs": {
+    "category": "player",
+    "sounds": [
+      "minecraft:random/fizz"
+    ]
   }
 }
