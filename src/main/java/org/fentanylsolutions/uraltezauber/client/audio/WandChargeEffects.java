@@ -10,6 +10,7 @@ import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -44,6 +45,16 @@ public final class WandChargeEffects {
         if (!active) {
             this.spellId = null;
             this.chargeTicks = 0;
+            if (SpellIds.NONE.equals(spellId)) {
+                // NONE is the server's explicit rejection state. In
+                // particular, a client that was one cooldown tick ahead must
+                // leave the use pose immediately instead of latching it until
+                // the mouse button is released.
+                awaitingRelease = false;
+                awaitingReleaseSpellId = null;
+                clearLocalWandUse();
+                return;
+            }
             Minecraft minecraft = Minecraft.getMinecraft();
             EntityPlayer player = minecraft.thePlayer;
             ItemStack held = activeWand(player);

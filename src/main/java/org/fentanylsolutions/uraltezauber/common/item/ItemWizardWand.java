@@ -58,6 +58,17 @@ abstract class ItemWizardWand extends Item implements WandItem {
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
         boolean usesLifecycle = SpellCasting.usesHeldWandLifecycle(stack);
         if (world.isRemote) {
+            int slotCount = getSpellSlotCount(stack);
+            int remainingCooldown = slotCount > 0 ? WandData.getSelectedCooldown(stack, slotCount) : 0;
+            if (!shouldBeginClientUse(player.capabilities.isCreativeMode, remainingCooldown)) {
+                // The cooldown is already synchronized on the wand. Do not
+                // briefly enter item-use state while waiting for the server to
+                // reject a cast, otherwise the first-person wand pose bobs on
+                // every press (and repeatedly while use is held). Returning an
+                // equivalent copy here would also make Backhand reset its
+                // equipped progress, producing a different bob of its own.
+                return stack;
+            }
             // Official 1.12 sets the wand active after every successful cast,
             // including instant spells. Starting immediately on the client
             // gives those spells their casting pose without network latency.
@@ -68,6 +79,10 @@ abstract class ItemWizardWand extends Item implements WandItem {
         // the other hand too. An equivalent copy supplies the missing SUCCESS
         // result without mutating persistent wand data.
         return !usesLifecycle ? PlayerHandCompat.markClientInteraction(stack, world.isRemote) : stack;
+    }
+
+    static boolean shouldBeginClientUse(boolean creativeMode, int remainingCooldown) {
+        return creativeMode || remainingCooldown <= 0;
     }
 
     @Override
