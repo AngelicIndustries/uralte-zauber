@@ -35,6 +35,8 @@ public final class BuiltInSpellProperties {
     public static final SpellPropertyKey<Double> UPWARD_ACCELERATION = nonNegativeDouble("upward_acceleration");
     public static final SpellPropertyKey<Integer> BURN_DURATION = nonNegativeInteger("burn_duration");
     public static final SpellPropertyKey<Integer> EFFECT_DURATION = nonNegativeInteger("effect_duration");
+    public static final SpellPropertyKey<Integer> MINIMUM_EFFECT_DURATION = nonNegativeInteger(
+        "minimum_effect_duration");
     public static final SpellPropertyKey<Integer> DURATION = nonNegativeInteger("duration");
     public static final SpellPropertyKey<Integer> DAMAGE_INTERVAL = positiveInteger("damage_interval");
     public static final SpellPropertyKey<Integer> EFFECT_STRENGTH = nonNegativeInteger("effect_strength");
@@ -97,6 +99,7 @@ public final class BuiltInSpellProperties {
         registry.register(UPWARD_ACCELERATION);
         registry.register(BURN_DURATION);
         registry.register(EFFECT_DURATION);
+        registry.register(MINIMUM_EFFECT_DURATION);
         registry.register(DURATION);
         registry.register(DAMAGE_INTERVAL);
         registry.register(EFFECT_STRENGTH);

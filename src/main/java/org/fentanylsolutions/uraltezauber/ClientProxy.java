@@ -124,6 +124,7 @@ import org.fentanylsolutions.uraltezauber.client.render.SixthSenseOverlay;
 import org.fentanylsolutions.uraltezauber.client.render.SpectralItemEffects;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenchRenderer;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityMagicLightRenderer;
+import org.fentanylsolutions.uraltezauber.client.render.TileEntityPetrifiedStatueRenderer;
 import org.fentanylsolutions.uraltezauber.client.render.TransportationMarkers;
 import org.fentanylsolutions.uraltezauber.client.render.WandCastingDiagnostics;
 import org.fentanylsolutions.uraltezauber.client.render.WandCrystalMaskTexture;
@@ -188,6 +189,7 @@ import org.fentanylsolutions.uraltezauber.common.statue.FrozenEntityState;
 import org.fentanylsolutions.uraltezauber.common.statue.MultipartEntitySupport;
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityArcaneWorkbench;
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityMagicLight;
+import org.fentanylsolutions.uraltezauber.common.tile.TileEntityPetrifiedStatue;
 import org.fentanylsolutions.uraltezauber.common.world.SpellGlyphData;
 import org.fentanylsolutions.uraltezauber.config.ClientConfig;
 
@@ -377,6 +379,8 @@ public class ClientProxy extends CommonProxy {
         ClientRegistry
             .bindTileEntitySpecialRenderer(TileEntityArcaneWorkbench.class, new TileEntityArcaneWorkbenchRenderer());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityMagicLight.class, new TileEntityMagicLightRenderer());
+        ClientRegistry
+            .bindTileEntitySpecialRenderer(TileEntityPetrifiedStatue.class, new TileEntityPetrifiedStatueRenderer());
     }
 
     @Override

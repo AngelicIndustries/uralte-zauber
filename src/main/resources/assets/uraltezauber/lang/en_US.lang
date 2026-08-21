@@ -503,6 +503,9 @@ spell.uraltezauber.slime.desc=Engulfs the target in slime which slows and contin
 entity.uraltezauber.magic_slime.name=Magical Slime
 spell.uraltezauber.cobwebs=Cobwebs
 spell.uraltezauber.cobwebs.desc=Creates cobwebs where you are pointing, which greatly hamper the movement of any creatures caught amongst them. The cobwebs will vanish after 20 seconds or if broken.
+
+spell.uraltezauber.petrify=Petrify
+spell.uraltezauber.petrify.desc=Turns the target to stone until broken out, with a chance for it to break out when it is dark. The target cannot move or act while petrified but is also impervious to all damage.
 potion.uraltezauber.mind_control=Mind Control
 spell.uraltezauber.firebomb.desc=Launches an explosive vial of fire which damages and ignites creatures near its point of impact.
 spell.uraltezauber.fire_sigil.desc=Places a magical fire trap on the ground which damages and sets on fire the creature that triggers it.

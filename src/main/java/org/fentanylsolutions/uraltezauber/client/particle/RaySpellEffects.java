@@ -103,6 +103,8 @@ public final class RaySpellEffects {
             BubbleEffects.spawn(origin, direction, distance);
         } else if (SpellIds.SLIME.equals(effectId)) {
             SlimeEffects.spawn(origin, direction, distance);
+        } else if (SpellIds.PETRIFY.equals(effectId)) {
+            spawnPetrify(minecraft, world, origin, direction, distance);
         } else if (SpellIds.WHIRLWIND.equals(effectId)) {
             WhirlwindEffects.spawn(origin, direction, distance);
         } else if ((SpellIds.FREEZE.equals(effectId) || SpellIds.ICE_STATUE.equals(effectId))
@@ -124,6 +126,38 @@ public final class RaySpellEffects {
             double z = origin.zCoord + position * direction.zCoord
                 + PARTICLE_JITTER * (world.rand.nextDouble() * 2 - 1);
             world.spawnParticle("flame", x, y, z, 0, 0, 0);
+        }
+    }
+
+    private static void spawnPetrify(Minecraft minecraft, World world, Vec3 origin, Vec3 direction, double distance) {
+        if (MagicMissileEffects.sparkleIcons()[0] == null) {
+            return;
+        }
+        for (double position = PARTICLE_SPACING; position <= distance; position += PARTICLE_SPACING) {
+            double x = origin.xCoord + position * direction.xCoord
+                + PARTICLE_JITTER * (world.rand.nextDouble() * 2 - 1);
+            double y = origin.yCoord + position * direction.yCoord
+                + PARTICLE_JITTER * (world.rand.nextDouble() * 2 - 1);
+            double z = origin.zCoord + position * direction.zCoord
+                + PARTICLE_JITTER * (world.rand.nextDouble() * 2 - 1);
+            minecraft.effectRenderer.addEffect(
+                new EntityMagicSparkleFX(
+                    world,
+                    x,
+                    y,
+                    z,
+                    0,
+                    0,
+                    0,
+                    12 + world.rand.nextInt(8),
+                    MagicMissileEffects.sparkleIcons(),
+                    0.2F,
+                    0.2F,
+                    0.2F,
+                    0.2F,
+                    0.2F,
+                    0.2F));
+            minecraft.effectRenderer.addEffect(new EntityDarkMagicFX(world, x, y, z, 0.1F, 0.1F, 0.1F));
         }
     }
 

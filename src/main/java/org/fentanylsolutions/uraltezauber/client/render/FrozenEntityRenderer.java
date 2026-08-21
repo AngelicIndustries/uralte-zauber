@@ -30,6 +30,7 @@ public final class FrozenEntityRenderer {
     private static final ResourceLocation ICE_TEXTURE = new ResourceLocation(
         UralteZauber.MODID,
         "textures/entity/ice_statue_skin.png");
+    private static final ResourceLocation STONE_TEXTURE = new ResourceLocation("textures/blocks/stone.png");
     private static final float MODEL_SCALE = 0.0625F;
     private static final float ICE_ALPHA = 0.76F;
     private static final Set<Class<?>> WARNED_RENDERERS = new HashSet<>();
@@ -92,6 +93,17 @@ public final class FrozenEntityRenderer {
 
     public static boolean render(EntityLivingBase entity, RendererLivingEntity renderer, double x, double y, double z,
         float partialTicks) {
+        return render(entity, renderer, x, y, z, partialTicks, true);
+    }
+
+    /** Draws a captured entity as opaque, tiled vanilla stone for Petrify. */
+    public static boolean renderStone(EntityLivingBase entity, RendererLivingEntity renderer, double x, double y,
+        double z, float partialTicks) {
+        return render(entity, renderer, x, y, z, partialTicks, false);
+    }
+
+    private static boolean render(EntityLivingBase entity, RendererLivingEntity renderer, double x, double y, double z,
+        float partialTicks, boolean ice) {
         GL11.glPushMatrix();
         try {
             RENDER_LIVING_AT.invoke(renderer, entity, x, y, z);
@@ -108,18 +120,30 @@ public final class FrozenEntityRenderer {
             GL11.glEnable(GL12.GL_RESCALE_NORMAL);
             GL11.glEnable(GL11.GL_ALPHA_TEST);
             GL11.glAlphaFunc(GL11.GL_GREATER, 0.01F);
-            GL11.glEnable(GL11.GL_BLEND);
-            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            if (ice) {
+                GL11.glEnable(GL11.GL_BLEND);
+                GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            } else {
+                GL11.glDisable(GL11.GL_BLEND);
+            }
             GL11.glDepthMask(true);
             GL11.glEnable(GL11.GL_CULL_FACE);
             GL11.glScalef(-1, -1, 1);
             PRE_RENDER.invoke(renderer, entity, partialTicks);
             GL11.glTranslatef(0, -1.5F, 0);
 
-            bindIceTexture(mainModel);
+            bindTiledTexture(
+                mainModel,
+                ice ? ICE_TEXTURE : STONE_TEXTURE,
+                ice ? 0.72F : 1,
+                ice ? 0.88F : 1,
+                1,
+                ice ? ICE_ALPHA : 1);
             renderFrozenModel(mainModel, entity, rotationFloat);
-            renderFrozenPasses(renderer, entity, rotationFloat, partialTicks);
-            renderFrostedEquipment(renderer, entity, partialTicks);
+            if (ice) {
+                renderFrozenPasses(renderer, entity, rotationFloat, partialTicks);
+                renderFrostedEquipment(renderer, entity, partialTicks);
+            }
         } catch (ReflectiveOperationException | RuntimeException exception) {
             warnOnce(renderer.getClass(), exception);
             return false;
@@ -134,10 +158,12 @@ public final class FrozenEntityRenderer {
             GL11.glDisable(GL12.GL_RESCALE_NORMAL);
             GL11.glPopMatrix();
         }
-        try {
-            PASS_SPECIAL_RENDER.invoke(renderer, entity, x, y, z);
-        } catch (ReflectiveOperationException | RuntimeException exception) {
-            warnOnce(renderer.getClass(), exception);
+        if (ice) {
+            try {
+                PASS_SPECIAL_RENDER.invoke(renderer, entity, x, y, z);
+            } catch (ReflectiveOperationException | RuntimeException exception) {
+                warnOnce(renderer.getClass(), exception);
+            }
         }
         return true;
     }
@@ -183,7 +209,12 @@ public final class FrozenEntityRenderer {
     }
 
     static void bindIceTexture(ModelBase model) {
-        Minecraft.getMinecraft().renderEngine.bindTexture(ICE_TEXTURE);
+        bindTiledTexture(model, ICE_TEXTURE, 0.72F, 0.88F, 1, ICE_ALPHA);
+    }
+
+    private static void bindTiledTexture(ModelBase model, ResourceLocation texture, float red, float green, float blue,
+        float alpha) {
+        Minecraft.getMinecraft().renderEngine.bindTexture(texture);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL11.GL_REPEAT);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL11.GL_REPEAT);
         GL11.glMatrixMode(GL11.GL_TEXTURE);
@@ -197,7 +228,7 @@ public final class FrozenEntityRenderer {
         }
         GL11.glScalef(width / 16, height / 16, 1);
         GL11.glMatrixMode(GL11.GL_MODELVIEW);
-        GL11.glColor4f(0.72F, 0.88F, 1, ICE_ALPHA);
+        GL11.glColor4f(red, green, blue, alpha);
     }
 
     static void resetTextureMatrix() {
@@ -213,7 +244,7 @@ public final class FrozenEntityRenderer {
 
     private static void warnOnce(Class<?> rendererType, Exception exception) {
         if (WARNED_RENDERERS.add(rendererType)) {
-            UralteZauber.LOG.warn("Unable to apply the carved-ice model pass to {}", rendererType.getName(), exception);
+            UralteZauber.LOG.warn("Unable to apply the statue model pass to {}", rendererType.getName(), exception);
         }
     }
 

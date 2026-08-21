@@ -238,6 +238,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.SPIDER_SWARM, new SpiderSwarmBehavior());
         behaviors.put(SpellIds.SLIME, new SlimeBehavior());
         behaviors.put(SpellIds.COBWEBS, new CobwebsBehavior());
+        behaviors.put(SpellIds.PETRIFY, new PetrifyBehavior());
         return behaviors;
     }
 

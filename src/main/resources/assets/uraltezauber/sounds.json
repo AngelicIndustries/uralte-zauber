@@ -1111,5 +1111,11 @@
     "sounds": [
       "minecraft:random/fizz"
     ]
+  },
+  "spell.petrify": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:magic"
+    ]
   }
 }
