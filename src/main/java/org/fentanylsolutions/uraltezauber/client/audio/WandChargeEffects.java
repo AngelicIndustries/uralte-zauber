@@ -9,6 +9,7 @@ import net.minecraft.util.ResourceLocation;
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 
@@ -33,6 +34,10 @@ public final class WandChargeEffects {
     private ChargeSound sound;
     private boolean awaitingRelease;
     private ResourceLocation awaitingReleaseSpellId;
+    private boolean launchBobTriggered;
+    private boolean launchBobPending;
+    private CastingHand launchBobHand;
+    private int launchBobTick;
 
     public static void init() {
         FMLCommonHandler.instance()
@@ -43,6 +48,14 @@ public final class WandChargeEffects {
     public void setActive(ResourceLocation spellId, int chargeTicks, boolean active) {
         stopSound();
         if (!active) {
+            Minecraft minecraft = Minecraft.getMinecraft();
+            EntityPlayer player = minecraft.thePlayer;
+            ItemStack held = activeWand(player);
+            int elapsed = player == null ? 0 : player.getItemInUseDuration();
+            if (!SpellIds.NONE.equals(spellId) && !launchBobTriggered
+                && shouldQueueLaunchBob(elapsed, chargeTicks, true)) {
+                queueLaunchBob(player, held);
+            }
             this.spellId = null;
             this.chargeTicks = 0;
             if (SpellIds.NONE.equals(spellId)) {
@@ -52,12 +65,10 @@ public final class WandChargeEffects {
                 // the mouse button is released.
                 awaitingRelease = false;
                 awaitingReleaseSpellId = null;
+                clearLaunchBob();
                 clearLocalWandUse();
                 return;
             }
-            Minecraft minecraft = Minecraft.getMinecraft();
-            EntityPlayer player = minecraft.thePlayer;
-            ItemStack held = activeWand(player);
             awaitingRelease = player != null && held != null
                 && held.getItem() instanceof WandItem
                 && player.isUsingItem()
@@ -72,6 +83,8 @@ public final class WandChargeEffects {
 
         awaitingRelease = false;
         awaitingReleaseSpellId = null;
+        launchBobTriggered = false;
+        clearLaunchBob();
         Minecraft minecraft = Minecraft.getMinecraft();
         EntityPlayer player = minecraft.thePlayer;
         ItemStack held = activeWand(player);
@@ -113,6 +126,38 @@ public final class WandChargeEffects {
             && spellId.equals(awaitingReleaseSpellId);
     }
 
+    /**
+     * Backhand normally lowers an item as soon as it enters use state. Charged
+     * wands keep their equipped progress until the actual launch instead.
+     */
+    public boolean shouldSuppressEquipReset(ItemStack renderedStack) {
+        EntityPlayer player = Minecraft.getMinecraft().thePlayer;
+        ItemStack active = player == null ? null : player.getItemInUse();
+        return player != null && player.isUsingItem()
+            && sameItem(active, renderedStack)
+            && SpellCasting.getHeldWandChargeUpTicks(active) > 0;
+    }
+
+    /** Applies a queued launch bob to the ItemRenderer responsible for the casting hand. */
+    public boolean consumeLaunchBob(ItemStack renderedStack) {
+        if (!launchBobPending) {
+            return false;
+        }
+        EntityPlayer player = Minecraft.getMinecraft().thePlayer;
+        if (player == null || player.ticksExisted - launchBobTick > 3) {
+            clearLaunchBob();
+            return false;
+        }
+        ItemStack held = PlayerHandCompat.getItem(player, launchBobHand);
+        CastingHand otherHand = launchBobHand == CastingHand.MAIN_HAND ? CastingHand.OFF_HAND : CastingHand.MAIN_HAND;
+        ItemStack other = PlayerHandCompat.getItem(player, otherHand);
+        if (renderedStack == other || !sameItem(renderedStack, held)) {
+            return false;
+        }
+        clearLaunchBob();
+        return true;
+    }
+
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
@@ -120,6 +165,9 @@ public final class WandChargeEffects {
         }
         Minecraft minecraft = Minecraft.getMinecraft();
         EntityPlayer player = minecraft.thePlayer;
+        if (launchBobPending && (player == null || player.ticksExisted - launchBobTick > 3)) {
+            clearLaunchBob();
+        }
         ItemStack held = activeWand(player);
         if (awaitingRelease) {
             boolean stillHeld = player != null && held != null
@@ -159,8 +207,32 @@ public final class WandChargeEffects {
             return;
         }
         if (player.getItemInUseDuration() >= chargeTicks) {
+            if (!launchBobTriggered && shouldQueueLaunchBob(player.getItemInUseDuration(), chargeTicks, false)) {
+                queueLaunchBob(player, held);
+            }
             stopSound();
         }
+    }
+
+    static boolean shouldQueueLaunchBob(int elapsedTicks, int chargeTicks, boolean serverCompleted) {
+        int tolerance = serverCompleted ? 1 : 0;
+        return chargeTicks > 0 && elapsedTicks >= Math.max(0, chargeTicks - tolerance);
+    }
+
+    private void queueLaunchBob(EntityPlayer player, ItemStack held) {
+        launchBobTriggered = true;
+        if (player == null || held == null) {
+            return;
+        }
+        launchBobHand = PlayerHandCompat.findHand(player, held);
+        launchBobTick = player.ticksExisted;
+        launchBobPending = true;
+    }
+
+    private void clearLaunchBob() {
+        launchBobPending = false;
+        launchBobHand = null;
+        launchBobTick = 0;
     }
 
     private void clearLocalWandUse() {

@@ -245,6 +245,23 @@ public final class SpellCasting {
                 .getChargeUpTicks() > 0;
     }
 
+    /** Returns the configured charge duration of the wand's selected spell. */
+    public static int getHeldWandChargeUpTicks(ItemStack stack) {
+        if (stack == null || !(stack.getItem() instanceof WandItem wand)) {
+            return 0;
+        }
+        int slotCount = wand.getSpellSlotCount(stack);
+        if (slotCount <= 0) {
+            return 0;
+        }
+        ResourceLocation spellId = WandData.getSelectedSpell(stack, slotCount);
+        SpellDefinition definition = SpellDataManager.current()
+            .get(spellId);
+        return definition == null ? 0
+            : ResolvedSpellProfile.resolve(definition, wand.getSpellModifiers(stack))
+                .getChargeUpTicks();
+    }
+
     public static boolean isContinuousScrollCast(ItemStack stack) {
         if (stack == null || !(stack.getItem() instanceof SpellScrollItem scroll)) {
             return false;

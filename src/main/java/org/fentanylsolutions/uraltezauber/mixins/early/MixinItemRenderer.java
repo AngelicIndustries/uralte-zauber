@@ -8,6 +8,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.client.IItemRenderer.ItemRenderType;
 
 import org.fentanylsolutions.uraltezauber.api.item.ConjuredItemData;
+import org.fentanylsolutions.uraltezauber.client.audio.WandChargeEffects;
 import org.fentanylsolutions.uraltezauber.client.render.SpectralItemEffects;
 import org.fentanylsolutions.uraltezauber.client.render.WandCastingAnimations;
 import org.fentanylsolutions.uraltezauber.client.render.WandCastingDiagnostics;
@@ -24,17 +25,30 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 
-/** Prevents a synced conjured-item timer update from lowering the held item every tick. */
+/** Shared first-person item rendering fixes and wand presentation hooks. */
 @Mixin(ItemRenderer.class)
 public abstract class MixinItemRenderer {
 
     @Shadow
     private ItemStack itemToRender;
 
+    @Shadow
+    private float equippedProgress;
+
     @Inject(method = "renderItemInFirstPerson", at = @At("HEAD"), cancellable = true)
     private void uraltezauber$hideHeldItemForHelixPreview(float partialTicks, CallbackInfo callback) {
+        if (WandChargeEffects.INSTANCE.consumeLaunchBob(itemToRender)) {
+            equippedProgress = 0;
+        }
         WandCastingDiagnostics.captureFirstPersonHandFrame(partialTicks, itemToRender);
         if (WandHelixPreview.isEnabled()) {
+            callback.cancel();
+        }
+    }
+
+    @Inject(method = { "resetEquippedProgress", "resetEquippedProgress2" }, at = @At("HEAD"), cancellable = true)
+    private void uraltezauber$delayChargedWandEquipReset(CallbackInfo callback) {
+        if (WandChargeEffects.INSTANCE.shouldSuppressEquipReset(itemToRender)) {
             callback.cancel();
         }
     }

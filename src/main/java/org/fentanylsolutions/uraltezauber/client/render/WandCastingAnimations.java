@@ -35,6 +35,7 @@ public final class WandCastingAnimations {
     private static final float THIRD_PERSON_POINT_ROTATION = 50;
     private static final float THIRD_PERSON_POINT_RAISE = 0.35F;
     private static final float ICON_CENTER = 0.5F;
+    private static final float FIRST_PERSON_MAX_CHARGE_RAISE = 0.1F;
     private static final float FIRST_PERSON_RAY_POSE_X = 0.12F;
     private static final float FIRST_PERSON_RAY_POSE_Y = 0.88F;
     private static final float FIRST_PERSON_RAY_POSE_Z = -0.03125F;
@@ -94,7 +95,11 @@ public final class WandCastingAnimations {
             WandCastingDiagnostics.logSkippedFirstPersonRayTransform(player, renderedStack, type, "NO_ACTIVE_CAST");
             return;
         }
+        float chargeRaise = type == ItemRenderType.EQUIPPED_FIRST_PERSON
+            ? chargeRaise(WandChargeEffects.INSTANCE.progress(player, WandCastingDiagnostics.renderPartialTicks()))
+            : 0;
         if (!pointsWand(cast.action)) {
+            translateScreenUpAfterRotation(0, chargeRaise);
             WandCastingDiagnostics
                 .logSkippedFirstPersonRayTransform(player, renderedStack, type, "ACTION_" + cast.action);
             return;
@@ -111,6 +116,7 @@ public final class WandCastingAnimations {
             if (!ray || !alignFirstPersonRayPose(player, type, cast.hand, rotation)) {
                 rotateIcon(rotation);
             }
+            translateScreenUpAfterRotation(rotation, chargeRaise);
         } else if (type == ItemRenderType.EQUIPPED) {
             float rotation = ray ? bestThirdPersonRayRotation(player, cast.hand)
                 : cast.hand == CastingHand.MAIN_HAND ? -THIRD_PERSON_POINT_ROTATION : THIRD_PERSON_POINT_ROTATION;
@@ -122,6 +128,20 @@ public final class WandCastingAnimations {
             }
         }
         WandCastingDiagnostics.logRenderedWand(player, type, cast.hand, cast.definition.getId());
+    }
+
+    static float chargeRaise(float progress) {
+        float clamped = MathHelper.clamp_float(progress, 0, 1);
+        float eased = clamped * clamped * (3 - 2 * clamped);
+        return FIRST_PERSON_MAX_CHARGE_RAISE * eased;
+    }
+
+    private static void translateScreenUpAfterRotation(float rotationDegrees, float distance) {
+        if (distance <= 0) {
+            return;
+        }
+        double radians = Math.toRadians(rotationDegrees);
+        GL11.glTranslatef((float) Math.sin(radians) * distance, (float) Math.cos(radians) * distance, 0);
     }
 
     /** Keeps the established ray-casting pose fixed while the independently calibrated origin moves over it. */
