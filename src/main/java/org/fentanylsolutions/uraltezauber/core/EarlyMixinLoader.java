@@ -24,6 +24,7 @@ public class EarlyMixinLoader extends FentEarlyMixinLoader {
         List<String> mixins = new ArrayList<>();
         mixins.add("MixinChunk");
         mixins.add("MixinEntityArrow");
+        mixins.add("MixinEntityFrozenCollision");
         mixins.add("MixinEntityIronGolem");
         mixins.add("MixinEntityPlayerInteraction");
         mixins.add("MixinEntitySnowman");

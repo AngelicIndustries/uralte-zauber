@@ -68,6 +68,11 @@ public final class MultipartEntitySupport {
         return owner != null && owner != entity && FrozenEntityState.isFrozen(owner);
     }
 
+    public static boolean isCapturedFrozenPart(Entity entity) {
+        return entity != null && entity.getEntityData()
+            .hasKey(PART_STATE_TAG) && belongsToFrozenOwner(entity);
+    }
+
     public static void captureAndLockParts(EntityLivingBase owner) {
         if (owner == null || owner.worldObj == null) {
             return;

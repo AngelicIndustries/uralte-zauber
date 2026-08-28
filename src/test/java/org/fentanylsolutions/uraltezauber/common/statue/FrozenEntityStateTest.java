@@ -2,6 +2,8 @@ package org.fentanylsolutions.uraltezauber.common.statue;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import net.minecraft.entity.monster.EntityZombie;
@@ -63,6 +65,19 @@ public class FrozenEntityStateTest {
         assertEquals(SNAPSHOT.expiresAt(), decodedSnapshot.expiresAt());
         assertEquals(SNAPSHOT.hitsRemaining(), decodedSnapshot.hitsRemaining());
         assertEquals(SNAPSHOT.x(), decodedSnapshot.x(), 0);
+    }
+
+    @Test
+    public void frozenEntityUsesItsBoundsAsSolidCollisionUntilThawed() {
+        EntityZombie zombie = new EntityZombie((World) null);
+        assertNull(FrozenEntityState.solidCollisionBox(zombie));
+
+        FrozenEntityState.applyClient(zombie, SNAPSHOT);
+
+        assertSame(zombie.boundingBox, FrozenEntityState.solidCollisionBox(zombie));
+
+        FrozenEntityState.applyClient(zombie, FrozenEntityState.Snapshot.THAWED);
+        assertNull(FrozenEntityState.solidCollisionBox(zombie));
     }
 
     @Test

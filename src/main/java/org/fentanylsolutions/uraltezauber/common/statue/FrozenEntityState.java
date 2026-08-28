@@ -8,6 +8,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.AxisAlignedBB;
 
 import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
@@ -90,6 +91,14 @@ public final class FrozenEntityState {
         return validState(entity) != null;
     }
 
+    /** Supplies hard entity collision only while Ice Statue owns the target or multipart hitbox. */
+    public static AxisAlignedBB solidCollisionBox(Entity entity) {
+        if (entity instanceof EntityLivingBase living && isFrozen(living)) {
+            return entity.boundingBox;
+        }
+        return MultipartEntitySupport.isCapturedFrozenPart(entity) ? entity.boundingBox : null;
+    }
+
     public static NBTTagCompound validState(EntityLivingBase entity) {
         if (entity == null) {
             return null;
@@ -151,20 +160,6 @@ public final class FrozenEntityState {
         fullyExtinguish(entity);
         MultipartEntitySupport.captureAndLockParts(entity);
         entity.velocityChanged = true;
-    }
-
-    /** Restores ordinary living-entity pushing while the frozen entity's own update is canceled. */
-    public static void pushNearbyEntities(EntityLivingBase frozen) {
-        if (frozen == null || frozen.worldObj == null || frozen.worldObj.isRemote) {
-            return;
-        }
-        for (Object candidate : frozen.worldObj
-            .getEntitiesWithinAABBExcludingEntity(frozen, frozen.boundingBox.expand(0.2, 0, 0.2))) {
-            if (candidate instanceof Entity other && other.canBePushed()
-                && (!(other instanceof EntityLivingBase living) || !isFrozen(living))) {
-                other.applyEntityCollision(frozen);
-            }
-        }
     }
 
     public static void maintainFrozenEffects(EntityLivingBase entity, NBTTagCompound state) {

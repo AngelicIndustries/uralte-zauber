@@ -47,7 +47,6 @@ public final class FrozenEntityEventHandler {
             return;
         }
         FrozenEntityState.maintainFrozenEffects(owner, state);
-        FrozenEntityState.pushNearbyEntities(owner);
         FrozenEntityState.lock(owner, state);
         event.setCanceled(true);
     }
