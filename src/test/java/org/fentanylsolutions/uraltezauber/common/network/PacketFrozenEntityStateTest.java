@@ -10,6 +10,7 @@ import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.common.statue.FrozenEntityState;
 import org.fentanylsolutions.uraltezauber.common.statue.MultipartEntitySupport;
+import org.fentanylsolutions.uraltezauber.common.statue.StatueMaterial;
 import org.junit.Test;
 
 import io.netty.buffer.ByteBuf;
@@ -88,5 +89,33 @@ public class PacketFrozenEntityStateTest {
         assertEquals(45, decodedPart.yaw(), 0);
         assertEquals(-20, decodedPart.pitch(), 0);
         assertEquals(123, decodedPart.animationTicks());
+    }
+
+    @Test
+    public void roundTripRetainsStoneMaterialWithoutIceLifetimeFields() {
+        EntityZombie zombie = new EntityZombie((World) null);
+        FrozenEntityState.applyClient(
+            zombie,
+            new FrozenEntityState.Snapshot(StatueMaterial.STONE, 0, 0, -1, 3.5, 72, -9.25, 80, -15, 77, 65));
+        PacketFrozenEntityState original = new PacketFrozenEntityState(zombie);
+        ByteBuf buffer = Unpooled.buffer();
+
+        original.toBytes(buffer);
+        PacketFrozenEntityState decoded = new PacketFrozenEntityState();
+        decoded.fromBytes(buffer);
+
+        assertTrue(decoded.isValid());
+        assertEquals(
+            StatueMaterial.STONE,
+            decoded.snapshot()
+                .material());
+        assertEquals(
+            0,
+            decoded.snapshot()
+                .expiresAt());
+        assertEquals(
+            0,
+            decoded.snapshot()
+                .hitsRemaining());
     }
 }

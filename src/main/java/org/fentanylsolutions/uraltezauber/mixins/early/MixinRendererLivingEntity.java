@@ -3,12 +3,18 @@ package org.fentanylsolutions.uraltezauber.mixins.early;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelRenderer;
+import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.entity.RendererLivingEntity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.ResourceLocation;
 
+import org.fentanylsolutions.uraltezauber.client.render.LivingMaterialRenderContext;
+import org.fentanylsolutions.uraltezauber.client.render.StatuePoseCache;
 import org.fentanylsolutions.uraltezauber.common.effect.ModPotions;
+import org.fentanylsolutions.uraltezauber.common.statue.FrozenEntityState;
+import org.fentanylsolutions.uraltezauber.common.statue.MultipartEntitySupport;
+import org.fentanylsolutions.uraltezauber.common.statue.StatueMaterial;
 import org.lwjgl.opengl.GL11;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -20,71 +26,35 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
-/** Applies official tiled material effects to living entity models. */
+/** Materializes the live base skin while leaving armor and every later renderer layer untouched. */
 @Mixin(RendererLivingEntity.class)
 public abstract class MixinRendererLivingEntity {
 
     private static final ResourceLocation URALTEZAUBER$OAK_TEXTURE = new ResourceLocation(
         "textures/blocks/log_oak.png");
-    private static final ResourceLocation URALTEZAUBER$FROST_TEXTURE = new ResourceLocation(
+    private static final ResourceLocation URALTEZAUBER$ICE_TEXTURE = new ResourceLocation(
         "uraltezauber",
-        "textures/entity/frost_overlay.png");
+        "textures/entity/ice_statue_skin.png");
+    private static final ResourceLocation URALTEZAUBER$STONE_TEXTURE = new ResourceLocation(
+        "textures/blocks/stone.png");
     private static final ResourceLocation URALTEZAUBER$MIND_CONTROL_TEXTURE = new ResourceLocation(
         "uraltezauber",
         "textures/entity/mind_control_overlay.png");
+    private static final float URALTEZAUBER$ICE_ALPHA = 0.76F;
 
     @Shadow
     protected ModelBase mainModel;
 
-    @Unique
-    private int uraltezauber$previousTexture;
-
-    @Inject(
-        method = "renderModel",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/client/model/ModelBase;render(Lnet/minecraft/entity/Entity;FFFFFF)V",
-            ordinal = 0,
-            shift = At.Shift.BEFORE))
-    private void uraltezauber$beginOakflesh(EntityLivingBase entity, float limbSwing, float limbSwingAmount,
-        float ageInTicks, float netHeadYaw, float headPitch, float scale, CallbackInfo callback) {
-        if (!uraltezauber$hasOakflesh(entity)) {
-            return;
-        }
-
-        uraltezauber$previousTexture = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
-        Minecraft.getMinecraft()
-            .getTextureManager()
-            .bindTexture(URALTEZAUBER$OAK_TEXTURE);
-        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL11.GL_REPEAT);
-        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL11.GL_REPEAT);
-
-        GL11.glMatrixMode(GL11.GL_TEXTURE);
-        GL11.glLoadIdentity();
-        if (mainModel.boxList != null && !mainModel.boxList.isEmpty() && mainModel.boxList.get(0) != null) {
-            ModelRenderer firstPart = mainModel.boxList.get(0);
-            GL11.glScaled(firstPart.textureWidth / 16D, firstPart.textureHeight / 16D, 1);
-        } else {
-            GL11.glScaled(mainModel.textureWidth / 16D, mainModel.textureHeight / 16D, 1);
-        }
-        GL11.glMatrixMode(GL11.GL_MODELVIEW);
-    }
-
-    @Inject(
-        method = "renderModel",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/client/model/ModelBase;render(Lnet/minecraft/entity/Entity;FFFFFF)V",
-            ordinal = 0,
-            shift = At.Shift.AFTER))
-    private void uraltezauber$finishMaterialEffects(EntityLivingBase entity, float limbSwing, float limbSwingAmount,
-        float ageInTicks, float netHeadYaw, float headPitch, float scale, CallbackInfo callback) {
-        if (uraltezauber$hasOakflesh(entity)) {
-            GL11.glMatrixMode(GL11.GL_TEXTURE);
-            GL11.glLoadIdentity();
-            GL11.glMatrixMode(GL11.GL_MODELVIEW);
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, uraltezauber$previousTexture);
-        }
+    @Inject(method = "doRender(Lnet/minecraft/entity/EntityLivingBase;DDDFF)V", at = @At("HEAD"))
+    private void uraltezauber$captureVisiblePose(EntityLivingBase entity, double x, double y, double z, float entityYaw,
+        float partialTicks, CallbackInfo callback) {
+        StatuePoseCache.capture(
+            entity,
+            x + RenderManager.renderPosX,
+            y + RenderManager.renderPosY,
+            z + RenderManager.renderPosZ,
+            entityYaw,
+            partialTicks);
     }
 
     @WrapOperation(
@@ -93,121 +63,261 @@ public abstract class MixinRendererLivingEntity {
             value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/entity/RendererLivingEntity;renderModel("
                 + "Lnet/minecraft/entity/EntityLivingBase;FFFFFF)V"))
-    private void uraltezauber$renderMaterialEffects(RendererLivingEntity renderer, EntityLivingBase entity,
+    private void uraltezauber$renderMaterializedSkin(RendererLivingEntity renderer, EntityLivingBase entity,
         float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scale,
         Operation<Void> original) {
-        original.call(renderer, entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
-        if (uraltezauber$hasFrost(entity)) {
-            uraltezauber$renderFrostOverlay(
+        StatueMaterial statueMaterial = uraltezauber$statueMaterial(entity);
+        if (statueMaterial == StatueMaterial.ICE) {
+            uraltezauber$renderReplacement(
+                renderer,
                 entity,
                 limbSwing,
                 limbSwingAmount,
                 ageInTicks,
                 netHeadYaw,
                 headPitch,
-                scale);
+                scale,
+                original,
+                URALTEZAUBER$ICE_TEXTURE,
+                0.72F,
+                0.88F,
+                1,
+                URALTEZAUBER$ICE_ALPHA,
+                false);
+            return;
+        }
+        if (statueMaterial == StatueMaterial.STONE) {
+            uraltezauber$renderReplacement(
+                renderer,
+                entity,
+                limbSwing,
+                limbSwingAmount,
+                ageInTicks,
+                netHeadYaw,
+                headPitch,
+                scale,
+                original,
+                URALTEZAUBER$STONE_TEXTURE,
+                1,
+                1,
+                1,
+                1,
+                false);
+            return;
+        }
+
+        boolean frost = uraltezauber$hasFrost(entity);
+        if (uraltezauber$hasOakflesh(entity)) {
+            uraltezauber$renderReplacement(
+                renderer,
+                entity,
+                limbSwing,
+                limbSwingAmount,
+                ageInTicks,
+                netHeadYaw,
+                headPitch,
+                scale,
+                original,
+                URALTEZAUBER$OAK_TEXTURE,
+                1,
+                1,
+                1,
+                1,
+                frost);
+        } else if (frost) {
+            uraltezauber$renderFrostedBase(
+                renderer,
+                entity,
+                limbSwing,
+                limbSwingAmount,
+                ageInTicks,
+                netHeadYaw,
+                headPitch,
+                scale,
+                original);
+        } else {
+            original.call(renderer, entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
         }
         if (uraltezauber$hasMindControl(entity)) {
-            uraltezauber$renderMindControlOverlay(
+            PotionEffect effect = entity.getActivePotionEffect(ModPotions.mindControl);
+            float partialTicks = Math.max(0, Math.min(1, ageInTicks - entity.ticksExisted));
+            float alpha = Math.max(0, Math.min(1, (effect.getDuration() - partialTicks) / 20F));
+            float offset = (entity.ticksExisted + partialTicks) * 0.003F;
+            uraltezauber$renderOverlay(
+                renderer,
                 entity,
                 limbSwing,
                 limbSwingAmount,
                 ageInTicks,
                 netHeadYaw,
                 headPitch,
-                scale);
+                scale,
+                original,
+                URALTEZAUBER$MIND_CONTROL_TEXTURE,
+                alpha,
+                GL11.GL_SRC_ALPHA,
+                GL11.GL_ONE,
+                offset);
         }
     }
 
+    @Unique
+    private StatueMaterial uraltezauber$statueMaterial(EntityLivingBase entity) {
+        EntityLivingBase owner = MultipartEntitySupport.resolveLivingOwner(entity);
+        return FrozenEntityState.material(owner == null ? entity : owner);
+    }
+
+    @Unique
     private static boolean uraltezauber$hasOakflesh(EntityLivingBase entity) {
         PotionEffect effect = ModPotions.oakflesh == null ? null : entity.getActivePotionEffect(ModPotions.oakflesh);
         return !entity.isInvisible() && effect != null && effect.getDuration() > 0;
     }
 
+    @Unique
     private static boolean uraltezauber$hasFrost(EntityLivingBase entity) {
         PotionEffect effect = ModPotions.frost == null ? null : entity.getActivePotionEffect(ModPotions.frost);
         return !entity.isInvisible() && effect != null && effect.getDuration() > 0;
     }
 
+    @Unique
     private static boolean uraltezauber$hasMindControl(EntityLivingBase entity) {
         PotionEffect effect = ModPotions.mindControl == null ? null
             : entity.getActivePotionEffect(ModPotions.mindControl);
         return !entity.isInvisible() && effect != null && effect.getDuration() > 0;
     }
 
-    private void uraltezauber$renderFrostOverlay(EntityLivingBase entity, float limbSwing, float limbSwingAmount,
-        float ageInTicks, float netHeadYaw, float headPitch, float scale) {
+    @Unique
+    private void uraltezauber$renderReplacement(RendererLivingEntity renderer, EntityLivingBase entity, float limbSwing,
+        float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scale,
+        Operation<Void> original, ResourceLocation texture, float red, float green, float blue, float alpha,
+        boolean frost) {
         int previousMatrixMode = GL11.glGetInteger(GL11.GL_MATRIX_MODE);
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
         GL11.glMatrixMode(GL11.GL_TEXTURE);
         GL11.glPushMatrix();
         try {
-            Minecraft.getMinecraft()
-                .getTextureManager()
-                .bindTexture(URALTEZAUBER$FROST_TEXTURE);
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL11.GL_REPEAT);
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL11.GL_REPEAT);
-            GL11.glLoadIdentity();
-            if (mainModel.boxList != null && !mainModel.boxList.isEmpty() && mainModel.boxList.get(0) != null) {
-                ModelRenderer firstPart = mainModel.boxList.get(0);
-                GL11.glScaled(firstPart.textureWidth / 16D, firstPart.textureHeight / 16D, 1);
-            } else {
-                GL11.glScaled(mainModel.textureWidth / 16D, mainModel.textureHeight / 16D, 1);
-            }
+            uraltezauber$prepareTexture(texture);
+            uraltezauber$applyTiledTexture(0);
             GL11.glMatrixMode(GL11.GL_MODELVIEW);
-            GL11.glEnable(GL11.GL_BLEND);
-            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            if (alpha < 1) {
+                GL11.glEnable(GL11.GL_BLEND);
+                GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            } else {
+                GL11.glDisable(GL11.GL_BLEND);
+            }
             GL11.glDepthMask(true);
-            GL11.glColor4f(1, 1, 1, 1);
-            mainModel.render(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
+            GL11.glColor4f(red, green, blue, alpha);
+            uraltezauber$callWithTexture(
+                renderer,
+                entity,
+                limbSwing,
+                limbSwingAmount,
+                ageInTicks,
+                netHeadYaw,
+                headPitch,
+                scale,
+                original,
+                texture,
+                true,
+                frost);
         } finally {
             GL11.glMatrixMode(GL11.GL_TEXTURE);
             GL11.glPopMatrix();
             GL11.glMatrixMode(previousMatrixMode);
             GL11.glPopAttrib();
-            GL11.glColor4f(1, 1, 1, 1);
         }
     }
 
-    private void uraltezauber$renderMindControlOverlay(EntityLivingBase entity, float limbSwing, float limbSwingAmount,
-        float ageInTicks, float netHeadYaw, float headPitch, float scale) {
-        PotionEffect effect = entity.getActivePotionEffect(ModPotions.mindControl);
-        if (effect == null) {
-            return;
+    @Unique
+    private static void uraltezauber$renderFrostedBase(RendererLivingEntity renderer, EntityLivingBase entity,
+        float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scale,
+        Operation<Void> original) {
+        LivingMaterialRenderContext.pushFrost();
+        try {
+            original.call(renderer, entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
+        } finally {
+            LivingMaterialRenderContext.pop();
         }
+    }
+
+    @Unique
+    private void uraltezauber$renderOverlay(RendererLivingEntity renderer, EntityLivingBase entity, float limbSwing,
+        float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scale,
+        Operation<Void> original, ResourceLocation texture, float alpha, int sourceBlend, int destinationBlend,
+        float textureOffset) {
         int previousMatrixMode = GL11.glGetInteger(GL11.GL_MATRIX_MODE);
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
         GL11.glMatrixMode(GL11.GL_TEXTURE);
         GL11.glPushMatrix();
         try {
-            Minecraft.getMinecraft()
-                .getTextureManager()
-                .bindTexture(URALTEZAUBER$MIND_CONTROL_TEXTURE);
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL11.GL_REPEAT);
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL11.GL_REPEAT);
-            GL11.glLoadIdentity();
-            if (mainModel.boxList != null && !mainModel.boxList.isEmpty() && mainModel.boxList.get(0) != null) {
-                ModelRenderer firstPart = mainModel.boxList.get(0);
-                GL11.glScaled(firstPart.textureWidth / 16D, firstPart.textureHeight / 16D, 1);
-            } else {
-                GL11.glScaled(mainModel.textureWidth / 16D, mainModel.textureHeight / 16D, 1);
-            }
-            float partialTicks = Math.max(0, Math.min(1, ageInTicks - entity.ticksExisted));
-            float offset = (entity.ticksExisted + partialTicks) * 0.003F;
-            GL11.glTranslatef(offset, offset, 0);
+            uraltezauber$prepareTexture(texture);
+            uraltezauber$applyTiledTexture(textureOffset);
             GL11.glMatrixMode(GL11.GL_MODELVIEW);
             GL11.glEnable(GL11.GL_BLEND);
-            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
-            GL11.glDepthMask(true);
-            float alpha = Math.max(0, Math.min(1, (effect.getDuration() - partialTicks) / 20F));
+            GL11.glBlendFunc(sourceBlend, destinationBlend);
+            GL11.glDepthMask(false);
+            GL11.glDepthFunc(GL11.GL_EQUAL);
             GL11.glColor4f(1, 1, 1, alpha);
-            mainModel.render(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
+            uraltezauber$callWithTexture(
+                renderer,
+                entity,
+                limbSwing,
+                limbSwingAmount,
+                ageInTicks,
+                netHeadYaw,
+                headPitch,
+                scale,
+                original,
+                texture,
+                false,
+                false);
         } finally {
             GL11.glMatrixMode(GL11.GL_TEXTURE);
             GL11.glPopMatrix();
             GL11.glMatrixMode(previousMatrixMode);
             GL11.glPopAttrib();
-            GL11.glColor4f(1, 1, 1, 1);
+        }
+    }
+
+    @Unique
+    private void uraltezauber$applyTiledTexture(float offset) {
+        GL11.glLoadIdentity();
+        if (mainModel.boxList != null && !mainModel.boxList.isEmpty() && mainModel.boxList.get(0) != null) {
+            ModelRenderer firstPart = mainModel.boxList.get(0);
+            GL11.glScaled(firstPart.textureWidth / 16D, firstPart.textureHeight / 16D, 1);
+        } else {
+            GL11.glScaled(mainModel.textureWidth / 16D, mainModel.textureHeight / 16D, 1);
+        }
+        if (offset != 0) {
+            GL11.glTranslatef(offset, offset, 0);
+        }
+    }
+
+    @Unique
+    private static void uraltezauber$prepareTexture(ResourceLocation texture) {
+        Minecraft.getMinecraft()
+            .getTextureManager()
+            .bindTexture(texture);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL11.GL_REPEAT);
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL11.GL_REPEAT);
+    }
+
+    @Unique
+    private static void uraltezauber$callWithTexture(RendererLivingEntity renderer, EntityLivingBase entity,
+        float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scale,
+        Operation<Void> original, ResourceLocation texture, boolean forceVisible, boolean frost) {
+        boolean restoreInvisible = forceVisible && entity.isInvisible();
+        LivingMaterialRenderContext.push(texture, frost);
+        try {
+            if (restoreInvisible) {
+                entity.setInvisible(false);
+            }
+            original.call(renderer, entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
+        } finally {
+            if (restoreInvisible) {
+                entity.setInvisible(true);
+            }
+            LivingMaterialRenderContext.pop();
         }
     }
 }

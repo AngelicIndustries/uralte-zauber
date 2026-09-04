@@ -47,6 +47,10 @@ public final class FrozenEntityEventHandler {
             return;
         }
         FrozenEntityState.maintainFrozenEffects(owner, state);
+        state = FrozenEntityState.validState(owner);
+        if (state == null) {
+            return;
+        }
         FrozenEntityState.lock(owner, state);
         event.setCanceled(true);
     }
@@ -107,7 +111,7 @@ public final class FrozenEntityEventHandler {
     @SubscribeEvent
     public void onWorldTick(TickEvent.WorldTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
-            MultipartEntitySupport.lockFrozenParts(event.world);
+            MultipartEntitySupport.lockFrozenEntities(event.world);
         }
     }
 

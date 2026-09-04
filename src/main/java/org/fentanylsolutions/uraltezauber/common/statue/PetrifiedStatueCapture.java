@@ -1,23 +1,20 @@
 package org.fentanylsolutions.uraltezauber.common.statue;
 
 import net.minecraft.block.Block;
-import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLiving;
-import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.BlockSnapshot;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
 import org.fentanylsolutions.uraltezauber.common.block.ModBlocks;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellBlockPlacement;
 import org.fentanylsolutions.uraltezauber.common.spell.PetrifyStats;
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityPetrifiedStatue;
 
-/** Atomic entity-to-statue conversion used by Petrify. */
+/** Adds an invisible breakable stone shell while preserving the original living entity in stasis. */
 public final class PetrifiedStatueCapture {
 
     public static boolean capture(EntityLiving target, SpellCastOrigin origin, int minimumDurationTicks) {
@@ -29,24 +26,21 @@ public final class PetrifiedStatueCapture {
             || world.isRemote
             || target.isDead
             || target.deathTime > 0
-            || target.getHealth() <= 0) {
+            || target.getHealth() <= 0
+            || FrozenEntityState.isFrozen(target)) {
             return false;
         }
 
         int rootX = MathHelper.floor_double(target.posX);
         int rootY = MathHelper.floor_double(target.posY);
         int rootZ = MathHelper.floor_double(target.posZ);
+        FrozenEntityDiagnostics.logState("SERVER_PETRIFY_CAPTURE", target, FrozenEntityState.Snapshot.THAWED);
         int parts = partCount(target.height, target.isChild());
         if (!hasReplaceableColumn(world, rootX, rootY, rootZ, parts)) {
             return false;
         }
 
-        target.hurtTime = 0;
-        target.extinguish();
-        NBTTagCompound entityData = captureEntityData(target);
-        if (entityData == null) {
-            return false;
-        }
+        StatuePose pose = StatuePose.capture(target);
 
         BlockSnapshot[] snapshots = new BlockSnapshot[parts];
         int placed = 0;
@@ -73,9 +67,8 @@ public final class PetrifiedStatueCapture {
 
         for (int part = 0; part < parts; part++) {
             tiles[part].initialize(
-                entityData,
-                target.rotationYawHead,
-                target.renderYawOffset,
+                target.getUniqueID(),
+                pose,
                 target.width,
                 target.height,
                 rootY,
@@ -84,8 +77,10 @@ public final class PetrifiedStatueCapture {
                 minimumDurationTicks);
         }
 
-        detachRiders(target);
-        target.setDead();
+        if (!FrozenEntityState.petrify(target, pose, rootX, rootY, rootZ, parts)) {
+            restoreSnapshots(snapshots, placed);
+            return false;
+        }
         return true;
     }
 
@@ -110,38 +105,9 @@ public final class PetrifiedStatueCapture {
         return true;
     }
 
-    private static NBTTagCompound captureEntityData(EntityLiving target) {
-        String entityName = EntityList.getEntityString(target);
-        if (entityName == null || entityName.isEmpty()) {
-            UralteZauber.LOG.warn(
-                "Cannot petrify unregistered entity type {}",
-                target.getClass()
-                    .getName());
-            return null;
-        }
-        try {
-            NBTTagCompound compound = new NBTTagCompound();
-            target.writeToNBT(compound);
-            compound.setString("id", entityName);
-            return compound;
-        } catch (RuntimeException exception) {
-            UralteZauber.LOG.warn("Unable to save {} before petrifying it", entityName, exception);
-            return null;
-        }
-    }
-
     private static void restoreSnapshots(BlockSnapshot[] snapshots, int count) {
         for (int index = count - 1; index >= 0; index--) {
             snapshots[index].restore(true, false);
-        }
-    }
-
-    private static void detachRiders(EntityLiving target) {
-        if (target.riddenByEntity != null) {
-            target.riddenByEntity.mountEntity(null);
-        }
-        if (target.ridingEntity != null) {
-            target.mountEntity(null);
         }
     }
 

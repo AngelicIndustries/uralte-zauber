@@ -88,7 +88,7 @@ import org.fentanylsolutions.uraltezauber.client.render.BanishBlinkEffect;
 import org.fentanylsolutions.uraltezauber.client.render.ClairvoyancePathEffects;
 import org.fentanylsolutions.uraltezauber.client.render.FirebombShockwaves;
 import org.fentanylsolutions.uraltezauber.client.render.FrostScreenOverlay;
-import org.fentanylsolutions.uraltezauber.client.render.FrozenEntityRenderHandler;
+import org.fentanylsolutions.uraltezauber.client.render.FrostSkinTextureCache;
 import org.fentanylsolutions.uraltezauber.client.render.LightningWandTipCad;
 import org.fentanylsolutions.uraltezauber.client.render.LightningWandTipTuning;
 import org.fentanylsolutions.uraltezauber.client.render.MagicLightHighlights;
@@ -122,9 +122,9 @@ import org.fentanylsolutions.uraltezauber.client.render.ShadowWardRenderHandler;
 import org.fentanylsolutions.uraltezauber.client.render.ShieldRenderHandler;
 import org.fentanylsolutions.uraltezauber.client.render.SixthSenseOverlay;
 import org.fentanylsolutions.uraltezauber.client.render.SpectralItemEffects;
+import org.fentanylsolutions.uraltezauber.client.render.StatuePoseCache;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenchRenderer;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityMagicLightRenderer;
-import org.fentanylsolutions.uraltezauber.client.render.TileEntityPetrifiedStatueRenderer;
 import org.fentanylsolutions.uraltezauber.client.render.TransportationMarkers;
 import org.fentanylsolutions.uraltezauber.client.render.WandCastingDiagnostics;
 import org.fentanylsolutions.uraltezauber.client.render.WandCrystalMaskTexture;
@@ -189,7 +189,6 @@ import org.fentanylsolutions.uraltezauber.common.statue.FrozenEntityState;
 import org.fentanylsolutions.uraltezauber.common.statue.MultipartEntitySupport;
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityArcaneWorkbench;
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityMagicLight;
-import org.fentanylsolutions.uraltezauber.common.tile.TileEntityPetrifiedStatue;
 import org.fentanylsolutions.uraltezauber.common.world.SpellGlyphData;
 import org.fentanylsolutions.uraltezauber.config.ClientConfig;
 
@@ -232,6 +231,7 @@ public class ClientProxy extends CommonProxy {
         WandChargeEffects.init();
         WandCastingDiagnostics.init();
         WandCrystalMaskTexture.init();
+        FrostSkinTextureCache.init();
         LightningWandTipCad.init();
         SpectralItemEffects.init();
         WandHelixPreview.init();
@@ -254,7 +254,6 @@ public class ClientProxy extends CommonProxy {
         MinecraftForge.EVENT_BUS.register(SnareEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(TransportationStoneEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(LightningPulseEffects.INSTANCE);
-        MinecraftForge.EVENT_BUS.register(FrozenEntityRenderHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FrostScreenOverlay.INSTANCE);
         RenderingRegistry.registerEntityRenderingHandler(EntityMagicMissile.class, new RenderMagicMissile());
         ResourceLocation fireballTexture = new ResourceLocation(
@@ -379,8 +378,6 @@ public class ClientProxy extends CommonProxy {
         ClientRegistry
             .bindTileEntitySpecialRenderer(TileEntityArcaneWorkbench.class, new TileEntityArcaneWorkbenchRenderer());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityMagicLight.class, new TileEntityMagicLightRenderer());
-        ClientRegistry
-            .bindTileEntitySpecialRenderer(TileEntityPetrifiedStatue.class, new TileEntityPetrifiedStatueRenderer());
     }
 
     @Override
@@ -906,7 +903,7 @@ public class ClientProxy extends CommonProxy {
                             : Collections.emptyList();
                     FrozenEntityState.Snapshot visualOwner = visualParts.isEmpty() ? snapshot
                         : new FrozenEntityState.Snapshot(
-                            true,
+                            snapshot.material(),
                             snapshot.expiresAt(),
                             snapshot.hitsRemaining(),
                             snapshot.dimension(),
@@ -917,6 +914,7 @@ public class ClientProxy extends CommonProxy {
                             living.rotationPitch,
                             living.rotationYawHead,
                             living.renderYawOffset);
+                    visualOwner = StatuePoseCache.applyFrozenState(living, visualOwner);
                     FrozenEntityState.applyClient(living, visualOwner);
                     MultipartEntitySupport
                         .applyClientSnapshots(living, visualParts.isEmpty() ? partSnapshots : visualParts);

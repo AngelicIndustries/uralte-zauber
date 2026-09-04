@@ -27,6 +27,12 @@ public class FrozenEntityStateTest {
         -10,
         42,
         30);
+    private static final FrozenEntityState.Snapshot STONE_SNAPSHOT = new FrozenEntityState.Snapshot(
+        StatueMaterial.STONE,
+        0,
+        0,
+        0,
+        SNAPSHOT.pose());
 
     @Test
     public void clientSnapshotLocksTheOriginalEntityInPlace() {
@@ -68,6 +74,63 @@ public class FrozenEntityStateTest {
     }
 
     @Test
+    public void petrifiedStateUsesTheSamePersistentLiveEntityFramework() {
+        EntityZombie original = new EntityZombie((World) null);
+        FrozenEntityState.applyClient(original, STONE_SNAPSHOT);
+        NBTTagCompound data = new NBTTagCompound();
+
+        original.writeToNBT(data);
+        EntityZombie decoded = new EntityZombie((World) null);
+        decoded.readFromNBT(data);
+
+        assertTrue(FrozenEntityState.isPetrified(decoded));
+        assertFalse(FrozenEntityState.isIceStatue(decoded));
+        assertEquals(
+            StatueMaterial.STONE,
+            FrozenEntityState.snapshot(decoded)
+                .material());
+        assertEquals(
+            STONE_SNAPSHOT.pose(),
+            FrozenEntityState.snapshot(decoded)
+                .pose());
+    }
+
+    @Test
+    public void petrifiedStateReleasesTheOriginalEntityInsteadOfReconstructingIt() {
+        EntityZombie zombie = new EntityZombie((World) null);
+        FrozenEntityState.applyClient(zombie, STONE_SNAPSHOT);
+
+        assertTrue(FrozenEntityState.releasePetrified(zombie));
+        assertFalse(FrozenEntityState.isFrozen(zombie));
+        assertFalse(FrozenEntityState.releasePetrified(zombie));
+    }
+
+    @Test
+    public void legacyIceStatueDataMigratesIntoTheSharedMaterialState() {
+        EntityZombie zombie = new EntityZombie((World) null);
+        NBTTagCompound legacy = new NBTTagCompound();
+        legacy.setInteger("v", 1);
+        legacy.setLong("expiresAt", SNAPSHOT.expiresAt());
+        legacy.setInteger("hits", SNAPSHOT.hitsRemaining());
+        legacy.setInteger("dimension", SNAPSHOT.dimension());
+        SNAPSHOT.pose()
+            .writeTo(legacy);
+        zombie.getEntityData()
+            .setTag("uraltezauber:ice_statue", legacy);
+
+        FrozenEntityState.Snapshot migrated = FrozenEntityState.snapshot(zombie);
+
+        assertEquals(StatueMaterial.ICE, migrated.material());
+        assertEquals(SNAPSHOT.pose(), migrated.pose());
+        assertFalse(
+            zombie.getEntityData()
+                .hasKey("uraltezauber:ice_statue"));
+        assertTrue(
+            zombie.getEntityData()
+                .hasKey("uraltezauber:statue_stasis", 10));
+    }
+
+    @Test
     public void frozenEntityUsesItsBoundsAsSolidCollisionUntilThawed() {
         EntityZombie zombie = new EntityZombie((World) null);
         assertNull(FrozenEntityState.solidCollisionBox(zombie));
@@ -93,6 +156,9 @@ public class FrozenEntityStateTest {
         assertFalse(
             data.getCompoundTag("ForgeData")
                 .hasKey("uraltezauber:ice_statue"));
+        assertFalse(
+            data.getCompoundTag("ForgeData")
+                .hasKey("uraltezauber:statue_stasis"));
     }
 
     @Test
@@ -114,5 +180,78 @@ public class FrozenEntityStateTest {
         assertEquals(squid.squidYaw, squid.prevSquidYaw, 0);
         assertEquals(squid.squidRotation, squid.prevSquidRotation, 0);
         assertEquals(squid.tentacleAngle, squid.lastTentacleAngle, 0);
+    }
+
+    @Test
+    public void frozenAndThawedPacketsDiscardQueuedVanillaInterpolation() {
+        InterpolationZombie zombie = new InterpolationZombie();
+        zombie.pendingSteps = 3;
+
+        FrozenEntityState.applyClient(zombie, SNAPSHOT);
+
+        assertEquals(0, zombie.pendingSteps);
+        assertEquals(SNAPSHOT.x(), zombie.pendingX, 0);
+        assertEquals(SNAPSHOT.y(), zombie.pendingY, 0);
+        assertEquals(SNAPSHOT.z(), zombie.pendingZ, 0);
+        assertEquals(SNAPSHOT.yaw(), zombie.pendingYaw, 0);
+
+        zombie.pendingSteps = 3;
+        FrozenEntityState.applyClient(zombie, FrozenEntityState.Snapshot.THAWED);
+
+        assertEquals(0, zombie.pendingSteps);
+    }
+
+    private static final class InterpolationZombie extends EntityZombie implements FrozenEntityInterpolationAccess {
+
+        private int pendingSteps;
+        private double pendingX;
+        private double pendingY;
+        private double pendingZ;
+        private double pendingYaw;
+        private double pendingPitch;
+
+        private InterpolationZombie() {
+            super((World) null);
+        }
+
+        @Override
+        public int uraltezauber$getPendingInterpolationSteps() {
+            return pendingSteps;
+        }
+
+        @Override
+        public double uraltezauber$getPendingX() {
+            return pendingX;
+        }
+
+        @Override
+        public double uraltezauber$getPendingY() {
+            return pendingY;
+        }
+
+        @Override
+        public double uraltezauber$getPendingZ() {
+            return pendingZ;
+        }
+
+        @Override
+        public double uraltezauber$getPendingYaw() {
+            return pendingYaw;
+        }
+
+        @Override
+        public double uraltezauber$getPendingPitch() {
+            return pendingPitch;
+        }
+
+        @Override
+        public void uraltezauber$clearPendingInterpolation(double x, double y, double z, float yaw, float pitch) {
+            pendingSteps = 0;
+            pendingX = x;
+            pendingY = y;
+            pendingZ = z;
+            pendingYaw = yaw;
+            pendingPitch = pitch;
+        }
     }
 }

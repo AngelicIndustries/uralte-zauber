@@ -25,6 +25,7 @@ public class EarlyMixinLoader extends FentEarlyMixinLoader {
         mixins.add("MixinChunk");
         mixins.add("MixinEntityArrow");
         mixins.add("MixinEntityFrozenCollision");
+        mixins.add("MixinEntityLivingBaseFrozenInterpolation");
         mixins.add("MixinEntityIronGolem");
         mixins.add("MixinEntityPlayerInteraction");
         mixins.add("MixinEntitySnowman");
@@ -34,10 +35,13 @@ public class EarlyMixinLoader extends FentEarlyMixinLoader {
         mixins.add("MixinTileEntityDispenser");
         if (FMLLaunchHandler.side()
             .isClient()) {
+            mixins.add("MixinEntityRendererPetrifiedTargeting");
             mixins.add("MixinItemRenderer");
             mixins.add("MixinModelBipedCastingPose");
+            mixins.add("MixinRenderLivingMaterialTexture");
             mixins.add("MixinRenderItem");
             mixins.add("MixinRendererLivingEntity");
+            mixins.add("MixinThreadDownloadImageDataAccessor");
         }
         return mixins;
     }

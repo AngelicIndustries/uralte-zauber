@@ -191,14 +191,18 @@ public final class MultipartEntitySupport {
         }
     }
 
-    public static void lockFrozenParts(World world) {
+    /** Reasserts every owner and multipart pose after all entity updates and collision impulses for this tick. */
+    public static void lockFrozenEntities(World world) {
         if (world == null) {
             return;
         }
         List<?> entities = new ArrayList<>(world.loadedEntityList);
         for (Object candidate : entities) {
-            if (candidate instanceof EntityLivingBase owner && FrozenEntityState.isFrozen(owner)) {
-                captureAndLockParts(owner);
+            if (candidate instanceof EntityLivingBase owner) {
+                NBTTagCompound state = FrozenEntityState.validState(owner);
+                if (state != null) {
+                    FrozenEntityState.lock(owner, state);
+                }
             }
         }
         for (Object candidate : entities) {

@@ -303,4 +303,5 @@ public class CommonProxy {
 
     public void handleFrozenEntityState(int entityId, FrozenEntityState.Snapshot snapshot,
         java.util.List<MultipartEntitySupport.PartSnapshot> partSnapshots) {}
+
 }

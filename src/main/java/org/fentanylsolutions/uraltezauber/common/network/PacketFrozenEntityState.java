@@ -9,6 +9,7 @@ import net.minecraft.entity.EntityLivingBase;
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.common.statue.FrozenEntityState;
 import org.fentanylsolutions.uraltezauber.common.statue.MultipartEntitySupport;
+import org.fentanylsolutions.uraltezauber.common.statue.StatueMaterial;
 
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
@@ -22,7 +23,7 @@ public final class PacketFrozenEntityState implements IMessage {
 
     private int protocolVersion;
     private int entityId;
-    private boolean frozen;
+    private int materialId;
     private long expiresAt;
     private int hitsRemaining;
     private int dimension;
@@ -46,7 +47,8 @@ public final class PacketFrozenEntityState implements IMessage {
         protocolVersion = NetworkProtocol.VERSION;
         entityId = entity.getEntityId();
         FrozenEntityState.Snapshot snapshot = FrozenEntityState.snapshot(entity);
-        frozen = snapshot.frozen();
+        materialId = snapshot.material()
+            .networkId();
         expiresAt = snapshot.expiresAt();
         hitsRemaining = snapshot.hitsRemaining();
         dimension = snapshot.dimension();
@@ -71,7 +73,7 @@ public final class PacketFrozenEntityState implements IMessage {
     public void fromBytes(ByteBuf buffer) {
         protocolVersion = buffer.readInt();
         entityId = buffer.readInt();
-        frozen = buffer.readBoolean();
+        materialId = buffer.readUnsignedByte();
         expiresAt = buffer.readLong();
         hitsRemaining = buffer.readInt();
         dimension = buffer.readInt();
@@ -104,7 +106,7 @@ public final class PacketFrozenEntityState implements IMessage {
     public void toBytes(ByteBuf buffer) {
         buffer.writeInt(protocolVersion);
         buffer.writeInt(entityId);
-        buffer.writeBoolean(frozen);
+        buffer.writeByte(materialId);
         buffer.writeLong(expiresAt);
         buffer.writeInt(hitsRemaining);
         buffer.writeInt(dimension);
@@ -131,12 +133,13 @@ public final class PacketFrozenEntityState implements IMessage {
     }
 
     boolean isValid() {
+        StatueMaterial material = StatueMaterial.fromNetworkId(materialId);
         return protocolVersion == NetworkProtocol.VERSION && entityId >= 0
+            && material.networkId() == materialId
             && partSnapshots.size() <= MAX_PART_SNAPSHOTS
-            && (frozen || partSnapshots.isEmpty())
-            && (!frozen || (expiresAt > 0 && hitsRemaining > 0
-                && validCoordinate(x)
-                && validCoordinate(y)
+            && (material != StatueMaterial.NONE || partSnapshots.isEmpty())
+            && (material != StatueMaterial.ICE || (expiresAt > 0 && hitsRemaining > 0))
+            && (material == StatueMaterial.NONE || (validCoordinate(x) && validCoordinate(y)
                 && validCoordinate(z)
                 && Float.isFinite(yaw)
                 && Float.isFinite(pitch)
@@ -150,9 +153,10 @@ public final class PacketFrozenEntityState implements IMessage {
     }
 
     FrozenEntityState.Snapshot snapshot() {
-        return frozen
+        StatueMaterial material = StatueMaterial.fromNetworkId(materialId);
+        return material != StatueMaterial.NONE
             ? new FrozenEntityState.Snapshot(
-                true,
+                material,
                 expiresAt,
                 hitsRemaining,
                 dimension,
