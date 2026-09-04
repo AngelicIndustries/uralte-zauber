@@ -14,6 +14,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityDarknessOrb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityForceOrb;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
@@ -23,23 +24,26 @@ import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
-/** Original Force Orb artwork, composited unlit over the finished world without writing a cutout into scene depth. */
+/** Soft orb artwork, composited unlit over the finished world without writing a cutout into scene depth. */
 @SideOnly(Side.CLIENT)
-public final class RenderForceOrb extends Render {
+public final class RenderSoftOrb extends Render {
 
-    private static final ResourceLocation TEXTURE = new ResourceLocation(
-        UralteZauber.MODID,
-        "textures/entity/force_orb.png");
-    private static final float SCALE = 0.7F;
-    private static final Comparator<EntityForceOrb> BACK_TO_FRONT = Comparator
-        .comparingDouble(
-            (EntityForceOrb orb) -> orb
-                .getDistanceSq(RenderManager.renderPosX, RenderManager.renderPosY, RenderManager.renderPosZ))
+    private static final Appearance FORCE = new Appearance("force_orb", 0.7F, ForceOrbMesh.VERTICES);
+    // Unlike Force Orb, Darkness Orb already has fully transparent image borders. Retain its complete
+    // original halo instead of applying Force Orb's radial crop/feather to unrelated artwork.
+    private static final Appearance DARKNESS = new Appearance(
+        "darkness_orb",
+        0.6F,
+        new ForceOrbMesh.Vertex[] { new ForceOrbMesh.Vertex(-0.5, -0.25, 0, 1, 1),
+            new ForceOrbMesh.Vertex(0.5, -0.25, 1, 1, 1), new ForceOrbMesh.Vertex(0.5, 0.75, 1, 0, 1),
+            new ForceOrbMesh.Vertex(-0.5, 0.75, 0, 0, 1) });
+    private static final Comparator<Entity> BACK_TO_FRONT = Comparator.comparingDouble(
+        (Entity orb) -> orb.getDistanceSq(RenderManager.renderPosX, RenderManager.renderPosY, RenderManager.renderPosZ))
         .reversed();
 
-    private final List<EntityForceOrb> pending = new ArrayList<>();
+    private final List<Entity> pending = new ArrayList<>();
 
-    public RenderForceOrb() {
+    public RenderSoftOrb() {
         shadowSize = 0;
     }
 
@@ -54,10 +58,10 @@ public final class RenderForceOrb extends Render {
     @Override
     public void doRender(Entity entity, double x, double y, double z, float yaw, float partialTicks) {
         // Let vanilla perform its usual entity visibility/culling; don't scan the world's entities each frame.
-        if (entity instanceof EntityForceOrb orb && !orb.isDead
+        if (appearanceFor(entity.getClass()) != null && !entity.isDead
             && !ShaderPackCompatibility.isShadowPass()
-            && !pending.contains(orb)) {
-            pending.add(orb);
+            && !pending.contains(entity)) {
+            pending.add(entity);
         }
     }
 
@@ -68,6 +72,7 @@ public final class RenderForceOrb extends Render {
         if (pending.isEmpty()) {
             return;
         }
+        // Both orb types share one back-to-front order instead of rendering in separate type batches.
         pending.sort(BACK_TO_FRONT);
 
         // Angelica finalizes its composite and unbinds the shader program before dispatchRenderLast.
@@ -85,7 +90,6 @@ public final class RenderForceOrb extends Render {
             GL11.glDisable(GL11.GL_TEXTURE_2D);
             OpenGlHelper.setActiveTexture(OpenGlHelper.defaultTexUnit);
             GL11.glEnable(GL11.GL_TEXTURE_2D);
-            bindTexture(TEXTURE);
             GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE, GL11.GL_MODULATE);
             GL11.glDisable(GL11.GL_LIGHTING);
             GL11.glDisable(GL11.GL_FOG);
@@ -97,7 +101,7 @@ public final class RenderForceOrb extends Render {
             GL11.glEnable(GL11.GL_BLEND);
             OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ZERO, GL11.GL_ONE);
             GL11.glShadeModel(GL11.GL_SMOOTH);
-            for (EntityForceOrb orb : pending) {
+            for (Entity orb : pending) {
                 renderOrb(orb, event.partialTicks);
             }
         } finally {
@@ -107,14 +111,16 @@ public final class RenderForceOrb extends Render {
         }
     }
 
-    private void renderOrb(EntityForceOrb orb, float partialTicks) {
+    private void renderOrb(Entity orb, float partialTicks) {
+        Appearance appearance = appearanceFor(orb.getClass());
         double x = orb.lastTickPosX + (orb.posX - orb.lastTickPosX) * partialTicks - RenderManager.renderPosX;
         double y = orb.lastTickPosY + (orb.posY - orb.lastTickPosY) * partialTicks - RenderManager.renderPosY;
         double z = orb.lastTickPosZ + (orb.posZ - orb.lastTickPosZ) * partialTicks - RenderManager.renderPosZ;
         GL11.glPushMatrix();
         try {
+            bindTexture(appearance.texture);
             GL11.glTranslated(x, y, z);
-            GL11.glScalef(SCALE, SCALE, SCALE);
+            GL11.glScalef(appearance.scale, appearance.scale, appearance.scale);
             GL11.glRotatef(180 - renderManager.playerViewY, 0, 1, 0);
             float pitch = Minecraft.getMinecraft().gameSettings.thirdPersonView == 2 ? renderManager.playerViewX
                 : -renderManager.playerViewX;
@@ -122,7 +128,7 @@ public final class RenderForceOrb extends Render {
 
             Tessellator tessellator = Tessellator.instance;
             tessellator.startDrawingQuads();
-            for (ForceOrbMesh.Vertex vertex : ForceOrbMesh.VERTICES) {
+            for (ForceOrbMesh.Vertex vertex : appearance.vertices) {
                 tessellator.setColorRGBA_F(1, 1, 1, vertex.alpha());
                 tessellator.addVertexWithUV(vertex.x(), vertex.y(), 0, vertex.u(), vertex.v());
             }
@@ -134,6 +140,30 @@ public final class RenderForceOrb extends Render {
 
     @Override
     protected ResourceLocation getEntityTexture(Entity entity) {
-        return TEXTURE;
+        Appearance appearance = appearanceFor(entity.getClass());
+        return appearance == null ? null : appearance.texture;
+    }
+
+    static Appearance appearanceFor(Class<? extends Entity> entityType) {
+        if (entityType == EntityForceOrb.class) {
+            return FORCE;
+        }
+        if (entityType == EntityDarknessOrb.class) {
+            return DARKNESS;
+        }
+        return null;
+    }
+
+    static final class Appearance {
+
+        final ResourceLocation texture;
+        final float scale;
+        final ForceOrbMesh.Vertex[] vertices;
+
+        private Appearance(String textureName, float scale, ForceOrbMesh.Vertex[] vertices) {
+            this.texture = new ResourceLocation(UralteZauber.MODID, "textures/entity/" + textureName + ".png");
+            this.scale = scale;
+            this.vertices = vertices;
+        }
     }
 }

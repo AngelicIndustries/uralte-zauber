@@ -100,7 +100,6 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderBomb;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBubble;
 import org.fentanylsolutions.uraltezauber.client.render.RenderDecay;
 import org.fentanylsolutions.uraltezauber.client.render.RenderForceArrow;
-import org.fentanylsolutions.uraltezauber.client.render.RenderForceOrb;
 import org.fentanylsolutions.uraltezauber.client.render.RenderFrozenNagaSegment;
 import org.fentanylsolutions.uraltezauber.client.render.RenderHealBuff;
 import org.fentanylsolutions.uraltezauber.client.render.RenderHomingSpark;
@@ -118,6 +117,7 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderRingOfFire;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSigil;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSkeletonMinion;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSnowGolemMinion;
+import org.fentanylsolutions.uraltezauber.client.render.RenderSoftOrb;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSpiritHorse;
 import org.fentanylsolutions.uraltezauber.client.render.RenderSpiritWolf;
 import org.fentanylsolutions.uraltezauber.client.render.RenderZombieMinion;
@@ -306,18 +306,13 @@ public class ClientProxy extends CommonProxy {
                 0.2F,
                 new ResourceLocation(UralteZauber.MODID, "textures/entity/firebolt.png"),
                 false));
-        RenderingRegistry.registerEntityRenderingHandler(
-            EntityDarknessOrb.class,
-            new RenderMagicProjectile(
-                0.6F,
-                new ResourceLocation(UralteZauber.MODID, "textures/entity/darkness_orb.png"),
-                true));
-        RenderForceOrb forceOrbRenderer = new RenderForceOrb();
-        MinecraftForge.EVENT_BUS.register(forceOrbRenderer);
+        RenderSoftOrb softOrbRenderer = new RenderSoftOrb();
+        MinecraftForge.EVENT_BUS.register(softOrbRenderer);
         FMLCommonHandler.instance()
             .bus()
-            .register(forceOrbRenderer);
-        RenderingRegistry.registerEntityRenderingHandler(EntityForceOrb.class, forceOrbRenderer);
+            .register(softOrbRenderer);
+        RenderingRegistry.registerEntityRenderingHandler(EntityForceOrb.class, softOrbRenderer);
+        RenderingRegistry.registerEntityRenderingHandler(EntityDarknessOrb.class, softOrbRenderer);
         RenderingRegistry.registerEntityRenderingHandler(EntitySpellSnowball.class, new RenderSnowball(Items.snowball));
         RenderingRegistry.registerEntityRenderingHandler(EntityThunderbolt.class, new RenderBlank());
         RenderingRegistry.registerEntityRenderingHandler(
