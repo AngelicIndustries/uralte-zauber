@@ -63,6 +63,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.IntimidateEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.InvigoratingPresenceEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.InvokeWeatherEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LeapEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.LevitationEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LightningArrowEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LightningDiscEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.LightningPulseEffects;
@@ -228,6 +229,7 @@ public class ClientProxy extends CommonProxy {
         WandHud.init();
         ContinuousSpellSounds.init();
         GlideEffects.init();
+        LevitationEffects.init();
         WandChargeEffects.init();
         WandCastingDiagnostics.init();
         WandCrystalMaskTexture.init();
@@ -803,6 +805,8 @@ public class ClientProxy extends CommonProxy {
                         BuffSpellEffects.spawn(living, 10, 0, 0.5F, 0.7F);
                     } else if (SpellIds.WATER_BREATHING.equals(effectId)) {
                         BuffSpellEffects.spawn(living, 10, 0.3F, 0.3F, 1);
+                    } else if (SpellIds.INVISIBILITY.equals(effectId)) {
+                        BuffSpellEffects.spawn(living, 10, 0.7F, 1, 1);
                     } else if (SpellIds.IMBUE_WEAPON.equals(effectId) || SpellIds.FLAMING_WEAPON.equals(effectId)
                         || SpellIds.FREEZING_WEAPON.equals(effectId)) {
                             ImbueWeaponEffects.spawn(living);

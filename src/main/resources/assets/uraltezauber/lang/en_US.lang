@@ -506,6 +506,12 @@ spell.uraltezauber.cobwebs.desc=Creates cobwebs where you are pointing, which gr
 
 spell.uraltezauber.petrify=Petrify
 spell.uraltezauber.petrify.desc=Turns the target to stone until broken out, with a chance for it to break out when it is dark. The target cannot move or act while petrified but is also impervious to all damage.
+
+spell.uraltezauber.invisibility=Invisibility
+spell.uraltezauber.invisibility.desc=Makes the caster invisible for 30 seconds.
+
+spell.uraltezauber.levitation=Levitation
+spell.uraltezauber.levitation.desc=Raises the caster upwards while the use item button is held. Will also negate fall damage if used before hitting the ground.
 potion.uraltezauber.mind_control=Mind Control
 spell.uraltezauber.firebomb.desc=Launches an explosive vial of fire which damages and ignites creatures near its point of impact.
 spell.uraltezauber.fire_sigil.desc=Places a magical fire trap on the ground which damages and sets on fire the creature that triggers it.

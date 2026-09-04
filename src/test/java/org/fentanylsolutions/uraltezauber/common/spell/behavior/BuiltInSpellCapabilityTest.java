@@ -51,6 +51,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.SHIELD,
             SpellIds.SHADOW_WARD,
             SpellIds.GLIDE,
+            SpellIds.LEVITATION,
             SpellIds.SUMMON_SPIRIT_HORSE,
             SpellIds.REPLENISH_HUNGER));
     private static final Set<ResourceLocation> DISPENSER_UNSUPPORTED = new HashSet<>(
@@ -77,6 +78,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.SHIELD,
             SpellIds.SHADOW_WARD,
             SpellIds.GLIDE,
+            SpellIds.LEVITATION,
             SpellIds.SUMMON_SPIRIT_HORSE,
             SpellIds.REPLENISH_HUNGER));
     private static final Set<ResourceLocation> NPC_UNSUPPORTED = new HashSet<>(
@@ -107,6 +109,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.SHIELD,
             SpellIds.SHADOW_WARD,
             SpellIds.GLIDE,
+            SpellIds.LEVITATION,
             SpellIds.SUMMON_SPIRIT_HORSE,
             SpellIds.REPLENISH_HUNGER,
             SpellIds.HEAL_ALLY));
@@ -239,6 +242,8 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.SLIME, new SlimeBehavior());
         behaviors.put(SpellIds.COBWEBS, new CobwebsBehavior());
         behaviors.put(SpellIds.PETRIFY, new PetrifyBehavior());
+        behaviors.put(SpellIds.INVISIBILITY, new InvisibilityBehavior());
+        behaviors.put(SpellIds.LEVITATION, new LevitationBehavior());
         return behaviors;
     }
 

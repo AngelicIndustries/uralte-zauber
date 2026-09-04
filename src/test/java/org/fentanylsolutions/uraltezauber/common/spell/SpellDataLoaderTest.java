@@ -28,7 +28,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(101, snapshot.size());
+        Assert.assertEquals(103, snapshot.size());
         for (SpellDefinition definition : snapshot.values()) {
             if (definition.getType() == SpellType.MINION) {
                 Assert.assertEquals(definition.getId() + " summon charge-up", 10, definition.getChargeUpTicks());
@@ -1987,6 +1987,46 @@ public class SpellDataLoaderTest {
         Assert.assertTrue(petrify.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(petrify.isAvailableFrom(SpellAvailability.COMMANDS));
 
+        SpellDefinition invisibility = snapshot.require(id("invisibility"));
+        Assert.assertEquals(SpellTier.ADVANCED, invisibility.getTier());
+        Assert.assertEquals(SpellElement.SORCERY, invisibility.getElement());
+        Assert.assertEquals(SpellType.BUFF, invisibility.getType());
+        Assert.assertEquals(SpellCastingAction.POINT_UP, invisibility.getCastingAction());
+        Assert.assertEquals(35, invisibility.getManaCost());
+        Assert.assertEquals(15, invisibility.getChargeUpTicks());
+        Assert.assertEquals(200, invisibility.getCooldownTicks());
+        Assert.assertEquals(
+            Integer.valueOf(600),
+            invisibility.getBaseProperties()
+                .require(BuiltInSpellProperties.EFFECT_DURATION));
+        Assert.assertEquals(
+            Integer.valueOf(0),
+            invisibility.getBaseProperties()
+                .require(BuiltInSpellProperties.EFFECT_STRENGTH));
+        Assert.assertTrue(invisibility.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertTrue(invisibility.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertTrue(invisibility.isAvailableFrom(SpellAvailability.COMMANDS));
+
+        SpellDefinition levitation = snapshot.require(id("levitation"));
+        Assert.assertEquals(SpellTier.ADVANCED, levitation.getTier());
+        Assert.assertEquals(SpellElement.SORCERY, levitation.getElement());
+        Assert.assertEquals(SpellType.UTILITY, levitation.getType());
+        Assert.assertEquals(SpellCastingAction.POINT_DOWN, levitation.getCastingAction());
+        Assert.assertEquals(10, levitation.getManaCost());
+        Assert.assertEquals(0, levitation.getChargeUpTicks());
+        Assert.assertEquals(0, levitation.getCooldownTicks());
+        Assert.assertEquals(
+            Double.valueOf(0.5),
+            levitation.getBaseProperties()
+                .require(BuiltInSpellProperties.SPEED));
+        Assert.assertEquals(
+            Double.valueOf(0.1),
+            levitation.getBaseProperties()
+                .require(BuiltInSpellProperties.ACCELERATION));
+        Assert.assertTrue(levitation.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertTrue(levitation.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertTrue(levitation.isAvailableFrom(SpellAvailability.COMMANDS));
+
         SpellDefinition summonSnowGolem = snapshot.require(id("summon_snow_golem"));
         Assert.assertEquals(SpellTier.APPRENTICE, summonSnowGolem.getTier());
         Assert.assertEquals(SpellElement.ICE, summonSnowGolem.getElement());
@@ -2013,7 +2053,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("cff56e50bdde125c59b40072aac381ec683f81034478c30876f1c8997faaa00c", first.getHash());
+        Assert.assertEquals("988ef15c417693581c3dd8135f7c8cbf137e3c621a4593653e2bdc6a2fea4ca2", first.getHash());
     }
 
     @Test

@@ -1117,5 +1117,29 @@
     "sounds": [
       "uraltezauber:magic"
     ]
+  },
+  "spell.invisibility": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:buff"
+    ]
+  },
+  "spell.levitation.start": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:aura_start"
+    ]
+  },
+  "spell.levitation.loop": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:aura_loop"
+    ]
+  },
+  "spell.levitation.end": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:aura_end"
+    ]
   }
 }

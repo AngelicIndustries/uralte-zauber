@@ -110,6 +110,8 @@ public final class SpellIds {
     public static final ResourceLocation SLIME = id("slime");
     public static final ResourceLocation COBWEBS = id("cobwebs");
     public static final ResourceLocation PETRIFY = id("petrify");
+    public static final ResourceLocation INVISIBILITY = id("invisibility");
+    public static final ResourceLocation LEVITATION = id("levitation");
     public static final ResourceLocation NONE = WandData.EMPTY_SPELL;
 
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");
