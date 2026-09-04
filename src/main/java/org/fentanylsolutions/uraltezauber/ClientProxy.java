@@ -49,6 +49,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.FirebombEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FlameRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FlamingAxeEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.ForceArrowEffects;
+import org.fentanylsolutions.uraltezauber.client.particle.ForceOrbEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FrostAxeEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.FrostRayEffects;
 import org.fentanylsolutions.uraltezauber.client.particle.GlideEffects;
@@ -99,6 +100,7 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderBomb;
 import org.fentanylsolutions.uraltezauber.client.render.RenderBubble;
 import org.fentanylsolutions.uraltezauber.client.render.RenderDecay;
 import org.fentanylsolutions.uraltezauber.client.render.RenderForceArrow;
+import org.fentanylsolutions.uraltezauber.client.render.RenderForceOrb;
 import org.fentanylsolutions.uraltezauber.client.render.RenderFrozenNagaSegment;
 import org.fentanylsolutions.uraltezauber.client.render.RenderHealBuff;
 import org.fentanylsolutions.uraltezauber.client.render.RenderHomingSpark;
@@ -144,6 +146,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityFireSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebolt;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFirebomb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityForceArrow;
+import org.fentanylsolutions.uraltezauber.common.entity.EntityForceOrb;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityFrostSigil;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityHomingSpark;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityIceCharge;
@@ -309,6 +312,12 @@ public class ClientProxy extends CommonProxy {
                 0.6F,
                 new ResourceLocation(UralteZauber.MODID, "textures/entity/darkness_orb.png"),
                 true));
+        RenderForceOrb forceOrbRenderer = new RenderForceOrb();
+        MinecraftForge.EVENT_BUS.register(forceOrbRenderer);
+        FMLCommonHandler.instance()
+            .bus()
+            .register(forceOrbRenderer);
+        RenderingRegistry.registerEntityRenderingHandler(EntityForceOrb.class, forceOrbRenderer);
         RenderingRegistry.registerEntityRenderingHandler(EntitySpellSnowball.class, new RenderSnowball(Items.snowball));
         RenderingRegistry.registerEntityRenderingHandler(EntityThunderbolt.class, new RenderBlank());
         RenderingRegistry.registerEntityRenderingHandler(
@@ -887,6 +896,8 @@ public class ClientProxy extends CommonProxy {
                     SparkBombEffects.spawn(x, y, z, blastMultiplier, secondaryTargetIds);
                 } else if (SpellIds.LIGHTNING_SIGIL.equals(effectId)) {
                     LightningSigilEffects.spawnChain(x, y, z, secondaryTargetIds);
+                } else if (SpellIds.FORCE_ORB.equals(effectId)) {
+                    ForceOrbEffects.spawn(x, y, z);
                 }
             });
     }

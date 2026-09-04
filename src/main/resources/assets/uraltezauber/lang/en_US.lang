@@ -512,6 +512,8 @@ spell.uraltezauber.invisibility.desc=Makes the caster invisible for 30 seconds.
 
 spell.uraltezauber.levitation=Levitation
 spell.uraltezauber.levitation.desc=Raises the caster upwards while the use item button is held. Will also negate fall damage if used before hitting the ground.
+spell.uraltezauber.force_orb=Force Orb
+spell.uraltezauber.force_orb.desc=Launches a sphere of force which damages and repels nearby creatures on impact.
 potion.uraltezauber.mind_control=Mind Control
 spell.uraltezauber.firebomb.desc=Launches an explosive vial of fire which damages and ignites creatures near its point of impact.
 spell.uraltezauber.fire_sigil.desc=Places a magical fire trap on the ground which damages and sets on fire the creature that triggers it.
@@ -533,6 +535,7 @@ entity.uraltezauber.ice_wraith.name=Ice Wraith
 entity.uraltezauber.lightning_wraith.name=Lightning Wraith
 entity.uraltezauber.spell_wither_skull.name=Wither Skull
 entity.uraltezauber.darkness_orb.name=Magic
+entity.uraltezauber.force_orb.name=Force Orb
 entity.uraltezauber.decay.name=Decay
 entity.uraltezauber.tornado.name=Tornado
 item.uraltezauber.firebomb.name=Firebomb

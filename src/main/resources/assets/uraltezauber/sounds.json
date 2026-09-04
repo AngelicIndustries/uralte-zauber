@@ -1141,5 +1141,25 @@
     "sounds": [
       "uraltezauber:aura_end"
     ]
+  },
+  "spell.force_orb": {
+    "category": "player",
+    "sounds": [
+      "minecraft:random/bow"
+    ]
+  },
+  "entity.force_orb.hit": {
+    "category": "hostile",
+    "sounds": [
+      "minecraft:damage/hit1",
+      "minecraft:damage/hit2",
+      "minecraft:damage/hit3"
+    ]
+  },
+  "entity.force_orb.hit_block": {
+    "category": "hostile",
+    "sounds": [
+      "minecraft:fireworks/blast1"
+    ]
   }
 }

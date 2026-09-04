@@ -108,6 +108,7 @@ public final class BuiltInSpellBehaviors {
         UralteZauberAPI.registerSpellBehavior(SpellIds.PETRIFY, new PetrifyBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.INVISIBILITY, new InvisibilityBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.LEVITATION, new LevitationBehavior());
+        UralteZauberAPI.registerSpellBehavior(SpellIds.FORCE_ORB, new ForceOrbBehavior());
     }
 
     private BuiltInSpellBehaviors() {}

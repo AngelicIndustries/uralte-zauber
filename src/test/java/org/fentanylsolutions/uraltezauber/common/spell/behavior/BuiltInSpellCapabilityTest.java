@@ -244,6 +244,7 @@ public class BuiltInSpellCapabilityTest {
         behaviors.put(SpellIds.PETRIFY, new PetrifyBehavior());
         behaviors.put(SpellIds.INVISIBILITY, new InvisibilityBehavior());
         behaviors.put(SpellIds.LEVITATION, new LevitationBehavior());
+        behaviors.put(SpellIds.FORCE_ORB, new ForceOrbBehavior());
         return behaviors;
     }
 
