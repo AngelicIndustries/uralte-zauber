@@ -99,7 +99,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/spells/force_arrow.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/force_arrow.png` | Namespace/path only; SHA-256 `15f9d0de80456b8594088c3c19540726f5a5f00b74c31d07eff95cb41e2e717b` |
 | `textures/spells/clairvoyance.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/clairvoyance.png` | Namespace/path only |
 | `textures/spells/pocket_workbench.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/pocket_workbench.png` | Namespace/path only; SHA-256 `cc089017c8b82cfd56336e7996e18bcc1c7d476a3f47b257f9f389e34ee5a83d` |
-| `textures/entity/force_arrow.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/force_arrow.png` | Namespace/path only; SHA-256 `232fa2e07ac4c0ea3a083ba983265cd97fb4b66d72192b496401a4803be6aabf` |
+| `textures/entity/force_arrow.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/force_arrow.png` | Namespace/path only; artwork unchanged, with linear/clamped sampling via our `.mcmeta` and half-texel-inset UVs for each atlas region to prevent body/ring/cap bleeding. SHA-256 `232fa2e07ac4c0ea3a083ba983265cd97fb4b66d72192b496401a4803be6aabf` |
 | `textures/spells/life_drain.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/life_drain.png` | Namespace/path only |
 | `textures/spells/summon_skeleton.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/summon_skeleton.png` | Namespace/path only |
 | `textures/spells/metamorphosis.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/metamorphosis.png` | Namespace/path only |

@@ -124,6 +124,7 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderZombieMinion;
 import org.fentanylsolutions.uraltezauber.client.render.ShadowWardRenderHandler;
 import org.fentanylsolutions.uraltezauber.client.render.ShieldRenderHandler;
 import org.fentanylsolutions.uraltezauber.client.render.SixthSenseOverlay;
+import org.fentanylsolutions.uraltezauber.client.render.SoftProjectileRenderPass;
 import org.fentanylsolutions.uraltezauber.client.render.SpectralItemEffects;
 import org.fentanylsolutions.uraltezauber.client.render.StatuePoseCache;
 import org.fentanylsolutions.uraltezauber.client.render.TileEntityArcaneWorkbenchRenderer;
@@ -307,10 +308,10 @@ public class ClientProxy extends CommonProxy {
                 new ResourceLocation(UralteZauber.MODID, "textures/entity/firebolt.png"),
                 false));
         RenderSoftOrb softOrbRenderer = new RenderSoftOrb();
-        MinecraftForge.EVENT_BUS.register(softOrbRenderer);
+        MinecraftForge.EVENT_BUS.register(SoftProjectileRenderPass.INSTANCE);
         FMLCommonHandler.instance()
             .bus()
-            .register(softOrbRenderer);
+            .register(SoftProjectileRenderPass.INSTANCE);
         RenderingRegistry.registerEntityRenderingHandler(EntityForceOrb.class, softOrbRenderer);
         RenderingRegistry.registerEntityRenderingHandler(EntityDarknessOrb.class, softOrbRenderer);
         RenderingRegistry.registerEntityRenderingHandler(EntitySpellSnowball.class, new RenderSnowball(Items.snowball));
