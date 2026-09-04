@@ -95,7 +95,7 @@ Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 | `textures/spells/lightning_sigil.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/lightning_sigil.png` | Namespace/path only |
 | `textures/entity/lightning_sigil.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/lightning_sigil.png` | Namespace/path only |
 | `textures/spells/lightning_arrow.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/lightning_arrow.png` | Namespace/path only |
-| `textures/entity/lightning_arrow.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/lightning_arrow.png` | Namespace/path only |
+| `textures/entity/lightning_arrow.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/lightning_arrow.png` | Namespace/path only; artwork unchanged, with linear/clamped sampling via our `.mcmeta` and half-texel-inset UVs for the original 16x5 bolt region. SHA-256 `6a5e5a3914121592c627bc6b7e1bfa39739a46eaa8123ef7d8f2031c7cdf6161` |
 | `textures/spells/force_arrow.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/force_arrow.png` | Namespace/path only; SHA-256 `15f9d0de80456b8594088c3c19540726f5a5f00b74c31d07eff95cb41e2e717b` |
 | `textures/spells/clairvoyance.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/clairvoyance.png` | Namespace/path only |
 | `textures/spells/pocket_workbench.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/pocket_workbench.png` | Namespace/path only; SHA-256 `cc089017c8b82cfd56336e7996e18bcc1c7d476a3f47b257f9f389e34ee5a83d` |

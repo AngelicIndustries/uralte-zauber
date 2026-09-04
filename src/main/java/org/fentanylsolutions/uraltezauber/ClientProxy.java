@@ -106,6 +106,7 @@ import org.fentanylsolutions.uraltezauber.client.render.RenderHomingSpark;
 import org.fentanylsolutions.uraltezauber.client.render.RenderIceSpike;
 import org.fentanylsolutions.uraltezauber.client.render.RenderIceWraith;
 import org.fentanylsolutions.uraltezauber.client.render.RenderLightningArc;
+import org.fentanylsolutions.uraltezauber.client.render.RenderLightningArrow;
 import org.fentanylsolutions.uraltezauber.client.render.RenderLightningDisc;
 import org.fentanylsolutions.uraltezauber.client.render.RenderLightningWraith;
 import org.fentanylsolutions.uraltezauber.client.render.RenderMagicArrow;
@@ -346,16 +347,7 @@ public class ClientProxy extends CommonProxy {
                 22,
                 5,
                 false));
-        RenderingRegistry.registerEntityRenderingHandler(
-            EntityLightningArrow.class,
-            new RenderMagicArrow(
-                new ResourceLocation(UralteZauber.MODID, "textures/entity/lightning_arrow.png"),
-                true,
-                8,
-                2,
-                16,
-                5,
-                false));
+        RenderingRegistry.registerEntityRenderingHandler(EntityLightningArrow.class, new RenderLightningArrow());
         RenderingRegistry.registerEntityRenderingHandler(EntityZombieMinion.class, new RenderZombieMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntitySkeletonMinion.class, new RenderSkeletonMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntitySkeletonMinionArrow.class, new RenderArrow());
