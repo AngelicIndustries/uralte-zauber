@@ -39,7 +39,7 @@ public final class SmokeBombEffects {
             return;
         }
 
-        minecraft.effectRenderer.addEffect(new EntityMagicFlashFX(world, x, y, z, 0, 0, 0, 0, 0, 0));
+        minecraft.effectRenderer.addEffect(EntityMagicFlashFX.unlit(world, x, y, z, 0, 0, 0, 0, 0, 0));
         LargeExplosionEffects.spawn(world, x, y, z);
         int count = (int) Math.ceil(60 * blastMultiplier);
         double spread = 2 * blastMultiplier;

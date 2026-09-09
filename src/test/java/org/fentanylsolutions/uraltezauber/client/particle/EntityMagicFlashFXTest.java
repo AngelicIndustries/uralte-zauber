@@ -22,7 +22,7 @@ public class EntityMagicFlashFXTest {
     }
 
     @Test
-    public void sharedSmokeIceAndBombFlashesKeepTheirExistingRenderModes() {
+    public void legacyFlashConstructorsKeepTheirExistingRenderModes() {
         EntityMagicFlashFX smoke = new EntityMagicFlashFX(null, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         EntityMagicFlashFX ice = new EntityMagicFlashFX(null, 0, 0, 0, 0.75F, 1, 1, 0.75F, 1, 1);
         EntityMagicFlashFX fire = new EntityMagicFlashFX(null, 0, 0, 0, 1, 0.6F, 0, 1, 0.15F, 0, 3, true);
