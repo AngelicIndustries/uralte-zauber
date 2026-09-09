@@ -77,7 +77,7 @@ public final class MagicMissileEffects {
             fadeBlue = 0.8f;
         }
         Minecraft.getMinecraft().effectRenderer
-            .addEffect(new EntityMagicFlashFX(missile.worldObj, x, y, z, 1, 1, 0.65f, fadeRed, fadeGreen, fadeBlue));
+            .addEffect(EntityMagicFlashFX.unlit(missile.worldObj, x, y, z, 1, 1, 0.65f, fadeRed, fadeGreen, fadeBlue));
     }
 
     private static void spawnSparkle(EntityMagicMissile missile, double x, double y, double z) {

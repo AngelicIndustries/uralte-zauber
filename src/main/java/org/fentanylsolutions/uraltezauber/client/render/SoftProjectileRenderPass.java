@@ -45,7 +45,8 @@ public final class SoftProjectileRenderPass {
         }
     }
 
-    void enqueue(Entity entity, Renderer renderer) {
+    /** Submit from an entity/particle render callback; the normal renderer still owns visibility and lifetime. */
+    public void enqueue(Entity entity, Renderer renderer) {
         if (entity.isDead || ShaderPackCompatibility.isShadowPass()) {
             return;
         }
@@ -80,7 +81,7 @@ public final class SoftProjectileRenderPass {
             return;
         }
         // Establish cutout depth before any translucent effect, then sort all soft types together.
-        // Only vanilla-visible entities enter this queue.
+        // Only entities/particles submitted by the normal render callbacks enter this queue.
         List<Submission> active = submissions.subList(0, count);
         active.sort(DRAW_ORDER);
 
