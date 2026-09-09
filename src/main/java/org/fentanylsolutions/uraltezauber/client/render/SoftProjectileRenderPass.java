@@ -18,16 +18,16 @@ import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
-/** Shared post-composite, unlit alpha pass for soft projectiles; never writes a silhouette into scene depth. */
+/** Shared post-composite, unlit pass: opaque cutouts first, then depth-tested soft projectiles without depth writes. */
 @SideOnly(Side.CLIENT)
 public final class SoftProjectileRenderPass {
 
     public static final SoftProjectileRenderPass INSTANCE = new SoftProjectileRenderPass();
-    private static final Comparator<Submission> BACK_TO_FRONT = Comparator
-        .comparingDouble(
-            (Submission entry) -> entry.entity
-                .getDistanceSq(RenderManager.renderPosX, RenderManager.renderPosY, RenderManager.renderPosZ))
-        .reversed();
+    private static final Comparator<Submission> DRAW_ORDER = (first, second) -> compareDrawOrder(
+        first.renderer.writesDepth(),
+        first.entity.getDistanceSq(RenderManager.renderPosX, RenderManager.renderPosY, RenderManager.renderPosZ),
+        second.renderer.writesDepth(),
+        second.entity.getDistanceSq(RenderManager.renderPosX, RenderManager.renderPosY, RenderManager.renderPosZ));
 
     // Reuse submissions up to the largest visible batch; release entity/renderer references after every pass.
     private final List<Submission> submissions = new ArrayList<>();
@@ -38,6 +38,11 @@ public final class SoftProjectileRenderPass {
     public interface Renderer {
 
         void renderDeferred(Entity entity, float partialTicks);
+
+        /** Depth-writing renderers must restore all temporary cutout state before returning. */
+        default boolean writesDepth() {
+            return false;
+        }
     }
 
     void enqueue(Entity entity, Renderer renderer) {
@@ -74,9 +79,10 @@ public final class SoftProjectileRenderPass {
             clear();
             return;
         }
-        // Sort together, not in renderer/type batches. Only vanilla-visible entities enter this queue.
+        // Establish cutout depth before any translucent effect, then sort all soft types together.
+        // Only vanilla-visible entities enter this queue.
         List<Submission> active = submissions.subList(0, count);
-        active.sort(BACK_TO_FRONT);
+        active.sort(DRAW_ORDER);
 
         // Angelica finalizes its composite and unbinds the shader program before dispatchRenderLast.
         // The main framebuffer retains scene depth, so foreground terrain/entities still occlude the effect.
@@ -122,6 +128,12 @@ public final class SoftProjectileRenderPass {
             entry.renderer = null;
         }
         count = 0;
+    }
+
+    static int compareDrawOrder(boolean firstWritesDepth, double firstDistanceSq, boolean secondWritesDepth,
+        double secondDistanceSq) {
+        int materialOrder = Boolean.compare(secondWritesDepth, firstWritesDepth);
+        return materialOrder != 0 ? materialOrder : Double.compare(secondDistanceSq, firstDistanceSq);
     }
 
     private static final class Submission {

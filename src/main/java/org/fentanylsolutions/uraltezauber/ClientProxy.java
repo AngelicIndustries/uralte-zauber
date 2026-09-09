@@ -268,10 +268,10 @@ public class ClientProxy extends CommonProxy {
             "textures/entity/magic_fireball.png");
         RenderingRegistry.registerEntityRenderingHandler(
             EntityMagicFireball.class,
-            new RenderMagicProjectile(0.7F, fireballTexture, false));
+            new RenderMagicProjectile(0.7F, fireballTexture));
         RenderingRegistry.registerEntityRenderingHandler(
             EntityLargeMagicFireball.class,
-            new RenderMagicProjectile(1.5F, fireballTexture, false));
+            new RenderMagicProjectile(1.5F, fireballTexture));
         RenderingRegistry.registerEntityRenderingHandler(
             EntitySmokeBomb.class,
             new RenderBomb(new ResourceLocation(UralteZauber.MODID, "textures/items/smoke_bomb.png"), 0.6F));
@@ -287,9 +287,7 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(
             EntitySparkBomb.class,
             new RenderBomb(new ResourceLocation(UralteZauber.MODID, "textures/items/spark_bomb.png"), 0.6F));
-        RenderHomingSpark homingSparkRenderer = new RenderHomingSpark();
-        MinecraftForge.EVENT_BUS.register(homingSparkRenderer);
-        RenderingRegistry.registerEntityRenderingHandler(EntityHomingSpark.class, homingSparkRenderer);
+        RenderingRegistry.registerEntityRenderingHandler(EntityHomingSpark.class, new RenderHomingSpark());
         RenderingRegistry.registerEntityRenderingHandler(
             EntityFireSigil.class,
             new RenderSigil(new ResourceLocation(UralteZauber.MODID, "textures/entity/fire_sigil.png"), 0.6F));
@@ -304,10 +302,7 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntityShield.class, new RenderBlank());
         RenderingRegistry.registerEntityRenderingHandler(
             EntityFirebolt.class,
-            new RenderMagicProjectile(
-                0.2F,
-                new ResourceLocation(UralteZauber.MODID, "textures/entity/firebolt.png"),
-                false));
+            new RenderMagicProjectile(0.2F, new ResourceLocation(UralteZauber.MODID, "textures/entity/firebolt.png")));
         RenderSoftOrb softOrbRenderer = new RenderSoftOrb();
         MinecraftForge.EVENT_BUS.register(SoftProjectileRenderPass.INSTANCE);
         FMLCommonHandler.instance()
@@ -321,7 +316,6 @@ public class ClientProxy extends CommonProxy {
             EntityDart.class,
             new RenderMagicArrow(
                 new ResourceLocation(UralteZauber.MODID, "textures/entity/dart.png"),
-                false,
                 8,
                 2,
                 16,
@@ -331,7 +325,6 @@ public class ClientProxy extends CommonProxy {
             EntityIceShard.class,
             new RenderMagicArrow(
                 new ResourceLocation(UralteZauber.MODID, "textures/entity/ice_shard.png"),
-                false,
                 8,
                 2,
                 16,
@@ -341,7 +334,6 @@ public class ClientProxy extends CommonProxy {
             EntityIceLance.class,
             new RenderMagicArrow(
                 new ResourceLocation(UralteZauber.MODID, "textures/entity/ice_lance.png"),
-                false,
                 16,
                 3,
                 22,
