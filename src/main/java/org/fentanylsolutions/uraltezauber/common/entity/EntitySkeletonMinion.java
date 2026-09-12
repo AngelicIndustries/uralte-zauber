@@ -1,5 +1,6 @@
 package org.fentanylsolutions.uraltezauber.common.entity;
 
+import java.util.ArrayList;
 import java.util.UUID;
 
 import net.minecraft.command.IEntitySelector;
@@ -10,8 +11,10 @@ import net.minecraft.entity.EntityFlying;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.entity.SharedMonsterAttributes;
+import net.minecraft.entity.ai.EntityAIAttackOnCollide;
 import net.minecraft.entity.ai.EntityAIHurtByTarget;
 import net.minecraft.entity.ai.EntityAINearestAttackableTarget;
+import net.minecraft.entity.ai.EntityAITasks;
 import net.minecraft.entity.monster.EntitySkeleton;
 import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.EntityPlayer;
@@ -74,6 +77,8 @@ public final class EntitySkeletonMinion extends EntitySkeleton
     private boolean witherSkeletonSummon;
     private Variant variant = Variant.NORMAL;
 
+    // Lazily created: vanilla calls setCombatTask from its constructor.
+    private EntityAIAttackOnCollide minionMeleeAttack;
     public EntitySkeletonMinion(World world) {
         super(world);
         experienceValue = 0;
@@ -111,6 +116,23 @@ public final class EntitySkeletonMinion extends EntitySkeleton
     }
 
     @Override
+    @Override
+    public void setCombatTask() {
+        super.setCombatTask();
+        // Vanilla skeleton melee is restricted to EntityPlayer, even when target AI selects a hostile mob.
+        // Keep vanilla bow switching, but replace melee with an unrestricted task; our target/damage gates
+        // still enforce owner orders, alliances and spell protection for every skeleton variant.
+        for (EntityAITasks.EntityAITaskEntry entry : new ArrayList<EntityAITasks.EntityAITaskEntry>(
+            tasks.taskEntries)) {
+            if (entry.action instanceof EntityAIAttackOnCollide) tasks.removeTask(entry.action);
+        }
+        ItemStack held = getHeldItem();
+        if (held == null || held.getItem() != Items.bow) {
+            if (minionMeleeAttack == null) minionMeleeAttack = new EntityAIAttackOnCollide(this, 1.2, false);
+            tasks.addTask(4, minionMeleeAttack);
+        }
+    }
+
     public void onUpdate() {
         super.onUpdate();
         if (!worldObj.isRemote && !summonedData.hasOwner()) {
