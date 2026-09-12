@@ -605,3 +605,4 @@ message.uraltezauber.forfeit.damage_self=Ouch!
 message.uraltezauber.forfeit.hunger=You suddenly feel very hungry!
 message.uraltezauber.forfeit.blind_self=You are blinded!
 message.uraltezauber.forfeit.weaken_self=You are severely weakened!
+spell.uraltezauber.forests_curse.desc=Deals poison damage to nearby enemies and inflicts poison, slowness and weakness for 7 seconds. Poison-immune creatures, including undead, are unaffected.

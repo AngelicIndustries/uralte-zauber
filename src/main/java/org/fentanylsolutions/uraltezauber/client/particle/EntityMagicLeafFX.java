@@ -10,28 +10,30 @@ import cpw.mods.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 final class EntityMagicLeafFX extends EntityFX {
 
-    private final IIcon[] animation;
-
-    EntityMagicLeafFX(World world, double x, double y, double z, int lifetime, IIcon[] animation) {
+    EntityMagicLeafFX(World world, double x, double y, double z, int lifetime, IIcon[] variants) {
         super(world, x, y, z, 0, -0.01, 0);
-        this.animation = animation;
         motionX = 0;
         motionY = -0.01;
         motionZ = 0;
         particleMaxAge = lifetime;
         particleScale *= 0.75F;
         noClip = true;
-        setParticleIcon(animation[0]);
+        setRBGColorF(0.1F + 0.3F * rand.nextFloat(), 0.5F + 0.3F * rand.nextFloat(), 0.1F);
+        setParticleIcon(variants[rand.nextInt(variants.length)]);
     }
 
     @Override
     public void onUpdate() {
         super.onUpdate();
         float progress = Math.min(1, (float) particleAge / particleMaxAge);
-        setParticleIcon(animation[Math.min((int) (progress * animation.length), animation.length - 1)]);
         if (particleAge > particleMaxAge / 2) {
             particleAlpha = 2 * (1 - progress);
         }
+    }
+
+    @Override
+    public int getBrightnessForRender(float partialTicks) {
+        return 15728880;
     }
 
     @Override
