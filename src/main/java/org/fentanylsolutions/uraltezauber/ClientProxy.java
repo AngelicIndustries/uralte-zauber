@@ -392,6 +392,7 @@ public class ClientProxy extends CommonProxy {
             new RenderMagicProjectile(0.2F, new ResourceLocation(UralteZauber.MODID, "textures/entity/firebolt.png")));
         RenderSoftOrb softOrbRenderer = new RenderSoftOrb();
         MinecraftForge.EVENT_BUS.register(SoftProjectileRenderPass.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(org.fentanylsolutions.uraltezauber.client.render.MirageDisplacement.INSTANCE);
         MinecraftForge.EVENT_BUS
             .register(org.fentanylsolutions.uraltezauber.client.render.ArcaneLockSealRenderer.INSTANCE);
         cpw.mods.fml.common.FMLCommonHandler.instance()

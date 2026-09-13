@@ -23,6 +23,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
@@ -44,6 +45,24 @@ public abstract class MixinRendererLivingEntity {
 
     @Shadow
     protected ModelBase mainModel;
+
+    @WrapMethod(method = "doRender(Lnet/minecraft/entity/EntityLivingBase;DDDFF)V")
+    private void uraltezauber$keepDissolvingBodyUpright(EntityLivingBase entity, double x, double y, double z,
+        float yaw, float partial, Operation<Void> original) {
+        var mirage = org.fentanylsolutions.uraltezauber.client.render.MirageDisplacement.of(entity, partial);
+        if (mirage != null) {
+            x += mirage.x();
+            y += mirage.y();
+            z += mirage.z();
+        }
+        var previousMirage = org.fentanylsolutions.uraltezauber.client.render.MirageModel
+            .enter(entity, partial, mirage != null);
+        try {
+            original.call(entity, x, y, z, yaw, partial);
+        } finally {
+            org.fentanylsolutions.uraltezauber.client.render.MirageModel.restore(previousMirage);
+        }
+    }
 
     @Inject(method = "doRender(Lnet/minecraft/entity/EntityLivingBase;DDDFF)V", at = @At("HEAD"))
     private void uraltezauber$captureVisiblePose(EntityLivingBase entity, double x, double y, double z, float entityYaw,

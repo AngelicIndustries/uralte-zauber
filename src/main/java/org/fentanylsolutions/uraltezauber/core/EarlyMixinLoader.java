@@ -48,6 +48,10 @@ public class EarlyMixinLoader extends FentEarlyMixinLoader {
             mixins.add("MixinModelBipedCastingPose");
             mixins.add("MixinRenderLivingMaterialTexture");
             mixins.add("MixinRenderItem");
+            mixins.add("MixinRenderMirageShadow");
+            mixins.add("MixinModelBoxMirage");
+            mixins.add("MixinModelRendererMirage");
+            mixins.add("MixinRenderGlobalMirageBounds");
             mixins.add("MixinRendererLivingEntity");
             mixins.add("MixinThreadDownloadImageDataAccessor");
         }
