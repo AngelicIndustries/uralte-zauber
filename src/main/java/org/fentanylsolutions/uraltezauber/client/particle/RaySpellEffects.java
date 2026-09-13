@@ -84,6 +84,30 @@ public final class RaySpellEffects {
                 effectId);
         } else if (SpellIds.LIGHTNING_RAY.equals(effectId)) {
             LightningRayEffects.spawnArc(origin, direction, distance, targetEntityId, trackLocalCaster ? caster : null);
+        } else if (SpellIds.GREATER_TELEKINESIS.equals(effectId)) {
+            Vec3 end = origin
+                .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
+            var beam = new EntitySpellBeamFX(world, origin, end, 2, .07, .2F, .8F, 1);
+            if (trackLocalCaster)
+                beam.trackWand(minecraft.thePlayer, effectId, PlayerHandCompat.getActiveHand(minecraft.thePlayer));
+            minecraft.effectRenderer.addEffect(beam);
+            if (MagicMissileEffects.sparkleIcons()[0] != null) minecraft.effectRenderer.addEffect(
+                new EntityMagicSparkleFX(
+                    world,
+                    end.xCoord,
+                    end.yCoord,
+                    end.zCoord,
+                    0,
+                    .05,
+                    0,
+                    15,
+                    MagicMissileEffects.sparkleIcons(),
+                    .2F,
+                    .6F,
+                    1,
+                    1,
+                    1,
+                    1).scale(.6F));
         } else if (SpellIds.DISINTEGRATION.equals(effectId)) {
             Vec3 end = origin
                 .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);

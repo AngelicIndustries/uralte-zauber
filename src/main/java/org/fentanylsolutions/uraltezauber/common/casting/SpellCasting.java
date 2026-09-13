@@ -39,6 +39,7 @@ import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.behavior.ContinuousRaySpellBehavior;
+import org.fentanylsolutions.uraltezauber.common.spell.behavior.GreaterTelekinesisBehavior;
 import org.fentanylsolutions.uraltezauber.common.statue.FrozenEntityState;
 import org.fentanylsolutions.uraltezauber.common.wand.WandProgression;
 
@@ -285,7 +286,9 @@ public final class SpellCasting {
         SpellDefinition definition = spellId == null ? null
             : SpellDataManager.current()
                 .get(spellId);
-        return definition != null && BEHAVIORS.get(definition.getBehaviorId()) instanceof ContinuousRaySpellBehavior;
+        // Telekinesis keeps a locked target instead of retracing every tick, but still uses the ray casting pose.
+        return definition != null && (BEHAVIORS.get(definition.getBehaviorId()) instanceof ContinuousRaySpellBehavior
+            || BEHAVIORS.get(definition.getBehaviorId()) instanceof GreaterTelekinesisBehavior);
     }
 
     /**

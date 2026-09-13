@@ -10,6 +10,8 @@ import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 
 public final class SpellIds {
 
+    public static final ResourceLocation GREATER_TELEKINESIS = id("greater_telekinesis");
+
     public static final ResourceLocation DISINTEGRATION = id("disintegration");
 
     public static final ResourceLocation MAGIC_MISSILE = WandData.DEFAULT_SPELL;
