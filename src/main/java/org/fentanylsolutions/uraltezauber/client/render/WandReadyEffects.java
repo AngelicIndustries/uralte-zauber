@@ -66,10 +66,6 @@ public final class WandReadyEffects {
     private static final float PARTICLE_CORE_DEPTH_ALPHA_THRESHOLD = 0.18F;
     private static final double VANILLA_EMISSIVE_SCALE = 1.08;
     private static final float VANILLA_EMISSIVE_ALPHA = 0.28F;
-    private static final double SHADER_EMISSIVE_OUTER_SCALE = 1.25;
-    private static final float SHADER_EMISSIVE_OUTER_ALPHA = 0.36F;
-    private static final double SHADER_EMISSIVE_CORE_SCALE = 1.05;
-    private static final float SHADER_EMISSIVE_CORE_ALPHA = 0.9F;
     private static final float BSL_CRYSTAL_GLOW_SCALE = 0.52F;
     private static final int LIGHTNING_BRANCH_DEPTH = 3;
     private static final int LIGHTNING_GAP_COUNT = 3;
@@ -210,8 +206,7 @@ public final class WandReadyEffects {
                     palette,
                     profile,
                     itemMatrix,
-                    itemScale,
-                    shaderPackActive);
+                    itemScale);
             }
         } finally {
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, previousLightX, previousLightY);
@@ -403,7 +398,24 @@ public final class WandReadyEffects {
     }
 
     private static void renderParticleHelix(Minecraft minecraft, SpellElement element, ReadyVisualFrame visual,
-        Palette palette, Profile profile, Matrix4f itemMatrix, double itemScale, boolean shaderPackActive) {
+        Palette palette, Profile profile, Matrix4f itemMatrix, double itemScale) {
+        // These sprites are particles, not shaded hand materials. In particular, the alpha-blended fire, leaf and
+        // necromancy trails have no additive core pass to mask incorrect hand lighting. Keep the whole helix in the
+        // same scoped shader phase as the electric sparks, restoring the hand phase before rendering the item again.
+        try (ShaderPackCompatibility.PhaseScope ignored = ShaderPackCompatibility.enterParticlePhase()) {
+            renderParticleHelixInParticlePhase(
+                minecraft,
+                element,
+                visual,
+                palette,
+                profile,
+                itemMatrix,
+                itemScale);
+        }
+    }
+
+    private static void renderParticleHelixInParticlePhase(Minecraft minecraft, SpellElement element,
+        ReadyVisualFrame visual, Palette palette, Profile profile, Matrix4f itemMatrix, double itemScale) {
         if (element == SpellElement.NECROMANCY) {
             minecraft.getTextureManager()
                 .bindTexture(VANILLA_PARTICLES);
@@ -414,39 +426,18 @@ public final class WandReadyEffects {
         renderParticleTrail(element, visual, palette, profile, itemMatrix, itemScale, false, 1, 1);
 
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
-        if (shaderPackActive) {
-            renderParticleTrail(
-                element,
-                visual,
-                palette,
-                profile,
-                itemMatrix,
-                itemScale,
-                true,
-                SHADER_EMISSIVE_OUTER_SCALE,
-                SHADER_EMISSIVE_OUTER_ALPHA);
-            renderParticleTrail(
-                element,
-                visual,
-                palette,
-                profile,
-                itemMatrix,
-                itemScale,
-                true,
-                SHADER_EMISSIVE_CORE_SCALE,
-                SHADER_EMISSIVE_CORE_ALPHA);
-        } else {
-            renderParticleTrail(
-                element,
-                visual,
-                palette,
-                profile,
-                itemMatrix,
-                itemScale,
-                true,
-                VANILLA_EMISSIVE_SCALE,
-                VANILLA_EMISSIVE_ALPHA);
-        }
+        // The particle shader phase now supplies correct lighting. Keep the same subtle head highlight as vanilla;
+        // the old shader-only outer/core boosts overexpose the head relative to its otherwise correctly lit trail.
+        renderParticleTrail(
+            element,
+            visual,
+            palette,
+            profile,
+            itemMatrix,
+            itemScale,
+            true,
+            VANILLA_EMISSIVE_SCALE,
+            VANILLA_EMISSIVE_ALPHA);
 
         if (visual.readiness >= DEPTH_WRITE_READINESS_THRESHOLD) {
             GL11.glColorMask(false, false, false, false);
@@ -467,6 +458,13 @@ public final class WandReadyEffects {
     private static void renderParticleTrail(SpellElement element, ReadyVisualFrame visual, Palette palette,
         Profile profile, Matrix4f itemMatrix, double itemScale, boolean emissivePass, double emissiveScale,
         float emissiveAlpha) {
+        // Additive base sprites accumulate brightness across the entire helix in shader packs, washing out
+        // sorcery, healing and ice. Composite their colour normally, retaining only the separate head highlight
+        // as additive. Preserve the established additive appearance when no shader pack is active.
+        boolean alphaBlended = !emissivePass && (element == SpellElement.EARTH || element == SpellElement.FIRE
+            || element == SpellElement.NECROMANCY
+            || ShaderPackCompatibility.isShaderPackActive());
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, alphaBlended ? GL11.GL_ONE_MINUS_SRC_ALPHA : GL11.GL_ONE);
         double axis = Math.toRadians(profile.axis() + 45);
         double axisX = Math.cos(axis);
         double axisY = Math.sin(axis);
@@ -480,12 +478,6 @@ public final class WandReadyEffects {
         for (int trail = visibleTrails - 1; trail >= 0; trail--) {
             if (emissivePass && trail != 0) {
                 continue;
-            }
-            if (!emissivePass && (element == SpellElement.EARTH || element == SpellElement.FIRE
-                || element == SpellElement.NECROMANCY)) {
-                GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-            } else {
-                GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
             }
             double phaseOffset = -movementDirection * trail * TRAIL_PHASE_STEP;
             double trailActivation = memberActivation(visual.readiness, fullTrailCount, trail);
