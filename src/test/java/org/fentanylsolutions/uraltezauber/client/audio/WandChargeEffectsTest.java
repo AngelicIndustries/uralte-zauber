@@ -1,11 +1,20 @@
 package org.fentanylsolutions.uraltezauber.client.audio;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
 public class WandChargeEffectsTest {
+
+    @Test
+    public void completedChargeCannotReplayWhenManaUpdatesResetItemUseTime() {
+        assertTrue(WandChargeEffects.chargeProgress(5, 10, 0, false) > 0);
+        assertEquals(0, WandChargeEffects.chargeProgress(5, 10, 0, true), 0);
+        assertEquals(0, WandChargeEffects.chargeProgress(10, 10, 0, true), 0);
+        assertTrue(WandChargeEffects.chargeProgress(5, 10, 0, false) > 0); // A fresh cast charges again.
+    }
 
     @Test
     public void launchBobWaitsForChargeCompletion() {

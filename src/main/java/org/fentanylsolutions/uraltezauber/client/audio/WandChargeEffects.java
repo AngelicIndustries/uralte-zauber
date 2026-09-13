@@ -112,8 +112,13 @@ public final class WandChargeEffects {
             || !sameItem(player.getItemInUse(), activeWand(player))) {
             return 0;
         }
-        int elapsed = player.getItemInUseDuration();
-        if (elapsed <= 0 || elapsed > chargeTicks) {
+        return chargeProgress(player.getItemInUseDuration(), chargeTicks, partialTicks, launchBobTriggered);
+    }
+
+    static float chargeProgress(int elapsed, int chargeTicks, float partialTicks, boolean completed) {
+        // Mana synchronization can restart vanilla's item-use counter mid-channel.
+        // Completion belongs to this cast, not to the current ItemStack/use counter.
+        if (completed || chargeTicks <= 0 || elapsed <= 0 || elapsed > chargeTicks) {
             return 0;
         }
         return SpellCasting.chargeProgress(elapsed, chargeTicks, partialTicks);
@@ -206,8 +211,10 @@ public final class WandChargeEffects {
             stopSound();
             return;
         }
-        if (player.getItemInUseDuration() >= chargeTicks) {
-            if (!launchBobTriggered && shouldQueueLaunchBob(player.getItemInUseDuration(), chargeTicks, false)) {
+        if (confirmedContinuousUse || player.getItemInUseDuration() >= chargeTicks) {
+            if (!launchBobTriggered && chargeTicks > 0
+                && (confirmedContinuousUse
+                    || shouldQueueLaunchBob(player.getItemInUseDuration(), chargeTicks, false))) {
                 queueLaunchBob(player, held);
             }
             stopSound();
