@@ -39,7 +39,8 @@ public final class RaySpellEffects {
         // player-centred origin even when an exact rendered wand tip was already cached.
         boolean trackLocalCaster = caster == minecraft.thePlayer && SpellCasting.isContinuousRaySpell(effectId);
         boolean trackChainCaster = caster == minecraft.thePlayer && SpellIds.CHAIN_LIGHTNING.equals(effectId);
-        if (trackLocalCaster || trackChainCaster) {
+        boolean correctDisintegrationOrigin = caster == minecraft.thePlayer && SpellIds.DISINTEGRATION.equals(effectId);
+        if (trackLocalCaster || trackChainCaster || correctDisintegrationOrigin) {
             Vec3 effectEnd = origin
                 .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
             boolean firstPerson = minecraft.gameSettings.thirdPersonView == 0;
@@ -51,10 +52,10 @@ public final class RaySpellEffects {
                         .firstPersonRayOrigin(minecraft.thePlayer, PlayerHandCompat.getActiveHand(minecraft.thePlayer))
                     : RayCasting.visualOrigin(caster);
             Entity target = targetEntityId < 0 ? null : world.getEntityByID(targetEntityId);
-            if (target != null && !target.isDead) {
+            if (!correctDisintegrationOrigin && target != null && !target.isDead) {
                 effectEnd = Vec3.createVectorHelper(target.posX, target.posY + target.height / 2, target.posZ);
             }
-            if (firstPerson || target != null && !target.isDead) {
+            if (correctDisintegrationOrigin || firstPerson || target != null && !target.isDead) {
                 // 1.7 Vec3#subtract is reversed: argument minus receiver.
                 Vec3 offset = origin.subtract(effectEnd);
                 distance = offset.lengthVector();
@@ -83,6 +84,14 @@ public final class RaySpellEffects {
                 effectId);
         } else if (SpellIds.LIGHTNING_RAY.equals(effectId)) {
             LightningRayEffects.spawnArc(origin, direction, distance, targetEntityId, trackLocalCaster ? caster : null);
+        } else if (SpellIds.DISINTEGRATION.equals(effectId)) {
+            Vec3 end = origin
+                .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
+            var beam = new EntitySpellBeamFX(world, origin, end, 4, .11, 1, .3F, 0);
+            if (correctDisintegrationOrigin)
+                beam.trackWand(minecraft.thePlayer, effectId, PlayerHandCompat.getActiveHand(minecraft.thePlayer));
+            minecraft.effectRenderer.addEffect(beam);
+            for (int i = 0; i < 8; i++) world.spawnParticle("lava", end.xCoord, end.yCoord, end.zCoord, 0, 0, 0);
         } else if (SpellIds.FLAME_RAY.equals(effectId)) {
             FlameRayEffects.spawn(origin, direction, distance);
         } else if (SpellIds.FROST_RAY.equals(effectId)) {

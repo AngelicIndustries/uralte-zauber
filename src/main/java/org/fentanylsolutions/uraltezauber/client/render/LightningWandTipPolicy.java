@@ -28,7 +28,8 @@ final class LightningWandTipPolicy {
     }
 
     static boolean usesExactTip(ResourceLocation spellId) {
-        return SpellIds.LIGHTNING_RAY.equals(spellId) || SpellIds.CHAIN_LIGHTNING.equals(spellId);
+        return SpellIds.LIGHTNING_RAY.equals(spellId) || SpellIds.CHAIN_LIGHTNING.equals(spellId)
+            || SpellIds.DISINTEGRATION.equals(spellId);
     }
 
     private LightningWandTipPolicy() {}
