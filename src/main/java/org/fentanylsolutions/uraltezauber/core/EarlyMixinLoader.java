@@ -23,6 +23,11 @@ public class EarlyMixinLoader extends FentEarlyMixinLoader {
     public List<String> getMixins(Set<String> loadedCoreMods) {
         List<String> mixins = new ArrayList<>();
         mixins.add("MixinChunk");
+        mixins.add("MixinTileEntityArcaneLock");
+        mixins.add("MixinBlockArcaneLock");
+        mixins.add("MixinEntityPlayerMPMobileArcaneLock");
+        mixins.add("MixinEntityMinecartMobileArcaneLockDamage");
+        mixins.add("MixinEntityMinecartContainerMobileArcaneLock");
         mixins.add("MixinEntityLivingBaseBulletLevitation");
         mixins.add("MixinEntityArrow");
         mixins.add("MixinEntityFrozenCollision");
@@ -36,6 +41,8 @@ public class EarlyMixinLoader extends FentEarlyMixinLoader {
         mixins.add("MixinTileEntityDispenser");
         if (FMLLaunchHandler.side()
             .isClient()) {
+            mixins.add("MixinTileEntityChestArcaneSeal");
+            mixins.add("MixinRenderMinecartArcaneSeal");
             mixins.add("MixinEntityRendererPetrifiedTargeting");
             mixins.add("MixinItemRenderer");
             mixins.add("MixinModelBipedCastingPose");

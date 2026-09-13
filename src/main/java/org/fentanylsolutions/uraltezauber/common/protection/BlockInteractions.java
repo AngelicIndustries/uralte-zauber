@@ -28,6 +28,7 @@ public final class BlockInteractions {
         if (world.isRemote || player.worldObj != world) {
             return false;
         }
+        if (!ArcaneLocks.canAccess(player, world, x, y, z)) return false;
         for (BlockInteractionProvider provider : providers()) {
             if (!provider.canInteract(player, world, x, y, z)) {
                 return false;

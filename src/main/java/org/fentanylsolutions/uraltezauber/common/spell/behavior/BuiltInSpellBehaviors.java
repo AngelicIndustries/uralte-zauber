@@ -6,6 +6,7 @@ import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 public final class BuiltInSpellBehaviors {
 
     public static void register() {
+        UralteZauberAPI.registerSpellBehavior(SpellIds.ARCANE_LOCK, new ArcaneLockBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.MAGIC_MISSILE, new MagicMissileBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.IGNITE, new IgniteBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.SMOKE_BOMB, new SmokeBombBehavior());

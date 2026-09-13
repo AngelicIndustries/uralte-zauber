@@ -64,6 +64,7 @@ public final class SpellProtections {
         if (world.isRemote) {
             return false;
         }
+        if (!ArcaneLocks.canBreak(owner, world, x, y, z)) return false;
         for (SpellProtectionProvider provider : providers()) {
             if (!provider.canEditBlock(owner, world, x, y, z)) {
                 return false;

@@ -25,12 +25,22 @@ public class LateMixinLoader implements ILateMixinLoader {
     @Override
     public List<String> getMixins(Set<String> loadedMods) {
         List<String> mixins = new ArrayList<>();
+        if (loadedMods.contains("etfuturum")) {
+            mixins.add("MixinEntityNewBoatWithChestMobileArcaneLock");
+            mixins.add("MixinEntityNewBoatWithChestMobileArcaneLockDamage");
+            if (FMLLaunchHandler.side()
+                .isClient()) mixins.add("MixinChestBoatRendererArcaneSeal");
+        }
         if (FMLLaunchHandler.side()
             .isClient() && loadedMods.contains("angelica")) {
             mixins.add("MixinAngelicaHandRenderer");
             mixins.add("MixinAngelicaWorldRenderingPipeline");
             mixins.add("MixinEntityHomingSparkDynamicLight");
             mixins.add("MixinEntitySpellDynamicLights");
+        }
+        if (FMLLaunchHandler.side()
+            .isClient() && loadedMods.contains("TwilightForest")) {
+            mixins.add("MixinTileEntityTFChestRendererArcaneSeal");
         }
         return mixins;
     }

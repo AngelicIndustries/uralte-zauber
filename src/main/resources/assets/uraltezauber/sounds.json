@@ -1,4 +1,5 @@
 {
+  "spell.arcane_lock": { "category": "player", "sounds": ["minecraft:random/glass1"] },
   "misc.book_open": {
     "category": "player",
     "sounds": [

@@ -2,7 +2,9 @@ package org.fentanylsolutions.uraltezauber;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.WeakHashMap;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
@@ -212,6 +214,91 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 @SuppressWarnings("unused")
 public class ClientProxy extends CommonProxy {
 
+    private final Map<Entity, UUID> mobileArcaneLockUuids = new WeakHashMap<>();
+
+    @Override
+    public void handleArcaneLockState(int dimension, int x, int y, int z, boolean locked) {
+        var connection = Minecraft.getMinecraft()
+            .getNetHandler();
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> {
+                if (connection == null || connection != Minecraft.getMinecraft()
+                    .getNetHandler()) return;
+                net.minecraft.client.multiplayer.WorldClient world = Minecraft.getMinecraft().theWorld;
+                if (world != null && world.provider.dimensionId == dimension)
+                    org.fentanylsolutions.uraltezauber.common.protection.ArcaneLocks
+                        .receiveClientState(dimension, x, y, z, locked);
+            });
+    }
+
+    @Override
+    public void handleArcaneLockPulse(int dimension, int x, int y, int z) {
+        var connection = Minecraft.getMinecraft()
+            .getNetHandler();
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> {
+                if (connection == null || connection != Minecraft.getMinecraft()
+                    .getNetHandler()) return;
+                net.minecraft.client.multiplayer.WorldClient world = Minecraft.getMinecraft().theWorld;
+                if (world != null && world.provider.dimensionId == dimension)
+                    org.fentanylsolutions.uraltezauber.client.render.ArcaneLockSealRenderer.INSTANCE
+                        .pulse(world, x, y, z);
+            });
+    }
+
+    @Override
+    public void handleArcaneLockTransition(int dimension, int x, int y, int z, boolean locked) {
+        var connection = Minecraft.getMinecraft()
+            .getNetHandler();
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> {
+                if (connection == null || connection != Minecraft.getMinecraft()
+                    .getNetHandler()) return;
+                var world = Minecraft.getMinecraft().theWorld;
+                if (world == null || world.provider.dimensionId != dimension) return;
+                org.fentanylsolutions.uraltezauber.common.protection.ArcaneLocks
+                    .receiveClientState(dimension, x, y, z, locked);
+                org.fentanylsolutions.uraltezauber.client.render.ArcaneLockSealRenderer.INSTANCE
+                    .transition(world, x, y, z, locked);
+            });
+    }
+
+    @Override
+    public void handleMobileArcaneLock(int dimension, int entityId, UUID uuid, int action) {
+        var connection = Minecraft.getMinecraft()
+            .getNetHandler();
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> {
+                if (connection == null || connection != Minecraft.getMinecraft()
+                    .getNetHandler()) return;
+                var world = Minecraft.getMinecraft().theWorld;
+                if (world == null || world.provider.dimensionId != dimension) return;
+                Entity entity = world.getEntityByID(entityId);
+                if (entity == null || uuid == null
+                    || !org.fentanylsolutions.uraltezauber.common.protection.MobileArcaneLocks.supports(entity)) return;
+                // Vanilla's 1.7 spawn packets do not transmit Entity#getUniqueID. The first state
+                // snapshot establishes the connection-local entity/UUID pair; action packets must
+                // continue to match it. Weak keys naturally disappear when an entity unloads.
+                if (action == org.fentanylsolutions.uraltezauber.common.protection.MobileArcaneLocks.ACTION_STATE_LOCKED
+                    || action
+                        == org.fentanylsolutions.uraltezauber.common.protection.MobileArcaneLocks.ACTION_STATE_UNLOCKED)
+                    mobileArcaneLockUuids.put(entity, uuid);
+                else if (!uuid.equals(mobileArcaneLockUuids.get(entity))) return;
+                org.fentanylsolutions.uraltezauber.common.protection.MobileArcaneLocks
+                    .receiveClientAction(entity, action);
+                if (action == org.fentanylsolutions.uraltezauber.common.protection.MobileArcaneLocks.ACTION_LOCK
+                    || action == org.fentanylsolutions.uraltezauber.common.protection.MobileArcaneLocks.ACTION_UNLOCK)
+                    org.fentanylsolutions.uraltezauber.client.render.ArcaneLockSealRenderer.INSTANCE.transition(
+                        entity,
+                        action == org.fentanylsolutions.uraltezauber.common.protection.MobileArcaneLocks.ACTION_LOCK);
+                else if (action == org.fentanylsolutions.uraltezauber.common.protection.MobileArcaneLocks.ACTION_PULSE)
+                    org.fentanylsolutions.uraltezauber.client.render.ArcaneLockSealRenderer.INSTANCE.pulse(entity);
+                else if (action == org.fentanylsolutions.uraltezauber.common.protection.MobileArcaneLocks.ACTION_OPEN
+                    || action == org.fentanylsolutions.uraltezauber.common.protection.MobileArcaneLocks.ACTION_CLOSE)
+                    org.fentanylsolutions.uraltezauber.client.render.ArcaneLockSealRenderer.INSTANCE.pulse(entity);
+            });
+    }
+
     @Override
     public void preInit(FMLPreInitializationEvent event) {
         super.preInit(event);
@@ -305,6 +392,11 @@ public class ClientProxy extends CommonProxy {
             new RenderMagicProjectile(0.2F, new ResourceLocation(UralteZauber.MODID, "textures/entity/firebolt.png")));
         RenderSoftOrb softOrbRenderer = new RenderSoftOrb();
         MinecraftForge.EVENT_BUS.register(SoftProjectileRenderPass.INSTANCE);
+        MinecraftForge.EVENT_BUS
+            .register(org.fentanylsolutions.uraltezauber.client.render.ArcaneLockSealRenderer.INSTANCE);
+        cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(org.fentanylsolutions.uraltezauber.client.render.ArcaneLockSealRenderer.INSTANCE);
         FMLCommonHandler.instance()
             .bus()
             .register(SoftProjectileRenderPass.INSTANCE);

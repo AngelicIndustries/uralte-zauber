@@ -11,6 +11,7 @@ import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 public final class SpellIds {
 
     public static final ResourceLocation GREATER_TELEKINESIS = id("greater_telekinesis");
+    public static final ResourceLocation ARCANE_LOCK = id("arcane_lock");
 
     public static final ResourceLocation DISINTEGRATION = id("disintegration");
 

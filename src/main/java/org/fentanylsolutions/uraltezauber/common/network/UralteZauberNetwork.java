@@ -43,6 +43,16 @@ public final class UralteZauberNetwork {
         }
         initialized = true;
         CHANNEL.registerMessage(
+            PacketArcaneLockState.Handler.class,
+            PacketArcaneLockState.class,
+            NetworkProtocol.ARCANE_LOCK_STATE_PACKET_ID,
+            Side.CLIENT);
+        CHANNEL.registerMessage(
+            PacketMobileArcaneLock.Handler.class,
+            PacketMobileArcaneLock.class,
+            NetworkProtocol.MOBILE_ARCANE_LOCK_PACKET_ID,
+            Side.CLIENT);
+        CHANNEL.registerMessage(
             PacketServerHello.Handler.class,
             PacketServerHello.class,
             NetworkProtocol.SERVER_HELLO_PACKET_ID,
@@ -134,6 +144,76 @@ public final class UralteZauberNetwork {
 
     public static void sendClientHello(String spellDataHash) {
         CHANNEL.sendToServer(new PacketClientHello(NetworkProtocol.VERSION, spellDataHash));
+    }
+
+    public static void sendArcaneLockState(EntityPlayerMP player, int dimension, int x, int y, int z, boolean locked) {
+        CHANNEL.sendTo(new PacketArcaneLockState(dimension, x, y, z, locked), player);
+    }
+
+    public static void sendArcaneLockPulse(EntityPlayerMP player, int dimension, int x, int y, int z) {
+        CHANNEL.sendTo(new PacketArcaneLockState(dimension, x, y, z, 2), player);
+    }
+
+    public static void broadcastArcaneLockState(World world, int x, int y, int z, boolean locked) {
+        if (world instanceof net.minecraft.world.WorldServer server) {
+            for (Object value : server.playerEntities) {
+                if (value instanceof EntityPlayerMP player && server.getPlayerManager()
+                    .isPlayerWatchingChunk(player, x >> 4, z >> 4)) {
+                    sendArcaneLockState(player, world.provider.dimensionId, x, y, z, locked);
+                }
+            }
+        }
+    }
+
+    public static void broadcastArcaneLockPulse(World world, int x, int y, int z) {
+        if (world instanceof net.minecraft.world.WorldServer server) {
+            for (Object value : server.playerEntities) {
+                if (value instanceof EntityPlayerMP player && server.getPlayerManager()
+                    .isPlayerWatchingChunk(player, x >> 4, z >> 4)) {
+                    sendArcaneLockPulse(player, world.provider.dimensionId, x, y, z);
+                }
+            }
+        }
+    }
+
+    public static void broadcastArcaneLockTransition(World world, int x, int y, int z, boolean locked) {
+        if (world instanceof net.minecraft.world.WorldServer server) {
+            for (Object value : server.playerEntities) {
+                if (value instanceof EntityPlayerMP player && server.getPlayerManager()
+                    .isPlayerWatchingChunk(player, x >> 4, z >> 4)) {
+                    CHANNEL
+                        .sendTo(new PacketArcaneLockState(world.provider.dimensionId, x, y, z, locked ? 3 : 4), player);
+                }
+            }
+        }
+    }
+
+    public static void sendMobileArcaneLockState(EntityPlayerMP player, Entity entity) {
+        if (player == null || entity == null || entity.worldObj == null) return;
+        CHANNEL.sendTo(
+            new PacketMobileArcaneLock(
+                entity.worldObj.provider.dimensionId,
+                entity.getEntityId(),
+                entity.getUniqueID(),
+                org.fentanylsolutions.uraltezauber.common.protection.MobileArcaneLocks.isLocked(entity)
+                    ? org.fentanylsolutions.uraltezauber.common.protection.MobileArcaneLocks.ACTION_STATE_LOCKED
+                    : org.fentanylsolutions.uraltezauber.common.protection.MobileArcaneLocks.ACTION_STATE_UNLOCKED),
+            player);
+    }
+
+    public static void broadcastMobileArcaneLockAction(World world, Entity entity, int action) {
+        if (!(world instanceof net.minecraft.world.WorldServer server) || entity == null) return;
+        PacketMobileArcaneLock packet = new PacketMobileArcaneLock(
+            world.provider.dimensionId,
+            entity.getEntityId(),
+            entity.getUniqueID(),
+            action);
+        // Entity spawn packets in 1.7 do not carry UUIDs, so send lock updates to every player in
+        // the dimension; clients discard updates until the tracked entity exists. StartTracking
+        // supplies the authoritative snapshot when that happens.
+        for (Object value : server.playerEntities)
+            if (value instanceof EntityPlayerMP player && player.dimension == world.provider.dimensionId)
+                CHANNEL.sendTo(packet, player);
     }
 
     public static void requestHeldWandCast(CastingHand hand) {

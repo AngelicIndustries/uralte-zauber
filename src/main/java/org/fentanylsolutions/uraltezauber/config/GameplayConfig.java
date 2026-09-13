@@ -193,6 +193,10 @@ public final class GameplayConfig {
     @Config.RequiresMcRestart
     public static int soulbindingPotionId = 190;
 
+    @Config.Comment("Allow creative players to bypass Arcane Locks. Creative operators can always bypass them.")
+    @Config.DefaultBoolean(true)
+    public static boolean creativeBypassesArcaneLock = true;
+
     @Config.Comment("Whether Oakflesh and later flesh spells apply their official movement penalty.")
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart

@@ -102,6 +102,14 @@ import cpw.mods.fml.common.registry.GameRegistry;
 
 public class CommonProxy {
 
+    public void handleArcaneLockState(int dimension, int x, int y, int z, boolean locked) {}
+
+    public void handleArcaneLockPulse(int dimension, int x, int y, int z) {}
+
+    public void handleArcaneLockTransition(int dimension, int x, int y, int z, boolean locked) {}
+
+    public void handleMobileArcaneLock(int dimension, int entityId, UUID uuid, int action) {}
+
     public void preInit(FMLPreInitializationEvent event) {
         try {
             ConfigurationManager.registerConfig(GameplayConfig.class);
@@ -155,6 +163,9 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(EntityBubbleEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(SpellLightningEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(SpellWitherSkullExplosionHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(org.fentanylsolutions.uraltezauber.common.protection.ArcaneLocks.INSTANCE);
+        MinecraftForge.EVENT_BUS
+            .register(org.fentanylsolutions.uraltezauber.common.protection.MobileArcaneLocks.INSTANCE);
         MinecraftForge.EVENT_BUS.register(ConjuredItemEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(ImbuementEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(SummonedCreatureEventHandler.INSTANCE);

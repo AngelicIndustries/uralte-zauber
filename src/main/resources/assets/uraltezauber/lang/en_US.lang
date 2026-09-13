@@ -1,4 +1,8 @@
 uraltezauber.config.gameplay=Gameplay
+spell.uraltezauber.arcane_lock=Arcane Lock
+spell.uraltezauber.arcane_lock.desc=Locks a chest or other tile entity to you. Allies may open it; only you may break it. Cast again to unlock. Protects both chest halves and prevents explosions. Does not disable inventory automation.
+spell.uraltezauber.arcane_lock.locked=Arcane lock sealed.
+spell.uraltezauber.arcane_lock.unlocked=Arcane lock released.
 uraltezauber.config.worldgen=World Generation
 uraltezauber.config.client=Client
 uraltezauber.config.client.showWandHud=Show wand HUD
