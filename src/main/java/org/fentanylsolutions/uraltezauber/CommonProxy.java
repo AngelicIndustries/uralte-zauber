@@ -26,6 +26,7 @@ import org.fentanylsolutions.uraltezauber.common.command.CommandSpellScroll;
 import org.fentanylsolutions.uraltezauber.common.command.CommandWand;
 import org.fentanylsolutions.uraltezauber.common.compat.CompatManager;
 import org.fentanylsolutions.uraltezauber.common.effect.DecayEffectHandler;
+import org.fentanylsolutions.uraltezauber.common.effect.EnrageEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.FearEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.FireskinEffectHandler;
 import org.fentanylsolutions.uraltezauber.common.effect.FrostEffectHandler;
@@ -193,6 +194,7 @@ public class CommonProxy {
 
     public EntityPlayer getClientPlayer() {
         return null;
+        MinecraftForge.EVENT_BUS.register(EnrageEffectHandler.INSTANCE);
     }
 
     public void playWorkbenchFeedback(float pitch) {}
