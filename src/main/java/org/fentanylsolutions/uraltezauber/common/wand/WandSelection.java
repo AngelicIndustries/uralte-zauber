@@ -11,6 +11,7 @@ import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 public final class WandSelection {
 
     public static boolean cycleHeldWand(EntityPlayerMP player, CastingHand hand, int direction) {
+        if (org.fentanylsolutions.uraltezauber.common.spell.Possession.active(player)) return false;
         ItemStack stack = PlayerHandCompat.getItem(player, hand);
         if (stack == null || !(stack.getItem() instanceof WandItem wand)) {
             return false;

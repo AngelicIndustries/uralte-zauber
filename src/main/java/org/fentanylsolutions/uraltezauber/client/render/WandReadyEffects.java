@@ -1201,8 +1201,10 @@ public final class WandReadyEffects {
     }
 
     private static boolean matchesCurrentView(Minecraft minecraft, ItemRenderType type) {
-        return minecraft.gameSettings.thirdPersonView == 0 ? type == ItemRenderType.EQUIPPED_FIRST_PERSON
-            : type == ItemRenderType.EQUIPPED;
+        // The caster is a world-rendered body when possession moves the camera away, even in first person.
+        boolean ownFirstPerson = minecraft.gameSettings.thirdPersonView == 0
+            && !org.fentanylsolutions.uraltezauber.common.spell.Possession.active(minecraft.thePlayer);
+        return ownFirstPerson ? type == ItemRenderType.EQUIPPED_FIRST_PERSON : type == ItemRenderType.EQUIPPED;
     }
 
     private static ResourceLocation crystalMask(IIcon icon) {

@@ -93,7 +93,9 @@ public final class WandControls {
     }
 
     private static boolean canHandleInput(Minecraft minecraft) {
-        return minecraft.inGameHasFocus && minecraft.thePlayer != null && minecraft.currentScreen == null;
+        return minecraft.inGameHasFocus && minecraft.thePlayer != null
+            && minecraft.currentScreen == null
+            && !org.fentanylsolutions.uraltezauber.common.spell.Possession.active(minecraft.thePlayer);
     }
 
     private static boolean isShiftDown() {

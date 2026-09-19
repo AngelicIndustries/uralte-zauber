@@ -46,6 +46,19 @@ public abstract class MixinRendererLivingEntity {
     @Shadow
     protected ModelBase mainModel;
 
+    @WrapOperation(
+        method = "doRender(Lnet/minecraft/entity/EntityLivingBase;DDDFF)V",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/entity/RendererLivingEntity;rotateCorpse(Lnet/minecraft/entity/EntityLivingBase;FFF)V"))
+    private void uraltezauber$suspendedCaster(RendererLivingEntity renderer, EntityLivingBase entity, float age,
+        float yaw, float partial, Operation<Void> original) {
+        original.call(renderer, entity, age, yaw, partial);
+        if (entity instanceof net.minecraft.entity.player.EntityPlayer player
+            && org.fentanylsolutions.uraltezauber.common.spell.Possession.active(player))
+            org.fentanylsolutions.uraltezauber.client.render.PossessionPose.suspend(player, partial);
+    }
+
     @WrapMethod(method = "doRender(Lnet/minecraft/entity/EntityLivingBase;DDDFF)V")
     private void uraltezauber$keepDissolvingBodyUpright(EntityLivingBase entity, double x, double y, double z,
         float yaw, float partial, Operation<Void> original) {

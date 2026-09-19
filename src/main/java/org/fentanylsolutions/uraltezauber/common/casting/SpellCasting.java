@@ -305,7 +305,7 @@ public final class SpellCasting {
         if (caster.worldObj == null || caster.worldObj.isRemote) {
             return SpellCastResult.WRONG_SIDE;
         }
-        if (FrozenEntityState.isFrozen(caster)) {
+        if (FrozenEntityState.isFrozen(caster) || org.fentanylsolutions.uraltezauber.common.spell.Possession.active(caster)) {
             return SpellCastResult.CANCELED;
         }
         if (stack == null || PlayerHandCompat.getItem(caster, hand) != stack
@@ -403,7 +403,7 @@ public final class SpellCasting {
                 spellId,
                 profile,
                 behavior);
-            if (result.isSuccess()) {
+            if (result.isSuccess() && !org.fentanylsolutions.uraltezauber.common.spell.Possession.active(caster)) {
                 // Mirrors ItemWand#cast in 1.12: even an instant spell leaves
                 // the wand active until the use button is released, allowing
                 // its action pose to render for the full gesture.
@@ -472,7 +472,12 @@ public final class SpellCasting {
             // right click again while the key is still held, starting an
             // unintended second cast.
             session.completed = true;
-            UralteZauberNetwork.sendWandUseState(caster, session.spellId, session.chargeTicks, false);
+            if (org.fentanylsolutions.uraltezauber.common.spell.Possession.active(caster)) {
+                finishWandCast(caster, session);
+                caster.clearItemInUse();
+            } else {
+                UralteZauberNetwork.sendWandUseState(caster, session.spellId, session.chargeTicks, false);
+            }
             if (result.shouldNotifyPlayer()) {
                 sendFailure(caster, result);
             }
@@ -565,7 +570,7 @@ public final class SpellCasting {
         if (caster.worldObj == null || caster.worldObj.isRemote) {
             return SpellCastResult.WRONG_SIDE;
         }
-        if (FrozenEntityState.isFrozen(caster)) {
+        if (FrozenEntityState.isFrozen(caster) || org.fentanylsolutions.uraltezauber.common.spell.Possession.active(caster)) {
             return SpellCastResult.CANCELED;
         }
         if (stack == null || PlayerHandCompat.getItem(caster, hand) != stack
@@ -710,6 +715,13 @@ public final class SpellCasting {
         if (!(player instanceof EntityPlayerMP caster) || caster.worldObj == null || caster.worldObj.isRemote) {
             return;
         }
+        if (org.fentanylsolutions.uraltezauber.common.spell.Possession.active(caster)
+            && (ACTIVE_WAND_CASTS.containsKey(caster.getUniqueID())
+                || ACTIVE_CONTINUOUS_SCROLL_CASTS.containsKey(caster.getUniqueID()))) {
+            stopContinuousHeldItem(caster);
+            caster.clearItemInUse();
+            return;
+        }
         WandCastSession session = ACTIVE_WAND_CASTS.get(caster.getUniqueID());
         if (session != null && (!caster.isUsingItem() || caster.getItemInUse() != session.stack
             || !isSessionValid(caster, session, caster.getItemInUse()))) {
@@ -788,7 +800,7 @@ public final class SpellCasting {
         Objects.requireNonNull(source, "source");
         Objects.requireNonNull(modifiers, "modifiers");
         EntityLivingBase caster = origin.getCaster();
-        if (caster != null && FrozenEntityState.isFrozen(caster)) {
+        if (caster != null && (FrozenEntityState.isFrozen(caster) || org.fentanylsolutions.uraltezauber.common.spell.Possession.active(caster))) {
             return SpellCastResult.CANCELED;
         }
 

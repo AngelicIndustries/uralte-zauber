@@ -153,5 +153,6 @@ public final class SpellIds {
         return new ResourceLocation(UralteZauber.MODID, path);
     }
 
+    public static final ResourceLocation POSSESSION = id("possession");
     private SpellIds() {}
 }

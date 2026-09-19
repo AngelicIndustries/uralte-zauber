@@ -614,3 +614,9 @@ spell.uraltezauber.forests_curse.desc=Deals poison damage to nearby enemies and 
 spell.uraltezauber.mirage=Mirage
 spell.uraltezauber.mirage.desc=For 20 seconds, conceals your true location behind a rippling illusion displaced by up to three blocks. It blinks between nearby supported positions every three seconds, preventing mobs from acquiring you as a target. Your actual position and collision do not change.
 potion.uraltezauber.mirage=Mirage
+
+spell.uraltezauber.possession=Possession
+spell.uraltezauber.possession.desc=Leave your vulnerable body suspended in a trance and control a nearby mob for 30 seconds. Move normally, attack to melee, use its special ability, and sneak to return. The inventory key opens the mob's native storage, if it has any. Damage to the mob costs you half as much health, and its death kills you. Your own inventory remains with your body.
+spell.uraltezauber.possession.controls=Attack: melee | Use: mob ability | %s: leave
+entity.uraltezauber.possession_arrow.name=Possession Arrow
+entity.uraltezauber.possession_potion.name=Witch Potion

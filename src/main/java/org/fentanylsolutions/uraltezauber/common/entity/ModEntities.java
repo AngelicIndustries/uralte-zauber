@@ -56,6 +56,10 @@ public final class ModEntities {
     private static final int FORCE_ORB_ID = 45;
 
     public static void register() {
+        EntityRegistry
+            .registerModEntity(EntityPossessionArrow.class, "possession_arrow", 78, UralteZauber.MODID, 128, 5, true);
+        EntityRegistry
+            .registerModEntity(EntityPossessionPotion.class, "possession_potion", 79, UralteZauber.MODID, 128, 5, true);
         EntityRegistry.registerModEntity(
             EntityMagicMissile.class,
             "magic_missile",

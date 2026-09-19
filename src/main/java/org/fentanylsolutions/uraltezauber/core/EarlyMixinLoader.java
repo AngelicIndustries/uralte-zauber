@@ -22,6 +22,16 @@ public class EarlyMixinLoader extends FentEarlyMixinLoader {
     @Override
     public List<String> getMixins(Set<String> loadedCoreMods) {
         List<String> mixins = new ArrayList<>();
+        mixins.add("MixinEntityPossession");
+        mixins.add("MixinPossessionProjectile");
+        mixins.add("MixinHorsePossessionInventory");
+        mixins.add("MixinPossessionChunkView");
+        mixins.add("MixinPossessionTrackingView");
+        mixins.add("MixinPossessionTracker");
+        mixins.add("MixinPossessionWorld");
+        mixins.add("MixinEntityLivingBasePossession");
+        mixins.add("MixinEndermanPossession");
+        mixins.add("MixinNetHandlerPossession");
         mixins.add("MixinChunk");
         mixins.add("MixinTileEntityArcaneLock");
         mixins.add("MixinBlockArcaneLock");
@@ -44,6 +54,11 @@ public class EarlyMixinLoader extends FentEarlyMixinLoader {
             mixins.add("MixinTileEntityChestArcaneSeal");
             mixins.add("MixinRenderMinecartArcaneSeal");
             mixins.add("MixinEntityRendererPetrifiedTargeting");
+            mixins.add("MixinPossessionCamera");
+            mixins.add("MixinPossessionPlayerInput");
+            mixins.add("MixinPossessionMovement");
+            mixins.add("MixinPossessionVelocity");
+            mixins.add("MixinPossessionSound");
             mixins.add("MixinItemRenderer");
             mixins.add("MixinModelBipedCastingPose");
             mixins.add("MixinRenderLivingMaterialTexture");

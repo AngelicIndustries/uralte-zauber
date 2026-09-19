@@ -143,6 +143,11 @@ public class CommonProxy {
         WandUpgradeRegistry.freeze();
         MetamorphosisRegistry.freeze();
         UralteZauberNetwork.init();
+        MinecraftForge.EVENT_BUS.register(org.fentanylsolutions.uraltezauber.common.spell.Possession.INSTANCE);
+        org.fentanylsolutions.uraltezauber.common.spell.Possession.init();
+        cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(org.fentanylsolutions.uraltezauber.common.spell.Possession.INSTANCE);
         CompatManager.init();
         MinecraftForge.EVENT_BUS.register(PlayerSpellEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FrostEffectHandler.INSTANCE);
@@ -316,5 +321,12 @@ public class CommonProxy {
 
     public void handleFrozenEntityState(int entityId, FrozenEntityState.Snapshot snapshot,
         java.util.List<MultipartEntitySupport.PartSnapshot> partSnapshots) {}
+
+    public void handlePossessionState(int dimension, int player, int body) {}
+
+    public void handlePossessionMotion(int dimension, int body, int sequence,
+        org.fentanylsolutions.uraltezauber.common.spell.PossessionMovement.Snapshot snapshot) {}
+
+    public void predictPossessionMovement(net.minecraft.entity.EntityLivingBase body) {}
 
 }

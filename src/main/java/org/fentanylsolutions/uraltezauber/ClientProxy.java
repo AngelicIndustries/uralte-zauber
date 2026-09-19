@@ -314,6 +314,7 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void init(FMLInitializationEvent event) {
         super.init(event);
+        org.fentanylsolutions.uraltezauber.client.particle.PossessionEffects.init();
         ClientCommandHandler.instance.registerCommand(new CommandLightningWandTipCad());
         ClientCommandHandler.instance.registerCommand(new CommandWandHelix());
         hideConjuredItemsFromNei();
@@ -436,6 +437,12 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntityZombieMinion.class, new RenderZombieMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntitySkeletonMinion.class, new RenderSkeletonMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntitySkeletonMinionArrow.class, new RenderArrow());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityPossessionArrow.class,
+            new RenderArrow());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityPossessionPotion.class,
+            new net.minecraft.client.renderer.entity.RenderSnowball(net.minecraft.init.Items.potionitem, 16388));
         RenderingRegistry.registerEntityRenderingHandler(EntityConjuredArrow.class, new RenderArrow());
         RenderingRegistry.registerEntityRenderingHandler(EntityForceArrow.class, new RenderForceArrow());
         RenderingRegistry.registerEntityRenderingHandler(EntitySnowGolemMinion.class, new RenderSnowGolemMinion());
@@ -1040,4 +1047,31 @@ public class ClientProxy extends CommonProxy {
         Minecraft.getMinecraft()
             .func_152344_a(() -> WandChargeEffects.INSTANCE.setActive(spellId, chargeTicks, active));
     }
+    public void handlePossessionState(int dimension, int player, int body) {
+        var mc = net.minecraft.client.Minecraft.getMinecraft();
+        mc.func_152344_a(() -> {
+            if (mc.theWorld != null && mc.theWorld.provider.dimensionId == dimension) {
+                if (mc.thePlayer != null && mc.thePlayer.getEntityId() == player && body < 0)
+                    org.fentanylsolutions.uraltezauber.client.particle.PossessionPrediction.reset();
+                org.fentanylsolutions.uraltezauber.common.spell.Possession.receive(mc.theWorld, player, body);
+            }
+        });
+    }
+
+    public void handlePossessionMotion(int dimension, int body, int sequence,
+        org.fentanylsolutions.uraltezauber.common.spell.PossessionMovement.Snapshot snapshot) {
+        var mc = Minecraft.getMinecraft();
+        mc.func_152344_a(() -> {
+            if (mc.theWorld == null || mc.theWorld.provider.dimensionId != dimension) return;
+            var entity = org.fentanylsolutions.uraltezauber.common.spell.Possession.body(mc.thePlayer);
+            if (entity != null && entity.getEntityId() == body)
+                org.fentanylsolutions.uraltezauber.client.particle.PossessionPrediction
+                    .receive(entity, sequence, snapshot);
+        });
+    }
+
+    public void predictPossessionMovement(net.minecraft.entity.EntityLivingBase body) {
+        org.fentanylsolutions.uraltezauber.client.particle.PossessionPrediction.travel(body);
+    }
+
 }

@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "spells": [
+    "uraltezauber:possession",
     "uraltezauber:none",
     "uraltezauber:arcane_lock",
     "uraltezauber:magic_missile",

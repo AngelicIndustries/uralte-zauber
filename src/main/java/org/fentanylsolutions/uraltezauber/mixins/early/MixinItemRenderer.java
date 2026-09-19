@@ -37,6 +37,12 @@ public abstract class MixinItemRenderer {
 
     @Inject(method = "renderItemInFirstPerson", at = @At("HEAD"), cancellable = true)
     private void uraltezauber$hideHeldItemForHelixPreview(float partialTicks, CallbackInfo callback) {
+        // Shader hand passes can bypass Forge's RenderHandEvent, but still call this renderer.
+        if (org.fentanylsolutions.uraltezauber.common.spell.Possession
+            .active(net.minecraft.client.Minecraft.getMinecraft().thePlayer)) {
+            callback.cancel();
+            return;
+        }
         if (WandChargeEffects.INSTANCE.consumeLaunchBob(itemToRender)) {
             equippedProgress = 0;
         }

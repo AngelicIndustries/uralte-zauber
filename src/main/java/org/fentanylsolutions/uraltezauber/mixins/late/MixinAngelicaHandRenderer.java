@@ -16,6 +16,12 @@ import com.gtnewhorizons.angelica.compat.mojang.InteractionHand;
 @Mixin(value = HandRenderer.class, remap = false)
 public abstract class MixinAngelicaHandRenderer {
 
+    @Inject(method = "canRender", at = @At("HEAD"), cancellable = true)
+    private void uraltezauber$noCasterHandsInPossessedView(CallbackInfoReturnable<Boolean> callback) {
+        if (org.fentanylsolutions.uraltezauber.common.spell.Possession.active(Minecraft.getMinecraft().thePlayer))
+            callback.setReturnValue(false);
+    }
+
     @Inject(method = "isHandTranslucent", at = @At("RETURN"), cancellable = true)
     private void uraltezauber$treatSpectralItemsAsTranslucent(InteractionHand hand,
         CallbackInfoReturnable<Boolean> callback) {

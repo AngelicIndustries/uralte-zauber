@@ -73,8 +73,10 @@ public final class BuiltInSpellProperties {
     public static final SpellPropertyKey<Double> THUNDERSTORM_CHANCE = probability("thunderstorm_chance");
     public static final SpellPropertyKey<Double> REFLECTED_FRACTION = probability("reflected_fraction");
 
+    public static final SpellPropertyKey<Double> CRITICAL_HEALTH = nonNegativeDouble("critical_health");
     public static SpellPropertyRegistry createRegistry() {
         SpellPropertyRegistry registry = new SpellPropertyRegistry();
+        registry.register(CRITICAL_HEALTH);
         registry.register(DAMAGE);
         registry.register(PRIMARY_DAMAGE);
         registry.register(SECONDARY_DAMAGE);

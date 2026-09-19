@@ -19,6 +19,8 @@ public abstract class MixinModelBipedCastingPose {
         float netHeadYaw, float headPitch, float scale, Entity entity, CallbackInfo callback) {
         if (entity instanceof EntityPlayer player) {
             WandCastingAnimations.applyThirdPerson((ModelBiped) (Object) this, player, ageInTicks);
+            org.fentanylsolutions.uraltezauber.client.render.PossessionPose
+                .apply((ModelBiped) (Object) this, player, ageInTicks);
         }
     }
 }

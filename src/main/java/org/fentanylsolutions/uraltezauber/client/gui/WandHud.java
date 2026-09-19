@@ -99,6 +99,10 @@ public final class WandHud extends Gui {
 
     @SubscribeEvent
     public void onRenderOverlay(RenderGameOverlayEvent.Post event) {
+        if (org.fentanylsolutions.uraltezauber.common.spell.Possession.active(Minecraft.getMinecraft().thePlayer)) {
+            resetSelectionTracking();
+            return;
+        }
         if (event.type == ElementType.CROSSHAIRS) {
             renderChargeMeter(event);
             return;

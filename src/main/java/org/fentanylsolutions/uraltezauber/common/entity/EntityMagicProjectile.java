@@ -28,6 +28,16 @@ public abstract class EntityMagicProjectile extends EntityThrowable
 
     private UUID ownerId;
     private Entity ownerEntity;
+    private EntityLivingBase launchBody;
+
+    /** Physical muzzle owner, separate from the player identity used for damage and protection attribution. */
+    public final void setLaunchBody(EntityLivingBase body) {
+        launchBody = body;
+    }
+
+    public final EntityLivingBase getLaunchBody() {
+        return ticksExisted < 5 ? launchBody : null;
+    }
 
     protected EntityMagicProjectile(World world) {
         super(world);

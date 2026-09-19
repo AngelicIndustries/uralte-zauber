@@ -43,6 +43,21 @@ public final class UralteZauberNetwork {
         }
         initialized = true;
         CHANNEL.registerMessage(
+            PacketPossessionMotion.Handler.class,
+            PacketPossessionMotion.class,
+            NetworkProtocol.POSSESSION_MOTION_PACKET_ID,
+            Side.CLIENT);
+        CHANNEL.registerMessage(
+            PacketPossessionState.Handler.class,
+            PacketPossessionState.class,
+            NetworkProtocol.POSSESSION_STATE_PACKET_ID,
+            Side.CLIENT);
+        CHANNEL.registerMessage(
+            PacketPossessionInput.Handler.class,
+            PacketPossessionInput.class,
+            NetworkProtocol.POSSESSION_INPUT_PACKET_ID,
+            Side.SERVER);
+        CHANNEL.registerMessage(
             PacketArcaneLockState.Handler.class,
             PacketArcaneLockState.class,
             NetworkProtocol.ARCANE_LOCK_STATE_PACKET_ID,
@@ -403,4 +418,23 @@ public final class UralteZauberNetwork {
     }
 
     private UralteZauberNetwork() {}
+    public static void sendPossessionState(EntityPlayerMP player, int body) {
+        CHANNEL
+            .sendToDimension(new PacketPossessionState(player.dimension, player.getEntityId(), body), player.dimension);
+    }
+
+    public static void sendPossessionStateTo(EntityPlayerMP observer, int player, int body) {
+        CHANNEL.sendTo(new PacketPossessionState(observer.dimension, player, body), observer);
+    }
+
+    public static void sendPossessionInput(float forward, float strafe, float yaw, float pitch, int flags,
+        int sequence) {
+        CHANNEL.sendToServer(new PacketPossessionInput(forward, strafe, yaw, pitch, flags, sequence));
+    }
+
+    public static void sendPossessionMotion(EntityPlayerMP player, net.minecraft.entity.EntityLiving body, int sequence,
+        org.fentanylsolutions.uraltezauber.common.spell.PossessionMovement.State state) {
+        CHANNEL.sendTo(new PacketPossessionMotion(body, sequence, state), player);
+    }
+
 }
