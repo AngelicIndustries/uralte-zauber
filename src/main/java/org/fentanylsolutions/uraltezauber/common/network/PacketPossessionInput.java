@@ -53,7 +53,7 @@ public final class PacketPossessionInput implements IMessage {
             && Math.abs(strafe) <= 1
             && Math.abs(yaw) <= 1e8
             && Math.abs(pitch) <= 90
-            && flags <= 31
+            && flags <= 63
             && sequence > 0;
     }
 

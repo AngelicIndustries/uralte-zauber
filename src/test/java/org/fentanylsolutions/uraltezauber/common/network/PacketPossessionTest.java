@@ -43,7 +43,8 @@ public class PacketPossessionTest {
         assertFalse(input(0, 0, Float.POSITIVE_INFINITY, 0, 0));
         assertFalse(input(0, 0, 0, 91, 0));
         assertTrue(input(0, 0, 0, 0, 16));
-        assertFalse(input(0, 0, 0, 0, 32));
+        assertTrue(input(0, 0, 0, 0, 32));
+        assertFalse(input(0, 0, 0, 0, 64));
         var truncated = new PacketPossessionInput();
         truncated.fromBytes(
             Unpooled.buffer()

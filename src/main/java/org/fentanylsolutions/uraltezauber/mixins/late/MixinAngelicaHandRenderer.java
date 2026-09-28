@@ -18,7 +18,8 @@ public abstract class MixinAngelicaHandRenderer {
 
     @Inject(method = "canRender", at = @At("HEAD"), cancellable = true)
     private void uraltezauber$noCasterHandsInPossessedView(CallbackInfoReturnable<Boolean> callback) {
-        if (org.fentanylsolutions.uraltezauber.common.spell.Possession.active(Minecraft.getMinecraft().thePlayer))
+        if (org.fentanylsolutions.uraltezauber.common.spell.Possession.active(Minecraft.getMinecraft().thePlayer)
+            && !org.fentanylsolutions.uraltezauber.client.render.PossessionHands.supported())
             callback.setReturnValue(false);
     }
 
@@ -26,6 +27,11 @@ public abstract class MixinAngelicaHandRenderer {
     private void uraltezauber$treatSpectralItemsAsTranslucent(InteractionHand hand,
         CallbackInfoReturnable<Boolean> callback) {
         if (Minecraft.getMinecraft().thePlayer == null) {
+            return;
+        }
+        if (org.fentanylsolutions.uraltezauber.common.spell.Possession.active(Minecraft.getMinecraft().thePlayer)) {
+            // The replacement item uses the solid pass, regardless of the distant caster's held item.
+            callback.setReturnValue(false);
             return;
         }
         ItemStack held = hand.getItemInHand(Minecraft.getMinecraft().thePlayer);

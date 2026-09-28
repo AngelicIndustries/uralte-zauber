@@ -57,6 +57,7 @@ public class EarlyMixinLoader extends FentEarlyMixinLoader {
             mixins.add("MixinPossessionCamera");
             mixins.add("MixinPossessionPlayerInput");
             mixins.add("MixinPossessionMovement");
+            mixins.add("MixinPossessionAnimation");
             mixins.add("MixinPossessionVelocity");
             mixins.add("MixinPossessionSound");
             mixins.add("MixinItemRenderer");

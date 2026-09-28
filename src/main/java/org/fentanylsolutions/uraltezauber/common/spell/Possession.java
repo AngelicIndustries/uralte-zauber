@@ -57,7 +57,10 @@ public final class Possession {
         float forward, strafe;
         boolean jump;
         int inputSequence;
+        int simulatedSequence;
+        final PossessionInputBuffer inputs = new PossessionInputBuffer();
         final PossessionMovement.State movement = new PossessionMovement.State();
+        final PossessionBow.Draw bow = new PossessionBow.Draw();
         long inputTick = Long.MIN_VALUE, meleeTick = Long.MIN_VALUE, abilityTick = Long.MIN_VALUE;
 
         Session(EntityPlayerMP player, EntityLiving body, long expires, float critical) {
@@ -196,7 +199,7 @@ public final class Possession {
         player.clearItemInUse();
         player.motionX = player.motionY = player.motionZ = 0;
         player.fallDistance = 0;
-        UralteZauberNetwork.sendPossessionMotion(player, body, session.inputSequence, session.movement);
+        UralteZauberNetwork.sendPossessionMotion(player, body, session.simulatedSequence, session.movement);
         broadcast(session, -1);
         if (!player.isDead && player.playerNetServerHandler != null && player.worldObj == body.worldObj)
             player.playerNetServerHandler
@@ -296,6 +299,8 @@ public final class Possession {
             || org.fentanylsolutions.uraltezauber.common.statue.FrozenEntityState.isFrozen(player)) {
             session.forward = session.strafe = 0;
             session.jump = false;
+            session.bow.cancel();
+            session.inputs.clear();
             return;
         }
         long now = player.worldObj.getTotalWorldTime();
@@ -309,14 +314,21 @@ public final class Possession {
                 PossessionInventory.storage(session.body)
                     .getSizeInventory(),
                 0);
-        // Several inputs may arrive in one server tick. Keep the newest directions/release, not the oldest.
-        // This only changes input state: physics still runs once per tick and attacks keep their cooldowns.
+        // Abilities use the newest button state, but movement preserves every predicted input step.
         session.inputTick = now;
         session.forward = MathHelper.clamp_float(forward, -1, 1);
         session.strafe = MathHelper.clamp_float(strafe, -1, 1);
         session.jump = (flags & 1) != 0;
         session.lookYaw = MathHelper.wrapAngleTo180_float(yaw);
         session.lookPitch = MathHelper.clamp_float(pitch, -90, 90);
+        session.inputs.add(
+            sequence,
+            new PossessionMovement.Input(
+                session.forward,
+                session.strafe,
+                session.lookYaw,
+                session.lookPitch,
+                session.jump));
         session.body.rotationYaw = session.body.rotationYawHead = session.lookYaw;
         session.body.rotationPitch = session.lookPitch;
         if ((flags & 2) != 0 && (session.meleeTick == Long.MIN_VALUE || now - session.meleeTick >= 10)) {
@@ -324,10 +336,18 @@ public final class Possession {
             PossessionAbilities.primary(player, session.body);
         }
         if (SERVER.get(player) != session) return;
-        if ((flags & 4) != 0 && (session.abilityTick == Long.MIN_VALUE || now - session.abilityTick >= 30)) {
-            session.abilityTick = now;
-            PossessionAbilities.secondary(player, session.body);
-        }
+        boolean cancelAbility = (flags & 48) != 0 || player.openContainer != player.inventoryContainer;
+        if (PossessionBow.supports(session.body)) {
+            float power = session.bow.update(session.body.getHeldItem(), (flags & 4) != 0, cancelAbility, now);
+            if (power >= 0) PossessionAbilities.shootBow(player, session.body, power);
+        } else if (!cancelAbility && (flags & 4) != 0
+            && (session.abilityTick == Long.MIN_VALUE || now - session.abilityTick >= 30)) {
+                session.bow.cancel();
+                session.abilityTick = now;
+                PossessionAbilities.secondary(player, session.body);
+            } else {
+                session.bow.cancel();
+            }
     }
 
     public static boolean controlAi(EntityLivingBase living) {
@@ -366,17 +386,26 @@ public final class Possession {
             var session = SERVER.get(player);
             boolean stopped = session.inputTick == Long.MIN_VALUE
                 || living.worldObj.getTotalWorldTime() - session.inputTick > 10
+                || PotionParalysis.active(living)
+                || org.fentanylsolutions.uraltezauber.common.statue.FrozenEntityState.isFrozen(living)
                 || PotionParalysis.active(player)
                 || org.fentanylsolutions.uraltezauber.common.statue.FrozenEntityState.isFrozen(player);
-            PossessionMovement.step(
-                living,
-                new PossessionMovement.Input(
-                    stopped ? 0 : session.forward,
-                    stopped ? 0 : session.strafe,
-                    session.lookYaw,
-                    session.lookPitch,
-                    !stopped && session.jump),
-                session.movement);
+            if (stopped) {
+                session.inputs.clear();
+                PossessionMovement.step(
+                    living,
+                    new PossessionMovement.Input(0, 0, session.lookYaw, session.lookPitch, false),
+                    session.movement);
+                session.simulatedSequence = session.inputSequence;
+            } else {
+                // Two steps only when saved tick credit allows catching up a packet batch. No repeated
+                // held-input step while waiting for a packet: the predicting client has already done it.
+                PossessionInputBuffer.Frame frame;
+                while ((frame = session.inputs.poll(living.worldObj.getTotalWorldTime())) != null) {
+                    PossessionMovement.step(living, frame.input(), session.movement);
+                    session.simulatedSequence = frame.sequence();
+                }
+            }
         } else {
             org.fentanylsolutions.uraltezauber.UralteZauber.proxy.predictPossessionMovement(living);
         }
@@ -451,6 +480,7 @@ public final class Possession {
             var player = session.player;
             var body = session.body;
             long now = player.worldObj.getTotalWorldTime();
+            if (session.inputTick == Long.MIN_VALUE || now - session.inputTick > 10) session.bow.cancel();
             if (!body.isEntityAlive()) {
                 killController(player, DamageSource.magic);
                 continue;
@@ -471,7 +501,7 @@ public final class Possession {
             if (player.worldObj instanceof WorldServer world) world.getPlayerManager()
                 .updatePlayerPertinentChunks(player);
             if (now % 20 == 0) broadcast(session, body.getEntityId());
-            UralteZauberNetwork.sendPossessionMotion(player, body, session.inputSequence, session.movement);
+            UralteZauberNetwork.sendPossessionMotion(player, body, session.simulatedSequence, session.movement);
         }
     }
 

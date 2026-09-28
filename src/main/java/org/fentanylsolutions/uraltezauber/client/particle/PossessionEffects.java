@@ -25,7 +25,9 @@ import cpw.mods.fml.relauncher.SideOnly;
 public final class PossessionEffects {
 
     private static final PossessionEffects INSTANCE = new PossessionEffects();
-    private boolean wasActive, armed, inventoryRequested;
+    private boolean wasActive, armed, inventoryRequested, attackQueued;
+    private net.minecraft.entity.EntityLiving swingBody;
+    private int lastSwingTick = Integer.MIN_VALUE;
     private int casterSlot;
     private static net.minecraft.client.entity.EntityOtherPlayerMP camera;
 
@@ -57,10 +59,7 @@ public final class PossessionEffects {
             camera.rotationPitch = camera.prevRotationPitch = body.rotationPitch;
             camera.yOffset = 1.62F;
         }
-        camera.setPosition(body.posX, body.boundingBox.minY + body.getEyeHeight(), body.posZ);
-        camera.prevPosX = camera.lastTickPosX = body.prevPosX;
-        camera.prevPosY = camera.lastTickPosY = body.prevPosY + body.getEyeHeight() - body.yOffset;
-        camera.prevPosZ = camera.lastTickPosZ = body.prevPosZ;
+        PossessionPrediction.positionCamera(camera, body);
         camera.prevRotationYaw = camera.rotationYaw;
         camera.prevRotationPitch = camera.rotationPitch;
         mc.renderViewEntity = camera;
@@ -93,8 +92,35 @@ public final class PossessionEffects {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void mouse(MouseEvent event) {
         var mc = Minecraft.getMinecraft();
-        if (mc.currentScreen == null && Possession.active(mc.thePlayer) && (event.button >= 0 || event.dwheel != 0))
+        if (mc.currentScreen == null && Possession.active(mc.thePlayer) && (event.button >= 0 || event.dwheel != 0)) {
+            if (mc.inGameHasFocus && armed
+                && event.buttonstate
+                && event.button == mc.gameSettings.keyBindAttack.getKeyCode() + 100) {
+                attackQueued = true;
+                predictSwing();
+            }
             event.setCanceled(true);
+        }
+    }
+
+    private void predictSwing() {
+        var mc = Minecraft.getMinecraft();
+        var body = Possession.body(mc.thePlayer);
+        if (body != swingBody) {
+            swingBody = body;
+            lastSwingTick = Integer.MIN_VALUE;
+        }
+        if (body == null || !body.isEntityAlive()
+            || body instanceof net.minecraft.entity.monster.EntityCreeper
+            || org.fentanylsolutions.uraltezauber.common.effect.PotionParalysis.active(body)
+            || org.fentanylsolutions.uraltezauber.common.effect.PotionParalysis.active(mc.thePlayer)
+            || org.fentanylsolutions.uraltezauber.common.statue.FrozenEntityState.isFrozen(body)
+            || org.fentanylsolutions.uraltezauber.common.statue.FrozenEntityState.isFrozen(mc.thePlayer)) return;
+        if (lastSwingTick == Integer.MIN_VALUE || body.ticksExisted - lastSwingTick >= 10) {
+            lastSwingTick = body.ticksExisted;
+            body.swingItem(); // Visual prediction only; target selection and damage stay server-authoritative.
+            body.swingProgressInt = 0;
+        }
     }
 
     @SubscribeEvent
@@ -109,7 +135,11 @@ public final class PossessionEffects {
         if (!active) {
             wasActive = armed = false;
             inventoryRequested = false;
+            attackQueued = false;
+            swingBody = null;
+            lastSwingTick = Integer.MIN_VALUE;
             PossessionPrediction.reset();
+            org.fentanylsolutions.uraltezauber.client.render.PossessionHands.update(null, false, true);
             return;
         }
         if (!wasActive) {
@@ -119,18 +149,22 @@ public final class PossessionEffects {
         }
         wasActive = true;
         var keys = mc.gameSettings;
-        boolean primary = down(keys.keyBindAttack), secondary = down(keys.keyBindUseItem);
+        boolean primary = down(keys.keyBindAttack) || attackQueued, secondary = down(keys.keyBindUseItem);
         if (!primary && !secondary) armed = true;
         boolean focused = mc.inGameHasFocus && mc.currentScreen == null;
         int flags = focused
             ? (down(keys.keyBindJump) ? 1 : 0) | (armed && primary ? 2 : 0)
                 | (armed && secondary ? 4 : 0)
                 | (down(keys.keyBindSneak) ? 8 : 0)
-            : 0;
+            : 32; // Cancel a drawn ability on focus loss/GUI rather than treating it as an intentional release.
+        attackQueued = false;
+        if ((flags & 2) != 0) predictSwing();
         float forward = focused ? (down(keys.keyBindForward) ? 1 : 0) - (down(keys.keyBindBack) ? 1 : 0) : 0;
         float strafe = focused ? (down(keys.keyBindLeft) ? 1 : 0) - (down(keys.keyBindRight) ? 1 : 0) : 0;
         var view = cameraPlayer(mc.thePlayer);
         if (inventoryRequested) flags |= 16;
+        org.fentanylsolutions.uraltezauber.client.render.PossessionHands
+            .update(Possession.body(mc.thePlayer), (flags & 4) != 0, !focused || inventoryRequested);
         inventoryRequested = false;
         int sequence = PossessionPrediction
             .input(forward, strafe, view.rotationYaw, view.rotationPitch, (flags & 1) != 0);
@@ -174,7 +208,8 @@ public final class PossessionEffects {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void hand(RenderHandEvent event) {
-        if (Possession.active(Minecraft.getMinecraft().thePlayer)) event.setCanceled(true);
+        if (Possession.active(Minecraft.getMinecraft().thePlayer)
+            && !org.fentanylsolutions.uraltezauber.client.render.PossessionHands.supported()) event.setCanceled(true);
     }
 
     @SubscribeEvent

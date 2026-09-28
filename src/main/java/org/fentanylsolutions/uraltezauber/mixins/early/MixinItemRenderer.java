@@ -40,6 +40,8 @@ public abstract class MixinItemRenderer {
         // Shader hand passes can bypass Forge's RenderHandEvent, but still call this renderer.
         if (org.fentanylsolutions.uraltezauber.common.spell.Possession
             .active(net.minecraft.client.Minecraft.getMinecraft().thePlayer)) {
+            org.fentanylsolutions.uraltezauber.client.render.PossessionHands
+                .render((ItemRenderer) (Object) this, partialTicks);
             callback.cancel();
             return;
         }

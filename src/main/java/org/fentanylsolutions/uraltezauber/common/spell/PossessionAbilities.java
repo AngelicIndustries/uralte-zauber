@@ -7,7 +7,6 @@ import net.minecraft.entity.monster.EntityBlaze;
 import net.minecraft.entity.monster.EntityCreeper;
 import net.minecraft.entity.monster.EntityEnderman;
 import net.minecraft.entity.monster.EntityGhast;
-import net.minecraft.entity.monster.EntitySkeleton;
 import net.minecraft.entity.monster.EntitySnowman;
 import net.minecraft.entity.monster.EntityWitch;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -45,6 +44,7 @@ final class PossessionAbilities {
 
     static void primary(EntityPlayerMP player, EntityLiving body) {
         aim(player, body);
+        if (!(body instanceof EntityCreeper)) body.swingItem();
         var trace = RayCasting.trace(body, 3);
         var hit = trace.getHit();
         if (hit == null) return;
@@ -68,7 +68,6 @@ final class PossessionAbilities {
         if (!(body instanceof EntityCreeper) && hit.entityHit != null
             && hit.entityHit != player
             && SpellDamage.canAffect(player, hit.entityHit)) {
-            body.swingItem();
             body.attackEntityAsMob(hit.entityHit);
         }
     }
@@ -147,8 +146,7 @@ final class PossessionAbilities {
         else if (body instanceof EntityWitch) {
             projectile = new EntityPossessionPotion(world, owner);
             speed = .75F;
-        } else if (body instanceof EntitySkeleton skeleton && skeleton.getSkeletonType() == 0)
-            projectile = new EntityPossessionArrow(world, owner);
+        }
         if (!(projectile instanceof IProjectile shot)) return;
         // Exit the expanded body, not its unexpanded surface plus a scalar gap (unsafe at diagonal angles).
         distance = exitDistance(
@@ -169,6 +167,37 @@ final class PossessionAbilities {
             projectile instanceof EntityMagicFireball ? "mob.ghast.fireball" : "random.bow",
             .8F,
             1);
+    }
+
+    static void shootBow(EntityPlayerMP player, EntityLiving body, float power) {
+        if (!PossessionBow.supports(body)) return;
+        var bow = body.getHeldItem();
+        var arrow = new EntityPossessionArrow(body.worldObj, OwnerIdentity.of(player));
+        // Physical shooter exclusion is separate from the protected player ownership on this arrow.
+        arrow.shootingEntity = body;
+        var eye = Vec3.createVectorHelper(body.posX, body.boundingBox.minY + body.getEyeHeight(), body.posZ);
+        var look = body.getLookVec();
+        double distance = exitDistance(
+            body.boundingBox.expand(arrow.width / 2 + .35, arrow.height + .35, arrow.width / 2 + .35),
+            eye,
+            look) + .05;
+        var start = eye.addVector(look.xCoord * distance, look.yCoord * distance, look.zCoord * distance);
+        if (body.worldObj.rayTraceBlocks(eye, start) != null) return;
+        arrow.setPosition(start.xCoord, start.yCoord, start.zCoord);
+        if (!body.worldObj.getCollidingBoundingBoxes(arrow, arrow.boundingBox)
+            .isEmpty()) return;
+        arrow.setThrowableHeading(look.xCoord, look.yCoord, look.zCoord, power * 3, 0);
+        arrow.setIsCritical(power >= 1);
+        int damage = net.minecraft.enchantment.EnchantmentHelper
+            .getEnchantmentLevel(net.minecraft.enchantment.Enchantment.power.effectId, bow);
+        if (damage > 0) arrow.setDamage(arrow.getDamage() + damage * .5 + .5);
+        int knockback = net.minecraft.enchantment.EnchantmentHelper
+            .getEnchantmentLevel(net.minecraft.enchantment.Enchantment.punch.effectId, bow);
+        if (knockback > 0) arrow.setKnockbackStrength(knockback);
+        if (net.minecraft.enchantment.EnchantmentHelper
+            .getEnchantmentLevel(net.minecraft.enchantment.Enchantment.flame.effectId, bow) > 0) arrow.setFire(100);
+        if (body.worldObj.spawnEntityInWorld(arrow)) body.worldObj
+            .playSoundAtEntity(body, "random.bow", 1, 1 / (body.worldObj.rand.nextFloat() * .4F + 1.2F) + power * .5F);
     }
 
     static double exitDistance(AxisAlignedBB box, Vec3 origin, Vec3 look) {
