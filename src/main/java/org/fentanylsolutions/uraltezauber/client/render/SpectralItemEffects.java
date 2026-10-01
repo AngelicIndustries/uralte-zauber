@@ -117,6 +117,58 @@ public final class SpectralItemEffects {
             "..#.#....##..#..", "..#.#.....##.#..", "..#.#......##...", "..#.#......#....", "..#.#..####.....",
             "..#.###.........", "...#............" },
         false);
+    private static final RenderProfile FLAME_STANDBY_PROFILE = new RenderProfile(
+        new String[] { "..............#.", "...........####.", ".....##########.", "......######.#..",
+            ".....#####..#...", "..#.####...#....", "..#####...#.....", "..####...#......", "..###...#.......",
+            "..###..#........", "..##..#.........", ".###.#..........", ".##.#...........", ".###............",
+            "###.............", "................" },
+        false,
+        1,
+        0.28F,
+        0.03F,
+        1,
+        0.68F,
+        0.12F,
+        false);
+    private static final RenderProfile FLAME_PULLING_0_PROFILE = new RenderProfile(
+        new String[] { "..............#.", ".##........####.", ".##..##########.", "...#..######.#..",
+            "....######...#..", "..#.####....#...", "..#####.....#...", "..####.#...#....", "..###...##.#....",
+            "..###...###.....", "..##.....#......", ".###...##.......", ".##..##.........", ".####...........",
+            "###.............", "................" },
+        false,
+        1,
+        0.28F,
+        0.03F,
+        1,
+        0.68F,
+        0.12F,
+        false);
+    private static final RenderProfile FLAME_PULLING_1_PROFILE = new RenderProfile(
+        new String[] { "................", "..............#.", "..##.##########.", "..##..#########.",
+            "....######....#.", "..#.####.....#..", "..#####......#..", "..####.#....#...", "..###...#...#...",
+            "..###....###....", "..##.....###....", "..##.....##.....", "..##...##.......", "..##.##.........",
+            ".####...........", "................" },
+        false,
+        1,
+        0.28F,
+        0.03F,
+        1,
+        0.68F,
+        0.12F,
+        false);
+    private static final RenderProfile FLAME_PULLING_2_PROFILE = new RenderProfile(
+        new String[] { "................", "................", ".....#####....#.", "...##.#########.",
+            "...############.", "..#.####......#.", "..#####.......#.", "..####.#.....#..", "..###...#....#..",
+            "..###....#...#..", "...##.....###...", "...##.....###...", "...##.....##....", "...##..###......",
+            "..#####.........", "................" },
+        false,
+        1,
+        0.28F,
+        0.03F,
+        1,
+        0.68F,
+        0.12F,
+        false);
     private static final Vec3[] SWORD_POINTS = { Vec3.createVectorHelper(0.1, 0.9, ITEM_MID_DEPTH),
         Vec3.createVectorHelper(0.3, 0.7, ITEM_MID_DEPTH), Vec3.createVectorHelper(0.5, 0.5, ITEM_MID_DEPTH),
         Vec3.createVectorHelper(0.7, 0.3, ITEM_MID_DEPTH), Vec3.createVectorHelper(0.9, 0.1, ITEM_MID_DEPTH) };
@@ -238,6 +290,13 @@ public final class SpectralItemEffects {
         }
         if (stack.getItem() == ModItems.FROST_AXE) {
             return FROST_AXE_PROFILE;
+        }
+        if (stack.getItem() == ModItems.FLAMECATCHER) {
+            String name = icon == null ? "" : icon.getIconName();
+            if (name.endsWith("pulling_0")) return FLAME_PULLING_0_PROFILE;
+            if (name.endsWith("pulling_1")) return FLAME_PULLING_1_PROFILE;
+            if (name.endsWith("pulling_2")) return FLAME_PULLING_2_PROFILE;
+            return FLAME_STANDBY_PROFILE;
         }
         if (stack.getItem() != ModItems.SPECTRAL_BOW || icon == null) {
             return stack.getItem() == ModItems.SPECTRAL_BOW ? BOW_STANDBY_PROFILE : null;

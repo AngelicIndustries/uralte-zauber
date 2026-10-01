@@ -6,6 +6,7 @@ import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderBlocks;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.Render;
+import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemBlock;
@@ -17,9 +18,11 @@ import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityPocketWorkbench;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
+import org.lwjgl.opengl.GL13;
+import org.lwjgl.opengl.GL14;
 
 /** Hovering Translocators-style grid surrounded by a rotating magical snare. */
-public final class RenderPocketWorkbench extends Render {
+public final class RenderPocketWorkbench extends Render implements SoftProjectileRenderPass.Renderer {
 
     private static final int FULL_BRIGHTNESS = 0xF000F0;
     private static final float LEVITATION_BASE = 0.12F;
@@ -47,24 +50,59 @@ public final class RenderPocketWorkbench extends Render {
 
     @Override
     public void doRender(Entity entity, double x, double y, double z, float yaw, float partialTicks) {
+        // Shader packs can defer blend changes during their entity pass; GL attribute restoration alone
+        // cannot undo that deferred state. Draw the hologram after the composite, with the other soft effects.
+        SoftProjectileRenderPass.INSTANCE.enqueue(entity, this);
+    }
+
+    @Override
+    public boolean writesDepth() {
+        return true; // Real ingredient items still occlude other effects; the magical grid/result do not.
+    }
+
+    @Override
+    public void renderDeferred(Entity entity, float partialTicks) {
         EntityPocketWorkbench workbench = (EntityPocketWorkbench) entity;
         float age = workbench.ticksExisted + partialTicks;
         float levitation = LEVITATION_BASE
             + LEVITATION_AMPLITUDE * (float) Math.sin(age * Math.PI * 2 / LEVITATION_PERIOD);
         float appearance = appearanceScale(age);
 
+        float previousLightX = OpenGlHelper.lastBrightnessX;
+        float previousLightY = OpenGlHelper.lastBrightnessY;
+        int activeTexture = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
+        // Keep alpha blending, current colour/normal, texture bindings and depth state local to this renderer.
+        // In particular glBlendFunc(src, dst) alone cannot restore a shader pack's separate alpha factors.
+        GL11.glPushAttrib(
+            GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT
+                | GL11.GL_CURRENT_BIT
+                | GL11.GL_DEPTH_BUFFER_BIT
+                | GL11.GL_LIGHTING_BIT
+                | GL11.GL_TEXTURE_BIT
+                | GL11.GL_POLYGON_BIT);
         GL11.glPushMatrix();
         try {
-            GL11.glTranslated(x, y + levitation, z);
+            OpenGlHelper.setActiveTexture(OpenGlHelper.defaultTexUnit);
+            GL11.glTranslated(
+                entity.posX - RenderManager.renderPosX,
+                entity.posY - RenderManager.renderPosY + levitation,
+                entity.posZ - RenderManager.renderPosZ);
             GL11.glScalef(appearance, appearance, appearance);
             renderRing(age);
             GL11.glRotatef(workbench.getGridRotation() * 90, 0, 1, 0);
             renderTwistingGrid(age);
+            GL11.glEnable(GL11.GL_ALPHA_TEST);
+            GL11.glAlphaFunc(GL11.GL_GREATER, .1F);
+            GL11.glDepthMask(true);
             renderIngredients(workbench, age);
+            GL11.glDepthMask(false);
+            GL11.glDisable(GL11.GL_ALPHA_TEST);
             renderResult(workbench.getResult(), age);
         } finally {
-            GL11.glColor4f(1, 1, 1, 1);
             GL11.glPopMatrix();
+            GL11.glPopAttrib();
+            OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, previousLightX, previousLightY);
+            OpenGlHelper.setActiveTexture(activeTexture);
         }
     }
 
@@ -76,6 +114,8 @@ public final class RenderPocketWorkbench extends Render {
         boolean depthWrite = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
         int blendSource = GL11.glGetInteger(GL11.GL_BLEND_SRC);
         int blendDestination = GL11.glGetInteger(GL11.GL_BLEND_DST);
+        int blendSourceAlpha = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA);
+        int blendDestinationAlpha = GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA);
         int alphaFunction = GL11.glGetInteger(GL11.GL_ALPHA_TEST_FUNC);
         float alphaReference = GL11.glGetFloat(GL11.GL_ALPHA_TEST_REF);
         float previousLightX = OpenGlHelper.lastBrightnessX;
@@ -88,7 +128,7 @@ public final class RenderPocketWorkbench extends Render {
             GL11.glDisable(GL11.GL_LIGHTING);
             GL11.glDisable(GL11.GL_CULL_FACE);
             GL11.glEnable(GL11.GL_BLEND);
-            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ZERO, GL11.GL_ONE);
             GL11.glEnable(GL11.GL_ALPHA_TEST);
             GL11.glAlphaFunc(GL11.GL_GREATER, 0.01F);
             GL11.glDepthMask(false);
@@ -100,7 +140,7 @@ public final class RenderPocketWorkbench extends Render {
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, previousLightX, previousLightY);
             GL11.glDepthMask(depthWrite);
             GL11.glAlphaFunc(alphaFunction, alphaReference);
-            GL11.glBlendFunc(blendSource, blendDestination);
+            OpenGlHelper.glBlendFunc(blendSource, blendDestination, blendSourceAlpha, blendDestinationAlpha);
             setEnabled(GL11.GL_LIGHTING, lighting);
             setEnabled(GL11.GL_BLEND, blending);
             setEnabled(GL11.GL_CULL_FACE, culling);
@@ -158,6 +198,8 @@ public final class RenderPocketWorkbench extends Render {
         boolean depthWrite = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
         int blendSource = GL11.glGetInteger(GL11.GL_BLEND_SRC);
         int blendDestination = GL11.glGetInteger(GL11.GL_BLEND_DST);
+        int blendSourceAlpha = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA);
+        int blendDestinationAlpha = GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA);
         float previousLightX = OpenGlHelper.lastBrightnessX;
         float previousLightY = OpenGlHelper.lastBrightnessY;
 
@@ -166,7 +208,7 @@ public final class RenderPocketWorkbench extends Render {
             GL11.glDisable(GL11.GL_LIGHTING);
             GL11.glDisable(GL11.GL_CULL_FACE);
             GL11.glEnable(GL11.GL_BLEND);
-            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+            OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE);
             GL11.glDepthMask(false);
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240, 240);
             float divider = (float) EntityPocketWorkbench.CELL_SIZE / 2;
@@ -182,7 +224,7 @@ public final class RenderPocketWorkbench extends Render {
         } finally {
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, previousLightX, previousLightY);
             GL11.glDepthMask(depthWrite);
-            GL11.glBlendFunc(blendSource, blendDestination);
+            OpenGlHelper.glBlendFunc(blendSource, blendDestination, blendSourceAlpha, blendDestinationAlpha);
             setEnabled(GL11.GL_TEXTURE_2D, texture);
             setEnabled(GL11.GL_LIGHTING, lighting);
             setEnabled(GL11.GL_BLEND, blending);
@@ -313,6 +355,8 @@ public final class RenderPocketWorkbench extends Render {
         boolean depthWrite = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
         int blendSource = GL11.glGetInteger(GL11.GL_BLEND_SRC);
         int blendDestination = GL11.glGetInteger(GL11.GL_BLEND_DST);
+        int blendSourceAlpha = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA);
+        int blendDestinationAlpha = GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA);
         float previousLightX = OpenGlHelper.lastBrightnessX;
         float previousLightY = OpenGlHelper.lastBrightnessY;
         boolean inventoryTint = blockRenderer.useInventoryTint;
@@ -326,7 +370,7 @@ public final class RenderPocketWorkbench extends Render {
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240, 240);
             if (block.getRenderBlockPass() > 0 || alpha < 1) {
                 GL11.glEnable(GL11.GL_BLEND);
-                GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+                OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ZERO, GL11.GL_ONE);
             }
             blockRenderer.useInventoryTint = alpha >= 1;
             GL11.glColor4f(red, green, blue, alpha);
@@ -335,7 +379,7 @@ public final class RenderPocketWorkbench extends Render {
             blockRenderer.useInventoryTint = inventoryTint;
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, previousLightX, previousLightY);
             GL11.glDepthMask(depthWrite);
-            GL11.glBlendFunc(blendSource, blendDestination);
+            OpenGlHelper.glBlendFunc(blendSource, blendDestination, blendSourceAlpha, blendDestinationAlpha);
             setEnabled(GL11.GL_LIGHTING, lighting);
             setEnabled(GL11.GL_BLEND, blending);
             setEnabled(GL11.GL_CULL_FACE, culling);
@@ -351,6 +395,8 @@ public final class RenderPocketWorkbench extends Render {
         boolean rescaleNormal = GL11.glIsEnabled(GL12.GL_RESCALE_NORMAL);
         int blendSource = GL11.glGetInteger(GL11.GL_BLEND_SRC);
         int blendDestination = GL11.glGetInteger(GL11.GL_BLEND_DST);
+        int blendSourceAlpha = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA);
+        int blendDestinationAlpha = GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA);
         float previousLightX = OpenGlHelper.lastBrightnessX;
         float previousLightY = OpenGlHelper.lastBrightnessY;
 
@@ -360,7 +406,7 @@ public final class RenderPocketWorkbench extends Render {
             GL11.glEnable(GL12.GL_RESCALE_NORMAL);
             GL11.glDisable(GL11.GL_CULL_FACE);
             GL11.glEnable(GL11.GL_BLEND);
-            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ZERO, GL11.GL_ONE);
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240, 240);
             bindTexture(
                 stack.getItemSpriteNumber() == 0 ? TextureMap.locationBlocksTexture : TextureMap.locationItemsTexture);
@@ -391,7 +437,7 @@ public final class RenderPocketWorkbench extends Render {
             }
         } finally {
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, previousLightX, previousLightY);
-            GL11.glBlendFunc(blendSource, blendDestination);
+            OpenGlHelper.glBlendFunc(blendSource, blendDestination, blendSourceAlpha, blendDestinationAlpha);
             setEnabled(GL11.GL_BLEND, blending);
             setEnabled(GL11.GL_CULL_FACE, culling);
             setEnabled(GL12.GL_RESCALE_NORMAL, rescaleNormal);

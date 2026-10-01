@@ -20,6 +20,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 final class EntitySmokeCloudFX extends EntityFX implements SoftProjectileRenderPass.Renderer {
 
     private final Cloud[] clouds;
+    private final boolean orbitingFrost;
     private float viewRotationX;
     private float viewRotationZ;
     private float viewRotationYZ;
@@ -27,19 +28,32 @@ final class EntitySmokeCloudFX extends EntityFX implements SoftProjectileRenderP
     private float viewRotationXZ;
 
     EntitySmokeCloudFX(World world, double x, double y, double z, IIcon[] textures, int count, double spread) {
+        this(world, x, y, z, textures, count, spread, false);
+    }
+
+    EntitySmokeCloudFX(World world, double x, double y, double z, IIcon[] textures, int count, double spread,
+        boolean frost) {
+        this(world, x, y, z, textures, count, spread, frost, false);
+    }
+
+    EntitySmokeCloudFX(World world, double x, double y, double z, IIcon[] textures, int count, double spread,
+        boolean frost, boolean storm) {
         super(world, x, y, z);
+        orbitingFrost = frost;
         clouds = new Cloud[count];
         particleMaxAge = 0;
         Random random = world.rand;
         for (int index = 0; index < count; index++) {
             double[] position = randomPointInSphere(random, x, y, z, spread);
-            int maxAge = 80 + random.nextInt(12);
+            if (frost) position[1] = y + random.nextDouble() * 2.5;
+            if (storm) position[1] = y + random.nextDouble() * 2;
+            int maxAge = (frost ? 40 : storm ? 48 : 80) + random.nextInt(frost ? 20 : 12);
             clouds[index] = new Cloud(
                 position[0],
                 position[1],
                 position[2],
                 textures[random.nextInt(textures.length)],
-                random.nextFloat() * 0.1F + 0.1F,
+                frost ? 1 : storm ? .28F + random.nextFloat() * .07F : random.nextFloat() * 0.1F + 0.1F,
                 (random.nextFloat() * 0.5F + 0.5F) * 1.2F,
                 maxAge);
             particleMaxAge = Math.max(particleMaxAge, maxAge);
@@ -71,6 +85,12 @@ final class EntitySmokeCloudFX extends EntityFX implements SoftProjectileRenderP
         double cameraX = RenderManager.renderPosX;
         double cameraY = RenderManager.renderPosY;
         double cameraZ = RenderManager.renderPosZ;
+        if (orbitingFrost) for (Cloud cloud : clouds) {
+            double dx = cloud.initialX - posX, dz = cloud.initialZ - posZ;
+            double angle = (particleAge + partialTicks) * 0.06 / Math.max(0.5, Math.sqrt(dx * dx + dz * dz));
+            cloud.x = posX + dx * Math.cos(angle) - dz * Math.sin(angle);
+            cloud.z = posZ + dx * Math.sin(angle) + dz * Math.cos(angle);
+        }
         sortClouds(
             clouds,
             cameraX,
@@ -177,9 +197,10 @@ final class EntitySmokeCloudFX extends EntityFX implements SoftProjectileRenderP
 
     static final class Cloud {
 
-        private final double x;
+        private double x;
         private final double y;
-        private final double z;
+        private double z;
+        private final double initialX, initialZ;
         private final IIcon texture;
         private final float brightness;
         private final float scale;
@@ -188,8 +209,10 @@ final class EntitySmokeCloudFX extends EntityFX implements SoftProjectileRenderP
 
         Cloud(double x, double y, double z, IIcon texture, float brightness, float scale, int maxAge) {
             this.x = x;
+            initialX = x;
             this.y = y;
             this.z = z;
+            initialZ = z;
             this.texture = texture;
             this.brightness = brightness;
             this.scale = scale;

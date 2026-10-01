@@ -199,14 +199,7 @@ public final class WandReadyEffects {
                         mode == LightningReadyEffectMode.GAPPED_HELIX);
                 }
             } else {
-                renderParticleHelix(
-                    minecraft,
-                    spell.getElement(),
-                    visual,
-                    palette,
-                    profile,
-                    itemMatrix,
-                    itemScale);
+                renderParticleHelix(minecraft, spell.getElement(), visual, palette, profile, itemMatrix, itemScale);
             }
         } finally {
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, previousLightX, previousLightY);
@@ -403,14 +396,7 @@ public final class WandReadyEffects {
         // necromancy trails have no additive core pass to mask incorrect hand lighting. Keep the whole helix in the
         // same scoped shader phase as the electric sparks, restoring the hand phase before rendering the item again.
         try (ShaderPackCompatibility.PhaseScope ignored = ShaderPackCompatibility.enterParticlePhase()) {
-            renderParticleHelixInParticlePhase(
-                minecraft,
-                element,
-                visual,
-                palette,
-                profile,
-                itemMatrix,
-                itemScale);
+            renderParticleHelixInParticlePhase(minecraft, element, visual, palette, profile, itemMatrix, itemScale);
         }
     }
 

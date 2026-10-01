@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.IIcon;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
@@ -20,6 +21,17 @@ public final class LightningRayEffects {
 
     public static void spawnArc(Vec3 origin, Vec3 direction, double distance, int targetEntityId,
         EntityLivingBase trackedCaster) {
+        spawnArc(
+            origin,
+            direction,
+            distance,
+            targetEntityId,
+            trackedCaster,
+            org.fentanylsolutions.uraltezauber.common.spell.SpellIds.LIGHTNING_RAY);
+    }
+
+    public static void spawnArc(Vec3 origin, Vec3 direction, double distance, int targetEntityId,
+        EntityLivingBase trackedCaster, ResourceLocation spellId) {
         World world = Minecraft.getMinecraft().theWorld;
         if (world == null) {
             return;
@@ -27,7 +39,8 @@ public final class LightningRayEffects {
         Entity target = targetEntityId < 0 ? null : world.getEntityByID(targetEntityId);
         Vec3 end = origin
             .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
-        world.spawnEntityInWorld(new EntityLightningArcFX(world, origin, end, target, trackedCaster, distance));
+        world
+            .spawnEntityInWorld(new EntityLightningArcFX(world, origin, end, target, trackedCaster, distance, spellId));
     }
 
     public static void spawnImpact(EntityLivingBase target) {

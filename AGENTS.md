@@ -24,3 +24,12 @@ virtual `renderModel` invocation in the common `doRender` loop, preserving its
 resolved animation arguments while allowing overridden implementations to
 draw the base model. Verify at least a biped, a creeper, and a horse whenever
 adding a generic living-model effect.
+
+## Centered construct spawn coordinates
+
+Forge calls `setLocationAndAngles` before reading custom entity spawn data.
+Vanilla adds `yOffset` there, unlike subsequent tracking updates. Centered
+area constructs must retain the correction in `EntityTimedArea`, not add a
+second correction in subclasses. Check initial spawn using the constructor's
+radius, then read the configured radius and apply a tracking update: the
+position and interpolation anchors must stay unchanged throughout.

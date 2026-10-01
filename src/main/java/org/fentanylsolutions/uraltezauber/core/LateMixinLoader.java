@@ -26,6 +26,7 @@ public class LateMixinLoader implements ILateMixinLoader {
     public List<String> getMixins(Set<String> loadedMods) {
         List<String> mixins = new ArrayList<>();
         if (loadedMods.contains("etfuturum")) {
+            mixins.add("MixinEntityNewBoatTimeBubbleCollision");
             mixins.add("MixinEntityNewBoatWithChestMobileArcaneLock");
             mixins.add("MixinEntityNewBoatWithChestMobileArcaneLockDamage");
             if (FMLLaunchHandler.side()

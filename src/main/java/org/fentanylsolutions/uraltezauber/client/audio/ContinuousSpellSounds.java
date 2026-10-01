@@ -124,6 +124,8 @@ public final class ContinuousSpellSounds {
     }
 
     private static float volume(ResourceLocation spellId) {
+        if (SpellIds.FIRE_BREATH.equals(spellId)) return 3;
+        if (SpellIds.WALL_OF_FROST.equals(spellId)) return 0.5F;
         if (SpellIds.FLAME_RAY.equals(spellId)) {
             return 2.5F;
         }
@@ -155,6 +157,8 @@ public final class ContinuousSpellSounds {
         }
 
         private void start() {
+            // Guardian Beam retains channel state, but its original audio is a server-timed 50-tick pulse.
+            if (SpellIds.GUARDIAN_BEAM.equals(spellId)) return;
             SoundHandler handler = Minecraft.getMinecraft()
                 .getSoundHandler();
             handler.playSound(dummyStart);
@@ -170,6 +174,7 @@ public final class ContinuousSpellSounds {
             if (ended || minecraft.theWorld == null || caster.isDead || caster.worldObj != minecraft.theWorld) {
                 return false;
             }
+            if (SpellIds.GUARDIAN_BEAM.equals(spellId)) return true;
             if (!looping && !minecraft.getSoundHandler()
                 .isSoundPlaying(dummyStart)) {
                 minecraft.getSoundHandler()
@@ -184,6 +189,7 @@ public final class ContinuousSpellSounds {
                 return;
             }
             ended = true;
+            if (SpellIds.GUARDIAN_BEAM.equals(spellId)) return;
             SoundHandler handler = Minecraft.getMinecraft()
                 .getSoundHandler();
             handler.stopSound(dummyStart);
@@ -223,6 +229,7 @@ public final class ContinuousSpellSounds {
         }
 
         private void start() {
+            if (SpellIds.GUARDIAN_BEAM.equals(spellId)) return;
             SoundHandler handler = Minecraft.getMinecraft()
                 .getSoundHandler();
             handler.playSound(dummyStart);
@@ -242,6 +249,7 @@ public final class ContinuousSpellSounds {
             if (ended || minecraft.theWorld == null || --refreshTimeout <= 0) {
                 return false;
             }
+            if (SpellIds.GUARDIAN_BEAM.equals(spellId)) return true;
             if (!looping && !minecraft.getSoundHandler()
                 .isSoundPlaying(dummyStart)) {
                 minecraft.getSoundHandler()
@@ -256,6 +264,7 @@ public final class ContinuousSpellSounds {
                 return;
             }
             ended = true;
+            if (SpellIds.GUARDIAN_BEAM.equals(spellId)) return;
             SoundHandler handler = Minecraft.getMinecraft()
                 .getSoundHandler();
             handler.stopSound(dummyStart);

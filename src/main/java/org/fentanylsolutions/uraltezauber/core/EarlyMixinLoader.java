@@ -22,6 +22,7 @@ public class EarlyMixinLoader extends FentEarlyMixinLoader {
     @Override
     public List<String> getMixins(Set<String> loadedCoreMods) {
         List<String> mixins = new ArrayList<>();
+        mixins.add("MixinChunk");
         mixins.add("MixinEntityPossession");
         mixins.add("MixinPossessionProjectile");
         mixins.add("MixinHorsePossessionInventory");
@@ -30,20 +31,25 @@ public class EarlyMixinLoader extends FentEarlyMixinLoader {
         mixins.add("MixinPossessionTracker");
         mixins.add("MixinPossessionWorld");
         mixins.add("MixinEntityLivingBasePossession");
+        mixins.add("MixinEntityLivingBaseBulletLevitation");
         mixins.add("MixinEndermanPossession");
         mixins.add("MixinNetHandlerPossession");
-        mixins.add("MixinChunk");
+        mixins.add("MixinWorldTimeDilation");
+        mixins.add("MixinNetHandlerTimeDilation");
+        mixins.add("MixinEntityArrow");
+        mixins.add("MixinEntityFrozenCollision");
+        mixins.add("MixinMaterialBuoyancy");
+        mixins.add("MixinEntityOrientedBounds");
+        mixins.add("MixinEntityLivingBaseFrozenInterpolation");
+        mixins.add("MixinEntityLivingParalysis");
+        mixins.add("MixinFoodStatsEnfeeblement");
         mixins.add("MixinTileEntityArcaneLock");
         mixins.add("MixinBlockArcaneLock");
+        mixins.add("MixinEntityIronGolem");
+        mixins.add("MixinEntityPlayerInteraction");
         mixins.add("MixinEntityPlayerMPMobileArcaneLock");
         mixins.add("MixinEntityMinecartMobileArcaneLockDamage");
         mixins.add("MixinEntityMinecartContainerMobileArcaneLock");
-        mixins.add("MixinEntityLivingBaseBulletLevitation");
-        mixins.add("MixinEntityArrow");
-        mixins.add("MixinEntityFrozenCollision");
-        mixins.add("MixinEntityLivingBaseFrozenInterpolation");
-        mixins.add("MixinEntityIronGolem");
-        mixins.add("MixinEntityPlayerInteraction");
         mixins.add("MixinEntitySnowman");
         mixins.add("MixinPotion");
         mixins.add("MixinPotionEffect");
@@ -53,13 +59,17 @@ public class EarlyMixinLoader extends FentEarlyMixinLoader {
             .isClient()) {
             mixins.add("MixinTileEntityChestArcaneSeal");
             mixins.add("MixinRenderMinecartArcaneSeal");
-            mixins.add("MixinEntityRendererPetrifiedTargeting");
+            mixins.add("MixinRenderManagerTimeDilation");
             mixins.add("MixinPossessionCamera");
             mixins.add("MixinPossessionPlayerInput");
             mixins.add("MixinPossessionMovement");
             mixins.add("MixinPossessionAnimation");
             mixins.add("MixinPossessionVelocity");
             mixins.add("MixinPossessionSound");
+            mixins.add("MixinLivingTimeInterpolation");
+            mixins.add("MixinClientTimeInterpolation");
+            mixins.add("MixinEntityParalysisLook");
+            mixins.add("MixinMovementInputParalysis");
             mixins.add("MixinItemRenderer");
             mixins.add("MixinModelBipedCastingPose");
             mixins.add("MixinRenderLivingMaterialTexture");

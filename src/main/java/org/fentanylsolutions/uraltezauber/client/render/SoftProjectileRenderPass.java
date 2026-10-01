@@ -32,6 +32,11 @@ public final class SoftProjectileRenderPass {
     // Reuse submissions up to the largest visible batch; release entity/renderer references after every pass.
     private final List<Submission> submissions = new ArrayList<>();
     private int count;
+    private final SpellAnimationClock animationClock = new SpellAnimationClock();
+
+    public float animationSeconds() {
+        return animationClock.seconds();
+    }
 
     private SoftProjectileRenderPass() {}
 
@@ -66,6 +71,8 @@ public final class SoftProjectileRenderPass {
     @SubscribeEvent
     public void onRenderTick(TickEvent.RenderTickEvent event) {
         if (event.phase == TickEvent.Phase.START) {
+            Minecraft minecraft = Minecraft.getMinecraft();
+            animationClock.frame(System.nanoTime(), minecraft.theWorld == null || minecraft.isGamePaused());
             clear();
         }
     }

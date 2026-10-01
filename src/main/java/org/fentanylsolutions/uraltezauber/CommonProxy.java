@@ -102,6 +102,43 @@ import cpw.mods.fml.common.registry.GameRegistry;
 
 public class CommonProxy {
 
+    public void handleTimeDilation(int dimension, long time, java.util.Map<Integer, Integer> intervals) {}
+
+    public void handlePossessionState(int dimension, int player, int body) {}
+
+    public void handlePossessionMotion(int dimension, int body, int sequence,
+        org.fentanylsolutions.uraltezauber.common.spell.PossessionMovement.Snapshot snapshot) {}
+
+    public void predictPossessionMovement(net.minecraft.entity.EntityLivingBase body) {}
+
+    public void timeDilationParticle(net.minecraft.entity.Entity entity) {}
+
+    public void dragonFireballTrail(
+        org.fentanylsolutions.uraltezauber.common.entity.EntityDragonSpellFireball fireball) {}
+
+    public void updateTotem(org.fentanylsolutions.uraltezauber.common.entity.EntitySpellTotem totem) {}
+
+    public void shulkerTrail(org.fentanylsolutions.uraltezauber.common.entity.EntitySpellShulkerBullet bullet) {}
+
+    public void updateStormcloud(org.fentanylsolutions.uraltezauber.common.entity.EntityStormcloud cloud) {}
+
+    public void updateZombiePortal(org.fentanylsolutions.uraltezauber.common.entity.EntityZombiePortal portal) {}
+
+    public void boulderParticles(org.fentanylsolutions.uraltezauber.common.entity.EntitySpellBoulder boulder,
+        int count) {}
+
+    public void updateParalysis(net.minecraft.entity.EntityLivingBase living) {}
+
+    public void updateFrostStep(net.minecraft.entity.EntityLivingBase living) {}
+
+    public void updateGrappleTether(org.fentanylsolutions.uraltezauber.common.entity.EntityGrappleTether tether) {}
+
+    public void releaseGrappleTether(org.fentanylsolutions.uraltezauber.common.entity.EntityGrappleTether tether) {}
+
+    public void handleChargeState(int entityId, int ticks, double speed) {}
+
+    public void handleContainmentAnchor(int dimension, double x, double y, double z) {}
+
     public void handleArcaneLockState(int dimension, int x, int y, int z, boolean locked) {}
 
     public void handleArcaneLockPulse(int dimension, int x, int y, int z) {}
@@ -109,6 +146,8 @@ public class CommonProxy {
     public void handleArcaneLockTransition(int dimension, int x, int y, int z, boolean locked) {}
 
     public void handleMobileArcaneLock(int dimension, int entityId, UUID uuid, int action) {}
+
+    public void spawnIceballTrail(org.fentanylsolutions.uraltezauber.common.entity.EntityIceball ball) {}
 
     public void preInit(FMLPreInitializationEvent event) {
         try {
@@ -143,18 +182,40 @@ public class CommonProxy {
         WandUpgradeRegistry.freeze();
         MetamorphosisRegistry.freeze();
         UralteZauberNetwork.init();
+        MinecraftForge.EVENT_BUS.register(org.fentanylsolutions.uraltezauber.common.spell.TimeDilation.INSTANCE);
         MinecraftForge.EVENT_BUS.register(org.fentanylsolutions.uraltezauber.common.spell.Possession.INSTANCE);
         org.fentanylsolutions.uraltezauber.common.spell.Possession.init();
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(org.fentanylsolutions.uraltezauber.common.spell.Possession.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(org.fentanylsolutions.uraltezauber.common.spell.Resurrection.INSTANCE);
+        cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(org.fentanylsolutions.uraltezauber.common.spell.Resurrection.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(org.fentanylsolutions.uraltezauber.common.spell.TimeAcceleration.INSTANCE);
+        cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(org.fentanylsolutions.uraltezauber.common.spell.TimeAcceleration.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(org.fentanylsolutions.uraltezauber.common.protection.ArcaneLocks.INSTANCE);
+        MinecraftForge.EVENT_BUS
+            .register(org.fentanylsolutions.uraltezauber.common.protection.MobileArcaneLocks.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(ModPotions.containment);
+        MinecraftForge.EVENT_BUS.register(org.fentanylsolutions.uraltezauber.common.spell.ChargeMovement.INSTANCE);
+        cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(org.fentanylsolutions.uraltezauber.common.spell.ChargeMovement.INSTANCE);
         CompatManager.init();
         MinecraftForge.EVENT_BUS.register(PlayerSpellEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FrostEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FearEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(MindTrickEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(MindControlEffectHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(EnrageEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(OakfleshEffectHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS
+            .register(org.fentanylsolutions.uraltezauber.common.effect.UtilityMagicEffectHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS
+            .register(org.fentanylsolutions.uraltezauber.common.effect.DefensiveMagicEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FireskinEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(IceShroudEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(StaticAuraEffectHandler.INSTANCE);
@@ -168,9 +229,8 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(EntityBubbleEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(SpellLightningEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(SpellWitherSkullExplosionHandler.INSTANCE);
-        MinecraftForge.EVENT_BUS.register(org.fentanylsolutions.uraltezauber.common.protection.ArcaneLocks.INSTANCE);
         MinecraftForge.EVENT_BUS
-            .register(org.fentanylsolutions.uraltezauber.common.protection.MobileArcaneLocks.INSTANCE);
+            .register(org.fentanylsolutions.uraltezauber.common.entity.ForcefieldEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(ConjuredItemEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(ImbuementEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(SummonedCreatureEventHandler.INSTANCE);
@@ -210,7 +270,6 @@ public class CommonProxy {
 
     public EntityPlayer getClientPlayer() {
         return null;
-        MinecraftForge.EVENT_BUS.register(EnrageEffectHandler.INSTANCE);
     }
 
     public void playWorkbenchFeedback(float pitch) {}
@@ -243,6 +302,25 @@ public class CommonProxy {
 
     public void spawnMinionAmbientParticle(EntityZombieMinion minion) {}
 
+    public void spawnDecoyTransition(net.minecraft.entity.EntityLivingBase decoy) {}
+
+    public void playForcefieldAmbient(org.fentanylsolutions.uraltezauber.common.entity.EntityForcefield field) {}
+
+    public void playTimeBubbleAmbient(org.fentanylsolutions.uraltezauber.common.entity.EntityTimeBubble bubble) {}
+
+    public void spawnIceGiantParticles(net.minecraft.entity.EntityLivingBase giant, boolean transition) {}
+
+    public void spawnGreaterWraithParticles(org.fentanylsolutions.uraltezauber.common.entity.EntityGreaterWraith wraith,
+        boolean transition) {}
+
+    public void spawnSpectralGolemParticles(net.minecraft.entity.EntityLivingBase golem) {}
+
+    public void spawnHammerParticles(org.fentanylsolutions.uraltezauber.common.entity.EntityLightningHammer hammer) {}
+
+    public void spawnEarthquakeParticles(org.fentanylsolutions.uraltezauber.common.entity.EntityEarthquake quake) {}
+
+    public void spawnHealingAuraParticles(org.fentanylsolutions.uraltezauber.common.entity.EntityHealingAura aura) {}
+
     public void spawnSkeletonMinionAmbientParticle(EntitySkeletonMinion minion) {}
 
     public void spawnSnowGolemAmbientParticle(EntitySnowGolemMinion minion) {}
@@ -268,6 +346,9 @@ public class CommonProxy {
     public void spawnLightningSigilAmbientParticle(EntityLightningSigil sigil) {}
 
     public void spawnLightningArrowTrail(EntityLightningArrow arrow) {}
+
+    public void spawnFlamecatcherTrail(
+        org.fentanylsolutions.uraltezauber.common.entity.EntityFlamecatcherArrow arrow) {}
 
     public void spawnLightningDiscTrail(EntityLightningDisc disc) {}
 
@@ -321,12 +402,5 @@ public class CommonProxy {
 
     public void handleFrozenEntityState(int entityId, FrozenEntityState.Snapshot snapshot,
         java.util.List<MultipartEntitySupport.PartSnapshot> partSnapshots) {}
-
-    public void handlePossessionState(int dimension, int player, int body) {}
-
-    public void handlePossessionMotion(int dimension, int body, int sequence,
-        org.fentanylsolutions.uraltezauber.common.spell.PossessionMovement.Snapshot snapshot) {}
-
-    public void predictPossessionMovement(net.minecraft.entity.EntityLivingBase body) {}
 
 }

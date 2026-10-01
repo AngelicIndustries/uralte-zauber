@@ -39,6 +39,14 @@ public final class FlameRayEffects {
     }
 
     public static void spawn(Vec3 origin, Vec3 direction, double distance) {
+        spawn(origin, direction, distance, false);
+    }
+
+    public static void spawnBreath(Vec3 origin, Vec3 direction, double distance) {
+        spawn(origin, direction, distance, true);
+    }
+
+    private static void spawn(Vec3 origin, Vec3 direction, double distance, boolean breath) {
         if (FLAME_ICONS[0][0] == null) {
             return;
         }
@@ -51,17 +59,27 @@ public final class FlameRayEffects {
         double velocityX = direction.xCoord * PARTICLE_VELOCITY;
         double velocityY = direction.yCoord * PARTICLE_VELOCITY;
         double velocityZ = direction.zCoord * PARTICLE_VELOCITY;
-        for (double position = PARTICLE_SPACING; position <= distance; position += PARTICLE_SPACING) {
-            double x = origin.xCoord + position * direction.xCoord
-                + PARTICLE_JITTER * (world.rand.nextDouble() * 2 - 1);
-            double y = origin.yCoord + position * direction.yCoord
-                + PARTICLE_JITTER * (world.rand.nextDouble() * 2 - 1);
-            double z = origin.zCoord + position * direction.zCoord
-                + PARTICLE_JITTER * (world.rand.nextDouble() * 2 - 1);
+        double spacing = breath ? 0.25 : PARTICLE_SPACING;
+        double jitter = breath ? 0.3 : PARTICLE_JITTER;
+        for (double position = spacing; position <= distance; position += spacing) {
+            double x = origin.xCoord + position * direction.xCoord + jitter * (world.rand.nextDouble() * 2 - 1);
+            double y = origin.yCoord + position * direction.yCoord + jitter * (world.rand.nextDouble() * 2 - 1);
+            double z = origin.zCoord + position * direction.zCoord + jitter * (world.rand.nextDouble() * 2 - 1);
             for (int particle = 0; particle < 2; particle++) {
                 IIcon[] animation = FLAME_ICONS[world.rand.nextInt(VARIANT_COUNT)];
-                minecraft.effectRenderer
-                    .addEffect(new EntityMagicFlameFX(world, x, y, z, velocityX, velocityY, velocityZ, animation));
+                minecraft.effectRenderer.addEffect(
+                    new EntityMagicFlameFX(
+                        world,
+                        x,
+                        y,
+                        z,
+                        velocityX,
+                        velocityY,
+                        velocityZ,
+                        animation,
+                        12 + world.rand.nextInt(4),
+                        breath ? 2 + world.rand.nextFloat() : 1,
+                        false));
             }
         }
     }

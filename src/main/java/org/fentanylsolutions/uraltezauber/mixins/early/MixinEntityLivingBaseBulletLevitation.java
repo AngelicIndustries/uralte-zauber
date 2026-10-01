@@ -11,10 +11,7 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 @Mixin(EntityLivingBase.class)
 public abstract class MixinEntityLivingBaseBulletLevitation {
 
-    @ModifyConstant(
-        method = "moveEntityWithHeading",
-        constant = @Constant(doubleValue = 0.08),
-        require = 1)
+    @ModifyConstant(method = "moveEntityWithHeading", constant = @Constant(doubleValue = 0.08), require = 1)
     private double uraltezauber$disableGravityWhileBulletLevitating(double gravity) {
         EntityLivingBase living = (EntityLivingBase) (Object) this;
         return ModPotions.bulletLevitation != null && living.isPotionActive(ModPotions.bulletLevitation) ? 0 : gravity;

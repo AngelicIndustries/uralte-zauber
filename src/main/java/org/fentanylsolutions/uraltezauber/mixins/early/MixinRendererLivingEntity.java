@@ -3,12 +3,14 @@ package org.fentanylsolutions.uraltezauber.mixins.early;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelRenderer;
+import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.entity.RendererLivingEntity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.ResourceLocation;
 
+import org.fentanylsolutions.uraltezauber.client.render.DisintegrationVisual;
 import org.fentanylsolutions.uraltezauber.client.render.LivingMaterialRenderContext;
 import org.fentanylsolutions.uraltezauber.client.render.StatuePoseCache;
 import org.fentanylsolutions.uraltezauber.common.effect.ModPotions;
@@ -38,10 +40,14 @@ public abstract class MixinRendererLivingEntity {
         "textures/entity/ice_statue_skin.png");
     private static final ResourceLocation URALTEZAUBER$STONE_TEXTURE = new ResourceLocation(
         "textures/blocks/stone.png");
+    private static final ResourceLocation URALTEZAUBER$IRON_TEXTURE = new ResourceLocation(
+        "textures/blocks/iron_block.png");
     private static final ResourceLocation URALTEZAUBER$MIND_CONTROL_TEXTURE = new ResourceLocation(
         "uraltezauber",
         "textures/entity/mind_control_overlay.png");
     private static final float URALTEZAUBER$ICE_ALPHA = 0.76F;
+    private static final ResourceLocation URALTEZAUBER$DIAMOND_TEXTURE = new ResourceLocation(
+        "minecraft:textures/blocks/diamond_block.png");
 
     @Shadow
     protected ModelBase mainModel;
@@ -69,10 +75,14 @@ public abstract class MixinRendererLivingEntity {
             z += mirage.z();
         }
         var previousMirage = org.fentanylsolutions.uraltezauber.client.render.MirageModel
-            .enter(entity, partial, mirage != null);
+            .enter(entity, partial, mirage != null && DisintegrationVisual.texture(entity) == null);
+        int death = entity.deathTime, hurt = entity.hurtTime;
         try {
+            if (DisintegrationVisual.texture(entity) != null) entity.deathTime = entity.hurtTime = 0;
             original.call(entity, x, y, z, yaw, partial);
         } finally {
+            entity.deathTime = death;
+            entity.hurtTime = hurt;
             org.fentanylsolutions.uraltezauber.client.render.MirageModel.restore(previousMirage);
         }
     }
@@ -98,6 +108,35 @@ public abstract class MixinRendererLivingEntity {
     private void uraltezauber$renderMaterializedSkin(RendererLivingEntity renderer, EntityLivingBase entity,
         float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scale,
         Operation<Void> original) {
+        ResourceLocation dissolve = DisintegrationVisual.texture(entity);
+        if (dissolve != null) {
+            float lightX = OpenGlHelper.lastBrightnessX, lightY = OpenGlHelper.lastBrightnessY;
+            GL11.glPushAttrib(GL11.GL_ENABLE_BIT);
+            try {
+                GL11.glDisable(GL11.GL_LIGHTING);
+                OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240, 240);
+                uraltezauber$renderReplacement(
+                    renderer,
+                    entity,
+                    limbSwing,
+                    limbSwingAmount,
+                    ageInTicks,
+                    netHeadYaw,
+                    headPitch,
+                    scale,
+                    original,
+                    dissolve,
+                    1,
+                    1,
+                    1,
+                    1,
+                    false);
+            } finally {
+                OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, lightX, lightY);
+                GL11.glPopAttrib();
+            }
+            return;
+        }
         StatueMaterial statueMaterial = uraltezauber$statueMaterial(entity);
         if (statueMaterial == StatueMaterial.ICE) {
             uraltezauber$renderReplacement(
@@ -139,7 +178,11 @@ public abstract class MixinRendererLivingEntity {
         }
 
         boolean frost = uraltezauber$hasFrost(entity);
-        if (uraltezauber$hasOakflesh(entity)) {
+        boolean ironflesh = !entity.isInvisible() && ModPotions.ironflesh != null
+            && entity.isPotionActive(ModPotions.ironflesh);
+        boolean diamondflesh = !entity.isInvisible() && ModPotions.diamondflesh != null
+            && entity.isPotionActive(ModPotions.diamondflesh);
+        if (diamondflesh || ironflesh || uraltezauber$hasOakflesh(entity)) {
             uraltezauber$renderReplacement(
                 renderer,
                 entity,
@@ -150,7 +193,8 @@ public abstract class MixinRendererLivingEntity {
                 headPitch,
                 scale,
                 original,
-                URALTEZAUBER$OAK_TEXTURE,
+                diamondflesh ? URALTEZAUBER$DIAMOND_TEXTURE
+                    : ironflesh ? URALTEZAUBER$IRON_TEXTURE : URALTEZAUBER$OAK_TEXTURE,
                 1,
                 1,
                 1,
@@ -230,6 +274,8 @@ public abstract class MixinRendererLivingEntity {
         try {
             uraltezauber$prepareTexture(texture);
             uraltezauber$applyTiledTexture(0);
+            if (texture.getResourcePath()
+                .startsWith("textures/entity/disintegrate_overlay/")) GL11.glScaled(.5, .5, 1);
             GL11.glMatrixMode(GL11.GL_MODELVIEW);
             if (alpha < 1) {
                 GL11.glEnable(GL11.GL_BLEND);

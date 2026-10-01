@@ -64,6 +64,22 @@ public final class SmokeBombEffects {
         return CLOUD_TEXTURES[0] == null ? null : CLOUD_TEXTURES[world.rand.nextInt(CLOUD_VARIANTS)];
     }
 
+    public static void stormcloud(org.fentanylsolutions.uraltezauber.common.entity.EntityStormcloud cloud) {
+        if (cloud.ticksExisted % 2 != 0 || CLOUD_TEXTURES[0] == null) return;
+        int count = Math.min(128, Math.max(1, (int) Math.ceil(4 * cloud.getRadius() * cloud.getRadius() / 9)));
+        Minecraft.getMinecraft().effectRenderer.addEffect(
+            new EntitySmokeCloudFX(
+                cloud.worldObj,
+                cloud.posX,
+                cloud.posY,
+                cloud.posZ,
+                CLOUD_TEXTURES,
+                count,
+                cloud.getRadius(),
+                false,
+                true));
+    }
+
     private static double[] randomPointInSphere(Random random, double x, double y, double z, double radius) {
         if (radius <= 0) {
             return new double[] { x, y, z };

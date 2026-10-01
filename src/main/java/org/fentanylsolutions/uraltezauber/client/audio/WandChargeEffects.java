@@ -52,7 +52,8 @@ public final class WandChargeEffects {
             EntityPlayer player = minecraft.thePlayer;
             ItemStack held = activeWand(player);
             int elapsed = player == null ? 0 : player.getItemInUseDuration();
-            if (!SpellIds.NONE.equals(spellId) && !launchBobTriggered
+            if (minecraft.currentScreen == null && !SpellIds.NONE.equals(spellId)
+                && !launchBobTriggered
                 && shouldQueueLaunchBob(elapsed, chargeTicks, true)) {
                 queueLaunchBob(player, held);
             }
@@ -69,7 +70,8 @@ public final class WandChargeEffects {
                 clearLocalWandUse();
                 return;
             }
-            awaitingRelease = player != null && held != null
+            awaitingRelease = minecraft.currentScreen == null && player != null
+                && held != null
                 && held.getItem() instanceof WandItem
                 && player.isUsingItem()
                 && sameItem(player.getItemInUse(), held)
@@ -88,7 +90,9 @@ public final class WandChargeEffects {
         Minecraft minecraft = Minecraft.getMinecraft();
         EntityPlayer player = minecraft.thePlayer;
         ItemStack held = activeWand(player);
-        if (player == null || held == null || !(held.getItem() instanceof WandItem)) {
+        if (minecraft.currentScreen != null || player == null
+            || held == null
+            || !(held.getItem() instanceof WandItem)) {
             this.spellId = null;
             this.chargeTicks = 0;
             return;
@@ -170,6 +174,22 @@ public final class WandChargeEffects {
         }
         Minecraft minecraft = Minecraft.getMinecraft();
         EntityPlayer player = minecraft.thePlayer;
+        if (minecraft.currentScreen != null) {
+            spellId = null;
+            chargeTicks = 0;
+            awaitingRelease = false;
+            awaitingReleaseSpellId = null;
+            clearLaunchBob();
+            stopSound();
+            if (player != null && player.isUsingItem()
+                && player.getItemInUse()
+                    .getItem() instanceof WandItem) {
+                // Inventory/chat screens do not necessarily open a server-side
+                // container. Explicitly release before clearing local use.
+                minecraft.playerController.onStoppedUsingItem(player);
+            }
+            return;
+        }
         if (launchBobPending && (player == null || player.ticksExisted - launchBobTick > 3)) {
             clearLaunchBob();
         }

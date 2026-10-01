@@ -36,6 +36,8 @@ public class WandCastingDiagnosticsTest {
     public void exactTipCaptureIncludesBothPlayerOriginLightningSpells() {
         assertTrue(LightningWandTipPolicy.usesExactTip(SpellIds.LIGHTNING_RAY));
         assertTrue(LightningWandTipPolicy.usesExactTip(SpellIds.CHAIN_LIGHTNING));
+        assertTrue(LightningWandTipPolicy.usesExactTip(SpellIds.LIGHTNING_WEB));
+        assertTrue(LightningWandTipPolicy.usesExactTip(SpellIds.GRAPPLE));
         assertFalse(LightningWandTipPolicy.usesExactTip(SpellIds.ARC));
     }
 

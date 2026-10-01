@@ -217,6 +217,113 @@ public class ClientProxy extends CommonProxy {
     private final Map<Entity, UUID> mobileArcaneLockUuids = new WeakHashMap<>();
 
     @Override
+    public void handlePossessionState(int dimension, int player, int body) {
+        var mc = net.minecraft.client.Minecraft.getMinecraft();
+        mc.func_152344_a(() -> {
+            if (mc.theWorld != null && mc.theWorld.provider.dimensionId == dimension) {
+                if (mc.thePlayer != null && mc.thePlayer.getEntityId() == player && body < 0)
+                    org.fentanylsolutions.uraltezauber.client.particle.PossessionPrediction.reset();
+                org.fentanylsolutions.uraltezauber.common.spell.Possession.receive(mc.theWorld, player, body);
+            }
+        });
+    }
+
+    @Override
+    public void handlePossessionMotion(int dimension, int body, int sequence,
+        org.fentanylsolutions.uraltezauber.common.spell.PossessionMovement.Snapshot snapshot) {
+        var mc = Minecraft.getMinecraft();
+        mc.func_152344_a(() -> {
+            if (mc.theWorld == null || mc.theWorld.provider.dimensionId != dimension) return;
+            var entity = org.fentanylsolutions.uraltezauber.common.spell.Possession.body(mc.thePlayer);
+            if (entity != null && entity.getEntityId() == body)
+                org.fentanylsolutions.uraltezauber.client.particle.PossessionPrediction
+                    .receive(entity, sequence, snapshot);
+        });
+    }
+
+    @Override
+    public void handleTimeDilation(int dimension, long time, java.util.Map<Integer, Integer> intervals) {
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> {
+                var world = Minecraft.getMinecraft().theWorld;
+                if (world != null && world.provider.dimensionId == dimension)
+                    org.fentanylsolutions.uraltezauber.common.spell.TimeDilation.receive(world, time, intervals);
+            });
+    }
+
+    @Override
+    public void predictPossessionMovement(net.minecraft.entity.EntityLivingBase body) {
+        org.fentanylsolutions.uraltezauber.client.particle.PossessionPrediction.travel(body);
+    }
+
+    @Override
+    public void timeDilationParticle(net.minecraft.entity.Entity entity) {
+        org.fentanylsolutions.uraltezauber.client.particle.TimeSpellEffects.dilation(entity);
+    }
+
+    @Override
+    public void updateZombiePortal(org.fentanylsolutions.uraltezauber.common.entity.EntityZombiePortal portal) {
+        org.fentanylsolutions.uraltezauber.client.particle.MasterConstructEffects.portal(portal);
+    }
+
+    @Override
+    public void boulderParticles(org.fentanylsolutions.uraltezauber.common.entity.EntitySpellBoulder boulder,
+        int count) {
+        org.fentanylsolutions.uraltezauber.client.particle.MasterConstructEffects.boulder(boulder, count);
+    }
+
+    @Override
+    public void updateStormcloud(org.fentanylsolutions.uraltezauber.common.entity.EntityStormcloud cloud) {
+        org.fentanylsolutions.uraltezauber.client.particle.SmokeBombEffects.stormcloud(cloud);
+    }
+
+    @Override
+    public void shulkerTrail(org.fentanylsolutions.uraltezauber.common.entity.EntitySpellShulkerBullet bullet) {
+        org.fentanylsolutions.uraltezauber.client.particle.UtilitySpellEffects.shulkerTrail(bullet);
+    }
+
+    @Override
+    public void updateTotem(org.fentanylsolutions.uraltezauber.common.entity.EntitySpellTotem totem) {
+        org.fentanylsolutions.uraltezauber.client.particle.TotemEffects.update(totem);
+    }
+
+    @Override
+    public void dragonFireballTrail(
+        org.fentanylsolutions.uraltezauber.common.entity.EntityDragonSpellFireball fireball) {
+        org.fentanylsolutions.uraltezauber.client.particle.UtilitySpellEffects.dragonTrail(fireball);
+    }
+
+    @Override
+    public void updateParalysis(net.minecraft.entity.EntityLivingBase living) {
+        org.fentanylsolutions.uraltezauber.client.particle.UtilitySpellEffects.paralysis(living);
+    }
+
+    @Override
+    public void updateFrostStep(net.minecraft.entity.EntityLivingBase living) {
+        org.fentanylsolutions.uraltezauber.client.particle.UtilitySpellEffects.frostStep(living);
+    }
+
+    @Override
+    public void updateGrappleTether(org.fentanylsolutions.uraltezauber.common.entity.EntityGrappleTether tether) {
+        if (Minecraft.getMinecraft().thePlayer != null) tether.predictBlockPull(Minecraft.getMinecraft().thePlayer);
+    }
+
+    @Override
+    public void releaseGrappleTether(org.fentanylsolutions.uraltezauber.common.entity.EntityGrappleTether tether) {
+        org.fentanylsolutions.uraltezauber.client.render.RenderGrappleTether.release(tether);
+    }
+
+    @Override
+    public void handleContainmentAnchor(int dimension, double x, double y, double z) {
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> {
+                var player = Minecraft.getMinecraft().thePlayer;
+                if (player != null && player.dimension == dimension)
+                    org.fentanylsolutions.uraltezauber.common.effect.PotionContainment.setAnchor(player, x, y, z);
+            });
+    }
+
+    @Override
     public void handleArcaneLockState(int dimension, int x, int y, int z, boolean locked) {
         var connection = Minecraft.getMinecraft()
             .getNetHandler();
@@ -300,6 +407,22 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
+    public void handleChargeState(int entityId, int ticks, double speed) {
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> {
+                var world = Minecraft.getMinecraft().theWorld;
+                if (world != null
+                    && world.getEntityByID(entityId) instanceof net.minecraft.entity.player.EntityPlayer player)
+                    org.fentanylsolutions.uraltezauber.common.spell.ChargeMovement.receive(player, ticks, speed);
+            });
+    }
+
+    @Override
+    public void spawnIceballTrail(org.fentanylsolutions.uraltezauber.common.entity.EntityIceball ball) {
+        org.fentanylsolutions.uraltezauber.client.particle.UtilitySpellEffects.iceball(ball);
+    }
+
+    @Override
     public void preInit(FMLPreInitializationEvent event) {
         super.preInit(event);
         LightningWandTipTuning.init(event.getModConfigurationDirectory());
@@ -314,13 +437,13 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void init(FMLInitializationEvent event) {
         super.init(event);
-        org.fentanylsolutions.uraltezauber.client.particle.PossessionEffects.init();
         ClientCommandHandler.instance.registerCommand(new CommandLightningWandTipCad());
         ClientCommandHandler.instance.registerCommand(new CommandWandHelix());
         hideConjuredItemsFromNei();
         WandControls.init();
         WandHud.init();
         ContinuousSpellSounds.init();
+        org.fentanylsolutions.uraltezauber.client.audio.TimeBubbleSounds.init();
         GlideEffects.init();
         LevitationEffects.init();
         WandChargeEffects.init();
@@ -335,6 +458,8 @@ public class ClientProxy extends CommonProxy {
         FirebombShockwaves.init();
         BanishBlinkEffect.init();
         SixthSenseOverlay.init();
+        org.fentanylsolutions.uraltezauber.client.particle.TimeSpellEffects.init();
+        org.fentanylsolutions.uraltezauber.client.particle.PossessionEffects.init();
         ClairvoyancePathEffects.init();
         ShieldRenderHandler.init();
         ShadowWardRenderHandler.init();
@@ -351,6 +476,110 @@ public class ClientProxy extends CommonProxy {
         MinecraftForge.EVENT_BUS.register(LightningPulseEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FrostScreenOverlay.INSTANCE);
         RenderingRegistry.registerEntityRenderingHandler(EntityMagicMissile.class, new RenderMagicMissile());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityLevitatingSpellBlock.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderLevitatingSpellBlock());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityDragonSpellFireball.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderDragonSpellFireball());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityDragonBreathCloud.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderDragonBreathCloud());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntitySpellFangs.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderSpellFangs());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntitySpellTotem.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderSpellTotem());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntitySpellShulkerBullet.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderSpellShulkerBullet());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityStormcloud.class,
+            new RenderBlank());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityEmber.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderEmber());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityCombustionRune.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderSigil(
+                new ResourceLocation("uraltezauber:textures/entity/combustion_rune.png"),
+                .2F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityGrappleTether.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderGrappleTether());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityIceBarrier.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderIceBarrier());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityIceball.class,
+            new RenderBlank());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityVexMinion.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderVexMinion());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityStormElemental.class,
+            new RenderBlank());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityShadowWraith.class,
+            new RenderBlank());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntitySilverfishMinion.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderMasterMinion(
+                new net.minecraft.client.model.ModelSilverfish(),
+                new ResourceLocation("minecraft:textures/entity/silverfish.png"),
+                0.3F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntitySpectralGolem.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderMasterMinion(
+                new org.fentanylsolutions.uraltezauber.client.render.ModelSpectralGolem(),
+                "spectral_golem",
+                0.7F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityLightningHammer.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderLightningHammer());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityEarthquake.class,
+            new RenderBlank());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityBlackHole.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderBlackHole());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityArrowRain.class,
+            new RenderBlank());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityRainArrow.class,
+            new RenderArrow());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityHealingAura.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderTimedArea());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityForcefield.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderTimedArea());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityTimeBubble.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderTimedArea());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityHailstorm.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderBlank());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityMeteor.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderMeteor());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityDecoy.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderDecoy());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityPhoenix.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderMasterMinion(
+                new org.fentanylsolutions.uraltezauber.client.render.ModelPhoenix(),
+                "phoenix",
+                0.5F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityIceGiant.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderMasterMinion(
+                new org.fentanylsolutions.uraltezauber.client.render.ModelIceGiant(),
+                "ice_giant",
+                0.7F));
         ResourceLocation fireballTexture = new ResourceLocation(
             UralteZauber.MODID,
             "textures/entity/magic_fireball.png");
@@ -399,6 +628,10 @@ public class ClientProxy extends CommonProxy {
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(org.fentanylsolutions.uraltezauber.client.render.ArcaneLockSealRenderer.INSTANCE);
+        MinecraftForge.EVENT_BUS
+            .register(org.fentanylsolutions.uraltezauber.client.particle.ChannelBeamEffects.INSTANCE);
+        MinecraftForge.EVENT_BUS
+            .register(org.fentanylsolutions.uraltezauber.client.render.RenderContainmentField.INSTANCE);
         FMLCommonHandler.instance()
             .bus()
             .register(SoftProjectileRenderPass.INSTANCE);
@@ -434,6 +667,21 @@ public class ClientProxy extends CommonProxy {
                 5,
                 false));
         RenderingRegistry.registerEntityRenderingHandler(EntityLightningArrow.class, new RenderLightningArrow());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityZombiePortal.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderZombiePortal());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntitySpellBoulder.class,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderSpellBoulder());
+        RenderingRegistry.registerEntityRenderingHandler(
+            org.fentanylsolutions.uraltezauber.common.entity.EntityFlamecatcherArrow.class,
+            new RenderMagicArrow(
+                new ResourceLocation(UralteZauber.MODID, "textures/entity/flamecatcher_arrow.png"),
+                8,
+                2,
+                16,
+                5,
+                true));
         RenderingRegistry.registerEntityRenderingHandler(EntityZombieMinion.class, new RenderZombieMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntitySkeletonMinion.class, new RenderSkeletonMinion());
         RenderingRegistry.registerEntityRenderingHandler(EntitySkeletonMinionArrow.class, new RenderArrow());
@@ -687,6 +935,11 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
+    public void spawnFlamecatcherTrail(org.fentanylsolutions.uraltezauber.common.entity.EntityFlamecatcherArrow arrow) {
+        org.fentanylsolutions.uraltezauber.client.particle.FlamecatcherEffects.trail(arrow);
+    }
+
+    @Override
     public void spawnLightningDiscTrail(EntityLightningDisc disc) {
         LightningDiscEffects.spawnTrail(disc);
     }
@@ -709,6 +962,54 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void spawnTornadoParticles(EntityTornado tornado) {
         TornadoEffects.spawn(tornado);
+    }
+
+    @Override
+    public void spawnDecoyTransition(net.minecraft.entity.EntityLivingBase decoy) {
+        org.fentanylsolutions.uraltezauber.client.particle.MasterSpellEffects.burst(decoy, 20, 0.7F, 0.35F, 1);
+    }
+
+    @Override
+    public void playForcefieldAmbient(org.fentanylsolutions.uraltezauber.common.entity.EntityForcefield field) {
+        Minecraft.getMinecraft()
+            .getSoundHandler()
+            .playSound(new org.fentanylsolutions.uraltezauber.client.audio.ForcefieldSound(field));
+    }
+
+    @Override
+    public void playTimeBubbleAmbient(org.fentanylsolutions.uraltezauber.common.entity.EntityTimeBubble bubble) {
+        org.fentanylsolutions.uraltezauber.client.audio.TimeBubbleSounds.play(bubble);
+    }
+
+    @Override
+    public void spawnGreaterWraithParticles(org.fentanylsolutions.uraltezauber.common.entity.EntityGreaterWraith wraith,
+        boolean transition) {
+        org.fentanylsolutions.uraltezauber.client.particle.MasterSpellEffects.wraith(wraith, transition);
+    }
+
+    @Override
+    public void spawnHammerParticles(org.fentanylsolutions.uraltezauber.common.entity.EntityLightningHammer hammer) {
+        org.fentanylsolutions.uraltezauber.client.particle.MasterSpellEffects.hammer(hammer);
+    }
+
+    @Override
+    public void spawnEarthquakeParticles(org.fentanylsolutions.uraltezauber.common.entity.EntityEarthquake quake) {
+        org.fentanylsolutions.uraltezauber.client.particle.MasterSpellEffects.quake(quake);
+    }
+
+    @Override
+    public void spawnSpectralGolemParticles(net.minecraft.entity.EntityLivingBase golem) {
+        org.fentanylsolutions.uraltezauber.client.particle.MasterSpellEffects.burst(golem, 1, 0.65F, 0.9F, 1);
+    }
+
+    @Override
+    public void spawnIceGiantParticles(net.minecraft.entity.EntityLivingBase giant, boolean transition) {
+        org.fentanylsolutions.uraltezauber.client.particle.MasterSpellEffects.giant(giant, transition);
+    }
+
+    @Override
+    public void spawnHealingAuraParticles(org.fentanylsolutions.uraltezauber.common.entity.EntityHealingAura aura) {
+        org.fentanylsolutions.uraltezauber.client.particle.MasterSpellEffects.aura(aura);
     }
 
     @Override
@@ -756,6 +1057,12 @@ public class ClientProxy extends CommonProxy {
         Minecraft.getMinecraft()
             .func_152344_a(() -> {
                 if (Minecraft.getMinecraft().theWorld == null) {
+                    return;
+                }
+                if (SpellIds.DISINTEGRATION.equals(effectId)) {
+                    Entity target = Minecraft.getMinecraft().theWorld.getEntityByID(entityId);
+                    if (target instanceof net.minecraft.entity.EntityLivingBase living)
+                        org.fentanylsolutions.uraltezauber.client.render.DisintegrationVisual.begin(living);
                     return;
                 }
                 if (SpellIds.ICE_SHARD.equals(effectId)) {
@@ -815,6 +1122,10 @@ public class ClientProxy extends CommonProxy {
                         z);
                     return;
                 }
+                if (SpellIds.FORCEFIELD.equals(effectId)) {
+                    org.fentanylsolutions.uraltezauber.client.particle.MasterSpellEffects.forcefieldImpact(x, y, z);
+                    return;
+                }
                 if (SpellIds.BLINK.equals(effectId)) {
                     BlinkEffects.spawnDeparture(Minecraft.getMinecraft().theWorld, entity, x, y, z);
                     return;
@@ -842,13 +1153,23 @@ public class ClientProxy extends CommonProxy {
                     return;
                 }
                 if (SpellIds.CONJURE_SWORD.equals(effectId) || SpellIds.CONJURE_PICKAXE.equals(effectId)
-                    || SpellIds.CONJURE_BOW.equals(effectId)) {
+                    || SpellIds.CONJURE_BOW.equals(effectId)
+                    || SpellIds.CONJURE_ARMOUR.equals(effectId)) {
                     ConjurationEffects.spawn(
                         Minecraft.getMinecraft().theWorld,
                         entity instanceof net.minecraft.entity.EntityLivingBase living ? living : null,
                         x,
                         y,
                         z);
+                    return;
+                }
+                if (SpellIds.FLAMECATCHER.equals(effectId)) {
+                    if (entity instanceof net.minecraft.entity.EntityLivingBase living) {
+                        FlamingAxeEffects.spawn(Minecraft.getMinecraft().theWorld, living, x, y, z);
+                    } else {
+                        org.fentanylsolutions.uraltezauber.client.render.FirebombShockwaves
+                            .spawnFlash(Minecraft.getMinecraft().theWorld, x, y, z, 1, 0.55F, 0.05F, 1.3F);
+                    }
                     return;
                 }
                 if (SpellIds.FLAMING_AXE.equals(effectId)) {
@@ -870,8 +1191,21 @@ public class ClientProxy extends CommonProxy {
                     return;
                 }
                 if (entity instanceof net.minecraft.entity.EntityLivingBase living) {
-                    if (SpellIds.HEAL.equals(effectId) || SpellIds.HEAL_ALLY.equals(effectId)) {
+                    if (org.fentanylsolutions.uraltezauber.client.particle.UtilitySpellEffects.buff(effectId, living))
+                        return;
+                    if (SpellIds.HEAL.equals(effectId) || SpellIds.HEAL_ALLY.equals(effectId)
+                        || SpellIds.GROUP_HEAL.equals(effectId)) {
                         HealEffects.spawn(living);
+                    } else if (SpellIds.GREATER_HEAL.equals(effectId)) {
+                        BuffSpellEffects.spawn(living, 10, 1, 1, 0.3F);
+                    } else if (SpellIds.IRONFLESH.equals(effectId)) {
+                        BuffSpellEffects.spawn(living, 10, 0.4F, 0.5F, 0.6F);
+                    } else if (SpellIds.DIAMONDFLESH.equals(effectId)) {
+                        BuffSpellEffects.spawn(living, 10, 0.1F, 0.7F, 1);
+                    } else if (SpellIds.FONT_OF_VITALITY.equals(effectId)) {
+                        BuffSpellEffects.spawn(living, 10, 1, 0.8F, 0.3F);
+                    } else if (SpellIds.TRANSIENCE.equals(effectId)) {
+                        BuffSpellEffects.spawn(living, 20, 0.7F, 0.9F, 1);
                     } else if (SpellIds.LIGHTNING_RAY.equals(effectId)) {
                         LightningRayEffects.spawnImpact(living);
                     } else if (SpellIds.CURE_EFFECTS.equals(effectId)) {
@@ -924,13 +1258,22 @@ public class ClientProxy extends CommonProxy {
     public void handleSpellAreaEffect(ResourceLocation effectId, double x, double y, double z, double radius) {
         Minecraft.getMinecraft()
             .func_152344_a(() -> {
-                if (SpellIds.INVIGORATING_PRESENCE.equals(effectId) && Minecraft.getMinecraft().theWorld != null) {
-                    InvigoratingPresenceEffects.spawn(Minecraft.getMinecraft().theWorld, x, y, z, radius);
-                } else if (SpellIds.DETONATE.equals(effectId) && Minecraft.getMinecraft().theWorld != null) {
-                    DetonateEffects.spawnExplosion(Minecraft.getMinecraft().theWorld, x, y, z);
-                } else if (SpellIds.LIGHTNING_PULSE.equals(effectId) && Minecraft.getMinecraft().theWorld != null) {
-                    LightningPulseEffects.spawn(Minecraft.getMinecraft().theWorld, x, y, z, radius);
-                }
+                if (org.fentanylsolutions.uraltezauber.client.particle.UtilitySpellEffects
+                    .area(effectId, x, y, z, radius)) return;
+                if (SpellIds.ICE_AGE.equals(effectId)) {
+                    org.fentanylsolutions.uraltezauber.client.particle.IceAgeEffects
+                        .spawn(Minecraft.getMinecraft().theWorld, x, y, z, radius);
+                } else if (org.fentanylsolutions.uraltezauber.client.particle.MasterSpellEffects.handles(effectId)) {
+                    org.fentanylsolutions.uraltezauber.client.particle.MasterSpellEffects
+                        .area(effectId, x, y, z, radius);
+                } else
+                    if (SpellIds.INVIGORATING_PRESENCE.equals(effectId) && Minecraft.getMinecraft().theWorld != null) {
+                        InvigoratingPresenceEffects.spawn(Minecraft.getMinecraft().theWorld, x, y, z, radius);
+                    } else if (SpellIds.DETONATE.equals(effectId) && Minecraft.getMinecraft().theWorld != null) {
+                        DetonateEffects.spawnExplosion(Minecraft.getMinecraft().theWorld, x, y, z);
+                    } else if (SpellIds.LIGHTNING_PULSE.equals(effectId) && Minecraft.getMinecraft().theWorld != null) {
+                        LightningPulseEffects.spawn(Minecraft.getMinecraft().theWorld, x, y, z, radius);
+                    }
             });
     }
 
@@ -948,6 +1291,9 @@ public class ClientProxy extends CommonProxy {
             Class.forName("codechicken.nei.api.API")
                 .getMethod("hideItem", ItemStack.class)
                 .invoke(null, new ItemStack(ModItems.SPECTRAL_BOW));
+            Class.forName("codechicken.nei.api.API")
+                .getMethod("hideItem", ItemStack.class)
+                .invoke(null, new ItemStack(ModItems.FLAMECATCHER));
             Class.forName("codechicken.nei.api.API")
                 .getMethod("hideItem", ItemStack.class)
                 .invoke(null, new ItemStack(ModItems.FLAMING_AXE));
@@ -996,6 +1342,23 @@ public class ClientProxy extends CommonProxy {
                         && MultipartEntitySupport.preservesClientVisualPose(living)
                             ? MultipartEntitySupport.snapshotCurrentParts(living)
                             : Collections.emptyList();
+                    if (!visualParts.isEmpty() && FrozenEntityState.isFrozen(living)) {
+                        double dy = snapshot.y() - living.posY;
+                        List<MultipartEntitySupport.PartSnapshot> shifted = new java.util.ArrayList<>();
+                        for (var part : visualParts) shifted.add(
+                            new MultipartEntitySupport.PartSnapshot(
+                                part.entityId(),
+                                part.partIndex(),
+                                part.x(),
+                                part.y() + dy,
+                                part.z(),
+                                part.yaw(),
+                                part.pitch(),
+                                part.headYaw(),
+                                part.bodyYaw(),
+                                part.animationTicks()));
+                        visualParts = shifted;
+                    }
                     FrozenEntityState.Snapshot visualOwner = visualParts.isEmpty() ? snapshot
                         : new FrozenEntityState.Snapshot(
                             snapshot.material(),
@@ -1003,7 +1366,7 @@ public class ClientProxy extends CommonProxy {
                             snapshot.hitsRemaining(),
                             snapshot.dimension(),
                             living.posX,
-                            living.posY,
+                            FrozenEntityState.isFrozen(living) ? snapshot.y() : living.posY,
                             living.posZ,
                             living.rotationYaw,
                             living.rotationPitch,
@@ -1047,31 +1410,4 @@ public class ClientProxy extends CommonProxy {
         Minecraft.getMinecraft()
             .func_152344_a(() -> WandChargeEffects.INSTANCE.setActive(spellId, chargeTicks, active));
     }
-    public void handlePossessionState(int dimension, int player, int body) {
-        var mc = net.minecraft.client.Minecraft.getMinecraft();
-        mc.func_152344_a(() -> {
-            if (mc.theWorld != null && mc.theWorld.provider.dimensionId == dimension) {
-                if (mc.thePlayer != null && mc.thePlayer.getEntityId() == player && body < 0)
-                    org.fentanylsolutions.uraltezauber.client.particle.PossessionPrediction.reset();
-                org.fentanylsolutions.uraltezauber.common.spell.Possession.receive(mc.theWorld, player, body);
-            }
-        });
-    }
-
-    public void handlePossessionMotion(int dimension, int body, int sequence,
-        org.fentanylsolutions.uraltezauber.common.spell.PossessionMovement.Snapshot snapshot) {
-        var mc = Minecraft.getMinecraft();
-        mc.func_152344_a(() -> {
-            if (mc.theWorld == null || mc.theWorld.provider.dimensionId != dimension) return;
-            var entity = org.fentanylsolutions.uraltezauber.common.spell.Possession.body(mc.thePlayer);
-            if (entity != null && entity.getEntityId() == body)
-                org.fentanylsolutions.uraltezauber.client.particle.PossessionPrediction
-                    .receive(entity, sequence, snapshot);
-        });
-    }
-
-    public void predictPossessionMovement(net.minecraft.entity.EntityLivingBase body) {
-        org.fentanylsolutions.uraltezauber.client.particle.PossessionPrediction.travel(body);
-    }
-
 }

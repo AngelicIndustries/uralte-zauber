@@ -49,13 +49,27 @@ public final class GlideEffects {
         }
 
         for (Object candidate : world.playerEntities) {
-            if (!(candidate instanceof EntityPlayer caster)
-                || !ContinuousSpellSounds.INSTANCE.isCasting(caster.getEntityId(), SpellIds.GLIDE)) {
+            if (!(candidate instanceof EntityPlayer caster)) continue;
+            if (org.fentanylsolutions.uraltezauber.common.spell.ChargeMovement.isCharging(caster)) {
+                UtilitySpellEffects.charge(caster);
+                if (caster == minecraft.thePlayer)
+                    org.fentanylsolutions.uraltezauber.common.spell.ChargeMovement.predict(caster);
+            }
+            boolean flight = ContinuousSpellSounds.INSTANCE.isCasting(caster.getEntityId(), SpellIds.FLIGHT);
+            if (!flight && !ContinuousSpellSounds.INSTANCE.isCasting(caster.getEntityId(), SpellIds.GLIDE)) {
                 continue;
             }
-            spawnParticles(minecraft, caster);
+            if (flight) spawnFlightParticles(minecraft, caster);
+            else spawnParticles(minecraft, caster);
             if (caster == minecraft.thePlayer) {
-                GlideStats stats = localStats(caster);
+                if (flight) {
+                    var profile = localProfile(caster, SpellIds.FLIGHT);
+                    if (profile != null)
+                        org.fentanylsolutions.uraltezauber.common.spell.FlightMovement.apply(caster, profile);
+                    continue;
+                }
+                var profile = localProfile(caster, SpellIds.GLIDE);
+                GlideStats stats = profile == null ? null : GlideStats.resolve(profile);
                 if (stats != null && stats.isSupported()) {
                     // Wizardry 1.12 executes continuous spell movement on both
                     // sides. Mirroring that here avoids 20 Hz correction jitter.
@@ -65,9 +79,9 @@ public final class GlideEffects {
         }
     }
 
-    private static GlideStats localStats(EntityPlayer player) {
+    private static ResolvedSpellProfile localProfile(EntityPlayer player, net.minecraft.util.ResourceLocation spellId) {
         SpellDefinition definition = SpellDataManager.current()
-            .get(SpellIds.GLIDE);
+            .get(spellId);
         if (definition == null) {
             return null;
         }
@@ -79,11 +93,33 @@ public final class GlideEffects {
         }
         if (castingStack != null && castingStack.getItem() instanceof WandItem wand) {
             int slotCount = wand.getSpellSlotCount(castingStack);
-            if (slotCount > 0 && SpellIds.GLIDE.equals(WandData.getSelectedSpell(castingStack, slotCount))) {
+            if (slotCount > 0 && spellId.equals(WandData.getSelectedSpell(castingStack, slotCount))) {
                 modifiers = WandProgression.calculateCastModifiers(player, castingStack, wand, definition);
             }
         }
-        return GlideStats.resolve(ResolvedSpellProfile.resolve(definition, modifiers));
+        return ResolvedSpellProfile.resolve(definition, modifiers);
+    }
+
+    private static void spawnFlightParticles(Minecraft minecraft, EntityPlayer caster) {
+        IIcon[] icons = MagicMissileEffects.sparkleIcons();
+        if (icons[0] == null) return;
+        for (int i = 0; i < 2; i++) minecraft.effectRenderer.addEffect(
+            new EntityMagicSparkleFX(
+                caster.worldObj,
+                caster.posX - 1 + caster.worldObj.rand.nextDouble() * 2,
+                caster.boundingBox.minY + caster.getEyeHeight() - 0.5 + caster.worldObj.rand.nextDouble(),
+                caster.posZ - 1 + caster.worldObj.rand.nextDouble() * 2,
+                0,
+                -0.1,
+                0,
+                15,
+                icons,
+                i == 0 ? 0.8F : 1,
+                1,
+                i == 0 ? 0.5F : 1,
+                1,
+                1,
+                1));
     }
 
     private static void spawnParticles(Minecraft minecraft, EntityPlayer caster) {
