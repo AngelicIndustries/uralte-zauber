@@ -43,7 +43,7 @@ public abstract class RaySpellBehavior implements SpellBehavior {
             return false;
         }
 
-        SpellRayTrace trace = blocksOnly()
+        SpellRayTrace trace = blocksOnly(context)
             ? RayCasting.traceBlocks(context.getOrigin(), range, hitLiquids(), ignoreUncollidables())
             : RayCasting.trace(
                 context.getOrigin(),
@@ -100,6 +100,10 @@ public abstract class RaySpellBehavior implements SpellBehavior {
     }
 
     /** Uses Wizardry's block-only ray, allowing all entities to be targeted through. */
+    protected boolean blocksOnly(SpellCastContext context) {
+        return blocksOnly();
+    }
+
     protected boolean blocksOnly() {
         return false;
     }

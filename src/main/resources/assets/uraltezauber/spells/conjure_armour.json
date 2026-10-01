@@ -1,0 +1,26 @@
+{
+  "schema": 2,
+  "id": "uraltezauber:conjure_armour",
+  "behavior": "uraltezauber:conjure_armour",
+  "action": "point_up",
+  "enabled": {
+    "book": true,
+    "scroll": true,
+    "wands": true,
+    "npcs": false,
+    "dispensers": false,
+    "commands": true,
+    "treasure": true,
+    "trades": true,
+    "looting": true
+  },
+  "tier": "advanced",
+  "element": "sorcery",
+  "type": "defence",
+  "cost": 45,
+  "chargeup": 10,
+  "cooldown": 50,
+  "base_properties": {
+    "item_lifetime": 1800
+  }
+}

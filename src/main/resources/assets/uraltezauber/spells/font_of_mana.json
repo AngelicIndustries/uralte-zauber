@@ -1,0 +1,28 @@
+{
+  "schema": 2,
+  "id": "uraltezauber:font_of_mana",
+  "behavior": "uraltezauber:font_of_mana",
+  "action": "point_up",
+  "enabled": {
+    "book": true,
+    "scroll": true,
+    "wands": true,
+    "npcs": true,
+    "dispensers": true,
+    "commands": true,
+    "treasure": true,
+    "trades": true,
+    "looting": true
+  },
+  "tier": "master",
+  "element": "healing",
+  "type": "utility",
+  "cost": 100,
+  "chargeup": 15,
+  "cooldown": 250,
+  "base_properties": {
+    "effect_radius": 5,
+    "effect_duration": 600,
+    "effect_strength": 0
+  }
+}

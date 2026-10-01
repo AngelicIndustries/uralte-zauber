@@ -7,7 +7,17 @@ import org.fentanylsolutions.uraltezauber.UralteZauber;
 /** Internal network effect IDs which are not castable spell registry entries. */
 public final class SpellEffectIds {
 
+    public static final ResourceLocation RESURRECTION_WAIT = new ResourceLocation(
+        UralteZauber.MODID,
+        "resurrection_wait");
+    public static final ResourceLocation RESURRECTION_READY = new ResourceLocation(
+        UralteZauber.MODID,
+        "resurrection_ready");
+
     public static final ResourceLocation BLINK_ARRIVAL = new ResourceLocation(UralteZauber.MODID, "blink_arrival");
+    public static final ResourceLocation CELESTIAL_SCORCH = new ResourceLocation(
+        UralteZauber.MODID,
+        "celestial_scorch");
 
     private SpellEffectIds() {}
 }

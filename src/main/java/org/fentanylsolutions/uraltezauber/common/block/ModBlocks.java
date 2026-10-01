@@ -3,6 +3,7 @@ package org.fentanylsolutions.uraltezauber.common.block;
 import net.minecraft.block.Block;
 
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityArcaneWorkbench;
+import org.fentanylsolutions.uraltezauber.common.tile.TileEntityExpiringSpellBlock;
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityIceStatue;
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityMagicLight;
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityPetrifiedStatue;
@@ -24,6 +25,11 @@ public final class ModBlocks {
     public static final Block SNARE = new BlockSnare();
     public static final Block TRANSPORTATION_STONE = new BlockTransportationStone();
     public static final Block VANISHING_COBWEB = new BlockVanishingCobweb();
+    public static final Block SPECTRAL_BLOCK = new BlockTemporaryMagic(true);
+    public static final Block DRY_FROSTED_ICE = new BlockTemporaryMagic(false);
+    public static final Block FROSTED_PATH = new BlockTransientIce(true);
+    public static final Block PERMAFROST = new BlockTransientIce(false);
+    public static final Block THORNS = new BlockThorns();
 
     private static boolean registered;
 
@@ -43,6 +49,18 @@ public final class ModBlocks {
         GameRegistry.registerBlock(SNARE, "snare");
         GameRegistry.registerBlock(TRANSPORTATION_STONE, ItemBlockTransportationStone.class, "transportation_stone");
         GameRegistry.registerBlock(VANISHING_COBWEB, null, "vanishing_cobweb");
+        GameRegistry.registerBlock(SPECTRAL_BLOCK, null, "spectral_block");
+        GameRegistry.registerBlock(DRY_FROSTED_ICE, null, "dry_frosted_ice");
+        GameRegistry.registerBlock(FROSTED_PATH, null, "frosted_path");
+        GameRegistry.registerBlock(PERMAFROST, null, "permafrost");
+        GameRegistry.registerBlock(THORNS, null, "thorns");
+        GameRegistry.registerTileEntity(
+            org.fentanylsolutions.uraltezauber.common.tile.TileEntityThorns.class,
+            "uraltezauber:thorns");
+        GameRegistry.registerTileEntity(
+            org.fentanylsolutions.uraltezauber.common.tile.TileEntityTransientIce.class,
+            "uraltezauber:transient_ice");
+        GameRegistry.registerTileEntity(TileEntityExpiringSpellBlock.class, "uraltezauber:temporary_magic_block");
         GameRegistry.registerTileEntity(TileEntityArcaneWorkbench.class, "uraltezauber:arcane_workbench");
         GameRegistry.registerTileEntity(TileEntityIceStatue.class, "uraltezauber:ice_statue");
         GameRegistry.registerTileEntity(TileEntityMagicLight.class, "uraltezauber:magic_light");

@@ -21,7 +21,7 @@ import cpw.mods.fml.common.registry.IEntityAdditionalSpawnData;
 import io.netty.buffer.ByteBuf;
 
 /** Vanilla arrow physics with persistent spell ownership for a summoned skeleton. */
-public final class EntitySkeletonMinionArrow extends EntityArrow implements ISpellOwned, IEntityAdditionalSpawnData {
+public class EntitySkeletonMinionArrow extends EntityArrow implements ISpellOwned, IEntityAdditionalSpawnData {
 
     private static final UUID NO_OWNER = new UUID(0, 0);
     private static final String OWNER_MOST_KEY = "uralteZauberOwnerMost";
@@ -48,7 +48,7 @@ public final class EntitySkeletonMinionArrow extends EntityArrow implements ISpe
     public boolean attackProtected(Entity target, float amount) {
         Entity minion = shootingEntity instanceof EntitySkeletonMinion ? shootingEntity : this;
         boolean attacked = SpellDamage.attackMinionProjectile(
-            SpellIds.SUMMON_SKELETON,
+            damageSpellId(),
             this,
             minion,
             getOwnerIdentity(),
@@ -64,6 +64,11 @@ public final class EntitySkeletonMinionArrow extends EntityArrow implements ISpe
     @Override
     public UUID getSpellOwnerId() {
         return ownerId;
+    }
+
+    protected net.minecraft.util.ResourceLocation damageSpellId() {
+        return shootingEntity instanceof EntitySkeletonMinion skeleton ? skeleton.getSummoningSpellId()
+            : SpellIds.SUMMON_SKELETON;
     }
 
     @Override

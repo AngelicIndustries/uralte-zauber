@@ -28,10 +28,13 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(104, snapshot.size());
+        Assert.assertEquals(189, snapshot.size());
         for (SpellDefinition definition : snapshot.values()) {
             if (definition.getType() == SpellType.MINION) {
-                Assert.assertEquals(definition.getId() + " summon charge-up", 10, definition.getChargeUpTicks());
+                Assert.assertEquals(
+                    definition.getId() + " summon charge-up",
+                    definition.getTier() == SpellTier.MASTER ? 20 : 10,
+                    definition.getChargeUpTicks());
             }
         }
         SpellDefinition magicMissile = snapshot.require(id("magic_missile"));
@@ -2077,7 +2080,7 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("c31a0b494b47933a641f3cf0e60a826ec4bf6e666e534ec9de4e4c744577a82e", first.getHash());
+        Assert.assertEquals("9492f27772700ca1174b0d2f3ff24d3807667499fcd1997ba7aa8f67ab40dc01", first.getHash());
     }
 
     @Test

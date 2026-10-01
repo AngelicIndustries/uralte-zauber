@@ -70,6 +70,23 @@ public final class RayCasting {
             ignoreLivingEntities);
     }
 
+    /** Explicit NPC aim without rotating its model or dropping the caster-exclusion filter. */
+    public static SpellRayTrace traceDirected(SpellCastOrigin origin, Vec3 direction, double range) {
+        double length = direction.lengthVector();
+        if (!Double.isFinite(length) || length < 1e-8)
+            throw new IllegalArgumentException("Ray direction must be nonzero and finite");
+        return trace(
+            origin.getWorld(),
+            origin.getCaster(),
+            Vec3.createVectorHelper(origin.getX(), origin.getY(), origin.getZ()),
+            direction.normalize(),
+            range,
+            false,
+            true,
+            0,
+            false);
+    }
+
     /**
      * Traces blocks only, matching Wizardry's standard block ray. Entities
      * never shorten the result.
@@ -172,6 +189,12 @@ public final class RayCasting {
         double closestDistance = origin.distanceTo(end);
         for (Entity candidate : candidates) {
             if (candidate == null || candidate.isDead
+                || candidate instanceof org.fentanylsolutions.uraltezauber.common.entity.EntityTimedArea
+                    && !(candidate instanceof org.fentanylsolutions.uraltezauber.common.entity.EntityForcefield)
+                    && !(candidate instanceof org.fentanylsolutions.uraltezauber.common.entity.EntityLightningHammer)
+                    && !(candidate instanceof org.fentanylsolutions.uraltezauber.common.entity.EntityIceBarrier)
+                    && !(candidate instanceof org.fentanylsolutions.uraltezauber.common.entity.EntityLevitatingSpellBlock)
+                    && !(candidate instanceof org.fentanylsolutions.uraltezauber.common.entity.EntitySpellBoulder)
                 || ignoreLivingEntities && candidate instanceof EntityLivingBase
                 || candidate instanceof EntityLivingBase living && living.deathTime > 0) {
                 continue;
@@ -181,7 +204,13 @@ public final class RayCasting {
             AxisAlignedBB bounds = candidate.boundingBox
                 .expand(border + fuzziness, border + fuzziness, border + fuzziness);
             MovingObjectPosition intercept;
-            if (bounds.isVecInside(origin)) {
+            if (candidate instanceof org.fentanylsolutions.uraltezauber.common.entity.EntityForcefield field) {
+                Vec3 point = field.intercept(origin, end);
+                intercept = point == null ? null : new MovingObjectPosition(candidate, point);
+            } else if (candidate instanceof org.fentanylsolutions.uraltezauber.common.entity.EntityIceBarrier barrier) {
+                Vec3 point = barrier.intercept(origin, end);
+                intercept = point == null ? null : new MovingObjectPosition(candidate, point);
+            } else if (bounds.isVecInside(origin)) {
                 intercept = new MovingObjectPosition(candidate, origin);
             } else {
                 MovingObjectPosition boundsHit = bounds.calculateIntercept(origin, end);

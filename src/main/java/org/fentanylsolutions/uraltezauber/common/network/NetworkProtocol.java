@@ -7,7 +7,7 @@ import org.fentanylsolutions.uraltezauber.UralteZauber;
 
 public final class NetworkProtocol {
 
-    public static final int VERSION = 34;
+    public static final int VERSION = 35;
 
     static final int SERVER_HELLO_PACKET_ID = 0;
     static final int CLIENT_HELLO_PACKET_ID = 1;
@@ -26,12 +26,13 @@ public final class NetworkProtocol {
     static final int CLAIRVOYANCE_PATH_PACKET_ID = 72;
     static final int SPELL_AREA_EFFECT_PACKET_ID = 73;
     static final int STATUS_MESSAGE_PACKET_ID = 74;
-
-    static final int ARCANE_LOCK_STATE_PACKET_ID = 80;
-    static final int MOBILE_ARCANE_LOCK_PACKET_ID = 81;
-
+    static final int CHARGE_STATE_PACKET_ID = 75;
+    static final int CONTAINMENT_ANCHOR_PACKET_ID = 76;
+    static final int TIME_DILATION_PACKET_ID = 77;
     static final int POSSESSION_STATE_PACKET_ID = 78;
     static final int POSSESSION_INPUT_PACKET_ID = 79;
+    static final int ARCANE_LOCK_STATE_PACKET_ID = 80;
+    static final int MOBILE_ARCANE_LOCK_PACKET_ID = 81;
     static final int POSSESSION_MOTION_PACKET_ID = 82;
 
     private static final int SHA_256_HEX_LENGTH = 64;

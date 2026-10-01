@@ -71,6 +71,11 @@ public final class EntityZombieMinion extends EntityZombie implements ISummonedC
     private boolean removalEffectPlayed;
     private boolean suppressSunlight;
     private Variant variant = Variant.NORMAL;
+    private boolean fromApocalypse;
+
+    public void setFromApocalypse() {
+        fromApocalypse = true;
+    }
 
     public EntityZombieMinion(World world) {
         super(world);
@@ -106,7 +111,7 @@ public final class EntityZombieMinion extends EntityZombie implements ISummonedC
             setDead();
             return;
         }
-        if (ticksExisted == 1 && worldObj.isRemote) {
+        if (ticksExisted == 1 && worldObj.isRemote && !fromApocalypse) {
             spawnSmoke();
         }
         if (worldObj.isRemote && rand.nextInt(AMBIENT_PARTICLE_CHANCE) == 0) {
@@ -148,7 +153,7 @@ public final class EntityZombieMinion extends EntityZombie implements ISummonedC
         }
         float damage = (float) getEntityAttribute(SharedMonsterAttributes.attackDamage).getAttributeValue();
         boolean attacked = SpellDamage
-            .attackIndirect(SpellIds.SUMMON_ZOMBIE, this, this, target, damage, SpellDamageType.MAGIC);
+            .attackIndirect(getSummoningSpellId(), this, this, target, damage, SpellDamageType.MAGIC);
         if (attacked && variant == Variant.HUSK && getHeldItem() == null) {
             living.addPotionEffect(
                 new PotionEffect(Potion.hunger.id, 140 * worldObj.difficultySetting.getDifficultyId(), 0));
@@ -216,7 +221,7 @@ public final class EntityZombieMinion extends EntityZombie implements ISummonedC
 
     @Override
     public ResourceLocation getSummoningSpellId() {
-        return SpellIds.SUMMON_ZOMBIE;
+        return fromApocalypse ? SpellIds.ZOMBIE_APOCALYPSE : SpellIds.SUMMON_ZOMBIE;
     }
 
     @Override
@@ -313,6 +318,7 @@ public final class EntityZombieMinion extends EntityZombie implements ISummonedC
         super.writeEntityToNBT(compound);
         summonedData.writeToNbt(compound);
         compound.setByte(VARIANT_KEY, (byte) variant.ordinal());
+        compound.setBoolean("uralteZauberApocalypse", fromApocalypse);
     }
 
     @Override
@@ -320,18 +326,21 @@ public final class EntityZombieMinion extends EntityZombie implements ISummonedC
         super.readEntityFromNBT(compound);
         summonedData.readFromNbt(compound);
         variant = Variant.fromOrdinal(compound.getByte(VARIANT_KEY));
+        fromApocalypse = compound.getBoolean("uralteZauberApocalypse");
     }
 
     @Override
     public void writeSpawnData(ByteBuf buffer) {
         summonedData.writeSpawnData(buffer);
         buffer.writeByte(variant.ordinal());
+        buffer.writeBoolean(fromApocalypse);
     }
 
     @Override
     public void readSpawnData(ByteBuf buffer) {
         summonedData.readSpawnData(buffer);
         variant = Variant.fromOrdinal(buffer.readUnsignedByte());
+        fromApocalypse = buffer.readBoolean();
     }
 
     @Override

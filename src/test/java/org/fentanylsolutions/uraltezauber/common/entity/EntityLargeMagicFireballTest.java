@@ -102,6 +102,16 @@ public class EntityLargeMagicFireballTest {
 
     private static final class TestWorld extends World {
 
+        @Override
+        public boolean blockExists(int x, int y, int z) {
+            return true;
+        }
+
+        @Override
+        public net.minecraft.tileentity.TileEntity getTileEntity(int x, int y, int z) {
+            return null;
+        }
+
         private TestWorld() {
             super(
                 null,

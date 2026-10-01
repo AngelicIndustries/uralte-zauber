@@ -32,6 +32,10 @@ public final class ChainLightningBehavior extends RaySpellBehavior {
 
     @Override
     protected boolean onEntityHit(SpellCastContext context, SpellRayTrace trace, Entity target) {
+        return applyChain(context, target, false);
+    }
+
+    static boolean applyChain(SpellCastContext context, Entity target, boolean continuous) {
         if (!(target instanceof EntityLivingBase primary) || !SpellDamage.canAffect(context.getOwner(), primary)) {
             return false;
         }
@@ -40,7 +44,7 @@ public final class ChainLightningBehavior extends RaySpellBehavior {
             return false;
         }
 
-        electrocute(context, primary, stats.getPrimaryDamage());
+        electrocute(context, primary, stats.getPrimaryDamage(), continuous);
         Set<EntityLivingBase> secondaryExclusions = java.util.Collections
             .newSetFromMap(new java.util.IdentityHashMap<>());
         secondaryExclusions.add(primary);
@@ -60,7 +64,7 @@ public final class ChainLightningBehavior extends RaySpellBehavior {
         tertiaryExclusions.addAll(secondaryTargets);
 
         for (EntityLivingBase secondary : secondaryTargets) {
-            electrocute(context, secondary, stats.getSecondaryDamage());
+            electrocute(context, secondary, stats.getSecondaryDamage(), continuous);
             sendArc(context, primary, secondary);
             List<EntityLivingBase> tertiaryTargets = chainTargets(
                 context,
@@ -69,7 +73,7 @@ public final class ChainLightningBehavior extends RaySpellBehavior {
                 tertiaryExclusions,
                 stats.getTertiaryMaxTargets());
             for (EntityLivingBase tertiary : tertiaryTargets) {
-                electrocute(context, tertiary, stats.getTertiaryDamage());
+                electrocute(context, tertiary, stats.getTertiaryDamage(), continuous);
                 sendArc(context, secondary, tertiary);
             }
         }
@@ -142,8 +146,13 @@ public final class ChainLightningBehavior extends RaySpellBehavior {
     }
 
     static boolean electrocute(SpellCastContext context, EntityLivingBase target, double damage) {
+        return electrocute(context, target, damage, false);
+    }
+
+    private static boolean electrocute(SpellCastContext context, EntityLivingBase target, double damage,
+        boolean continuous) {
         if (SpellDamage.isImmune(SpellDamageType.SHOCK, target)) {
-            if (context.getCaster() instanceof EntityPlayer player) {
+            if (!continuous && context.getCaster() instanceof EntityPlayer player) {
                 player.addChatMessage(
                     new ChatComponentTranslation(
                         "message.uraltezauber.spell.resist",
@@ -152,8 +161,13 @@ public final class ChainLightningBehavior extends RaySpellBehavior {
             }
             return false;
         }
-        return SpellDamage
-            .attackDirect(SpellIds.CHAIN_LIGHTNING, context.getOwner(), target, (float) damage, SpellDamageType.SHOCK);
+        var id = context.getProfile()
+            .getDefinition()
+            .getId();
+        return continuous
+            ? SpellDamage
+                .attackDirectWithoutKnockback(id, context.getOwner(), target, (float) damage, SpellDamageType.SHOCK)
+            : SpellDamage.attackDirect(id, context.getOwner(), target, (float) damage, SpellDamageType.SHOCK);
     }
 
     private static void sendArc(SpellCastContext context, EntityLivingBase source, EntityLivingBase target) {

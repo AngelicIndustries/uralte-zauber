@@ -1,11 +1,26 @@
 package org.fentanylsolutions.uraltezauber.common.casting;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
+
+import net.minecraft.entity.player.InventoryPlayer;
+import net.minecraft.inventory.ContainerChest;
+import net.minecraft.inventory.InventoryEnderChest;
 
 import org.junit.Test;
 
 public class SpellCastingTest {
+
+    @Test
+    public void enderChestInterruptsHeldCastingAndClosingAllowsNextGesture() {
+        var inventory = new ContainerChest(new InventoryPlayer(null), new InventoryEnderChest());
+        var enderChest = new ContainerChest(new InventoryPlayer(null), new InventoryEnderChest());
+        assertFalse(SpellCasting.hasOpenCastingContainer(inventory, inventory));
+        assertTrue(SpellCasting.hasOpenCastingContainer(enderChest, inventory));
+        assertFalse(SpellCasting.hasOpenCastingContainer(inventory, inventory));
+    }
 
     @Test
     public void distributesOfficialContinuousCostAcrossHalfSeconds() {

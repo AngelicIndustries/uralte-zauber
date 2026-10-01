@@ -9,6 +9,72 @@ import org.fentanylsolutions.uraltezauber.api.spell.property.SpellPropertyRegist
 
 public final class BuiltInSpellProperties {
 
+    public static final SpellPropertyKey<Integer> WAIT_TIME = nonNegativeInteger("wait_time");
+
+    public static final SpellPropertyKey<Double> TIME_INCREMENT = nonNegativeDouble("time_increment");
+    public static final SpellPropertyKey<Double> EXTRA_TICKS = nonNegativeDouble("extra_ticks");
+    public static final SpellPropertyKey<Integer> SLOW_TIME_DURATION = nonNegativeInteger("slow_time_duration");
+    public static final SpellPropertyKey<Integer> SLOW_TIME_STRENGTH = nonNegativeInteger("slow_time_strength");
+
+    public static final SpellPropertyKey<Integer> SHOT_COUNT = nonNegativeInteger("shot_count");
+    public static final SpellPropertyKey<Integer> MINION_SPAWN_INTERVAL = positiveInteger("minion_spawn_interval");
+
+    public static final SpellPropertyKey<Integer> MIRAGE_DURATION = nonNegativeInteger("mirage_duration");
+    public static final SpellPropertyKey<Integer> MIRAGE_STRENGTH = nonNegativeInteger("mirage_strength");
+
+    public static final SpellPropertyKey<Integer> AIR_DEPLETION = nonNegativeInteger("air_depletion");
+    public static final SpellPropertyKey<Double> UNDEAD_DAMAGE_MULTIPLIER = nonNegativeDouble(
+        "undead_damage_multiplier");
+
+    public static final SpellPropertyKey<Double> HOLD_RANGE = nonNegativeDouble("hold_range");
+    public static final SpellPropertyKey<Double> THROW_VELOCITY = nonNegativeDouble("throw_velocity");
+
+    public static final SpellPropertyKey<Integer> WAIT_TICKS = nonNegativeInteger("wait_ticks");
+    public static final SpellPropertyKey<Integer> REAPPLICATION_DELAY = nonNegativeInteger("reapplication_delay");
+    public static final SpellPropertyKey<Double> FINAL_RADIUS = nonNegativeDouble("final_radius");
+
+    public static final SpellPropertyKey<Integer> MAX_TARGETS = nonNegativeInteger("max_targets");
+    public static final SpellPropertyKey<Double> MAX_EXPLOSION_DAMAGE = nonNegativeDouble("max_explosion_damage");
+
+    public static final SpellPropertyKey<Double> CRITICAL_HEALTH = nonNegativeDouble("critical_health");
+    public static final SpellPropertyKey<Double> PLAYER_EFFECT_DURATION_MULTIPLIER = nonNegativeDouble(
+        "player_effect_duration_multiplier");
+
+    public static final SpellPropertyKey<Integer> FROST_STEP_DURATION = nonNegativeInteger("frost_step_duration");
+    public static final SpellPropertyKey<Integer> FROST_STEP_STRENGTH = nonNegativeInteger("frost_step_strength");
+
+    public static final SpellPropertyKey<Integer> EMBER_COUNT = nonNegativeInteger("ember_count");
+    public static final SpellPropertyKey<Integer> EMBER_LIFETIME = nonNegativeInteger("ember_lifetime");
+
+    public static final SpellPropertyKey<Integer> BLOCK_LIFETIME = nonNegativeInteger("block_lifetime");
+    public static final SpellPropertyKey<Integer> MUFFLE_DURATION = nonNegativeInteger("muffle_duration");
+    public static final SpellPropertyKey<Integer> MUFFLE_STRENGTH = nonNegativeInteger("muffle_strength");
+    public static final SpellPropertyKey<Integer> WARD_DURATION = nonNegativeInteger("ward_duration");
+    public static final SpellPropertyKey<Integer> WARD_STRENGTH = nonNegativeInteger("ward_strength");
+    public static final SpellPropertyKey<Integer> REVERSED_EFFECTS = nonNegativeInteger("reversed_effects");
+    public static final SpellPropertyKey<Double> EVADE_VELOCITY = nonNegativeDouble("evade_velocity");
+    public static final SpellPropertyKey<Double> EXTENSION_SPEED = nonNegativeDouble("extension_speed");
+    public static final SpellPropertyKey<Double> REEL_SPEED = nonNegativeDouble("reel_speed");
+    public static final SpellPropertyKey<Double> CHARGE_SPEED = nonNegativeDouble("charge_speed");
+    public static final SpellPropertyKey<Double> POTENCY_PER_LEVEL = nonNegativeDouble("potency_per_level");
+
+    public static final SpellPropertyKey<Integer> ATTACK_INTERVAL = positiveInteger("attack_interval");
+    public static final SpellPropertyKey<Double> SPREAD_SPEED = nonNegativeDouble("spread_speed");
+    public static final SpellPropertyKey<Double> MAX_REPULSION_VELOCITY = nonNegativeDouble("max_repulsion_velocity");
+    public static final SpellPropertyKey<Integer> DIAMONDFLESH_DURATION = nonNegativeInteger("diamondflesh_duration");
+    public static final SpellPropertyKey<Integer> DIAMONDFLESH_STRENGTH = nonNegativeInteger("diamondflesh_strength");
+    public static final SpellPropertyKey<Integer> ABSORPTION_DURATION = nonNegativeInteger("absorption_duration");
+    public static final SpellPropertyKey<Integer> ABSORPTION_STRENGTH = nonNegativeInteger("absorption_strength");
+    public static final SpellPropertyKey<Integer> REGENERATION_DURATION = nonNegativeInteger("regeneration_duration");
+    public static final SpellPropertyKey<Integer> REGENERATION_STRENGTH = nonNegativeInteger("regeneration_strength");
+
+    public static final SpellPropertyKey<Integer> LENGTH = positiveInteger("length");
+    public static final SpellPropertyKey<Integer> WALL_THICKNESS = nonNegativeInteger("wall_thickness");
+    public static final SpellPropertyKey<Integer> DECOY_LIFETIME = positiveInteger("decoy_lifetime");
+    public static final SpellPropertyKey<Double> MOB_TRICK_CHANCE = probability("mob_trick_chance");
+    public static final SpellPropertyKey<Integer> FREEZE_DURATION = positiveInteger("freeze_duration");
+    public static final SpellPropertyKey<Integer> LIGHTNING_BOLTS = positiveInteger("lightning_bolts");
+
     public static final SpellPropertyKey<Double> DAMAGE = nonNegativeDouble("damage");
     public static final SpellPropertyKey<Double> PRIMARY_DAMAGE = nonNegativeDouble("primary_damage");
     public static final SpellPropertyKey<Double> SECONDARY_DAMAGE = nonNegativeDouble("secondary_damage");
@@ -73,10 +139,58 @@ public final class BuiltInSpellProperties {
     public static final SpellPropertyKey<Double> THUNDERSTORM_CHANCE = probability("thunderstorm_chance");
     public static final SpellPropertyKey<Double> REFLECTED_FRACTION = probability("reflected_fraction");
 
-    public static final SpellPropertyKey<Double> CRITICAL_HEALTH = nonNegativeDouble("critical_health");
     public static SpellPropertyRegistry createRegistry() {
         SpellPropertyRegistry registry = new SpellPropertyRegistry();
+        registry.register(MIRAGE_DURATION);
+        registry.register(TIME_INCREMENT);
+        registry.register(EXTRA_TICKS);
+        registry.register(SLOW_TIME_DURATION);
+        registry.register(WAIT_TIME);
+        registry.register(SLOW_TIME_STRENGTH);
+        registry.register(SHOT_COUNT);
+        registry.register(MINION_SPAWN_INTERVAL);
+        registry.register(MIRAGE_STRENGTH);
+        registry.register(AIR_DEPLETION);
+        registry.register(UNDEAD_DAMAGE_MULTIPLIER);
+        registry.register(HOLD_RANGE);
+        registry.register(THROW_VELOCITY);
+        registry.register(WAIT_TICKS);
+        registry.register(REAPPLICATION_DELAY);
+        registry.register(FINAL_RADIUS);
+        registry.register(MAX_TARGETS);
+        registry.register(MAX_EXPLOSION_DAMAGE);
+        registry.register(BLOCK_LIFETIME);
         registry.register(CRITICAL_HEALTH);
+        registry.register(PLAYER_EFFECT_DURATION_MULTIPLIER);
+        registry.register(FROST_STEP_DURATION);
+        registry.register(FROST_STEP_STRENGTH);
+        registry.register(EMBER_COUNT);
+        registry.register(EMBER_LIFETIME);
+        registry.register(MUFFLE_DURATION);
+        registry.register(MUFFLE_STRENGTH);
+        registry.register(WARD_DURATION);
+        registry.register(WARD_STRENGTH);
+        registry.register(REVERSED_EFFECTS);
+        registry.register(EVADE_VELOCITY);
+        registry.register(EXTENSION_SPEED);
+        registry.register(REEL_SPEED);
+        registry.register(CHARGE_SPEED);
+        registry.register(POTENCY_PER_LEVEL);
+        registry.register(ATTACK_INTERVAL);
+        registry.register(SPREAD_SPEED);
+        registry.register(MAX_REPULSION_VELOCITY);
+        registry.register(DIAMONDFLESH_DURATION);
+        registry.register(DIAMONDFLESH_STRENGTH);
+        registry.register(ABSORPTION_DURATION);
+        registry.register(ABSORPTION_STRENGTH);
+        registry.register(REGENERATION_DURATION);
+        registry.register(REGENERATION_STRENGTH);
+        registry.register(LENGTH);
+        registry.register(WALL_THICKNESS);
+        registry.register(DECOY_LIFETIME);
+        registry.register(MOB_TRICK_CHANCE);
+        registry.register(FREEZE_DURATION);
+        registry.register(LIGHTNING_BOLTS);
         registry.register(DAMAGE);
         registry.register(PRIMARY_DAMAGE);
         registry.register(SECONDARY_DAMAGE);

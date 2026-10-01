@@ -73,7 +73,7 @@ abstract class ItemWizardWand extends Item implements WandItem {
             // including instant spells. Starting immediately on the client
             // gives those spells their casting pose without network latency.
             player.setItemInUse(stack, getMaxItemUseDuration(stack));
-            UralteZauberNetwork.requestHeldWandCast(PlayerHandCompat.findHand(player, stack));
+            UralteZauberNetwork.requestHeldWandCast(PlayerHandCompat.findHand(player, stack), player.moveStrafing);
         }
         // Backhand treats an unchanged instant-use stack as PASS and would try
         // the other hand too. An equivalent copy supplies the missing SUCCESS

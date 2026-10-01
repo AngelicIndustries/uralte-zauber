@@ -56,10 +56,81 @@ public final class ModEntities {
     private static final int FORCE_ORB_ID = 45;
 
     public static void register() {
+        EntityRegistry.registerModEntity(EntityTimeBubble.class, "time_bubble", 80, UralteZauber.MODID, 192, 20, false);
         EntityRegistry
             .registerModEntity(EntityPossessionArrow.class, "possession_arrow", 78, UralteZauber.MODID, 128, 5, true);
         EntityRegistry
             .registerModEntity(EntityPossessionPotion.class, "possession_potion", 79, UralteZauber.MODID, 128, 5, true);
+        EntityRegistry.registerModEntity(EntityStormcloud.class, "stormcloud", 67, UralteZauber.MODID, 128, 20, false);
+        EntityRegistry.registerModEntity(
+            EntityLevitatingSpellBlock.class,
+            "levitating_block",
+            73,
+            UralteZauber.MODID,
+            128,
+            1,
+            true);
+        EntityRegistry.registerModEntity(
+            EntityDragonBreathCloud.class,
+            "dragon_breath_cloud",
+            70,
+            UralteZauber.MODID,
+            128,
+            20,
+            false);
+        EntityRegistry.registerModEntity(
+            EntityDragonSpellFireball.class,
+            "dragon_fireball",
+            71,
+            UralteZauber.MODID,
+            128,
+            1,
+            true);
+        EntityRegistry.registerModEntity(EntityVexMinion.class, "vex_minion", 74, UralteZauber.MODID, 96, 2, true);
+        EntityRegistry
+            .registerModEntity(EntityZombiePortal.class, "zombie_portal", 76, UralteZauber.MODID, 128, 20, false);
+        EntityRegistry.registerModEntity(EntitySpellBoulder.class, "boulder", 77, UralteZauber.MODID, 128, 3, true);
+        EntityRegistry.registerModEntity(
+            EntityFlamecatcherArrow.class,
+            "flamecatcher_arrow",
+            75,
+            UralteZauber.MODID,
+            128,
+            1,
+            true);
+        EntityRegistry.registerModEntity(EntitySpellFangs.class, "fangs", 72, UralteZauber.MODID, 128, 20, false);
+        EntityRegistry.registerModEntity(EntitySpellTotem.class, "spell_totem", 69, UralteZauber.MODID, 128, 20, false);
+        EntityRegistry
+            .registerModEntity(EntitySpellShulkerBullet.class, "shulker_bullet", 68, UralteZauber.MODID, 128, 1, true);
+        EntityRegistry.registerModEntity(EntityEmber.class, "ember", 65, UralteZauber.MODID, 96, 10, true);
+        EntityRegistry
+            .registerModEntity(EntityCombustionRune.class, "combustion_rune", 66, UralteZauber.MODID, 96, 10, false);
+        EntityRegistry.registerModEntity(EntityIceBarrier.class, "ice_barrier", 63, UralteZauber.MODID, 128, 10, false);
+        EntityRegistry
+            .registerModEntity(EntityGrappleTether.class, "grapple_tether", 64, UralteZauber.MODID, 128, 10, false);
+        EntityRegistry.registerModEntity(EntityIceball.class, "iceball", 62, UralteZauber.MODID, 80, 3, true);
+        EntityRegistry
+            .registerModEntity(EntityStormElemental.class, "storm_elemental", 53, UralteZauber.MODID, 80, 3, true);
+        EntityRegistry
+            .registerModEntity(EntityShadowWraith.class, "shadow_wraith", 54, UralteZauber.MODID, 80, 3, true);
+        EntityRegistry
+            .registerModEntity(EntitySilverfishMinion.class, "silverfish_minion", 55, UralteZauber.MODID, 80, 3, true);
+        EntityRegistry
+            .registerModEntity(EntitySpectralGolem.class, "spectral_golem", 56, UralteZauber.MODID, 80, 3, true);
+        EntityRegistry
+            .registerModEntity(EntityLightningHammer.class, "lightning_hammer", 57, UralteZauber.MODID, 160, 3, true);
+        EntityRegistry.registerModEntity(EntityEarthquake.class, "earthquake", 58, UralteZauber.MODID, 160, 10, false);
+        EntityRegistry.registerModEntity(EntityBlackHole.class, "black_hole", 59, UralteZauber.MODID, 160, 10, false);
+        EntityRegistry.registerModEntity(EntityArrowRain.class, "arrow_rain", 60, UralteZauber.MODID, 160, 10, false);
+        EntityRegistry.registerModEntity(EntityRainArrow.class, "rain_arrow", 61, UralteZauber.MODID, 128, 10, true);
+        EntityRegistry
+            .registerModEntity(EntityHealingAura.class, "healing_aura", 46, UralteZauber.MODID, 160, 10, false);
+        EntityRegistry.registerModEntity(EntityForcefield.class, "forcefield", 47, UralteZauber.MODID, 160, 10, false);
+        EntityRegistry.registerModEntity(EntityHailstorm.class, "hailstorm", 48, UralteZauber.MODID, 160, 10, false);
+        EntityRegistry.registerModEntity(EntityMeteor.class, "meteor", 49, UralteZauber.MODID, 160, 3, true);
+        EntityRegistry.registerModEntity(EntityDecoy.class, "decoy", 50, UralteZauber.MODID, 80, 3, true);
+        EntityRegistry.registerModEntity(EntityPhoenix.class, "phoenix", 51, UralteZauber.MODID, 80, 3, true);
+        EntityRegistry.registerModEntity(EntityIceGiant.class, "ice_giant", 52, UralteZauber.MODID, 80, 3, true);
         EntityRegistry.registerModEntity(
             EntityMagicMissile.class,
             "magic_missile",

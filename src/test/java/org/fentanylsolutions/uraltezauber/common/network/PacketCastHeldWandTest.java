@@ -12,12 +12,25 @@ import io.netty.buffer.Unpooled;
 public class PacketCastHeldWandTest {
 
     @Test
+    public void directionIsReducedToASafeSignedInputAndRoundTrips() {
+        for (float input : new float[] { -200, 0, 200, Float.NaN }) {
+            var outgoing = new PacketCastHeldWand(NetworkProtocol.VERSION, CastingHand.MAIN_HAND, input);
+            ByteBuf buffer = Unpooled.buffer();
+            outgoing.toBytes(buffer);
+            var incoming = new PacketCastHeldWand();
+            incoming.fromBytes(buffer);
+            assertEquals(Float.isFinite(input) ? (int) Math.signum(input) : 0, incoming.getStrafe());
+            buffer.release();
+        }
+    }
+
+    @Test
     public void payloadContainsProtocolVersionAndHand() {
         PacketCastHeldWand outgoing = new PacketCastHeldWand(NetworkProtocol.VERSION, CastingHand.OFF_HAND);
         ByteBuf buffer = Unpooled.buffer();
         outgoing.toBytes(buffer);
 
-        assertEquals(Integer.BYTES + Byte.BYTES, buffer.readableBytes());
+        assertEquals(Integer.BYTES + 2 * Byte.BYTES, buffer.readableBytes());
 
         PacketCastHeldWand incoming = new PacketCastHeldWand();
         incoming.fromBytes(buffer);

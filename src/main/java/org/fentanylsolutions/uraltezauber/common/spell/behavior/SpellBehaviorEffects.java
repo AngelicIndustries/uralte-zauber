@@ -16,6 +16,18 @@ final class SpellBehaviorEffects {
     }
 
     static void playSound(SpellCastContext context, String sound, float volume, float pitch) {
+        String modern = switch (sound) {
+            case "uraltezauber:spell.mark_sacrifice", "uraltezauber:spell.containment" -> "entity.elder_guardian.curse";
+            case "uraltezauber:spell.arcane_lock" -> "entity.ender_eye.death";
+            case "uraltezauber:spell.meteor", "uraltezauber:spell.hailstorm", "uraltezauber:spell.lightning_hammer", "uraltezauber:spell.arrow_rain" -> "entity.illusioner.prepare_blindness";
+            case "uraltezauber:spell.summon_ice_giant", "uraltezauber:spell.summon_skeleton_legion", "uraltezauber:spell.vex_swarm" -> "entity.evoker.prepare_summon";
+            case "uraltezauber:spell.black_hole" -> "entity.evoker.prepare_attack";
+            case "uraltezauber:spell.decoy" -> "entity.illusioner.prepare_mirror";
+            case "uraltezauber:spell.vanishing_box" -> "block.ender_chest.open";
+            default -> null;
+        };
+        if (modern != null) sound = org.fentanylsolutions.uraltezauber.common.compat.etfuturum.EtFuturumAssets
+            .soundOrFallback(modern, sound);
         if (context.hasCaster()) {
             context.getWorld()
                 .playSoundAtEntity(context.requireCaster(), sound, volume, pitch);

@@ -1,5 +1,171 @@
 {
+  "spell.resurrection": {"category": "player", "sounds": ["uraltezauber:buff_large"]},
+  "spell.slow_time": { "category": "player", "sounds": ["uraltezauber:slow_time_start"] },
+  "spell.speed_time.start": { "category": "player", "sounds": ["uraltezauber:speed_time_start"] },
+  "spell.speed_time.loop": { "category": "player", "sounds": ["uraltezauber:aura_loop"] },
+  "spell.speed_time.end": { "category": "player", "sounds": ["uraltezauber:aura_end"] },
+  "entity.time_bubble.clock.fast": { "category": "player", "sounds": ["uraltezauber:time_bubble_clock_fast"] },
+  "entity.time_bubble.clock.slow": { "category": "player", "sounds": ["uraltezauber:time_bubble_clock_slow"] },
+  "spell.celestial_smite": { "category": "player", "sounds": ["uraltezauber:buff_large"] },
+  "spell.zombie_apocalypse": { "category": "player", "sounds": ["uraltezauber:dark_aura_start"] },
+  "entity.zombie_spawner.ambient": { "category": "player", "sounds": ["uraltezauber:dark_aura_loop"] },
+  "entity.zombie_spawner.spawn": { "category": "player", "sounds": ["minecraft:mob/ghast/moan1"] },
+  "spell.forest_of_thorns": { "category": "player", "sounds": ["uraltezauber:grow"] },
+  "spell.boulder": { "category": "player", "sounds": ["uraltezauber:rumble"] },
+  "entity.boulder.roll": { "category": "player", "sounds": ["uraltezauber:roll"] },
+  "entity.boulder.land": { "category": "player", "sounds": ["uraltezauber:rumble"] },
+  "entity.boulder.break_block": { "category": "player", "sounds": ["minecraft:mob/zombie/woodbreak"] },
+  "entity.boulder.hit": { "category": "player", "sounds": ["minecraft:damage/hit1", "minecraft:damage/hit2", "minecraft:damage/hit3"] },
+  "spell.flamecatcher": { "category": "player", "sounds": ["uraltezauber:buff"] },
+  "item.flamecatcher.shoot": { "category": "player", "sounds": ["minecraft:fireworks/launch1"] },
+  "entity.flamecatcher_arrow.hit": { "category": "player", "sounds": ["minecraft:damage/hit1", "minecraft:damage/hit2", "minecraft:damage/hit3"] },
+  "spell.firestorm": { "category": "player", "sounds": ["uraltezauber:firestorm"] },
+  "spell.mirage": { "category": "player", "sounds": ["uraltezauber:buff"] },
+  "spell.guardian_beam": { "category": "player", "sounds": ["uraltezauber:beam_loop"] },
+  "spell.ray_of_purification.start": { "category": "player", "sounds": ["uraltezauber:beam_start"] },
+  "spell.ray_of_purification.loop": { "category": "player", "sounds": ["uraltezauber:beam_loop"] },
+  "spell.ray_of_purification.end": { "category": "player", "sounds": ["uraltezauber:beam_end"] },
   "spell.arcane_lock": { "category": "player", "sounds": ["minecraft:random/glass1"] },
+  "spell.containment": { "category": "player", "sounds": ["uraltezauber:force"] },
+  "spell.vex_swarm": { "category": "player", "sounds": ["uraltezauber:conjure_large"] },
+  "spell.satiety": { "category": "player", "sounds": ["uraltezauber:buff_large"] },
+  "spell.greater_ward": { "category": "player", "sounds": ["uraltezauber:buff_large"] },
+  "spell.greater_telekinesis.start": { "category": "player", "sounds": ["uraltezauber:aura_start"] },
+  "spell.greater_telekinesis.loop": { "category": "player", "sounds": ["uraltezauber:aura_loop"] },
+  "spell.greater_telekinesis.end": { "category": "player", "sounds": ["uraltezauber:aura_end"] },
+  "spell.dragon_fireball": { "category": "player", "sounds": ["minecraft:mob/ghast/fireball4"] },
+  "entity.dragon_fireball.hit": { "category": "player", "sounds": ["minecraft:random/explode1"] },
+  "spell.fangs": { "category": "player", "sounds": ["minecraft:mob/enderdragon/growl1"] },
+  "entity.fangs.attack": { "category": "player", "sounds": ["minecraft:random/break"] },
+  "spell.withering_totem": { "category": "player", "sounds": ["uraltezauber:beam_start"] },
+  "spell.radiant_totem": { "category": "player", "sounds": ["uraltezauber:beam_start"] },
+  "entity.withering_totem.ambient": { "category": "player", "sounds": ["uraltezauber:dark_aura_loop"] },
+  "entity.withering_totem.explode": { "category": "player", "sounds": ["minecraft:mob/wither/death"] },
+  "entity.radiant_totem.ambient": { "category": "player", "sounds": ["uraltezauber:beam_loop"] },
+  "entity.radiant_totem.vanish": { "category": "player", "sounds": ["uraltezauber:beam_end"] },
+  "spell.curse_of_undeath": { "category": "player", "sounds": ["minecraft:mob/enderdragon/growl1"] },
+  "spell.remove_curse": { "category": "player", "sounds": ["uraltezauber:heal"] },
+  "spell.curse_of_enfeeblement": { "category": "player", "sounds": ["minecraft:mob/enderdragon/growl1"] },
+  "spell.shulker_bullet": { "category": "player", "sounds": ["minecraft:random/bow"] },
+  "entity.shulker_bullet.hit": { "category": "player", "sounds": ["minecraft:random/break"] },
+  "entity.stormcloud.thunder": {
+    "category": "player",
+    "sounds": [
+      "minecraft:ambient/weather/thunder1",
+      "minecraft:ambient/weather/thunder2",
+      "minecraft:ambient/weather/thunder3"
+    ]
+  },
+  "entity.stormcloud.attack": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:arc1",
+      "uraltezauber:arc2",
+      "uraltezauber:arc3"
+    ]
+  },
+  "spell.stormcloud": {
+    "category": "player",
+    "sounds": [
+      "minecraft:ambient/weather/thunder1",
+      "minecraft:ambient/weather/thunder2",
+      "minecraft:ambient/weather/thunder3"
+    ]
+  },
+  "spell.paralysis": {"category": "player", "sounds": ["uraltezauber:shockwave"]},
+  "spell.frost_step": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:buff"
+    ]
+  },
+  "spell.permafrost.start": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:frost_start"
+    ]
+  },
+  "spell.permafrost.loop": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:frost_loop"
+    ]
+  },
+  "spell.permafrost.end": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:frost_end"
+    ]
+  },
+  "spell.disintegration": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:firebolt"
+    ]
+  },
+  "spell.combustion_rune": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:combust"
+    ]
+  },
+  "entity.combustion_rune.trigger": {
+    "category": "player",
+    "sounds": []
+  },
+  "spell.grapple": {
+    "category": "player",
+    "sounds": []
+  },
+  "spell.grapple.start": {
+    "category": "player",
+    "sounds": []
+  },
+  "spell.grapple.loop": {
+    "category": "player",
+    "sounds": []
+  },
+  "spell.grapple.end": {
+    "category": "player",
+    "sounds": []
+  },
+  "spell.grapple.shoot": {
+    "category": "player",
+    "sounds": [
+      "minecraft:random/bow"
+    ]
+  },
+  "spell.grapple.attach": {
+    "category": "player",
+    "sounds": [
+      "minecraft:dig/grass1",
+      "minecraft:dig/grass2",
+      "minecraft:dig/grass3",
+      "minecraft:dig/grass4"
+    ]
+  },
+  "spell.grapple.pull": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:pull1",
+      "uraltezauber:pull2"
+    ]
+  },
+  "spell.grapple.release": {
+    "category": "player",
+    "sounds": [
+      "minecraft:random/bowhit1",
+      "minecraft:random/bowhit2",
+      "minecraft:random/bowhit3"
+    ]
+  },
+  "spell.frost_barrier": {"category":"player","sounds":[]},
+  "entity.ice_barrier.extend": {"category":"player","sounds":["uraltezauber:slice"]},
+  "entity.ice_barrier.deflect": {"category":"player","sounds":["minecraft:random/anvil_land"]},
+  "spell.charge": {
+    "category": "player",
+    "sounds": ["uraltezauber:shockwave"]
+  },
   "misc.book_open": {
     "category": "player",
     "sounds": [
@@ -1161,6 +1327,475 @@
     "category": "hostile",
     "sounds": [
       "minecraft:fireworks/blast1"
+    ]
+  },
+  "spell.arcane_jammer": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:effect1",
+      "uraltezauber:effect2"
+    ]
+  },
+  "spell.conjure_armour": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:conjure"
+    ]
+  },
+  "spell.decoy": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:conjure",
+      "uraltezauber:conjure"
+    ]
+  },
+  "spell.fire_breath.start": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:flames_start"
+    ]
+  },
+  "spell.fire_breath.loop": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:flames_loop"
+    ]
+  },
+  "spell.fire_breath.end": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:flames_end"
+    ]
+  },
+  "spell.forcefield": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:conjure_large"
+    ]
+  },
+  "spell.greater_heal": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:buff_large"
+    ]
+  },
+  "spell.group_heal": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:heal"
+    ]
+  },
+  "spell.hailstorm": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:conjure"
+    ]
+  },
+  "spell.healing_aura": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:conjure_large"
+    ]
+  },
+  "spell.ice_age": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:ice_age"
+    ]
+  },
+  "spell.ironflesh": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:buff"
+    ]
+  },
+  "spell.meteor": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:conjure"
+    ]
+  },
+  "spell.phase_step": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/endermen/portal",
+      "minecraft:mob/endermen/portal2"
+    ]
+  },
+  "spell.spectral_pathway": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:conjure_large"
+    ]
+  },
+  "spell.summon_ice_giant": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:conjure"
+    ]
+  },
+  "spell.summon_phoenix": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/wither/idle1",
+      "minecraft:mob/wither/idle2",
+      "minecraft:mob/wither/idle3",
+      "minecraft:mob/wither/idle4"
+    ]
+  },
+  "spell.thunderstorm": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:arc1",
+      "uraltezauber:arc2",
+      "uraltezauber:arc3"
+    ]
+  },
+  "spell.transience": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:buff"
+    ]
+  },
+  "spell.vanishing_box": {
+    "category": "player",
+    "sounds": [
+      "minecraft:random/chestopen"
+    ]
+  },
+  "spell.wall_of_frost.start": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:frost_start"
+    ]
+  },
+  "spell.wall_of_frost.loop": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:frost_loop"
+    ]
+  },
+  "spell.wall_of_frost.end": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:frost_end"
+    ]
+  },
+  "entity.healing_aura.ambient": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:sparkle"
+    ]
+  },
+  "entity.forcefield.ambient": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:forcefield"
+    ]
+  },
+  "entity.meteor.falling": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:flames_loop"
+    ]
+  },
+  "entity.ice_giant.attack": {
+    "category": "hostile",
+    "sounds": [
+      "minecraft:mob/irongolem/throw"
+    ]
+  },
+  "entity.ice_giant.death": {
+    "category": "hostile",
+    "sounds": [
+      "uraltezauber:freeze"
+    ]
+  },
+  "entity.phoenix.flap": {
+    "category": "hostile",
+    "sounds": [
+      "minecraft:mob/enderdragon/wings1",
+      "minecraft:mob/enderdragon/wings2",
+      "minecraft:mob/enderdragon/wings3",
+      "minecraft:mob/enderdragon/wings4",
+      "minecraft:mob/enderdragon/wings5",
+      "minecraft:mob/enderdragon/wings6"
+    ]
+  },
+  "entity.black_hole.ambient": {
+    "category": "player",
+    "sounds": [
+      "minecraft:portal/portal"
+    ]
+  },
+  "entity.black_hole.vanish": {
+    "category": "player",
+    "sounds": [
+      "minecraft:portal/trigger"
+    ]
+  },
+  "entity.black_hole.break_block": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/zombie/woodbreak"
+    ]
+  },
+  "entity.hammer.attack": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:arc1",
+      "uraltezauber:arc2",
+      "uraltezauber:arc3"
+    ]
+  },
+  "entity.hammer.explode": {
+    "category": "player",
+    "sounds": [
+      "minecraft:random/explode1",
+      "minecraft:random/explode2",
+      "minecraft:random/explode3",
+      "minecraft:random/explode4"
+    ]
+  },
+  "entity.hammer.throw": {
+    "category": "player",
+    "sounds": [
+      "minecraft:random/bow"
+    ]
+  },
+  "entity.hammer.land": {
+    "category": "player",
+    "sounds": [
+      "minecraft:random/anvil_land"
+    ]
+  },
+  "spell.arrow_rain": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:rumble"
+    ]
+  },
+  "spell.black_hole": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:buff_large"
+    ]
+  },
+  "spell.diamondflesh": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:buff"
+    ]
+  },
+  "spell.earthquake": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:rumble"
+    ]
+  },
+  "spell.flight": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/enderdragon/wings1",
+      "minecraft:mob/enderdragon/wings2",
+      "minecraft:mob/enderdragon/wings3",
+      "minecraft:mob/enderdragon/wings4",
+      "minecraft:mob/enderdragon/wings5",
+      "minecraft:mob/enderdragon/wings6"
+    ]
+  },
+  "spell.font_of_mana": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:buff_large"
+    ]
+  },
+  "spell.font_of_vitality": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:buff_large"
+    ]
+  },
+  "spell.forests_curse": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/wither/spawn"
+    ]
+  },
+  "spell.lightning_hammer": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:rumble"
+    ]
+  },
+  "spell.lightning_web.start": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:lightning_ray_start"
+    ]
+  },
+  "spell.lightning_web.loop": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:lightning_ray_loop"
+    ]
+  },
+  "spell.lightning_web.end": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:lightning_ray_end"
+    ]
+  },
+  "spell.plague_of_darkness": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/wither/death"
+    ]
+  },
+  "spell.shockwave": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:shockwave"
+    ]
+  },
+  "spell.silverfish_swarm": {
+    "category": "player",
+    "sounds": [
+      "minecraft:random/fizz"
+    ]
+  },
+  "spell.summon_iron_golem": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/wither/spawn"
+    ]
+  },
+  "spell.summon_shadow_wraith": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/wither/idle1",
+      "minecraft:mob/wither/idle2",
+      "minecraft:mob/wither/idle3",
+      "minecraft:mob/wither/idle4"
+    ]
+  },
+  "spell.summon_skeleton_legion": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:buff_large"
+    ]
+  },
+  "spell.summon_storm_elemental": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/wither/idle1",
+      "minecraft:mob/wither/idle2",
+      "minecraft:mob/wither/idle3",
+      "minecraft:mob/wither/idle4"
+    ]
+  },
+  "spell.flight.start": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/enderdragon/wings1"
+    ]
+  },
+  "spell.flight.loop": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/enderdragon/wings2",
+      "minecraft:mob/enderdragon/wings3",
+      "minecraft:mob/enderdragon/wings4"
+    ]
+  },
+  "spell.flight.end": {
+    "category": "player",
+    "sounds": []
+  },
+  "spell.mine": {
+    "category": "player",
+    "sounds": []
+  },
+  "spell.conjure_block": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:conjure"
+    ]
+  },
+  "spell.muffle": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:buff"
+    ]
+  },
+  "spell.ward": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:buff"
+    ]
+  },
+  "spell.evade": {
+    "category": "player",
+    "sounds": [
+      "minecraft:random/bow"
+    ]
+  },
+  "spell.iceball": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:whoosh1",
+      "uraltezauber:whoosh2"
+    ]
+  },
+  "spell.blinding_flash": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:flash"
+    ]
+  },
+  "spell.reversal": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/wither/hurt1",
+      "minecraft:mob/wither/hurt2",
+      "minecraft:mob/wither/hurt3",
+      "minecraft:mob/wither/hurt4"
+    ]
+  },
+  "spell.enrage": {
+    "category": "player",
+    "sounds": [
+      "minecraft:mob/wither/idle1",
+      "minecraft:mob/wither/idle2",
+      "minecraft:mob/wither/idle3",
+      "minecraft:mob/wither/idle4"
+    ]
+  },
+  "spell.divination": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:conjure"
+    ]
+  },
+  "spell.empowering_presence": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:buff"
+    ]
+  },
+  "spell.mark_sacrifice": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:spellbind"
+    ]
+  },
+  "entity.iceball.hit": {
+    "category": "player",
+    "sounds": [
+      "minecraft:step/snow1",
+      "minecraft:step/snow2",
+      "minecraft:step/snow3",
+      "minecraft:step/snow4"
     ]
   }
 }

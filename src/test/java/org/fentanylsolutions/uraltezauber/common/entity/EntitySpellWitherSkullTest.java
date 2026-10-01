@@ -202,6 +202,16 @@ public class EntitySpellWitherSkullTest {
 
     private static final class TestWorld extends World {
 
+        @Override
+        public boolean blockExists(int x, int y, int z) {
+            return true;
+        }
+
+        @Override
+        public net.minecraft.tileentity.TileEntity getTileEntity(int x, int y, int z) {
+            return null;
+        }
+
         private float explosionPower;
         private boolean explosionFlaming;
         private boolean explosionSmoking;

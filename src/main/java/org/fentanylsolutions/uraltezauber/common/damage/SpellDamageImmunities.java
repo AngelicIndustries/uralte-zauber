@@ -31,6 +31,7 @@ public final class SpellDamageImmunities {
         register(EntitySnowman.class, SpellDamageType.FROST);
         register(EntityIceWraith.class, SpellDamageType.FROST);
         register(EntityLightningWraith.class, SpellDamageType.SHOCK);
+        register(org.fentanylsolutions.uraltezauber.common.entity.EntityStormElemental.class, SpellDamageType.SHOCK);
     }
 
     public static synchronized void register(Class<? extends Entity> entityType, SpellDamageType... types) {

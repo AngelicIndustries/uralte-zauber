@@ -1,0 +1,28 @@
+{
+  "schema": 2,
+  "id": "uraltezauber:summon_skeleton_legion",
+  "behavior": "uraltezauber:summon_skeleton_legion",
+  "action": "summon",
+  "enabled": {
+    "book": true,
+    "scroll": true,
+    "wands": true,
+    "npcs": true,
+    "dispensers": true,
+    "commands": true,
+    "treasure": true,
+    "trades": true,
+    "looting": true
+  },
+  "tier": "master",
+  "element": "necromancy",
+  "type": "minion",
+  "cost": 100,
+  "chargeup": 20,
+  "cooldown": 400,
+  "base_properties": {
+    "minion_lifetime": 1200,
+    "minion_count": 6,
+    "summon_radius": 3
+  }
+}

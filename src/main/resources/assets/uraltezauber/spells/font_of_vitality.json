@@ -1,0 +1,29 @@
+{
+  "schema": 2,
+  "id": "uraltezauber:font_of_vitality",
+  "behavior": "uraltezauber:font_of_vitality",
+  "action": "point_up",
+  "enabled": {
+    "book": true,
+    "scroll": true,
+    "wands": true,
+    "npcs": true,
+    "dispensers": true,
+    "commands": true,
+    "treasure": true,
+    "trades": true,
+    "looting": true
+  },
+  "tier": "master",
+  "element": "healing",
+  "type": "defence",
+  "cost": 75,
+  "chargeup": 20,
+  "cooldown": 300,
+  "base_properties": {
+    "absorption_duration": 1200,
+    "absorption_strength": 1,
+    "regeneration_duration": 300,
+    "regeneration_strength": 1
+  }
+}

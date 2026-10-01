@@ -15,14 +15,21 @@ public final class OakfleshEffectHandler {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onLivingHurt(LivingHurtEvent event) {
-        if (event.source == null || event.source.isUnblockable() || event.ammount <= 0 || ModPotions.oakflesh == null) {
+        if (event.source == null || event.source.isUnblockable() || event.ammount <= 0) {
             return;
         }
-        PotionEffect effect = event.entityLiving.getActivePotionEffect(ModPotions.oakflesh);
-        if (effect == null) {
+        PotionEffect effect = ModPotions.oakflesh == null ? null
+            : event.entityLiving.getActivePotionEffect(ModPotions.oakflesh);
+        PotionEffect iron = ModPotions.ironflesh == null ? null
+            : event.entityLiving.getActivePotionEffect(ModPotions.ironflesh);
+        PotionEffect diamond = ModPotions.diamondflesh == null ? null
+            : event.entityLiving.getActivePotionEffect(ModPotions.diamondflesh);
+        if (effect == null && iron == null && diamond == null) {
             return;
         }
-        double bonus = GameplayConfig.oakfleshArmorBonus * (effect.getAmplifier() + 1D);
+        double bonus = effect == null ? 0 : GameplayConfig.oakfleshArmorBonus * (effect.getAmplifier() + 1D);
+        if (iron != null) bonus += GameplayConfig.ironfleshArmorBonus * (iron.getAmplifier() + 1D);
+        if (diamond != null) bonus += GameplayConfig.diamondfleshArmorBonus * (diamond.getAmplifier() + 1D);
         event.ammount = applyArmorBonus(event.ammount, event.entityLiving.getTotalArmorValue(), bonus);
     }
 

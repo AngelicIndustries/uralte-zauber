@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MathHelper;
@@ -52,9 +53,7 @@ public final class MinionSpawnFinder {
                 MovingObjectPosition obstruction = world.func_147447_a(rayOrigin, destination, false, true, false);
                 if (obstruction == null) {
                     AxisAlignedBB bounds = AxisAlignedBB.getBoundingBox(x + 0.2, y, z + 0.2, x + 0.8, y + 1.8, z + 0.8);
-                    if (world.checkNoEntityCollision(bounds)
-                        && world.getCollidingBoundingBoxes(collisionExclusion, bounds)
-                            .isEmpty()
+                    if (world.checkNoEntityCollision(bounds) && hasCollisionSpace(world, collisionExclusion, bounds)
                         && !world.isAnyLiquid(bounds)) {
                         candidates.add(new SpawnPosition(x, y, z));
                     }
@@ -67,6 +66,22 @@ public final class MinionSpawnFinder {
             return new ArrayList<>(candidates.subList(0, count));
         }
         return candidates;
+    }
+
+    private static boolean hasCollisionSpace(World world, EntityLivingBase collisionExclusion, AxisAlignedBB bounds) {
+        if (collisionExclusion != null) {
+            return world.getCollidingBoundingBoxes(collisionExclusion, bounds)
+                .isEmpty();
+        }
+        // 1.7's combined collision query dereferences its entity argument whenever a nearby entity exists.
+        // Coordinate-only summons have no entity to exclude: query blocks and solid entity bodies separately.
+        if (!world.func_147461_a(bounds)
+            .isEmpty()) return false;
+        for (Object object : world.getEntitiesWithinAABBExcludingEntity(null, bounds.expand(0.25, 0.25, 0.25))) {
+            AxisAlignedBB body = ((Entity) object).getBoundingBox();
+            if (body != null && body.intersectsWith(bounds)) return false;
+        }
+        return true;
     }
 
     private static Integer nearestFloor(World world, int x, int originY, int z, int range) {

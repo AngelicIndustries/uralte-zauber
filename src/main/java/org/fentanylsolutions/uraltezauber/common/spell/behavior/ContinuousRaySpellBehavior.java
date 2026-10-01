@@ -19,26 +19,32 @@ public abstract class ContinuousRaySpellBehavior implements ContinuousSpellBehav
 
     @Override
     public final boolean supportsOrigin(SpellCastOrigin origin) {
-        return true;
+        return supportsCastingOrigin(origin);
     }
 
     @Override
     public final boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
-        return origin.hasCaster() || source == SpellCastSource.DISPENSER
+        return supportsCastingOrigin(origin) && (origin.hasCaster() || source == SpellCastSource.DISPENSER
             || source == SpellCastSource.COMMAND
-            || source == SpellCastSource.OTHER;
+            || source == SpellCastSource.OTHER);
     }
 
     @Override
     public final boolean castTick(ContinuousSpellCastContext context) {
+        if (!supportsCast(context.getOrigin(), context.getSource())) return false;
         double range = context.getProfile()
             .scale(BuiltInSpellProperties.RANGE, BuiltInSpellModifiers.RANGE);
         if (range <= 0) {
             return false;
         }
 
-        SpellRayTrace trace = RayCasting
-            .trace(context.getOrigin(), range, hitLiquids(), ignoreUncollidables(), aimAssist(), false);
+        SpellRayTrace trace = RayCasting.trace(
+            context.getOrigin(),
+            range,
+            hitLiquids(),
+            ignoreUncollidables(),
+            aimAssist(),
+            ignoreLivingEntities());
         MovingObjectPosition hit = trace.getHit();
         boolean succeeded;
         if (hit == null || hit.typeOfHit == MovingObjectPosition.MovingObjectType.MISS) {
@@ -55,6 +61,10 @@ public abstract class ContinuousRaySpellBehavior implements ContinuousSpellBehav
             afterSuccessfulTick(context, trace);
         }
         return succeeded;
+    }
+
+    protected boolean supportsCastingOrigin(SpellCastOrigin origin) {
+        return true;
     }
 
     protected abstract boolean onEntityHit(ContinuousSpellCastContext context, SpellRayTrace trace, Entity target);
@@ -76,6 +86,10 @@ public abstract class ContinuousRaySpellBehavior implements ContinuousSpellBehav
 
     protected float aimAssist() {
         return 0;
+    }
+
+    protected boolean ignoreLivingEntities() {
+        return false;
     }
 
     protected void afterSuccessfulTick(ContinuousSpellCastContext context, SpellRayTrace trace) {}

@@ -70,6 +70,7 @@ abstract class ConjureItemBehavior implements SpellBehavior {
                 .getTotalWorldTime(),
             lifetime,
             potency);
+        if (!initializeExtras(context, conjured)) return false;
 
         int mainHandSlot = PlayerHandCompat.getSlot(caster, CastingHand.MAIN_HAND);
         if (PlayerHandCompat.getItem(caster, CastingHand.MAIN_HAND) == null && mainHandSlot >= 0) {
@@ -78,6 +79,10 @@ abstract class ConjureItemBehavior implements SpellBehavior {
             return false;
         }
         finishCast(context, caster, 1);
+        return true;
+    }
+
+    protected boolean initializeExtras(SpellCastContext context, ItemStack stack) {
         return true;
     }
 

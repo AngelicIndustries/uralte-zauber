@@ -51,7 +51,8 @@ public class EtFuturumAssetsTest {
         for (String event : events) {
             unique.add(event);
         }
-        assertEquals(16, events.length);
+        assertEquals(21, events.length);
+        org.junit.Assert.assertTrue(unique.contains("entity.evoker_fangs.attack"));
         assertEquals(events.length, unique.size());
     }
 

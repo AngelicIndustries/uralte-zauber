@@ -1,0 +1,29 @@
+{
+  "schema": 2,
+  "id": "uraltezauber:shulker_bullet",
+  "enabled": {
+    "book": true,
+    "scroll": true,
+    "wands": true,
+    "npcs": true,
+    "dispensers": true,
+    "commands": true,
+    "treasure": true,
+    "trades": true,
+    "looting": true
+  },
+  "tier": "advanced",
+  "element": "necromancy",
+  "type": "projectile",
+  "cost": 25,
+  "chargeup": 0,
+  "cooldown": 40,
+  "base_properties": {
+    "range": 10,
+    "damage": 4,
+    "effect_duration": 200,
+    "effect_strength": 0
+  },
+  "behavior": "uraltezauber:shulker_bullet",
+  "action": "point_down"
+}

@@ -57,6 +57,11 @@ public final class ModItems {
     public static final ItemSpectralSword SPECTRAL_SWORD = new ItemSpectralSword();
     public static final ItemSpectralPickaxe SPECTRAL_PICKAXE = new ItemSpectralPickaxe();
     public static final ItemSpectralBow SPECTRAL_BOW = new ItemSpectralBow();
+    public static final ItemFlamecatcher FLAMECATCHER = new ItemFlamecatcher();
+    public static final ItemSpectralArmour SPECTRAL_HELMET = new ItemSpectralArmour(0, "helmet");
+    public static final ItemSpectralArmour SPECTRAL_CHESTPLATE = new ItemSpectralArmour(1, "chestplate");
+    public static final ItemSpectralArmour SPECTRAL_LEGGINGS = new ItemSpectralArmour(2, "leggings");
+    public static final ItemSpectralArmour SPECTRAL_BOOTS = new ItemSpectralArmour(3, "boots");
     public static final ItemFlamingAxe FLAMING_AXE = new ItemFlamingAxe();
     public static final ItemFrostAxe FROST_AXE = new ItemFrostAxe();
     public static final ItemArtefact CHARM_LIGHT = new ItemArtefact(
@@ -117,6 +122,11 @@ public final class ModItems {
         GameRegistry.registerItem(SPECTRAL_SWORD, "spectral_sword");
         GameRegistry.registerItem(SPECTRAL_PICKAXE, "spectral_pickaxe");
         GameRegistry.registerItem(SPECTRAL_BOW, "spectral_bow");
+        GameRegistry.registerItem(FLAMECATCHER, "flamecatcher");
+        GameRegistry.registerItem(SPECTRAL_HELMET, "spectral_helmet");
+        GameRegistry.registerItem(SPECTRAL_CHESTPLATE, "spectral_chestplate");
+        GameRegistry.registerItem(SPECTRAL_LEGGINGS, "spectral_leggings");
+        GameRegistry.registerItem(SPECTRAL_BOOTS, "spectral_boots");
         GameRegistry.registerItem(FLAMING_AXE, "flaming_axe");
         GameRegistry.registerItem(FROST_AXE, "frost_axe");
         GameRegistry.registerItem(CHARM_LIGHT, "charm_light");

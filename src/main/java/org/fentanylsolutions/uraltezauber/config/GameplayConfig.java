@@ -9,6 +9,26 @@ import com.gtnewhorizon.gtnhlib.config.Config;
 @Config.Sync
 public final class GameplayConfig {
 
+    @Config.Comment("Allow Speed Time to advance the day/night clock. Total world time and saved expiries are not rewritten.")
+    @Config.DefaultBoolean(true)
+    public static boolean worldTimeManipulation = true;
+    @Config.Comment("Allow Slow Time to affect other players, subject to PvP, alliance and protection rules. Occupied vehicles are exempt.")
+    @Config.DefaultBoolean(true)
+    public static boolean slowTimeAffectsPlayers = true;
+    @Config.Comment("World-wide extra entity/tile/random-block update budget for Speed Time each server tick.")
+    @Config.DefaultInt(4096)
+    @Config.RangeInt(min = 64, max = 32768)
+    public static int timeAccelerationTickBudget = 4096;
+    @Config.Comment("Numeric potion ID reserved for Slow Time.")
+    @Config.DefaultInt(207)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int slowTimePotionId = 207;
+
+    @Config.Comment("Allow Phase Step to pass through unbreakable blocks.")
+    @Config.DefaultBoolean(false)
+    public static boolean teleportThroughUnbreakableBlocks = false;
+
     @Config.Comment("Require players to discover a spell before its name and details are revealed.")
     @Config.DefaultBoolean(true)
     public static boolean enableSpellDiscovery = true;
@@ -193,9 +213,124 @@ public final class GameplayConfig {
     @Config.RequiresMcRestart
     public static int soulbindingPotionId = 190;
 
+    @Config.Comment("Numeric potion ID reserved for Ironflesh.")
+    @Config.DefaultInt(191)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int ironfleshPotionId = 191;
+
+    @Config.Comment("Numeric potion ID reserved for Transience.")
+    @Config.DefaultInt(192)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int transiencePotionId = 192;
+
+    @Config.Comment("Numeric potion ID reserved for Arcane Jammer.")
+    @Config.DefaultInt(193)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int arcaneJammerPotionId = 193;
+
+    @Config.Comment("Numeric potion ID reserved for Diamondflesh.")
+    @Config.DefaultInt(194)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int diamondfleshPotionId = 194;
+
+    @Config.Comment("Numeric potion ID reserved for Font of Mana.")
+    @Config.DefaultInt(195)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int fontOfManaPotionId = 195;
+
+    @Config.Comment("Extra Divination ores, as mod:block or mod:block:metadata. Vanilla ores and OreDictionary ore entries are detected automatically.")
+    @Config.DefaultStringList({})
+    public static String[] divinationOreWhitelist = {};
+
+    @Config.Comment("Numeric potion ID reserved for Muffle.")
+    @Config.DefaultInt(196)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int mufflePotionId = 196;
+
+    @Config.Comment("Numeric potion ID reserved for Ward.")
+    @Config.DefaultInt(197)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int wardPotionId = 197;
+
+    @Config.Comment("Numeric potion ID reserved for Empowerment.")
+    @Config.DefaultInt(198)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int empowermentPotionId = 198;
+
+    @Config.Comment("Numeric potion ID reserved for Mark of Sacrifice.")
+    @Config.DefaultInt(199)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int markOfSacrificePotionId = 199;
+
+    @Config.Comment("Numeric potion ID reserved for Frost Step.")
+    @Config.DefaultInt(200)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int frostStepPotionId = 200;
+
+    @Config.Comment("Numeric potion ID reserved for Paralysis.")
+    @Config.DefaultInt(201)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int paralysisPotionId = 201;
+
+    @Config.Comment("Numeric potion ID reserved for Shulker Bullet's Levitation status.")
+    @Config.DefaultInt(202)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int bulletLevitationPotionId = 202;
+
+    @Config.Comment("Numeric potion ID reserved for Curse of Undeath.")
+    @Config.DefaultInt(203)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int undeathPotionId = 203;
+
+    @Config.Comment("Numeric potion ID reserved for Curse of Enfeeblement.")
+    @Config.DefaultInt(204)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int enfeeblementPotionId = 204;
+
+    @Config.Comment("Numeric potion ID reserved for Containment.")
+    @Config.DefaultInt(205)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int containmentPotionId = 205;
+
+    @Config.Comment("Numeric potion ID reserved for Mirage.")
+    @Config.DefaultInt(206)
+    @Config.RangeInt(min = 24, max = 255)
+    @Config.RequiresMcRestart
+    public static int miragePotionId = 206;
+
     @Config.Comment("Allow creative players to bypass Arcane Locks. Creative operators can always bypass them.")
     @Config.DefaultBoolean(true)
     public static boolean creativeBypassesArcaneLock = true;
+
+    @Config.Comment("Armor points per Diamondflesh level. Includes three points adapted from 1.12 toughness, absent in 1.7's armor formula.")
+    @Config.DefaultDouble(7)
+    @Config.RangeDouble(min = 0, max = 20)
+    public static double diamondfleshArmorBonus = 7;
+
+    @Config.Comment("Maximum loaded summoned silverfish per owner when reproducing after kills. Initial casts are unchanged.")
+    @Config.DefaultInt(128)
+    @Config.RangeInt(min = 20, max = 1024)
+    public static int silverfishSwarmPopulationLimit = 128;
+
+    @Config.Comment("Armor points granted per level of Ironflesh.")
+    @Config.DefaultDouble(4)
+    @Config.RangeDouble(min = 0, max = 20)
+    public static double ironfleshArmorBonus = 4;
 
     @Config.Comment("Whether Oakflesh and later flesh spells apply their official movement penalty.")
     @Config.DefaultBoolean(true)

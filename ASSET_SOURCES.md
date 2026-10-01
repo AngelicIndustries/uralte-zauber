@@ -1,5 +1,75 @@
 # Asset sources
 
+Redux at the pinned GPL commit below supplies unchanged `textures/spells/{possession,resurrection}.png`.
+Resurrection reuses the attributed buff-large recording and sparkle sprites. Possession uses live vanilla/modded mob
+models and equipment, vanilla arrow/potion visuals, existing spell projectiles, and independently authored HUD/particle code.
+Its sounds reuse existing Et Futurum Evoker prepare-attack and Elder Guardian ambient integrations, with existing fallbacks.
+
+Redux at the pinned GPL commit below supplies unchanged spell icons `speed_time.png`,
+`slow_time.png`, and status icon `mob_effect/slow_time.png` (relocated to `gui/potion_icons/`).
+Audio reuses its existing aura recordings and vanilla portal sound. The blue-green screen
+vignette and particles are independently authored and do not replace a shader pack's pipeline.
+
+Redux at the pinned GPL commit below supplies unchanged `textures/spells/celestial_smite.png`
+and eight `textures/particle/scorch_0..7.png` variants (relocated to `textures/particles/`).
+Celestial Smite uses independently authored cached beam/sphere/decal geometry and the existing
+Et Futurum Illusioner prepare-blindness sound integration, with attributed buff-large fallback.
+
+Redux at the pinned GPL commit below supplies unchanged spell icons for Zombie Apocalypse,
+Forest of Thorns and Boulder; `textures/entity/{zombie_spawner,boulder}.png`;
+all sixteen `textures/block/thorns_{lower,upper}_0..7.png` frames (relocated to
+`textures/blocks/`); and `sounds/{grow,roll}.ogg`. Other sounds reuse attributed
+dark-aura/rumble recordings and vanilla 1.7 samples. Independent code-native geometry.
+
+Redux at the pinned GPL commit below supplies unchanged Flamecatcher spell icon,
+arrow texture, and all standby/pulling/conjuring item frames plus animation metadata
+(`textures/item/flamecatcher_*` -> `textures/items/flamecatcher_*`).
+Audio reuses its buff recording and vanilla 1.7 firework-launch/impact samples.
+
+Redux at the pinned GPL commit below supplies unchanged `textures/spells/firestorm.png`
+and `sounds/firestorm.ogg`; the vortex uses the existing attributed flame/cloud sprites.
+
+Redux at the pinned GPL commit below supplies unchanged Mirage spell/status icons
+(`textures/spells/mirage.png`, `textures/mob_effect/mirage.png` -> `textures/gui/potion_icons/mirage.png`).
+Its existing attributed buff sound is reused; illusion displacement is code-native.
+
+Redux at the pinned GPL commit below supplies unchanged spell icons
+`guardian_beam.png` and `ray_of_purification.png`; audio reuses its attributed beam recordings.
+Vanilla Minecraft 1.12.2 supplies unchanged `textures/entity/guardian_beam.png`,
+used as a Mojang development placeholder, not GPL/original artwork. Beam geometry is independent code.
+
+Redux at the pinned GPL commit below also supplies unchanged spell icons
+`arcane_lock.png`, `containment.png`, status icon `mob_effect/containment.png`
+(relocated to `gui/potion_icons/`), and all eight `environment/containment_field_0.png`
+through `containment_field_7.png` frames. Audio uses existing attributed recordings/native fallbacks.
+
+Redux at the pinned GPL commit below supplies unchanged spell icons for
+`vex_swarm`, `satiety`, and `greater_ward`. Their audio reuses attributed recordings.
+Vanilla Minecraft 1.12.2 supplies `textures/entity/illager/{vex,vex_charging}.png`,
+relocated to our `textures/entity/`: Mojang development placeholders, not GPL/original artwork.
+
+Additional remaining-spell assets: Redux GPL-3.0 at pinned commit
+`bb9f7c16cbc3e4594530be0b252eeac1b9bdc569` supplies unchanged
+`textures/spells/{shulker_bullet,curse_of_undeath,curse_of_enfeeblement,remove_curse}.png`.
+Its `textures/mob_effect/{curse_of_undeath,curse_of_enfeeblement}.png` are relocated
+to `textures/gui/potion_icons/`; its spell `levitation.png` is reused as the
+`bullet_levitation.png` status icon. The Shulker Bullet model is original code-native geometry.
+
+The same Redux commit supplies unchanged `textures/spells/{withering_totem,radiant_totem}.png`,
+all fourteen `textures/entity/totem/cube_0.png` through `cube_13.png` animation frames,
+and `sounds/{beam_start,beam_loop,beam_end}.ogg`. Namespace/path only; original
+code-native geometry maps the cube atlas and draws the smooth flare.
+
+Redux also supplies unchanged `textures/spells/{dragon_fireball,fangs}.png`.
+The vanilla Minecraft 1.12.2 client jar supplies unchanged
+`assets/minecraft/textures/entity/enderdragon/dragon_fireball.png` and
+`assets/minecraft/textures/entity/illager/fangs.png`, relocated to our
+`textures/entity/{dragon_fireball,fangs}.png`. These are Mojang assets, used as
+development parity placeholders, not claimed as GPL or original artwork.
+
+Redux supplies unchanged `textures/spells/greater_telekinesis.png` (same pinned GPL
+commit above); continuous audio reuses the already-attributed aura recordings.
+
 This file records assets imported or adapted from upstream projects. Paths are
 relative to `src/main/resources/assets/uraltezauber`.
 
@@ -9,8 +79,143 @@ Source: <https://github.com/Binaris00/ElectroblobsWizardryRedux>
 
 Commit: `bb9f7c16cbc3e4594530be0b252eeac1b9bdc569`
 
+The September 2026 twenty-spell batch also adapts the GPLv3
+`common/src/main/java/com/binaris/wizardry/client/model/IceGiantModel.java`
+geometry to 1.7's ModelRenderer API in our `client/render/ModelIceGiant.java`.
+The Phoenix model is newly authored geometry mapped to Redux's existing atlas.
+Spell names/descriptions use Redux's English translations; Conjure Armour's
+description and Spectral Pathway's length reflect the actual bundled defaults.
+
 | Uralte Zauber path | Upstream path | Changes |
 | --- | --- | --- |
+| `textures/spells/frost_barrier.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/frost_barrier.png` | Namespace / 1.7 path only; unchanged artwork |
+| `textures/entity/ice_barrier.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/ice_barrier.png` | Namespace / 1.7 path only; unchanged artwork; newly authored atlas-mapped crystal renderer |
+| `textures/spells/stormcloud.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/stormcloud.png` | Namespace / 1.7 path only; unchanged artwork |
+| `textures/spells/paralysis.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/paralysis.png` | Namespace / 1.7 path only; unchanged artwork |
+| `textures/gui/potion_icons/paralysis.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/paralysis.png` | Namespace / 1.7 path only; unchanged artwork |
+| `textures/spells/frost_step.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/frost_step.png` | Namespace / 1.7 path only; unchanged artwork |
+| `textures/spells/permafrost.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/permafrost.png` | Namespace / 1.7 path only; unchanged artwork |
+| `textures/gui/potion_icons/frost_step.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/frost_step.png` | Namespace / 1.7 path only; unchanged artwork |
+| `textures/spells/disintegration.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/disintegration.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/combustion_rune.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/combustion_rune.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/ember.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/ember.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/combustion_rune.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/combustion_rune.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/disintegrate_overlay/disintegrate_overlay_0.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/disintegrate_overlay/disintegrate_overlay_0.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/disintegrate_overlay/disintegrate_overlay_1.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/disintegrate_overlay/disintegrate_overlay_1.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/disintegrate_overlay/disintegrate_overlay_2.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/disintegrate_overlay/disintegrate_overlay_2.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/disintegrate_overlay/disintegrate_overlay_3.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/disintegrate_overlay/disintegrate_overlay_3.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/disintegrate_overlay/disintegrate_overlay_4.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/disintegrate_overlay/disintegrate_overlay_4.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/disintegrate_overlay/disintegrate_overlay_5.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/disintegrate_overlay/disintegrate_overlay_5.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/disintegrate_overlay/disintegrate_overlay_6.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/disintegrate_overlay/disintegrate_overlay_6.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/disintegrate_overlay/disintegrate_overlay_7.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/disintegrate_overlay/disintegrate_overlay_7.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/disintegrate_overlay/disintegrate_overlay_8.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/disintegrate_overlay/disintegrate_overlay_8.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/disintegrate_overlay/disintegrate_overlay_9.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/disintegrate_overlay/disintegrate_overlay_9.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/disintegrate_overlay/disintegrate_overlay_10.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/disintegrate_overlay/disintegrate_overlay_10.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/disintegrate_overlay/disintegrate_overlay_11.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/disintegrate_overlay/disintegrate_overlay_11.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/disintegrate_overlay/disintegrate_overlay_12.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/disintegrate_overlay/disintegrate_overlay_12.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/disintegrate_overlay/disintegrate_overlay_13.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/disintegrate_overlay/disintegrate_overlay_13.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/disintegrate_overlay/disintegrate_overlay_14.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/disintegrate_overlay/disintegrate_overlay_14.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/disintegrate_overlay/disintegrate_overlay_15.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/disintegrate_overlay/disintegrate_overlay_15.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/disintegrate_overlay/disintegrate_overlay_16.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/disintegrate_overlay/disintegrate_overlay_16.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/disintegrate_overlay/disintegrate_overlay_17.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/disintegrate_overlay/disintegrate_overlay_17.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/disintegrate_overlay/disintegrate_overlay_18.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/disintegrate_overlay/disintegrate_overlay_18.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `sounds/combust.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/combust.ogg` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `sounds/firebolt.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/firebolt.ogg` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/grapple.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/grapple.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/particle/vine.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/vine.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/particle/vine_leaf_0.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/vine_leaf_0.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/particle/vine_leaf_1.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/vine_leaf_1.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/particle/vine_leaf_2.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/vine_leaf_2.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/particle/vine_leaf_3.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/vine_leaf_3.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/particle/vine_leaf_4.png` | `common/src/main/resources/assets/ebwizardry/textures/particle/vine_leaf_4.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `sounds/pull1.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/pull1.ogg` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `sounds/pull2.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/pull2.ogg` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/charge.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/charge.png` | Namespace / 1.7 path only; unchanged artwork |
+| `textures/spells/mine.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/mine.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/conjure_block.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/conjure_block.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/muffle.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/muffle.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/ward.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/ward.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/evade.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/evade.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/iceball.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/iceball.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/blinding_flash.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/blinding_flash.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/reversal.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/reversal.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/enrage.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/enrage.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/divination.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/divination.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/empowering_presence.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/empowering_presence.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/mark_sacrifice.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/mark_sacrifice.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/gui/potion_icons/muffle.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/muffle.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/gui/potion_icons/ward.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/ward.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/gui/potion_icons/empowerment.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/empowerment.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/gui/potion_icons/mark_of_sacrifice.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/mark_of_sacrifice.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `sounds/flash.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/flash.ogg` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/lightning_hammer.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/lightning_hammer.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/lightning_web.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/lightning_web.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/summon_storm_elemental.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/summon_storm_elemental.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/plague_of_darkness.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/plague_of_darkness.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/summon_skeleton_legion.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/summon_skeleton_legion.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/summon_shadow_wraith.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/summon_shadow_wraith.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/forests_curse.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/forests_curse.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/flight.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/flight.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/silverfish_swarm.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/silverfish_swarm.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/earthquake.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/earthquake.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/black_hole.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/black_hole.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/shockwave.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/shockwave.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/summon_iron_golem.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/summon_iron_golem.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/arrow_rain.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/arrow_rain.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/diamondflesh.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/diamondflesh.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/font_of_vitality.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/font_of_vitality.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/font_of_mana.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/font_of_mana.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/gui/potion_icons/diamondflesh.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/diamondflesh.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/gui/potion_icons/font_of_mana.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/font_of_mana.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/lightning_hammer.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/lightning_hammer.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/spectral_golem.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/spectral_golem.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `sounds/arc1.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/arc1.ogg` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `sounds/arc2.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/arc2.ogg` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `sounds/arc3.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/arc3.ogg` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `sounds/rumble.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/rumble.ogg` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `sounds/buff_large.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/buff_large.ogg` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `sounds/buff.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/buff.ogg` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `sounds/lightning_ray_start.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/lightning_ray_start.ogg` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `sounds/lightning_ray_loop.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/lightning_ray_loop.ogg` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `sounds/lightning_ray_end.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/lightning_ray_end.ogg` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `sounds/shockwave.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/shockwave.ogg` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `sounds/sparkle.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/sparkle.ogg` | Unchanged audio |
+| `sounds/forcefield.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/forcefield.ogg` | Unchanged audio |
+| `textures/spells/spectral_pathway.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/spectral_pathway.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/phase_step.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/phase_step.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/vanishing_box.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/vanishing_box.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/decoy.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/decoy.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/conjure_armour.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/conjure_armour.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/greater_heal.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/greater_heal.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/healing_aura.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/healing_aura.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/forcefield.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/forcefield.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/ironflesh.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/ironflesh.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/transience.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/transience.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/arcane_jammer.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/arcane_jammer.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/group_heal.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/group_heal.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/meteor.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/meteor.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/fire_breath.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/fire_breath.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/summon_phoenix.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/summon_phoenix.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/ice_age.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/ice_age.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/wall_of_frost.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/wall_of_frost.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/summon_ice_giant.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/summon_ice_giant.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/hailstorm.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/hailstorm.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/spells/thunderstorm.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/thunderstorm.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/blocks/spectral_block.png` | `common/src/main/resources/assets/ebwizardry/textures/block/spectral_block.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/gui/potion_icons/ironflesh.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/ironflesh.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/gui/potion_icons/transience.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/transience.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/gui/potion_icons/arcane_jammer.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/arcane_jammer.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/items/spectral_helmet.png` | `common/src/main/resources/assets/ebwizardry/textures/item/spectral_helmet.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/items/spectral_chestplate.png` | `common/src/main/resources/assets/ebwizardry/textures/item/spectral_chestplate.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/items/spectral_leggings.png` | `common/src/main/resources/assets/ebwizardry/textures/item/spectral_leggings.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/items/spectral_boots.png` | `common/src/main/resources/assets/ebwizardry/textures/item/spectral_boots.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/armor/spectral_armor.png` | `common/src/main/resources/assets/ebwizardry/textures/armor/spectral_armor.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/armor/spectral_armor_legs.png` | `common/src/main/resources/assets/ebwizardry/textures/armor/spectral_armor_legs.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/phoenix.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/phoenix.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/ice_giant.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/ice_giant.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/healing_aura.png` | `common/src/main/resources/assets/ebwizardry/textures/entity/healing_aura.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/entity/meteor.png` | `common/src/main/resources/assets/ebwizardry/textures/block/meteor.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `sounds/buff_large.ogg` | `common/src/main/resources/assets/ebwizardry/sounds/buff_large.ogg` | Namespace / 1.7 path only; unchanged artwork or audio |
 | `textures/gui/container/arcane_workbench.png` | `common/src/main/resources/assets/ebwizardry/textures/gui/container/arcane_workbench.png` | Namespace/path only |
 | `textures/gui/container/empty_slot_crystal.png` | `common/src/main/resources/assets/minecraft/textures/item/empty_slot_crystal.png` | Namespace/path only |
 | `textures/gui/container/empty_slot_upgrade.png` | `common/src/main/resources/assets/minecraft/textures/item/empty_slot_upgrade.png` | Namespace/path only |

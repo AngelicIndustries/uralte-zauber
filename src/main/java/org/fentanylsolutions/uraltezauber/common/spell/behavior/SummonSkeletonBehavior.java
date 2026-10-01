@@ -39,6 +39,10 @@ public final class SummonSkeletonBehavior implements SpellBehavior {
 
     @Override
     public boolean cast(SpellCastContext context) {
+        boolean legion = context.getProfile()
+            .getDefinition()
+            .getId()
+            .equals(org.fentanylsolutions.uraltezauber.common.spell.SpellIds.SUMMON_SKELETON_LEGION);
         World world = context.getWorld();
         if (world.difficultySetting == EnumDifficulty.PEACEFUL) {
             return false;
@@ -64,9 +68,16 @@ public final class SummonSkeletonBehavior implements SpellBehavior {
             return false;
         }
         List<EntitySkeletonMinion> spawned = new ArrayList<>(count);
-        List<SpawnPosition> positions = context.hasCaster()
-            ? MinionSpawnFinder.find(context.requireCaster(), (int) Math.ceil(radius), count)
-            : null;
+        List<SpawnPosition> positions = legion
+            ? MinionSpawnFinder.find(
+                world,
+                context.hasCaster() ? context.requireCaster().posX : context.getX(),
+                context.hasCaster() ? context.requireCaster().boundingBox.minY : context.getY(),
+                context.hasCaster() ? context.requireCaster().posZ : context.getZ(),
+                (int) Math.ceil(radius),
+                count)
+            : context.hasCaster() ? MinionSpawnFinder.find(context.requireCaster(), (int) Math.ceil(radius), count)
+                : null;
         if (positions != null && positions.size() < count) {
             return false;
         }
@@ -77,6 +88,7 @@ public final class SummonSkeletonBehavior implements SpellBehavior {
                 lifetime,
                 potency,
                 healthMultiplier);
+            if (legion) minion.equipLegion(index);
             if (positions == null) {
                 minion.setPosition(
                     MathHelper.floor_double(context.getX()) + 0.5,
@@ -88,8 +100,18 @@ public final class SummonSkeletonBehavior implements SpellBehavior {
                     position.x() + 0.5,
                     position.y(),
                     position.z() + 0.5,
-                    context.requireCaster().rotationYaw,
+                    context.hasCaster() ? context.requireCaster().rotationYaw : 0,
                     0);
+            }
+            SummonMasterCreatureBehavior.align(
+                minion,
+                context.hasCaster() ? context.requireCaster().rotationYaw
+                    : (float) Math
+                        .toDegrees(Math.atan2(-context.getDirection().xCoord, context.getDirection().zCoord)));
+            if (legion && (!world.getCollidingBoundingBoxes(minion, minion.boundingBox)
+                .isEmpty() || world.isAnyLiquid(minion.boundingBox))) {
+                spawned.forEach(EntitySkeletonMinion::setDead);
+                return false;
             }
             if (!world.spawnEntityInWorld(minion)) {
                 spawned.forEach(EntitySkeletonMinion::setDead);
@@ -98,7 +120,11 @@ public final class SummonSkeletonBehavior implements SpellBehavior {
             spawned.add(minion);
         }
 
-        SpellBehaviorEffects.playSound(context, CAST_SOUND, CAST_SOUND_VOLUME, CAST_SOUND_PITCH);
+        SpellBehaviorEffects.playSound(
+            context,
+            legion ? "uraltezauber:spell.summon_skeleton_legion" : CAST_SOUND,
+            legion ? 1 : CAST_SOUND_VOLUME,
+            legion ? 1.1F : CAST_SOUND_PITCH);
         return true;
     }
 }

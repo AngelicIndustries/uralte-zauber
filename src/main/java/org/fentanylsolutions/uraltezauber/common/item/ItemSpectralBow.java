@@ -25,40 +25,48 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /** Wizardry's temporary bow with unlimited, non-recoverable spectral arrows. */
-public final class ItemSpectralBow extends ItemBow implements ConjuredItem {
+public class ItemSpectralBow extends ItemBow implements ConjuredItem {
 
     public static final int DEFAULT_LIFETIME = 1200;
     public static final int TRANSITION_TICKS = 8;
+    private final int defaultLifetime;
+    private final String texture;
 
     @SideOnly(Side.CLIENT)
     private IIcon[] transitionIcons;
 
     ItemSpectralBow() {
-        setMaxDamage(DEFAULT_LIFETIME);
+        this("spectral_bow", DEFAULT_LIFETIME);
+    }
+
+    protected ItemSpectralBow(String name, int lifetime) {
+        defaultLifetime = lifetime;
+        texture = "uraltezauber:" + name;
+        setMaxDamage(lifetime);
         setCreativeTab(null);
-        setUnlocalizedName("uraltezauber.spectral_bow");
-        setTextureName("uraltezauber:spectral_bow");
+        setUnlocalizedName("uraltezauber." + name);
+        setTextureName(texture);
     }
 
     @Override
     public int getMaxDamage(ItemStack stack) {
-        return ConjuredItemData.getDuration(stack, DEFAULT_LIFETIME);
+        return ConjuredItemData.getDuration(stack, defaultLifetime);
     }
 
     @Override
     public void onUpdate(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
         if (!ConjuredItemData.isInitialized(stack) && !world.isRemote) {
-            ConjuredItemData.ensureInitialized(stack, world.getTotalWorldTime(), DEFAULT_LIFETIME);
+            ConjuredItemData.ensureInitialized(stack, world.getTotalWorldTime(), defaultLifetime);
         }
         if (!ConjuredItemData.isInitialized(stack)) {
             return;
         }
 
         if (world.isRemote) {
-            stack.setItemDamage(
-                ConjuredItemData.getConsumedLifetime(stack, world.getTotalWorldTime(), DEFAULT_LIFETIME));
+            stack
+                .setItemDamage(ConjuredItemData.getConsumedLifetime(stack, world.getTotalWorldTime(), defaultLifetime));
         }
-        if (!world.isRemote && ConjuredItemData.hasExpired(stack, world.getTotalWorldTime(), DEFAULT_LIFETIME)) {
+        if (!world.isRemote && ConjuredItemData.hasExpired(stack, world.getTotalWorldTime(), defaultLifetime)) {
             expire(stack, entity, slot);
         }
     }
@@ -73,8 +81,8 @@ public final class ItemSpectralBow extends ItemBow implements ConjuredItem {
 
         // Conjured-item data is authoritative on the server, but may arrive on the client a tick after the item.
         // Refusing to enter the use state on that client tick prevents it from ever sending a bow-release packet.
-        if (world.isRemote || (ConjuredItemData.isInitialized(stack)
-            && !ConjuredItemData.hasExpired(stack, world.getTotalWorldTime(), DEFAULT_LIFETIME))) {
+        if (!ConjuredItemData.isDismissing(stack) && (world.isRemote || (ConjuredItemData.isInitialized(stack)
+            && !ConjuredItemData.hasExpired(stack, world.getTotalWorldTime(), defaultLifetime)))) {
             player.setItemInUse(stack, getMaxItemUseDuration(stack));
         }
         return stack;
@@ -82,8 +90,8 @@ public final class ItemSpectralBow extends ItemBow implements ConjuredItem {
 
     @Override
     public void onPlayerStoppedUsing(ItemStack stack, World world, EntityPlayer player, int timeLeft) {
-        if (!ConjuredItemData.isInitialized(stack)
-            || ConjuredItemData.hasExpired(stack, world.getTotalWorldTime(), DEFAULT_LIFETIME)) {
+        if (!ConjuredItemData.isInitialized(stack) || ConjuredItemData.isDismissing(stack)
+            || ConjuredItemData.hasExpired(stack, world.getTotalWorldTime(), defaultLifetime)) {
             return;
         }
 
@@ -96,39 +104,49 @@ public final class ItemSpectralBow extends ItemBow implements ConjuredItem {
         if (event.charge < 0) {
             return;
         }
-        float power = getDrawPower(event.charge);
+        float power = drawPower(event.charge);
         if (power < 0.1F) {
             return;
         }
 
-        if (!world.isRemote) {
-            EntityConjuredArrow arrow = new EntityConjuredArrow(world, player, power * 2);
-            if (power == 1) {
-                arrow.setIsCritical(true);
-            }
+        if (!world.isRemote && !fireArrow(stack, world, player, power)) return;
 
-            int powerLevel = EnchantmentHelper.getEnchantmentLevel(Enchantment.power.effectId, stack);
-            if (powerLevel > 0) {
-                arrow.setDamage(arrow.getDamage() + powerLevel * 0.5 + 0.5);
-            }
-            int punchLevel = EnchantmentHelper.getEnchantmentLevel(Enchantment.punch.effectId, stack);
-            if (punchLevel > 0) {
-                arrow.setKnockbackStrength(punchLevel);
-            }
-            if (EnchantmentHelper.getEnchantmentLevel(Enchantment.flame.effectId, stack) > 0) {
-                arrow.setFire(100);
-            }
-
-            arrow.canBePickedUp = 0;
-            arrow.setDamage(arrow.getDamage() * ConjuredItemData.getPotency(stack));
-            world.spawnEntityInWorld(arrow);
-        }
-
-        world.playSoundAtEntity(player, "random.bow", 1, 1 / (itemRand.nextFloat() * 0.4F + 1.2F) + power * 0.5F);
+        world.playSoundAtEntity(player, firingSound(), 1, 1 / (itemRand.nextFloat() * 0.4F + 1.2F) + power * 0.5F);
         StatBase useStat = StatList.objectUseStats[Item.getIdFromItem(this)];
         if (useStat != null) {
             player.addStat(useStat, 1);
         }
+    }
+
+    protected float drawPower(int charge) {
+        return getDrawPower(charge);
+    }
+
+    protected String firingSound() {
+        return "random.bow";
+    }
+
+    protected boolean fireArrow(ItemStack stack, World world, EntityPlayer player, float power) {
+        EntityConjuredArrow arrow = new EntityConjuredArrow(world, player, power * 2);
+        if (power == 1) {
+            arrow.setIsCritical(true);
+        }
+
+        int powerLevel = EnchantmentHelper.getEnchantmentLevel(Enchantment.power.effectId, stack);
+        if (powerLevel > 0) {
+            arrow.setDamage(arrow.getDamage() + powerLevel * 0.5 + 0.5);
+        }
+        int punchLevel = EnchantmentHelper.getEnchantmentLevel(Enchantment.punch.effectId, stack);
+        if (punchLevel > 0) {
+            arrow.setKnockbackStrength(punchLevel);
+        }
+        if (EnchantmentHelper.getEnchantmentLevel(Enchantment.flame.effectId, stack) > 0) {
+            arrow.setFire(100);
+        }
+
+        arrow.canBePickedUp = 0;
+        arrow.setDamage(arrow.getDamage() * ConjuredItemData.getPotency(stack));
+        return world.spawnEntityInWorld(arrow);
     }
 
     static float getDrawPower(int charge) {
@@ -169,7 +187,7 @@ public final class ItemSpectralBow extends ItemBow implements ConjuredItem {
         super.registerIcons(register);
         transitionIcons = new IIcon[TRANSITION_TICKS];
         for (int frame = 0; frame < TRANSITION_TICKS; frame++) {
-            transitionIcons[frame] = register.registerIcon("uraltezauber:spectral_bow_conjuring_" + frame);
+            transitionIcons[frame] = register.registerIcon(texture + "_conjuring_" + frame);
         }
     }
 
@@ -189,12 +207,16 @@ public final class ItemSpectralBow extends ItemBow implements ConjuredItem {
     @SideOnly(Side.CLIENT)
     public IIcon getIcon(ItemStack stack, int pass, EntityPlayer player, ItemStack usingItem, int useRemaining) {
         if (usingItem == stack) {
-            int pullStage = getPullIconStage(getMaxItemUseDuration(stack) - useRemaining);
+            int pullStage = pullIconStage(getMaxItemUseDuration(stack) - useRemaining);
             if (pullStage >= 0) {
                 return getItemIconForUseDuration(pullStage);
             }
         }
         return getIcon(stack, pass);
+    }
+
+    protected int pullIconStage(int ticks) {
+        return getPullIconStage(ticks);
     }
 
     static int getPullIconStage(int elapsedUseTicks) {

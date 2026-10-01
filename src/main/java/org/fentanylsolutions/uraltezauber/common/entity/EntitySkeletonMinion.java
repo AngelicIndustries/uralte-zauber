@@ -75,10 +75,11 @@ public final class EntitySkeletonMinion extends EntitySkeleton
     private final SummonedCreatureData summonedData = new SummonedCreatureData(this);
     private boolean removalEffectPlayed;
     private boolean witherSkeletonSummon;
+    private boolean legionSummon;
     private Variant variant = Variant.NORMAL;
-
     // Lazily created: vanilla calls setCombatTask from its constructor.
     private EntityAIAttackOnCollide minionMeleeAttack;
+
     public EntitySkeletonMinion(World world) {
         super(world);
         experienceValue = 0;
@@ -116,7 +117,6 @@ public final class EntitySkeletonMinion extends EntitySkeleton
     }
 
     @Override
-    @Override
     public void setCombatTask() {
         super.setCombatTask();
         // Vanilla skeleton melee is restricted to EntityPlayer, even when target AI selects a hostile mob.
@@ -133,6 +133,7 @@ public final class EntitySkeletonMinion extends EntitySkeleton
         }
     }
 
+    @Override
     public void onUpdate() {
         super.onUpdate();
         if (!worldObj.isRemote && !summonedData.hasOwner()) {
@@ -269,7 +270,17 @@ public final class EntitySkeletonMinion extends EntitySkeleton
 
     @Override
     public ResourceLocation getSummoningSpellId() {
-        return witherSkeletonSummon ? SpellIds.SUMMON_WITHER_SKELETON : SpellIds.SUMMON_SKELETON;
+        return legionSummon ? SpellIds.SUMMON_SKELETON_LEGION
+            : witherSkeletonSummon ? SpellIds.SUMMON_WITHER_SKELETON : SpellIds.SUMMON_SKELETON;
+    }
+
+    public void equipLegion(int index) {
+        legionSummon = true;
+        setCurrentItemOrArmor(0, new ItemStack(index % 2 == 0 ? Items.bow : Items.iron_sword));
+        setCurrentItemOrArmor(4, new ItemStack(Items.chainmail_helmet));
+        setCurrentItemOrArmor(3, new ItemStack(Items.chainmail_chestplate));
+        java.util.Arrays.fill(equipmentDropChances, 0);
+        setCombatTask();
     }
 
     @Override
@@ -368,6 +379,7 @@ public final class EntitySkeletonMinion extends EntitySkeleton
         summonedData.writeToNbt(compound);
         compound.setByte(VARIANT_KEY, (byte) variant.ordinal());
         compound.setBoolean(WITHER_SUMMON_KEY, witherSkeletonSummon);
+        compound.setBoolean("LegionSummon", legionSummon);
     }
 
     @Override
@@ -376,6 +388,7 @@ public final class EntitySkeletonMinion extends EntitySkeleton
         summonedData.readFromNbt(compound);
         setMinionVariant(Variant.fromOrdinal(compound.getByte(VARIANT_KEY)));
         witherSkeletonSummon = compound.getBoolean(WITHER_SUMMON_KEY);
+        legionSummon = compound.getBoolean("LegionSummon");
         equipmentDropChances[0] = 0;
         setCanPickUpLoot(false);
     }
@@ -385,6 +398,7 @@ public final class EntitySkeletonMinion extends EntitySkeleton
         summonedData.writeSpawnData(buffer);
         buffer.writeByte(variant.ordinal());
         buffer.writeBoolean(witherSkeletonSummon);
+        buffer.writeBoolean(legionSummon);
     }
 
     @Override
@@ -392,6 +406,7 @@ public final class EntitySkeletonMinion extends EntitySkeleton
         summonedData.readSpawnData(buffer);
         setMinionVariant(Variant.fromOrdinal(buffer.readUnsignedByte()));
         witherSkeletonSummon = buffer.readBoolean();
+        legionSummon = buffer.readBoolean();
     }
 
     @Override

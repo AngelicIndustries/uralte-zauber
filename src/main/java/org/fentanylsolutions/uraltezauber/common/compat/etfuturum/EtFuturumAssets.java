@@ -42,7 +42,8 @@ public final class EtFuturumAssets {
         + UralteZauber.MODID
         + ".common.compat.etfuturum.EtFuturumAssetDirectorCompat";
 
-    private static final String[] SPELL_SOUND_EVENTS = { ENDER_EYE_DEATH, ILLUSIONER_PREPARE_BLINDNESS,
+    private static final String[] SPELL_SOUND_EVENTS = { "entity.vex.ambient", "entity.vex.hurt", "entity.vex.death",
+        "entity.vex.charge", "entity.evoker_fangs.attack", ENDER_EYE_DEATH, ILLUSIONER_PREPARE_BLINDNESS,
         EVOKER_PREPARE_ATTACK, ELDER_GUARDIAN_CURSE, ELYTRA_FLYING, GUARDIAN_ATTACK, EVOKER_CAST_SPELL,
         ILLUSIONER_PREPARE_MIRROR, ELDER_GUARDIAN_DEATH, FURNACE_FIRE_CRACKLE, ELDER_GUARDIAN_AMBIENT, SHULKER_SHOOT,
         EVOKER_PREPARE_SUMMON, EVOKER_PREPARE_WOLOLO, ENDER_CHEST_OPEN, FIREWORK_ROCKET_BLAST };

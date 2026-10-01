@@ -8,9 +8,9 @@ import net.minecraft.potion.PotionEffect;
 import net.minecraft.world.WorldServer;
 
 /** Runtime potion synchronization missing from vanilla 1.7 living entities other than players. */
-final class PotionEffectNetworkSync {
+public final class PotionEffectNetworkSync {
 
-    static void broadcastApplied(Potion potion, EntityLivingBase entity) {
+    public static void broadcastApplied(Potion potion, EntityLivingBase entity) {
         if (!(entity.worldObj instanceof WorldServer)) {
             return;
         }
@@ -21,7 +21,7 @@ final class PotionEffectNetworkSync {
         }
     }
 
-    static void broadcastRemoved(Potion potion, EntityLivingBase entity, int amplifier) {
+    public static void broadcastRemoved(Potion potion, EntityLivingBase entity, int amplifier) {
         if (entity.worldObj instanceof WorldServer) {
             ((WorldServer) entity.worldObj).getEntityTracker()
                 .func_151247_a(

@@ -10,10 +10,71 @@ import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 
 public final class SpellIds {
 
-    public static final ResourceLocation GREATER_TELEKINESIS = id("greater_telekinesis");
-    public static final ResourceLocation ARCANE_LOCK = id("arcane_lock");
-
+    public static final ResourceLocation LIGHTNING_HAMMER = id("lightning_hammer");
+    public static final ResourceLocation LIGHTNING_WEB = id("lightning_web");
+    public static final ResourceLocation SUMMON_STORM_ELEMENTAL = id("summon_storm_elemental");
+    public static final ResourceLocation PLAGUE_OF_DARKNESS = id("plague_of_darkness");
+    public static final ResourceLocation SUMMON_SKELETON_LEGION = id("summon_skeleton_legion");
+    public static final ResourceLocation SUMMON_SHADOW_WRAITH = id("summon_shadow_wraith");
+    public static final ResourceLocation FORESTS_CURSE = id("forests_curse");
+    public static final ResourceLocation FLIGHT = id("flight");
+    public static final ResourceLocation SILVERFISH_SWARM = id("silverfish_swarm");
+    public static final ResourceLocation EARTHQUAKE = id("earthquake");
+    public static final ResourceLocation BLACK_HOLE = id("black_hole");
+    public static final ResourceLocation SHOCKWAVE = id("shockwave");
+    public static final ResourceLocation SUMMON_IRON_GOLEM = id("summon_iron_golem");
+    public static final ResourceLocation ARROW_RAIN = id("arrow_rain");
+    public static final ResourceLocation DIAMONDFLESH = id("diamondflesh");
+    public static final ResourceLocation FONT_OF_VITALITY = id("font_of_vitality");
+    public static final ResourceLocation FONT_OF_MANA = id("font_of_mana");
+    public static final ResourceLocation MINE = id("mine");
+    public static final ResourceLocation CONJURE_BLOCK = id("conjure_block");
+    public static final ResourceLocation MUFFLE = id("muffle");
+    public static final ResourceLocation WARD = id("ward");
+    public static final ResourceLocation EVADE = id("evade");
+    public static final ResourceLocation GRAPPLE = id("grapple");
+    public static final ResourceLocation ICEBALL = id("iceball");
+    public static final ResourceLocation FROST_BARRIER = id("frost_barrier");
+    public static final ResourceLocation CHARGE = id("charge");
+    public static final ResourceLocation BLINDING_FLASH = id("blinding_flash");
+    public static final ResourceLocation REVERSAL = id("reversal");
+    public static final ResourceLocation ENRAGE = id("enrage");
+    public static final ResourceLocation DIVINATION = id("divination");
+    public static final ResourceLocation EMPOWERING_PRESENCE = id("empowering_presence");
+    public static final ResourceLocation MARK_SACRIFICE = id("mark_sacrifice");
     public static final ResourceLocation DISINTEGRATION = id("disintegration");
+    public static final ResourceLocation COMBUSTION_RUNE = id("combustion_rune");
+    public static final ResourceLocation FROST_STEP = id("frost_step");
+    public static final ResourceLocation PERMAFROST = id("permafrost");
+    public static final ResourceLocation PARALYSIS = id("paralysis");
+    public static final ResourceLocation STORMCLOUD = id("stormcloud");
+    public static final ResourceLocation SHULKER_BULLET = id("shulker_bullet");
+    public static final ResourceLocation CURSE_OF_UNDEATH = id("curse_of_undeath");
+    public static final ResourceLocation DRAGON_FIREBALL = id("dragon_fireball");
+    public static final ResourceLocation WITHERING_TOTEM = id("withering_totem");
+    public static final ResourceLocation FANGS = id("fangs");
+    public static final ResourceLocation GREATER_TELEKINESIS = id("greater_telekinesis");
+    public static final ResourceLocation VEX_SWARM = id("vex_swarm");
+    public static final ResourceLocation ARCANE_LOCK = id("arcane_lock");
+    public static final ResourceLocation CONTAINMENT = id("containment");
+    public static final ResourceLocation GUARDIAN_BEAM = id("guardian_beam");
+    public static final ResourceLocation SATIETY = id("satiety");
+    public static final ResourceLocation GREATER_WARD = id("greater_ward");
+    public static final ResourceLocation RAY_OF_PURIFICATION = id("ray_of_purification");
+    public static final ResourceLocation REMOVE_CURSE = id("remove_curse");
+    public static final ResourceLocation MIRAGE = id("mirage");
+    public static final ResourceLocation RADIANT_TOTEM = id("radiant_totem");
+    public static final ResourceLocation FIRESTORM = id("firestorm");
+    public static final ResourceLocation FLAMECATCHER = id("flamecatcher");
+    public static final ResourceLocation POSSESSION = id("possession");
+    public static final ResourceLocation CURSE_OF_ENFEEBLEMENT = id("curse_of_enfeeblement");
+    public static final ResourceLocation ZOMBIE_APOCALYPSE = id("zombie_apocalypse");
+    public static final ResourceLocation FOREST_OF_THORNS = id("forest_of_thorns");
+    public static final ResourceLocation BOULDER = id("boulder");
+    public static final ResourceLocation SPEED_TIME = id("speed_time");
+    public static final ResourceLocation SLOW_TIME = id("slow_time");
+    public static final ResourceLocation RESURRECTION = id("resurrection");
+    public static final ResourceLocation CELESTIAL_SMITE = id("celestial_smite");
 
     public static final ResourceLocation MAGIC_MISSILE = WandData.DEFAULT_SPELL;
     public static final ResourceLocation IGNITE = id("ignite");
@@ -118,6 +179,26 @@ public final class SpellIds {
     public static final ResourceLocation INVISIBILITY = id("invisibility");
     public static final ResourceLocation LEVITATION = id("levitation");
     public static final ResourceLocation FORCE_ORB = id("force_orb");
+    public static final ResourceLocation SPECTRAL_PATHWAY = id("spectral_pathway");
+    public static final ResourceLocation PHASE_STEP = id("phase_step");
+    public static final ResourceLocation VANISHING_BOX = id("vanishing_box");
+    public static final ResourceLocation DECOY = id("decoy");
+    public static final ResourceLocation CONJURE_ARMOUR = id("conjure_armour");
+    public static final ResourceLocation GREATER_HEAL = id("greater_heal");
+    public static final ResourceLocation HEALING_AURA = id("healing_aura");
+    public static final ResourceLocation FORCEFIELD = id("forcefield");
+    public static final ResourceLocation IRONFLESH = id("ironflesh");
+    public static final ResourceLocation TRANSIENCE = id("transience");
+    public static final ResourceLocation ARCANE_JAMMER = id("arcane_jammer");
+    public static final ResourceLocation GROUP_HEAL = id("group_heal");
+    public static final ResourceLocation METEOR = id("meteor");
+    public static final ResourceLocation FIRE_BREATH = id("fire_breath");
+    public static final ResourceLocation SUMMON_PHOENIX = id("summon_phoenix");
+    public static final ResourceLocation ICE_AGE = id("ice_age");
+    public static final ResourceLocation WALL_OF_FROST = id("wall_of_frost");
+    public static final ResourceLocation SUMMON_ICE_GIANT = id("summon_ice_giant");
+    public static final ResourceLocation HAILSTORM = id("hailstorm");
+    public static final ResourceLocation THUNDERSTORM = id("thunderstorm");
     public static final ResourceLocation NONE = WandData.EMPTY_SPELL;
 
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");
@@ -153,6 +234,5 @@ public final class SpellIds {
         return new ResourceLocation(UralteZauber.MODID, path);
     }
 
-    public static final ResourceLocation POSSESSION = id("possession");
     private SpellIds() {}
 }

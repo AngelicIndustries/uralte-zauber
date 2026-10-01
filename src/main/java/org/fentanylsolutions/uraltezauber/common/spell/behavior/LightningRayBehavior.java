@@ -5,12 +5,14 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 
 import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.ContinuousSpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
+import org.fentanylsolutions.uraltezauber.api.spell.property.SpellPropertyKey;
 import org.fentanylsolutions.uraltezauber.common.casting.RayCasting;
 import org.fentanylsolutions.uraltezauber.common.damage.SpellDamage;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
@@ -18,7 +20,19 @@ import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 
 /** Official continuous Lightning Ray damage and visual cadence. */
-public final class LightningRayBehavior extends ContinuousRaySpellBehavior {
+public class LightningRayBehavior extends ContinuousRaySpellBehavior {
+
+    private final ResourceLocation spellId;
+    private final SpellPropertyKey<Double> damageProperty;
+
+    public LightningRayBehavior() {
+        this(SpellIds.LIGHTNING_RAY, BuiltInSpellProperties.DAMAGE);
+    }
+
+    protected LightningRayBehavior(ResourceLocation spellId, SpellPropertyKey<Double> damageProperty) {
+        this.spellId = spellId;
+        this.damageProperty = damageProperty;
+    }
 
     private static final int DAMAGE_INTERVAL = 10;
     private static final int TARGET_ARC_INTERVAL = 3;
@@ -40,17 +54,13 @@ public final class LightningRayBehavior extends ContinuousRaySpellBehavior {
                     new ChatComponentTranslation(
                         "message.uraltezauber.spell.resist",
                         living.getCommandSenderName(),
-                        new ChatComponentTranslation("spell.uraltezauber.lightning_ray")));
+                        new ChatComponentTranslation("spell.uraltezauber." + spellId.getResourcePath())));
             }
         } else if (isDamageTick(context.getCastingTick())) {
             float damage = (float) context.getProfile()
-                .scale(BuiltInSpellProperties.DAMAGE, BuiltInSpellModifiers.POTENCY);
-            SpellDamage.attackDirectWithoutKnockback(
-                SpellIds.LIGHTNING_RAY,
-                context.getOwner(),
-                living,
-                damage,
-                SpellDamageType.SHOCK);
+                .scale(damageProperty, BuiltInSpellModifiers.POTENCY);
+            SpellDamage
+                .attackDirectWithoutKnockback(spellId, context.getOwner(), living, damage, SpellDamageType.SHOCK);
         }
         return true;
     }
@@ -77,7 +87,7 @@ public final class LightningRayBehavior extends ContinuousRaySpellBehavior {
             UralteZauberNetwork.sendSpellEntityEffect(SpellIds.LIGHTNING_RAY, target);
             if (isTargetArcTick(context.getCastingTick())) {
                 UralteZauberNetwork.sendSpellRayEffect(
-                    SpellIds.LIGHTNING_RAY,
+                    spellId,
                     RayCasting.visualTrace(context.getOrigin(), trace),
                     context.getCaster(),
                     context.getWorld().provider.dimensionId);
@@ -86,7 +96,7 @@ public final class LightningRayBehavior extends ContinuousRaySpellBehavior {
             double range = context.getProfile()
                 .scale(BuiltInSpellProperties.RANGE, BuiltInSpellModifiers.RANGE);
             UralteZauberNetwork.sendSpellRayEffect(
-                SpellIds.LIGHTNING_RAY,
+                spellId,
                 freeVisualTrace(context, trace, range * FREE_ARC_RANGE_MULTIPLIER),
                 context.getCaster(),
                 context.getWorld().provider.dimensionId);
