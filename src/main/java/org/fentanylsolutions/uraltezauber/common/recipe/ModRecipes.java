@@ -45,6 +45,7 @@ public final class ModRecipes {
         registerNoviceWands();
         registerCrystalStorage();
         registerTransportationStone();
+        registerWizardArmour();
         GameRegistry.addSmelting(ModBlocks.CRYSTAL_ORE, ModItems.MAGIC_CRYSTAL.createStack(SpellElement.MAGIC), 0.5F);
         GameRegistry.addShapelessRecipe(
             new ItemStack(ModItems.CRYSTAL_SHARD, 9),
@@ -69,6 +70,23 @@ public final class ModRecipes {
                     'G',
                     "nuggetGold"));
         }
+    }
+
+    private static void registerWizardArmour() {
+        GameRegistry.addRecipe(
+            new ShapedOreRecipe(
+                new ItemStack(ModItems.MAGIC_SILK, 2),
+                " S ",
+                "SCS",
+                " S ",
+                'S',
+                Items.string,
+                'C',
+                new ItemStack(ModItems.MAGIC_CRYSTAL, 1, OreDictionary.WILDCARD_VALUE)));
+        GameRegistry.addRecipe(new ItemStack(ModItems.WIZARD_HAT), "SSS", "S S", 'S', ModItems.MAGIC_SILK);
+        GameRegistry.addRecipe(new ItemStack(ModItems.WIZARD_ROBE), "S S", "SSS", "SSS", 'S', ModItems.MAGIC_SILK);
+        GameRegistry.addRecipe(new ItemStack(ModItems.WIZARD_LEGGINGS), "SSS", "S S", "S S", 'S', ModItems.MAGIC_SILK);
+        GameRegistry.addRecipe(new ItemStack(ModItems.WIZARD_BOOTS), "S S", "S S", 'S', ModItems.MAGIC_SILK);
     }
 
     private static void registerCrystalStorage() {

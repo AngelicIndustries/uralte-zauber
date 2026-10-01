@@ -16,6 +16,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.api.mana.ManaStorageItem;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
@@ -118,7 +119,7 @@ public final class ArcaneWorkbenchGui {
                 animationTimer[0]--;
             }
         }, true);
-        BooleanSyncValue wandPresent = new BooleanSyncValue(() -> hasWand(itemHandler));
+        BooleanSyncValue wandPresent = new BooleanSyncValue(() -> hasManaEquipment(itemHandler));
         syncManager.syncValue("wand_present", wandPresent);
         IPanelHandler infoPanel = syncManager
             .syncedPanel("wand_info", true, (infoSyncManager, handler) -> buildWandInfoPanel(panel, itemHandler));
@@ -348,8 +349,8 @@ public final class ArcaneWorkbenchGui {
     }
 
     private static ModularPanel buildWandInfoPanel(ModularPanel parent, ArcaneWorkbenchItemHandler itemHandler) {
-        int spellSlots = Math.max(1, bookLayoutCount(itemHandler));
-        int panelHeight = 59 + spellSlots * 10;
+        int spellSlots = bookLayoutCount(itemHandler);
+        int panelHeight = hasWand(itemHandler) ? 59 + spellSlots * 10 : 48;
         ModularPanel info = new ModularPanel("wand_info").size(INFO_PANEL_WIDTH, panelHeight)
             .relative(parent)
             .leftRel(1)
@@ -437,7 +438,7 @@ public final class ArcaneWorkbenchGui {
         Widget<?> upgradeHeading, ArcaneWorkbenchItemHandler itemHandler) {
         int[] previousLayout = { -1, -1 };
         Runnable update = () -> {
-            int slots = Math.max(1, bookLayoutCount(itemHandler));
+            int slots = bookLayoutCount(itemHandler);
             int upgradeRows = upgradeRows(itemHandler);
             if (slots == previousLayout[0] && upgradeRows == previousLayout[1]) {
                 return;
@@ -445,7 +446,7 @@ public final class ArcaneWorkbenchGui {
             previousLayout[0] = slots;
             previousLayout[1] = upgradeRows;
             int upgradeHeight = upgradeRows == 0 ? 0 : 14 + upgradeRows * 18;
-            int height = 59 + slots * 10 + upgradeHeight;
+            int height = hasWand(itemHandler) ? 59 + slots * 10 + upgradeHeight : 48;
             info.size(INFO_PANEL_WIDTH, height);
             body.size(INFO_PANEL_WIDTH, height - INFO_PANEL_BORDER);
             bottom.pos(0, height - INFO_PANEL_BORDER);
@@ -546,9 +547,15 @@ public final class ArcaneWorkbenchGui {
         return stack != null && stack.getItem() instanceof WandItem;
     }
 
+    private static boolean hasManaEquipment(ArcaneWorkbenchItemHandler itemHandler) {
+        ItemStack stack = itemHandler.getStackInSlot(TileEntityArcaneWorkbench.CENTER_SLOT);
+        return stack != null && stack.getItem() instanceof ManaStorageItem;
+    }
+
     private static boolean canApply(ArcaneWorkbenchItemHandler itemHandler) {
         ItemStack stack = itemHandler.getStackInSlot(TileEntityArcaneWorkbench.CENTER_SLOT);
-        return stack != null && (stack.getItem() instanceof WandItem || stack.getItem() instanceof ItemBlankScroll);
+        return stack != null && stack.getItem() instanceof ArcaneWorkbenchItem
+            && (stack.getItem() instanceof ManaStorageItem || stack.getItem() instanceof ItemBlankScroll);
     }
 
     private static String wandDisplayName(ArcaneWorkbenchItemHandler itemHandler) {
@@ -558,14 +565,16 @@ public final class ArcaneWorkbenchGui {
 
     private static Object[] wandManaArguments(ArcaneWorkbenchItemHandler itemHandler) {
         ItemStack stack = itemHandler.getStackInSlot(TileEntityArcaneWorkbench.WAND_SLOT);
-        if (stack == null || !(stack.getItem() instanceof WandItem wand)) {
+        if (stack == null || !(stack.getItem() instanceof ManaStorageItem storage)) {
             return new Object[] { 0, 0 };
         }
-        int capacity = wand.getManaCapacity(stack);
-        return new Object[] { WandData.getMana(stack, capacity), capacity };
+        return new Object[] { storage.getMana(stack), storage.getManaCapacity(stack) };
     }
 
     private static String wandTierName(ArcaneWorkbenchItemHandler itemHandler) {
+        ItemStack stack = itemHandler.getStackInSlot(TileEntityArcaneWorkbench.CENTER_SLOT);
+        if (stack != null && stack.getItem() instanceof org.fentanylsolutions.uraltezauber.common.item.ItemWizardArmour)
+            return StatCollector.translateToLocal("item.uraltezauber.wizard_armour.class");
         SpellTier tier = wandTier(itemHandler);
         return tier == null ? "" : translateTier(tier);
     }

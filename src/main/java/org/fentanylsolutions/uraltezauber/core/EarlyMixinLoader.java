@@ -41,6 +41,8 @@ public class EarlyMixinLoader extends FentEarlyMixinLoader {
         mixins.add("MixinMaterialBuoyancy");
         mixins.add("MixinEntityOrientedBounds");
         mixins.add("MixinEntityLivingBaseFrozenInterpolation");
+        mixins.add("MixinEntityLivingBaseWizardArmour");
+        mixins.add("MixinEntityPlayerWizardArmour");
         mixins.add("MixinEntityLivingParalysis");
         mixins.add("MixinFoodStatsEnfeeblement");
         mixins.add("MixinTileEntityArcaneLock");

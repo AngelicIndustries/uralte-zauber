@@ -2,6 +2,7 @@ package org.fentanylsolutions.uraltezauber.api.wand;
 
 import net.minecraft.item.ItemStack;
 
+import org.fentanylsolutions.uraltezauber.api.mana.ManaStorageItem;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
@@ -10,12 +11,22 @@ import org.fentanylsolutions.uraltezauber.api.workbench.ArcaneWorkbenchItem;
 /**
  * Casting contract for wand items supplied by Uralte Zauber or an add-on.
  */
-public interface WandItem extends ArcaneWorkbenchItem {
+public interface WandItem extends ArcaneWorkbenchItem, ManaStorageItem {
 
-    int FULL_MANA_BAR_COLOR = 0xff8bfe;
-    int EMPTY_MANA_BAR_COLOR = 0x8e2ee4;
+    int FULL_MANA_BAR_COLOR = ManaStorageItem.FULL_MANA_BAR_COLOR;
+    int EMPTY_MANA_BAR_COLOR = ManaStorageItem.EMPTY_MANA_BAR_COLOR;
 
     int getManaCapacity(ItemStack stack);
+
+    @Override
+    default int getMana(ItemStack stack) {
+        return WandData.getMana(stack, getManaCapacity(stack));
+    }
+
+    @Override
+    default void setMana(ItemStack stack, int mana) {
+        WandData.setMana(stack, getManaCapacity(stack), getSpellSlotCount(stack), mana);
+    }
 
     int getSpellSlotCount(ItemStack stack);
 
@@ -51,16 +62,10 @@ public interface WandItem extends ArcaneWorkbenchItem {
     }
 
     default int getManaBarColor(ItemStack stack) {
-        int capacity = Math.max(1, getManaCapacity(stack));
-        float depleted = 1 - (float) WandData.getMana(stack, capacity) / capacity;
-        return mixManaBarColor(FULL_MANA_BAR_COLOR, EMPTY_MANA_BAR_COLOR, depleted);
+        return ManaStorageItem.super.getManaBarColor(stack);
     }
 
     static int mixManaBarColor(int first, int second, float proportion) {
-        proportion = Math.max(0, Math.min(1, proportion));
-        int red = (int) ((first >> 16 & 255) + ((second >> 16 & 255) - (first >> 16 & 255)) * proportion);
-        int green = (int) ((first >> 8 & 255) + ((second >> 8 & 255) - (first >> 8 & 255)) * proportion);
-        int blue = (int) ((first & 255) + ((second & 255) - (first & 255)) * proportion);
-        return red << 16 | green << 8 | blue;
+        return ManaStorageItem.mixManaBarColor(first, second, proportion);
     }
 }

@@ -4,7 +4,7 @@ import net.minecraft.client.renderer.entity.RenderItem;
 import net.minecraft.item.ItemStack;
 
 import org.fentanylsolutions.uraltezauber.api.item.ConjuredItemData;
-import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.api.mana.ManaStorageItem;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
@@ -25,8 +25,8 @@ public abstract class MixinRenderItem {
             ordinal = 2),
         index = 5)
     private int uraltezauber$useWandManaBarColor(int vanillaColor, @Local(argsOnly = true) ItemStack stack) {
-        if (stack.getItem() instanceof WandItem wand) {
-            return wand.getManaBarColor(stack);
+        if (stack.getItem() instanceof ManaStorageItem storage) {
+            return storage.getManaBarColor(stack);
         }
         return ConjuredItemData.isConjuredItem(stack) ? ConjuredItemData.getTimerBarColor(
             stack.getItem()

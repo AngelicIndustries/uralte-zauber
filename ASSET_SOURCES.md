@@ -1,5 +1,14 @@
 # Asset sources
 
+Neutral wizard armour uses Redux GPL-3.0 commit `c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c`
+(the separately pinned local reference revision for this armour batch):
+unchanged `common/src/main/resources/assets/ebwizardry/textures/item/{magic_silk,wizard_hat,wizard_robe,wizard_leggings,wizard_boots}.png`
+are relocated to `textures/items/`; `textures/armor/wizard_armor{,_legs}.png` retain their relative paths.
+`client/render/ModelWizardArmour.java` adapts its
+`common/src/main/java/com/binaris/wizardry/client/model/armor/WizardArmorModel.java`
+geometry/UVs to the 1.7 ModelRenderer API with vanilla pose/child/glint handling and a cached model.
+Original 1.12 sources are used as a behaviour reference only; no original-source code/art is imported.
+
 Redux at the pinned GPL commit below supplies unchanged `textures/spells/{possession,resurrection}.png`.
 Resurrection reuses the attributed buff-large recording and sparkle sprites. Possession uses live vanilla/modded mob
 models and equipment, vanilla arrow/potion visuals, existing spell projectiles, and independently authored HUD/particle code.

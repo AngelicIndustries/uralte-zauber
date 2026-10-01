@@ -51,6 +51,13 @@ public final class ModItems {
     public static final Item CRYSTAL_SHARD = new ItemCrystalShard();
     public static final ItemMagicCrystal MAGIC_CRYSTAL = new ItemMagicCrystal();
     public static final Item GRAND_CRYSTAL = new ItemGrandCrystal();
+    public static final Item MAGIC_SILK = new Item().setCreativeTab(net.minecraft.creativetab.CreativeTabs.tabMaterials)
+        .setUnlocalizedName("uraltezauber.magic_silk")
+        .setTextureName("uraltezauber:magic_silk");
+    public static final ItemWizardArmour WIZARD_HAT = new ItemWizardArmour(0, "hat");
+    public static final ItemWizardArmour WIZARD_ROBE = new ItemWizardArmour(1, "robe");
+    public static final ItemWizardArmour WIZARD_LEGGINGS = new ItemWizardArmour(2, "leggings");
+    public static final ItemWizardArmour WIZARD_BOOTS = new ItemWizardArmour(3, "boots");
     public static final ItemFirebomb FIREBOMB = new ItemFirebomb();
     public static final ItemPoisonBomb POISON_BOMB = new ItemPoisonBomb();
     public static final ItemSparkBomb SPARK_BOMB = new ItemSparkBomb();
@@ -116,6 +123,11 @@ public final class ModItems {
         GameRegistry.registerItem(CRYSTAL_SHARD, "crystal_shard");
         GameRegistry.registerItem(MAGIC_CRYSTAL, "magic_crystal");
         GameRegistry.registerItem(GRAND_CRYSTAL, "grand_crystal");
+        GameRegistry.registerItem(MAGIC_SILK, "magic_silk");
+        GameRegistry.registerItem(WIZARD_HAT, "wizard_hat");
+        GameRegistry.registerItem(WIZARD_ROBE, "wizard_robe");
+        GameRegistry.registerItem(WIZARD_LEGGINGS, "wizard_leggings");
+        GameRegistry.registerItem(WIZARD_BOOTS, "wizard_boots");
         GameRegistry.registerItem(FIREBOMB, "firebomb");
         GameRegistry.registerItem(POISON_BOMB, "poison_bomb");
         GameRegistry.registerItem(SPARK_BOMB, "spark_bomb");

@@ -16,7 +16,9 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.ResourceLocation;
 
+import org.fentanylsolutions.uraltezauber.api.mana.ManaRecharging;
 import org.fentanylsolutions.uraltezauber.api.mana.ManaSourceItem;
+import org.fentanylsolutions.uraltezauber.api.mana.ManaStorageItem;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellAvailability;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
 import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookItem;
@@ -202,7 +204,25 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
             applyWand(player);
         } else if (inventory[CENTER_SLOT].getItem() instanceof ItemBlankScroll) {
             bindScroll(player);
+        } else if (inventory[CENTER_SLOT].getItem() instanceof ArcaneWorkbenchItem
+            && inventory[CENTER_SLOT].getItem() instanceof ManaStorageItem) {
+                rechargeItem(player);
+            }
+    }
+
+    public WandRechargeResult rechargeItem(EntityPlayer player) {
+        WandRechargeResult failure = validateRechargeServerAccess(player);
+        if (failure != null) return failure;
+        ItemStack target = inventory[CENTER_SLOT];
+        if (target == null || !(target.getItem() instanceof ArcaneWorkbenchItem workbenchItem)
+            || !workbenchItem.canPlaceInArcaneWorkbench(target))
+            return WandRechargeResult.failure(WandRechargeResult.Status.INVALID_WAND);
+        WandRechargeResult result = ManaRecharging.recharge(target, inventory[CRYSTAL_SLOT]);
+        if (result.isSuccess()) {
+            if (inventory[CRYSTAL_SLOT].stackSize <= 0) inventory[CRYSTAL_SLOT] = null;
+            markChanged();
         }
+        return result;
     }
 
     public boolean bindScroll(EntityPlayer player) {
