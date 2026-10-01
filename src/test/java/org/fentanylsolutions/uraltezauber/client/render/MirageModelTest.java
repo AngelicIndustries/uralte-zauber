@@ -2,7 +2,13 @@ package org.fentanylsolutions.uraltezauber.client.render;
 
 import static org.junit.Assert.*;
 
-import net.minecraft.client.model.*;
+import net.minecraft.client.model.ModelBase;
+import net.minecraft.client.model.ModelBiped;
+import net.minecraft.client.model.ModelBox;
+import net.minecraft.client.model.ModelCreeper;
+import net.minecraft.client.model.ModelHorse;
+import net.minecraft.client.model.ModelRenderer;
+import net.minecraft.client.model.TexturedQuad;
 
 import org.junit.Test;
 

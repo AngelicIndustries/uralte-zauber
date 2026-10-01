@@ -2080,7 +2080,8 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        Assert.assertEquals("9492f27772700ca1174b0d2f3ff24d3807667499fcd1997ba7aa8f67ab40dc01", first.getHash());
+        // Reviewed defaults including the placed slow/speed time bubbles.
+        Assert.assertEquals("24fd432abe68d7fba0286d55835b4aff74349deb0309b75b96b94b6398c6694a", first.getHash());
     }
 
     @Test
