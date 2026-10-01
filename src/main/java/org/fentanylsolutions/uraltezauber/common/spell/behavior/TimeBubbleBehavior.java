@@ -74,11 +74,8 @@ public class TimeBubbleBehavior implements SpellBehavior {
                     .equals(bubble.getSpellOwnerId()))
                 previous.setDead();
         }
-        SpellBehaviorEffects.playSound(
-            context,
-            fast ? "uraltezauber:spell.speed_time.start" : "uraltezauber:spell.slow_time",
-            1,
-            1);
+        SpellBehaviorEffects
+            .playSound(context, fast ? "uraltezauber:spell.speed_time.start" : "uraltezauber:spell.slow_time", 1, 1);
         return true;
     }
 }
