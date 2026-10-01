@@ -74,7 +74,10 @@ public final class PossessionHealthHud extends Gui implements IResourceManagerRe
         int top = 9 * (mc.theWorld.getWorldInfo()
             .isHardcoreModeEnabled() ? 5 : 0);
         int margin = 16 + (body.isPotionActive(Potion.poison) ? 36 : body.isPotionActive(Potion.wither) ? 72 : 0);
-        int regen = body.isPotionActive(Potion.regeneration) ? body.ticksExisted % 25 : -1;
+        int regen = body.isPotionActive(Potion.regeneration)
+            ? body.ticksExisted % Math.max(1, MathHelper.ceiling_float_int(body.getMaxHealth()) + 5)
+            : -1;
+        boolean lowHealth = body.getHealth() <= body.getMaxHealth() * .2F;
         float remaining = absorption;
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_CURRENT_BIT | GL11.GL_TEXTURE_BIT);
         try {
@@ -86,7 +89,7 @@ public final class PossessionHealthHud extends Gui implements IResourceManagerRe
             for (int i = hearts - 1; i >= 0; i--) {
                 int x = width / 2 - 91 + i % 10 * 8;
                 int y = height - 39 - i / 10 * rowHeight;
-                if (health <= 4) y += (body.ticksExisted * 31 + i * 17) & 1;
+                if (lowHealth) y += (body.ticksExisted * 31 + i * 17) & 1;
                 if (i == regen) y -= 2;
                 drawTexturedModalRect(x, y, highlight ? 25 : 16, top, 9, 9);
                 if (highlight && i * 2 + 1 <= previous)

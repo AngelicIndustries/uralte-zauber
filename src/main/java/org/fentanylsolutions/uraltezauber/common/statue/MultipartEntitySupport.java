@@ -201,6 +201,7 @@ public final class MultipartEntitySupport {
             if (candidate instanceof EntityLivingBase owner) {
                 NBTTagCompound state = FrozenEntityState.validState(owner);
                 if (state != null) {
+                    StatueBuoyancy.tick(owner, state);
                     FrozenEntityState.lock(owner, state);
                 }
             }
@@ -244,6 +245,17 @@ public final class MultipartEntitySupport {
                         .removeTag(PART_STATE_TAG);
                 }
             }
+        }
+    }
+
+    static void translateCapturedParts(EntityLivingBase owner, double dy) {
+        for (Entity part : ownedParts(owner)) {
+            if (!part.getEntityData()
+                .hasKey(PART_STATE_TAG)) continue;
+            NBTTagCompound state = part.getEntityData()
+                .getCompoundTag(PART_STATE_TAG);
+            state.setDouble(Y_TAG, state.getDouble(Y_TAG) + dy);
+            lockPart(part, state);
         }
     }
 

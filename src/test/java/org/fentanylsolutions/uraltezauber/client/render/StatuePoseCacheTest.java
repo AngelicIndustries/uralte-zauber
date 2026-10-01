@@ -151,6 +151,19 @@ public class StatuePoseCacheTest {
         assertEquals(2, live.clearCalls);
     }
 
+    @Test
+    public void driftingStatueKeepsItsVisualFacingButAcceptsAuthoritativeHeight() {
+        TestWorld world = new TestWorld();
+        TestZombie mob = new TestZombie(world);
+        StatuePose first = new StatuePose(0, 64, 0, 35, -10, 42, 30);
+        StatuePose held = StatuePoseCache.hold(mob, first);
+        StatuePose drift = StatuePoseCache.hold(mob, new StatuePose(0, 64.05, 0, 90, 30, 100, 110));
+        assertEquals(64.05, drift.y(), 0);
+        assertEquals(held.yaw(), drift.yaw(), 0);
+        assertEquals(held.headYaw(), drift.headYaw(), 0);
+        assertEquals(held.bodyYaw(), drift.bodyYaw(), 0);
+    }
+
     private static final class TestZombie extends EntityZombie implements FrozenEntityInterpolationAccess {
 
         private int clearCalls;

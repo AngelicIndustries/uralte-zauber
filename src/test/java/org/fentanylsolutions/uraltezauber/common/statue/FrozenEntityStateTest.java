@@ -7,6 +7,7 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import net.minecraft.entity.monster.EntityZombie;
+import net.minecraft.entity.passive.EntityChicken;
 import net.minecraft.entity.passive.EntitySquid;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
@@ -96,6 +97,35 @@ public class FrozenEntityStateTest {
     }
 
     @Test
+    public void stoneAnchorMigrationKeepsPoseCollisionAndWeatherTimersWithoutBlocks() {
+        EntityZombie zombie = new EntityZombie((World) null);
+        FrozenEntityState.applyClient(zombie, STONE_SNAPSHOT);
+        NBTTagCompound state = FrozenEntityState.validState(zombie);
+        state.removeTag("entityOnly");
+        state.setInteger("anchorParts", 2);
+        state.setInteger("anchorX", 12);
+        state.setInteger("anchorY", 64);
+        state.setInteger("anchorZ", -9);
+
+        FrozenEntityState.detachStoneAnchor(zombie, 600, 800);
+
+        assertTrue(FrozenEntityState.isPetrified(zombie));
+        assertSame(zombie.boundingBox, FrozenEntityState.solidCollisionBox(zombie));
+        assertEquals(
+            STONE_SNAPSHOT.pose(),
+            FrozenEntityState.snapshot(zombie)
+                .pose());
+        assertFalse(state.hasKey("anchorParts"));
+        assertFalse(state.hasKey("anchorY"));
+        assertEquals(600, state.getLong("minimumReleaseAt"));
+        assertEquals(800, state.getLong("nextWeatherCheckAt"));
+        assertEquals(
+            5,
+            FrozenEntityState.snapshot(zombie)
+                .hitsRemaining());
+    }
+
+    @Test
     public void petrifiedStateReleasesTheOriginalEntityInsteadOfReconstructingIt() {
         EntityZombie zombie = new EntityZombie((World) null);
         FrozenEntityState.applyClient(zombie, STONE_SNAPSHOT);
@@ -159,6 +189,26 @@ public class FrozenEntityStateTest {
         assertFalse(
             data.getCompoundTag("ForgeData")
                 .hasKey("uraltezauber:statue_stasis"));
+    }
+
+    @Test
+    public void chickenWingInterpolationIsPinnedForBothStatueMaterials() {
+        for (FrozenEntityState.Snapshot snapshot : new FrozenEntityState.Snapshot[] { SNAPSHOT, STONE_SNAPSHOT }) {
+            EntityChicken chicken = new EntityChicken((World) null);
+            chicken.field_70886_e = 2.4F;
+            chicken.destPos = .85F;
+            chicken.field_70888_h = .9F;
+            chicken.field_70884_g = .2F;
+            chicken.field_70889_i = .7F;
+
+            FrozenEntityState.applyClient(chicken, snapshot);
+
+            assertEquals(2.4F, chicken.field_70886_e, 0);
+            assertEquals(.85F, chicken.destPos, 0);
+            assertEquals(chicken.field_70886_e, chicken.field_70888_h, 0);
+            assertEquals(chicken.destPos, chicken.field_70884_g, 0);
+            assertEquals(.7F, chicken.field_70889_i, 0); // Resume the native wing motion when thawed.
+        }
     }
 
     @Test

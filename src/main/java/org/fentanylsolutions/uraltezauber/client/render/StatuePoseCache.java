@@ -103,6 +103,18 @@ public final class StatuePoseCache {
         WorldPoses poses = WORLD_POSES.computeIfAbsent(entity.worldObj, ignored -> new WorldPoses());
         StatuePose held = poses.heldStatues.get(entity.getUniqueID());
         if (held != null) {
+            // Buoyancy moves the authoritative anchor without changing the captured visual facing/animation.
+            if (held.y() != authoritative.y()) {
+                held = new StatuePose(
+                    held.x(),
+                    authoritative.y(),
+                    held.z(),
+                    held.yaw(),
+                    held.pitch(),
+                    held.headYaw(),
+                    held.bodyYaw());
+                poses.heldStatues.put(entity.getUniqueID(), held);
+            }
             return held;
         }
         StatuePose resolved = resolveHeldPose(recentPose(poses, entity.getEntityId()), authoritative);

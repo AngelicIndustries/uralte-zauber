@@ -19,7 +19,7 @@ import org.fentanylsolutions.uraltezauber.common.block.ModBlocks;
 import org.fentanylsolutions.uraltezauber.common.statue.FrozenEntityState;
 import org.fentanylsolutions.uraltezauber.common.statue.StatuePose;
 
-/** Invisible collision and lifecycle anchor for one segment of a live petrified entity. */
+/** Legacy statue-block data retained solely to migrate old saves into live, entity-only statues. */
 public final class TileEntityPetrifiedStatue extends TileEntity {
 
     private static final int DATA_VERSION = 2;
@@ -78,6 +78,32 @@ public final class TileEntityPetrifiedStatue extends TileEntity {
 
     public boolean isInitialized() {
         return initialized;
+    }
+
+    /** Retires only this entity's old invisible column, without releasing or recreating the mob. */
+    public void detachForEntity(net.minecraft.entity.EntityLivingBase entity) {
+        if (!initialized || worldObj == null
+            || worldObj.isRemote
+            || !entity.getUniqueID()
+                .equals(entityUuid)
+            || !FrozenEntityState.isPetrifiedAt(entity, xCoord, rootY, zCoord)) return;
+        RemovalKey key = new RemovalKey(worldObj, xCoord, rootY, zCoord);
+        if (!ACTIVE_REMOVALS.add(key)) return;
+        try {
+            FrozenEntityState.detachStoneAnchor(entity, minimumReleaseAt, nextWeatherCheckAt);
+            for (int segment = parts - 1; segment >= 0; segment--) {
+                int y = rootY + segment;
+                if (worldObj.getBlock(xCoord, y, zCoord) == ModBlocks.PETRIFIED_STONE
+                    && worldObj.getTileEntity(xCoord, y, zCoord) instanceof TileEntityPetrifiedStatue tile
+                    && entityUuid.equals(tile.entityUuid)
+                    && tile.rootY == rootY) {
+                    // Ordinary neighbor updates let surrounding water refill the vacated cells.
+                    worldObj.setBlockToAir(xCoord, y, zCoord);
+                }
+            }
+        } finally {
+            ACTIVE_REMOVALS.remove(key);
+        }
     }
 
     public int getPart() {
@@ -148,10 +174,14 @@ public final class TileEntityPetrifiedStatue extends TileEntity {
         EntityLiving liveEntity = findCapturedEntity();
         if (legacyEntityData != null) {
             if (liveEntity == null) {
-                restoreLegacyEntity(true);
+                liveEntity = restoreLegacyEntity(true);
             } else {
                 clearLegacyEntityFromSegments();
             }
+        }
+        if (liveEntity != null) {
+            detachForEntity(liveEntity);
+            return;
         }
         if (now < minimumReleaseAt || now < nextWeatherCheckAt) {
             return;
@@ -215,7 +245,7 @@ public final class TileEntityPetrifiedStatue extends TileEntity {
         return new float[] { minimumX, 0, minimumZ, maximumX, maximumY, maximumZ };
     }
 
-    static boolean shouldCrumble(int light, int randomRoll) {
+    public static boolean shouldCrumble(int light, int randomRoll) {
         return light < randomRoll - 3;
     }
 

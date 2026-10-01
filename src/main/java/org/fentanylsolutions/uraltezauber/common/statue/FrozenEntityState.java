@@ -3,6 +3,7 @@ package org.fentanylsolutions.uraltezauber.common.statue;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.boss.IBossDisplayData;
+import net.minecraft.entity.passive.EntityChicken;
 import net.minecraft.entity.passive.EntitySquid;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -11,12 +12,12 @@ import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.AxisAlignedBB;
 
 import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
-import org.fentanylsolutions.uraltezauber.common.block.ModBlocks;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.damage.SpellDamage;
 import org.fentanylsolutions.uraltezauber.common.effect.ModPotions;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
+import org.fentanylsolutions.uraltezauber.common.tile.TileEntityPetrifiedStatue;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 
 import com.github.bsideup.jabel.Desugar;
@@ -42,6 +43,8 @@ public final class FrozenEntityState {
     private static final String ANCHOR_Z_TAG = "anchorZ";
     private static final String ANCHOR_PARTS_TAG = "anchorParts";
     private static final int SEVERE_FROST_AMPLIFIER = 1;
+    private static final int STONE_BREAK_HITS = 5;
+    private static final String ENTITY_ONLY_TAG = "entityOnly";
 
     public static boolean freeze(EntityLivingBase entity, int lifetimeTicks) {
         if (!canEnterStasis(entity) || lifetimeTicks <= 0) {
@@ -64,6 +67,19 @@ public final class FrozenEntityState {
         return true;
     }
 
+    public static boolean petrify(EntityLivingBase entity, StatuePose pose, int minimumDurationTicks) {
+        if (!canEnterStasis(entity) || pose == null || !pose.isFinite() || minimumDurationTicks <= 0) return false;
+        NBTTagCompound state = createState(entity, StatueMaterial.STONE, pose);
+        long now = entity.worldObj.getTotalWorldTime();
+        configureEntityStone(
+            state,
+            saturatedAdd(now, minimumDurationTicks),
+            saturatedAdd(now, (long) (minimumDurationTicks / 200 + 1) * 200));
+        enterStasis(entity, state);
+        return true;
+    }
+
+    /** Legacy block-statue loading only. New casts never create or depend on blocks. */
     public static boolean petrify(EntityLivingBase entity, StatuePose pose, int anchorX, int anchorY, int anchorZ,
         int anchorParts) {
         if (!canEnterStasis(entity) || pose == null || !pose.isFinite() || anchorParts < 1 || anchorParts > 3) {
@@ -98,7 +114,8 @@ public final class FrozenEntityState {
 
     public static boolean isPetrifiedAt(EntityLivingBase entity, int anchorX, int anchorY, int anchorZ) {
         NBTTagCompound state = validState(entity);
-        return material(state) == StatueMaterial.STONE && state.getInteger(ANCHOR_X_TAG) == anchorX
+        return material(state) == StatueMaterial.STONE && state.getInteger(ANCHOR_PARTS_TAG) > 0
+            && state.getInteger(ANCHOR_X_TAG) == anchorX
             && state.getInteger(ANCHOR_Y_TAG) == anchorY
             && state.getInteger(ANCHOR_Z_TAG) == anchorZ;
     }
@@ -129,7 +146,7 @@ public final class FrozenEntityState {
             valid &= state.getLong(EXPIRES_AT_TAG) > 0 && state.getInteger(HITS_TAG) > 0;
         } else if (material == StatueMaterial.STONE) {
             int parts = state.getInteger(ANCHOR_PARTS_TAG);
-            valid &= parts >= 1 && parts <= 3;
+            valid &= state.getBoolean(ENTITY_ONLY_TAG) || parts >= 1 && parts <= 3;
         }
         if (!valid) {
             data.removeTag(ROOT_TAG);
@@ -156,7 +173,16 @@ public final class FrozenEntityState {
         }
         StatuePose.readFrom(state)
             .applyTo(entity);
+        if (state.hasKey("driftPreviousY") && (!entity.worldObj.isRemote
+            || entity.worldObj.getTotalWorldTime() <= state.getLong("driftReceivedAt") + 1)) {
+            entity.prevPosY = entity.lastTickPosY = state.getDouble("driftPreviousY");
+        }
         entity.ticksExisted = state.getInteger(ANIMATION_TICKS_TAG);
+        if (entity instanceof EntityChicken chicken) {
+            // AI ticks are stopped, but RenderChicken otherwise replays the last wing stroke every partial-tick cycle.
+            chicken.field_70888_h = chicken.field_70886_e;
+            chicken.field_70884_g = chicken.destPos;
+        }
         if (entity instanceof EntitySquid squid) {
             squid.prevSquidPitch = squid.squidPitch;
             squid.prevSquidYaw = squid.squidYaw;
@@ -175,8 +201,25 @@ public final class FrozenEntityState {
             return;
         }
         if (material(state) == StatueMaterial.STONE) {
-            if (!hasPetrifiedAnchor(entity, state)) {
-                thaw(entity, false);
+            if (!state.getBoolean(ENTITY_ONLY_TAG)) {
+                int x = state.getInteger(ANCHOR_X_TAG), y = state.getInteger(ANCHOR_Y_TAG),
+                    z = state.getInteger(ANCHOR_Z_TAG);
+                if (entity.worldObj.getTileEntity(x, y, z) instanceof TileEntityPetrifiedStatue tile) {
+                    tile.detachForEntity(entity);
+                } else {
+                    thaw(entity, false);
+                }
+                return;
+            }
+            long now = entity.worldObj.getTotalWorldTime();
+            if (now >= state.getLong("minimumReleaseAt") && now >= state.getLong("nextWeatherCheckAt")) {
+                state.setLong("nextWeatherCheckAt", saturatedAdd(now, 200));
+                int light = entity.worldObj.getBlockLightValue(
+                    net.minecraft.util.MathHelper.floor_double(entity.posX),
+                    net.minecraft.util.MathHelper.floor_double(entity.posY),
+                    net.minecraft.util.MathHelper.floor_double(entity.posZ));
+                if (TileEntityPetrifiedStatue.shouldCrumble(light, entity.worldObj.rand.nextInt(12)))
+                    thaw(entity, true);
             }
             return;
         }
@@ -204,20 +247,39 @@ public final class FrozenEntityState {
         }
     }
 
-    /** Counts an entity-caused blow against an ice statue. All statue materials remain invulnerable. */
+    public static void detachStoneAnchor(EntityLivingBase entity, long minimumReleaseAt, long nextWeatherCheckAt) {
+        NBTTagCompound state = validState(entity);
+        if (material(state) != StatueMaterial.STONE) return;
+        configureEntityStone(state, minimumReleaseAt, nextWeatherCheckAt);
+        if (entity.worldObj != null && !entity.worldObj.isRemote) UralteZauberNetwork.syncFrozenEntity(entity);
+    }
+
+    private static void configureEntityStone(NBTTagCompound state, long minimumReleaseAt, long nextWeatherCheckAt) {
+        state.setBoolean(ENTITY_ONLY_TAG, true);
+        state.setInteger(HITS_TAG, STONE_BREAK_HITS);
+        state.setLong("minimumReleaseAt", minimumReleaseAt);
+        state.setLong("nextWeatherCheckAt", nextWeatherCheckAt);
+        state.removeTag(ANCHOR_X_TAG);
+        state.removeTag(ANCHOR_Y_TAG);
+        state.removeTag(ANCHOR_Z_TAG);
+        state.removeTag(ANCHOR_PARTS_TAG);
+    }
+
+    /** Counts an entity-caused blow against a statue. The preserved mob remains invulnerable. */
     public static void hit(EntityLivingBase entity) {
         hit(entity, entity);
     }
 
-    /** Counts a blow landing on an ice-statue owner or one of its multipart hitboxes. */
+    /** Counts a blow landing on a statue owner or one of its multipart hitboxes. */
     public static void hit(EntityLivingBase entity, Entity impactTarget) {
         if (entity == null || entity.worldObj == null || entity.worldObj.isRemote) {
             return;
         }
         NBTTagCompound state = validState(entity);
-        if (material(state) != StatueMaterial.ICE) {
+        if (state == null) {
             return;
         }
+        if (material(state) == StatueMaterial.STONE && !state.getBoolean(ENTITY_ONLY_TAG)) return;
         int remaining = state.getInteger(HITS_TAG) - 1;
         if (remaining <= 0) {
             thaw(entity, true);
@@ -229,6 +291,10 @@ public final class FrozenEntityState {
     }
 
     private static void emitChipFeedback(EntityLivingBase owner, Entity anchor) {
+        if (isPetrified(owner)) {
+            owner.worldObj.playSoundEffect(anchor.posX, anchor.posY, anchor.posZ, "dig.stone", .7F, 1);
+            return;
+        }
         owner.worldObj.playSoundEffect(
             anchor.posX,
             anchor.posY + anchor.height * 0.5,
@@ -277,6 +343,13 @@ public final class FrozenEntityState {
                     1.5F,
                     0.9F + entity.worldObj.rand.nextFloat() * 0.2F);
                 UralteZauberNetwork.sendSpellEntityEffect(SpellIds.ICE_STATUE, entity);
+            } else if (shattered && releasedMaterial == StatueMaterial.STONE) {
+                entity.worldObj.playAuxSFX(
+                    2001,
+                    net.minecraft.util.MathHelper.floor_double(entity.posX),
+                    net.minecraft.util.MathHelper.floor_double(entity.posY + entity.height * .5),
+                    net.minecraft.util.MathHelper.floor_double(entity.posZ),
+                    net.minecraft.block.Block.getIdFromBlock(net.minecraft.init.Blocks.stone));
             }
         }
     }
@@ -303,6 +376,7 @@ public final class FrozenEntityState {
         }
         FrozenEntityDiagnostics.logState("CLIENT_FREEZE_PACKET_BEFORE", entity, snapshot);
         NBTTagCompound previousState = validState(entity);
+        double previousY = entity.posY;
         int animationTicks = previousState == null ? entity.ticksExisted
             : previousState.getInteger(ANIMATION_TICKS_TAG);
         NBTTagCompound state = new NBTTagCompound();
@@ -315,11 +389,15 @@ public final class FrozenEntityState {
         state.setInteger(HITS_TAG, snapshot.hitsRemaining());
         state.setInteger(DIMENSION_TAG, snapshot.dimension());
         if (snapshot.material() == StatueMaterial.STONE) {
-            state.setInteger(ANCHOR_PARTS_TAG, 1);
+            state.setBoolean(ENTITY_ONLY_TAG, true);
         }
         snapshot.pose()
             .writeTo(state);
         state.setInteger(ANIMATION_TICKS_TAG, animationTicks);
+        if (previousState != null && entity.worldObj != null && Math.abs(snapshot.y() - previousY) < 1) {
+            state.setDouble("driftPreviousY", previousY);
+            state.setLong("driftReceivedAt", entity.worldObj.getTotalWorldTime());
+        }
         clearState(entity);
         entity.getEntityData()
             .setTag(ROOT_TAG, state);
@@ -368,21 +446,6 @@ public final class FrozenEntityState {
         return state == null ? StatueMaterial.NONE : StatueMaterial.fromNetworkId(state.getInteger(MATERIAL_TAG));
     }
 
-    private static boolean hasPetrifiedAnchor(EntityLivingBase entity, NBTTagCompound state) {
-        int x = state.getInteger(ANCHOR_X_TAG);
-        int rootY = state.getInteger(ANCHOR_Y_TAG);
-        int z = state.getInteger(ANCHOR_Z_TAG);
-        int parts = state.getInteger(ANCHOR_PARTS_TAG);
-        for (int part = 0; part < parts; part++) {
-            int y = rootY + part;
-            if (!entity.worldObj.blockExists(x, y, z)
-                || entity.worldObj.getBlock(x, y, z) != ModBlocks.PETRIFIED_STONE) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     private static void migrateLegacyIceState(NBTTagCompound data) {
         if (data.hasKey(ROOT_TAG, 10) || !data.hasKey(LEGACY_ICE_ROOT_TAG, 10)) {
             return;
@@ -405,7 +468,7 @@ public final class FrozenEntityState {
             .removeTag(LEGACY_ICE_ROOT_TAG);
     }
 
-    private static long saturatedAdd(long value, int amount) {
+    private static long saturatedAdd(long value, long amount) {
         return value > Long.MAX_VALUE - amount ? Long.MAX_VALUE : value + amount;
     }
 
