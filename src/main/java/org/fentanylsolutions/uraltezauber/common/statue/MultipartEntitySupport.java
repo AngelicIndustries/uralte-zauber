@@ -202,7 +202,9 @@ public final class MultipartEntitySupport {
                 NBTTagCompound state = FrozenEntityState.validState(owner);
                 if (state != null) {
                     StatueBuoyancy.tick(owner, state);
-                    FrozenEntityState.lock(owner, state);
+                    // A damaging landing may have released/killed the original mob during the physics step.
+                    state = FrozenEntityState.validState(owner);
+                    if (state != null) FrozenEntityState.lock(owner, state);
                 }
             }
         }

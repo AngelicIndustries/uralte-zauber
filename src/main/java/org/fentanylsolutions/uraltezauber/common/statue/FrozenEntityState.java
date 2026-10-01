@@ -394,7 +394,8 @@ public final class FrozenEntityState {
         snapshot.pose()
             .writeTo(state);
         state.setInteger(ANIMATION_TICKS_TAG, animationTicks);
-        if (previousState != null && entity.worldObj != null && Math.abs(snapshot.y() - previousY) < 1) {
+        // Also interpolate airborne statues: vanilla terminal velocity approaches four blocks per tick.
+        if (previousState != null && entity.worldObj != null && Math.abs(snapshot.y() - previousY) < 4.5) {
             state.setDouble("driftPreviousY", previousY);
             state.setLong("driftReceivedAt", entity.worldObj.getTotalWorldTime());
         }
@@ -421,6 +422,8 @@ public final class FrozenEntityState {
         state.setInteger(DIMENSION_TAG, entity.worldObj.provider.dimensionId);
         pose.writeTo(state);
         state.setInteger(ANIMATION_TICKS_TAG, entity.ticksExisted);
+        state.setDouble("floatVelocity", Math.min(0, entity.motionY));
+        state.setFloat("statueFallDistance", entity.fallDistance);
         return state;
     }
 

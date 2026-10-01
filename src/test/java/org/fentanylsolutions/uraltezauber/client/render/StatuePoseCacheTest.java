@@ -164,6 +164,34 @@ public class StatuePoseCacheTest {
         assertEquals(held.bodyYaw(), drift.bodyYaw(), 0);
     }
 
+    @Test
+    public void statueAnimationPartialIsHeldForBipedsCreepersHorsesAndChickensButNotTheirPosition() {
+        TestWorld world = new TestWorld();
+        for (StatueMaterial material : new StatueMaterial[] { StatueMaterial.ICE, StatueMaterial.STONE }) {
+            for (net.minecraft.entity.EntityLivingBase mob : new net.minecraft.entity.EntityLivingBase[] {
+                new net.minecraft.entity.monster.EntitySkeleton(world),
+                new net.minecraft.entity.monster.EntityCreeper(world),
+                new net.minecraft.entity.passive.EntityHorse(world),
+                new net.minecraft.entity.passive.EntityChicken(world) }) {
+                mob.setPosition(0, 70, 0);
+                mob.limbSwing = 7;
+                mob.prevLimbSwingAmount = .2F;
+                mob.limbSwingAmount = .8F;
+                StatuePoseCache.capture(mob, 0, 70, 0, 0, .35F);
+                FrozenEntityState
+                    .applyClient(mob, new FrozenEntityState.Snapshot(material, 1000, 3, 0, StatuePose.capture(mob)));
+                for (float frame : new float[] { 0, .4F, .99F, .1F }) {
+                    assertEquals(.35F, StatuePoseCache.animationPartial(mob, frame), 0);
+                }
+                StatuePoseCache.hold(mob, new StatuePose(0, 65, 0, 0, 0, 0, 0));
+                assertEquals(.35F, StatuePoseCache.animationPartial(mob, .8F), 0);
+                FrozenEntityState.applyClient(mob, FrozenEntityState.Snapshot.THAWED);
+                StatuePoseCache.release(mob);
+                assertEquals(.8F, StatuePoseCache.animationPartial(mob, .8F), 0);
+            }
+        }
+    }
+
     private static final class TestZombie extends EntityZombie implements FrozenEntityInterpolationAccess {
 
         private int clearCalls;

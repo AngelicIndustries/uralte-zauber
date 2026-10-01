@@ -6,15 +6,18 @@ import net.minecraft.nbt.NBTTagCompound;
 import org.fentanylsolutions.uraltezauber.common.effect.MaterialBuoyancy;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 
-/** Frozen animation, not frozen physics: ice bobs at its waterline and stone settles on the bottom. */
+/** Shared statue physics: ordinary gravity in air, buoyancy in water, and collision-aware landing damage. */
 public final class StatueBuoyancy {
 
     static void tick(EntityLivingBase entity, NBTTagCompound state) {
         if (entity.worldObj.isRemote || state.getInteger("anchorParts") > 0) return;
         StatuePose before = StatuePose.readFrom(state);
+        before.applyTo(entity);
         double surface = MaterialBuoyancy.waterline(entity);
-        double dy = 0;
-        if (Double.isFinite(surface)) {
+        boolean inWater = Double.isFinite(surface);
+        double dy;
+        if (inWater) {
+            state.setFloat("statueFallDistance", 0);
             if (FrozenEntityState.isPetrified(entity)) {
                 dy = -.055;
             } else {
@@ -22,11 +25,9 @@ public final class StatueBuoyancy {
                 double error = surface + bob - (entity.boundingBox.minY + entity.height * .72);
                 dy = state.getDouble("floatVelocity") * .65 + MaterialBuoyancy.floatingVelocity(error) * .35;
             }
-        } else if (state.getBoolean("waterborne")) {
-            // If water drains away, a formerly floating statue should settle back onto solid ground.
-            dy = Math.max(-.3, state.getDouble("floatVelocity") - .04);
+        } else {
+            dy = gravityVelocity(state.getDouble("floatVelocity"));
         }
-        if (Double.isFinite(surface)) state.setBoolean("waterborne", true);
         boolean wasMoving = state.getDouble("driftPreviousY") != before.y() && state.hasKey("driftPreviousY");
         state.setDouble("driftPreviousY", before.y());
         if (dy != 0) {
@@ -57,6 +58,22 @@ public final class StatueBuoyancy {
             StatuePose.readFrom(state)
                 .y() - before.y())
             > 1e-7 || wasMoving) UralteZauberNetwork.syncFrozenEntity(entity);
+        entity.fallDistance = 0; // Held poses reset vanilla's accumulator; retain it in the shared persistent state.
+        if (!inWater) {
+            // Entering water cushions a fall even if a fast step crosses the waterline this tick.
+            if (Double.isFinite(MaterialBuoyancy.waterline(entity))) {
+                state.setFloat("statueFallDistance", 0);
+            } else {
+                float distance = state.getFloat("statueFallDistance") + (float) Math.max(0, before.y() - entity.posY);
+                state.setFloat("statueFallDistance", entity.onGround ? 0 : distance);
+                if (entity.onGround) StatueFall.land(entity, distance);
+            }
+        }
+    }
+
+    static double gravityVelocity(double previous) {
+        // Vanilla living-entity gravity and vertical drag, not the former slow water-drain settle.
+        return (previous - .08) * .98;
     }
 
     /** Slow, distinct bobbing for each statue; the movement controller smooths the 24 cm peak-to-peak target. */

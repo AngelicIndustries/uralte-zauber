@@ -68,6 +68,8 @@ public abstract class MixinRendererLivingEntity {
     @WrapMethod(method = "doRender(Lnet/minecraft/entity/EntityLivingBase;DDDFF)V")
     private void uraltezauber$keepDissolvingBodyUpright(EntityLivingBase entity, double x, double y, double z,
         float yaw, float partial, Operation<Void> original) {
+        if (org.fentanylsolutions.uraltezauber.client.render.StatueShatterVisual.hidden(entity)) return;
+        partial = StatuePoseCache.animationPartial(entity, partial);
         var mirage = org.fentanylsolutions.uraltezauber.client.render.MirageDisplacement.of(entity, partial);
         if (mirage != null) {
             x += mirage.x();

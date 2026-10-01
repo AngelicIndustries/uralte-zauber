@@ -7,6 +7,10 @@ import org.fentanylsolutions.uraltezauber.UralteZauber;
 /** Internal network effect IDs which are not castable spell registry entries. */
 public final class SpellEffectIds {
 
+    public static final ResourceLocation STATUE_SHATTERED = new ResourceLocation(
+        UralteZauber.MODID,
+        "statue_shattered");
+
     public static final ResourceLocation RESURRECTION_WAIT = new ResourceLocation(
         UralteZauber.MODID,
         "resurrection_wait");

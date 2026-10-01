@@ -44,6 +44,7 @@ public final class StatuePoseCache {
             }
         }
         StatuePose released = poses.heldStatues.remove(entity.getUniqueID());
+        poses.heldAnimationPartial.remove(entity.getUniqueID());
         float visibleYaw = entityYaw;
         if (released != null) {
             UralteZauber.debug(
@@ -58,12 +59,37 @@ public final class StatuePoseCache {
             poses.thawRenderFrames.put(entityId, 8);
         }
         long now = System.nanoTime();
-        poses.recent.put(entityId, new TimedPose(interpolate(entity, x, y, z, visibleYaw, partialTicks), now));
+        poses.recent.put(
+            entityId,
+            new TimedPose(
+                interpolate(entity, x, y, z, visibleYaw, partialTicks),
+                now,
+                MathHelper.clamp_float(partialTicks, 0, 1)));
         if (++poses.capturesSincePrune >= 256) {
             poses.recent.values()
                 .removeIf(timed -> now - timed.capturedAtNanos() > RECENT_POSE_NANOS);
             poses.capturesSincePrune = 0;
         }
+    }
+
+    /**
+     * Freeze the whole living-model animation clock, not just individual species' interpolation fields.
+     * Render coordinates have already been interpolated by RenderManager and remain free to fall/bob.
+     */
+    public static synchronized float animationPartial(EntityLivingBase entity, float current) {
+        EntityLivingBase owner = org.fentanylsolutions.uraltezauber.common.statue.MultipartEntitySupport
+            .resolveLivingOwner(entity);
+        if (owner == null || owner.worldObj == null || !FrozenEntityState.isFrozen(owner)) return current;
+        WorldPoses poses = WORLD_POSES.computeIfAbsent(owner.worldObj, ignored -> new WorldPoses());
+        Float held = poses.heldAnimationPartial.get(owner.getUniqueID());
+        if (held == null) {
+            TimedPose recent = poses.recent.get(owner.getEntityId());
+            held = recent != null && System.nanoTime() - recent.capturedAtNanos() <= RECENT_POSE_NANOS
+                ? recent.partialTicks()
+                : 0;
+            poses.heldAnimationPartial.put(owner.getUniqueID(), held);
+        }
+        return held;
     }
 
     /** Updates every live statue material through one held-pose lifecycle. */
@@ -132,6 +158,7 @@ public final class StatuePoseCache {
         }
         int entityId = entity.getEntityId();
         StatuePose held = poses.heldStatues.remove(entity.getUniqueID());
+        poses.heldAnimationPartial.remove(entity.getUniqueID());
         if (held == null) {
             return;
         }
@@ -213,12 +240,13 @@ public final class StatuePoseCache {
     }
 
     @Desugar
-    private record TimedPose(StatuePose pose, long capturedAtNanos) {}
+    private record TimedPose(StatuePose pose, long capturedAtNanos, float partialTicks) {}
 
     private static final class WorldPoses {
 
         private final Map<Integer, TimedPose> recent = new HashMap<>();
         private final Map<UUID, StatuePose> heldStatues = new HashMap<>();
+        private final Map<UUID, Float> heldAnimationPartial = new HashMap<>();
         private final Map<Integer, Integer> thawRenderFrames = new HashMap<>();
         private int capturesSincePrune;
     }
