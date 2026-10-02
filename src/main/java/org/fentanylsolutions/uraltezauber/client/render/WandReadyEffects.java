@@ -32,6 +32,7 @@ import org.fentanylsolutions.uraltezauber.client.particle.ReadySpellParticles.Pa
 import org.fentanylsolutions.uraltezauber.client.render.WandHelixTuning.Profile;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
+import org.fentanylsolutions.uraltezauber.common.item.WizardArmourEventHandler;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.config.ClientConfig;
 import org.fentanylsolutions.uraltezauber.config.ClientConfig.LightningReadyEffectMode;
@@ -1233,7 +1234,10 @@ public final class WandReadyEffects {
             return new ReadySpellState(definition, 1);
         }
 
-        ResolvedSpellProfile resolved = ResolvedSpellProfile.resolve(definition, wand.getSpellModifiers(stack));
+        ResolvedSpellProfile resolved = ResolvedSpellProfile.resolve(
+            definition,
+            wand.getSpellModifiers(stack)
+                .combine(WizardArmourEventHandler.modifiersFor(player, definition.getElement())));
         int remainingCooldown = WandData.getCooldown(stack, slotCount, selectedSlot);
         int maximumCooldown = WandData.getMaximumCooldown(stack, slotCount, selectedSlot);
         double cooldownReadiness = 1;

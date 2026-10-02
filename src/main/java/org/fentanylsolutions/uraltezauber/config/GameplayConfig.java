@@ -397,6 +397,11 @@ public final class GameplayConfig {
     @Config.RangeInt(min = 1, max = 5)
     public static int baseWandSpellSlots = 5;
 
+    @Config.Comment("Mana-cost reduction per charged, worn wizard armour piece matching the spell element. Pieces add together; 0.1 gives 40% for a full set. Equipment is checked when a cast starts.")
+    @Config.DefaultDouble(0.1)
+    @Config.RangeDouble(min = 0, max = 0.25)
+    public static double wizardArmourCostReduction = 0.1;
+
     @Config.Comment("Maximum total special upgrades on a novice wand before elemental affinity bonuses.")
     @Config.DefaultInt(3)
     @Config.RangeInt(min = 0, max = 64)

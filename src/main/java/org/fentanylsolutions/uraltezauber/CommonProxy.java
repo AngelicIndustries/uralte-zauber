@@ -70,6 +70,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.SpellWitherSkullExplosio
 import org.fentanylsolutions.uraltezauber.common.entity.VanillaFireballReplacement;
 import org.fentanylsolutions.uraltezauber.common.item.ConjuredItemEventHandler;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
+import org.fentanylsolutions.uraltezauber.common.item.WizardArmourEventHandler;
 import org.fentanylsolutions.uraltezauber.common.metamorphosis.BuiltInMetamorphoses;
 import org.fentanylsolutions.uraltezauber.common.minion.SummonedCreatureEventHandler;
 import org.fentanylsolutions.uraltezauber.common.network.PacketPlayerSpellData;
@@ -223,6 +224,7 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(DecayEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(SoulbindingEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(WandUpgradeEventHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(WizardArmourEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(CrystalFlowerBonemealHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(VanillaFireballReplacement.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FrozenEntityEventHandler.INSTANCE);

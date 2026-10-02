@@ -58,6 +58,8 @@ public final class ModItems {
     public static final ItemWizardArmour WIZARD_ROBE = new ItemWizardArmour(1, "robe");
     public static final ItemWizardArmour WIZARD_LEGGINGS = new ItemWizardArmour(2, "leggings");
     public static final ItemWizardArmour WIZARD_BOOTS = new ItemWizardArmour(3, "boots");
+    private static final String[] WIZARD_ARMOUR_NAMES = { "hat", "robe", "leggings", "boots" };
+    private static final Map<SpellElement, ItemWizardArmour[]> ELEMENTAL_ARMOUR = createElementalArmour();
     public static final ItemFirebomb FIREBOMB = new ItemFirebomb();
     public static final ItemPoisonBomb POISON_BOMB = new ItemPoisonBomb();
     public static final ItemSparkBomb SPARK_BOMB = new ItemSparkBomb();
@@ -128,6 +130,7 @@ public final class ModItems {
         GameRegistry.registerItem(WIZARD_ROBE, "wizard_robe");
         GameRegistry.registerItem(WIZARD_LEGGINGS, "wizard_leggings");
         GameRegistry.registerItem(WIZARD_BOOTS, "wizard_boots");
+        registerElementalArmour();
         GameRegistry.registerItem(FIREBOMB, "firebomb");
         GameRegistry.registerItem(POISON_BOMB, "poison_bomb");
         GameRegistry.registerItem(SPARK_BOMB, "spark_bomb");
@@ -184,6 +187,46 @@ public final class ModItems {
                         getWand(tier, element),
                         tier.getSerializedName() + "_" + element.getSerializedName() + "_wand");
                 }
+            }
+        }
+    }
+
+    /** Armour slots use ItemArmor's head/chest/legs/feet order (0..3). */
+    public static ItemWizardArmour getWizardArmour(int slot, SpellElement element) {
+        if (slot < 0 || slot >= 4) throw new IllegalArgumentException("Armour slot must be between 0 and 3");
+        if (element == null || element == SpellElement.MAGIC) {
+            return switch (slot) {
+                case 0 -> WIZARD_HAT;
+                case 1 -> WIZARD_ROBE;
+                case 2 -> WIZARD_LEGGINGS;
+                default -> WIZARD_BOOTS;
+            };
+        }
+        return ELEMENTAL_ARMOUR.get(element)[slot];
+    }
+
+    private static Map<SpellElement, ItemWizardArmour[]> createElementalArmour() {
+        Map<SpellElement, ItemWizardArmour[]> armour = new EnumMap<>(SpellElement.class);
+        for (SpellElement element : SpellElement.values()) {
+            if (element == SpellElement.MAGIC) continue;
+            ItemWizardArmour[] set = new ItemWizardArmour[4];
+            for (int slot = 0; slot < set.length; slot++) {
+                set[slot] = new ItemWizardArmour(slot, WIZARD_ARMOUR_NAMES[slot], element);
+            }
+            armour.put(element, set);
+        }
+        return armour;
+    }
+
+    private static void registerElementalArmour() {
+        for (Map.Entry<SpellElement, ItemWizardArmour[]> entry : ELEMENTAL_ARMOUR.entrySet()) {
+            for (int slot = 0; slot < 4; slot++) {
+                GameRegistry.registerItem(
+                    entry.getValue()[slot],
+                    "wizard_" + WIZARD_ARMOUR_NAMES[slot]
+                        + "_"
+                        + entry.getKey()
+                            .getSerializedName());
             }
         }
     }
