@@ -1,4 +1,5 @@
 {
+  "block.imbuement_altar.imbue": { "category": "block", "sounds": ["uraltezauber:imbue"] },
   "spell.resurrection": {"category": "player", "sounds": ["uraltezauber:buff_large"]},
   "spell.slow_time": { "category": "player", "sounds": ["uraltezauber:slow_time_start"] },
   "spell.speed_time.start": { "category": "player", "sounds": ["uraltezauber:speed_time_start"] },

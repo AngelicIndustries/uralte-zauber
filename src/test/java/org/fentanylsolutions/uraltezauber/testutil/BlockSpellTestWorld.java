@@ -157,6 +157,11 @@ public final class BlockSpellTestWorld extends World {
     public void markBlockForUpdate(int x, int y, int z) {}
 
     @Override
+    public boolean func_147451_t(int x, int y, int z) {
+        return true;
+    }
+
+    @Override
     public void markTileEntityChunkModified(int x, int y, int z, TileEntity tile) {}
 
     @Override

@@ -37,6 +37,7 @@ dependencies {
     // Pure runtime
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:Hodgepodge:2.7.201:dev")
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:NotEnoughItems:2.8.133-GTNH:dev")
+    compileOnly("com.github.GTNewHorizons:NotEnoughItems:2.8.133-GTNH:dev")
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:Angelica:2.2.12:dev")
     compileOnly("com.github.GTNewHorizons:Angelica:2.2.12:dev")
     runtimeOnlyNonPublishable(rfg.deobf("maven.modrinth:bugtorch:1.2.14"))

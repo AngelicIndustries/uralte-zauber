@@ -379,6 +379,11 @@ public class CommonProxy {
 
     public void spawnTransportationCirclePreview(World world, int centreX, int y, int centreZ) {}
 
+    public void spawnReceptacleParticles(World world, double x, double y, double z,
+        org.fentanylsolutions.uraltezauber.api.spell.SpellElement element) {}
+
+    public void spawnImbuementEffect(org.fentanylsolutions.uraltezauber.common.tile.TileEntityImbuementAltar altar) {}
+
     public void handleSpellRayEffect(ResourceLocation effectId, Vec3 origin, Vec3 direction, double distance,
         int casterEntityId, int targetEntityId) {}
 

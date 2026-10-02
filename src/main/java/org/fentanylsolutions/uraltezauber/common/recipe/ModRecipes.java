@@ -46,6 +46,8 @@ public final class ModRecipes {
         registerCrystalStorage();
         registerTransportationStone();
         registerWizardArmour();
+        GameRegistry
+            .addRecipe(new ItemStack(ModBlocks.RECEPTACLE), "GPG", " G ", 'G', Items.gold_ingot, 'P', Items.flower_pot);
         GameRegistry.addSmelting(ModBlocks.CRYSTAL_ORE, ModItems.MAGIC_CRYSTAL.createStack(SpellElement.MAGIC), 0.5F);
         GameRegistry.addShapelessRecipe(
             new ItemStack(ModItems.CRYSTAL_SHARD, 9),

@@ -15,6 +15,8 @@ import cpw.mods.fml.common.registry.GameRegistry;
 public final class ModBlocks {
 
     public static final Block ARCANE_WORKBENCH = new BlockArcaneWorkbench();
+    public static final Block IMBUEMENT_ALTAR = new BlockRitual(true);
+    public static final Block RECEPTACLE = new BlockRitual(false);
     public static final Block CRYSTAL_BLOCK = new BlockCrystal();
     public static final Block CRYSTAL_FLOWER = new BlockCrystalFlower();
     public static final Block CRYSTAL_FLOWER_POT = new BlockCrystalFlowerPot();
@@ -39,6 +41,14 @@ public final class ModBlocks {
         }
         registered = true;
         GameRegistry.registerBlock(ARCANE_WORKBENCH, "arcane_workbench");
+        GameRegistry.registerBlock(IMBUEMENT_ALTAR, "imbuement_altar");
+        GameRegistry.registerBlock(RECEPTACLE, "receptacle");
+        GameRegistry.registerTileEntity(
+            org.fentanylsolutions.uraltezauber.common.tile.TileEntityImbuementAltar.class,
+            "uraltezauber:imbuement_altar");
+        GameRegistry.registerTileEntity(
+            org.fentanylsolutions.uraltezauber.common.tile.TileEntityReceptacle.class,
+            "uraltezauber:receptacle");
         GameRegistry.registerBlock(CRYSTAL_BLOCK, ItemBlockCrystal.class, "crystal_block");
         GameRegistry.registerBlock(CRYSTAL_FLOWER, ItemBlockCrystalFlower.class, "crystal_flower");
         GameRegistry.registerBlock(CRYSTAL_FLOWER_POT, null, "crystal_flower_pot");

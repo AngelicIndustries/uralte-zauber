@@ -1,5 +1,19 @@
 # Asset sources
 
+Imbuement altar batch uses unchanged GPL-3.0 assets from Redux commit
+`c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c`:
+`common/src/main/resources/assets/ebwizardry/textures/block/imbuement_altar_{bottom,side,top}.png`,
+the `side_overlay`/`top_overlay` PNGs and animation metadata, and `receptacle.png`
+are relocated to `textures/blocks/`; `textures/item/spectral_dust{,_fire,_ice,_lightning,_necromancy,_earth,_sorcery,_healing}.png`
+and `ruined_spell_book.png` to `textures/items/`; `models/block/receptacle.json`
+to `models/receptacle.json`; and `sounds/imbue.ogg` retains its relative path.
+The independently authored 1.7 renderer bakes that model's cuboids/UVs once per
+resource reload. Ritual streams, particles and seal reuse our existing
+shader-safe soft-effect pass, attributed sparkle sprites and workbench rune.
+Original 1.12 commit `d6087dfb9b82653ba688b70a1d8f049862dbcf1b` is a behaviour
+reference for the ritual, recipe transformations and weighted book selection;
+no original-source code or assets were copied.
+
 Neutral wizard armour uses Redux GPL-3.0 commit `c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c`
 (the separately pinned local reference revision for this armour batch):
 unchanged `common/src/main/resources/assets/ebwizardry/textures/item/{magic_silk,wizard_hat,wizard_robe,wizard_leggings,wizard_boots}.png`

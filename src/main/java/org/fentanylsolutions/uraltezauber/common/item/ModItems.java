@@ -51,6 +51,12 @@ public final class ModItems {
     public static final Item CRYSTAL_SHARD = new ItemCrystalShard();
     public static final ItemMagicCrystal MAGIC_CRYSTAL = new ItemMagicCrystal();
     public static final Item GRAND_CRYSTAL = new ItemGrandCrystal();
+    public static final ItemSpectralDust SPECTRAL_DUST = new ItemSpectralDust();
+    public static final Item RUINED_SPELL_BOOK = new Item()
+        .setCreativeTab(net.minecraft.creativetab.CreativeTabs.tabMisc)
+        .setMaxStackSize(16)
+        .setUnlocalizedName("uraltezauber.ruined_spell_book")
+        .setTextureName("uraltezauber:ruined_spell_book");
     public static final Item MAGIC_SILK = new Item().setCreativeTab(net.minecraft.creativetab.CreativeTabs.tabMaterials)
         .setUnlocalizedName("uraltezauber.magic_silk")
         .setTextureName("uraltezauber:magic_silk");
@@ -125,6 +131,8 @@ public final class ModItems {
         GameRegistry.registerItem(CRYSTAL_SHARD, "crystal_shard");
         GameRegistry.registerItem(MAGIC_CRYSTAL, "magic_crystal");
         GameRegistry.registerItem(GRAND_CRYSTAL, "grand_crystal");
+        GameRegistry.registerItem(SPECTRAL_DUST, "spectral_dust");
+        GameRegistry.registerItem(RUINED_SPELL_BOOK, "ruined_spell_book");
         GameRegistry.registerItem(MAGIC_SILK, "magic_silk");
         GameRegistry.registerItem(WIZARD_HAT, "wizard_hat");
         GameRegistry.registerItem(WIZARD_ROBE, "wizard_robe");

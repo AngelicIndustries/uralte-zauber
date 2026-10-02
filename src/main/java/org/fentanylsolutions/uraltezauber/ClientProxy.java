@@ -717,6 +717,20 @@ public class ClientProxy extends CommonProxy {
         ClientRegistry
             .bindTileEntitySpecialRenderer(TileEntityArcaneWorkbench.class, new TileEntityArcaneWorkbenchRenderer());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityMagicLight.class, new TileEntityMagicLightRenderer());
+        var ritualRenderer = new org.fentanylsolutions.uraltezauber.client.render.TileEntityRitualRenderer();
+        ClientRegistry.bindTileEntitySpecialRenderer(
+            org.fentanylsolutions.uraltezauber.common.tile.TileEntityImbuementAltar.class,
+            ritualRenderer);
+        ClientRegistry.bindTileEntitySpecialRenderer(
+            org.fentanylsolutions.uraltezauber.common.tile.TileEntityReceptacle.class,
+            ritualRenderer);
+        net.minecraftforge.client.MinecraftForgeClient.registerItemRenderer(
+            net.minecraft.item.Item
+                .getItemFromBlock(org.fentanylsolutions.uraltezauber.common.block.ModBlocks.RECEPTACLE),
+            ritualRenderer);
+        ((net.minecraft.client.resources.IReloadableResourceManager) net.minecraft.client.Minecraft.getMinecraft()
+            .getResourceManager())
+                .registerReloadListener(org.fentanylsolutions.uraltezauber.client.render.ReceptacleModel.INSTANCE);
     }
 
     @Override
@@ -736,6 +750,17 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void spawnTransportationCirclePreview(World world, int centreX, int y, int centreZ) {
         TransportationStoneEffects.INSTANCE.spawnCirclePreview(world, centreX, y, centreZ);
+    }
+
+    @Override
+    public void spawnReceptacleParticles(World world, double x, double y, double z,
+        org.fentanylsolutions.uraltezauber.api.spell.SpellElement element) {
+        org.fentanylsolutions.uraltezauber.client.particle.ImbuementEffects.receptacle(world, x, y, z, element);
+    }
+
+    @Override
+    public void spawnImbuementEffect(org.fentanylsolutions.uraltezauber.common.tile.TileEntityImbuementAltar altar) {
+        org.fentanylsolutions.uraltezauber.client.particle.ImbuementEffects.start(altar);
     }
 
     @Override
