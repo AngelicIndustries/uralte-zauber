@@ -40,6 +40,7 @@ public final class ImbuementRecipes {
         if (input.getItem() instanceof ItemWizardArmour armour && armour.getElement() == null) {
             ItemWizardArmour resultItem = ModItems
                 .getWizardArmour(armour.getArmourClass(), armour.armorType, elements[0]);
+            if (!resultItem.isEnabled()) return null;
             ItemStack result = new ItemStack(resultItem);
             if (input.hasTagCompound()) result.setTagCompound(
                 (net.minecraft.nbt.NBTTagCompound) input.getTagCompound()
@@ -65,6 +66,7 @@ public final class ImbuementRecipes {
         }
         ImbuementRecipeEvent event = new ImbuementRecipeEvent(input, elements, world, lastUser, preview, result);
         if (MinecraftForge.EVENT_BUS.post(event) || event.result == null || event.result.stackSize != 1) return null;
+        if (event.result.getItem() instanceof ItemWizardArmour armour && !armour.isEnabled()) return null;
         return event.result.copy();
     }
 

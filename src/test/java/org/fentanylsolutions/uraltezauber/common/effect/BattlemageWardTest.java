@@ -14,6 +14,7 @@ import org.fentanylsolutions.uraltezauber.common.item.ItemWizardArmour;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.item.WizardArmourClass;
 import org.fentanylsolutions.uraltezauber.common.item.WizardArmourEventHandler;
+import org.fentanylsolutions.uraltezauber.config.ArmourConfig;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 import org.fentanylsolutions.uraltezauber.testutil.SpellTestWorld;
 import org.junit.Test;
@@ -25,7 +26,9 @@ public class BattlemageWardTest {
         int id = freeSlot();
         var oldWard = ModPotions.ward;
         boolean oldEnabled = GameplayConfig.battlemageArmourWard;
+        boolean oldAcquisition = ArmourConfig.battlemageEnabled;
         try {
+            ArmourConfig.battlemageEnabled = false; // Acquisition gating must not weaken existing sets.
             ModPotions.ward = new PotionSynchronizedMagic(id, false, 0, "ward");
             GameplayConfig.battlemageArmourWard = true;
             var wearer = new EntityZombie(new SpellTestWorld());
@@ -110,6 +113,7 @@ public class BattlemageWardTest {
             ModPotions.ward = oldWard;
             Potion.potionTypes[id] = null;
             GameplayConfig.battlemageArmourWard = oldEnabled;
+            ArmourConfig.battlemageEnabled = oldAcquisition;
         }
     }
 

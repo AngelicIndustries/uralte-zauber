@@ -123,6 +123,16 @@ public final class WizardArmourEventHandler {
         return true;
     }
 
+    /** Preserve vanilla/other modifiers while removing only wizard clothing's visibility contribution. */
+    public static float withoutWizardArmourVisibility(float original, ItemStack[] equipment) {
+        if (equipment == null || equipment.length == 0) return original;
+        int wizardPieces = 0;
+        for (ItemStack stack : equipment) {
+            if (stack != null && stack.getItem() instanceof ItemWizardArmour) wizardPieces++;
+        }
+        return Math.max(0, original - (float) wizardPieces / equipment.length);
+    }
+
     private static ItemWizardArmour chargedArmour(EntityLivingBase caster, int slot) {
         // Living equipment indexes are held/feet/legs/chest/head, unlike ItemArmor's order.
         ItemStack stack = caster.getEquipmentInSlot(4 - slot);

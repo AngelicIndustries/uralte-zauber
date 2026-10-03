@@ -30,6 +30,7 @@ public final class ArmourUpgrades {
             || upgrade.getTargetClass() == WizardArmourClass.WIZARD) return null;
         ItemWizardArmour target = ModItems
             .getWizardArmour(upgrade.getTargetClass(), armour.armorType, armour.getElement());
+        if (!target.isEnabled()) return null;
         ItemStack result = new ItemStack(target);
         if (input.hasTagCompound()) result.setTagCompound(
             (NBTTagCompound) input.getTagCompound()

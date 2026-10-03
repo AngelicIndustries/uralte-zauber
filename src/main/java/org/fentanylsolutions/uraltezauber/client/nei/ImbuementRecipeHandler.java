@@ -96,12 +96,9 @@ public final class ImbuementRecipeHandler extends TemplateRecipeHandler {
                     ? new ItemStack(ModItems.getWizardArmour(WizardArmourClass.values()[slot / 4], slot % 4, null))
                     : slot == armourSlots ? ModItems.MAGIC_CRYSTAL.createStack(SpellElement.MAGIC)
                         : new ItemStack(ModBlocks.CRYSTAL_BLOCK);
-                rows.add(
-                    new AltarRecipe(
-                        input,
-                        element,
-                        Collections.singletonList(ImbuementRecipes.preview(input, dusts)),
-                        false));
+                ItemStack output = ImbuementRecipes.preview(input, dusts);
+                if (output == null) continue;
+                rows.add(new AltarRecipe(input, element, Collections.singletonList(output), false));
             }
             List<ItemStack> books = new ArrayList<>();
             List<SpellDefinition> choices = ImbuementRecipes.bookCandidates(element, true);

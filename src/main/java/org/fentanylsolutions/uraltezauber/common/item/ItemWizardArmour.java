@@ -7,6 +7,7 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DamageSource;
@@ -63,6 +64,18 @@ public final class ItemWizardArmour extends ItemArmor implements ManaStorageItem
     /** Null denotes neutral clothing: no per-piece elemental discount (class set bonuses are independent). */
     public SpellElement getElement() {
         return element;
+    }
+
+    /** Availability only; keep registrations and the saved mana/NBT intact when a set is disabled. */
+    public boolean isEnabled() {
+        return armourClass.isEnabled(element);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    @SuppressWarnings({ "rawtypes", "unchecked" })
+    public void getSubItems(Item item, CreativeTabs tab, List items) {
+        if (isEnabled()) items.add(new ItemStack(this));
     }
 
     @Override
@@ -131,6 +144,9 @@ public final class ItemWizardArmour extends ItemArmor implements ManaStorageItem
     @Override
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack stack, EntityPlayer player, List tooltip, boolean advanced) {
+        if (!isEnabled()) tooltip.add(
+            EnumChatFormatting.YELLOW
+                + StatCollector.translateToLocal("item.uraltezauber.wizard_armour.acquisition_disabled"));
         if (element != null) tooltip.add(
             EnumChatFormatting.GRAY + StatCollector.translateToLocalFormatted(
                 "item.uraltezauber.wizard_armour.elemental_discount",

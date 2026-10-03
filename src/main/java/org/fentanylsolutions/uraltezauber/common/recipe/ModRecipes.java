@@ -85,10 +85,12 @@ public final class ModRecipes {
                 Items.string,
                 'C',
                 new ItemStack(ModItems.MAGIC_CRYSTAL, 1, OreDictionary.WILDCARD_VALUE)));
-        GameRegistry.addRecipe(new ItemStack(ModItems.WIZARD_HAT), "SSS", "S S", 'S', ModItems.MAGIC_SILK);
-        GameRegistry.addRecipe(new ItemStack(ModItems.WIZARD_ROBE), "S S", "SSS", "SSS", 'S', ModItems.MAGIC_SILK);
-        GameRegistry.addRecipe(new ItemStack(ModItems.WIZARD_LEGGINGS), "SSS", "S S", "S S", 'S', ModItems.MAGIC_SILK);
-        GameRegistry.addRecipe(new ItemStack(ModItems.WIZARD_BOOTS), "S S", "S S", 'S', ModItems.MAGIC_SILK);
+        GameRegistry.addRecipe(new WizardArmourRecipe(ModItems.WIZARD_HAT, "SSS", "S S", 'S', ModItems.MAGIC_SILK));
+        GameRegistry
+            .addRecipe(new WizardArmourRecipe(ModItems.WIZARD_ROBE, "S S", "SSS", "SSS", 'S', ModItems.MAGIC_SILK));
+        GameRegistry
+            .addRecipe(new WizardArmourRecipe(ModItems.WIZARD_LEGGINGS, "SSS", "S S", "S S", 'S', ModItems.MAGIC_SILK));
+        GameRegistry.addRecipe(new WizardArmourRecipe(ModItems.WIZARD_BOOTS, "S S", "S S", 'S', ModItems.MAGIC_SILK));
     }
 
     private static void registerCrystalStorage() {

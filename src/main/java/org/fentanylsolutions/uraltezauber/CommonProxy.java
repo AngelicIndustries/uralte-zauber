@@ -153,6 +153,7 @@ public class CommonProxy {
     public void preInit(FMLPreInitializationEvent event) {
         try {
             ConfigurationManager.registerConfig(GameplayConfig.class);
+            ConfigurationManager.registerConfig(org.fentanylsolutions.uraltezauber.config.ArmourConfig.class);
             ConfigurationManager.registerConfig(WorldgenConfig.class);
             ConfigurationManager.registerConfig(DebugConfig.class);
         } catch (ConfigException exception) {

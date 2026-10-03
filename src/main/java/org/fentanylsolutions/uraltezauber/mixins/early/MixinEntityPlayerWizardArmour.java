@@ -3,7 +3,7 @@ package org.fentanylsolutions.uraltezauber.mixins.early;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 
-import org.fentanylsolutions.uraltezauber.common.item.ItemWizardArmour;
+import org.fentanylsolutions.uraltezauber.common.item.WizardArmourEventHandler;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -16,10 +16,6 @@ public abstract class MixinEntityPlayerWizardArmour {
     @ModifyReturnValue(method = "getArmorVisibility", at = @At("RETURN"))
     private float uraltezauber$ignoreWizardClothing(float original) {
         ItemStack[] armour = ((EntityPlayer) (Object) this).inventory.armorInventory;
-        int wizardPieces = 0;
-        for (ItemStack stack : armour) {
-            if (stack != null && stack.getItem() instanceof ItemWizardArmour) wizardPieces++;
-        }
-        return Math.max(0, original - (float) wizardPieces / armour.length);
+        return WizardArmourEventHandler.withoutWizardArmourVisibility(original, armour);
     }
 }

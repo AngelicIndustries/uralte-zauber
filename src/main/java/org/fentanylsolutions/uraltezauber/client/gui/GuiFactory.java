@@ -3,6 +3,7 @@ package org.fentanylsolutions.uraltezauber.client.gui;
 import net.minecraft.client.gui.GuiScreen;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.config.ArmourConfig;
 import org.fentanylsolutions.uraltezauber.config.ClientConfig;
 import org.fentanylsolutions.uraltezauber.config.DebugConfig;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
@@ -29,6 +30,7 @@ public class GuiFactory implements SimpleGuiFactory {
                 true,
                 ClientConfig.class,
                 GameplayConfig.class,
+                ArmourConfig.class,
                 WorldgenConfig.class,
                 DebugConfig.class);
         }
