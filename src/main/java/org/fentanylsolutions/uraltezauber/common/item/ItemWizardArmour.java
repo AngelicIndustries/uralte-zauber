@@ -41,9 +41,10 @@ public final class ItemWizardArmour extends ItemArmor implements ManaStorageItem
     }
 
     ItemWizardArmour(WizardArmourClass armourClass, int slot, String name, SpellElement element) {
-        // Chain uses the same 15x durability as silk. Actual protection and enchantability are
-        // supplied below, without reflective enum injection (which breaks on unpatched modern JVMs).
+        // Use a vanilla base material without reflective enum injection. Class-specific capacity,
+        // protection and enchantability are supplied below (Warlock holds more mana than silk).
         super(ArmorMaterial.CHAIN, 0, slot);
+        setMaxDamage(armourClass.manaCapacity(slot));
         this.armourClass = armourClass;
         this.element = element == SpellElement.MAGIC ? null : element;
         String suffix = this.element == null ? "" : "_" + this.element.getSerializedName();
@@ -160,6 +161,15 @@ public final class ItemWizardArmour extends ItemArmor implements ManaStorageItem
                 EnumChatFormatting.GRAY
                     + StatCollector.translateToLocal("item.uraltezauber.battlemage_armour.full_set_requirement"));
         }
+        if (armourClass == WizardArmourClass.WARLOCK && GameplayConfig.warlockArmourSetSpeedBoost > 0) {
+            tooltip.add(
+                EnumChatFormatting.AQUA + StatCollector.translateToLocalFormatted(
+                    "item.uraltezauber.warlock_armour.full_set_bonus",
+                    Math.round(GameplayConfig.warlockArmourSetSpeedBoost * 100)));
+            tooltip.add(
+                EnumChatFormatting.GRAY
+                    + StatCollector.translateToLocal("item.uraltezauber.warlock_armour.full_set_requirement"));
+        }
         tooltip.add(
             EnumChatFormatting.BLUE + StatCollector.translateToLocalFormatted(
                 "item.uraltezauber.wizard_armour.mana",
@@ -177,7 +187,7 @@ public final class ItemWizardArmour extends ItemArmor implements ManaStorageItem
     @SideOnly(Side.CLIENT)
     public ModelBiped getArmorModel(EntityLivingBase wearer, ItemStack stack, int slot) {
         return slot == 2 ? null
-            : armourClass == WizardArmourClass.BATTLEMAGE ? ModelRobeArmour.forSlot(wearer, slot)
+            : armourClass.usesRobeModel() ? ModelRobeArmour.forSlot(wearer, slot)
                 : ModelWizardArmour.forSlot(wearer, slot);
     }
 

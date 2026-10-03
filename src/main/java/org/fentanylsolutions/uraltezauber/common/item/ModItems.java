@@ -70,6 +70,9 @@ public final class ModItems {
     public static final ItemArmourUpgrade CRYSTAL_SILVER_PLATING = new ItemArmourUpgrade(
         "crystal_silver_plating",
         WizardArmourClass.BATTLEMAGE);
+    public static final ItemArmourUpgrade ETHEREAL_CRYSTALWEAVE = new ItemArmourUpgrade(
+        "ethereal_crystalweave",
+        WizardArmourClass.WARLOCK);
     private static final Map<WizardArmourClass, Map<SpellElement, ItemWizardArmour[]>> ARMOUR = createArmour();
     public static final ItemFirebomb FIREBOMB = new ItemFirebomb();
     public static final ItemPoisonBomb POISON_BOMB = new ItemPoisonBomb();
@@ -145,6 +148,7 @@ public final class ModItems {
         GameRegistry.registerItem(WIZARD_BOOTS, "wizard_boots");
         GameRegistry.registerItem(RESPLENDENT_THREAD, "resplendent_thread");
         GameRegistry.registerItem(CRYSTAL_SILVER_PLATING, "crystal_silver_plating");
+        GameRegistry.registerItem(ETHEREAL_CRYSTALWEAVE, "ethereal_crystalweave");
         registerArmourVariants();
         GameRegistry.registerItem(FIREBOMB, "firebomb");
         GameRegistry.registerItem(POISON_BOMB, "poison_bomb");

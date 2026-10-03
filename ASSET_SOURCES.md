@@ -1,5 +1,17 @@
 # Asset sources
 
+Warlock armour uses unchanged GPL-3.0 assets from Redux commit
+`c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c`:
+`common/src/main/resources/assets/ebwizardry/textures/item/warlock_{hood,robe,leggings,boots}{,_<element>}.png`
+relocate to `textures/items/`; `textures/armor/warlock_armor{,_<element>}{,_legs}.png`
+retain their relative paths. All seven elemental variants are included.
+`textures/item/ethereal_crystal_weave.png` relocates unchanged to
+`textures/items/ethereal_crystalweave.png`. These reuse the already attributed
+cached RobeArmorModel adaptation shared with Battlemage armour.
+Original 1.12 commit `d6087dfb9b82653ba688b70a1d8f049862dbcf1b` is a
+behaviour-only reference for capacity, protection, discounts and the full-set
+movement attribute; no original implementation or art is copied.
+
 Battlemage armour uses unchanged GPL-3.0 assets from Redux commit
 `c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c`:
 `common/src/main/resources/assets/ebwizardry/textures/item/battlemage_{helmet,chestplate,leggings,boots}{,_<element>}.png`

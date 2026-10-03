@@ -1,6 +1,11 @@
 package org.fentanylsolutions.uraltezauber.common.item;
 
+import java.util.UUID;
+
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.SharedMonsterAttributes;
+import net.minecraft.entity.ai.attributes.AttributeModifier;
+import net.minecraft.entity.ai.attributes.IAttributeInstance;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.PotionEffect;
 import net.minecraftforge.event.entity.living.LivingEvent;
@@ -17,6 +22,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 public final class WizardArmourEventHandler {
 
     public static final WizardArmourEventHandler INSTANCE = new WizardArmourEventHandler();
+    static final UUID WARLOCK_SPEED_ID = UUID.fromString("b69418bd-0c25-46b5-a8df-2eca9555824f");
 
     @SubscribeEvent
     public void onSpellPre(SpellCastEvent.Pre event) {
@@ -54,9 +60,10 @@ public final class WizardArmourEventHandler {
     @SubscribeEvent
     public void onLivingUpdate(LivingEvent.LivingUpdateEvent event) {
         EntityLivingBase wearer = event.entityLiving;
+        if (wearer.worldObj.isRemote) return;
+        updateWarlockSpeed(wearer);
         // Same 20-tick refresh / 219-tick Ward I as the original set. No per-tick potion allocations.
-        if (wearer.worldObj.isRemote || wearer.isDead
-            || wearer.ticksExisted % 20 != 0
+        if (wearer.isDead || wearer.ticksExisted % 20 != 0
             || ModPotions.ward == null
             || !GameplayConfig.battlemageArmourWard
             || !hasChargedSet(wearer, WizardArmourClass.BATTLEMAGE)) return;
@@ -65,6 +72,24 @@ public final class WizardArmourEventHandler {
         if (existing != null && (existing.getAmplifier() > 0 || existing.getDuration() >= 219)) return;
         wearer.addPotionEffect(new PotionEffect(ModPotions.ward.id, 219, 0, true));
         // PotionSynchronizedMagic broadcasts fresh effects and refreshes to already-tracked mobs.
+    }
+
+    private static void updateWarlockSpeed(EntityLivingBase wearer) {
+        IAttributeInstance speed = wearer.getEntityAttribute(SharedMonsterAttributes.movementSpeed);
+        if (speed == null) return;
+        AttributeModifier existing = speed.getModifier(WARLOCK_SPEED_ID);
+        double bonus = wearer.isEntityAlive() && GameplayConfig.warlockArmourSetSpeedBoost > 0
+            && hasChargedSet(wearer, WizardArmourClass.WARLOCK) ? GameplayConfig.warlockArmourSetSpeedBoost : 0;
+        // Only dirty the watched vanilla attribute when the set/config changes, not every tick.
+        if (existing != null
+            && (bonus <= 0 || existing.getAmount() != bonus || existing.getOperation() != 1 || existing.isSaved())) {
+            speed.removeModifier(existing);
+            existing = null;
+        }
+        if (bonus > 0 && existing == null)
+            speed.applyModifier(new AttributeModifier(WARLOCK_SPEED_ID, "Warlock set bonus", bonus, 1).setSaved(false));
+        // Transient, server-authoritative and synced by vanilla. Recomputed after login/load;
+        // removing/depleting a piece never strips Speed potions or other mods' modifiers.
     }
 
     public static double manaCostMultiplier(EntityLivingBase caster, SpellElement element) {

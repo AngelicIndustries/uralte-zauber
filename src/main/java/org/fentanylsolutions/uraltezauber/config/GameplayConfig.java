@@ -426,6 +426,21 @@ public final class GameplayConfig {
     @Config.DefaultBoolean(true)
     public static boolean battlemageArmourWard = true;
 
+    @Config.Comment("Mana-cost reduction per charged, worn Warlock piece matching the spell element. Pieces add together; 0.1 gives 40% for a full set.")
+    @Config.DefaultDouble(0.1)
+    @Config.RangeDouble(min = 0, max = 0.25)
+    public static double warlockArmourCostReduction = 0.1;
+
+    @Config.Comment("Cooldown reduction per charged, worn Warlock piece, for every spell element. Pieces add together and compose with wand upgrades when a cast starts.")
+    @Config.DefaultDouble(0.1)
+    @Config.RangeDouble(min = 0, max = 0.25)
+    public static double warlockArmourCooldownReduction = 0.1;
+
+    @Config.Comment("Movement-speed bonus for a full charged Warlock set of one element, including neutral. 0.2 means +20%; 0 disables it. Removed when the set is broken or depleted.")
+    @Config.DefaultDouble(0.2)
+    @Config.RangeDouble(min = 0, max = 1)
+    public static double warlockArmourSetSpeedBoost = 0.2;
+
     @Config.Comment("Maximum total special upgrades on a novice wand before elemental affinity bonuses.")
     @Config.DefaultInt(3)
     @Config.RangeInt(min = 0, max = 64)
