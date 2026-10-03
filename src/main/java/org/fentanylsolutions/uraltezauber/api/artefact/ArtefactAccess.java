@@ -22,26 +22,32 @@ import cpw.mods.fml.common.eventhandler.Event;
 public final class ArtefactAccess {
 
     public static boolean isActive(EntityPlayer player, Item artefact) {
+        return getActiveCount(player, artefact) > 0;
+    }
+
+    /** Counts equipped copies within the active-slot limit; an event ALLOW supplies one virtual copy. */
+    public static int getActiveCount(EntityPlayer player, Item artefact) {
         Objects.requireNonNull(player, "player");
         if (!(Objects.requireNonNull(artefact, "artefact") instanceof ArtefactItem requested)
             || !requested.isArtefactEnabled()) {
-            return false;
+            return 0;
         }
 
         ArtefactCheckEvent event = new ArtefactCheckEvent(player, artefact);
         if (MinecraftForge.EVENT_BUS.post(event) || event.getResult() == Event.Result.DENY) {
-            return false;
+            return 0;
         }
         if (event.getResult() == Event.Result.ALLOW) {
-            return true;
+            return 1;
         }
 
+        int count = 0;
         for (ItemStack stack : getActiveStacks(player, requested.getArtefactType())) {
             if (stack.getItem() == artefact) {
-                return true;
+                count++;
             }
         }
-        return false;
+        return count;
     }
 
     public static List<ItemStack> getActiveStacks(EntityPlayer player, ArtefactType... types) {

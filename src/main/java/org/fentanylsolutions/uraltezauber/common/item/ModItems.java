@@ -87,6 +87,11 @@ public final class ModItems {
     public static final ItemSpectralArmour SPECTRAL_BOOTS = new ItemSpectralArmour(3, "boots");
     public static final ItemFlamingAxe FLAMING_AXE = new ItemFlamingAxe();
     public static final ItemFrostAxe FROST_AXE = new ItemFrostAxe();
+    public static final ItemArtefact RING_CONDENSING = new ItemArtefact(
+        "ring_condensing",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableRingOfCondensing);
     public static final ItemArtefact CHARM_LIGHT = new ItemArtefact(
         "charm_light",
         ArtefactType.CHARM,
@@ -163,6 +168,7 @@ public final class ModItems {
         GameRegistry.registerItem(SPECTRAL_BOOTS, "spectral_boots");
         GameRegistry.registerItem(FLAMING_AXE, "flaming_axe");
         GameRegistry.registerItem(FROST_AXE, "frost_axe");
+        GameRegistry.registerItem(RING_CONDENSING, "ring_condensing");
         GameRegistry.registerItem(CHARM_LIGHT, "charm_light");
         GameRegistry.registerItem(CHARM_TRANSPORTATION, "charm_transportation");
     }

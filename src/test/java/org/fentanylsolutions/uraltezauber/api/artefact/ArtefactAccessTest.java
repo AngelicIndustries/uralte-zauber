@@ -15,8 +15,9 @@ public class ArtefactAccessTest {
     @Test
     public void officialActiveLimitsIgnoreLaterExtraSlotsAndDisabledArtefacts() {
         ItemStack firstRing = stack(ArtefactType.RING, true);
-        ItemStack secondRing = stack(ArtefactType.RING, true);
-        ItemStack extraRing = stack(ArtefactType.RING, true);
+        // Identical equipped rings remain separate active copies, up to the two-ring limit.
+        ItemStack secondRing = new ItemStack(firstRing.getItem());
+        ItemStack extraRing = new ItemStack(firstRing.getItem());
         ItemStack disabledCharm = stack(ArtefactType.CHARM, false);
         ItemStack activeCharm = stack(ArtefactType.CHARM, true);
         ItemStack extraCharm = stack(ArtefactType.CHARM, true);

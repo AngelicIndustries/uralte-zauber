@@ -147,6 +147,10 @@ public final class GameplayConfig {
     @Config.DefaultBoolean(true)
     public static boolean enableEverburningLantern = true;
 
+    @Config.Comment("Enable the Ring of Condensing: each equipped ring restores 1 mana to every hotbar wand every 150 ticks.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfCondensing = true;
+
     @Config.Comment("Numeric potion ID reserved for the Frostbite effect.")
     @Config.DefaultInt(180)
     @Config.RangeInt(min = 24, max = 255)

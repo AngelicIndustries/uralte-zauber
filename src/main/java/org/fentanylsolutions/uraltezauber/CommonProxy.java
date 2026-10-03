@@ -68,6 +68,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.ModEntities;
 import org.fentanylsolutions.uraltezauber.common.entity.SpellLightningEventHandler;
 import org.fentanylsolutions.uraltezauber.common.entity.SpellWitherSkullExplosionHandler;
 import org.fentanylsolutions.uraltezauber.common.entity.VanillaFireballReplacement;
+import org.fentanylsolutions.uraltezauber.common.item.ArtefactEventHandler;
 import org.fentanylsolutions.uraltezauber.common.item.ConjuredItemEventHandler;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.item.WizardArmourEventHandler;
@@ -226,6 +227,9 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(SoulbindingEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(WandUpgradeEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(WizardArmourEventHandler.INSTANCE);
+        cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(ArtefactEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(CrystalFlowerBonemealHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(VanillaFireballReplacement.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FrozenEntityEventHandler.INSTANCE);

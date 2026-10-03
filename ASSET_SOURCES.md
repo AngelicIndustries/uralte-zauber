@@ -1,5 +1,14 @@
 # Asset sources
 
+Ring of Condensing uses the unchanged GPL-3.0 Redux texture at commit
+`c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c`:
+`common/src/main/resources/assets/ebwizardry/textures/item/ring_condensing.png`
+relocates to `textures/items/ring_condensing.png`. Its English item name follows
+Redux; the tooltip is newly written. Original 1.12 commit
+`d6087dfb9b82653ba688b70a1d8f049862dbcf1b` is a behaviour-only reference for the
+150-tick interval, hotbar-only wand recharge and stacking per equipped copy;
+no original implementation or art is copied.
+
 Warlock armour uses unchanged GPL-3.0 assets from Redux commit
 `c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c`:
 `common/src/main/resources/assets/ebwizardry/textures/item/warlock_{hood,robe,leggings,boots}{,_<element>}.png`
