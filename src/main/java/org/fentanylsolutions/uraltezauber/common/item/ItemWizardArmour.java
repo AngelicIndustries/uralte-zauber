@@ -27,8 +27,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 /** Silk wizard equipment. Damage spends its charge; depleted equipment never breaks. */
 public final class ItemWizardArmour extends ItemArmor implements ManaStorageItem, ArcaneWorkbenchItem, ISpecialArmor {
 
-    // 1.7 order is head/chest/legs/feet, the reverse of the 1.12 material array.
-    private static final int[] SILK_PROTECTION = { 2, 5, 4, 2 };
+    private final WizardArmourClass armourClass;
     private final SpellElement element;
     private final String armourTexture;
 
@@ -37,19 +36,29 @@ public final class ItemWizardArmour extends ItemArmor implements ManaStorageItem
     }
 
     ItemWizardArmour(int slot, String name, SpellElement element) {
+        this(WizardArmourClass.WIZARD, slot, name, element);
+    }
+
+    ItemWizardArmour(WizardArmourClass armourClass, int slot, String name, SpellElement element) {
         // Chain uses the same 15x durability as silk. Actual protection and enchantability are
         // supplied below, without reflective enum injection (which breaks on unpatched modern JVMs).
         super(ArmorMaterial.CHAIN, 0, slot);
+        this.armourClass = armourClass;
         this.element = element == SpellElement.MAGIC ? null : element;
         String suffix = this.element == null ? "" : "_" + this.element.getSerializedName();
-        armourTexture = "uraltezauber:textures/armor/wizard_armor" + suffix + (slot == 2 ? "_legs" : "") + ".png";
+        armourTexture = "uraltezauber:textures/armor/" + armourClass
+            .getId() + "_armor" + suffix + (slot == 2 ? "_legs" : "") + ".png";
         setCreativeTab(CreativeTabs.tabCombat);
-        setUnlocalizedName("uraltezauber.wizard_" + name + suffix);
-        setTextureName("uraltezauber:wizard_" + name + suffix);
+        setUnlocalizedName("uraltezauber." + armourClass.getId() + "_" + name + suffix);
+        setTextureName("uraltezauber:" + armourClass.getId() + "_" + name + suffix);
         setNoRepair();
     }
 
-    /** Null denotes neutral clothing, which does not give a Magic-element discount. */
+    public WizardArmourClass getArmourClass() {
+        return armourClass;
+    }
+
+    /** Null denotes neutral clothing: no per-piece elemental discount (class set bonuses are independent). */
     public SpellElement getElement() {
         return element;
     }
@@ -77,7 +86,7 @@ public final class ItemWizardArmour extends ItemArmor implements ManaStorageItem
     }
 
     public int protection(ItemStack stack) {
-        return getMana(stack) > 0 ? SILK_PROTECTION[armorType] : 0;
+        return getMana(stack) > 0 ? armourClass.protection(armorType) : 0;
     }
 
     @Override
@@ -103,7 +112,7 @@ public final class ItemWizardArmour extends ItemArmor implements ManaStorageItem
 
     @Override
     public int getItemEnchantability() {
-        return 15;
+        return armourClass.getEnchantability();
     }
 
     @Override
@@ -123,8 +132,21 @@ public final class ItemWizardArmour extends ItemArmor implements ManaStorageItem
         if (element != null) tooltip.add(
             EnumChatFormatting.GRAY + StatCollector.translateToLocalFormatted(
                 "item.uraltezauber.wizard_armour.elemental_discount",
-                Math.round(GameplayConfig.wizardArmourCostReduction * 100),
+                Math.round(armourClass.costReduction() * 100),
                 StatCollector.translateToLocal("element.uraltezauber." + element.getSerializedName())));
+        if (armourClass == WizardArmourClass.SAGE) {
+            tooltip.add(
+                EnumChatFormatting.BLUE
+                    + StatCollector.translateToLocal("item.uraltezauber.sage_armour.enchantability"));
+            tooltip.add(
+                EnumChatFormatting.AQUA + StatCollector.translateToLocalFormatted(
+                    element == null ? "item.uraltezauber.sage_armour.neutral_set_bonus"
+                        : "item.uraltezauber.sage_armour.full_set_bonus",
+                    Math.round(GameplayConfig.sageArmourSetCostReduction * 100)));
+            tooltip.add(
+                EnumChatFormatting.GRAY
+                    + StatCollector.translateToLocal("item.uraltezauber.sage_armour.full_set_requirement"));
+        }
         tooltip.add(
             EnumChatFormatting.BLUE + StatCollector.translateToLocalFormatted(
                 "item.uraltezauber.wizard_armour.mana",
@@ -134,7 +156,7 @@ public final class ItemWizardArmour extends ItemArmor implements ManaStorageItem
             .add(EnumChatFormatting.GRAY + StatCollector.translateToLocal("item.uraltezauber.wizard_armour.recharge"));
         if (getMana(stack) == 0) tooltip.add(
             EnumChatFormatting.RED + StatCollector.translateToLocal(
-                element == null ? "item.uraltezauber.wizard_armour.depleted"
+                element == null && armourClass == WizardArmourClass.WIZARD ? "item.uraltezauber.wizard_armour.depleted"
                     : "item.uraltezauber.wizard_armour.elemental_depleted"));
     }
 

@@ -38,7 +38,8 @@ public final class ImbuementRecipes {
         if (input.getItem() == ModItems.RUINED_SPELL_BOOK) return new ItemStack(ModItems.SPELL_BOOK);
         for (SpellElement element : elements) if (element != elements[0]) return null;
         if (input.getItem() instanceof ItemWizardArmour armour && armour.getElement() == null) {
-            ItemWizardArmour resultItem = ModItems.getWizardArmour(armour.armorType, elements[0]);
+            ItemWizardArmour resultItem = ModItems
+                .getWizardArmour(armour.getArmourClass(), armour.armorType, elements[0]);
             ItemStack result = new ItemStack(resultItem);
             if (input.hasTagCompound()) result.setTagCompound(
                 (net.minecraft.nbt.NBTTagCompound) input.getTagCompound()

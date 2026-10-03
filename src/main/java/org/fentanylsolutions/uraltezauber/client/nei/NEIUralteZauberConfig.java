@@ -17,6 +17,10 @@ public final class NEIUralteZauberConfig implements IConfigureNEI {
         API.registerRecipeHandler(handler);
         API.registerUsageHandler(handler);
         API.addRecipeCatalyst(new ItemStack(ModBlocks.IMBUEMENT_ALTAR), handler);
+        ArmourUpgradeRecipeHandler upgrades = new ArmourUpgradeRecipeHandler();
+        API.registerRecipeHandler(upgrades);
+        API.registerUsageHandler(upgrades);
+        API.addRecipeCatalyst(new ItemStack(ModBlocks.ARCANE_WORKBENCH), upgrades);
     }
 
     @Override

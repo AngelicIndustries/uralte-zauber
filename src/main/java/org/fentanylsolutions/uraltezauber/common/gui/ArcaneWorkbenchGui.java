@@ -573,8 +573,11 @@ public final class ArcaneWorkbenchGui {
 
     private static String wandTierName(ArcaneWorkbenchItemHandler itemHandler) {
         ItemStack stack = itemHandler.getStackInSlot(TileEntityArcaneWorkbench.CENTER_SLOT);
-        if (stack != null && stack.getItem() instanceof org.fentanylsolutions.uraltezauber.common.item.ItemWizardArmour)
-            return StatCollector.translateToLocal("item.uraltezauber.wizard_armour.class");
+        if (stack != null
+            && stack.getItem() instanceof org.fentanylsolutions.uraltezauber.common.item.ItemWizardArmour armour)
+            return StatCollector.translateToLocal(
+                "item.uraltezauber." + armour.getArmourClass()
+                    .getId() + "_armour.class");
         SpellTier tier = wandTier(itemHandler);
         return tier == null ? "" : translateTier(tier);
     }

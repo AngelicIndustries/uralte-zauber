@@ -36,21 +36,43 @@ public final class WizardArmourEventHandler {
     }
 
     public static double manaCostMultiplier(EntityLivingBase caster, SpellElement element) {
-        if (caster == null || element == null || element == SpellElement.MAGIC) return 1;
-        int matchingPieces = 0;
+        if (caster == null || element == null) return 1;
+        double reduction = 0;
         for (int slot = 0; slot < 4; slot++) {
-            // Living equipment indexes are held/feet/legs/chest/head, unlike ItemArmor's order.
-            ItemStack stack = caster.getEquipmentInSlot(4 - slot);
-            if (stack != null && stack.stackSize > 0
-                && stack.getItem() instanceof ItemWizardArmour armour
-                && armour.armorType == slot
-                && armour.getElement() == element
-                && armour.getMana(stack) > 0) {
-                matchingPieces++;
-            }
+            ItemWizardArmour armour = chargedArmour(caster, slot);
+            if (armour != null && armour.getElement() == element) reduction += armour.getArmourClass()
+                .costReduction();
+        }
+        ItemWizardArmour head = chargedArmour(caster, 0);
+        if (head != null && head.getArmourClass() == WizardArmourClass.SAGE
+            && head.getElement() != element
+            && hasChargedSet(caster, WizardArmourClass.SAGE)) {
+            reduction += GameplayConfig.sageArmourSetCostReduction;
         }
         // Pieces add together before composing with independent spell modifiers.
-        return Math.max(0, 1 - matchingPieces * GameplayConfig.wizardArmourCostReduction);
+        return Math.max(0, 1 - reduction);
+    }
+
+    /** Full-set bonuses require the same class AND element in every correctly equipped, charged slot. */
+    public static boolean hasChargedSet(EntityLivingBase caster, WizardArmourClass armourClass) {
+        if (caster == null) return false;
+        ItemWizardArmour head = chargedArmour(caster, 0);
+        if (head == null || head.getArmourClass() != armourClass) return false;
+        for (int slot = 1; slot < 4; slot++) {
+            ItemWizardArmour piece = chargedArmour(caster, slot);
+            if (piece == null || piece.getArmourClass() != armourClass || piece.getElement() != head.getElement())
+                return false;
+        }
+        return true;
+    }
+
+    private static ItemWizardArmour chargedArmour(EntityLivingBase caster, int slot) {
+        // Living equipment indexes are held/feet/legs/chest/head, unlike ItemArmor's order.
+        ItemStack stack = caster.getEquipmentInSlot(4 - slot);
+        return stack != null && stack.stackSize > 0
+            && stack.getItem() instanceof ItemWizardArmour armour
+            && armour.armorType == slot
+            && armour.getMana(stack) > 0 ? armour : null;
     }
 
     private WizardArmourEventHandler() {}

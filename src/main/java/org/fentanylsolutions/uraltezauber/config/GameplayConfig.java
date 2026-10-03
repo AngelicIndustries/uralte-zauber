@@ -402,6 +402,16 @@ public final class GameplayConfig {
     @Config.RangeDouble(min = 0, max = 0.25)
     public static double wizardArmourCostReduction = 0.1;
 
+    @Config.Comment("Mana-cost reduction per charged, worn Sage armour piece matching the spell element. Pieces add together; 0.2 gives 80% for a full set.")
+    @Config.DefaultDouble(0.2)
+    @Config.RangeDouble(min = 0, max = 0.25)
+    public static double sageArmourCostReduction = 0.2;
+
+    @Config.Comment("Mana-cost reduction for non-matching spells with a full charged Sage set of one element. A neutral Sage set discounts all spells. Checked when a cast starts.")
+    @Config.DefaultDouble(0.2)
+    @Config.RangeDouble(min = 0, max = 1)
+    public static double sageArmourSetCostReduction = 0.2;
+
     @Config.Comment("Maximum total special upgrades on a novice wand before elemental affinity bonuses.")
     @Config.DefaultInt(3)
     @Config.RangeInt(min = 0, max = 64)

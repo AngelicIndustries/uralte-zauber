@@ -1,5 +1,16 @@
 # Asset sources
 
+Sage armour uses unchanged GPL-3.0 assets from Redux commit
+`c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c`:
+`common/src/main/resources/assets/ebwizardry/textures/item/sage_{hat,robe,leggings,boots}{,_<element>}.png`
+and `textures/item/resplendent_thread.png` relocate to `textures/items/`;
+`textures/armor/sage_armor{,_<element>}{,_legs}.png` retain their relative paths.
+All seven elemental variants are included. These reuse the already attributed
+cached Wizard armour model. Item names follow the same revision's English
+localisation. Original 1.12 commit `d6087dfb9b82653ba688b70a1d8f049862dbcf1b`
+is a behaviour-only reference for protection, enchantability, class upgrades
+and same-element full-set bonuses; no original implementation or art is copied.
+
 Imbuement altar batch uses unchanged GPL-3.0 assets from Redux commit
 `c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c`:
 `common/src/main/resources/assets/ebwizardry/textures/block/imbuement_altar_{bottom,side,top}.png`,

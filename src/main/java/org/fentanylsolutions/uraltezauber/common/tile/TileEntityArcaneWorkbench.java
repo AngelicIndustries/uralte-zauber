@@ -41,11 +41,14 @@ import org.fentanylsolutions.uraltezauber.api.workbench.WandTierUpgrades;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.gui.ArcaneWorkbenchGui;
 import org.fentanylsolutions.uraltezauber.common.gui.ArcaneWorkbenchItemHandler;
+import org.fentanylsolutions.uraltezauber.common.item.ItemArmourUpgrade;
 import org.fentanylsolutions.uraltezauber.common.item.ItemBlankScroll;
 import org.fentanylsolutions.uraltezauber.common.item.ItemSpellScroll;
+import org.fentanylsolutions.uraltezauber.common.item.ItemWizardArmour;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.protection.BlockInteractions;
+import org.fentanylsolutions.uraltezauber.common.recipe.ArmourUpgrades;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.wand.WandUpgradeEffects;
 
@@ -204,10 +207,23 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
             applyWand(player);
         } else if (inventory[CENTER_SLOT].getItem() instanceof ItemBlankScroll) {
             bindScroll(player);
+        } else if (inventory[CENTER_SLOT].getItem() instanceof ItemWizardArmour) {
+            upgradeArmour(player);
+            rechargeItem(player);
         } else if (inventory[CENTER_SLOT].getItem() instanceof ArcaneWorkbenchItem
             && inventory[CENTER_SLOT].getItem() instanceof ManaStorageItem) {
                 rechargeItem(player);
             }
+    }
+
+    public boolean upgradeArmour(EntityPlayer player) {
+        if (worldObj == null || worldObj.isRemote || !canPlayerUse(player)) return false;
+        ItemStack result = ArmourUpgrades.apply(inventory[CENTER_SLOT], inventory[UPGRADE_SLOT]);
+        if (result == null) return false;
+        inventory[CENTER_SLOT] = result;
+        if (inventory[UPGRADE_SLOT].stackSize <= 0) inventory[UPGRADE_SLOT] = null;
+        markChanged();
+        return true;
     }
 
     public WandRechargeResult rechargeItem(EntityPlayer player) {
@@ -441,7 +457,7 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
         if (slot == CRYSTAL_SLOT) {
             return stack.getItem() instanceof ManaSourceItem source && source.getManaValue(stack) > 0;
         }
-        if (stack.getItem() instanceof ArcaneTomeItem) {
+        if (stack.getItem() instanceof ArcaneTomeItem || stack.getItem() instanceof ItemArmourUpgrade) {
             return true;
         }
         return stack.getItem() instanceof WandUpgradeItem upgrade

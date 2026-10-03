@@ -15,6 +15,7 @@ import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookData;
 import org.fentanylsolutions.uraltezauber.common.block.ModBlocks;
 import org.fentanylsolutions.uraltezauber.common.item.ItemWizardArmour;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
+import org.fentanylsolutions.uraltezauber.common.item.WizardArmourClass;
 import org.fentanylsolutions.uraltezauber.common.recipe.ImbuementRecipes;
 
 import codechicken.nei.PositionedStack;
@@ -89,9 +90,11 @@ public final class ImbuementRecipeHandler extends TemplateRecipeHandler {
         for (SpellElement element : SpellElement.values()) {
             if (element == SpellElement.MAGIC) continue;
             SpellElement[] dusts = { element, element, element, element };
-            for (int slot = 0; slot < 6; slot++) {
-                ItemStack input = slot < 4 ? new ItemStack(ModItems.getWizardArmour(slot, null))
-                    : slot == 4 ? ModItems.MAGIC_CRYSTAL.createStack(SpellElement.MAGIC)
+            int armourSlots = WizardArmourClass.values().length * 4;
+            for (int slot = 0; slot < armourSlots + 2; slot++) {
+                ItemStack input = slot < armourSlots
+                    ? new ItemStack(ModItems.getWizardArmour(WizardArmourClass.values()[slot / 4], slot % 4, null))
+                    : slot == armourSlots ? ModItems.MAGIC_CRYSTAL.createStack(SpellElement.MAGIC)
                         : new ItemStack(ModBlocks.CRYSTAL_BLOCK);
                 rows.add(
                     new AltarRecipe(
