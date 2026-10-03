@@ -10,6 +10,7 @@ import net.minecraft.util.StatCollector;
 
 import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
+import org.fentanylsolutions.uraltezauber.common.item.WizardArmourClass;
 import org.fentanylsolutions.uraltezauber.common.recipe.ArmourUpgrades;
 
 import codechicken.nei.PositionedStack;
@@ -62,14 +63,17 @@ public final class ArmourUpgradeRecipeHandler extends TemplateRecipeHandler {
     }
 
     private void addRecipes(ItemStack query, boolean usage) {
-        for (SpellElement element : SpellElement.values()) for (int slot = 0; slot < 4; slot++) {
-            ItemStack input = new ItemStack(ModItems.getWizardArmour(slot, element));
-            ItemStack upgrade = new ItemStack(ModItems.RESPLENDENT_THREAD);
-            ItemStack output = ArmourUpgrades.preview(input, upgrade);
-            if (output != null
-                && (query == null || (usage ? query.getItem() == input.getItem() || query.getItem() == upgrade.getItem()
-                    : query.getItem() == output.getItem())))
-                arecipes.add(new UpgradeRecipe(input, upgrade, output));
+        for (WizardArmourClass armourClass : WizardArmourClass.values()) {
+            if (armourClass.upgradeItem() == null) continue;
+            for (SpellElement element : SpellElement.values()) for (int slot = 0; slot < 4; slot++) {
+                ItemStack input = new ItemStack(ModItems.getWizardArmour(slot, element));
+                ItemStack upgrade = new ItemStack(armourClass.upgradeItem());
+                ItemStack output = ArmourUpgrades.preview(input, upgrade);
+                if (output != null && (query == null
+                    || (usage ? query.getItem() == input.getItem() || query.getItem() == upgrade.getItem()
+                        : query.getItem() == output.getItem())))
+                    arecipes.add(new UpgradeRecipe(input, upgrade, output));
+            }
         }
     }
 

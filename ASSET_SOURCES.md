@@ -1,5 +1,17 @@
 # Asset sources
 
+Battlemage armour uses unchanged GPL-3.0 assets from Redux commit
+`c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c`:
+`common/src/main/resources/assets/ebwizardry/textures/item/battlemage_{helmet,chestplate,leggings,boots}{,_<element>}.png`
+and `textures/item/crystal_silver_plating.png` relocate to `textures/items/`;
+`textures/armor/battlemage_armor{,_<element>}{,_legs}.png` retain their relative paths.
+All seven elemental variants are included. `client/render/ModelRobeArmour.java`
+adapts the same revision's `client/model/armor/RobeArmorModel.java` geometry/UVs
+to the cached 1.7 armour rendering path with vanilla pose/child/glint handling.
+Original 1.12 commit `d6087dfb9b82653ba688b70a1d8f049862dbcf1b` is a
+behaviour-only reference for protection, cooldowns and the full-set Ward refresh;
+no original implementation or art is copied.
+
 Sage armour uses unchanged GPL-3.0 assets from Redux commit
 `c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c`:
 `common/src/main/resources/assets/ebwizardry/textures/item/sage_{hat,robe,leggings,boots}{,_<element>}.png`

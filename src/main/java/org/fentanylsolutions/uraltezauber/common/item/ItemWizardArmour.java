@@ -17,6 +17,7 @@ import net.minecraftforge.common.ISpecialArmor;
 import org.fentanylsolutions.uraltezauber.api.mana.ManaStorageItem;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.workbench.ArcaneWorkbenchItem;
+import org.fentanylsolutions.uraltezauber.client.render.ModelRobeArmour;
 import org.fentanylsolutions.uraltezauber.client.render.ModelWizardArmour;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellTranslations;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
@@ -134,6 +135,10 @@ public final class ItemWizardArmour extends ItemArmor implements ManaStorageItem
                 "item.uraltezauber.wizard_armour.elemental_discount",
                 Math.round(armourClass.costReduction() * 100),
                 StatCollector.translateToLocal("element.uraltezauber." + element.getSerializedName())));
+        if (armourClass.cooldownReduction() > 0) tooltip.add(
+            EnumChatFormatting.GRAY + StatCollector.translateToLocalFormatted(
+                "item.uraltezauber.wizard_armour.cooldown_discount",
+                Math.round(armourClass.cooldownReduction() * 100)));
         if (armourClass == WizardArmourClass.SAGE) {
             tooltip.add(
                 EnumChatFormatting.BLUE
@@ -146,6 +151,14 @@ public final class ItemWizardArmour extends ItemArmor implements ManaStorageItem
             tooltip.add(
                 EnumChatFormatting.GRAY
                     + StatCollector.translateToLocal("item.uraltezauber.sage_armour.full_set_requirement"));
+        }
+        if (armourClass == WizardArmourClass.BATTLEMAGE && GameplayConfig.battlemageArmourWard) {
+            tooltip.add(
+                EnumChatFormatting.AQUA
+                    + StatCollector.translateToLocal("item.uraltezauber.battlemage_armour.full_set_bonus"));
+            tooltip.add(
+                EnumChatFormatting.GRAY
+                    + StatCollector.translateToLocal("item.uraltezauber.battlemage_armour.full_set_requirement"));
         }
         tooltip.add(
             EnumChatFormatting.BLUE + StatCollector.translateToLocalFormatted(
@@ -163,7 +176,9 @@ public final class ItemWizardArmour extends ItemArmor implements ManaStorageItem
     @Override
     @SideOnly(Side.CLIENT)
     public ModelBiped getArmorModel(EntityLivingBase wearer, ItemStack stack, int slot) {
-        return slot == 2 ? null : ModelWizardArmour.forSlot(wearer, slot);
+        return slot == 2 ? null
+            : armourClass == WizardArmourClass.BATTLEMAGE ? ModelRobeArmour.forSlot(wearer, slot)
+                : ModelWizardArmour.forSlot(wearer, slot);
     }
 
     @Override

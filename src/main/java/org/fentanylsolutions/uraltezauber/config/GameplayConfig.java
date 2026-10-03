@@ -412,6 +412,20 @@ public final class GameplayConfig {
     @Config.RangeDouble(min = 0, max = 1)
     public static double sageArmourSetCostReduction = 0.2;
 
+    @Config.Comment("Mana-cost reduction per charged, worn Battlemage piece matching the spell element. Pieces add together; 0.05 gives 20% for a full set.")
+    @Config.DefaultDouble(0.05)
+    @Config.RangeDouble(min = 0, max = 0.25)
+    public static double battlemageArmourCostReduction = 0.05;
+
+    @Config.Comment("Cooldown reduction per charged, worn Battlemage piece, for every spell element. Pieces add together and compose with wand upgrades when a cast starts.")
+    @Config.DefaultDouble(0.05)
+    @Config.RangeDouble(min = 0, max = 0.25)
+    public static double battlemageArmourCooldownReduction = 0.05;
+
+    @Config.Comment("A full charged Battlemage set of one element refreshes Ward I every second. Its existing Ward expires naturally when the set is removed or depleted.")
+    @Config.DefaultBoolean(true)
+    public static boolean battlemageArmourWard = true;
+
     @Config.Comment("Maximum total special upgrades on a novice wand before elemental affinity bonuses.")
     @Config.DefaultInt(3)
     @Config.RangeInt(min = 0, max = 64)

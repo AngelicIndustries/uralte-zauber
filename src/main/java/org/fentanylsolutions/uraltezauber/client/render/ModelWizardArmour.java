@@ -63,7 +63,12 @@ public final class ModelWizardArmour extends ModelBiped {
 
     public static ModelBiped forSlot(EntityLivingBase wearer, int slot) {
         if (instance == null) instance = new ModelWizardArmour();
-        ModelWizardArmour model = instance;
+        prepare(instance, wearer, slot);
+        return instance;
+    }
+
+    /** Shared vanilla pose setup for cached armour models; reset every field which can vary per wearer. */
+    static void prepare(ModelBiped model, EntityLivingBase wearer, int slot) {
         model.bipedHead.showModel = slot == 0;
         model.bipedHeadwear.showModel = false;
         model.bipedBody.showModel = slot == 1;
@@ -78,7 +83,6 @@ public final class ModelWizardArmour extends ModelBiped {
             model.aimedBow = held.getItemUseAction() == EnumAction.bow;
             if (held.getItemUseAction() == EnumAction.block) model.heldItemRight = 3;
         }
-        return model;
     }
 
     @Override

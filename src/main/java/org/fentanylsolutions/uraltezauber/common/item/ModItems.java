@@ -67,7 +67,9 @@ public final class ModItems {
     public static final ItemArmourUpgrade RESPLENDENT_THREAD = new ItemArmourUpgrade(
         "resplendent_thread",
         WizardArmourClass.SAGE);
-    private static final String[] WIZARD_ARMOUR_NAMES = { "hat", "robe", "leggings", "boots" };
+    public static final ItemArmourUpgrade CRYSTAL_SILVER_PLATING = new ItemArmourUpgrade(
+        "crystal_silver_plating",
+        WizardArmourClass.BATTLEMAGE);
     private static final Map<WizardArmourClass, Map<SpellElement, ItemWizardArmour[]>> ARMOUR = createArmour();
     public static final ItemFirebomb FIREBOMB = new ItemFirebomb();
     public static final ItemPoisonBomb POISON_BOMB = new ItemPoisonBomb();
@@ -142,6 +144,7 @@ public final class ModItems {
         GameRegistry.registerItem(WIZARD_LEGGINGS, "wizard_leggings");
         GameRegistry.registerItem(WIZARD_BOOTS, "wizard_boots");
         GameRegistry.registerItem(RESPLENDENT_THREAD, "resplendent_thread");
+        GameRegistry.registerItem(CRYSTAL_SILVER_PLATING, "crystal_silver_plating");
         registerArmourVariants();
         GameRegistry.registerItem(FIREBOMB, "firebomb");
         GameRegistry.registerItem(POISON_BOMB, "poison_bomb");
@@ -227,7 +230,7 @@ public final class ModItems {
                 }
                 ItemWizardArmour[] set = new ItemWizardArmour[4];
                 for (int slot = 0; slot < set.length; slot++)
-                    set[slot] = new ItemWizardArmour(armourClass, slot, WIZARD_ARMOUR_NAMES[slot], element);
+                    set[slot] = new ItemWizardArmour(armourClass, slot, armourClass.pieceName(slot), element);
                 variants.put(element, set);
             }
             armour.put(armourClass, variants);
@@ -242,7 +245,7 @@ public final class ModItems {
                 String suffix = element == SpellElement.MAGIC ? "" : "_" + element.getSerializedName();
                 for (int slot = 0; slot < 4; slot++) GameRegistry.registerItem(
                     getWizardArmour(armourClass, slot, element),
-                    armourClass.getId() + "_" + WIZARD_ARMOUR_NAMES[slot] + suffix);
+                    armourClass.getId() + "_" + armourClass.pieceName(slot) + suffix);
             }
         }
     }
