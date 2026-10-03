@@ -7,6 +7,8 @@ the `side_overlay`/`top_overlay` PNGs and animation metadata, and `receptacle.pn
 are relocated to `textures/blocks/`; `textures/item/spectral_dust{,_fire,_ice,_lightning,_necromancy,_earth,_sorcery,_healing}.png`
 and `ruined_spell_book.png` to `textures/items/`; `models/block/receptacle.json`
 to `models/receptacle.json`; and `sounds/imbue.ogg` retains its relative path.
+The wall-mount follow-up also imports unchanged `models/block/wall_receptacle.json`
+and `textures/block/wall_receptacle.png` to `models/` and `textures/blocks/`.
 The independently authored 1.7 renderer bakes that model's cuboids/UVs once per
 resource reload. Ritual streams, particles and seal reuse our existing
 shader-safe soft-effect pass, attributed sparkle sprites and workbench rune.

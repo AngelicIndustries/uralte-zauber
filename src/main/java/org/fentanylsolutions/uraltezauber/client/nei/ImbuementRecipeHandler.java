@@ -41,7 +41,7 @@ public final class ImbuementRecipeHandler extends TemplateRecipeHandler {
 
     @Override
     public int getRecipeHeight(int recipe) {
-        return 110;
+        return 122;
     }
 
     @Override
@@ -129,9 +129,10 @@ public final class ImbuementRecipeHandler extends TemplateRecipeHandler {
     public void drawExtras(int recipe) {
         var font = Minecraft.getMinecraft().fontRenderer;
         font.drawString(StatCollector.translateToLocal("nei.uraltezauber.altar.duration"), 4, 73, 0x404040);
+        font.drawString(StatCollector.translateToLocal("nei.uraltezauber.altar.start"), 4, 84, 0x404040);
         String key = ((AltarRecipe) arecipes.get(recipe)).randomBook ? "nei.uraltezauber.altar.random"
             : "nei.uraltezauber.altar.matching";
-        font.drawSplitString(StatCollector.translateToLocal(key), 4, 84, 160, 0x605070);
+        font.drawSplitString(StatCollector.translateToLocal(key), 4, 96, 160, 0x605070);
     }
 
     private final class AltarRecipe extends CachedRecipe {

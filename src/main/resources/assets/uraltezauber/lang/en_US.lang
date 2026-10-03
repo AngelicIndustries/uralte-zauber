@@ -356,6 +356,7 @@ item.uraltezauber.spectral_dust_earth.name=Earth Spectral Dust
 item.uraltezauber.spectral_dust_sorcery.name=Sorcery Spectral Dust
 item.uraltezauber.spectral_dust_healing.name=Healing Spectral Dust
 nei.uraltezauber.altar.duration=7 seconds - consumes all four dusts
+nei.uraltezauber.altar.start=Right-click altar with a wand
 nei.uraltezauber.altar.matching=Four matching dusts. Preserves armour mana and enchantments.
 nei.uraltezauber.altar.random=Random book; mixed dusts allowed. Dust elements bias the result.
 item.uraltezauber.wizard_armour.elemental_discount=-%1$s%% %2$s spell mana cost while worn and charged.

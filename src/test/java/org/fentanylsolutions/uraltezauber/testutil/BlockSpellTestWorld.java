@@ -13,6 +13,7 @@ import net.minecraft.world.WorldProvider;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.WorldType;
 import net.minecraft.world.chunk.IChunkProvider;
+import net.minecraftforge.common.util.ForgeDirection;
 
 /** Tiny, chunk-free block fixture with real neighbour/break callbacks and tile creation. */
 public final class BlockSpellTestWorld extends World {
@@ -106,6 +107,11 @@ public final class BlockSpellTestWorld extends World {
     @Override
     public boolean isAirBlock(int x, int y, int z) {
         return getBlock(x, y, z) == AIR;
+    }
+
+    @Override
+    public boolean isSideSolid(int x, int y, int z, ForgeDirection side, boolean fallback) {
+        return blockExists(x, y, z) ? getBlock(x, y, z).isSideSolid(this, x, y, z, side) : fallback;
     }
 
     @Override

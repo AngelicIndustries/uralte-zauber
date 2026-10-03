@@ -8,6 +8,8 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
+import java.util.UUID;
+
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -72,9 +74,33 @@ public class ImbuementAltarTest {
         TileEntityImbuementAltar altar = fixture();
         ItemStack source = new ItemStack(ModItems.WIZARD_HAT);
         altar.setStack(source);
-        assertTrue(altar.isActive());
+        altar.checkRecipe();
         for (int tick = 0; tick < TileEntityImbuementAltar.DURATION; tick++) altar.updateEntity();
         assertFalse(altar.isActive());
+        assertSame(
+            ModItems.WIZARD_HAT,
+            altar.getStack()
+                .getItem());
+        UUID activator = UUID.randomUUID();
+        assertTrue(altar.startRitual(activator));
+        assertEquals(activator, altar.getLastUser());
+        assertTrue(altar.isActive());
+        assertFalse(altar.isRitualCompleted());
+        long ritual = altar.getRitualId();
+        altar.updateEntity();
+        float progress = altar.getProgress(0);
+        assertFalse(altar.startRitual(UUID.randomUUID()));
+        assertEquals(ritual, altar.getRitualId());
+        assertEquals(progress, altar.getProgress(0), 0);
+        assertEquals(activator, altar.getLastUser());
+        for (int tick = 0; tick < TileEntityImbuementAltar.DURATION; tick++) altar.updateEntity();
+        assertFalse(altar.isActive());
+        assertTrue(altar.isRitualCompleted());
+        NBTTagCompound completed = new NBTTagCompound();
+        altar.writeToNBT(completed);
+        altar.readFromNBT(completed);
+        assertTrue(altar.isRitualCompleted());
+        assertEquals(ritual, altar.getRitualId());
         assertSame(
             ModItems.getWizardArmour(0, SpellElement.FIRE),
             altar.getStack()
@@ -92,11 +118,15 @@ public class ImbuementAltarTest {
     public void removingAnIngredientCancelsWithoutConsumingTheOthers() {
         TileEntityImbuementAltar altar = fixture();
         altar.setStack(new ItemStack(ModItems.WIZARD_HAT));
+        assertTrue(altar.startRitual(null));
+        long ritual = altar.getRitualId();
         for (int tick = 0; tick < 60; tick++) altar.updateEntity();
         altar.receptacle(2)
             .setStack(null);
         altar.updateEntity();
         assertFalse(altar.isActive());
+        assertFalse(altar.isRitualCompleted());
+        assertFalse(altar.startRitual(null));
         assertSame(
             ModItems.WIZARD_HAT,
             altar.getStack()
@@ -107,6 +137,10 @@ public class ImbuementAltarTest {
         altar.receptacle(2)
             .setStack(ModItems.SPECTRAL_DUST.createStack(SpellElement.FIRE));
         altar.checkRecipe();
+        for (int tick = 0; tick < 20; tick++) altar.updateEntity();
+        assertFalse(altar.isActive());
+        assertTrue(altar.startRitual(null));
+        assertEquals(ritual + 1, altar.getRitualId());
         assertTrue(altar.isActive());
         assertTrue(altar.getProgress(0) < .02);
     }
@@ -117,11 +151,15 @@ public class ImbuementAltarTest {
         ItemStack hat = new ItemStack(ModItems.WIZARD_HAT);
         ModItems.WIZARD_HAT.setMana(hat, 71);
         altar.setStack(hat);
+        assertTrue(altar.startRitual(null));
+        long ritual = altar.getRitualId();
         for (int tick = 0; tick < 63; tick++) altar.updateEntity();
         float progress = altar.getProgress(0);
         NBTTagCompound saved = new NBTTagCompound();
         altar.writeToNBT(saved);
         altar.readFromNBT(saved);
+        assertEquals(ritual, altar.getRitualId());
+        assertFalse(altar.isRitualCompleted());
         assertEquals(progress, altar.getProgress(0), 0);
         for (int tick = 0; tick < 80; tick++) altar.updateEntity();
         ItemStack result = altar.getStack();

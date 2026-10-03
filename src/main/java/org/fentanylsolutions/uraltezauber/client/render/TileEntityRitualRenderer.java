@@ -44,8 +44,22 @@ public final class TileEntityRitualRenderer extends TileEntitySpecialRenderer im
             GL11.glTranslated(x, y, z);
             GL11.glColor4f(1, 1, 1, 1);
             GL11.glEnable(GL12.GL_RESCALE_NORMAL);
-            if (tile instanceof TileEntityReceptacle) {
-                ReceptacleModel.INSTANCE.draw();
+            if (tile instanceof TileEntityReceptacle cup) {
+                switch (cup.attachmentFace()) {
+                    case NORTH, SOUTH, WEST, EAST -> {
+                        float angle = switch (cup.attachmentFace()) {
+                            case NORTH -> 180;
+                            case EAST -> 90;
+                            case WEST -> -90;
+                            default -> 0;
+                        };
+                        GL11.glTranslatef(.5F, 0, .5F);
+                        GL11.glRotatef(angle, 0, 1, 0);
+                        GL11.glTranslatef(-.5F, 0, -.5F);
+                        ReceptacleModel.WALL.draw();
+                    }
+                    default -> ReceptacleModel.INSTANCE.draw();
+                }
             } else if (tile instanceof TileEntityRitualItem ritual) {
                 ItemStack stack = ritual.getStack();
                 if (stack == null) return;

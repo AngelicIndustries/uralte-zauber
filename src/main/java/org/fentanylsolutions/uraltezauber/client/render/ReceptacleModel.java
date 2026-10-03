@@ -22,11 +22,10 @@ import com.google.gson.JsonParser;
 /** Bakes the attributed cuboid model once per resource reload, including its rotated arms and UVs. */
 public final class ReceptacleModel implements IResourceManagerReloadListener {
 
-    public static final ReceptacleModel INSTANCE = new ReceptacleModel();
-    public static final ResourceLocation TEXTURE = new ResourceLocation(
-        "uraltezauber",
-        "textures/blocks/receptacle.png");
-    private static final ResourceLocation MODEL = new ResourceLocation("uraltezauber", "models/receptacle.json");
+    public static final ReceptacleModel INSTANCE = new ReceptacleModel("receptacle");
+    public static final ReceptacleModel WALL = new ReceptacleModel("wall_receptacle");
+    private final ResourceLocation texture;
+    private final ResourceLocation model;
     private float[][] vertices;
 
     @Override
@@ -38,7 +37,7 @@ public final class ReceptacleModel implements IResourceManagerReloadListener {
         if (vertices == null) bake();
         Minecraft.getMinecraft()
             .getTextureManager()
-            .bindTexture(TEXTURE);
+            .bindTexture(texture);
         Tessellator t = Tessellator.instance;
         t.startDrawingQuads();
         for (float[] vertex : vertices) {
@@ -53,7 +52,7 @@ public final class ReceptacleModel implements IResourceManagerReloadListener {
         try (InputStreamReader reader = new InputStreamReader(
             Minecraft.getMinecraft()
                 .getResourceManager()
-                .getResource(MODEL)
+                .getResource(model)
                 .getInputStream(),
             StandardCharsets.UTF_8)) {
             JsonArray elements = new JsonParser().parse(reader)
@@ -135,5 +134,8 @@ public final class ReceptacleModel implements IResourceManagerReloadListener {
         point[v] = origin[v] + (float) (a * Math.sin(angle) + b * Math.cos(angle));
     }
 
-    private ReceptacleModel() {}
+    private ReceptacleModel(String name) {
+        texture = new ResourceLocation("uraltezauber", "textures/blocks/" + name + ".png");
+        model = new ResourceLocation("uraltezauber", "models/" + name + ".json");
+    }
 }

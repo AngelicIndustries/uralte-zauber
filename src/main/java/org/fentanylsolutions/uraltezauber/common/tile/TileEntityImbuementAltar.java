@@ -2,7 +2,6 @@ package org.fentanylsolutions.uraltezauber.common.tile;
 
 import java.util.UUID;
 
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -25,11 +24,9 @@ public final class TileEntityImbuementAltar extends TileEntityRitualItem {
     private SpellElement displayElement;
     private boolean completing;
     private boolean clientEffectSpawned;
-
-    public void setLastUser(EntityPlayer player) {
-        lastUser = player.getUniqueID();
-        markDirty();
-    }
+    private long ritualId;
+    private long clientEffectRitualId;
+    private boolean ritualCompleted;
 
     public UUID getLastUser() {
         return lastUser;
@@ -37,6 +34,14 @@ public final class TileEntityImbuementAltar extends TileEntityRitualItem {
 
     public boolean isActive() {
         return progress > 0;
+    }
+
+    public long getRitualId() {
+        return ritualId;
+    }
+
+    public boolean isRitualCompleted() {
+        return ritualCompleted;
     }
 
     public SpellElement getDisplayElement() {
@@ -57,37 +62,41 @@ public final class TileEntityImbuementAltar extends TileEntityRitualItem {
     public void setStack(ItemStack replacement) {
         clearRitual();
         super.setStack(replacement);
-        checkRecipe();
     }
 
+    /** Neighbour changes can cancel a ritual, but only a wand interaction may start one. */
     public void checkRecipe() {
-        if (worldObj == null || worldObj.isRemote || completing) return;
+        if (worldObj == null || worldObj.isRemote || completing || !isActive()) return;
         for (int i = 0; i < 4; i++) if (!worldObj.blockExists(xCoord + DX[i], yCoord, zCoord + DZ[i])) return;
-        if (isActive()) {
-            if (!inputsUnchanged()) {
-                clearRitual();
-                changed();
-            }
-            return;
+        if (!inputsUnchanged()) {
+            clearRitual();
+            changed();
         }
-        if (stack == null) return;
+    }
+
+    /** Called by the altar's protected wand interaction; the activating player owns the restoration bias. */
+    public boolean startRitual(UUID user) {
+        if (worldObj == null || worldObj.isRemote || completing || isActive() || stack == null) return false;
+        for (int i = 0; i < 4; i++) if (!worldObj.blockExists(xCoord + DX[i], yCoord, zCoord + DZ[i])) return false;
         ItemStack[] inputs = new ItemStack[5];
         inputs[0] = stack.copy();
         SpellElement[] elements = new SpellElement[4];
         for (int i = 0; i < 4; i++) {
             TileEntityReceptacle tile = receptacle(i);
-            if (tile == null || tile.getElement() == null) return;
+            if (tile == null || tile.getElement() == null) return false;
             inputs[i + 1] = tile.getStack();
             elements[i] = tile.getElement();
         }
-        if (ImbuementRecipes.resolve(stack, elements, worldObj, lastUser, true) == null) return;
+        if (ImbuementRecipes.resolve(stack, elements, worldObj, user, true) == null) return false;
+        lastUser = user;
+        ritualId++;
+        ritualCompleted = false;
         ritualInputs = inputs;
         displayElement = elements[0];
         for (SpellElement element : elements) if (element != displayElement) displayElement = SpellElement.MAGIC;
         progress = 1;
         changed();
-        worldObj
-            .playSoundEffect(xCoord + .5, yCoord + 1, zCoord + .5, "uraltezauber:block.imbuement_altar.imbue", 1, 1);
+        return true;
     }
 
     private boolean inputsUnchanged() {
@@ -104,18 +113,17 @@ public final class TileEntityImbuementAltar extends TileEntityRitualItem {
         if (worldObj.isRemote) {
             if (isActive()) {
                 progress = Math.min(DURATION, progress + 1);
-                if (!clientEffectSpawned)
+                if (!clientEffectSpawned || clientEffectRitualId != ritualId) {
                     org.fentanylsolutions.uraltezauber.UralteZauber.proxy.spawnImbuementEffect(this);
+                    clientEffectRitualId = ritualId;
+                }
             }
             clientEffectSpawned = isActive();
             return;
         }
+        if (!isActive()) return;
         // Do not force-load neighbours or discard a saved ritual at a chunk boundary.
         for (int i = 0; i < 4; i++) if (!worldObj.blockExists(xCoord + DX[i], yCoord, zCoord + DZ[i])) return;
-        if (!isActive()) {
-            if ((worldObj.getTotalWorldTime() + xCoord + zCoord) % 10 == 0) checkRecipe();
-            return;
-        }
         if (!inputsUnchanged()) {
             clearRitual();
             changed();
@@ -141,6 +149,7 @@ public final class TileEntityImbuementAltar extends TileEntityRitualItem {
                 }
                 stack = result;
                 clearRitual();
+                ritualCompleted = true;
                 for (TileEntityReceptacle vessel : vessels) vessel.setStack(null);
                 worldObj.playAuxSFX(2005, xCoord, yCoord + 1, zCoord, 0);
             } finally {
@@ -161,6 +170,8 @@ public final class TileEntityImbuementAltar extends TileEntityRitualItem {
     public void writeToNBT(NBTTagCompound tag) {
         super.writeToNBT(tag);
         tag.setInteger("Progress", progress);
+        tag.setLong("RitualId", ritualId);
+        tag.setBoolean("RitualCompleted", ritualCompleted);
         if (lastUser != null) tag.setString("LastUser", lastUser.toString());
         if (displayElement != null) tag.setInteger("DisplayElement", ItemMagicCrystal.metadataFor(displayElement));
         if (ritualInputs != null) {
@@ -174,6 +185,8 @@ public final class TileEntityImbuementAltar extends TileEntityRitualItem {
     public void readFromNBT(NBTTagCompound tag) {
         super.readFromNBT(tag);
         clearRitual();
+        ritualId = tag.getLong("RitualId");
+        ritualCompleted = tag.getBoolean("RitualCompleted");
         lastUser = null;
         try {
             if (tag.hasKey("LastUser", 8)) lastUser = UUID.fromString(tag.getString("LastUser"));

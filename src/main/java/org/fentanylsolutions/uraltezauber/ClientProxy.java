@@ -731,6 +731,9 @@ public class ClientProxy extends CommonProxy {
         ((net.minecraft.client.resources.IReloadableResourceManager) net.minecraft.client.Minecraft.getMinecraft()
             .getResourceManager())
                 .registerReloadListener(org.fentanylsolutions.uraltezauber.client.render.ReceptacleModel.INSTANCE);
+        ((net.minecraft.client.resources.IReloadableResourceManager) net.minecraft.client.Minecraft.getMinecraft()
+            .getResourceManager())
+                .registerReloadListener(org.fentanylsolutions.uraltezauber.client.render.ReceptacleModel.WALL);
     }
 
     @Override
@@ -761,6 +764,12 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void spawnImbuementEffect(org.fentanylsolutions.uraltezauber.common.tile.TileEntityImbuementAltar altar) {
         org.fentanylsolutions.uraltezauber.client.particle.ImbuementEffects.start(altar);
+        // A saved/in-progress ritual may be newly tracked: don't restart the whole casting clip halfway through.
+        if (altar.getProgress(0)
+            <= 3F / org.fentanylsolutions.uraltezauber.common.tile.TileEntityImbuementAltar.DURATION)
+            Minecraft.getMinecraft()
+                .getSoundHandler()
+                .playSound(new org.fentanylsolutions.uraltezauber.client.audio.ImbuementSound(altar));
     }
 
     @Override

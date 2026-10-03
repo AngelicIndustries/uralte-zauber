@@ -130,22 +130,25 @@ public final class ImbuementEffects {
     private static final class Ritual extends LightParticle {
 
         private final TileEntityImbuementAltar altar;
+        private final long ritualId;
 
         Ritual(TileEntityImbuementAltar altar) {
             super(altar.getWorldObj(), altar.xCoord + .5, altar.yCoord, altar.zCoord + .5);
             this.altar = altar;
+            ritualId = altar.getRitualId();
             boundingBox.setBounds(posX - 1.5, posY, posZ - 1.5, posX + 1.5, posY + 3, posZ + 1.5);
         }
 
         @Override
         public void onUpdate() {
             if (altar.isInvalid() || !altar.isActive()
+                || altar.getRitualId() != ritualId
                 || worldObj.getTileEntity(altar.xCoord, altar.yCoord, altar.zCoord) != altar) setDead();
         }
 
         @Override
         void draw(float partial) {
-            if (!altar.isActive() || altar.getDisplayElement() == null) return;
+            if (!altar.isActive() || altar.getRitualId() != ritualId || altar.getDisplayElement() == null) return;
             double time = (worldObj.getTotalWorldTime() % 360000) + partial;
             float progress = altar.getProgress(partial);
             float fade = Math.min(1, progress * 8) * Math.min(1, (1 - progress) * 12);
@@ -173,16 +176,18 @@ public final class ImbuementEffects {
                 TileEntityReceptacle vessel = altar.receptacle(i);
                 if (vessel == null || vessel.getElement() == null) continue;
                 Palette colour = ReadySpellParticles.palette(vessel.getElement());
+                double startX = vessel.flameX() - posX, startY = vessel.flameY() - posY,
+                    startZ = vessel.flameZ() - posZ;
                 for (int layer = 0; layer < 3; layer++) {
                     double width = .012 + layer * .018;
                     float alpha = fade * (layer == 0 ? .65F : .13F);
                     t.setColorRGBA_F(colour.red(), colour.green(), colour.blue(), alpha);
                     for (int segment = 0; segment < 16; segment++) {
                         double a = segment / 16.0, b = (segment + 1) / 16.0;
-                        ribbonVertex(t, i, a, -width);
-                        ribbonVertex(t, i, b, -width);
-                        ribbonVertex(t, i, b, width);
-                        ribbonVertex(t, i, a, width);
+                        ribbonVertex(t, i, startX, startY, startZ, a, -width);
+                        ribbonVertex(t, i, startX, startY, startZ, b, -width);
+                        ribbonVertex(t, i, startX, startY, startZ, b, width);
+                        ribbonVertex(t, i, startX, startY, startZ, a, width);
                     }
                 }
             }
@@ -201,9 +206,9 @@ public final class ImbuementEffects {
                     double f = (time / 45 + mote / 8.0 + i * .13) % 1;
                     billboard(
                         t,
-                        TileEntityImbuementAltar.DX[i] * (1 - f),
-                        height(f),
-                        TileEntityImbuementAltar.DZ[i] * (1 - f),
+                        (vessel.flameX() - posX) * (1 - f),
+                        height(f, vessel.flameY() - posY),
+                        (vessel.flameZ() - posZ) * (1 - f),
                         .025 + .018 * f);
                 }
             }
@@ -222,8 +227,8 @@ public final class ImbuementEffects {
             t.draw();
         }
 
-        private static double height(double fraction) {
-            return .6 + .8 * fraction + .24 * Math.sin(fraction * Math.PI);
+        private static double height(double fraction, double startY) {
+            return startY + (1.4 - startY) * fraction + .24 * Math.sin(fraction * Math.PI);
         }
 
         private static void drawSurface(Tessellator t, Palette colour, float fade) {
@@ -251,11 +256,12 @@ public final class ImbuementEffects {
             t.draw();
         }
 
-        private static void ribbonVertex(Tessellator t, int side, double fraction, double offset) {
+        private static void ribbonVertex(Tessellator t, int side, double startX, double startY, double startZ,
+            double fraction, double offset) {
             t.addVertex(
-                TileEntityImbuementAltar.DX[side] * (1 - fraction) + TileEntityImbuementAltar.DZ[side] * offset,
-                height(fraction),
-                TileEntityImbuementAltar.DZ[side] * (1 - fraction) - TileEntityImbuementAltar.DX[side] * offset);
+                startX * (1 - fraction) + TileEntityImbuementAltar.DZ[side] * offset,
+                height(fraction, startY),
+                startZ * (1 - fraction) - TileEntityImbuementAltar.DX[side] * offset);
         }
     }
 
