@@ -151,6 +151,46 @@ public final class GameplayConfig {
     @Config.DefaultBoolean(true)
     public static boolean enableRingOfCondensing = true;
 
+    @Config.Comment("Enable the Ring of Siphoning and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfSiphoning = true;
+
+    @Config.Comment("Enable the Ring of the Battlemage and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfTheBattlemage = true;
+
+    @Config.Comment("Enable the Ring of Combustion and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfCombustion = true;
+
+    @Config.Comment("Enable the Ring of Fiery Touch and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfFieryTouch = true;
+
+    @Config.Comment("Enable the Ring of the Desert Sun and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfTheDesertSun = true;
+
+    @Config.Comment("Enable the Ring of Searing Embers and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfSearingEmbers = true;
+
+    @Config.Comment("Enable the Ring of Volthraa and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfVolthraa = true;
+
+    @Config.Comment("Enable the Ring of Icy Touch and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfIcyTouch = true;
+
+    @Config.Comment("Enable the Ring of Glaciation and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfGlaciation = true;
+
+    @Config.Comment("Enable the Ring of Arcane Frost and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfArcaneFrost = true;
+
     @Config.Comment("Numeric potion ID reserved for the Frostbite effect.")
     @Config.DefaultInt(180)
     @Config.RangeInt(min = 24, max = 255)

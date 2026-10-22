@@ -5,6 +5,8 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.MovingObjectPosition;
 
 import org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType;
+import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
+import org.fentanylsolutions.uraltezauber.api.spell.ResolvedSpellProfile;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
@@ -24,8 +26,7 @@ public final class DisintegrationBehavior extends RaySpellBehavior {
             || SpellDamage.isImmune(SpellDamageType.FIRE, target)) return true;
         boolean killed = applyHit(context, target);
         if (killed) {
-            spawnEmbers(context, target);
-            UralteZauberNetwork.sendSpellEntityEffect(SpellIds.DISINTEGRATION, target);
+            disintegrate(context.getOwner(), target, context.getProfile(), 1);
         }
         return true;
     }
@@ -36,7 +37,7 @@ public final class DisintegrationBehavior extends RaySpellBehavior {
         float damage = (float) context.getProfile()
             .scale(BuiltInSpellProperties.DAMAGE, BuiltInSpellModifiers.POTENCY);
         if (!Float.isFinite(damage) || damage < 0) return false;
-        int burn = burnSeconds(context);
+        int burn = burnSeconds(context.getProfile());
         if (burn > 0) target.setFire(burn);
         SpellDamage.attackDirectWithoutKnockback(
             SpellIds.DISINTEGRATION,
@@ -49,19 +50,22 @@ public final class DisintegrationBehavior extends RaySpellBehavior {
         return true;
     }
 
-    private static int burnSeconds(SpellCastContext context) {
+    private static int burnSeconds(ResolvedSpellProfile profile) {
         return Math.min(
             3600,
-            context.getProfile()
-                .scale(BuiltInSpellProperties.BURN_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR));
+            profile.scale(BuiltInSpellProperties.BURN_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR));
     }
 
-    private static void spawnEmbers(SpellCastContext context, EntityLivingBase target) {
-        var world = context.getWorld();
-        var properties = context.getProfile()
-            .getDefinition()
+    /** Shared spell/ring death effect: retain the real mob and normal death/loot processing. */
+    public static void disintegrate(OwnerIdentity owner, EntityLivingBase target, ResolvedSpellProfile profile,
+        int copies) {
+        if (target.worldObj.isRemote || target.getHealth() > 0 || copies <= 0) return;
+        target.extinguish();
+        UralteZauberNetwork.sendSpellEntityEffect(SpellIds.DISINTEGRATION, target);
+        var world = target.worldObj;
+        var properties = profile.getDefinition()
             .getBaseProperties();
-        int count = Math.min(128, properties.require(BuiltInSpellProperties.EMBER_COUNT));
+        int count = Math.min(128, properties.require(BuiltInSpellProperties.EMBER_COUNT)) * Math.min(2, copies);
         int lifetime = Math.min(71970, properties.require(BuiltInSpellProperties.EMBER_LIFETIME));
         if (lifetime <= 0) return;
         for (int i = 0; i < count; i++) {
@@ -69,12 +73,12 @@ public final class DisintegrationBehavior extends RaySpellBehavior {
                 z = (world.rand.nextDouble() - .5) * target.width;
             var ember = new EntityEmber(world);
             ember.configure(
-                context.getOwner(),
+                owner,
                 target.posX + x,
                 target.boundingBox.minY + y,
                 target.posZ + z,
                 lifetime + world.rand.nextInt(30),
-                burnSeconds(context));
+                burnSeconds(profile));
             ember.motionX = x * .2;
             ember.motionY = y * .1;
             ember.motionZ = z * .2;

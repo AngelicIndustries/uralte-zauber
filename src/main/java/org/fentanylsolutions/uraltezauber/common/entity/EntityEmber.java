@@ -54,9 +54,9 @@ public final class EntityEmber extends EntityTimedArea {
         } else {
             List<EntityLivingBase> targets = worldObj
                 .getEntitiesWithinAABB(EntityLivingBase.class, boundingBox.expand(.025, .025, .025));
-            for (EntityLivingBase target : targets)
-                if (burnSeconds > 0 && SpellDamage.canAffect(getOwnerIdentity(), target)
-                    && !SpellDamage.isImmune(SpellDamageType.FIRE, target)) target.setFire(burnSeconds);
+            for (EntityLivingBase target : targets) if (burnSeconds > 0 && target.isEntityAlive()
+                && SpellDamage.canAffect(getOwnerIdentity(), target)
+                && !SpellDamage.isImmune(SpellDamageType.FIRE, target)) target.setFire(burnSeconds);
         }
     }
 

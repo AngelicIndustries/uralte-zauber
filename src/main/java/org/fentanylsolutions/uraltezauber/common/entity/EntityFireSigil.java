@@ -46,7 +46,7 @@ public final class EntityFireSigil extends EntitySigil {
             target,
             getDamage(),
             SpellDamageType.FIRE);
-        if (burnDuration > 0 && !SpellDamage.isImmune(SpellDamageType.FIRE, target)) {
+        if (burnDuration > 0 && target.isEntityAlive() && !SpellDamage.isImmune(SpellDamageType.FIRE, target)) {
             target.setFire(burnDuration);
         }
         return true;

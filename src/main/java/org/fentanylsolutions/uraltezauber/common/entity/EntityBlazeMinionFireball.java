@@ -59,7 +59,8 @@ public final class EntityBlazeMinionFireball extends EntitySmallFireball
                 impact.entityHit,
                 damage,
                 SpellDamageType.FIRE);
-            if (attacked && !SpellDamage.isImmune(SpellDamageType.FIRE, impact.entityHit)) {
+            if (attacked && impact.entityHit.isEntityAlive()
+                && !SpellDamage.isImmune(SpellDamageType.FIRE, impact.entityHit)) {
                 impact.entityHit.setFire(BURN_DURATION_SECONDS);
             }
         } else {

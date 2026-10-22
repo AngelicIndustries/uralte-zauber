@@ -1,5 +1,14 @@
 # Asset sources
 
+The first ten-ring batch after Condensing uses unchanged GPL-3.0 Redux textures
+at commit `c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c` from
+`common/src/main/resources/assets/ebwizardry/textures/item/`:
+`ring_{siphoning,battlemage,combustion,fire_melee,fire_biome,disintegration,meteor,ice_melee,ice_biome,arcane_frost}.png`
+relocate to `textures/items/`. English item names follow Redux; descriptive
+tooltips are newly written. Behaviour-only references are original 1.12 commit
+`d6087dfb9b82653ba688b70a1d8f049862dbcf1b` (`ItemArtefact`, `WizardryEventHandler`,
+`Meteor`, `Disintegration` and `WizardryItems`). No original source or art is copied.
+
 Ring of Condensing uses the unchanged GPL-3.0 Redux texture at commit
 `c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c`:
 `common/src/main/resources/assets/ebwizardry/textures/item/ring_condensing.png`

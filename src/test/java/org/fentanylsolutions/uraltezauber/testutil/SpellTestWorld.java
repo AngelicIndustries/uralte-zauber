@@ -9,7 +9,7 @@ import net.minecraft.world.WorldType;
 import net.minecraft.world.chunk.IChunkProvider;
 
 /** Minimal world for state, attribute and save/spawn tests; no chunk generation. */
-public final class SpellTestWorld extends World {
+public class SpellTestWorld extends World {
 
     private long testTime;
 

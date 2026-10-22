@@ -108,7 +108,8 @@ public class EntityMagicFireball extends EntityMagicProjectile {
                     impact.entityHit,
                     damage,
                     getDamageType(impact.entityHit));
-                if (burnDuration > 0 && !SpellDamage.isImmune(SpellDamageType.FIRE, impact.entityHit)) {
+                if (burnDuration > 0 && impact.entityHit.isEntityAlive()
+                    && !SpellDamage.isImmune(SpellDamageType.FIRE, impact.entityHit)) {
                     impact.entityHit.setFire(burnDuration);
                 }
             }

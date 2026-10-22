@@ -18,6 +18,7 @@ public final class SpellWitherSkullExplosionHandler {
     public void onExplosionDetonate(ExplosionEvent.Detonate event) {
         if (event.world.isRemote || !(event.explosion.exploder instanceof EntitySpellWitherSkull
             || event.explosion.exploder instanceof EntityMeteor
+            || event.explosion.exploder instanceof EntitySpellExplosion
             || event.explosion.exploder instanceof EntityCombustionRune)) {
             return;
         }
@@ -28,8 +29,10 @@ public final class SpellWitherSkullExplosionHandler {
         event.getAffectedEntities()
             .removeIf(
                 entity -> !SpellDamage.canAffect(owner, entity)
-                    || event.explosion.exploder instanceof EntityCombustionRune && SpellDamage
-                        .isImmune(org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType.BLAST, entity));
+                    || (event.explosion.exploder instanceof EntityCombustionRune
+                        || event.explosion.exploder instanceof EntitySpellExplosion)
+                        && SpellDamage
+                            .isImmune(org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType.BLAST, entity));
         event.getAffectedBlocks()
             .removeIf(position -> !canEdit(owner, event, position));
     }

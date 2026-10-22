@@ -5,6 +5,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 
+import org.fentanylsolutions.uraltezauber.api.artefact.ArtefactAccess;
 import org.fentanylsolutions.uraltezauber.api.damage.ISpellDamageSource;
 import org.fentanylsolutions.uraltezauber.api.wand.BuiltInWandUpgrades;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
@@ -12,6 +13,7 @@ import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.api.wand.WandUpgradeData;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
+import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 
 import cpw.mods.fml.common.eventhandler.EventPriority;
@@ -39,7 +41,7 @@ public final class WandUpgradeEventHandler {
             }
             int base = GameplayConfig.siphonManaPerLevel;
             long restored = (long) base * level + (base > 0 ? player.worldObj.rand.nextInt(base) : 0);
-            int amount = restored >= Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) restored;
+            int amount = siphonAmount(restored, ArtefactAccess.isActive(player, ModItems.RING_SIPHONING));
             WandData.setMana(
                 stack,
                 capacity,
@@ -48,6 +50,12 @@ public final class WandUpgradeEventHandler {
             player.inventory.markDirty();
             return;
         }
+    }
+
+    static int siphonAmount(long base, boolean ringActive) {
+        // Original truncates after a single 30% bonus; duplicate siphoning rings do not stack.
+        double amount = base * (ringActive ? 1.3 : 1);
+        return amount >= Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) Math.max(0, amount);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

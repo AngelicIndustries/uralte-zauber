@@ -69,7 +69,8 @@ public final class EntityFirebolt extends EntityMagicProjectile {
                 impact.entityHit,
                 damage,
                 SpellDamageType.FIRE);
-            if (burnDuration > 0 && !SpellDamage.isImmune(SpellDamageType.FIRE, impact.entityHit)) {
+            if (burnDuration > 0 && impact.entityHit.isEntityAlive()
+                && !SpellDamage.isImmune(SpellDamageType.FIRE, impact.entityHit)) {
                 impact.entityHit.setFire(burnDuration);
             }
         }

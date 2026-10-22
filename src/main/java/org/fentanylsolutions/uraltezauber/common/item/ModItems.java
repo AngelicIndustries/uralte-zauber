@@ -92,6 +92,56 @@ public final class ModItems {
         ArtefactType.RING,
         net.minecraft.item.EnumRarity.rare,
         () -> GameplayConfig.enableRingOfCondensing);
+    public static final ItemArtefact RING_SIPHONING = new ItemArtefact(
+        "ring_siphoning",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enableRingOfSiphoning);
+    public static final ItemArtefact RING_BATTLEMAGE = new ItemArtefact(
+        "ring_battlemage",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enableRingOfTheBattlemage);
+    public static final ItemArtefact RING_COMBUSTION = new ItemArtefact(
+        "ring_combustion",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.epic,
+        () -> GameplayConfig.enableRingOfCombustion);
+    public static final ItemArtefact RING_FIRE_MELEE = new ItemArtefact(
+        "ring_fire_melee",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enableRingOfFieryTouch);
+    public static final ItemArtefact RING_FIRE_BIOME = new ItemArtefact(
+        "ring_fire_biome",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enableRingOfTheDesertSun);
+    public static final ItemArtefact RING_DISINTEGRATION = new ItemArtefact(
+        "ring_disintegration",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableRingOfSearingEmbers);
+    public static final ItemArtefact RING_METEOR = new ItemArtefact(
+        "ring_meteor",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.epic,
+        () -> GameplayConfig.enableRingOfVolthraa);
+    public static final ItemArtefact RING_ICE_MELEE = new ItemArtefact(
+        "ring_ice_melee",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enableRingOfIcyTouch);
+    public static final ItemArtefact RING_ICE_BIOME = new ItemArtefact(
+        "ring_ice_biome",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enableRingOfGlaciation);
+    public static final ItemArtefact RING_ARCANE_FROST = new ItemArtefact(
+        "ring_arcane_frost",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.epic,
+        () -> GameplayConfig.enableRingOfArcaneFrost);
     public static final ItemArtefact CHARM_LIGHT = new ItemArtefact(
         "charm_light",
         ArtefactType.CHARM,
@@ -169,6 +219,16 @@ public final class ModItems {
         GameRegistry.registerItem(FLAMING_AXE, "flaming_axe");
         GameRegistry.registerItem(FROST_AXE, "frost_axe");
         GameRegistry.registerItem(RING_CONDENSING, "ring_condensing");
+        GameRegistry.registerItem(RING_SIPHONING, "ring_siphoning");
+        GameRegistry.registerItem(RING_BATTLEMAGE, "ring_battlemage");
+        GameRegistry.registerItem(RING_COMBUSTION, "ring_combustion");
+        GameRegistry.registerItem(RING_FIRE_MELEE, "ring_fire_melee");
+        GameRegistry.registerItem(RING_FIRE_BIOME, "ring_fire_biome");
+        GameRegistry.registerItem(RING_DISINTEGRATION, "ring_disintegration");
+        GameRegistry.registerItem(RING_METEOR, "ring_meteor");
+        GameRegistry.registerItem(RING_ICE_MELEE, "ring_ice_melee");
+        GameRegistry.registerItem(RING_ICE_BIOME, "ring_ice_biome");
+        GameRegistry.registerItem(RING_ARCANE_FROST, "ring_arcane_frost");
         GameRegistry.registerItem(CHARM_LIGHT, "charm_light");
         GameRegistry.registerItem(CHARM_TRANSPORTATION, "charm_transportation");
     }

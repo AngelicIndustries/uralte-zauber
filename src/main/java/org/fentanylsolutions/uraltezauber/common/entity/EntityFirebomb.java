@@ -104,7 +104,7 @@ public final class EntityFirebomb extends EntityBomb {
                 && !SpellDamage.isImmune(SpellDamageType.FIRE, target)
                 && SpellDamage.canAffect(this, target)) {
                 SpellDamage.attackIndirect(SpellIds.FIREBOMB, this, this, target, splashDamage, SpellDamageType.FIRE);
-                if (burnDuration > 0) {
+                if (burnDuration > 0 && target.isEntityAlive()) {
                     target.setFire(burnDuration);
                 }
             }
@@ -112,7 +112,7 @@ public final class EntityFirebomb extends EntityBomb {
     }
 
     private void igniteIfPossible(Entity target) {
-        if (burnDuration > 0 && !SpellDamage.isImmune(SpellDamageType.FIRE, target)) {
+        if (burnDuration > 0 && target.isEntityAlive() && !SpellDamage.isImmune(SpellDamageType.FIRE, target)) {
             target.setFire(burnDuration);
         }
     }

@@ -227,6 +227,7 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(SoulbindingEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(WandUpgradeEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(WizardArmourEventHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(ArtefactEventHandler.INSTANCE);
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(ArtefactEventHandler.INSTANCE);

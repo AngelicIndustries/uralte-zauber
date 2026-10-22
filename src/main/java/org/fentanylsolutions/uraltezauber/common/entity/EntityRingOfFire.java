@@ -89,7 +89,8 @@ public final class EntityRingOfFire extends EntityMagicConstruct {
     }
 
     boolean affectTarget(OwnerIdentity owner, EntityLivingBase target) {
-        if (getSpellOwnerId().equals(target.getUniqueID()) || !SpellDamage.canAffect(owner, target)
+        if (!target.isEntityAlive() || getSpellOwnerId().equals(target.getUniqueID())
+            || !SpellDamage.canAffect(owner, target)
             || SpellDamage.isImmune(SpellDamageType.FIRE, target)) {
             return false;
         }
