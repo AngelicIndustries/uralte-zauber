@@ -11,6 +11,7 @@ import net.minecraft.inventory.InventoryBasic;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
+import org.fentanylsolutions.uraltezauber.client.gui.PossessionInventoryScreen;
 import org.fentanylsolutions.uraltezauber.mixininterfaces.IPossessionHorse;
 
 import cpw.mods.fml.common.network.IGuiHandler;
@@ -67,11 +68,7 @@ public final class PossessionInventory {
                 // A tracked horse's local horseChest can still have two slots even when it is chested.
                 storage = new InventoryBasic(storage.getInventoryName(), storage.hasCustomInventoryName(), y);
                 var empty = emptyPlayerSlots();
-                net.minecraft.client.gui.inventory.GuiContainer gui = body instanceof EntityHorse horse
-                    ? new net.minecraft.client.gui.inventory.GuiScreenHorseInventory(empty, storage, horse)
-                    : new net.minecraft.client.gui.inventory.GuiChest(empty, storage);
-                gui.inventorySlots = container(body, storage, empty);
-                return gui;
+                return PossessionInventoryScreen.create(body, storage, empty, container(body, storage, empty));
             }
         });
     }
