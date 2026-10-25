@@ -10,8 +10,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
-/** Suppresses only food-based regeneration, preserving healing spells and starvation. */
-@Mixin(FoodStats.class)
+/**
+ * Suppresses only food-based regeneration, preserving healing spells and starvation. Priority 1001 so the wrap also
+ * applies inside AppleCore's overwritten onUpdate (Mixin only injects into methods merged at a lower priority).
+ */
+@Mixin(value = FoodStats.class, priority = 1001)
 public abstract class MixinFoodStatsEnfeeblement {
 
     @WrapOperation(
