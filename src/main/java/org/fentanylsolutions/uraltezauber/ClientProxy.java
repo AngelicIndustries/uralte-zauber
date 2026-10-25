@@ -457,6 +457,7 @@ public class ClientProxy extends CommonProxy {
         MagicLightHighlights.init();
         FirebombShockwaves.init();
         BanishBlinkEffect.init();
+        org.fentanylsolutions.uraltezauber.client.render.HammerImpactShake.init();
         SixthSenseOverlay.init();
         org.fentanylsolutions.uraltezauber.client.particle.TimeSpellEffects.init();
         org.fentanylsolutions.uraltezauber.client.particle.PossessionEffects.init();
@@ -718,6 +719,9 @@ public class ClientProxy extends CommonProxy {
             .bindTileEntitySpecialRenderer(TileEntityArcaneWorkbench.class, new TileEntityArcaneWorkbenchRenderer());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityMagicLight.class, new TileEntityMagicLightRenderer());
         var ritualRenderer = new org.fentanylsolutions.uraltezauber.client.render.TileEntityRitualRenderer();
+        net.minecraftforge.client.MinecraftForgeClient.registerItemRenderer(
+            org.fentanylsolutions.uraltezauber.common.item.ModItems.LIGHTNING_HAMMER,
+            new org.fentanylsolutions.uraltezauber.client.render.RenderItemLightningHammer());
         ClientRegistry.bindTileEntitySpecialRenderer(
             org.fentanylsolutions.uraltezauber.common.tile.TileEntityImbuementAltar.class,
             ritualRenderer);

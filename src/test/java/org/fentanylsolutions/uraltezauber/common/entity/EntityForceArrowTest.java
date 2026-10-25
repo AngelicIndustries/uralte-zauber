@@ -38,6 +38,7 @@ public class EntityForceArrowTest {
     public void persistentDataRetainsOwnerAndResolvedDamage() {
         EntityZombie caster = new EntityZombie((World) null);
         EntityForceArrow original = new EntityForceArrow(null, OwnerIdentity.of(caster), 7);
+        original.setRefundableMana(9);
         NBTTagCompound data = new NBTTagCompound();
         original.writeEntityToNBT(data);
 
@@ -46,5 +47,8 @@ public class EntityForceArrowTest {
 
         assertEquals(caster.getUniqueID(), decoded.getSpellOwnerId());
         assertEquals(7, decoded.getResolvedDamage(), 0);
+        NBTTagCompound savedAgain = new NBTTagCompound();
+        decoded.writeEntityToNBT(savedAgain);
+        assertEquals(9, savedAgain.getInteger("refundableMana"));
     }
 }

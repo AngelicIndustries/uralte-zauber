@@ -145,6 +145,8 @@ public abstract class EntityMagicArrow extends Entity
         return false;
     }
 
+    private final SeekingRingGuidance ringGuidance = new SeekingRingGuidance(this);
+
     protected void tickInAir() {}
 
     protected void tickInGround() {
@@ -190,6 +192,7 @@ public abstract class EntityMagicArrow extends Entity
         }
 
         ticksInAir++;
+        ringGuidance.tick(getSpellOwnerEntity());
         tickInAir();
         Vec3 origin = Vec3.createVectorHelper(posX, posY, posZ);
         Vec3 end = Vec3.createVectorHelper(posX + motionX, posY + motionY, posZ + motionZ);

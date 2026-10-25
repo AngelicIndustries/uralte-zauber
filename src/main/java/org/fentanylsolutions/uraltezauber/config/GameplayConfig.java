@@ -191,6 +191,94 @@ public final class GameplayConfig {
     @Config.DefaultBoolean(true)
     public static boolean enableRingOfArcaneFrost = true;
 
+    @Config.Comment("Enable Ring of Shattering and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfShattering = true;
+
+    @Config.Comment("Enable Ring of Chaining and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfChaining = true;
+
+    @Config.Comment("Enable Ring of the Gathering Storm and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfTheGatheringStorm = true;
+
+    @Config.Comment("Enable Ring of Attraction and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfAttraction = true;
+
+    @Config.Comment("Enable Ring of Thalek the Almighty and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfThalekTheAlmighty = true;
+
+    @Config.Comment("Enable Lokenzen's Ring and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableLokenzensRing = true;
+
+    @Config.Comment("Enable Soulwalker's Ring and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableSoulwalkersRing = true;
+
+    @Config.Comment("Enable Ring of Leeching and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfLeeching = true;
+
+    @Config.Comment("Enable Ring of Necrotic Touch and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfNecroticTouch = true;
+
+    @Config.Comment("Enable Ring of the Psychic and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfThePsychic = true;
+
+    @Config.Comment("Enable Serpentine Ring and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableSerpentineRing = true;
+
+    @Config.Comment("Enable Ring of Venomous Touch and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfVenomousTouch = true;
+
+    @Config.Comment("Enable Dryad's Ring and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableDryadsRing = true;
+
+    @Config.Comment("Enable Ring of the Howling Wolf and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfTheHowlingWolf = true;
+
+    @Config.Comment("Enable Evoker's Ring and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableEvokersRing = true;
+
+    @Config.Comment("Enable Ring of Extraction and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfExtraction = true;
+
+    @Config.Comment("Enable Ring of the Perfectionist and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfThePerfectionist = true;
+
+    @Config.Comment("Enable Blockwrangler's Ring and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableBlockwranglersRing = true;
+
+    @Config.Comment("Enable Conjurer's Ring and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableConjurersRing = true;
+
+    @Config.Comment("Enable Ring of the Defender and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfTheDefender = true;
+
+    @Config.Comment("Enable Paladin's Ring and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enablePaladinsRing = true;
+
+    @Config.Comment("Enable Ring of Interdiction and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableRingOfInterdiction = true;
+
     @Config.Comment("Numeric potion ID reserved for the Frostbite effect.")
     @Config.DefaultInt(180)
     @Config.RangeInt(min = 24, max = 255)

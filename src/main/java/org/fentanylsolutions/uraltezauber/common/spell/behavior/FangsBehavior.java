@@ -45,25 +45,50 @@ public final class FangsBehavior implements SpellBehavior {
                 .normalize();
         } else if (context.hasCaster()) direction = Vec3.createVectorHelper(direction.xCoord, 0, direction.zCoord)
             .normalize();
-        if (direction.lengthVector() < 1e-6) return false;
+        boolean circle = context.getCaster() instanceof net.minecraft.entity.player.EntityPlayer player
+            && player.isSneaking()
+            && org.fentanylsolutions.uraltezauber.api.artefact.ArtefactAccess
+                .isActive(player, org.fentanylsolutions.uraltezauber.common.item.ModItems.RING_EVOKER);
+        if (!circle && direction.lengthVector() < 1e-6) return false;
         boolean spawned = false;
-        for (int i = 0; i < (int) range; i++) {
+        if (circle) {
+            for (int ring = 0; ring < 2; ring++) {
+                int count = ring == 0 ? 5 : 8;
+                double radius = ring == 0 ? 1.5 : 2.5;
+                for (int i = 0; i < count; i++) {
+                    double angle = i * Math.PI * 2 / count + (ring == 0 ? 0 : Math.PI * .4);
+                    spawned |= spawn(
+                        context,
+                        x + Math.cos(angle) * radius,
+                        y,
+                        z + Math.sin(angle) * radius,
+                        damage,
+                        ring * 3,
+                        angle);
+                }
+            }
+        } else for (int i = 0; i < (int) range; i++) {
             double px = x + direction.xCoord * (i + 1) * 1.25, py = y + direction.yCoord * (i + 1) * 1.25,
                 pz = z + direction.zCoord * (i + 1) * 1.25;
-            Double floor = floor(context, px, py, pz);
-            if (floor == null) continue;
-            var fangs = new EntitySpellFangs(context.getWorld());
-            fangs.initialize(context.getOwner(), px, floor, pz, i + 23, .25, damage, 0);
-            fangs.delay(i);
-            fangs.rotationYaw = (float) Math.toDegrees(Math.atan2(direction.zCoord, direction.xCoord));
-            spawned |= context.getWorld()
-                .spawnEntityInWorld(fangs);
+            spawned |= spawn(context, px, py, pz, damage, i, Math.atan2(direction.zCoord, direction.xCoord));
         }
         if (spawned) {
             SpellBehaviorEffects.playSound(context, "uraltezauber:spell.fangs", 1, 1);
             if (context.hasCaster()) UralteZauberNetwork.sendSpellEntityEffect(SpellIds.FANGS, context.requireCaster());
         }
         return spawned;
+    }
+
+    private static boolean spawn(SpellCastContext context, double x, double y, double z, float damage, int delay,
+        double angle) {
+        Double floor = floor(context, x, y, z);
+        if (floor == null) return false;
+        var fangs = new EntitySpellFangs(context.getWorld());
+        fangs.initialize(context.getOwner(), x, floor, z, delay + 23, .25, damage, 0);
+        fangs.delay(delay);
+        fangs.rotationYaw = (float) Math.toDegrees(angle);
+        return context.getWorld()
+            .spawnEntityInWorld(fangs);
     }
 
     private static Double floor(SpellCastContext context, double x, double y, double z) {

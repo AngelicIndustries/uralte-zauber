@@ -39,8 +39,10 @@ public final class ForcefieldEventHandler {
     @SubscribeEvent
     public void onAttack(LivingAttackEvent event) {
         if (event.source == null || event.source.isUnblockable() || event.source.getEntity() == null) return;
-        if (crosses(fields(event.entityLiving.worldObj), center(event.source.getEntity()), center(event.entityLiving)))
-            event.setCanceled(true);
+        if (event.source.getSourceOfDamage() instanceof EntityForcefield) return;
+        List<EntityForcefield> blocking = fields(event.entityLiving.worldObj);
+        if (event.source.isProjectile()) blocking.removeIf(field -> field.allowsShooter(event.source.getEntity()));
+        if (crosses(blocking, center(event.source.getEntity()), center(event.entityLiving))) event.setCanceled(true);
     }
 
     @SubscribeEvent

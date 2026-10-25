@@ -63,6 +63,7 @@ public final class EntityForcefield extends EntityTimedArea {
         List<Entity> nearby = worldObj.getEntitiesWithinAABBExcludingEntity(this, boundingBox.expand(4, 4, 4));
         for (Entity entity : nearby) {
             if (entity.isDead || entity instanceof EntityXPOrb || entity instanceof EntityMagicConstruct) continue;
+            if (allowsProjectile(entity)) continue;
             if (entity instanceof EntityLivingBase && (getSpellOwnerId().equals(entity.getUniqueID())
                 || SpellRelations.isAllied(getOwnerIdentity(), SpellOwnership.resolve(entity)))) continue;
             if (entity instanceof EntityLivingBase living) {
@@ -76,6 +77,16 @@ public final class EntityForcefield extends EntityTimedArea {
             boolean living = entity instanceof EntityLivingBase;
             Vec3 impact = intercept(current, next);
             if (living ? distance > radius + entity.width / 2 && impact == null : impact == null) continue;
+            if (living && getSpellOwnerEntity() instanceof net.minecraft.entity.player.EntityPlayer player
+                && org.fentanylsolutions.uraltezauber.api.artefact.ArtefactAccess
+                    .isActive(player, org.fentanylsolutions.uraltezauber.common.item.ModItems.RING_INTERDICTION))
+                org.fentanylsolutions.uraltezauber.common.damage.SpellDamage.attackIndirect(
+                    org.fentanylsolutions.uraltezauber.common.spell.SpellIds.FORCEFIELD,
+                    this,
+                    this,
+                    entity,
+                    1,
+                    org.fentanylsolutions.uraltezauber.api.damage.SpellDamageType.MAGIC);
             if (distance < 1.0E-6) {
                 dx = 1;
                 dy = 0;
@@ -110,6 +121,34 @@ public final class EntityForcefield extends EntityTimedArea {
                     worldObj.provider.dimensionId);
             }
         }
+    }
+
+    public boolean allowsProjectile(Entity projectile) {
+        Entity shooter;
+        if (projectile instanceof org.fentanylsolutions.uraltezauber.api.ownership.ISpellOwned owned)
+            shooter = owned.getSpellOwnerEntity();
+        else if (projectile instanceof net.minecraft.entity.projectile.EntityArrow arrow)
+            shooter = arrow.shootingEntity;
+        else if (projectile instanceof net.minecraft.entity.projectile.EntityThrowable thrown)
+            shooter = thrown.getThrower();
+        else if (projectile instanceof net.minecraft.entity.projectile.EntityFireball fireball)
+            shooter = fireball.shootingEntity;
+        else if (projectile instanceof cpw.mods.fml.common.registry.IThrowableEntity thrown)
+            shooter = thrown.getThrower();
+        else return false;
+        return allowsShooter(shooter);
+    }
+
+    public boolean allowsShooter(Entity shooter) {
+        if (shooter == null || !SpellRelations.isAllied(getOwnerIdentity(), SpellOwnership.resolve(shooter)))
+            return false;
+        return defender(getSpellOwnerEntity()) || defender(shooter);
+    }
+
+    private static boolean defender(Entity entity) {
+        return entity instanceof net.minecraft.entity.player.EntityPlayer player
+            && org.fentanylsolutions.uraltezauber.api.artefact.ArtefactAccess
+                .isActive(player, org.fentanylsolutions.uraltezauber.common.item.ModItems.RING_DEFENDER);
     }
 
     private void wearDown() {

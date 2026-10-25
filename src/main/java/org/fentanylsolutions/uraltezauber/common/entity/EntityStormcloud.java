@@ -12,7 +12,7 @@ import org.fentanylsolutions.uraltezauber.common.damage.SpellDamage;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 
-/** A stationary thunderhead. Target age staggers strikes naturally rather than hitting every creature at once. */
+/** Target age staggers strikes; Lokenzen's Ring adds pursuit and extends the cloud on each strike. */
 public final class EntityStormcloud extends EntityTimedArea {
 
     public EntityStormcloud(World world) {
@@ -30,10 +30,41 @@ public final class EntityStormcloud extends EntityTimedArea {
         super.onUpdate();
         if (isDead) return;
         if (worldObj.isRemote) {
+            setPosition(posX + motionX, posY, posZ + motionZ);
             UralteZauber.proxy.updateStormcloud(this);
             return;
         }
         var owner = getOwnerIdentity();
+        boolean pursuing = getSpellOwnerEntity() instanceof net.minecraft.entity.player.EntityPlayer player
+            && org.fentanylsolutions.uraltezauber.api.artefact.ArtefactAccess
+                .isActive(player, org.fentanylsolutions.uraltezauber.common.item.ModItems.RING_STORMCLOUD);
+        if (ticksExisted % 5 == 0) {
+            motionX = motionZ = 0;
+            if (pursuing) {
+                EntityLivingBase nearest = null;
+                double best = width * width * 9;
+                for (Object value : worldObj.getEntitiesWithinAABB(
+                    EntityLivingBase.class,
+                    boundingBox.expand(width * 3, width * 3, width * 3))) {
+                    EntityLivingBase target = (EntityLivingBase) value;
+                    double distance = getDistanceSqToEntity(target);
+                    if (target.isEntityAlive() && distance < best && SpellDamage.canAffect(owner, target)) {
+                        nearest = target;
+                        best = distance;
+                    }
+                }
+                if (nearest != null) {
+                    double dx = nearest.posX - posX, dz = nearest.posZ - posZ;
+                    double distance = Math.sqrt(dx * dx + dz * dz);
+                    if (distance > .2) {
+                        motionX = dx / distance * .2;
+                        motionZ = dz / distance * .2;
+                    }
+                }
+            }
+            velocityChanged = true;
+        }
+        setPosition(posX + motionX, posY, posZ + motionZ);
         for (Object value : worldObj.getEntitiesWithinAABB(EntityLivingBase.class, boundingBox.addCoord(0, -10, 0))) {
             var target = (EntityLivingBase) value;
             if (!target.isEntityAlive() || !strikeDue(target.ticksExisted) || !SpellDamage.canAffect(owner, target))
@@ -50,10 +81,20 @@ public final class EntityStormcloud extends EntityTimedArea {
                 worldObj.provider.dimensionId);
             target.playSound("uraltezauber:entity.stormcloud.thunder", 1, 1.6F);
             target.playSound("uraltezauber:entity.stormcloud.attack", 1, 1);
+            if (pursuing) {
+                prolongLifetime(40);
+                worldObj.setEntityState(this, (byte) 22);
+            }
         }
     }
 
     public static boolean strikeDue(int targetAge) {
         return targetAge % 150 == 0;
+    }
+
+    @Override
+    public void handleHealthUpdate(byte status) {
+        if (status == 22) prolongLifetime(40);
+        else super.handleHealthUpdate(status);
     }
 }

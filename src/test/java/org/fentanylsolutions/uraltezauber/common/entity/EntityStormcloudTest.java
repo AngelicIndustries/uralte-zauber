@@ -41,6 +41,15 @@ public class EntityStormcloudTest {
         assertEquals(69, client.boundingBox.minY, 0);
         assertEquals(6, client.width, 0);
         assertEquals(600, client.remaining(0), 0);
+        cloud.prolongLifetime(40);
+        world.setTotalWorldTime(710);
+        cloud.writeEntityToNBT(data);
+        assertEquals(30, cloud.remaining(0), 0);
+        assertEquals(640, cloud.getLifetime()); // Both expiry clocks must extend, not just the visual clock.
+        assertEquals(740, data.getLong("expiresAt"));
+        loaded.readEntityFromNBT(data);
+        assertEquals(30, loaded.remaining(0), 0);
+        assertEquals(640, loaded.getLifetime());
     }
 
     @Test

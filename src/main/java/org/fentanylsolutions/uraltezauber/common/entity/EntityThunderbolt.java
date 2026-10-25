@@ -39,6 +39,7 @@ public final class EntityThunderbolt extends EntityThrowable
 
     private UUID ownerId;
     private Entity ownerEntity;
+    private final SeekingRingGuidance ringGuidance = new SeekingRingGuidance(this);
     private float damage;
     private float knockbackStrength;
 
@@ -69,6 +70,7 @@ public final class EntityThunderbolt extends EntityThrowable
 
     @Override
     public void onUpdate() {
+        ringGuidance.tick(getSpellOwnerEntity());
         super.onUpdate();
         if (isDead) {
             return;

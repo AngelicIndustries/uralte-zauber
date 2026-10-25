@@ -61,6 +61,12 @@ public abstract class EntityTimedArea extends EntityMagicConstruct {
         expiresAt -= Math.max(0, ticks);
     }
 
+    protected final void prolongLifetime(int ticks) {
+        if (ticks <= 0) return;
+        extendConstructLifetime(ticks);
+        expiresAt += ticks;
+    }
+
     public final float remaining(float partial) {
         return worldObj == null ? 0 : Math.max(0, expiresAt - worldObj.getTotalWorldTime() - partial);
     }

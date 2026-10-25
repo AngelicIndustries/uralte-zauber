@@ -55,6 +55,12 @@ public final class ForceArrowBehavior implements SpellBehavior {
             arrow = new EntityForceArrow(context.getWorld(), caster, (float) damage);
             arrow.aim(caster, speed);
         }
+        if (context.getSource() == SpellCastSource.WAND
+            && caster instanceof net.minecraft.entity.player.EntityPlayer player
+            && !player.capabilities.isCreativeMode)
+            arrow.setRefundableMana(
+                context.getProfile()
+                    .getManaCost());
         boolean spawned = context.getWorld()
             .spawnEntityInWorld(arrow);
         if (spawned) {

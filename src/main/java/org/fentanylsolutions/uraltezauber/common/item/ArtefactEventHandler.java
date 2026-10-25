@@ -62,6 +62,17 @@ public final class ArtefactEventHandler {
                 ArtefactAccess.getActiveCount(player, ModItems.RING_BATTLEMAGE),
                 ArtefactAccess.getActiveCount(player, ModItems.RING_FIRE_BIOME),
                 ArtefactAccess.getActiveCount(player, ModItems.RING_ICE_BIOME)));
+        RingEffects.modifyCast(event, player, biome);
+    }
+
+    @SubscribeEvent
+    public void onSpellPost(SpellCastEvent.Post event) {
+        RingEffects.afterCast(event);
+    }
+
+    @SubscribeEvent
+    public void onLivingUpdate(net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent event) {
+        RingEffects.spreadControl(event.entityLiving);
     }
 
     static SpellModifiers castingModifiers(SpellElement element, ItemStack main, ItemStack off, BiomeGenBase biome,
@@ -85,6 +96,7 @@ public final class ArtefactEventHandler {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onLivingHurt(LivingHurtEvent event) {
+        RingEffects.onHurt(event);
         if (event.entityLiving.worldObj.isRemote || event.ammount <= 0
             || event.source instanceof ISpellDamageSource
             || event.source.isMagicDamage()

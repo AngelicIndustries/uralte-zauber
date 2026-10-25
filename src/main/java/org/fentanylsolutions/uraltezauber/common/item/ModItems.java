@@ -78,6 +78,7 @@ public final class ModItems {
     public static final ItemPoisonBomb POISON_BOMB = new ItemPoisonBomb();
     public static final ItemSparkBomb SPARK_BOMB = new ItemSparkBomb();
     public static final ItemSpectralSword SPECTRAL_SWORD = new ItemSpectralSword();
+    public static final ItemLightningHammer LIGHTNING_HAMMER = new ItemLightningHammer();
     public static final ItemSpectralPickaxe SPECTRAL_PICKAXE = new ItemSpectralPickaxe();
     public static final ItemSpectralBow SPECTRAL_BOW = new ItemSpectralBow();
     public static final ItemFlamecatcher FLAMECATCHER = new ItemFlamecatcher();
@@ -142,6 +143,116 @@ public final class ModItems {
         ArtefactType.RING,
         net.minecraft.item.EnumRarity.epic,
         () -> GameplayConfig.enableRingOfArcaneFrost);
+    public static final ItemArtefact RING_SHATTERING = new ItemArtefact(
+        "ring_shattering",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableRingOfShattering);
+    public static final ItemArtefact RING_LIGHTNING_MELEE = new ItemArtefact(
+        "ring_lightning_melee",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enableRingOfChaining);
+    public static final ItemArtefact RING_STORM = new ItemArtefact(
+        "ring_storm",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableRingOfTheGatheringStorm);
+    public static final ItemArtefact RING_SEEKING = new ItemArtefact(
+        "ring_seeking",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.epic,
+        () -> GameplayConfig.enableRingOfAttraction);
+    public static final ItemArtefact RING_HAMMER = new ItemArtefact(
+        "ring_hammer",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.epic,
+        () -> GameplayConfig.enableRingOfThalekTheAlmighty);
+    public static final ItemArtefact RING_STORMCLOUD = new ItemArtefact(
+        "ring_stormcloud",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableLokenzensRing);
+    public static final ItemArtefact RING_SOULBINDING = new ItemArtefact(
+        "ring_soulbinding",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.epic,
+        () -> GameplayConfig.enableSoulwalkersRing);
+    public static final ItemArtefact RING_LEECHING = new ItemArtefact(
+        "ring_leeching",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableRingOfLeeching);
+    public static final ItemArtefact RING_NECROMANCY_MELEE = new ItemArtefact(
+        "ring_necromancy_melee",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enableRingOfNecroticTouch);
+    public static final ItemArtefact RING_MIND_CONTROL = new ItemArtefact(
+        "ring_mind_control",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableRingOfThePsychic);
+    public static final ItemArtefact RING_POISON = new ItemArtefact(
+        "ring_poison",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableSerpentineRing);
+    public static final ItemArtefact RING_EARTH_MELEE = new ItemArtefact(
+        "ring_earth_melee",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enableRingOfVenomousTouch);
+    public static final ItemArtefact RING_EARTH_BIOME = new ItemArtefact(
+        "ring_earth_biome",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enableDryadsRing);
+    public static final ItemArtefact RING_FULL_MOON = new ItemArtefact(
+        "ring_full_moon",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableRingOfTheHowlingWolf);
+    public static final ItemArtefact RING_EVOKER = new ItemArtefact(
+        "ring_evoker",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableEvokersRing);
+    public static final ItemArtefact RING_EXTRACTION = new ItemArtefact(
+        "ring_extraction",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enableRingOfExtraction);
+    public static final ItemArtefact RING_MANA_RETURN = new ItemArtefact(
+        "ring_mana_return",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.epic,
+        () -> GameplayConfig.enableRingOfThePerfectionist);
+    public static final ItemArtefact RING_BLOCKWRANGLER = new ItemArtefact(
+        "ring_blockwrangler",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableBlockwranglersRing);
+    public static final ItemArtefact RING_CONJURER = new ItemArtefact(
+        "ring_conjurer",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableConjurersRing);
+    public static final ItemArtefact RING_DEFENDER = new ItemArtefact(
+        "ring_defender",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableRingOfTheDefender);
+    public static final ItemArtefact RING_PALADIN = new ItemArtefact(
+        "ring_paladin",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enablePaladinsRing);
+    public static final ItemArtefact RING_INTERDICTION = new ItemArtefact(
+        "ring_interdiction",
+        ArtefactType.RING,
+        net.minecraft.item.EnumRarity.epic,
+        () -> GameplayConfig.enableRingOfInterdiction);
     public static final ItemArtefact CHARM_LIGHT = new ItemArtefact(
         "charm_light",
         ArtefactType.CHARM,
@@ -209,6 +320,7 @@ public final class ModItems {
         GameRegistry.registerItem(POISON_BOMB, "poison_bomb");
         GameRegistry.registerItem(SPARK_BOMB, "spark_bomb");
         GameRegistry.registerItem(SPECTRAL_SWORD, "spectral_sword");
+        GameRegistry.registerItem(LIGHTNING_HAMMER, "lightning_hammer");
         GameRegistry.registerItem(SPECTRAL_PICKAXE, "spectral_pickaxe");
         GameRegistry.registerItem(SPECTRAL_BOW, "spectral_bow");
         GameRegistry.registerItem(FLAMECATCHER, "flamecatcher");
@@ -229,6 +341,28 @@ public final class ModItems {
         GameRegistry.registerItem(RING_ICE_MELEE, "ring_ice_melee");
         GameRegistry.registerItem(RING_ICE_BIOME, "ring_ice_biome");
         GameRegistry.registerItem(RING_ARCANE_FROST, "ring_arcane_frost");
+        GameRegistry.registerItem(RING_SHATTERING, "ring_shattering");
+        GameRegistry.registerItem(RING_LIGHTNING_MELEE, "ring_lightning_melee");
+        GameRegistry.registerItem(RING_STORM, "ring_storm");
+        GameRegistry.registerItem(RING_SEEKING, "ring_seeking");
+        GameRegistry.registerItem(RING_HAMMER, "ring_hammer");
+        GameRegistry.registerItem(RING_STORMCLOUD, "ring_stormcloud");
+        GameRegistry.registerItem(RING_SOULBINDING, "ring_soulbinding");
+        GameRegistry.registerItem(RING_LEECHING, "ring_leeching");
+        GameRegistry.registerItem(RING_NECROMANCY_MELEE, "ring_necromancy_melee");
+        GameRegistry.registerItem(RING_MIND_CONTROL, "ring_mind_control");
+        GameRegistry.registerItem(RING_POISON, "ring_poison");
+        GameRegistry.registerItem(RING_EARTH_MELEE, "ring_earth_melee");
+        GameRegistry.registerItem(RING_EARTH_BIOME, "ring_earth_biome");
+        GameRegistry.registerItem(RING_FULL_MOON, "ring_full_moon");
+        GameRegistry.registerItem(RING_EVOKER, "ring_evoker");
+        GameRegistry.registerItem(RING_EXTRACTION, "ring_extraction");
+        GameRegistry.registerItem(RING_MANA_RETURN, "ring_mana_return");
+        GameRegistry.registerItem(RING_BLOCKWRANGLER, "ring_blockwrangler");
+        GameRegistry.registerItem(RING_CONJURER, "ring_conjurer");
+        GameRegistry.registerItem(RING_DEFENDER, "ring_defender");
+        GameRegistry.registerItem(RING_PALADIN, "ring_paladin");
+        GameRegistry.registerItem(RING_INTERDICTION, "ring_interdiction");
         GameRegistry.registerItem(CHARM_LIGHT, "charm_light");
         GameRegistry.registerItem(CHARM_TRANSPORTATION, "charm_transportation");
     }

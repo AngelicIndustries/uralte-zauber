@@ -1,5 +1,25 @@
 # Asset sources
 
+The remaining 22 rings and held Lightning Hammer use unchanged GPL-3.0 Redux
+textures at commit `c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c`, from
+`common/src/main/resources/assets/ebwizardry/textures/item/` to `textures/items/`:
+`ring_shattering.png`, `ring_lightning_melee.png`, `ring_storm.png`, `ring_seeking.png`,
+`ring_hammer.png`, `ring_stormcloud.png`, `ring_soulbinding.png`, `ring_leeching.png`,
+`ring_necromancy_melee.png`, `ring_mind_control.png`, `ring_poison.png`, `ring_earth_melee.png`,
+`ring_earth_biome.png`, `ring_full_moon.png`, `ring_evoker.png`, `ring_extraction.png`,
+`ring_mana_return.png`, `ring_blockwrangler.png`, `ring_conjurer.png`, `ring_defender.png`,
+`ring_paladin.png`, `ring_interdiction.png`,
+and `lightning_hammer.png`. The Defender ring also includes its companion
+`ring_defender.png.mcmeta` animation metadata from the same source.
+Names follow Redux; tooltips and 1.7 implementations
+are independently written. Original 1.12 commit
+`d6087dfb9b82653ba688b70a1d8f049862dbcf1b` supplies behaviour-only references:
+`ItemArtefact`, `EntityMagicArrow`, `EntityMagicProjectile`, `EntityForceArrow`,
+`EntityHammer`, `ItemLightningHammer`, `EntityStormcloud`, `EntityForcefield`,
+and `Fangs`. The hammer's throw animation and landing-camera pulse also use
+`RenderHammer` and `ScreenShakeHandler` at that pin as behaviour-only references.
+No original source or artwork is copied.
+
 The first ten-ring batch after Condensing uses unchanged GPL-3.0 Redux textures
 at commit `c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c` from
 `common/src/main/resources/assets/ebwizardry/textures/item/`:

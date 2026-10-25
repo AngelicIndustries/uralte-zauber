@@ -12,7 +12,7 @@ public final class MasterSpellEffects {
             .equals("uraltezauber")) return false;
         return switch (id.getResourcePath()) {
             case "resurrection", "resurrection_wait", "resurrection_ready" -> true;
-            case "plague_of_darkness", "forests_curse", "shockwave", "font_of_mana", "lightning_hammer", "earthquake", "firestorm", "celestial_smite", "celestial_scorch" -> true;
+            case "plague_of_darkness", "forests_curse", "shockwave", "font_of_mana", "lightning_hammer", "lightning_hammer_impact", "earthquake", "firestorm", "celestial_smite", "celestial_scorch" -> true;
             default -> false;
         };
     }
@@ -22,6 +22,9 @@ public final class MasterSpellEffects {
         var world = mc.theWorld;
         if (world == null || !Double.isFinite(radius) || radius <= 0 || radius > 64) return;
         String spell = id.getResourcePath();
+        if (spell.equals("lightning_hammer_impact")) {
+            org.fentanylsolutions.uraltezauber.client.render.HammerImpactShake.play(x, y, z);
+        }
         if (spell.startsWith("resurrection")) {
             boolean revived = spell.equals("resurrection"), ready = !spell.equals("resurrection_wait");
             if (revived) mc.effectRenderer.addEffect(new EntityExpandingSphereFX(world, x, y + .8, z, 2, 1, .95F, .4F));

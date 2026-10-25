@@ -61,7 +61,7 @@ public final class ModEntities {
             .registerModEntity(EntityPossessionArrow.class, "possession_arrow", 78, UralteZauber.MODID, 128, 5, true);
         EntityRegistry
             .registerModEntity(EntityPossessionPotion.class, "possession_potion", 79, UralteZauber.MODID, 128, 5, true);
-        EntityRegistry.registerModEntity(EntityStormcloud.class, "stormcloud", 67, UralteZauber.MODID, 128, 20, false);
+        EntityRegistry.registerModEntity(EntityStormcloud.class, "stormcloud", 67, UralteZauber.MODID, 128, 3, true);
         EntityRegistry.registerModEntity(
             EntityLevitatingSpellBlock.class,
             "levitating_block",

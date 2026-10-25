@@ -36,6 +36,10 @@ public final class ClientConfig {
     @Config.DefaultBoolean(true)
     public static boolean enableBlinkEffect = true;
 
+    @Config.Comment("Shake the camera briefly when a lightning hammer lands nearby after a large fall.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableScreenShake = true;
+
     @Config.Comment("Use the official spell-specific wand casting poses and first-person ray alignment.")
     @Config.DefaultBoolean(true)
     public static boolean enableCastingAnimations = true;

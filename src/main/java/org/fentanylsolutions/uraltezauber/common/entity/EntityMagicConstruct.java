@@ -122,6 +122,10 @@ public abstract class EntityMagicConstruct extends Entity implements ISpellOwned
         return lifetime;
     }
 
+    protected final void extendConstructLifetime(int ticks) {
+        if (lifetime != PERMANENT && ticks > 0) lifetime = (int) Math.min(Integer.MAX_VALUE, (long) lifetime + ticks);
+    }
+
     /** Whether the owner may sneak-use a wand to dismiss this construct. */
     public boolean isWandDispellable() {
         return lifetime == PERMANENT;

@@ -15,9 +15,12 @@ import net.minecraft.entity.boss.IBossDisplayData;
 import net.minecraft.entity.monster.EntityZombie;
 import net.minecraft.entity.passive.EntityVillager;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
 import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
+import org.fentanylsolutions.uraltezauber.testutil.SpellTestWorld;
 import org.junit.Test;
 
 public class MindControlEffectHandlerTest {
@@ -84,6 +87,57 @@ public class MindControlEffectHandlerTest {
         assertSame(newTarget, controlled.getEntityToAttack());
     }
 
+    @Test
+    public void nativeMeleeAcceptsControlledEnemiesButNotAlliesOrExpiredControl() {
+        int id = freePotionSlot();
+        var previous = ModPotions.mindControl;
+        try {
+            ModPotions.mindControl = new PotionMindControl(id);
+            var world = new SpellTestWorld();
+            var controller = new EntityZombie(world);
+            world.loadedEntityList.add(controller);
+            var controlled = new TargetHoldingZombie(world);
+            var enemy = new TargetHoldingZombie(world);
+            MindControlEffectHandler.setCombatTarget(controlled, enemy);
+            assertFalse(MindControlEffectHandler.canUseNativeMeleeTarget(controlled));
+
+            // This is the same controller/effect sequence used by both the spell and the ring.
+            MindControlEffectHandler.setController(controlled, controller.getUniqueID());
+            controlled.addPotionEffect(new PotionEffect(id, 100, 0));
+            assertTrue(MindControlEffectHandler.canUseNativeMeleeTarget(controlled));
+            var saved = new NBTTagCompound();
+            controlled.writeToNBT(saved);
+            var reloaded = new TargetHoldingZombie(world);
+            reloaded.readFromNBT(saved);
+            MindControlEffectHandler.setCombatTarget(reloaded, enemy);
+            assertTrue(MindControlEffectHandler.canUseNativeMeleeTarget(reloaded));
+
+            MindControlEffectHandler.setCombatTarget(controlled, controller);
+            assertFalse(MindControlEffectHandler.canUseNativeMeleeTarget(controlled));
+            MindControlEffectHandler.setCombatTarget(controlled, enemy);
+            MindControlEffectHandler.setController(enemy, controller.getUniqueID());
+            enemy.addPotionEffect(new PotionEffect(id, 100, 0));
+            assertFalse(MindControlEffectHandler.canUseNativeMeleeTarget(controlled));
+            enemy.removePotionEffect(id);
+            assertTrue(MindControlEffectHandler.canUseNativeMeleeTarget(controlled));
+
+            world.loadedEntityList.remove(controller);
+            assertFalse(MindControlEffectHandler.canUseNativeMeleeTarget(controlled));
+            world.loadedEntityList.add(controller);
+            controlled.removePotionEffect(id);
+            assertFalse(MindControlEffectHandler.canUseNativeMeleeTarget(controlled));
+            assertNull(MindControlEffectHandler.getControllerId(controlled));
+        } finally {
+            ModPotions.mindControl = previous;
+            Potion.potionTypes[id] = null;
+        }
+    }
+
+    private static int freePotionSlot() {
+        for (int id = 24; id < Potion.potionTypes.length; id++) if (Potion.potionTypes[id] == null) return id;
+        throw new AssertionError("No potion slot");
+    }
+
     private static EntityZombie zombieAt(double x) {
         EntityZombie zombie = new EntityZombie(null);
         zombie.setPosition(x, 0, 0);
@@ -104,7 +158,11 @@ public class MindControlEffectHandlerTest {
         private Entity legacyTarget;
 
         private TargetHoldingZombie() {
-            super(null);
+            this(null);
+        }
+
+        private TargetHoldingZombie(World world) {
+            super(world);
         }
 
         @Override

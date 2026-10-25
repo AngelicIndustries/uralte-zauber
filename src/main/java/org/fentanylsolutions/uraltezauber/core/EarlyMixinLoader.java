@@ -44,6 +44,7 @@ public class EarlyMixinLoader extends FentEarlyMixinLoader {
         mixins.add("MixinEntityLivingBaseWizardArmour");
         mixins.add("MixinEntityPlayerWizardArmour");
         mixins.add("MixinEntityLivingParalysis");
+        mixins.add("MixinMindControlMelee");
         mixins.add("MixinFoodStatsEnfeeblement");
         mixins.add("MixinTileEntityArcaneLock");
         mixins.add("MixinBlockArcaneLock");
@@ -63,6 +64,7 @@ public class EarlyMixinLoader extends FentEarlyMixinLoader {
             mixins.add("MixinRenderMinecartArcaneSeal");
             mixins.add("MixinRenderManagerTimeDilation");
             mixins.add("MixinPossessionCamera");
+            mixins.add("MixinHammerImpactCamera");
             mixins.add("MixinPossessionPlayerInput");
             mixins.add("MixinPossessionMovement");
             mixins.add("MixinPossessionAnimation");

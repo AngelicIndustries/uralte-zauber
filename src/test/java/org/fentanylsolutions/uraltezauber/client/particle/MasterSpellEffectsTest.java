@@ -11,7 +11,7 @@ public class MasterSpellEffectsTest {
     @Test
     public void areaPacketDispatchIncludesFirestormAndEveryExistingMasterArea() {
         for (String id : new String[] { "plague_of_darkness", "forests_curse", "shockwave", "font_of_mana",
-            "lightning_hammer", "earthquake", "firestorm" })
+            "lightning_hammer", "lightning_hammer_impact", "earthquake", "firestorm" })
             assertTrue(id, MasterSpellEffects.handles(new ResourceLocation("uraltezauber", id)));
         assertFalse(MasterSpellEffects.handles(new ResourceLocation("other:firestorm")));
         assertFalse(MasterSpellEffects.handles(null));

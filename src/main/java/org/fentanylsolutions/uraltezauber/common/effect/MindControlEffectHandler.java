@@ -149,6 +149,13 @@ public final class MindControlEffectHandler {
         return acquireTargetOrClear(controlled, findController(controlled));
     }
 
+    /** Allow native melee tasks to pursue a controlled mob's enemy outside their usual target class. */
+    public static boolean canUseNativeMeleeTarget(EntityLiving controlled) {
+        if (controlled.worldObj == null || controlled.worldObj.isRemote || !isControlled(controlled)) return false;
+        EntityLivingBase controller = findController(controlled);
+        return controller != null && isValidEnemy(controlled, controller, controlled.getAttackTarget());
+    }
+
     public static void stopControlling(EntityLiving controlled) {
         if (controlled == null) {
             return;

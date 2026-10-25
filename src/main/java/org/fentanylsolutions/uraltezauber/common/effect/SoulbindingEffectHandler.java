@@ -41,16 +41,23 @@ public final class SoulbindingEffectHandler {
     private static final String RETALIATION_SOUND = UralteZauber.MODID + ":spell.curse_of_soulbinding.retaliate";
 
     public static boolean bind(EntityPlayer caster, EntityLivingBase target) {
+        return bind(caster, target, Integer.MAX_VALUE);
+    }
+
+    /** Timed artefact links use the same cleanup/ownership path as the permanent curse. */
+    public static boolean bind(EntityPlayer caster, EntityLivingBase target, int duration) {
         if (caster == null || target == null
             || target.worldObj == null
             || target.worldObj.isRemote
             || caster.worldObj != target.worldObj
-            || ModPotions.soulbinding == null) {
+            || ModPotions.soulbinding == null
+            || duration <= 0) {
             return false;
         }
         PlayerSpellData data = PlayerSpellData.getOrCreate(caster);
         UUID targetId = target.getUniqueID();
-        if (!data.addSoulboundTarget(targetId)) {
+        if (!data.getSoulboundTargets()
+            .contains(targetId) && !data.addSoulboundTarget(targetId)) {
             return false;
         }
 
@@ -60,7 +67,8 @@ public final class SoulbindingEffectHandler {
             return false;
         }
 
-        PotionEffect effect = createCurseEffect();
+        PotionEffect effect = new PotionEffect(ModPotions.soulbinding.id, duration, 0);
+        makeUncurable(effect);
         // Wizardry curses are only curable by the dedicated purification item,
         // which has not been ported yet; milk and Cure Effects must not lift it.
         target.addPotionEffect(effect);
@@ -86,7 +94,7 @@ public final class SoulbindingEffectHandler {
             return;
         }
         writeCasters(clone, casters);
-        clone.addPotionEffect(createCurseEffect());
+        clone.addPotionEffect(new PotionEffect(original.getActivePotionEffect(ModPotions.soulbinding)));
     }
 
     @SubscribeEvent

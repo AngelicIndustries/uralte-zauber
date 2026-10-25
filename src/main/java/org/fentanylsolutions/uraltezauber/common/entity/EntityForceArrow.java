@@ -25,6 +25,29 @@ public final class EntityForceArrow extends EntityMagicArrow {
     private static final double BLOCK_EFFECT_OFFSET = 0.15;
 
     private float damage;
+    private int refundableMana;
+
+    public void setRefundableMana(int mana) {
+        refundableMana = Math.max(0, mana);
+    }
+
+    @Override
+    public void onUpdate() {
+        if (!worldObj.isRemote && ticksExisted >= LIFETIME) refundMiss();
+        super.onUpdate();
+    }
+
+    private void refundMiss() {
+        if (worldObj.isRemote || refundableMana <= 0) return;
+        int amount = refundableMana;
+        refundableMana = 0; // At most once, including a later expiry or save/reload.
+        if (getSpellOwnerEntity() instanceof net.minecraft.entity.player.EntityPlayer player
+            && !player.capabilities.isCreativeMode
+            && org.fentanylsolutions.uraltezauber.api.artefact.ArtefactAccess
+                .isActive(player, org.fentanylsolutions.uraltezauber.common.item.ModItems.RING_MANA_RETURN))
+            org.fentanylsolutions.uraltezauber.common.item.RingEffects
+                .rechargeFirst(player, amount, SpellIds.FORCE_ARROW);
+    }
 
     public EntityForceArrow(World world) {
         super(world);
@@ -72,12 +95,14 @@ public final class EntityForceArrow extends EntityMagicArrow {
 
     @Override
     protected void onLivingHit(EntityLivingBase target) {
+        refundableMana = 0;
         playImpactSound();
         UralteZauberNetwork.sendSpellEntityEffect(SpellIds.FORCE_ARROW, this, posX, posY, posZ);
     }
 
     @Override
     protected void onBlockHit(MovingObjectPosition hit) {
+        refundMiss();
         playImpactSound();
         ForgeDirection side = ForgeDirection.getOrientation(hit.sideHit);
         UralteZauberNetwork.sendSpellEntityEffectAt(
@@ -90,11 +115,13 @@ public final class EntityForceArrow extends EntityMagicArrow {
 
     @Override
     protected void writeSpellData(NBTTagCompound compound) {
+        compound.setInteger("refundableMana", refundableMana);
         compound.setFloat(DAMAGE_KEY, damage);
     }
 
     @Override
     protected void readSpellData(NBTTagCompound compound) {
+        refundableMana = Math.max(0, compound.getInteger("refundableMana"));
         damage = requireDamage(compound.getFloat(DAMAGE_KEY));
     }
 

@@ -32,6 +32,14 @@ public abstract class EntityBomb extends EntityThrowable
 
     private UUID ownerId;
     private Entity ownerEntity;
+    private final SeekingRingGuidance ringGuidance = new SeekingRingGuidance(this);
+
+    @Override
+    public void onUpdate() {
+        ringGuidance.tick(getSpellOwnerEntity());
+        super.onUpdate();
+    }
+
     private float blastMultiplier = 1;
 
     protected EntityBomb(World world) {

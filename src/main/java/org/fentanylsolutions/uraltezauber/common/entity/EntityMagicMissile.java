@@ -35,6 +35,7 @@ public final class EntityMagicMissile extends EntityThrowable
 
     private UUID ownerId;
     private Entity ownerEntity;
+    private final SeekingRingGuidance ringGuidance = new SeekingRingGuidance(this);
     private float damage;
     private double maxDistance = 1;
     private double distanceTraveled;
@@ -74,6 +75,7 @@ public final class EntityMagicMissile extends EntityThrowable
 
     @Override
     public void onUpdate() {
+        ringGuidance.tick(getSpellOwnerEntity());
         double previousX = posX;
         double previousY = posY;
         double previousZ = posZ;

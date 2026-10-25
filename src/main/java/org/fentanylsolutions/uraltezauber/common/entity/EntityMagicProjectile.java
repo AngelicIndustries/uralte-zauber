@@ -29,6 +29,7 @@ public abstract class EntityMagicProjectile extends EntityThrowable
     private UUID ownerId;
     private Entity ownerEntity;
     private EntityLivingBase launchBody;
+    private final SeekingRingGuidance ringGuidance = new SeekingRingGuidance(this);
 
     /** Physical muzzle owner, separate from the player identity used for damage and protection attribution. */
     public final void setLaunchBody(EntityLivingBase body) {
@@ -56,6 +57,7 @@ public abstract class EntityMagicProjectile extends EntityThrowable
 
     @Override
     public void onUpdate() {
+        ringGuidance.tick(getSpellOwnerEntity());
         super.onUpdate();
         int lifetime = getLifetime();
         if (!isDead && lifetime >= 0 && ticksExisted > lifetime) {
