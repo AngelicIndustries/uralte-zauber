@@ -55,6 +55,7 @@ dependencies {
     devOnlyNonPublishable("com.github.GTNewHorizons:twilightforest:2.7.40:dev")
     devOnlyNonPublishable("ganymedes01.etfuturum:Et-Futurum-Requiem:2.6.58-GTNH:dev")
     devOnlyNonPublishable("com.github.GTNewHorizons:Backhand:1.8.14:dev")
+    compileOnly("com.github.GTNewHorizons:AppleCore:3.3.13:dev") { transitive = false }
     runtimeOnlyNonPublishable(rfg.deobf("maven.modrinth:euphoria-patches:1.10.0-r5.9-forge1.7.10"))
 
     // Compile + runtime
