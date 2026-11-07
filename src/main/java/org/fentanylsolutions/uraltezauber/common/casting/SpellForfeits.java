@@ -134,8 +134,11 @@ public final class SpellForfeits {
             || !hasForfeit(definition.getElement())) {
             return false;
         }
+        double chance = GameplayConfig.unknownSpellForfeitChance;
+        if (org.fentanylsolutions.uraltezauber.api.artefact.ArtefactAccess
+            .isActive(player, org.fentanylsolutions.uraltezauber.common.item.ModItems.AMULET_WISDOM)) chance *= .5;
         return player.getRNG()
-            .nextDouble() < GameplayConfig.unknownSpellForfeitChance;
+            .nextDouble() < chance;
     }
 
     public static void apply(EntityPlayerMP player, SpellDefinition definition, SpellCastSource source) {

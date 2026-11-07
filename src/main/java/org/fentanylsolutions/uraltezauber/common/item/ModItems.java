@@ -253,6 +253,106 @@ public final class ModItems {
         ArtefactType.RING,
         net.minecraft.item.EnumRarity.epic,
         () -> GameplayConfig.enableRingOfInterdiction);
+    public static final ItemArtefact AMULET_ARCANE_DEFENCE = new ItemArtefact(
+        "amulet_arcane_defence",
+        ArtefactType.AMULET,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableAmuletOfArcaneDefense);
+    public static final ItemArtefact AMULET_WARDING = new ItemArtefact(
+        "amulet_warding",
+        ArtefactType.AMULET,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enableAmuletOfWarding);
+    public static final ItemArtefact AMULET_WISDOM = new ItemArtefact(
+        "amulet_wisdom",
+        ArtefactType.AMULET,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableAmuletOfWisdom);
+    public static final ItemArtefact AMULET_FIRE_PROTECTION = new ItemArtefact(
+        "amulet_fire_protection",
+        ArtefactType.AMULET,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enableFlamefastAmulet);
+    public static final ItemArtefact AMULET_FIRE_CLOAKING = new ItemArtefact(
+        "amulet_fire_cloaking",
+        ArtefactType.AMULET,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableAmuletOfCloakingFlame);
+    public static final ItemArtefact AMULET_ICE_IMMUNITY = new ItemArtefact(
+        "amulet_ice_immunity",
+        ArtefactType.AMULET,
+        net.minecraft.item.EnumRarity.epic,
+        () -> GameplayConfig.enablePermafrostAmulet);
+    public static final ItemArtefact AMULET_ICE_PROTECTION = new ItemArtefact(
+        "amulet_ice_protection",
+        ArtefactType.AMULET,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enableFrostboundAmulet);
+    public static final ItemArtefact AMULET_FROST_WARDING = new ItemArtefact(
+        "amulet_frost_warding",
+        ArtefactType.AMULET,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableAmuletOfEsundor);
+    public static final ItemArtefact AMULET_POTENTIAL = new ItemArtefact(
+        "amulet_potential",
+        ArtefactType.AMULET,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableAmuletOfPotential);
+    public static final ItemArtefact AMULET_CHANNELING = new ItemArtefact(
+        "amulet_channeling",
+        ArtefactType.AMULET,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enableAmuletOfChanneling);
+    public static final ItemArtefact AMULET_LICH = new ItemArtefact(
+        "amulet_lich",
+        ArtefactType.AMULET,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enableAmuletOfTheLich);
+    public static final ItemArtefact AMULET_WITHER_IMMUNITY = new ItemArtefact(
+        "amulet_wither_immunity",
+        ArtefactType.AMULET,
+        net.minecraft.item.EnumRarity.epic,
+        () -> GameplayConfig.enableWitherPearlAmulet);
+    public static final ItemArtefact AMULET_GLIDE = new ItemArtefact(
+        "amulet_glide",
+        ArtefactType.AMULET,
+        net.minecraft.item.EnumRarity.epic,
+        () -> GameplayConfig.enableWindfeatherAmulet);
+    public static final ItemArtefact AMULET_BANISHING = new ItemArtefact(
+        "amulet_banishing",
+        ArtefactType.AMULET,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enableEnderboundAmulet);
+    public static final ItemArtefact AMULET_ANCHORING = new ItemArtefact(
+        "amulet_anchoring",
+        ArtefactType.AMULET,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableAmuletOfAnchoring);
+    public static final ItemArtefact AMULET_RECOVERY = new ItemArtefact(
+        "amulet_recovery",
+        ArtefactType.AMULET,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enableAmuletOfRecovery);
+    public static final ItemArtefact AMULET_TRANSIENCE = new ItemArtefact(
+        "amulet_transience",
+        ArtefactType.AMULET,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableAmuletOfTransience);
+    public static final ItemArtefact AMULET_RESURRECTION = new ItemArtefact(
+        "amulet_resurrection",
+        ArtefactType.AMULET,
+        net.minecraft.item.EnumRarity.epic,
+        () -> GameplayConfig.enableAmuletOfTheImmortal);
+    public static final ItemArtefact AMULET_AUTO_SHIELD = new ItemArtefact(
+        "amulet_auto_shield",
+        ArtefactType.AMULET,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableHyelethsAmulet);
+    public static final ItemArtefact AMULET_ABSORPTION = new ItemArtefact(
+        "amulet_absorption",
+        ArtefactType.AMULET,
+        net.minecraft.item.EnumRarity.epic,
+        () -> GameplayConfig.enableAmuletOfVitality);
     public static final ItemArtefact CHARM_LIGHT = new ItemArtefact(
         "charm_light",
         ArtefactType.CHARM,
@@ -363,6 +463,26 @@ public final class ModItems {
         GameRegistry.registerItem(RING_DEFENDER, "ring_defender");
         GameRegistry.registerItem(RING_PALADIN, "ring_paladin");
         GameRegistry.registerItem(RING_INTERDICTION, "ring_interdiction");
+        GameRegistry.registerItem(AMULET_ARCANE_DEFENCE, "amulet_arcane_defence");
+        GameRegistry.registerItem(AMULET_WARDING, "amulet_warding");
+        GameRegistry.registerItem(AMULET_WISDOM, "amulet_wisdom");
+        GameRegistry.registerItem(AMULET_FIRE_PROTECTION, "amulet_fire_protection");
+        GameRegistry.registerItem(AMULET_FIRE_CLOAKING, "amulet_fire_cloaking");
+        GameRegistry.registerItem(AMULET_ICE_IMMUNITY, "amulet_ice_immunity");
+        GameRegistry.registerItem(AMULET_ICE_PROTECTION, "amulet_ice_protection");
+        GameRegistry.registerItem(AMULET_FROST_WARDING, "amulet_frost_warding");
+        GameRegistry.registerItem(AMULET_POTENTIAL, "amulet_potential");
+        GameRegistry.registerItem(AMULET_CHANNELING, "amulet_channeling");
+        GameRegistry.registerItem(AMULET_LICH, "amulet_lich");
+        GameRegistry.registerItem(AMULET_WITHER_IMMUNITY, "amulet_wither_immunity");
+        GameRegistry.registerItem(AMULET_GLIDE, "amulet_glide");
+        GameRegistry.registerItem(AMULET_BANISHING, "amulet_banishing");
+        GameRegistry.registerItem(AMULET_ANCHORING, "amulet_anchoring");
+        GameRegistry.registerItem(AMULET_RECOVERY, "amulet_recovery");
+        GameRegistry.registerItem(AMULET_TRANSIENCE, "amulet_transience");
+        GameRegistry.registerItem(AMULET_RESURRECTION, "amulet_resurrection");
+        GameRegistry.registerItem(AMULET_AUTO_SHIELD, "amulet_auto_shield");
+        GameRegistry.registerItem(AMULET_ABSORPTION, "amulet_absorption");
         GameRegistry.registerItem(CHARM_LIGHT, "charm_light");
         GameRegistry.registerItem(CHARM_TRANSPORTATION, "charm_transportation");
     }

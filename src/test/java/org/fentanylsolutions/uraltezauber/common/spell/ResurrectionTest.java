@@ -17,7 +17,7 @@ public class ResurrectionTest {
 
     @Test
     public void deathWaitUsesWorldTimeNotRemovedEntityTicksAndSurvivesClockRewind() {
-        var death = new Resurrection.Death(-1, 1000, 3, 64, 4, 90, 0);
+        var death = new Resurrection.Death(-1, 1000, 3, 64, 4, 90, 0, 64, null);
         assertFalse(death.ready(1200, 200));
         assertTrue(death.ready(1201, 200));
         assertFalse(death.ready(900, 200));

@@ -87,6 +87,11 @@ public final class GlideEffects {
         }
 
         SpellModifiers modifiers = SpellModifiers.empty();
+        var data = org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData.get(player);
+        if (SpellIds.GLIDE.equals(spellId) && (data == null || !spellId.equals(data.getActiveSpell()))
+            && org.fentanylsolutions.uraltezauber.api.artefact.ArtefactAccess
+                .isActive(player, org.fentanylsolutions.uraltezauber.common.item.ModItems.AMULET_GLIDE))
+            return ResolvedSpellProfile.resolve(definition, modifiers);
         ItemStack castingStack = player.getItemInUse();
         if (castingStack == null) {
             castingStack = PlayerHandCompat.getPreferredWand(player);

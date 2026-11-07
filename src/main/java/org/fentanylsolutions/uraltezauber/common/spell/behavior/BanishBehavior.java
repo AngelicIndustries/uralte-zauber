@@ -11,6 +11,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifie
 import org.fentanylsolutions.uraltezauber.common.casting.RayCasting;
 import org.fentanylsolutions.uraltezauber.common.damage.SpellDamage;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
+import org.fentanylsolutions.uraltezauber.common.protection.SpellMovement;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 import org.fentanylsolutions.uraltezauber.common.transportation.RandomTeleportation;
@@ -22,7 +23,8 @@ public final class BanishBehavior extends RaySpellBehavior {
 
     @Override
     protected boolean onEntityHit(SpellCastContext context, SpellRayTrace trace, Entity target) {
-        if (!(target instanceof EntityLivingBase living) || !SpellDamage.canAffect(context.getOwner(), living)) {
+        if (!(target instanceof EntityLivingBase living) || !SpellDamage.canAffect(context.getOwner(), living)
+            || !SpellMovement.canMove(context, living)) {
             return true;
         }
 

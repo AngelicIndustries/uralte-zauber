@@ -279,6 +279,86 @@ public final class GameplayConfig {
     @Config.DefaultBoolean(true)
     public static boolean enableRingOfInterdiction = true;
 
+    @Config.Comment("Enable Amulet of Arcane Defense and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableAmuletOfArcaneDefense = true;
+
+    @Config.Comment("Enable Amulet of Warding and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableAmuletOfWarding = true;
+
+    @Config.Comment("Enable Amulet of Wisdom and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableAmuletOfWisdom = true;
+
+    @Config.Comment("Enable Flamefast Amulet and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableFlamefastAmulet = true;
+
+    @Config.Comment("Enable Amulet of Cloaking Flame and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableAmuletOfCloakingFlame = true;
+
+    @Config.Comment("Enable Permafrost Amulet and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enablePermafrostAmulet = true;
+
+    @Config.Comment("Enable Frostbound Amulet and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableFrostboundAmulet = true;
+
+    @Config.Comment("Enable Amulet of Esundor and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableAmuletOfEsundor = true;
+
+    @Config.Comment("Enable Amulet of Potential and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableAmuletOfPotential = true;
+
+    @Config.Comment("Enable Amulet of Channeling and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableAmuletOfChanneling = true;
+
+    @Config.Comment("Enable Amulet of the Lich and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableAmuletOfTheLich = true;
+
+    @Config.Comment("Enable Wither Pearl Amulet and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableWitherPearlAmulet = true;
+
+    @Config.Comment("Enable Windfeather Amulet and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableWindfeatherAmulet = true;
+
+    @Config.Comment("Enable Enderbound Amulet and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableEnderboundAmulet = true;
+
+    @Config.Comment("Enable Amulet of Anchoring and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableAmuletOfAnchoring = true;
+
+    @Config.Comment("Enable Amulet of Recovery and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableAmuletOfRecovery = true;
+
+    @Config.Comment("Enable Amulet of Transience and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableAmuletOfTransience = true;
+
+    @Config.Comment("Enable Amulet of the Immortal and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableAmuletOfTheImmortal = true;
+
+    @Config.Comment("Enable Hyeleth's Amulet and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableHyelethsAmulet = true;
+
+    @Config.Comment("Enable Amulet of Vitality and its equipped effect.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableAmuletOfVitality = true;
+
     @Config.Comment("Numeric potion ID reserved for the Frostbite effect.")
     @Config.DefaultInt(180)
     @Config.RangeInt(min = 24, max = 255)

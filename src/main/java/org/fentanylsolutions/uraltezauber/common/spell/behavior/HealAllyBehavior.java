@@ -28,7 +28,7 @@ public final class HealAllyBehavior extends RaySpellBehavior {
         if (living.getHealth() < living.getMaxHealth() && living.getHealth() > 0) {
             float health = (float) context.getProfile()
                 .scale(BuiltInSpellProperties.HEALTH, BuiltInSpellModifiers.POTENCY);
-            living.heal(health);
+            org.fentanylsolutions.uraltezauber.common.spell.SpellHealing.heal(living, health);
             UralteZauberNetwork.sendSpellEntityEffect(SpellIds.HEAL_ALLY, living);
 
             float pitch = 1.2F + 0.4F * (context.getWorld().rand.nextFloat() - 0.5F);

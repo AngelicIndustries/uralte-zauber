@@ -170,6 +170,24 @@ public final class UralteZauberNetwork {
         FMLCommonHandler.instance()
             .bus()
             .register(new UralteZauberNetwork());
+        CHANNEL.registerMessage(
+            PacketResurrectionStatus.Handler.class,
+            PacketResurrectionStatus.class,
+            NetworkProtocol.RESURRECTION_STATUS_PACKET_ID,
+            Side.CLIENT);
+        CHANNEL.registerMessage(
+            PacketResurrectSelf.Handler.class,
+            PacketResurrectSelf.class,
+            NetworkProtocol.RESURRECT_SELF_PACKET_ID,
+            Side.SERVER);
+    }
+
+    public static void sendResurrectionStatus(EntityPlayerMP player, int remaining) {
+        CHANNEL.sendTo(new PacketResurrectionStatus(player.getEntityId(), remaining), player);
+    }
+
+    public static void requestSelfResurrection() {
+        CHANNEL.sendToServer(new PacketResurrectSelf());
     }
 
     public static void sendClientHello(String spellDataHash) {

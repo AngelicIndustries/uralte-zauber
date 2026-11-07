@@ -38,7 +38,7 @@ public final class HealBehavior implements SpellBehavior {
 
         float health = (float) context.getProfile()
             .scale(BuiltInSpellProperties.HEALTH, BuiltInSpellModifiers.POTENCY);
-        target.heal(health);
+        org.fentanylsolutions.uraltezauber.common.spell.SpellHealing.heal(target, health);
         UralteZauberNetwork.sendSpellEntityEffect(SpellIds.HEAL, target);
 
         float pitch = CAST_SOUND_PITCH + CAST_SOUND_PITCH_VARIATION * (context.getWorld().rand.nextFloat() - 0.5F);

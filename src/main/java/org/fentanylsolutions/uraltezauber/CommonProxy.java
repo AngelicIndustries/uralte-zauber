@@ -20,6 +20,7 @@ import org.fentanylsolutions.uraltezauber.common.casting.DispenserCasting;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.clairvoyance.ClairvoyancePath;
 import org.fentanylsolutions.uraltezauber.common.command.CommandCastSpell;
+import org.fentanylsolutions.uraltezauber.common.command.CommandDebugHurt;
 import org.fentanylsolutions.uraltezauber.common.command.CommandDiscoverSpell;
 import org.fentanylsolutions.uraltezauber.common.command.CommandGameTest;
 import org.fentanylsolutions.uraltezauber.common.command.CommandSpellBook;
@@ -92,7 +93,11 @@ import org.fentanylsolutions.uraltezauber.common.world.CrystalOreWorldGenerator;
 import org.fentanylsolutions.uraltezauber.config.DebugConfig;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 import org.fentanylsolutions.uraltezauber.config.WorldgenConfig;
+import org.fentanylsolutions.uraltezauber.gametest.AmuletGameTests;
+import org.fentanylsolutions.uraltezauber.gametest.DimDoorsGameTests;
 import org.fentanylsolutions.uraltezauber.gametest.GameTestRunner;
+import org.fentanylsolutions.uraltezauber.gametest.GameTests;
+import org.fentanylsolutions.uraltezauber.gametest.OpenBlocksGameTests;
 
 import com.gtnewhorizon.gtnhlib.config.ConfigException;
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
@@ -230,9 +235,24 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(WandUpgradeEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(WizardArmourEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(ArtefactEventHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(org.fentanylsolutions.uraltezauber.common.item.AmuletEffects.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(org.fentanylsolutions.uraltezauber.common.item.AmuletCasting.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(org.fentanylsolutions.uraltezauber.common.item.AmuletResurrection.INSTANCE);
+        cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(org.fentanylsolutions.uraltezauber.common.item.AmuletResurrection.INSTANCE);
+        cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(org.fentanylsolutions.uraltezauber.common.item.AmuletCasting.INSTANCE);
+        cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(org.fentanylsolutions.uraltezauber.common.item.AmuletEffects.INSTANCE);
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(ArtefactEventHandler.INSTANCE);
+        GameTests.register(AmuletGameTests.class);
+        if (cpw.mods.fml.common.Loader.isModLoaded("dimdoors")) GameTests.register(DimDoorsGameTests.class);
+        if (cpw.mods.fml.common.Loader.isModLoaded("OpenBlocks")) GameTests.register(OpenBlocksGameTests.class);
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(new GameTestRunner.TickHandler());
@@ -269,6 +289,7 @@ public class CommonProxy {
         event.registerServerCommand(new CommandSpellBook());
         event.registerServerCommand(new CommandSpellScroll());
         event.registerServerCommand(new CommandWand());
+        if (UralteZauber.isDebugMode()) event.registerServerCommand(new CommandDebugHurt());
         if (UralteZauber.areGameTestsEnabled()) event.registerServerCommand(new CommandGameTest());
     }
 
@@ -404,6 +425,8 @@ public class CommonProxy {
     public void handleSpellAreaEffect(ResourceLocation effectId, double x, double y, double z, double radius) {}
 
     public void handleStatusMessage(String translationKey) {}
+
+    public void handleResurrectionStatus(int entityId, int remaining) {}
 
     public void handleBombEffect(ResourceLocation effectId, double x, double y, double z, float blastMultiplier,
         int[] secondaryTargetIds) {}

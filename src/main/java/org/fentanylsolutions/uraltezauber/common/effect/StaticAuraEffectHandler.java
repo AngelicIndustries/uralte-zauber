@@ -37,11 +37,14 @@ public final class StaticAuraEffectHandler {
             .require(SpellIds.STATIC_AURA);
         double damage = definition.getBaseProperties()
             .require(BuiltInSpellProperties.DAMAGE);
-        if (!retaliate(event.entityLiving, event.source, damage)) {
+        retaliateWithEffects(event.entityLiving, event.source, damage);
+    }
+
+    public static void retaliateWithEffects(EntityLivingBase defender, DamageSource source, double damage) {
+        if (!retaliate(defender, source, damage)) {
             return;
         }
-        EntityLivingBase attacker = (EntityLivingBase) event.source.getEntity();
-        sendRetaliationEffects(event.entityLiving, attacker);
+        sendRetaliationEffects(defender, (EntityLivingBase) source.getEntity());
     }
 
     static boolean retaliate(EntityLivingBase defender, DamageSource source, double damage) {

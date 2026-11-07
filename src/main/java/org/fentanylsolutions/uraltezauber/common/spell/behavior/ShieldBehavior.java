@@ -29,20 +29,24 @@ public final class ShieldBehavior implements ContinuousSpellBehavior {
         if (!(context.getCaster() instanceof EntityPlayer player) || !player.isEntityAlive()) {
             return false;
         }
-        PlayerSpellData data = PlayerSpellData.getOrCreate(player);
-        EntityShield shield = activeShield(player, data);
-        if (shield == null) {
-            shield = new EntityShield(context.getWorld(), player);
-            if (!context.getWorld()
-                .spawnEntityInWorld(shield)) {
-                return false;
-            }
-            data.setActiveShieldId(shield.getEntityId());
-        }
         int strength = context.getProfile()
             .getDefinition()
             .getBaseProperties()
             .require(BuiltInSpellProperties.EFFECT_STRENGTH);
+        return maintainShield(player, strength, 0);
+    }
+
+    public static boolean maintainShield(EntityPlayer player, int strength, int automaticTicks) {
+        PlayerSpellData data = PlayerSpellData.getOrCreate(player);
+        EntityShield shield = activeShield(player, data);
+        if (shield == null) {
+            shield = new EntityShield(player.worldObj, player);
+            if (!player.worldObj.spawnEntityInWorld(shield)) {
+                return false;
+            }
+            data.setActiveShieldId(shield.getEntityId());
+        }
+        shield.refreshAutomatic(automaticTicks);
         player.addPotionEffect(new PotionEffect(Potion.resistance.id, RESISTANCE_REFRESH_TICKS, strength, false));
         return true;
     }
@@ -54,9 +58,9 @@ public final class ShieldBehavior implements ContinuousSpellBehavior {
         }
         PlayerSpellData data = PlayerSpellData.get(player);
         EntityShield shield = data == null ? null : activeShield(player, data);
-        if (shield != null) {
+        if (shield != null && !shield.isAutomatic()) {
             shield.setDead();
-        } else if (data != null && data.getActiveShieldId() > 0) {
+        } else if (shield == null && data != null && data.getActiveShieldId() > 0) {
             data.clearActiveShieldId(data.getActiveShieldId());
         }
     }

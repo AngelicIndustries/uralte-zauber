@@ -92,7 +92,7 @@ public final class RingEffects {
             if (target.isEntityAlive() && target.getDistanceSqToEntity(player) <= 16
                 && SpellRelations.isAllied(player, target)
                 && target.getHealth() < target.getMaxHealth()) {
-                target.heal(amount);
+                org.fentanylsolutions.uraltezauber.common.spell.SpellHealing.heal(target, amount);
                 UralteZauberNetwork.sendSpellEntityEffect(SpellIds.HEAL, target);
             }
         }

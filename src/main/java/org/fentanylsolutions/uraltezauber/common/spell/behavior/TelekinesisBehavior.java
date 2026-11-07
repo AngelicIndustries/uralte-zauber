@@ -72,6 +72,7 @@ public final class TelekinesisBehavior extends RaySpellBehavior {
     }
 
     private static boolean disarm(SpellCastContext context, EntityLivingBase target, Vec3 origin) {
+        if (org.fentanylsolutions.uraltezauber.common.item.AmuletEffects.isAnchored(target)) return false;
         if (!GameplayConfig.allowTelekineticDisarmament
             || !EntityConfigMatcher.matches(target, GameplayConfig.telekinesisDisarmWhitelist)) {
             return false;

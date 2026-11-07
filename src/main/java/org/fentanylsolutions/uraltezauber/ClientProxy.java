@@ -722,6 +722,7 @@ public class ClientProxy extends CommonProxy {
         net.minecraftforge.client.MinecraftForgeClient.registerItemRenderer(
             org.fentanylsolutions.uraltezauber.common.item.ModItems.LIGHTNING_HAMMER,
             new org.fentanylsolutions.uraltezauber.client.render.RenderItemLightningHammer());
+        org.fentanylsolutions.uraltezauber.client.gui.AmuletResurrectionGui.init();
         ClientRegistry.bindTileEntitySpecialRenderer(
             org.fentanylsolutions.uraltezauber.common.tile.TileEntityImbuementAltar.class,
             ritualRenderer);
@@ -1296,6 +1297,13 @@ public class ClientProxy extends CommonProxy {
             .func_152344_a(
                 () -> Minecraft.getMinecraft().ingameGUI
                     .func_110326_a(net.minecraft.client.resources.I18n.format(translationKey), false));
+    }
+
+    @Override
+    public void handleResurrectionStatus(int entityId, int remaining) {
+        Minecraft.getMinecraft()
+            .func_152344_a(
+                () -> org.fentanylsolutions.uraltezauber.client.gui.AmuletResurrectionGui.status(entityId, remaining));
     }
 
     @Override

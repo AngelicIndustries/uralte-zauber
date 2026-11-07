@@ -41,6 +41,10 @@ public final class ContinuousSpellSounds {
 
     public void setCasting(int casterEntityId, ResourceLocation spellId, boolean casting) {
         SoundLoop previous = active.get(casterEntityId);
+        // An automatic session can end after a new manual spell has already started.
+        if (!casting && previous != null && !previous.matches(spellId)) {
+            return;
+        }
         if (casting && previous != null && previous.matches(spellId)) {
             return;
         }

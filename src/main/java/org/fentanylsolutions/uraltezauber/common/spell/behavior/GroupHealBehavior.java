@@ -47,7 +47,7 @@ public final class GroupHealBehavior implements SpellBehavior {
                 || !InvigoratingPresenceBehavior.canAffect(caster, target)
                 || target.getHealth() <= 0
                 || target.getHealth() >= target.getMaxHealth()) continue;
-            target.heal((float) health);
+            org.fentanylsolutions.uraltezauber.common.spell.SpellHealing.heal(target, (float) health);
             UralteZauberNetwork.sendSpellEntityEffect(SpellIds.GROUP_HEAL, target);
             context.getWorld()
                 .playSoundAtEntity(

@@ -31,6 +31,7 @@ public final class SpellMovement {
         if (target.worldObj == null || target.worldObj.isRemote) {
             return false;
         }
+        if (org.fentanylsolutions.uraltezauber.common.item.AmuletEffects.isAnchored(target)) return false;
 
         if (target instanceof EntityPlayer targetPlayer && owner.getEntity() instanceof EntityPlayer casterPlayer) {
             if (!GameplayConfig.playersMoveEachOther || !casterPlayer.canAttackPlayer(targetPlayer)) {

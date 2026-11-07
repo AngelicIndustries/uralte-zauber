@@ -21,6 +21,10 @@ public final class CompatManager {
     private static final String BACKHAND_COMPAT = "org.fentanylsolutions.uraltezauber.compat.backhand.BackhandPlayerHandAccess";
     private static final String APPLECORE_MODID = "AppleCore";
     private static final String APPLECORE_COMPAT = "org.fentanylsolutions.uraltezauber.compat.applecore.AppleCoreRegenCompat";
+    private static final String DIMDOORS_MODID = "dimdoors";
+    private static final String DIMDOORS_COMPAT = "org.fentanylsolutions.uraltezauber.compat.dimdoors.DimDoorsLimboCompat";
+    private static final String OPENBLOCKS_MODID = "OpenBlocks";
+    private static final String OPENBLOCKS_COMPAT = "org.fentanylsolutions.uraltezauber.compat.openblocks.OpenBlocksGraveCompat";
 
     public static void init() {
         if (Loader.isModLoaded(BACKHAND_MODID)) {
@@ -31,6 +35,42 @@ public final class CompatManager {
         }
         if (Loader.isModLoaded(APPLECORE_MODID)) {
             registerAppleCore();
+        }
+        if (Loader.isModLoaded(DIMDOORS_MODID)) {
+            registerDimDoors();
+        }
+        if (Loader.isModLoaded(OPENBLOCKS_MODID)) {
+            registerOpenBlocks();
+        }
+    }
+
+    private static void registerOpenBlocks() {
+        try {
+            Object compat = Class.forName(OPENBLOCKS_COMPAT)
+                .getDeclaredConstructor()
+                .newInstance();
+            MinecraftForge.EVENT_BUS.register(compat);
+            org.fentanylsolutions.uraltezauber.common.spell.Resurrection
+                .installGraveKeeper((org.fentanylsolutions.uraltezauber.common.spell.Resurrection.GraveKeeper) compat);
+            UralteZauber.LOG.info("Enabled OpenBlocks grave compatibility");
+        } catch (ReflectiveOperationException | ClassCastException | LinkageError exception) {
+            UralteZauber.LOG.warn(
+                "OpenBlocks is present but its grave API differs; revived players won't get their grave back",
+                exception);
+        }
+    }
+
+    private static void registerDimDoors() {
+        try {
+            MinecraftForge.EVENT_BUS.register(
+                Class.forName(DIMDOORS_COMPAT)
+                    .getDeclaredConstructor()
+                    .newInstance());
+            UralteZauber.LOG.info("Enabled Dimensional Doors Limbo compatibility");
+        } catch (ReflectiveOperationException | LinkageError exception) {
+            UralteZauber.LOG.warn(
+                "Dimensional Doors is present without LimboDeathEvent; the Amulet of the Immortal cannot save players from Limbo",
+                exception);
         }
     }
 

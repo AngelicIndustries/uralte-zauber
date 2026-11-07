@@ -34,6 +34,34 @@ second correction in subclasses. Check initial spawn using the constructor's
 radius, then read the configured radius and apply a tracking update: the
 position and interpolation anchors must stay unchanged throughout.
 
+## Deaths other mods divert
+
+Other mods may cancel `LivingDeathEvent` after Uralte Zauber's listeners have
+seen it: Dimensional Doors' Limbo does so at LOWEST priority, after dropping
+the inventory through its own `PlayerDropsEvent`. Never assume a recorded
+death or a held-back Immortal wand belongs to a real death; `Resurrection`
+drops the record and releases the wand once the player is seen alive. To keep
+a resurrection possible where Limbo takes the dead, postpone Limbo with
+Dimensional Doors' `LimboDeathEvent` and skip it on revival with
+`LimboRespawnEvent` (see `compat/dimdoors`), not with event priorities.
+Grave mods gather the drops after the Immortal holds its wand back (OpenBlocks
+at LOW); a revival stands the player where the grave stood and restores it
+through `Resurrection.GraveKeeper` (see `compat/openblocks`). Game tests that
+expect drops on the ground turn graves off with the `openblocks:spawn_graves`
+gamerule. Cover each such path with a game
+test, including one that cancels the death late, as `LateDeathDiverter` does.
+
+## Moving a player after a respawn
+
+`respawnPlayer` queues the chunks around the old body to unload. Code that
+then moves the new player back there, as Resurrection does, must at once
+claim those chunks and move the player into its new chunk:
+`updatePlayerPertinentChunks`, then `updateEntityWithOptionalForce(player,
+false)`, as dimension changes do. Otherwise an unload that comes before the
+client confirms the move drops the player from the world's entity list, and
+the client never receives terrain. `immortalRevivalAloneKeepsThePlayerInTheWorld`
+forces that order.
+
 ## In-world game tests
 
 `org.fentanylsolutions.uraltezauber.gametest` runs `@GameTest` methods in an

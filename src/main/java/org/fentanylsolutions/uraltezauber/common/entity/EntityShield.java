@@ -28,6 +28,15 @@ public final class EntityShield extends Entity implements ISpellOwned, IEntityAd
 
     private UUID ownerId;
     private EntityPlayer owner;
+    private int automaticTicks;
+
+    public void refreshAutomatic(int ticks) {
+        automaticTicks = Math.max(automaticTicks, ticks);
+    }
+
+    public boolean isAutomatic() {
+        return automaticTicks > 0;
+    }
 
     public EntityShield(World world) {
         super(world);
@@ -67,10 +76,11 @@ public final class EntityShield extends Entity implements ISpellOwned, IEntityAd
         motionZ = 0;
         if (!worldObj.isRemote) {
             PlayerSpellData data = PlayerSpellData.get(player);
-            if (data == null || data.getActiveShieldId() != getEntityId()
+            if (automaticTicks > 0) automaticTicks--;
+            else if (data == null || data.getActiveShieldId() != getEntityId()
                 || !SpellIds.SHIELD.equals(data.getActiveSpell())) {
-                setDead();
-            }
+                    setDead();
+                }
         }
     }
 

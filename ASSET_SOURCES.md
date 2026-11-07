@@ -1,5 +1,24 @@
 # Asset sources
 
+The 20 amulets use unchanged GPL-3.0 Redux textures at commit
+`c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c`, from
+`common/src/main/resources/assets/ebwizardry/textures/item/` to `textures/items/`:
+`amulet_arcane_defence.png`, `amulet_warding.png`, `amulet_wisdom.png`,
+`amulet_fire_protection.png`, `amulet_fire_cloaking.png`, `amulet_ice_immunity.png`,
+`amulet_ice_protection.png`, `amulet_frost_warding.png`, `amulet_potential.png`,
+`amulet_channeling.png`, `amulet_lich.png`, `amulet_wither_immunity.png`,
+`amulet_glide.png`, `amulet_banishing.png`, `amulet_anchoring.png`,
+`amulet_recovery.png`, `amulet_transience.png`, `amulet_resurrection.png`,
+`amulet_auto_shield.png`, and `amulet_absorption.png`.
+Each file was verified against that pinned Git object before import.
+All are static 16x16 icons. Names follow Redux; tooltips and 1.7 implementations
+are independently written. Original 1.12 commit
+`d6087dfb9b82653ba688b70a1d8f049862dbcf1b` supplies behaviour-only references:
+`ItemArtefact`, `WizardryEventHandler`, `WizardryItems`, `Forfeit`, `Heal`,
+`Resurrection`, `Shield`, and the forced-movement spells.
+No original-source implementation or artwork is copied. Existing attributed
+spell sounds, particles, Shield and Glide rendering are reused.
+
 The remaining 22 rings and held Lightning Hammer use unchanged GPL-3.0 Redux
 textures at commit `c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c`, from
 `common/src/main/resources/assets/ebwizardry/textures/item/` to `textures/items/`:

@@ -21,11 +21,14 @@ public class ArtefactAccessTest {
         ItemStack disabledCharm = stack(ArtefactType.CHARM, false);
         ItemStack activeCharm = stack(ArtefactType.CHARM, true);
         ItemStack extraCharm = stack(ArtefactType.CHARM, true);
+        ItemStack amulet = stack(ArtefactType.AMULET, true);
+        ItemStack extraAmulet = stack(ArtefactType.AMULET, true);
 
-        List<ItemStack> active = ArtefactAccess
-            .limitActiveStacks(Arrays.asList(firstRing, secondRing, extraRing, disabledCharm, activeCharm, extraCharm));
+        List<ItemStack> active = ArtefactAccess.limitActiveStacks(
+            Arrays
+                .asList(firstRing, secondRing, extraRing, disabledCharm, activeCharm, extraCharm, amulet, extraAmulet));
 
-        assertEquals(Arrays.asList(firstRing, secondRing, activeCharm), active);
+        assertEquals(Arrays.asList(firstRing, secondRing, activeCharm, amulet), active);
     }
 
     @Test
