@@ -21,6 +21,7 @@ import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.clairvoyance.ClairvoyancePath;
 import org.fentanylsolutions.uraltezauber.common.command.CommandCastSpell;
 import org.fentanylsolutions.uraltezauber.common.command.CommandDiscoverSpell;
+import org.fentanylsolutions.uraltezauber.common.command.CommandGameTest;
 import org.fentanylsolutions.uraltezauber.common.command.CommandSpellBook;
 import org.fentanylsolutions.uraltezauber.common.command.CommandSpellScroll;
 import org.fentanylsolutions.uraltezauber.common.command.CommandWand;
@@ -91,6 +92,7 @@ import org.fentanylsolutions.uraltezauber.common.world.CrystalOreWorldGenerator;
 import org.fentanylsolutions.uraltezauber.config.DebugConfig;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 import org.fentanylsolutions.uraltezauber.config.WorldgenConfig;
+import org.fentanylsolutions.uraltezauber.gametest.GameTestRunner;
 
 import com.gtnewhorizon.gtnhlib.config.ConfigException;
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
@@ -231,6 +233,9 @@ public class CommonProxy {
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(ArtefactEventHandler.INSTANCE);
+        cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(new GameTestRunner.TickHandler());
         MinecraftForge.EVENT_BUS.register(CrystalFlowerBonemealHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(VanillaFireballReplacement.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FrozenEntityEventHandler.INSTANCE);
@@ -264,6 +269,7 @@ public class CommonProxy {
         event.registerServerCommand(new CommandSpellBook());
         event.registerServerCommand(new CommandSpellScroll());
         event.registerServerCommand(new CommandWand());
+        if (UralteZauber.areGameTestsEnabled()) event.registerServerCommand(new CommandGameTest());
     }
 
     public void handleServerHello(int protocolVersion, String spellDataHash) {

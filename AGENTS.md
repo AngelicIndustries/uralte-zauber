@@ -33,3 +33,34 @@ area constructs must retain the correction in `EntityTimedArea`, not add a
 second correction in subclasses. Check initial spawn using the constructor's
 radius, then read the configured radius and apply a tracking update: the
 position and interpolation anchors must stay unchanged throughout.
+
+## In-world game tests
+
+`org.fentanylsolutions.uraltezauber.gametest` runs `@GameTest` methods in an
+arena 40 blocks east of spawn, with scripted `TestPlayer`s: real
+`EntityPlayerMP`s behind a connection that drops every packet. Run them
+headless with `./gradlew runServer -PgameTests[=<name or prefix>]`, which uses
+a fresh flat world in `run/gametest`, writes JUnit XML to
+`run/gametest/gametest-results/` and fails the build on a failed test. In a
+debug-mode game, `/uztest` lists and runs them. Prefer a game test whenever
+behaviour depends on events, ticks, Baubles or entities; keep manual review
+for visuals, sounds, GUIs and feel.
+
+The harness already handles these test-player pitfalls; keep them in mind
+when extending it:
+
+- Every spawn gets a unique name and UUID. Baubles caches inventories by
+  name, bound to the first entity, and prunes them once it is dead.
+- The connection's channel has no FML dispatcher, so FML skips the player as
+  it does fake players. A null channel throws inside FML's pipeline instead
+  and can break the mod channel for real clients.
+- Fall distance and pertinent chunks are updated every tick with
+  `handleFalling` and `updatePlayerPertinentChunks`, as the server does for
+  movement packets; `updateFallState` is a no-op for `EntityPlayerMP`. Test
+  players are on the world's PlayerManager, so they load and are sent chunks
+  like a client.
+- A test player is not on the server's player list unless `list()` is
+  called, and Resurrection requires it. Take over a respawned player with
+  `TestContext.adopt`.
+- `DamageSource.generic` bypasses armour and so is unblockable; use `anvil`
+  for a blockable non-spell hit.

@@ -1,9 +1,13 @@
 package org.fentanylsolutions.uraltezauber;
 
+import net.minecraft.server.MinecraftServer;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.fentanylsolutions.uraltezauber.common.compat.etfuturum.EtFuturumAssets;
 import org.fentanylsolutions.uraltezauber.config.DebugConfig;
+import org.fentanylsolutions.uraltezauber.gametest.GameTestRunner;
+import org.fentanylsolutions.uraltezauber.gametest.GameTests;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Loader;
@@ -13,7 +17,9 @@ import cpw.mods.fml.common.event.FMLConstructionEvent;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import cpw.mods.fml.common.event.FMLServerStartedEvent;
 import cpw.mods.fml.common.event.FMLServerStartingEvent;
+import cpw.mods.fml.common.event.FMLServerStoppedEvent;
 
 @Mod(
     modid = UralteZauber.MODID,
@@ -35,6 +41,8 @@ public class UralteZauber {
     public static final String MODNAME = "Uralte Zauber";
     public static final String MODGROUP = "org.fentanylsolutions";
     public static final Logger LOG = LogManager.getLogger(MODID);
+    /** {@code -Duraltezauber.gametest=<all|name|prefix>} runs those game tests headless and exits with the result. */
+    public static final String GAME_TEST_PROPERTY = "uraltezauber.gametest";
 
     private static boolean environmentDebugMode;
 
@@ -71,6 +79,29 @@ public class UralteZauber {
     @Mod.EventHandler
     public void serverStarting(FMLServerStartingEvent event) {
         proxy.serverStarting(event);
+    }
+
+    @Mod.EventHandler
+    public void serverStarted(FMLServerStartedEvent event) {
+        String pattern = System.getProperty(GAME_TEST_PROPERTY);
+        if (pattern != null) {
+            GameTestRunner.start(GameTests.matching(pattern), MinecraftServer.getServer(), true);
+        }
+    }
+
+    @Mod.EventHandler
+    public void serverStopped(FMLServerStoppedEvent event) {
+        int code = GameTestRunner.headlessExitCode();
+        if (code >= 0) {
+            // FML refuses a mod's System.exit; this is its sanctioned way out.
+            FMLCommonHandler.instance()
+                .exitJava(code, false);
+        }
+    }
+
+    /** Game tests rebuild an arena near spawn, so they are only offered in debug mode or a headless test run. */
+    public static boolean areGameTestsEnabled() {
+        return isDebugMode() || System.getProperty(GAME_TEST_PROPERTY) != null;
     }
 
     public static boolean isDebugMode() {
