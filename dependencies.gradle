@@ -55,8 +55,9 @@ dependencies {
     devOnlyNonPublishable("com.github.GTNewHorizons:twilightforest:2.7.40:dev")
     devOnlyNonPublishable("ganymedes01.etfuturum:Et-Futurum-Requiem:2.6.58-GTNH:dev")
     devOnlyNonPublishable("com.github.GTNewHorizons:Backhand:1.8.14:dev")
-    // Dimensional Doors' LimboDeathEvent lets the Amulet of the Immortal save a player from Limbo.
-    devOnlyNonPublishable("org.dimdev.dimdoors:DimensionalDoors:2.2.6-pre:dev") { transitive = false }
+    // Dimensional Doors' Limbo events let the Amulet of the Immortal save a player from Limbo; its door API carries the
+    // Spectral Warp Door (compat/dimdoors).
+    devOnlyNonPublishable("org.dimdev.dimdoors:DimensionalDoors:a503a0d-snapshot:dev") { transitive = false }
     // OpenBlocks graves give a revived player their contents back where the grave stood (compat/openblocks).
     devOnlyNonPublishable("com.github.GTNewHorizons:OpenBlocks:1.12.22-GTNH:dev") { transitive = false }
     devOnlyNonPublishable("com.github.GTNewHorizons:OpenModsLib:0.10.15:dev") { transitive = false }

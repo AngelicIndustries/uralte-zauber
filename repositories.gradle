@@ -1,12 +1,6 @@
 // Add any additional repositories for your dependencies here.
 
 repositories {
-    // Dimensional Doors 2.2.6-pre, with LimboDeathEvent, until it is published to the Angelic maven.
-    mavenLocal {
-        content {
-            includeGroup("org.dimdev.dimdoors")
-        }
-    }
     maven {
         name = "Fent Maven"
         url "https://maven.angelic.industries/releases"
