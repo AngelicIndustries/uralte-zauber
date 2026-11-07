@@ -23,7 +23,7 @@ import cpw.mods.fml.common.event.FMLServerStartingEvent;
     dependencies = "required-after:Baubles|Expanded@[2.2.21-GTNH,);"
         + "required-after:modularui2@[2.3.80-1.7.10,);required-after:chunkapi@[0.8.4,);"
         + "required-after:gtnhlib@[0.11.30,);"
-        + "required-after:fentlib@[0.0.53,);"
+        + "required-after:angellib@[1.0.0,);"
         + "after:Waila;after:TwilightForest;after:etfuturum;after:backhand@[1.7.0,)",
     guiFactory = UralteZauber.MODGROUP + "." + UralteZauber.MODID + ".client.gui.GuiFactory",
     customProperties = { @Mod.CustomProperty(k = "license", v = "GPL-3.0-only"),

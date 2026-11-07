@@ -4,15 +4,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-import org.fentanylsolutions.fentlib.core.FentEarlyMixinLoader;
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 
 import cpw.mods.fml.relauncher.FMLLaunchHandler;
 import cpw.mods.fml.relauncher.IFMLLoadingPlugin;
+import industries.angelic.angellib.core.AngelEarlyMixinLoader;
 
 @SuppressWarnings("unused")
 @IFMLLoadingPlugin.MCVersion("1.7.10")
-public class EarlyMixinLoader extends FentEarlyMixinLoader {
+public class EarlyMixinLoader extends AngelEarlyMixinLoader {
 
     @Override
     public String getMixinConfig() {

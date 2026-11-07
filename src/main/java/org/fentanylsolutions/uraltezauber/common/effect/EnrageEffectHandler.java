@@ -12,14 +12,14 @@ import net.minecraft.entity.ai.EntityAITasks;
 import net.minecraft.entity.monster.IMob;
 import net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent;
 
-import org.fentanylsolutions.fentlib.FentLib;
 import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 import org.fentanylsolutions.uraltezauber.common.damage.SpellDamage;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellMovement;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import industries.angelic.angellib.AngelLib;
 
-/** Temporary passive-mob pursuit; FentLib supplies their otherwise missing melee damage. */
+/** Temporary passive-mob pursuit; AngelLib supplies their otherwise missing melee damage. */
 public final class EnrageEffectHandler {
 
     public static final EnrageEffectHandler INSTANCE = new EnrageEffectHandler();
@@ -33,7 +33,7 @@ public final class EnrageEffectHandler {
         // Hostiles retain native combat AI. Passive creatures need both pursuit and damage support.
         if (!(mob instanceof EntityCreature creature) || mob instanceof IMob
             || !SpellMovement.canMove(OwnerIdentity.of(target), mob)) return;
-        var passiveClasses = FentLib.varInstanceCommon.passiveMobsWhichCanInflictDamage;
+        var passiveClasses = AngelLib.varInstanceCommon.passiveMobsWhichCanInflictDamage;
         if (!passiveClasses.contains(mob.getClass())) passiveClasses.add(mob.getClass());
         EnrageAttackTask task = findTask(creature);
         if (task == null) {
