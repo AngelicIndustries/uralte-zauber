@@ -1,6 +1,8 @@
 uraltezauber.config.gameplay=Gameplay
 spell.uraltezauber.spectral_pathway=Spectral Pathway
 spell.uraltezauber.spectral_pathway.desc=Creates an indestructible magical bridge in front of you which extends for 25 blocks. The bridge vanishes after 60 seconds.
+spell.uraltezauber.spectral_warp_door=Spectral Warp Door
+spell.uraltezauber.spectral_warp_door.desc=Conjures a spectral Warp Door on the block you point at. Inside a pocket dimension it leads out, and set on a rift it opens the rift. The door and its far end vanish after 60 seconds, leaving no rift behind. Cast while sneaking at one to dispel it.
 spell.uraltezauber.phase_step=Phase Step
 spell.uraltezauber.phase_step.desc=Teleports the caster a short distance in front of them, including through walls. Range upgrades will increase the wall thickness you can teleport through.
 spell.uraltezauber.vanishing_box=Vanishing Box
@@ -40,6 +42,7 @@ spell.uraltezauber.hailstorm.desc=It was during the great winter of the third ag
 spell.uraltezauber.thunderstorm=Thunderstorm
 spell.uraltezauber.thunderstorm.desc=Mwahahahahahaha!
 tile.uraltezauber.spectral_block.name=Spectral Block
+tile.uraltezauber.spectral_warp_door.name=Spectral Warp Door
 tile.uraltezauber.dry_frosted_ice.name=Conjured Ice
 potion.uraltezauber.ironflesh=Ironflesh
 potion.uraltezauber.transience=Transience

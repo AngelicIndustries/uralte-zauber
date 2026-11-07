@@ -16,6 +16,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import net.minecraft.util.ResourceLocation;
 
@@ -39,10 +40,19 @@ public final class SpellDataLoader {
 
     private final ClassLoader classLoader;
     private final SpellDefinitionParser parser;
+    private final Predicate<String> modLoaded;
 
+    /** Loads only the spells that need no other mod, as outside a running game. */
     public SpellDataLoader(ClassLoader classLoader, SpellPropertyRegistry propertyRegistry) {
+        this(classLoader, propertyRegistry, modId -> false);
+    }
+
+    /** {@code modLoaded} decides whether a spell's {@code "requires"} mods are present. */
+    public SpellDataLoader(ClassLoader classLoader, SpellPropertyRegistry propertyRegistry,
+        Predicate<String> modLoaded) {
         this.classLoader = classLoader;
         this.parser = new SpellDefinitionParser(propertyRegistry);
+        this.modLoaded = modLoaded;
     }
 
     public SpellSnapshot load(File overrideDirectory) {
@@ -51,6 +61,8 @@ public final class SpellDataLoader {
         List<SpellDefinition> definitions = new ArrayList<>();
         for (ResourceLocation id : index) {
             JsonObject base = loadDefinitionResource(id);
+            // A spell for another mod doesn't exist without it; its overrides simply go unused
+            if (!requiredModsLoaded(base, resourcePath(id))) continue;
             JsonObject override = overrides.get(id);
             JsonObject effective = override == null ? base : merge(base, override);
             SpellDefinition definition = parser.parse(effective, resourcePath(id));
@@ -177,6 +189,18 @@ public final class SpellDataLoader {
                     result.add(child);
                 }
         }
+    }
+
+    private boolean requiredModsLoaded(JsonObject definition, String source) {
+        JsonElement requires = definition.get("requires");
+        if (requires == null) return true;
+        if (!requires.isJsonArray()) throw new IllegalArgumentException(source + ": 'requires' must be an array");
+        for (JsonElement mod : requires.getAsJsonArray()) {
+            if (!mod.isJsonPrimitive() || !mod.getAsJsonPrimitive()
+                .isString()) throw new IllegalArgumentException(source + ": 'requires' entries must be mod IDs");
+            if (!modLoaded.test(mod.getAsString())) return false;
+        }
+        return true;
     }
 
     private static JsonObject merge(JsonObject base, JsonObject override) {

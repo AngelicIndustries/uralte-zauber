@@ -51,7 +51,10 @@ public final class SpellDataManager {
     }
 
     private static SpellSnapshot load() {
-        return new SpellDataLoader(SpellDataManager.class.getClassLoader(), PROPERTY_REGISTRY).load(overrideDirectory);
+        return new SpellDataLoader(
+            SpellDataManager.class.getClassLoader(),
+            PROPERTY_REGISTRY,
+            cpw.mods.fml.common.Loader::isModLoaded).load(overrideDirectory);
     }
 
     private SpellDataManager() {}

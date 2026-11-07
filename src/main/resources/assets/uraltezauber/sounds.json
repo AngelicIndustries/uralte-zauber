@@ -1429,6 +1429,12 @@
       "uraltezauber:conjure_large"
     ]
   },
+  "spell.spectral_warp_door": {
+    "category": "player",
+    "sounds": [
+      "uraltezauber:conjure_large"
+    ]
+  },
   "spell.summon_ice_giant": {
     "category": "player",
     "sounds": [

@@ -323,6 +323,8 @@ description and Spectral Pathway's length reflect the actual bundled defaults.
 | `textures/spells/hailstorm.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/hailstorm.png` | Namespace / 1.7 path only; unchanged artwork or audio |
 | `textures/spells/thunderstorm.png` | `common/src/main/resources/assets/ebwizardry/textures/spells/thunderstorm.png` | Namespace / 1.7 path only; unchanged artwork or audio |
 | `textures/blocks/spectral_block.png` | `common/src/main/resources/assets/ebwizardry/textures/block/spectral_block.png` | Namespace / 1.7 path only; unchanged artwork or audio |
+| `textures/blocks/spectral_warp_door_upper.png`, `textures/blocks/spectral_warp_door_lower.png` | `common/src/main/resources/assets/ebwizardry/textures/block/spectral_block.png` | Redrawn as one door-sized frame with four windows laid out like the iron door's, in the spectral block's border colours and a fainter fill |
+| `textures/blocks/clear.png` | None; made for Uralte Zauber | Fully transparent, for the faces where the Spectral Warp Door's halves meet |
 | `textures/gui/potion_icons/ironflesh.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/ironflesh.png` | Namespace / 1.7 path only; unchanged artwork or audio |
 | `textures/gui/potion_icons/transience.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/transience.png` | Namespace / 1.7 path only; unchanged artwork or audio |
 | `textures/gui/potion_icons/arcane_jammer.png` | `common/src/main/resources/assets/ebwizardry/textures/mob_effect/arcane_jammer.png` | Namespace / 1.7 path only; unchanged artwork or audio |

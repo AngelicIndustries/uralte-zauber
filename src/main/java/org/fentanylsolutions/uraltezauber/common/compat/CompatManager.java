@@ -23,8 +23,28 @@ public final class CompatManager {
     private static final String APPLECORE_COMPAT = "org.fentanylsolutions.uraltezauber.compat.applecore.AppleCoreRegenCompat";
     private static final String DIMDOORS_MODID = "dimdoors";
     private static final String DIMDOORS_COMPAT = "org.fentanylsolutions.uraltezauber.compat.dimdoors.DimDoorsLimboCompat";
+    private static final String DIMDOORS_CONTENT = "org.fentanylsolutions.uraltezauber.compat.dimdoors.DimDoorsContent";
     private static final String OPENBLOCKS_MODID = "OpenBlocks";
     private static final String OPENBLOCKS_COMPAT = "org.fentanylsolutions.uraltezauber.compat.openblocks.OpenBlocksGraveCompat";
+
+    /** Content that must exist before blocks and spell behaviors are frozen, which is too late for {@link #init}. */
+    public static void preInit() {
+        if (Loader.isModLoaded(DIMDOORS_MODID)) {
+            registerDimDoorsContent();
+        }
+    }
+
+    private static void registerDimDoorsContent() {
+        try {
+            Class.forName(DIMDOORS_CONTENT)
+                .getMethod("register")
+                .invoke(null);
+            UralteZauber.LOG.info("Registered the Spectral Warp Door for Dimensional Doors");
+        } catch (ReflectiveOperationException | LinkageError exception) {
+            UralteZauber.LOG
+                .warn("Dimensional Doors is present without the door API; Spectral Warp Door can't be cast", exception);
+        }
+    }
 
     public static void init() {
         if (Loader.isModLoaded(BACKHAND_MODID)) {

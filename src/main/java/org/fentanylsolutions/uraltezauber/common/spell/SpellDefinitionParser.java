@@ -37,7 +37,9 @@ public final class SpellDefinitionParser {
             "cost",
             "chargeup",
             "cooldown",
-            "base_properties"));
+            "base_properties",
+            // Mods the spell needs; the loader leaves the spell out without them
+            "requires"));
 
     private final SpellPropertyRegistry propertyRegistry;
 

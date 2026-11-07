@@ -98,6 +98,7 @@ import org.fentanylsolutions.uraltezauber.gametest.DimDoorsGameTests;
 import org.fentanylsolutions.uraltezauber.gametest.GameTestRunner;
 import org.fentanylsolutions.uraltezauber.gametest.GameTests;
 import org.fentanylsolutions.uraltezauber.gametest.OpenBlocksGameTests;
+import org.fentanylsolutions.uraltezauber.gametest.SpectralWarpDoorGameTests;
 
 import com.gtnewhorizon.gtnhlib.config.ConfigException;
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
@@ -179,6 +180,7 @@ public class CommonProxy {
         GameRegistry.registerWorldGenerator(CrystalOreWorldGenerator.INSTANCE, 0);
         GameRegistry.registerWorldGenerator(CrystalFlowerWorldGenerator.INSTANCE, 0);
         BuiltInSpellBehaviors.register();
+        CompatManager.preInit();
         SpellDataManager.prepare(event.getModConfigurationDirectory());
         UralteZauber.LOG.info("I am {} at version {}", UralteZauber.MODNAME, Tags.VERSION);
     }
@@ -251,7 +253,10 @@ public class CommonProxy {
             .bus()
             .register(ArtefactEventHandler.INSTANCE);
         GameTests.register(AmuletGameTests.class);
-        if (cpw.mods.fml.common.Loader.isModLoaded("dimdoors")) GameTests.register(DimDoorsGameTests.class);
+        if (cpw.mods.fml.common.Loader.isModLoaded("dimdoors")) {
+            GameTests.register(DimDoorsGameTests.class);
+            GameTests.register(SpectralWarpDoorGameTests.class);
+        }
         if (cpw.mods.fml.common.Loader.isModLoaded("OpenBlocks")) GameTests.register(OpenBlocksGameTests.class);
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()

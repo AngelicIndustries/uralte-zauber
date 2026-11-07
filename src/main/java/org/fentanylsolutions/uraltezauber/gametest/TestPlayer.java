@@ -161,12 +161,18 @@ public final class TestPlayer {
     }
 
     public void lookAt(Entity target) {
-        double dx = target.posX - entity.posX;
-        double dz = target.posZ - entity.posZ;
-        double dy = target.posY + target.getEyeHeight() - (entity.posY + entity.getEyeHeight());
+        lookAt(target.posX, target.posY + target.getEyeHeight(), target.posZ);
+    }
+
+    /** Looks from the eyes at a point, e.g. the middle of a block's top face to aim a spell there. */
+    public TestPlayer lookAt(double x, double y, double z) {
+        double dx = x - entity.posX;
+        double dz = z - entity.posZ;
+        double dy = y - (entity.posY + entity.getEyeHeight());
         entity.rotationYaw = yawToward(dx, dz);
         entity.rotationPitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
         entity.rotationYawHead = entity.rotationYaw;
+        return this;
     }
 
     /** Faces the target and hits it with whatever is in hand, through the normal player attack. */

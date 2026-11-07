@@ -2085,6 +2085,31 @@ public class SpellDataLoaderTest {
     }
 
     @Test
+    public void leavesOutSpellsWhoseRequiredModsAreMissing() throws Exception {
+        File directory = temporaryFolder.newFolder("required");
+        write(new File(directory, "spectral_warp_door.json"), """
+            {
+              "cost": 90
+            }
+            """);
+        SpellPropertyRegistry registry = BuiltInSpellProperties.createRegistry();
+        registry.freeze();
+        ClassLoader classLoader = SpellDataLoaderTest.class.getClassLoader();
+
+        SpellSnapshot without = new SpellDataLoader(classLoader, registry, modId -> false).load(directory);
+        SpellSnapshot with = new SpellDataLoader(classLoader, registry, "dimdoors"::equals).load(directory);
+
+        Assert.assertNull(
+            "a spell needing Dimensional Doors is left out without it, its override unused",
+            without.get(id("spectral_warp_door")));
+        Assert.assertEquals(without.size() + 1, with.size());
+        Assert.assertEquals(
+            90,
+            with.require(id("spectral_warp_door"))
+                .getManaCost());
+    }
+
+    @Test
     public void appliesSparseBalanceAndAvailabilityOverrides() throws Exception {
         File directory = temporaryFolder.newFolder("overrides");
         write(new File(directory, "magic_missile.json"), """
