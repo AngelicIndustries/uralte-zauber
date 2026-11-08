@@ -61,6 +61,7 @@ public abstract class MixinItemRenderer {
         }
     }
 
+    // renderItem is Forge's own overload and keeps its name, but renderItemIn2D is vanilla's and must be remapped
     @Inject(
         method = "renderItem(Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/item/ItemStack;I"
             + "Lnet/minecraftforge/client/IItemRenderer$ItemRenderType;)V",
@@ -69,7 +70,8 @@ public abstract class MixinItemRenderer {
             target = "Lnet/minecraft/client/renderer/ItemRenderer;renderItemIn2D("
                 + "Lnet/minecraft/client/renderer/Tessellator;FFFFIIF)V",
             ordinal = 0,
-            shift = At.Shift.BEFORE),
+            shift = At.Shift.BEFORE,
+            remap = true),
         remap = false)
     private void uraltezauber$applyCastingIconTransform(EntityLivingBase holder, ItemStack stack, int pass,
         ItemRenderType type, CallbackInfo callback) {
@@ -86,7 +88,8 @@ public abstract class MixinItemRenderer {
             target = "Lnet/minecraft/client/renderer/ItemRenderer;renderItemIn2D("
                 + "Lnet/minecraft/client/renderer/Tessellator;FFFFIIF)V",
             ordinal = 0,
-            shift = At.Shift.AFTER),
+            shift = At.Shift.AFTER,
+            remap = true),
         remap = false)
     private void uraltezauber$renderReadyWandEffect(EntityLivingBase holder, ItemStack stack, int pass,
         ItemRenderType type, CallbackInfo callback) {
