@@ -6,6 +6,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.Vec3;
 
 import org.fentanylsolutions.uraltezauber.api.transportation.TransportationDestination;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
@@ -26,13 +27,17 @@ public final class TransportationTravel {
             return;
         }
 
-        Entity mount = player.ridingEntity;
-        if (mount != null) {
-            player.mountEntity(null);
+        Entity mount = TetheredTeleport.mount(player);
+        Vec3 target = Vec3.createVectorHelper(destination.getX() + 0.5, destination.getY(), destination.getZ() + 0.5);
+        Vec3 spot = mount == null ? target : TetheredTeleport.find(player, mount, target);
+        if (spot == null) {
+            mount = null;
+            spot = target;
         }
-        player.setPositionAndUpdate(destination.getX() + 0.5, destination.getY(), destination.getZ() + 0.5);
+        boolean dismounts = player.ridingEntity != null && mount == null;
+        TetheredTeleport.move(player, mount, spot.xCoord, spot.yCoord, spot.zCoord);
         player.addPotionEffect(new PotionEffect(Potion.blindness.id, BLINDNESS_DURATION, 0));
-        UralteZauberNetwork.sendTransportationEffect(destination, mount == null ? -1 : player.getEntityId());
+        UralteZauberNetwork.sendTransportationEffect(destination, dismounts ? player.getEntityId() : -1);
     }
 
     static TransportationDestination mostRecentInDimension(List<TransportationDestination> destinations,

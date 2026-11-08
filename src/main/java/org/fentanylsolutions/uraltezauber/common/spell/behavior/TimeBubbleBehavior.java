@@ -2,12 +2,14 @@ package org.fentanylsolutions.uraltezauber.common.spell.behavior;
 
 import net.minecraft.entity.player.EntityPlayer;
 
+import org.fentanylsolutions.uraltezauber.api.artefact.ArtefactAccess;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityTimeBubble;
+import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
 import org.fentanylsolutions.uraltezauber.common.spell.TimeAcceleration;
 import org.fentanylsolutions.uraltezauber.common.spell.TimeDilation;
@@ -53,6 +55,9 @@ public class TimeBubbleBehavior implements SpellBehavior {
             : 1F / TimeDilation.intervalFor(
                 (int) Math.max(0, properties.getOrDefault(BuiltInSpellProperties.SLOW_TIME_STRENGTH, 0) + potency - 1));
         if (fast && rate <= 1) return false;
+        // A Peculiar Pocketwatch stops time instead of slowing it
+        if (!fast && caster instanceof EntityPlayer player && ArtefactAccess.isActive(player, ModItems.CHARM_STOP_TIME))
+            rate = 0;
         var bubble = new EntityTimeBubble(context.getWorld());
         // Snapshot the player's body centre. This remains a placed field, not an aura following them.
         bubble.initialize(

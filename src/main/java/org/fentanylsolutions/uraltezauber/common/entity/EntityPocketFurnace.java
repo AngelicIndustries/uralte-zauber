@@ -229,7 +229,7 @@ public final class EntityPocketFurnace extends EntityMagicConstruct {
         return true;
     }
 
-    static List<ItemStack> createOutputStacks(ItemStack recipeResult, int inputCount) {
+    public static List<ItemStack> createOutputStacks(ItemStack recipeResult, int inputCount) {
         if (recipeResult == null || recipeResult.stackSize <= 0 || inputCount <= 0) {
             throw new IllegalArgumentException("recipe result and input count must be positive");
         }
@@ -248,7 +248,11 @@ public final class EntityPocketFurnace extends EntityMagicConstruct {
         return outputs;
     }
 
-    private boolean canSmelt(ItemStack stack) {
+    /**
+     * Whether a Pocket Furnace smelts the stack: it has a furnace recipe and isn't a tool, weapon, armour or
+     * blacklisted.
+     */
+    public static boolean canSmelt(ItemStack stack) {
         if (stack == null || stack.stackSize <= 0
             || stack.getItem() == null
             || stack.getItem() instanceof ItemTool

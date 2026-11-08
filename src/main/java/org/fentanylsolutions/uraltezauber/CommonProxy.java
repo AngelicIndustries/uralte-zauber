@@ -94,6 +94,7 @@ import org.fentanylsolutions.uraltezauber.config.DebugConfig;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 import org.fentanylsolutions.uraltezauber.config.WorldgenConfig;
 import org.fentanylsolutions.uraltezauber.gametest.AmuletGameTests;
+import org.fentanylsolutions.uraltezauber.gametest.CharmGameTests;
 import org.fentanylsolutions.uraltezauber.gametest.DimDoorsGameTests;
 import org.fentanylsolutions.uraltezauber.gametest.GameTestRunner;
 import org.fentanylsolutions.uraltezauber.gametest.GameTests;
@@ -249,11 +250,15 @@ public class CommonProxy {
             .register(org.fentanylsolutions.uraltezauber.common.item.AmuletCasting.INSTANCE);
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
+            .register(org.fentanylsolutions.uraltezauber.common.item.CharmCasting.INSTANCE);
+        cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
             .register(org.fentanylsolutions.uraltezauber.common.item.AmuletEffects.INSTANCE);
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(ArtefactEventHandler.INSTANCE);
         GameTests.register(AmuletGameTests.class);
+        GameTests.register(CharmGameTests.class);
         if (cpw.mods.fml.common.Loader.isModLoaded("dimdoors")) {
             GameTests.register(DimDoorsGameTests.class);
             GameTests.register(SpectralWarpDoorGameTests.class);

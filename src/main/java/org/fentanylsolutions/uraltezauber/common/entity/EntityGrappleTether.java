@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.play.server.S12PacketEntityVelocity;
@@ -12,9 +13,11 @@ import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.api.artefact.ArtefactAccess;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.ContinuousSpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
+import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellMovement;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellProtections;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
@@ -36,6 +39,8 @@ public final class EntityGrappleTether extends EntityTimedArea {
         setSize(0.1F, 0.1F);
         ignoreFrustumCheck = true;
     }
+
+    private static final double PAYOUT_SPEED = .1;
 
     @Override
     public boolean isInRangeToRenderDist(double distance) {
@@ -197,7 +202,7 @@ public final class EntityGrappleTether extends EntityTimedArea {
             playSound("uraltezauber:spell.grapple.pull", 1, 1);
             worldObj.playSoundEffect(end.xCoord, end.yCoord, end.zCoord, "uraltezauber:spell.grapple.attach", 1, 1);
         }
-        if (kind == BLOCK && caster() != null) pull(caster(), origin, end, reelSpeed);
+        if (kind == BLOCK && caster() != null) pullCaster(caster(), origin, end, reelSpeed, range);
         if (kind == ENTITY && distance > 3) {
             Entity target = target();
             pull(target, end, origin, reelSpeed);
@@ -207,8 +212,34 @@ public final class EntityGrappleTether extends EntityTimedArea {
     }
 
     public void predictBlockPull(EntityLivingBase localPlayer) {
-        if (worldObj.isRemote && kind == BLOCK && caster() == localPlayer && isAttached())
-            pull(localPlayer, origin(1), endpoint(1), dataWatcher.getWatchableObjectFloat(21));
+        if (worldObj.isRemote && kind == BLOCK && caster() == localPlayer && isAttached()) pullCaster(
+            localPlayer,
+            origin(1),
+            endpoint(1),
+            dataWatcher.getWatchableObjectFloat(21),
+            dataWatcher.getWatchableObjectFloat(22));
+    }
+
+    /**
+     * Reels the caster towards a grappled block. With an Enchanted Twine, sneaking pays out the line instead: the
+     * caster
+     * still swings towards the anchor, but sinks slowly until the line is taut at its length.
+     */
+    static void pullCaster(EntityLivingBase caster, Vec3 from, Vec3 to, double speed, double length) {
+        if (!(caster instanceof EntityPlayer player && player.isSneaking()
+            && ArtefactAccess.isActive(player, ModItems.CHARM_ABSEILING))) {
+            pull(caster, from, to, speed);
+            return;
+        }
+        double dx = to.xCoord - from.xCoord, dy = to.yCoord - from.yCoord, dz = to.zCoord - from.zCoord,
+            distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        double multiplier = distance < 1e-6 ? 0 : speed / distance;
+        double sink = distance < length - 1 ? -PAYOUT_SPEED : distance - length + 1;
+        caster.motionX += (dx * multiplier - caster.motionX) * 0.3;
+        caster.motionY += (sink - caster.motionY) * 0.3;
+        caster.motionZ += (dz * multiplier - caster.motionZ) * 0.3;
+        caster.fallDistance = 0;
+        if (!(caster instanceof EntityPlayerMP)) caster.velocityChanged = true;
     }
 
     public static void pull(Entity entity, Vec3 from, Vec3 to, double speed) {

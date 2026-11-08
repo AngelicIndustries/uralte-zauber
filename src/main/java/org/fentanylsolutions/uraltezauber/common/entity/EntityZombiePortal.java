@@ -4,6 +4,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.common.minion.MinionCharms;
 
 import io.netty.buffer.ByteBuf;
 
@@ -11,6 +12,8 @@ import io.netty.buffer.ByteBuf;
 public final class EntityZombiePortal extends EntityTimedArea {
 
     private int nextSpawn = 10, interval = 20, minionLifetime = 600;
+    // The summoner's charms when the portal opened: Talisman of Transformation and Cursed Helm
+    private boolean husks, caps;
 
     public EntityZombiePortal(World world) {
         super(world);
@@ -20,6 +23,12 @@ public final class EntityZombiePortal extends EntityTimedArea {
     @Override
     protected void resize() {
         setSize(8, 2);
+    }
+
+    /** Records what the summoner's charms do to the zombies this portal will let through. */
+    public void applyCharms(boolean husks, boolean caps) {
+        this.husks = husks;
+        this.caps = caps;
     }
 
     public void configure(int interval, int lifetime) {
@@ -55,6 +64,8 @@ public final class EntityZombiePortal extends EntityTimedArea {
     EntityZombieMinion createMinion() {
         EntityZombieMinion zombie = new EntityZombieMinion(worldObj, getOwnerIdentity(), minionLifetime, power, 1);
         zombie.setFromApocalypse();
+        if (husks) zombie.setMinionVariant(EntityZombieMinion.Variant.HUSK);
+        else if (caps) MinionCharms.cap(zombie);
         // Spawn wholly below the portal. No invisible depth-writing box which hides unrelated scenery/entities.
         zombie.setLocationAndAngles(
             posX + rand.nextDouble() * .2 - .1,
@@ -73,6 +84,8 @@ public final class EntityZombiePortal extends EntityTimedArea {
         nbt.setInteger("nextSpawn", nextSpawn);
         nbt.setInteger("interval", interval);
         nbt.setInteger("minionLifetime", minionLifetime);
+        nbt.setBoolean("husks", husks);
+        nbt.setBoolean("caps", caps);
     }
 
     @Override
@@ -80,6 +93,7 @@ public final class EntityZombiePortal extends EntityTimedArea {
         super.readConstructFromNBT(nbt);
         configure(nbt.getInteger("interval"), nbt.getInteger("minionLifetime"));
         nextSpawn = Math.max(0, Math.min(72000, nbt.getInteger("nextSpawn")));
+        applyCharms(nbt.getBoolean("husks"), nbt.getBoolean("caps"));
     }
 
     @Override

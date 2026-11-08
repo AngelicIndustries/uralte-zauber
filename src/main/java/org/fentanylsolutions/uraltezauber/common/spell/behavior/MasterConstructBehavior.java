@@ -1,10 +1,12 @@
 package org.fentanylsolutions.uraltezauber.common.spell.behavior;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 
+import org.fentanylsolutions.uraltezauber.api.artefact.ArtefactAccess;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
@@ -13,6 +15,7 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityArrowRain;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityBlackHole;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityLightningHammer;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityTimedArea;
+import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
 import org.fentanylsolutions.uraltezauber.common.world.CollisionSurface;
 
@@ -119,6 +122,8 @@ public final class MasterConstructBehavior extends RaySpellBehavior {
                 MathHelper.floor_double(z)))
             return false;
         construct.initialize(context.getOwner(), x, y, z, duration, radius, power, direct);
+        if (construct instanceof EntityBlackHole hole && context.getCaster() instanceof EntityPlayer player
+            && ArtefactAccess.isActive(player, ModItems.CHARM_BLACK_HOLE)) hole.devourBlocks();
         construct.rotationYaw = context.hasCaster() ? context.requireCaster().rotationYawHead
             : (float) Math.toDegrees(Math.atan2(-context.getDirection().xCoord, context.getDirection().zCoord));
         if (kind != Kind.HAMMER && !world.getEntitiesWithinAABB(construct.getClass(), construct.boundingBox)

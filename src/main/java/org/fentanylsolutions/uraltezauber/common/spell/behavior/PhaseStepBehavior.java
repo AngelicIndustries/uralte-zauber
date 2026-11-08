@@ -1,5 +1,6 @@
 package org.fentanylsolutions.uraltezauber.common.spell.behavior;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.Facing;
 import net.minecraft.util.MathHelper;
@@ -18,6 +19,7 @@ import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellEffectIds;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 import org.fentanylsolutions.uraltezauber.common.transportation.TeleportationSpace;
+import org.fentanylsolutions.uraltezauber.common.transportation.TetheredTeleport;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 
 /** Blink through thin walls without tunnelling through unbreakable or unloaded blocks. */
@@ -35,7 +37,12 @@ public final class PhaseStepBehavior implements SpellBehavior {
         double range = context.getProfile()
             .scale(BuiltInSpellProperties.RANGE, BuiltInSpellModifiers.RANGE);
         if (!Double.isFinite(range) || range <= 0 || range > 128) return false;
-        MovingObjectPosition hit = RayCasting.traceBlocks(context.getOrigin(), range, false, true)
+        MovingObjectPosition hit = RayCasting
+            .traceBlocks(
+                context.getOrigin(),
+                range,
+                TetheredTeleport.landsOnWater(TetheredTeleport.mount(player)),
+                true)
             .getHit();
         if (hit != null && hit.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK) {
             int side = hit.sideHit;
@@ -91,12 +98,16 @@ public final class PhaseStepBehavior implements SpellBehavior {
             z = MathHelper.floor_double(destination.zCoord);
         if (y < 0 || y + player.height >= world.getHeight()
             || !world.checkChunksExist(x - 2, y, z - 2, x + 2, y + 3, z + 2)) return false;
-        Vec3 safe = TeleportationSpace.find(player, destination);
+        Entity mount = TetheredTeleport.mount(player);
+        Vec3 safe = mount == null ? null : TetheredTeleport.find(player, mount, destination);
+        if (safe == null) {
+            mount = null;
+            safe = TeleportationSpace.find(player, destination);
+        }
         if (safe == null || player.getDistanceSq(safe.xCoord, safe.yCoord, safe.zCoord) < 0.01) return false;
         double oldX = player.posX, oldY = player.posY, oldZ = player.posZ;
         SpellBehaviorEffects.playSound(context, "uraltezauber:spell.phase_step", 1, 1);
-        if (player.ridingEntity != null) player.mountEntity(null);
-        player.setPositionAndUpdate(safe.xCoord, safe.yCoord, safe.zCoord);
+        TetheredTeleport.move(player, mount, safe.xCoord, safe.yCoord, safe.zCoord);
         world.playSoundAtEntity(player, "uraltezauber:spell.phase_step", 1, 1);
         UralteZauberNetwork.sendSpellEntityEffect(SpellIds.BLINK, player, oldX, oldY, oldZ);
         UralteZauberNetwork.sendSpellEntityEffect(SpellEffectIds.BLINK_ARRIVAL, player);

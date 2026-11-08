@@ -363,6 +363,96 @@ public final class ModItems {
         ArtefactType.CHARM,
         net.minecraft.item.EnumRarity.rare,
         () -> GameplayConfig.enableAncientCompass);
+    public static final ItemArtefact CHARM_EXPERIENCE_TOME = new ItemArtefact(
+        "charm_experience_tome",
+        ArtefactType.CHARM,
+        net.minecraft.item.EnumRarity.epic,
+        () -> GameplayConfig.enableTomeOfTheDiligent);
+    public static final ItemArtefact CHARM_MOVE_SPEED = new ItemArtefact(
+        "charm_move_speed",
+        ArtefactType.CHARM,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableIcarusMedallion);
+    public static final ItemArtefact CHARM_AUTO_SMELT = new ItemArtefact(
+        "charm_auto_smelt",
+        ArtefactType.CHARM,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableMetallurgistsMark);
+    public static final ItemArtefact CHARM_LAVA_WALKING = new ItemArtefact(
+        "charm_lava_walking",
+        ArtefactType.CHARM,
+        net.minecraft.item.EnumRarity.epic,
+        () -> GameplayConfig.enableNetherIceCore);
+    public static final ItemArtefact CHARM_STORM = new ItemArtefact(
+        "charm_storm",
+        ArtefactType.CHARM,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableBottledThundercloud);
+    public static final ItemArtefact CHARM_MINION_HEALTH = new ItemArtefact(
+        "charm_minion_health",
+        ArtefactType.CHARM,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enableObsidianZombieHead);
+    public static final ItemArtefact CHARM_MINION_VARIANTS = new ItemArtefact(
+        "charm_minion_variants",
+        ArtefactType.CHARM,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enableTalismanOfTransformation && cpw.mods.fml.common.Loader.isModLoaded("etfuturum"));
+    public static final ItemArtefact CHARM_UNDEAD_HELMETS = new ItemArtefact(
+        "charm_undead_helmets",
+        ArtefactType.CHARM,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableCursedHelm);
+    public static final ItemArtefact CHARM_HUNGER_CASTING = new ItemArtefact(
+        "charm_hunger_casting",
+        ArtefactType.CHARM,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableDemonicSeal);
+    public static final ItemArtefact CHARM_FLIGHT = new ItemArtefact(
+        "charm_flight",
+        ArtefactType.CHARM,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableEmeraldBeetleWing);
+    public static final ItemArtefact CHARM_GROWTH = new ItemArtefact(
+        "charm_growth",
+        ArtefactType.CHARM,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enableCrystalFlowerCharm);
+    public static final ItemArtefact CHARM_ABSEILING = new ItemArtefact(
+        "charm_abseiling",
+        ArtefactType.CHARM,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableEnchantedTwine);
+    public static final ItemArtefact CHARM_SILK_TOUCH = new ItemArtefact(
+        "charm_silk_touch",
+        ArtefactType.CHARM,
+        net.minecraft.item.EnumRarity.epic,
+        () -> GameplayConfig.enableMoonstoneOrb);
+    public static final ItemArtefact CHARM_SIXTH_SENSE = new ItemArtefact(
+        "charm_sixth_sense",
+        ArtefactType.CHARM,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enableDireWolfPelt);
+    public static final ItemArtefact CHARM_STOP_TIME = new ItemArtefact(
+        "charm_stop_time",
+        ArtefactType.CHARM,
+        net.minecraft.item.EnumRarity.epic,
+        () -> GameplayConfig.enablePeculiarPocketwatch);
+    public static final ItemArtefact CHARM_BLACK_HOLE = new ItemArtefact(
+        "charm_black_hole",
+        ArtefactType.CHARM,
+        net.minecraft.item.EnumRarity.epic,
+        () -> GameplayConfig.enableVoidOpal);
+    public static final ItemArtefact CHARM_MOUNT_TELEPORTING = new ItemArtefact(
+        "charm_mount_teleporting",
+        ArtefactType.CHARM,
+        net.minecraft.item.EnumRarity.rare,
+        () -> GameplayConfig.enableSpectralTether);
+    public static final ItemArtefact CHARM_FEEDING = new ItemArtefact(
+        "charm_feeding",
+        ArtefactType.CHARM,
+        net.minecraft.item.EnumRarity.uncommon,
+        () -> GameplayConfig.enableBottomlessProvisions);
 
     static {
         WandUpgradeRegistry.bindDisplayStack(BuiltInWandUpgrades.STORAGE, new ItemStack(STORAGE_UPGRADE));
@@ -485,6 +575,26 @@ public final class ModItems {
         GameRegistry.registerItem(AMULET_ABSORPTION, "amulet_absorption");
         GameRegistry.registerItem(CHARM_LIGHT, "charm_light");
         GameRegistry.registerItem(CHARM_TRANSPORTATION, "charm_transportation");
+        GameRegistry.registerItem(CHARM_EXPERIENCE_TOME, "charm_experience_tome");
+        GameRegistry.registerItem(CHARM_MOVE_SPEED, "charm_move_speed");
+        GameRegistry.registerItem(CHARM_AUTO_SMELT, "charm_auto_smelt");
+        GameRegistry.registerItem(CHARM_LAVA_WALKING, "charm_lava_walking");
+        GameRegistry.registerItem(CHARM_STORM, "charm_storm");
+        GameRegistry.registerItem(CHARM_MINION_HEALTH, "charm_minion_health");
+        // Its husks and strays are Et Futurum Requiem's; without that mod the charm doesn't exist
+        if (cpw.mods.fml.common.Loader.isModLoaded("etfuturum"))
+            GameRegistry.registerItem(CHARM_MINION_VARIANTS, "charm_minion_variants");
+        GameRegistry.registerItem(CHARM_UNDEAD_HELMETS, "charm_undead_helmets");
+        GameRegistry.registerItem(CHARM_HUNGER_CASTING, "charm_hunger_casting");
+        GameRegistry.registerItem(CHARM_FLIGHT, "charm_flight");
+        GameRegistry.registerItem(CHARM_GROWTH, "charm_growth");
+        GameRegistry.registerItem(CHARM_ABSEILING, "charm_abseiling");
+        GameRegistry.registerItem(CHARM_SILK_TOUCH, "charm_silk_touch");
+        GameRegistry.registerItem(CHARM_SIXTH_SENSE, "charm_sixth_sense");
+        GameRegistry.registerItem(CHARM_STOP_TIME, "charm_stop_time");
+        GameRegistry.registerItem(CHARM_BLACK_HOLE, "charm_black_hole");
+        GameRegistry.registerItem(CHARM_MOUNT_TELEPORTING, "charm_mount_teleporting");
+        GameRegistry.registerItem(CHARM_FEEDING, "charm_feeding");
     }
 
     public static Item getWand(SpellTier tier) {

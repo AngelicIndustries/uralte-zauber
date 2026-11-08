@@ -100,6 +100,15 @@ public final class GlideEffects {
             int slotCount = wand.getSpellSlotCount(castingStack);
             if (slotCount > 0 && spellId.equals(WandData.getSelectedSpell(castingStack, slotCount))) {
                 modifiers = WandProgression.calculateCastModifiers(player, castingStack, wand, definition);
+                // The server adds an Emerald Beetle Wing's speed when the cast starts; predict the same movement
+                modifiers = modifiers.combine(
+                    org.fentanylsolutions.uraltezauber.common.item.ArtefactEventHandler.charmModifiers(
+                        definition,
+                        org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource.WAND,
+                        false,
+                        org.fentanylsolutions.uraltezauber.api.artefact.ArtefactAccess
+                            .isActive(player, org.fentanylsolutions.uraltezauber.common.item.ModItems.CHARM_FLIGHT),
+                        false));
             }
         }
         return ResolvedSpellProfile.resolve(definition, modifiers);

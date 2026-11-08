@@ -1,6 +1,7 @@
 package org.fentanylsolutions.uraltezauber.common.spell.behavior;
 
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
@@ -23,6 +24,7 @@ import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellEffectIds;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 import org.fentanylsolutions.uraltezauber.common.transportation.TeleportationSpace;
+import org.fentanylsolutions.uraltezauber.common.transportation.TetheredTeleport;
 
 /** Exact base behavior of Wizardry 1.12's Blink spell. */
 public final class BlinkBehavior implements SpellBehavior {
@@ -53,7 +55,9 @@ public final class BlinkBehavior implements SpellBehavior {
             return false;
         }
 
-        SpellRayTrace trace = RayCasting.traceBlocks(context.getOrigin(), range, false, true);
+        Entity mount = TetheredTeleport.mount(caster);
+        SpellRayTrace trace = RayCasting
+            .traceBlocks(context.getOrigin(), range, TetheredTeleport.landsOnWater(mount), true);
         MovingObjectPosition hit = trace.getHit();
         if (hit == null || hit.typeOfHit != MovingObjectPosition.MovingObjectType.BLOCK) {
             return false;
@@ -64,7 +68,11 @@ public final class BlinkBehavior implements SpellBehavior {
             hit.blockX + side.offsetX + 0.5,
             hit.blockY + side.offsetY,
             hit.blockZ + side.offsetZ + 0.5);
-        Vec3 safe = TeleportationSpace.find(caster, destination);
+        Vec3 safe = mount == null ? null : TetheredTeleport.find(caster, mount, destination);
+        if (safe == null) {
+            mount = null;
+            safe = TeleportationSpace.find(caster, destination);
+        }
         if (safe == null) {
             return false;
         }
@@ -73,10 +81,7 @@ public final class BlinkBehavior implements SpellBehavior {
         double departureY = caster.posY;
         double departureZ = caster.posZ;
         playSound(caster);
-        if (caster.ridingEntity != null) {
-            caster.mountEntity(null);
-        }
-        caster.setPositionAndUpdate(safe.xCoord, safe.yCoord, safe.zCoord);
+        TetheredTeleport.move(caster, mount, safe.xCoord, safe.yCoord, safe.zCoord);
         playSound(caster);
         UralteZauberNetwork.sendSpellEntityEffect(SpellIds.BLINK, caster, departureX, departureY, departureZ);
         UralteZauberNetwork.sendSpellEntityEffect(SpellEffectIds.BLINK_ARRIVAL, caster);

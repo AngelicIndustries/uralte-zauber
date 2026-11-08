@@ -46,6 +46,9 @@ public final class TimeDilation {
             && living.isPotionActive(ModPotions.slowTime);
     }
 
+    /** The interval of a field in which time stands still: nothing inside updates at all. */
+    public static final int FROZEN = 255;
+
     public static int intervalFor(int amplifier) {
         return 6 + 4 * Math.max(0, Math.min(62, amplifier));
     }
@@ -200,6 +203,10 @@ public final class TimeDilation {
     public static boolean skip(Entity entity) {
         int interval = interval(entity);
         traceMotion(entity, interval, "tick");
+        if (interval == FROZEN) {
+            hold(entity);
+            return true;
+        }
         if (!entity.worldObj.isRemote) return interval > 1 && phase(entity, interval) != 0;
         State state = state(entity.worldObj);
         if (interval <= 1) {
@@ -233,6 +240,26 @@ public final class TimeDilation {
         clock.nextStep = state.clientTick + interval;
         clock.interval = interval;
         return false;
+    }
+
+    /**
+     * Keeps an entity in stopped time exactly where it is, so it renders still rather than between two old frames. Its
+     * invulnerability after a hit still runs out, or one hit would make it untouchable until time resumes.
+     */
+    private static void hold(Entity entity) {
+        entity.prevPosX = entity.lastTickPosX = entity.posX;
+        entity.prevPosY = entity.lastTickPosY = entity.posY;
+        entity.prevPosZ = entity.lastTickPosZ = entity.posZ;
+        entity.prevRotationYaw = entity.rotationYaw;
+        entity.prevRotationPitch = entity.rotationPitch;
+        if (entity instanceof EntityLivingBase living) {
+            living.prevRenderYawOffset = living.renderYawOffset;
+            living.prevRotationYawHead = living.rotationYawHead;
+            // A hit swings the legs to full stride; frozen, they keep the stride they had
+            living.limbSwingAmount = living.prevLimbSwingAmount;
+            living.prevSwingProgress = living.swingProgress;
+            if (!entity.worldObj.isRemote && living.hurtResistantTime > 0) living.hurtResistantTime--;
+        }
     }
 
     public static void afterStep(Entity entity) {
@@ -331,6 +358,9 @@ public final class TimeDilation {
     public static float renderPartial(Entity entity, float partial) {
         int interval = interval(entity);
         if (interval <= 1 || !entity.worldObj.isRemote) return partial;
+        // Stopped time renders one fixed moment; animations that blend between ticks, such as legs swinging after a
+        // hit, would otherwise sweep back and forth every tick
+        if (interval == FROZEN) return 1;
         State state = state(entity.worldObj);
         VisualClock clock = state.visualClocks.get(entity);
         return clock == null ? partial
@@ -340,6 +370,7 @@ public final class TimeDilation {
     /** Packet cadence, not phase equality: client/server clocks cannot starve every movement packet. */
     public static boolean acceptPlayerPacket(EntityPlayer player) {
         int interval = interval(player);
+        if (interval == FROZEN) return false;
         State state = state(player.worldObj);
         if (interval <= 1) {
             state.lastPlayerPacket.remove(player);

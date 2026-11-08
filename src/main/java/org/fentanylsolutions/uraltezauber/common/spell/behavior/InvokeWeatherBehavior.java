@@ -7,10 +7,12 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.world.storage.WorldInfo;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.api.artefact.ArtefactAccess;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
+import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
@@ -24,6 +26,7 @@ public final class InvokeWeatherBehavior implements SpellBehavior {
     private static final String CAST_SOUND = UralteZauber.MODID + ":spell.invoke_weather";
     private static final String RAIN_MESSAGE = "spell.uraltezauber.invoke_weather.rain";
     private static final String SUN_MESSAGE = "spell.uraltezauber.invoke_weather.sun";
+    private static final String STORM_MESSAGE = "spell.uraltezauber.invoke_weather.storm";
 
     @Override
     public boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
@@ -44,13 +47,20 @@ public final class InvokeWeatherBehavior implements SpellBehavior {
             return false;
         }
 
+        // A Bottled Thundercloud makes any rain it calls a thunderstorm
+        if (ArtefactAccess.isActive(player, ModItems.CHARM_STORM)) thunderstormChance = 1;
         boolean startedRaining = toggleWeather(
             context.getWorld()
                 .getWorldInfo(),
             context.getWorld().rand,
             thunderstormChance);
         if (player instanceof EntityPlayerMP serverPlayer) {
-            UralteZauberNetwork.sendStatusMessage(serverPlayer, startedRaining ? RAIN_MESSAGE : SUN_MESSAGE);
+            UralteZauberNetwork.sendStatusMessage(
+                serverPlayer,
+                !startedRaining ? SUN_MESSAGE
+                    : context.getWorld()
+                        .getWorldInfo()
+                        .isThundering() ? STORM_MESSAGE : RAIN_MESSAGE);
         }
         UralteZauberNetwork.sendSpellEntityEffect(SpellIds.INVOKE_WEATHER, player);
         SpellBehaviorEffects.playSound(context, CAST_SOUND, 0.5F, 1);

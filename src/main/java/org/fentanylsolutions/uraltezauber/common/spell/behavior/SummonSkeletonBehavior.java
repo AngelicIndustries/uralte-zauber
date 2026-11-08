@@ -15,6 +15,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellRounding;
 import org.fentanylsolutions.uraltezauber.common.entity.EntitySkeletonMinion;
+import org.fentanylsolutions.uraltezauber.common.minion.MinionCharms;
 import org.fentanylsolutions.uraltezauber.common.minion.MinionSpawnFinder;
 import org.fentanylsolutions.uraltezauber.common.minion.MinionSpawnFinder.SpawnPosition;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
@@ -81,6 +82,7 @@ public final class SummonSkeletonBehavior implements SpellBehavior {
         if (positions != null && positions.size() < count) {
             return false;
         }
+        boolean strays = MinionCharms.transforms(context.getCaster()), caps = MinionCharms.caps(context.getCaster());
         for (int index = 0; index < count; index++) {
             EntitySkeletonMinion minion = new EntitySkeletonMinion(
                 world,
@@ -88,7 +90,11 @@ public final class SummonSkeletonBehavior implements SpellBehavior {
                 lifetime,
                 potency,
                 healthMultiplier);
+            // Before the legion's arms, since the variant resets the combat task
+            if (strays) minion.setMinionVariant(EntitySkeletonMinion.Variant.STRAY);
             if (legion) minion.equipLegion(index);
+            // A legion's own helmet already shades it
+            if (caps) MinionCharms.cap(minion);
             if (positions == null) {
                 minion.setPosition(
                     MathHelper.floor_double(context.getX()) + 0.5,

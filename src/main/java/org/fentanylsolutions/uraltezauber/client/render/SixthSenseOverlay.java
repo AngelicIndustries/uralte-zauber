@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.shader.ShaderGroup;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.ResourceLocation;
@@ -19,7 +20,9 @@ import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.common.MinecraftForge;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.api.artefact.ArtefactAccess;
 import org.fentanylsolutions.uraltezauber.common.effect.ModPotions;
+import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
 import org.fentanylsolutions.uraltezauber.common.spell.SixthSenseStats;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
@@ -52,6 +55,12 @@ public final class SixthSenseOverlay {
     private static final ResourceLocation PASSIVE_MARKER = new ResourceLocation(
         UralteZauber.MODID,
         "textures/gui/sixth_sense_marker_passive.png");
+    private static final ResourceLocation HOSTILE_MARKER = new ResourceLocation(
+        UralteZauber.MODID,
+        "textures/gui/sixth_sense_marker_hostile.png");
+    private static final ResourceLocation PLAYER_MARKER = new ResourceLocation(
+        UralteZauber.MODID,
+        "textures/gui/sixth_sense_marker_player.png");
 
     private EntityPlayer trackedPlayer;
     private boolean wasActive;
@@ -208,15 +217,20 @@ public final class SixthSenseOverlay {
         GL11.glGetFloat(GL11.GL_PROJECTION_MATRIX, projection);
         GL11.glGetInteger(GL11.GL_VIEWPORT, viewport);
 
+        // A Dire Wolf Pelt tells hostile mobs and players apart from the rest
+        boolean pelt = ArtefactAccess.isActive(player, ModItems.CHARM_SIXTH_SENSE);
         for (Object loaded : minecraft.theWorld.loadedEntityList) {
             if (loaded instanceof EntityLivingBase target && target != player && !target.isDead) {
-                projectMarker(target, player, radius, event.partialTicks, modelView, projection, viewport);
+                ResourceLocation marker = !pelt ? PASSIVE_MARKER
+                    : target instanceof IMob ? HOSTILE_MARKER
+                        : target instanceof EntityPlayer ? PLAYER_MARKER : PASSIVE_MARKER;
+                projectMarker(target, player, radius, event.partialTicks, modelView, projection, viewport, marker);
             }
         }
     }
 
     private void projectMarker(EntityLivingBase target, EntityPlayer player, double radius, float partialTicks,
-        FloatBuffer modelView, FloatBuffer projection, IntBuffer viewport) {
+        FloatBuffer modelView, FloatBuffer projection, IntBuffer viewport, ResourceLocation marker) {
         double distance = player.getDistanceToEntity(target);
         if (distance >= radius) {
             return;
@@ -245,7 +259,7 @@ public final class SixthSenseOverlay {
 
         double halfSize = Math.hypot(edge.get(0) - center.get(0), edge.get(1) - center.get(1));
         if (halfSize > 0 && Double.isFinite(halfSize)) {
-            projectedMarkers.add(new ProjectedMarker(center.get(0), center.get(1), halfSize, alpha));
+            projectedMarkers.add(new ProjectedMarker(center.get(0), center.get(1), halfSize, alpha, marker));
         }
     }
 
@@ -300,11 +314,15 @@ public final class SixthSenseOverlay {
         if (minecraft.displayWidth <= 0 || minecraft.displayHeight <= 0 || projectedMarkers.isEmpty()) {
             return;
         }
-        minecraft.getTextureManager()
-            .bindTexture(PASSIVE_MARKER);
         double horizontalScale = scaledWidth / (double) minecraft.displayWidth;
         double verticalScale = scaledHeight / (double) minecraft.displayHeight;
+        ResourceLocation bound = null;
         for (ProjectedMarker marker : projectedMarkers) {
+            if (marker.texture != bound) {
+                bound = marker.texture;
+                minecraft.getTextureManager()
+                    .bindTexture(bound);
+            }
             double x = marker.framebufferX * horizontalScale;
             double y = scaledHeight - marker.framebufferY * verticalScale;
             double halfSize = marker.halfSizePixels * (horizontalScale + verticalScale) * 0.5;
@@ -324,7 +342,8 @@ public final class SixthSenseOverlay {
     }
 
     @Desugar
-    private record ProjectedMarker(double framebufferX, double framebufferY, double halfSizePixels, float alpha) {}
+    private record ProjectedMarker(double framebufferX, double framebufferY, double halfSizePixels, float alpha,
+        ResourceLocation texture) {}
 
     private SixthSenseOverlay() {}
 }

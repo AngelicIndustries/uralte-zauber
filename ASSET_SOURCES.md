@@ -19,6 +19,20 @@ are independently written. Original 1.12 commit
 No original-source implementation or artwork is copied. Existing attributed
 spell sounds, particles, Shield and Glide rendering are reused.
 
+Eighteen charms use unchanged GPL-3.0 Redux textures at commit
+`c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c`, from
+`common/src/main/resources/assets/ebwizardry/textures/item/` to `textures/items/`:
+`charm_experience_tome.png`, `charm_move_speed.png`, `charm_auto_smelt.png`,
+`charm_lava_walking.png`, `charm_storm.png` with its `charm_storm.png.mcmeta`
+animation, `charm_minion_health.png`, `charm_minion_variants.png`,
+`charm_undead_helmets.png`, `charm_hunger_casting.png`, `charm_flight.png`,
+`charm_growth.png`, `charm_abseiling.png`, `charm_silk_touch.png`,
+`charm_sixth_sense.png`, `charm_stop_time.png`, `charm_black_hole.png`,
+`charm_mount_teleporting.png`, and `charm_feeding.png`.
+Each file was fetched from that pinned Git object. Names follow Redux; tooltips
+and 1.7 implementations are independently written, with original 1.12 commit
+`d6087dfb9b82653ba688b70a1d8f049862dbcf1b` as a behaviour-only reference.
+
 The remaining 22 rings and held Lightning Hammer use unchanged GPL-3.0 Redux
 textures at commit `c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c`, from
 `common/src/main/resources/assets/ebwizardry/textures/item/` to `textures/items/`:

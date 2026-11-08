@@ -9,6 +9,9 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
 
 import org.fentanylsolutions.uraltezauber.api.spell.ResolvedSpellProfile;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.event.SpellCastEvent;
 import org.fentanylsolutions.uraltezauber.api.spell.event.SpellDiscoverEvent;
@@ -17,6 +20,7 @@ import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
+import org.fentanylsolutions.uraltezauber.common.ownership.SpellOwnership;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.wand.WandProgression;
@@ -55,6 +59,33 @@ public final class ArtefactWandCasting {
             player.inventory.markDirty();
             player.inventoryContainer.detectAndSendChanges();
         }
+    }
+
+    /**
+     * Casts a prepared spell as if from its wand: pays its mana, runs it, and refunds the mana if it fails. On success
+     * it completes the cast as {@link Prepared#complete} does.
+     */
+    public static boolean cast(EntityPlayerMP player, Prepared cast) {
+        int cost = cast.profile()
+            .getManaCost();
+        SpellBehavior behavior = SpellCasting.behaviors()
+            .get(
+                cast.profile()
+                    .getDefinition()
+                    .getBehaviorId());
+        if (behavior == null || !cast.pay(player, cost)) return false;
+        boolean succeeded = false;
+        try {
+            succeeded = behavior.cast(
+                new SpellCastContext(
+                    SpellCastOrigin.entity(player, SpellOwnership.resolve(player)),
+                    cast.profile(),
+                    SpellCastSource.WAND));
+        } finally {
+            if (!succeeded) cast.refund(player, cost);
+        }
+        if (succeeded) cast.complete(player, false);
+        return succeeded;
     }
 
     public static List<ItemStack> carriedWands(EntityPlayerMP player) {

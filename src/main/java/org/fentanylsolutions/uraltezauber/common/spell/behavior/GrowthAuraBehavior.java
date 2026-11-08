@@ -13,12 +13,14 @@ import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.util.FakePlayerFactory;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.api.artefact.ArtefactAccess;
 import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
+import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellBlockDamage;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellProtections;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
@@ -35,6 +37,9 @@ public final class GrowthAuraBehavior implements SpellBehavior {
     private static final float CAST_SOUND_PITCH = 1.2F;
     private static final float CAST_SOUND_PITCH_VARIATION = 0.2F;
     private static final int BONEMEAL_PARTICLE_EFFECT = 2005;
+
+    static final double FULL_GROWTH_CHANCE = .35;
+    private static final int MAX_FULL_GROWTH_STEPS = 32;
 
     @Override
     public boolean supportsOrigin(SpellCastOrigin origin) {
@@ -66,7 +71,18 @@ public final class GrowthAuraBehavior implements SpellBehavior {
             centerY = MathHelper.floor_double(context.getY());
             centerZ = MathHelper.floor_double(context.getZ());
         }
-        int grown = growInSphere(context.getWorld(), actor, context.getOwner(), centerX, centerY, centerZ, radius);
+        // A Crystal Flower Charm sometimes grows a plant the whole way at once
+        double fullGrowthChance = context.getCaster() instanceof EntityPlayer player
+            && ArtefactAccess.isActive(player, ModItems.CHARM_GROWTH) ? FULL_GROWTH_CHANCE : 0;
+        int grown = growInSphere(
+            context.getWorld(),
+            actor,
+            context.getOwner(),
+            centerX,
+            centerY,
+            centerZ,
+            radius,
+            fullGrowthChance);
         if (grown <= 0) {
             return false;
         }
@@ -97,7 +113,7 @@ public final class GrowthAuraBehavior implements SpellBehavior {
     }
 
     static int growInSphere(World world, EntityPlayer actor, OwnerIdentity owner, int centerX, int centerY, int centerZ,
-        double radius) {
+        double radius, double fullGrowthChance) {
         if (world == null || actor == null
             || owner == null
             || actor.worldObj != world
@@ -109,7 +125,12 @@ public final class GrowthAuraBehavior implements SpellBehavior {
             return 0;
         }
 
-        return visitSphere(centerX, centerY, centerZ, radius, (x, y, z) -> growAt(world, actor, owner, x, y, z));
+        return visitSphere(
+            centerX,
+            centerY,
+            centerZ,
+            radius,
+            (x, y, z) -> growAt(world, actor, owner, x, y, z, fullGrowthChance));
     }
 
     static int visitSphere(int centerX, int centerY, int centerZ, double radius, BlockVisitor visitor) {
@@ -135,7 +156,8 @@ public final class GrowthAuraBehavior implements SpellBehavior {
         return affected;
     }
 
-    static boolean growAt(World world, EntityPlayer actor, OwnerIdentity owner, int x, int y, int z) {
+    static boolean growAt(World world, EntityPlayer actor, OwnerIdentity owner, int x, int y, int z,
+        double fullGrowthChance) {
         if (y < 0 || y >= world.getHeight() || !world.blockExists(x, y, z)) {
             return false;
         }
@@ -152,7 +174,22 @@ public final class GrowthAuraBehavior implements SpellBehavior {
             return false;
         }
         world.playAuxSFX(BONEMEAL_PARTICLE_EFFECT, x, y, z, 0);
+        if (world.rand.nextDouble() < fullGrowthChance) growFully(world, x, y, z);
         return true;
+    }
+
+    /**
+     * Grows a plant until it can grow no more. It stops when the plant becomes something else, such as a sapling
+     * turning into a tree, or when a growth step leaves it unchanged, as grass spreading does.
+     */
+    public static void growFully(World world, int x, int y, int z) {
+        for (int step = 0; step < MAX_FULL_GROWTH_STEPS; step++) {
+            Block block = world.getBlock(x, y, z);
+            if (!(block instanceof IGrowable growable) || !growable.func_149851_a(world, x, y, z, false)) return;
+            int metadata = world.getBlockMetadata(x, y, z);
+            growable.func_149853_b(world, world.rand, x, y, z);
+            if (world.getBlock(x, y, z) != block || world.getBlockMetadata(x, y, z) == metadata) return;
+        }
     }
 
     @FunctionalInterface

@@ -9,6 +9,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellRounding;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityZombiePortal;
+import org.fentanylsolutions.uraltezauber.common.minion.MinionCharms;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
 
 public final class ZombieApocalypseBehavior implements SpellBehavior {
@@ -51,6 +52,7 @@ public final class ZombieApocalypseBehavior implements SpellBehavior {
         EntityZombiePortal portal = new EntityZombiePortal(world);
         portal.configure(data.require(BuiltInSpellProperties.MINION_SPAWN_INTERVAL), lifetime);
         portal.initialize(context.getOwner(), x, y, z, duration, 4, potency, 0);
+        portal.applyCharms(MinionCharms.transforms(context.getCaster()), MinionCharms.caps(context.getCaster()));
         portal.rotationYaw = portal.prevRotationYaw = context.hasCaster() ? context.requireCaster().rotationYaw : 0;
         if (!world.getEntitiesWithinAABB(EntityZombiePortal.class, portal.boundingBox)
             .isEmpty() || !world.spawnEntityInWorld(portal)) return false;

@@ -31,6 +31,7 @@ public final class ModBlocks {
     public static final Block DRY_FROSTED_ICE = new BlockTemporaryMagic(false);
     public static final Block FROSTED_PATH = new BlockTransientIce(true);
     public static final Block PERMAFROST = new BlockTransientIce(false);
+    public static final Block OBSIDIAN_CRUST = new BlockObsidianCrust();
     public static final Block THORNS = new BlockThorns();
 
     private static boolean registered;
@@ -63,6 +64,7 @@ public final class ModBlocks {
         GameRegistry.registerBlock(DRY_FROSTED_ICE, null, "dry_frosted_ice");
         GameRegistry.registerBlock(FROSTED_PATH, null, "frosted_path");
         GameRegistry.registerBlock(PERMAFROST, null, "permafrost");
+        GameRegistry.registerBlock(OBSIDIAN_CRUST, null, "obsidian_crust");
         GameRegistry.registerBlock(THORNS, null, "thorns");
         GameRegistry.registerTileEntity(
             org.fentanylsolutions.uraltezauber.common.tile.TileEntityThorns.class,
@@ -70,6 +72,9 @@ public final class ModBlocks {
         GameRegistry.registerTileEntity(
             org.fentanylsolutions.uraltezauber.common.tile.TileEntityTransientIce.class,
             "uraltezauber:transient_ice");
+        GameRegistry.registerTileEntity(
+            org.fentanylsolutions.uraltezauber.common.tile.TileEntityObsidianCrust.class,
+            "uraltezauber:obsidian_crust");
         GameRegistry.registerTileEntity(TileEntityExpiringSpellBlock.class, "uraltezauber:temporary_magic_block");
         GameRegistry.registerTileEntity(TileEntityArcaneWorkbench.class, "uraltezauber:arcane_workbench");
         GameRegistry.registerTileEntity(TileEntityIceStatue.class, "uraltezauber:ice_statue");

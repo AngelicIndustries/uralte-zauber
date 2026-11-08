@@ -19,6 +19,8 @@ import org.fentanylsolutions.uraltezauber.api.ownership.OwnerIdentity;
 import org.fentanylsolutions.uraltezauber.api.spell.ResolvedSpellProfile;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
+import org.fentanylsolutions.uraltezauber.api.spell.SpellType;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.event.SpellCastEvent;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
@@ -45,6 +47,7 @@ public final class ArtefactEventHandler {
 
     public static final ArtefactEventHandler INSTANCE = new ArtefactEventHandler();
     private static final int CONDENSING_INTERVAL = 150;
+    static final double MINION_HEALTH_CHARM = 1.25, EXPERIENCE_CHARM = 1.5;
 
     @SubscribeEvent
     public void onSpellPre(SpellCastEvent.Pre event) {
@@ -63,6 +66,29 @@ public final class ArtefactEventHandler {
                 ArtefactAccess.getActiveCount(player, ModItems.RING_FIRE_BIOME),
                 ArtefactAccess.getActiveCount(player, ModItems.RING_ICE_BIOME)));
         RingEffects.modifyCast(event, player, biome);
+        event.combineModifiers(
+            charmModifiers(
+                event.getDefinition(),
+                event.getSource(),
+                ArtefactAccess.isActive(player, ModItems.CHARM_MINION_HEALTH),
+                ArtefactAccess.isActive(player, ModItems.CHARM_FLIGHT),
+                ArtefactAccess.isActive(player, ModItems.CHARM_EXPERIENCE_TOME)));
+    }
+
+    /**
+     * Obsidian Zombie Head: summoned creatures have 25% more health. Emerald Beetle Wing: Flight and Glide are faster
+     * by a configurable multiplier. Tome of the Diligent: wands gain progression 50% faster.
+     */
+    public static SpellModifiers charmModifiers(SpellDefinition spell, SpellCastSource source, boolean minionHealth,
+        boolean flight, boolean experience) {
+        var modifiers = SpellModifiers.builder();
+        if (minionHealth && spell.getType() == SpellType.MINION)
+            modifiers.multiply(BuiltInSpellModifiers.MINION_HEALTH, MINION_HEALTH_CHARM);
+        if (flight && (SpellIds.FLIGHT.equals(spell.getId()) || SpellIds.GLIDE.equals(spell.getId())))
+            modifiers.multiply(BuiltInSpellModifiers.POTENCY, GameplayConfig.emeraldBeetleWingSpeed);
+        if (experience && source == SpellCastSource.WAND)
+            modifiers.multiply(BuiltInSpellModifiers.PROGRESSION, EXPERIENCE_CHARM);
+        return modifiers.build();
     }
 
     @SubscribeEvent

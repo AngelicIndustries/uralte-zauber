@@ -47,8 +47,10 @@ public class EarlyMixinLoader extends AngelEarlyMixinLoader {
         mixins.add("MixinMindControlMelee");
         mixins.add("MixinAmuletPotionImmunity");
         mixins.add("MixinFoodStatsEnfeeblement");
+        mixins.add("MixinFoodStatsAccessor");
         mixins.add("MixinTileEntityArcaneLock");
         mixins.add("MixinBlockArcaneLock");
+        mixins.add("MixinBlockSilkDrop");
         mixins.add("MixinEntityIronGolem");
         mixins.add("MixinEntityPlayerInteraction");
         mixins.add("MixinEntityPlayerMPMobileArcaneLock");
@@ -75,6 +77,7 @@ public class EarlyMixinLoader extends AngelEarlyMixinLoader {
             mixins.add("MixinClientTimeInterpolation");
             mixins.add("MixinEntityParalysisLook");
             mixins.add("MixinMovementInputParalysis");
+            mixins.add("MixinCastingMoveSpeed");
             mixins.add("MixinItemRenderer");
             mixins.add("MixinModelBipedCastingPose");
             mixins.add("MixinRenderLivingMaterialTexture");

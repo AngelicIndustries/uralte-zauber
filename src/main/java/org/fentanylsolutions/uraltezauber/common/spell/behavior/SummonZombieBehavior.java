@@ -15,6 +15,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastSource;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellRounding;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityZombieMinion;
+import org.fentanylsolutions.uraltezauber.common.minion.MinionCharms;
 import org.fentanylsolutions.uraltezauber.common.minion.MinionSpawnFinder;
 import org.fentanylsolutions.uraltezauber.common.minion.MinionSpawnFinder.SpawnPosition;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
@@ -70,6 +71,7 @@ public final class SummonZombieBehavior implements SpellBehavior {
         if (positions != null && positions.size() < count) {
             return false;
         }
+        boolean husks = MinionCharms.transforms(context.getCaster()), caps = MinionCharms.caps(context.getCaster());
         for (int index = 0; index < count; index++) {
             EntityZombieMinion minion = new EntityZombieMinion(
                 world,
@@ -77,6 +79,9 @@ public final class SummonZombieBehavior implements SpellBehavior {
                 lifetime,
                 potency,
                 healthMultiplier);
+            if (husks) minion.setMinionVariant(EntityZombieMinion.Variant.HUSK);
+            // Husks don't burn in daylight
+            else if (caps) MinionCharms.cap(minion);
             if (positions == null) {
                 minion.setPosition(
                     MathHelper.floor_double(context.getX()) + 0.5,

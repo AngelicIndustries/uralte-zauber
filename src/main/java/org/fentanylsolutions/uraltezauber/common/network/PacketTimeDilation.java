@@ -49,7 +49,7 @@ public final class PacketTimeDilation implements IMessage {
         if (time < 0 || count > TimeDilation.MAX_TARGETS || b.readableBytes() != count * 5) return;
         for (int i = 0; i < count; i++) {
             int id = b.readInt(), interval = b.readUnsignedByte();
-            if (id < 0 || interval < 2 || interval > 254 || intervals.put(id, interval) != null) return;
+            if (id < 0 || interval < 2 || interval > TimeDilation.FROZEN || intervals.put(id, interval) != null) return;
         }
         valid = true;
     }

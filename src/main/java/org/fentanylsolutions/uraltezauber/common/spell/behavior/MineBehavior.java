@@ -1,12 +1,15 @@
 package org.fentanylsolutions.uraltezauber.common.spell.behavior;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.MovingObjectPosition;
 
+import org.fentanylsolutions.uraltezauber.api.artefact.ArtefactAccess;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import org.fentanylsolutions.uraltezauber.common.casting.RayCasting;
+import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellBlockBreaking;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
@@ -37,6 +40,9 @@ public final class MineBehavior extends RaySpellBehavior {
         int extent = (int) Math.ceil(radius);
         boolean broken = false;
         var world = context.getWorld();
+        // A Moonstone Orb makes every block drop itself
+        boolean silkTouch = context.getOwner()
+            .getEntity() instanceof EntityPlayer player && ArtefactAccess.isActive(player, ModItems.CHARM_SILK_TOUCH);
         for (int dx = -extent; dx <= extent; dx++)
             for (int dy = -extent; dy <= extent; dy++) for (int dz = -extent; dz <= extent; dz++) {
                 if (dx * dx + dy * dy + dz * dz > radius * radius) continue;
@@ -45,7 +51,7 @@ public final class MineBehavior extends RaySpellBehavior {
                 var block = world.getBlock(x, y, z);
                 int meta = world.getBlockMetadata(x, y, z);
                 if (level < 3 && block.getHarvestLevel(meta) > level) continue;
-                broken |= SpellBlockBreaking.breakWithDrops(context.getOwner(), world, x, y, z);
+                broken |= SpellBlockBreaking.breakWithDrops(context.getOwner(), world, x, y, z, silkTouch);
             }
         return broken;
     }

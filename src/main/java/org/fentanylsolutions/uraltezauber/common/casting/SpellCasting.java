@@ -361,12 +361,17 @@ public final class SpellCasting {
         }
 
         ResolvedSpellProfile profile = pre.getProfile();
-        if (WandData.getMana(stack, capacity) < profile.getManaCost()) {
+        // A Demonic Seal can pay with hunger instead; that is checked again, and paid, when the spell goes off
+        if (WandData.getMana(stack, capacity) < profile.getManaCost()
+            && !HungerCasting.canPay(caster, profile.getManaCost(), behavior instanceof ContinuousSpellBehavior)) {
             return SpellCastResult.INSUFFICIENT_MANA;
         }
         if (SpellForfeits.shouldForfeit(caster, definition, SpellCastSource.WAND)) {
             if (!consumeWandMana(caster, stack, capacity, slotCount, profile.getManaCost())) {
-                return SpellCastResult.INSUFFICIENT_MANA;
+                if (!HungerCasting.canPay(caster, profile.getManaCost(), behavior instanceof ContinuousSpellBehavior)) {
+                    return SpellCastResult.INSUFFICIENT_MANA;
+                }
+                HungerCasting.pay(caster, profile.getManaCost());
             }
             SpellForfeits.apply(caster, definition, SpellCastSource.WAND);
             caster.clearItemInUse();
@@ -779,7 +784,10 @@ public final class SpellCasting {
         }
 
         int originalMana = WandData.getMana(stack, capacity);
-        if (!consumeWandMana(caster, stack, capacity, slotCount, profile.getManaCost())) {
+        // Paid with hunger only once the spell has gone off
+        boolean hunger = originalMana < profile.getManaCost();
+        if (hunger ? !HungerCasting.canPay(caster, profile.getManaCost(), false)
+            : !consumeWandMana(caster, stack, capacity, slotCount, profile.getManaCost())) {
             return SpellCastResult.INSUFFICIENT_MANA;
         }
         boolean succeeded = false;
@@ -796,6 +804,7 @@ public final class SpellCasting {
         if (!succeeded) {
             return SpellCastResult.FAILED;
         }
+        if (hunger) HungerCasting.pay(caster, profile.getManaCost());
 
         MinecraftForge.EVENT_BUS.post(
             new SpellCastEvent.Post(SpellCastSource.WAND, profile.getDefinition(), caster, profile.getModifiers()));

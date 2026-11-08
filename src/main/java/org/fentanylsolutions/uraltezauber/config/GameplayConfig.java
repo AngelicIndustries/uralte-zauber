@@ -147,6 +147,90 @@ public final class GameplayConfig {
     @Config.DefaultBoolean(true)
     public static boolean enableEverburningLantern = true;
 
+    @Config.Comment("Enable Tome of the Diligent: wands gain progression 50% faster from your spells.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableTomeOfTheDiligent = true;
+
+    @Config.Comment("Enable Icarus Medallion: you move at nearly full speed while charging or channelling a spell.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableIcarusMedallion = true;
+
+    @Config.Comment("Enable Metallurgist's Mark: pocket Furnace casts itself from a wand on your hotbar once you carry a full batch to smelt.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableMetallurgistsMark = true;
+
+    @Config.Comment("Enable Nether Ice Core: frost Step also hardens lava beneath you into a crust of obsidian.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableNetherIceCore = true;
+
+    @Config.Comment("Enable Bottled Thundercloud: rain called by Invoke Weather always comes as a thunderstorm.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableBottledThundercloud = true;
+
+    @Config.Comment("Enable Obsidian Zombie Head: your summoned creatures have 25% more health.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableObsidianZombieHead = true;
+
+    @Config.Comment("Enable Talisman of Transformation: your summoned zombies rise as husks and your summoned skeletons as strays. Needs Et Futurum Requiem.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableTalismanOfTransformation = true;
+
+    @Config.Comment("Enable Cursed Helm: your summoned zombies and skeletons wear leather caps that keep the sun off them.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableCursedHelm = true;
+
+    @Config.Comment("Enable Demonic Seal: when your wand lacks the mana for a spell, it is paid with hunger instead: one food point for every 5 mana. Spells you channel still need mana.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableDemonicSeal = true;
+
+    @Config.Comment("Enable Emerald Beetle Wing: flight and Glide are much faster.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableEmeraldBeetleWing = true;
+
+    @Config.Comment("How much faster Flight and Glide are with the Emerald Beetle Wing equipped, as a multiplier.")
+    @Config.DefaultDouble(1.8)
+    @Config.RangeDouble(min = 1, max = 4)
+    public static double emeraldBeetleWingSpeed = 1.8;
+
+    @Config.Comment("Enable Crystal Flower Charm: growth Aura has a 35% chance to grow each plant to full size at once.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableCrystalFlowerCharm = true;
+
+    @Config.Comment("Enable Enchanted Twine: hold sneak while grappling to pay out the line and let yourself down slowly.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableEnchantedTwine = true;
+
+    @Config.Comment("Enable Moonstone Orb: blocks broken by Mine drop themselves, as with Silk Touch.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableMoonstoneOrb = true;
+
+    @Config.Comment("Enable Dire Wolf Pelt: sixth Sense marks hostile mobs and players with shapes of their own.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableDireWolfPelt = true;
+
+    @Config.Comment("Enable Peculiar Pocketwatch: slow Time stops time entirely around you.")
+    @Config.DefaultBoolean(true)
+    public static boolean enablePeculiarPocketwatch = true;
+
+    @Config.Comment("Enable Void Opal: black Hole tears nearby blocks loose and swallows them.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableVoidOpal = true;
+
+    @Config.Comment({
+        "Blocks a Void Opal's black hole never swallows, besides tile entities, liquids and unbreakable blocks.",
+        "Use modid:block or modid:block:metadata. Vanilla entries may omit the minecraft namespace.",
+        "Blocks next to a listed block are spared too, so that it keeps what it stands on or hangs from." })
+    @Config.DefaultStringList({})
+    public static String[] voidOpalBlockBlacklist = {};
+
+    @Config.Comment("Enable Spectral Tether: blink, Phase Step and Transportation bring the animal or vehicle you ride along.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableSpectralTether = true;
+
+    @Config.Comment("Enable Bottomless Provisions: satiety or Replenish Hunger casts itself from a wand on your hotbar when you are hungry enough for it.")
+    @Config.DefaultBoolean(true)
+    public static boolean enableBottomlessProvisions = true;
+
     @Config.Comment("Enable the Ring of Condensing: each equipped ring restores 1 mana to every hotbar wand every 150 ticks.")
     @Config.DefaultBoolean(true)
     public static boolean enableRingOfCondensing = true;
