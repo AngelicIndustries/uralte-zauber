@@ -24,7 +24,8 @@ import org.fentanylsolutions.uraltezauber.common.wand.WandSelection;
 
 public final class CommandWand extends CommandBase {
 
-    private static final List<String> OPERATIONS = Arrays.asList("set", "clear", "select", "list", "progression");
+    private static final List<String> OPERATIONS = Arrays
+        .asList("set", "clear", "select", "list", "progression", "mana");
 
     @Override
     public String getCommandName() {
@@ -46,6 +47,10 @@ public final class CommandWand extends CommandBase {
         HeldWand heldWand = getHeldWand(sender);
         if (arguments.length == 1 && "list".equals(arguments[0])) {
             list(sender, heldWand);
+            return;
+        }
+        if ((arguments.length == 1 || arguments.length == 2) && "mana".equals(arguments[0])) {
+            mana(sender, heldWand, arguments.length == 2 ? arguments[1] : null);
             return;
         }
         if (arguments.length == 1 && "progression".equals(arguments[0])) {
@@ -139,6 +144,20 @@ public final class CommandWand extends CommandBase {
                     spells.get(slot),
                     slot == selected ? " *" : ""));
         }
+    }
+
+    /** Shows the held wand's mana, or sets it, e.g. to 0 to try casting without any. */
+    private static void mana(ICommandSender sender, HeldWand heldWand, String value) {
+        if (value != null) {
+            int mana = parseIntBounded(sender, value, 0, heldWand.capacity);
+            WandData.setMana(heldWand.stack, heldWand.capacity, heldWand.slotCount, mana);
+            WandSelection.syncHeldItem(heldWand.player);
+        }
+        sender.addChatMessage(
+            new ChatComponentTranslation(
+                "commands.uraltezauber.wand.mana",
+                WandData.getMana(heldWand.stack, heldWand.capacity),
+                heldWand.capacity));
     }
 
     private static void progression(ICommandSender sender, HeldWand heldWand, String value) {
