@@ -9,10 +9,10 @@ import org.dimdev.dimdoors.tileentities.TileEntityDimDoor;
 import org.dimdev.dimdoors.util.Point4D;
 
 /**
- * A spectral warp door's portal. Its upper half keeps the door's time, against world time so that it also runs out
- * while unloaded, and then removes the door: its own link is closed, while a borrowed rift's link gets its rift back.
+ * A spectral door's portal. Its upper half keeps the door's time, against world time so that it also runs out while
+ * unloaded, and then removes the door: its own link is closed, while a borrowed rift's link gets its rift back.
  */
-public final class TileEntitySpectralWarpDoor extends TileEntityDimDoor {
+public final class TileEntitySpectralDoor extends TileEntityDimDoor {
 
     private long expiresAt = -1;
     private boolean borrowed;
@@ -22,11 +22,11 @@ public final class TileEntitySpectralWarpDoor extends TileEntityDimDoor {
     private int partnerY;
     private int partnerZ;
 
-    /** The spectral warp door whose upper half stands at a point, if it is loaded. */
-    static TileEntitySpectralWarpDoor at(Point4D point) {
+    /** The spectral door whose upper half stands at a point, if it is loaded. */
+    static TileEntitySpectralDoor at(Point4D point) {
         World world = point == null ? null : DimensionManager.getWorld(point.getDimension());
         return world != null
-            && world.getTileEntity(point.getX(), point.getY(), point.getZ()) instanceof TileEntitySpectralWarpDoor door
+            && world.getTileEntity(point.getX(), point.getY(), point.getZ()) instanceof TileEntitySpectralDoor door
                 ? door
                 : null;
     }
@@ -41,7 +41,7 @@ public final class TileEntitySpectralWarpDoor extends TileEntityDimDoor {
     }
 
     /** Makes this, the far end of a safe exit, last exactly as long as the door it leads back to. */
-    void pairWith(TileEntitySpectralWarpDoor near) {
+    void pairWith(TileEntitySpectralDoor near) {
         initialize(near == null ? worldObj.getTotalWorldTime() : near.expiresAt, false);
         if (near == null) return;
         setPartner(near.worldObj.provider.dimensionId, near.xCoord, near.yCoord, near.zCoord);
@@ -62,7 +62,7 @@ public final class TileEntitySpectralWarpDoor extends TileEntityDimDoor {
 
     /** Ends this door and the far end of its safe exit now. */
     void dispel() {
-        TileEntitySpectralWarpDoor partner = paired ? at(new Point4D(partnerX, partnerY, partnerZ, partnerDimension))
+        TileEntitySpectralDoor partner = paired ? at(new Point4D(partnerX, partnerY, partnerZ, partnerDimension))
             : null;
         vanish();
         if (partner != null) partner.vanish();
@@ -100,7 +100,7 @@ public final class TileEntitySpectralWarpDoor extends TileEntityDimDoor {
             DimDoorsLinks.close(world, x, y, z);
             world.setBlockToAir(x, y, z);
         }
-        if (world.getBlock(x, y - 1, z) instanceof BlockSpectralWarpDoor) world.setBlockToAir(x, y - 1, z);
+        if (world.getBlock(x, y - 1, z) instanceof SpectralDoor) world.setBlockToAir(x, y - 1, z);
     }
 
     @Override

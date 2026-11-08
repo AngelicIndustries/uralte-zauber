@@ -7,7 +7,7 @@ import org.fentanylsolutions.uraltezauber.UralteZauber;
 
 public final class NetworkProtocol {
 
-    public static final int VERSION = 37;
+    public static final int VERSION = 38;
 
     static final int SERVER_HELLO_PACKET_ID = 0;
     static final int CLIENT_HELLO_PACKET_ID = 1;
@@ -36,6 +36,7 @@ public final class NetworkProtocol {
     static final int POSSESSION_MOTION_PACKET_ID = 82;
     static final int RESURRECTION_STATUS_PACKET_ID = 83;
     static final int RESURRECT_SELF_PACKET_ID = 84;
+    static final int RIFT_CORES_PACKET_ID = 85;
 
     private static final int SHA_256_HEX_LENGTH = 64;
 

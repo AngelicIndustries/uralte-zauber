@@ -182,6 +182,10 @@ public final class SpellIds {
     public static final ResourceLocation SPECTRAL_PATHWAY = id("spectral_pathway");
     /** Only defined alongside Dimensional Doors. */
     public static final ResourceLocation SPECTRAL_WARP_DOOR = id("spectral_warp_door");
+    public static final ResourceLocation SPECTRAL_POCKET_DOOR = id("spectral_pocket_door");
+    public static final ResourceLocation CLEANSE_RIFT = id("cleanse_rift");
+    public static final ResourceLocation STABILIZE_RIFT = id("stabilize_rift");
+    public static final ResourceLocation RIFT_WORMHOLE = id("rift_wormhole");
     public static final ResourceLocation PHASE_STEP = id("phase_step");
     public static final ResourceLocation VANISHING_BOX = id("vanishing_box");
     public static final ResourceLocation DECOY = id("decoy");

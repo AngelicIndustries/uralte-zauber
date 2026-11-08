@@ -180,10 +180,19 @@ public final class UralteZauberNetwork {
             PacketResurrectSelf.class,
             NetworkProtocol.RESURRECT_SELF_PACKET_ID,
             Side.SERVER);
+        CHANNEL.registerMessage(
+            PacketRiftCores.Handler.class,
+            PacketRiftCores.class,
+            NetworkProtocol.RIFT_CORES_PACKET_ID,
+            Side.CLIENT);
     }
 
     public static void sendResurrectionStatus(EntityPlayerMP player, int remaining) {
         CHANNEL.sendTo(new PacketResurrectionStatus(player.getEntityId(), remaining), player);
+    }
+
+    public static void sendRiftCores(EntityPlayerMP player) {
+        CHANNEL.sendTo(new PacketRiftCores(), player);
     }
 
     public static void requestSelfResurrection() {

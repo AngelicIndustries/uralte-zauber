@@ -198,6 +198,7 @@ import org.fentanylsolutions.uraltezauber.common.statue.MultipartEntitySupport;
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityArcaneWorkbench;
 import org.fentanylsolutions.uraltezauber.common.tile.TileEntityMagicLight;
 import org.fentanylsolutions.uraltezauber.common.world.SpellGlyphData;
+import org.fentanylsolutions.uraltezauber.compat.dimdoors.DimDoorsRiftCores;
 import org.fentanylsolutions.uraltezauber.config.ClientConfig;
 
 import com.gtnewhorizon.gtnhlib.config.ConfigException;
@@ -1289,6 +1290,12 @@ public class ClientProxy extends CommonProxy {
                         }
                 }
             });
+    }
+
+    @Override
+    public void handleRiftCores() {
+        if (Loader.isModLoaded("dimdoors")) Minecraft.getMinecraft()
+            .func_152344_a(DimDoorsRiftCores::highlight);
     }
 
     @Override

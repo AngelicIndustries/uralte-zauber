@@ -98,6 +98,7 @@ import org.fentanylsolutions.uraltezauber.gametest.DimDoorsGameTests;
 import org.fentanylsolutions.uraltezauber.gametest.GameTestRunner;
 import org.fentanylsolutions.uraltezauber.gametest.GameTests;
 import org.fentanylsolutions.uraltezauber.gametest.OpenBlocksGameTests;
+import org.fentanylsolutions.uraltezauber.gametest.RiftSpellGameTests;
 import org.fentanylsolutions.uraltezauber.gametest.SpectralWarpDoorGameTests;
 
 import com.gtnewhorizon.gtnhlib.config.ConfigException;
@@ -256,6 +257,7 @@ public class CommonProxy {
         if (cpw.mods.fml.common.Loader.isModLoaded("dimdoors")) {
             GameTests.register(DimDoorsGameTests.class);
             GameTests.register(SpectralWarpDoorGameTests.class);
+            GameTests.register(RiftSpellGameTests.class);
         }
         if (cpw.mods.fml.common.Loader.isModLoaded("OpenBlocks")) GameTests.register(OpenBlocksGameTests.class);
         cpw.mods.fml.common.FMLCommonHandler.instance()
@@ -430,6 +432,8 @@ public class CommonProxy {
     public void handleSpellAreaEffect(ResourceLocation effectId, double x, double y, double z, double radius) {}
 
     public void handleStatusMessage(String translationKey) {}
+
+    public void handleRiftCores() {}
 
     public void handleResurrectionStatus(int entityId, int remaining) {}
 

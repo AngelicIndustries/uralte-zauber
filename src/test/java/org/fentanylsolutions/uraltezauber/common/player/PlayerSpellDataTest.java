@@ -254,6 +254,40 @@ public class PlayerSpellDataTest {
     }
 
     @Test
+    public void wormholeMarkIsSparsePersistentDurableAndClearable() {
+        PlayerSpellData source = new PlayerSpellData();
+        assertNull(source.getWormholeMark());
+        assertFalse(
+            source.writePersistentData()
+                .hasKey("wormholeMark", NBT.TAG_COMPOUND));
+
+        WormholeMark mark = new WormholeMark(-1, 120, 73, -45, 3);
+        assertTrue(source.setWormholeMark(mark));
+        assertFalse(source.setWormholeMark(mark));
+        NBTTagCompound persisted = source.writePersistentData();
+        assertTrue(persisted.hasKey("wormholeMark", NBT.TAG_COMPOUND));
+
+        PlayerSpellData decoded = new PlayerSpellData();
+        decoded.readPersistentData(persisted, snapshot(2));
+        assertEquals(mark, decoded.getWormholeMark());
+
+        PlayerSpellData clone = new PlayerSpellData();
+        clone.copyDurableFrom(decoded);
+        assertEquals(mark, clone.getWormholeMark());
+
+        persisted.setInteger("version", 7);
+        PlayerSpellData versionSeven = new PlayerSpellData();
+        versionSeven.readPersistentData(persisted, snapshot(2));
+        assertNull(versionSeven.getWormholeMark());
+
+        assertTrue(decoded.setWormholeMark(null));
+        assertNull(decoded.getWormholeMark());
+        assertFalse(
+            decoded.writePersistentData()
+                .hasKey("wormholeMark", NBT.TAG_COMPOUND));
+    }
+
+    @Test
     public void soulbindingTargetsPersistAcrossDimensionsButNotDeathOrClientSync() {
         UUID firstTarget = UUID.fromString("615ac184-c9e4-490b-b0b4-e076313e2531");
         UUID secondTarget = UUID.fromString("4e54eeca-c117-49db-a75d-9ac4a29873f4");

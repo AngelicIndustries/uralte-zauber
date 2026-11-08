@@ -2102,7 +2102,13 @@ public class SpellDataLoaderTest {
         Assert.assertNull(
             "a spell needing Dimensional Doors is left out without it, its override unused",
             without.get(id("spectral_warp_door")));
-        Assert.assertEquals(without.size() + 1, with.size());
+        // The Dimensional Doors spell family
+        for (String spell : new String[] { "spectral_warp_door", "spectral_pocket_door", "cleanse_rift",
+            "stabilize_rift", "rift_wormhole" }) {
+            Assert.assertNull(spell + " needs Dimensional Doors", without.get(id(spell)));
+            Assert.assertNotNull(spell + " exists with Dimensional Doors", with.get(id(spell)));
+        }
+        Assert.assertEquals(without.size() + 5, with.size());
         Assert.assertEquals(
             90,
             with.require(id("spectral_warp_door"))

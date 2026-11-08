@@ -36,7 +36,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     public static final String IDENTIFIER = UralteZauber.MODID + ":player_data";
 
     static final String NBT_KEY = "UralteZauberPlayer";
-    public static final int DATA_VERSION = 7;
+    public static final int DATA_VERSION = 8;
     static final int RECENT_SPELL_LIMIT = 5;
     static final int ALLY_LIMIT = 1024;
     static final int SOULBOUND_TARGET_LIMIT = 1024;
@@ -50,6 +50,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private static final int CLAIRVOYANCE_DATA_VERSION = 5;
     private static final int SOULBINDING_DATA_VERSION = 6;
     private static final int SPIRIT_HORSE_DATA_VERSION = 7;
+    private static final int WORMHOLE_DATA_VERSION = 8;
     private static final String VERSION_KEY = "version";
     private static final String DISCOVERED_KEY = "discovered";
     private static final String ALLIES_KEY = "allies";
@@ -71,6 +72,8 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private static final String ACTIVE_SPIRIT_HORSE_KEY = "activeSpiritHorse";
     private static final String CLAIRVOYANCE_TARGET_KEY = "clairvoyanceTarget";
     private static final String SOULBOUND_TARGETS_KEY = "soulboundTargets";
+    private static final String WORMHOLE_MARK_KEY = "wormholeMark";
+    private static final String ORIENTATION_KEY = "orientation";
 
     private final Set<ResourceLocation> discoveredSpells = new LinkedHashSet<>();
     private final Set<UUID> allies = new LinkedHashSet<>();
@@ -88,6 +91,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private UUID activeSpiritWolfId;
     private UUID activeSpiritHorseId;
     private ClairvoyanceTarget clairvoyanceTarget;
+    private WormholeMark wormholeMark;
 
     public static void register(EntityPlayer player) {
         if (get(player) == null) {
@@ -400,6 +404,19 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         return changed;
     }
 
+    /** The spot Rift Wormhole marked for its next pair of rifts, or null. */
+    public WormholeMark getWormholeMark() {
+        return wormholeMark;
+    }
+
+    /** Marks a spot for Rift Wormhole, or clears the mark with null. */
+    public boolean setWormholeMark(WormholeMark mark) {
+        boolean changed = !Objects.equals(mark, wormholeMark);
+        wormholeMark = mark;
+        syncIfChanged(changed);
+        return changed;
+    }
+
     public int getTransportationCountdown() {
         return transportationCountdown;
     }
@@ -489,6 +506,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         activeSpiritWolfId = source.activeSpiritWolfId;
         activeSpiritHorseId = source.activeSpiritHorseId;
         clairvoyanceTarget = source.clairvoyanceTarget;
+        wormholeMark = source.wormholeMark;
     }
 
     /** Copies state which survives a dimension clone but deliberately not a death clone. */
@@ -531,6 +549,15 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
             target.setInteger(DESTINATION_Y_KEY, clairvoyanceTarget.y());
             target.setInteger(DESTINATION_Z_KEY, clairvoyanceTarget.z());
             data.setTag(CLAIRVOYANCE_TARGET_KEY, target);
+        }
+        if (wormholeMark != null) {
+            NBTTagCompound mark = new NBTTagCompound();
+            mark.setInteger(DESTINATION_DIMENSION_KEY, wormholeMark.dimension());
+            mark.setInteger(DESTINATION_X_KEY, wormholeMark.x());
+            mark.setInteger(DESTINATION_Y_KEY, wormholeMark.y());
+            mark.setInteger(DESTINATION_Z_KEY, wormholeMark.z());
+            mark.setInteger(ORIENTATION_KEY, wormholeMark.orientation());
+            data.setTag(WORMHOLE_MARK_KEY, mark);
         }
         return data;
     }
@@ -596,6 +623,15 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
                 soulboundTargets,
                 SOULBOUND_TARGET_LIMIT);
         }
+        if (version >= WORMHOLE_DATA_VERSION && data.hasKey(WORMHOLE_MARK_KEY, NBT.TAG_COMPOUND)) {
+            NBTTagCompound mark = data.getCompoundTag(WORMHOLE_MARK_KEY);
+            wormholeMark = new WormholeMark(
+                mark.getInteger(DESTINATION_DIMENSION_KEY),
+                mark.getInteger(DESTINATION_X_KEY),
+                mark.getInteger(DESTINATION_Y_KEY),
+                mark.getInteger(DESTINATION_Z_KEY),
+                mark.getInteger(ORIENTATION_KEY) & 3);
+        }
     }
 
     public void readSyncData(NBTTagCompound data, SpellSnapshot spells) {
@@ -624,6 +660,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         activeSpiritWolfId = null;
         activeSpiritHorseId = null;
         clairvoyanceTarget = null;
+        wormholeMark = null;
     }
 
     void clearTransientState() {
