@@ -33,7 +33,7 @@ import cpw.mods.fml.common.event.FMLServerStoppedEvent;
         + "after:Waila;after:TwilightForest;after:etfuturum;after:backhand@[1.7.0,);after:dimdoors",
     guiFactory = UralteZauber.MODGROUP + "." + UralteZauber.MODID + ".client.gui.GuiFactory",
     customProperties = { @Mod.CustomProperty(k = "license", v = "GPL-3.0-only"),
-        @Mod.CustomProperty(k = "issueTrackerUrl", v = "https://github.com/JackOfNoneTrades/uralte-zauber/issues"),
+        @Mod.CustomProperty(k = "issueTrackerUrl", v = "https://github.com/AngelicIndustries/uralte-zauber/issues"),
         @Mod.CustomProperty(k = "backgroundFile", v = "assets/uraltezauber/background.png") })
 public class UralteZauber {
 

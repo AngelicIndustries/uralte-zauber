@@ -3,7 +3,7 @@
 Uralte Zauber is an unofficial, reimagining of Electroblob's Wizardry for Minecraft 1.7.10. It is based on the [GPL Electroblob's Wizardry Redux port](https://github.com/Binaris00/ElectroblobsWizardryRedux).
 
 <!--
-[![hub](images/badges/github.png)](https://github.com/JackOfNoneTrades/uralte-zauber/releases)
+[![hub](images/badges/github.png)](https://github.com/AngelicIndustries/uralte-zauber/releases)
 [![curse](images/badges/curse.png)](https://www.curseforge.com/minecraft/mc-mods/uralte-zauber)
 [![modrinth](images/badges/modrinth.png)](https://modrinth.com/mod/uralte-zauber)
 [![67](images/badges/67.png)](https://67.fentanylsolutions.org/mod/uralte-zauber)

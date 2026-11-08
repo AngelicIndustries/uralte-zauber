@@ -6,7 +6,7 @@
 		"description": "An unofficial, ecosystem-native Minecraft 1.7.10 reimagining of Electroblob's Wizardry.",
 		"version": "${modVersion}",
 		"mcversion": "${minecraftVersion}",
-		"url": "https://github.com/JackOfNoneTrades/uralte-zauber",
+		"url": "https://github.com/AngelicIndustries/uralte-zauber",
 		"updateUrl": "",
 		"authorList": ["jack"],
 		"credits": "Electroblob, the Electroblob's Wizardry Redux team, the GTNewHorizons community, and Plasma Core/PMSFX via ZapSplat",
