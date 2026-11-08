@@ -23,20 +23,25 @@ public abstract class MixinAngelicaHandRenderer {
             callback.setReturnValue(false);
     }
 
-    @Inject(method = "isHandTranslucent", at = @At("RETURN"), cancellable = true)
-    private void uraltezauber$treatSpectralItemsAsTranslucent(InteractionHand hand,
+    /**
+     * Angelica's item renderer picks each item's hand pass with this, and {@code isHandTranslucent} asks it too, so a
+     * spectral item is drawn after water rather than under it.
+     */
+    @Inject(method = "isItemTranslucent", at = @At("HEAD"), cancellable = true)
+    private void uraltezauber$treatSpectralItemsAsTranslucent(ItemStack stack,
         CallbackInfoReturnable<Boolean> callback) {
-        if (Minecraft.getMinecraft().thePlayer == null) {
-            return;
+        if (SpectralItemEffects.usesCustomRender(stack)) {
+            callback.setReturnValue(true);
         }
-        if (org.fentanylsolutions.uraltezauber.common.spell.Possession.active(Minecraft.getMinecraft().thePlayer)) {
+    }
+
+    @Inject(method = "isHandTranslucent", at = @At("RETURN"), cancellable = true)
+    private void uraltezauber$solidHandsInPossessedView(InteractionHand hand,
+        CallbackInfoReturnable<Boolean> callback) {
+        if (Minecraft.getMinecraft().thePlayer != null
+            && org.fentanylsolutions.uraltezauber.common.spell.Possession.active(Minecraft.getMinecraft().thePlayer)) {
             // The replacement item uses the solid pass, regardless of the distant caster's held item.
             callback.setReturnValue(false);
-            return;
-        }
-        ItemStack held = hand.getItemInHand(Minecraft.getMinecraft().thePlayer);
-        if (SpectralItemEffects.usesCustomRender(held)) {
-            callback.setReturnValue(true);
         }
     }
 }
