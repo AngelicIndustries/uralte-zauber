@@ -13,22 +13,32 @@ import org.junit.Test;
 public class ArtefactAccessTest {
 
     @Test
-    public void officialActiveLimitsIgnoreLaterExtraSlotsAndDisabledArtefacts() {
+    public void everyEquippedSlotCountsButDisabledArtefactsDoNot() {
         ItemStack firstRing = stack(ArtefactType.RING, true);
-        // Identical equipped rings remain separate active copies, up to the two-ring limit.
+        // Identical equipped rings remain separate active copies, however many ring slots there are
         ItemStack secondRing = new ItemStack(firstRing.getItem());
-        ItemStack extraRing = new ItemStack(firstRing.getItem());
+        ItemStack thirdRing = new ItemStack(firstRing.getItem());
         ItemStack disabledCharm = stack(ArtefactType.CHARM, false);
-        ItemStack activeCharm = stack(ArtefactType.CHARM, true);
-        ItemStack extraCharm = stack(ArtefactType.CHARM, true);
-        ItemStack amulet = stack(ArtefactType.AMULET, true);
-        ItemStack extraAmulet = stack(ArtefactType.AMULET, true);
+        ItemStack firstCharm = stack(ArtefactType.CHARM, true);
+        ItemStack secondCharm = stack(ArtefactType.CHARM, true);
+        ItemStack firstAmulet = stack(ArtefactType.AMULET, true);
+        ItemStack secondAmulet = stack(ArtefactType.AMULET, true);
 
-        List<ItemStack> active = ArtefactAccess.limitActiveStacks(
-            Arrays
-                .asList(firstRing, secondRing, extraRing, disabledCharm, activeCharm, extraCharm, amulet, extraAmulet));
+        List<ItemStack> active = ArtefactAccess.activeStacks(
+            Arrays.asList(
+                firstRing,
+                secondRing,
+                thirdRing,
+                disabledCharm,
+                firstCharm,
+                secondCharm,
+                null,
+                firstAmulet,
+                secondAmulet));
 
-        assertEquals(Arrays.asList(firstRing, secondRing, activeCharm, amulet), active);
+        assertEquals(
+            Arrays.asList(firstRing, secondRing, thirdRing, firstCharm, secondCharm, firstAmulet, secondAmulet),
+            active);
     }
 
     @Test
@@ -38,7 +48,7 @@ public class ArtefactAccessTest {
 
         assertEquals(
             java.util.Collections.singletonList(charm),
-            ArtefactAccess.limitActiveStacks(Arrays.asList(ring, charm), ArtefactType.CHARM));
+            ArtefactAccess.activeStacks(Arrays.asList(ring, charm), ArtefactType.CHARM));
     }
 
     private static ItemStack stack(ArtefactType type, boolean enabled) {

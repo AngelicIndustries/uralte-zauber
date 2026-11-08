@@ -2,10 +2,10 @@ package org.fentanylsolutions.uraltezauber.api.artefact;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
@@ -25,7 +25,7 @@ public final class ArtefactAccess {
         return getActiveCount(player, artefact) > 0;
     }
 
-    /** Counts equipped copies within the active-slot limit; an event ALLOW supplies one virtual copy. */
+    /** Counts equipped copies, each in its own slot; an event ALLOW supplies one virtual copy. */
     public static int getActiveCount(EntityPlayer player, Item artefact) {
         Objects.requireNonNull(player, "player");
         if (!(Objects.requireNonNull(artefact, "artefact") instanceof ArtefactItem requested)
@@ -60,27 +60,28 @@ public final class ArtefactAccess {
         for (int slot = 0; slot < baubles.getSizeInventory(); slot++) {
             equipped.add(baubles.getStackInSlot(slot));
         }
-        return limitActiveStacks(equipped, types);
+        return activeStacks(equipped, types);
     }
 
-    static List<ItemStack> limitActiveStacks(Iterable<ItemStack> equipped, ArtefactType... types) {
-        ArtefactType[] requestedTypes = types == null || types.length == 0 ? ArtefactType.values() : types;
-        Map<ArtefactType, Integer> remaining = new EnumMap<>(ArtefactType.class);
-        for (ArtefactType type : requestedTypes) {
-            ArtefactType checked = Objects.requireNonNull(type, "artefact type");
-            remaining.put(checked, checked.getMaximumActive());
+    /**
+     * The enabled artefacts of the given families among the equipped stacks, all families if none are given. Every
+     * slot counts: a pack that gives players more ring, amulet or charm slots gives them more active artefacts.
+     */
+    static List<ItemStack> activeStacks(Iterable<ItemStack> equipped, ArtefactType... types) {
+        Set<ArtefactType> requestedTypes = EnumSet.allOf(ArtefactType.class);
+        if (types != null && types.length > 0) {
+            requestedTypes.clear();
+            for (ArtefactType type : types) {
+                requestedTypes.add(Objects.requireNonNull(type, "artefact type"));
+            }
         }
 
         List<ItemStack> active = new ArrayList<>();
         for (ItemStack stack : Objects.requireNonNull(equipped, "equipped")) {
-            if (stack == null || !(stack.getItem() instanceof ArtefactItem artefact) || !artefact.isArtefactEnabled()) {
-                continue;
-            }
-            ArtefactType type = artefact.getArtefactType();
-            Integer slotsLeft = remaining.get(type);
-            if (slotsLeft != null && slotsLeft > 0) {
+            if (stack != null && stack.getItem() instanceof ArtefactItem artefact
+                && artefact.isArtefactEnabled()
+                && requestedTypes.contains(artefact.getArtefactType())) {
                 active.add(stack);
-                remaining.put(type, slotsLeft - 1);
             }
         }
         return Collections.unmodifiableList(active);
