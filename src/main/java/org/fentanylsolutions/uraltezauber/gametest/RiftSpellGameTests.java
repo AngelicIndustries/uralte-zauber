@@ -22,6 +22,7 @@ import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.player.WormholeMark;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 import org.fentanylsolutions.uraltezauber.compat.dimdoors.DimDoorsContent;
+import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 
 /**
  * In-world tests of Cleanse Rift, Stabilize Rift, Rift Wormhole and Spectral Pocket Door, run with
@@ -31,8 +32,8 @@ public final class RiftSpellGameTests {
 
     private RiftSpellGameTests() {}
 
-    @GameTest(description = "Cleanse Rift closes the rift and its neighbours, as the Rift Remover does")
-    public static void cleanseClosesTheRiftAndItsNeighbours(TestContext t) {
+    @GameTest(description = "Cleanse Rift closes only the rift it is cast at")
+    public static void cleanseClosesOnlyTheRift(TestContext t) {
         TestPlayer caster = t.player("Caster", 0, -3)
             .list();
         int x = floor(t.x(0)), y = floor(t.y(1)), z = floor(t.z(0));
@@ -41,12 +42,39 @@ public final class RiftSpellGameTests {
             .then(() -> {
                 rift(t, x, y, z);
                 rift(t, x + 3, y, z);
-                rift(t, x + 10, y, z);
                 SpellCastResult result = cast(caster.lookAt(x + .5, y + .5, z + .5), SpellIds.CLEANSE_RIFT);
                 t.check(result.isSuccess(), "the cast at a rift should succeed, got " + result);
                 t.check(DimDoorsLinks.isClosing(t.world(), x, y, z), "the rift should be closing");
                 result = cast(caster, SpellIds.CLEANSE_RIFT);
                 t.check(!result.isSuccess(), "a rift already closing should refuse the spell, got " + result);
+            })
+            .waitTicks(10)
+            .then(() -> {
+                World world = t.world();
+                t.check(world.isAirBlock(x, y, z) && !DimDoorsLinks.hasLink(world, x, y, z), "the rift should be gone");
+                t.check(
+                    DimDoorsLinks.isRift(world, x + 3, y, z) && DimDoorsLinks.hasLink(world, x + 3, y, z)
+                        && !DimDoorsLinks.isClosing(world, x + 3, y, z),
+                    "the rift 3 blocks away should stay");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "With cleanseRiftClosesNearby, Cleanse Rift closes the rift's neighbours too")
+    public static void cleanseClosesTheNeighboursWhenSet(TestContext t) {
+        TestPlayer caster = t.player("Caster", 0, -3)
+            .list();
+        int x = floor(t.x(0)), y = floor(t.y(1)), z = floor(t.z(0));
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                GameplayConfig.cleanseRiftClosesNearby = true;
+                t.cleanup(() -> GameplayConfig.cleanseRiftClosesNearby = false);
+                rift(t, x, y, z);
+                rift(t, x + 3, y, z);
+                rift(t, x + 10, y, z);
+                SpellCastResult result = cast(caster.lookAt(x + .5, y + .5, z + .5), SpellIds.CLEANSE_RIFT);
+                t.check(result.isSuccess(), "the cast at a rift should succeed, got " + result);
             })
             .waitTicks(10)
             .then(() -> {

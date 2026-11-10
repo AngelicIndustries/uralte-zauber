@@ -185,6 +185,34 @@ public final class SpectralWarpDoorGameTests {
             .succeed();
     }
 
+    @GameTest(description = "A stabilized rift a door was set on is still stable once the door is gone")
+    public static void onRiftKeepsTheRiftStable(TestContext t) {
+        TestPlayer caster = t.player("Caster", 0, -3)
+            .list();
+        int rx = floor(t.x(0)), ry = floor(t.y(1)), rz = floor(t.z(0));
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                PocketManager.createDimensionData(t.world())
+                    .createLink(rx, ry, rz, LinkType.POCKET, 0);
+                t.cleanup(() -> DimDoorsLinks.close(t.world(), rx, ry, rz));
+                t.world()
+                    .setBlock(rx, ry, rz, DimDoors.blockRift);
+            })
+            .waitTicks(2)
+            .then(() -> {
+                t.check(DimDoorsLinks.stabilizeRift(t.world(), rx, ry, rz), "the rift should stabilize");
+                t.check(cast(caster.lookAt(rx + .5, ry + .5, rz + .5)).isSuccess(), "the door should be conjured");
+                caster.entity()
+                    .setSneaking(true);
+                t.check(cast(caster.lookAt(rx + .5, ry + .5, rz + .5)).isSuccess(), "the door should be dispelled");
+                t.check(DimDoorsLinks.isRift(t.world(), rx, ry, rz), "the rift should be back");
+            })
+            .waitTicks(3)
+            .then(() -> t.check(DimDoorsLinks.isStabilized(t.world(), rx, ry, rz), "the rift should still be stable"))
+            .succeed();
+    }
+
     @GameTest(description = "The door faces and hinges like a door placed by hand, here against a wall")
     public static void facesAndHingesLikeAHandPlacedDoor(TestContext t) {
         // South of the door, facing north toward it: vanilla's orientation 1 puts its right side to the west

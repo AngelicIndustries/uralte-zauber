@@ -88,6 +88,10 @@ public final class GameplayConfig {
     @Config.RangeInt(min = 200, max = 50000)
     public static int clairvoyancePathNodeBudget = 5000;
 
+    @Config.Comment("Cleanse Rift also closes the rifts within 6 blocks of the one it is cast at, as a Rift Remover does.")
+    @Config.DefaultBoolean(false)
+    public static boolean cleanseRiftClosesNearby = false;
+
     @Config.Comment("Replace vanilla Blaze and Ghast fireballs with Wizardry-style magic fireballs.")
     @Config.DefaultBoolean(true)
     @Config.RequiresWorldRestart
