@@ -48,7 +48,12 @@ public final class RiftSpellGameTests {
                 result = cast(caster, SpellIds.CLEANSE_RIFT);
                 t.check(!result.isSuccess(), "a rift already closing should refuse the spell, got " + result);
             })
-            .waitTicks(10)
+            // A close lasts until just after its sound's snap, which would also start the neighbours closing
+            .waitUntil(
+                "the rift to close",
+                () -> t.world()
+                    .isAirBlock(x, y, z),
+                200)
             .then(() -> {
                 World world = t.world();
                 t.check(world.isAirBlock(x, y, z) && !DimDoorsLinks.hasLink(world, x, y, z), "the rift should be gone");
@@ -76,7 +81,12 @@ public final class RiftSpellGameTests {
                 SpellCastResult result = cast(caster.lookAt(x + .5, y + .5, z + .5), SpellIds.CLEANSE_RIFT);
                 t.check(result.isSuccess(), "the cast at a rift should succeed, got " + result);
             })
-            .waitTicks(10)
+            // The neighbour starts closing at the first one's snap, then takes as long again
+            .waitUntil(
+                "the rift 3 blocks away to close",
+                () -> t.world()
+                    .isAirBlock(x + 3, y, z),
+                300)
             .then(() -> {
                 World world = t.world();
                 t.check(world.isAirBlock(x, y, z) && !DimDoorsLinks.hasLink(world, x, y, z), "the rift should be gone");
