@@ -213,6 +213,32 @@ public final class SpectralWarpDoorGameTests {
             .succeed();
     }
 
+    @GameTest(description = "A rift that is closing takes no door, as with a door placed by hand")
+    public static void closingRiftTakesNoDoor(TestContext t) {
+        TestPlayer caster = t.player("Caster", 0, -3)
+            .list();
+        int rx = floor(t.x(0)), ry = floor(t.y(1)), rz = floor(t.z(0));
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                PocketManager.createDimensionData(t.world())
+                    .createLink(rx, ry, rz, LinkType.POCKET, 0);
+                t.cleanup(() -> DimDoorsLinks.close(t.world(), rx, ry, rz));
+                t.world()
+                    .setBlock(rx, ry, rz, DimDoors.blockRift);
+            })
+            .waitTicks(2)
+            .then(() -> {
+                t.check(DimDoorsLinks.closeRift(t.world(), rx, ry, rz, false), "the rift should start closing");
+                SpellCastResult result = cast(caster.lookAt(rx + .5, ry + .5, rz + .5));
+                t.check(!result.isSuccess(), "the cast at a closing rift should fail, got " + result);
+                t.check(
+                    DimDoorsLinks.isRift(t.world(), rx, ry, rz) && DimDoorsLinks.isClosing(t.world(), rx, ry, rz),
+                    "the rift should still be closing");
+            })
+            .succeed();
+    }
+
     @GameTest(description = "The door faces and hinges like a door placed by hand, here against a wall")
     public static void facesAndHingesLikeAHandPlacedDoor(TestContext t) {
         // South of the door, facing north toward it: vanilla's orientation 1 puts its right side to the west
