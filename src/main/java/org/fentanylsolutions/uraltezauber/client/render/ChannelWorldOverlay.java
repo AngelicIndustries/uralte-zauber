@@ -88,7 +88,7 @@ public final class ChannelWorldOverlay {
             double feetX = lerp(player.prevPosX, player.posX, partial),
                 feetY = lerp(player.prevPosY, player.posY, partial) - player.yOffset,
                 feetZ = lerp(player.prevPosZ, player.posZ, partial);
-            if (strike != null) drawProjectile(minecraft.theWorld, strike, time);
+            if (strike != null) drawProjectile(minecraft.theWorld, strike, profile.previewScale(shape), time);
             // A field already up is let go by a tap; its size only matters for a new one, charged to replace it
             boolean fieldUp = profile.sustained() && !ChannelControls.charging()
                 && org.fentanylsolutions.uraltezauber.common.entity.EntityForcefield.sustainedBy(player) != null;
@@ -150,7 +150,8 @@ public final class ChannelWorldOverlay {
         return new Strike(eye, point, struck, block != null || struck != null);
     }
 
-    private static void drawProjectile(World world, Strike strike, float time) {
+    /** The strike and its mark on the ground, both sized by the spell: a stronger fireball marks a larger patch. */
+    private static void drawProjectile(World world, Strike strike, double size, float time) {
         Vec3 point = strike.point;
         // Dropped from just short of the strike, so one on a wall falls in front of it rather than inside it
         Vec3 back = point.subtract(strike.from)
@@ -159,12 +160,12 @@ public final class ChannelWorldOverlay {
         double groundAtStrike = ground(world, markX, point.yCoord + 0.1, markZ);
         if (!Double.isNaN(groundAtStrike)) {
             double markY = groundAtStrike + LIFT;
-            groundRing(markX, markY, markZ, 0.45, 0.07, time, 0.85F);
-            groundRing(markX, markY, markZ, 0.12, 0.12, time, 0.7F);
+            groundRing(markX, markY, markZ, 0.45 * size, 0.07 * size, time, 0.85F);
+            groundRing(markX, markY, markZ, 0.12 * size, 0.12 * size, time, 0.7F);
             // A faint thread up from the mark to the strike itself
             if (point.yCoord - markY > 0.3) thread(markX, markY, markZ, point.yCoord, time);
         }
-        strikeMark(point, strike.hit, time);
+        strikeMark(point, strike.hit, size, time);
     }
 
     /** A flat ring on the ground, its dashes slowly turning. */
@@ -210,9 +211,9 @@ public final class ChannelWorldOverlay {
     }
 
     /** Where the projectile itself strikes: a bright pulsing star, facing the camera. */
-    private static void strikeMark(Vec3 point, boolean hit, float time) {
+    private static void strikeMark(Vec3 point, boolean hit, double scale, float time) {
         float pulse = 0.75F + 0.25F * (float) Math.sin(time * Math.PI * 3);
-        double size = (hit ? 0.32 : 0.22) * pulse;
+        double size = (hit ? 0.32 : 0.22) * pulse * scale;
         GL11.glPushMatrix();
         GL11.glTranslated(point.xCoord, point.yCoord, point.zCoord);
         GL11.glRotatef(-RenderManager.instance.playerViewY, 0, 1, 0);

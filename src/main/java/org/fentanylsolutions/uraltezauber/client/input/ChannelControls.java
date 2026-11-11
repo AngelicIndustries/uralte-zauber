@@ -28,42 +28,31 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 
 /**
- * Casting a channelled spell from the wand. A tap casts the shape last used. Holding the use key fills a ring around
- * the crosshair, and letting go before it is full cancels; once full, charge mode begins and stays when the key is let
- * go: there, scrolling tunes the first stat, the
- * attack button held with scrolling the second, the use button held with scrolling the third, and a click of the use
- * button casts. Leaving charge mode any other way, such as with a middle click, keeps the tuning for the next tap.
- * Outside it, a middle click resets the tuning to the spell's defaults. The spell's overlays show whenever it is
- * selected. A click at something in reach that does something when right-clicked (a button, a door, a chest, a
- * villager) is left to vanilla and casts nothing; any other click is the controls' alone.
+ * Casting a channelled spell from the wand. A right click casts the tuning last used. A middle click toggles tuning
+ * mode, where scrolling tunes the first stat, the attack button held with scrolling the second, the use button held
+ * with scrolling the third, and a click of the use button casts; leaving it keeps the tuning. A middle click with
+ * shift held resets the tuning to the spell's defaults, in either mode. The spell's overlays show whenever it is
+ * selected. A
+ * click at something in reach that does something when right-clicked (a button, a door, a chest, a villager) is left
+ * to vanilla and casts nothing; any other click is the controls' alone.
  */
 public final class ChannelControls {
-
-    /** A release within this many ticks is a tap, which casts; the ring into charge mode shows only after it. */
-    public static final int TAP_TICKS = 4;
-    /** Ticks the use key is held before charge mode begins. */
-    public static final int ENTER_TICKS = TAP_TICKS + 12;
 
     private static final ChannelControls INSTANCE = new ChannelControls();
     private static final ResourceLocation STEP_SOUND = new ResourceLocation(
         UralteZauber.MODID,
         "item.wand.switch_spell");
 
-    private enum Mode {
-        IDLE,
-        HOLDING,
-        CHARGING
-    }
-
-    private static Mode mode = Mode.IDLE;
+    private static boolean tuning;
     private static ResourceLocation spell;
     private static ChannelProfile profile;
     private static CastingHand hand;
     private static int selectedSlot = -1, heldSlot = -1;
     private static int[] shape = new int[0];
-    private static int holdTicks;
-    /** The use and attack buttons as charge mode sees them; vanilla no longer does once it has begun. */
-    private static boolean useDown, attackDown, scrolledWhileUse, enteringHold;
+    /** The use and attack buttons as tuning mode sees them; vanilla does not see them there at all. */
+    private static boolean useDown, attackDown, scrolledWhileUse;
+    /** Whether a use press outside tuning mode was a cast, so that its release is the controls' too. */
+    private static boolean castPress;
     /** Block classes known to do something, or nothing, when right-clicked. */
     private static final java.util.Map<Class<?>, Boolean> ACTIVATED_BLOCKS = new java.util.HashMap<>();
 
@@ -80,15 +69,7 @@ public final class ChannelControls {
     }
 
     public static boolean charging() {
-        return mode == Mode.CHARGING;
-    }
-
-    /**
-     * How far the ring that leads into charge mode has filled, from just above 0 once it shows; 0 while it does not.
-     */
-    public static float entering(float partial) {
-        if (mode != Mode.HOLDING || holdTicks < TAP_TICKS) return 0;
-        return Math.max(1.0E-3F, Math.min(1, (holdTicks + partial - TAP_TICKS) / (ENTER_TICKS - TAP_TICKS)));
+        return tuning;
     }
 
     public static ResourceLocation spell() {
@@ -99,15 +80,14 @@ public final class ChannelControls {
         return profile;
     }
 
-    /** The shape shown: the one being charged, or the one a tap would cast. */
+    /** The shape shown: the one being tuned, or the one a right click would cast. */
     public static int[] shape() {
         return shape;
     }
 
     /** Which stat scrolling tunes now: the third with the use button held, the second with attack held. */
     public static int tunedStat() {
-        if (useDown && !enteringHold) return 2;
-        return attackDown ? 1 : 0;
+        return useDown ? 2 : attackDown ? 1 : 0;
     }
 
     @SubscribeEvent
@@ -117,30 +97,24 @@ public final class ChannelControls {
         EntityPlayer player = minecraft.thePlayer;
         if (player == null) {
             spell = null;
-            mode = Mode.IDLE;
+            tuning = false;
             return;
         }
         follow(player);
         if (spell == null) return;
         if (!canHandleInput(minecraft)) {
-            if (mode == Mode.CHARGING) leave();
-            else mode = Mode.IDLE;
+            if (tuning) leave(minecraft);
+            castPress = false;
             return;
         }
-        if (mode == Mode.HOLDING) {
-            if (!isDown(minecraft.gameSettings.keyBindUseItem)) mode = Mode.IDLE;
-            else if (++holdTicks >= ENTER_TICKS) enter(minecraft);
-        } else if (mode == Mode.CHARGING) {
-            // A button let go somewhere vanilla never told us about must not stay held in charge mode
-            if (!isDown(minecraft.gameSettings.keyBindUseItem)) {
-                useDown = false;
-                enteringHold = false;
-            }
+        if (tuning) {
+            // A button let go somewhere the controls never heard of must not stay held
+            if (!isDown(minecraft.gameSettings.keyBindUseItem)) useDown = false;
             if (!isDown(minecraft.gameSettings.keyBindAttack)) attackDown = false;
         }
     }
 
-    /** Keeps track of the channelled spell selected on the wand in hand; a new selection shows its overlays again. */
+    /** Keeps track of the channelled spell selected on the wand in hand. */
     private static void follow(EntityPlayer player) {
         CastingHand wandHand = PlayerHandCompat.getPreferredWandHand(player);
         ItemStack stack = wandHand == null ? null : PlayerHandCompat.getItem(player, wandHand);
@@ -154,16 +128,13 @@ public final class ChannelControls {
         int held = player.inventory.currentItem;
         boolean changed = selected == null ? spell != null
             : !selected.equals(spell) || slot != selectedSlot || held != heldSlot || wandHand != hand;
-        if (changed) {
-            if (mode == Mode.CHARGING) leave();
-            mode = Mode.IDLE;
-        }
+        if (changed && tuning) leave(Minecraft.getMinecraft());
         spell = selected;
         profile = ChanneledSpells.get(selected);
         hand = wandHand;
         selectedSlot = slot;
         heldSlot = held;
-        if (spell != null && mode == Mode.IDLE) {
+        if (spell != null && !tuning) {
             MagicStats stats = MagicStats.get(player);
             shape = stats == null ? profile.defaults() : stats.shapeOf(spell);
         }
@@ -178,33 +149,30 @@ public final class ChannelControls {
         if (event.button == 2) {
             event.setCanceled(true);
             if (!event.buttonstate) return;
-            if (mode == Mode.CHARGING) leave();
-            else if (mode == Mode.IDLE) reset(minecraft);
+            // With shift, the tuning resets and the mode stays as it is
+            if (isShiftDown()) reset(minecraft);
+            else if (tuning) leave(minecraft);
+            else enter(minecraft);
             return;
         }
-        switch (mode) {
-            case IDLE -> {
+        if (tuning) tune(minecraft, event, use, attack);
+        else if (event.button == use) {
+            if (event.buttonstate) {
                 // A click meant for a button, a door or a villager is theirs; any other is a cast, and vanilla and
                 // Backhand never see it
-                if (event.button == use && event.buttonstate && !interacts(minecraft)) {
-                    mode = Mode.HOLDING;
-                    holdTicks = 0;
+                castPress = !interacts(minecraft);
+                if (castPress) {
                     event.setCanceled(true);
+                    cast(minecraft, ChanneledCasting.Action.TAP);
                 }
+            } else if (castPress) {
+                castPress = false;
+                event.setCanceled(true);
             }
-            case HOLDING -> {
-                if (event.button == use && !event.buttonstate) {
-                    event.setCanceled(true);
-                    mode = Mode.IDLE;
-                    // Let go before the ring showed, it was a tap; once the ring shows, letting go early cancels
-                    if (holdTicks < TAP_TICKS) cast(minecraft, ChanneledCasting.Action.TAP);
-                } else if (event.dwheel != 0 && !isShiftDown()) event.setCanceled(true);
-            }
-            case CHARGING -> charge(minecraft, event, use, attack);
         }
     }
 
-    private static void charge(Minecraft minecraft, MouseEvent event, int use, int attack) {
+    private static void tune(Minecraft minecraft, MouseEvent event, int use, int attack) {
         if (event.button == use) {
             event.setCanceled(true);
             if (event.buttonstate) {
@@ -212,14 +180,7 @@ public final class ChannelControls {
                 scrolledWhileUse = false;
             } else {
                 useDown = false;
-                boolean released = enteringHold;
-                enteringHold = false;
-                if (!released && !scrolledWhileUse) {
-                    // Still cooling down, the charge waits rather than being thrown away
-                    if (onCooldown(minecraft)) return;
-                    mode = Mode.IDLE;
-                    cast(minecraft, ChanneledCasting.Action.LAUNCH);
-                }
+                if (!scrolledWhileUse) cast(minecraft, ChanneledCasting.Action.LAUNCH);
             }
         } else if (event.button == attack) {
             event.setCanceled(true);
@@ -240,35 +201,33 @@ public final class ChannelControls {
     }
 
     private static void enter(Minecraft minecraft) {
-        mode = Mode.CHARGING;
-        useDown = true;
-        enteringHold = true;
-        scrolledWhileUse = false;
+        tuning = true;
+        useDown = scrolledWhileUse = false;
         attackDown = isDown(minecraft.gameSettings.keyBindAttack);
-        // Vanilla saw the press that began the hold; it must not go on using or attacking with the wand
-        KeyBinding.setKeyBindState(minecraft.gameSettings.keyBindUseItem.getKeyCode(), false);
+        // Vanilla must not go on attacking with a button that was already held
         KeyBinding.setKeyBindState(minecraft.gameSettings.keyBindAttack.getKeyCode(), false);
         minecraft.getSoundHandler()
             .playSound(PositionedSoundRecord.func_147674_a(STEP_SOUND, 0.8F));
     }
 
-    /** Back to the spell's defaults, for taps from now on. */
+    /** Leaves tuning mode, keeping the tuning for the next cast. */
+    private static void leave(Minecraft minecraft) {
+        tuning = false;
+        useDown = attackDown = false;
+        send(ChanneledCasting.Action.REMEMBER);
+        minecraft.getSoundHandler()
+            .playSound(PositionedSoundRecord.func_147674_a(STEP_SOUND, 0.6F));
+    }
+
+    /** Back to the spell's defaults. */
     private static void reset(Minecraft minecraft) {
         shape = profile.defaults();
         send(ChanneledCasting.Action.REMEMBER);
         minecraft.getSoundHandler()
-            .playSound(PositionedSoundRecord.func_147674_a(STEP_SOUND, 0.7F));
-    }
-
-    /** Leaves charge mode without casting, keeping the tuning for the next tap. */
-    private static void leave() {
-        mode = Mode.IDLE;
-        useDown = attackDown = enteringHold = false;
-        send(ChanneledCasting.Action.REMEMBER);
+            .playSound(PositionedSoundRecord.func_147674_a(STEP_SOUND, 0.5F));
     }
 
     private static void cast(Minecraft minecraft, ChanneledCasting.Action action) {
-        useDown = attackDown = enteringHold = false;
         if (!onCooldown(minecraft)) send(action);
     }
 

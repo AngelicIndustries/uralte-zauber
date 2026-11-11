@@ -3,7 +3,6 @@ package org.fentanylsolutions.uraltezauber.client.gui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent.ElementType;
@@ -16,18 +15,17 @@ import org.lwjgl.opengl.GL11;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
 /**
- * Around the crosshair for a channelled spell: a ring filling as the use key is held into charge mode. In charge
- * mode: an arc of everything the mage can draw at once, filled by what the shape would take (white, then orange, then
- * red towards the edge), the spell drawn to the right at the size it will have, and its stats beneath, each with how
- * it is tuned. Outside charge mode, the wand's crystal shows how far the spell is tuned instead.
+ * Around the crosshair in tuning mode: an arc of everything the mage can draw at once, filled by what the shape would
+ * take (white, then orange, then red towards the edge), and, while debugging, the stats with how each is tuned. The
+ * impact preview shows the spell's size, and the wand's crystal how far it is tuned.
  */
 public final class ChannelIndicator {
 
     private static final ChannelIndicator INSTANCE = new ChannelIndicator();
     private static final double ARC_RADIUS = 24, ARC_THICKNESS = 3, ARC_HALF_SWEEP = Math.toRadians(130);
     private static final double RING_RADIUS = 13, RING_THICKNESS = 2;
-    /** The preview's centre, right of the crosshair, past the arc; the stats are aligned under its left edge. */
-    private static final double PREVIEW_X = 46, PREVIEW_Y = -6, PREVIEW_SIZE = 10, PREVIEW_MAX = 30;
+    /** Where the debug stat lines start, right of the crosshair, past the arc. */
+    private static final double STATS_X = 34, STATS_Y = -10;
     private static final int SEGMENTS = 64;
     private static final String[] HINTS = { "uraltezauber.channel.hint.scroll", "uraltezauber.channel.hint.attack",
         "uraltezauber.channel.hint.use" };
@@ -47,38 +45,21 @@ public final class ChannelIndicator {
         boolean charging = ChannelControls.charging();
         float time = (minecraft.ingameGUI.getUpdateCounter() + event.partialTicks) / 20F;
 
-        float entering = ChannelControls.entering(event.partialTicks);
+        if (!charging) return;
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         // The strips wind either way round; the HUD is drawn with back faces culled
         GL11.glDisable(GL11.GL_CULL_FACE);
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glShadeModel(GL11.GL_SMOOTH);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        if (entering > 0) drawEnteringRing(cx, cy, entering);
-        if (charging) drawArc(cx, cy, preview.fill(), 1, time);
+        drawArc(cx, cy, preview.fill(), 1, time);
         GL11.glShadeModel(GL11.GL_FLAT);
         GL11.glEnable(GL11.GL_CULL_FACE);
         GL11.glEnable(GL11.GL_TEXTURE_2D);
 
-        if (charging) {
-            ChannelProfile profile = preview.profile;
-            ResourceLocation picture = profile.previewTexture();
-            double size = Math.min(PREVIEW_MAX, PREVIEW_SIZE * profile.previewScale(preview.shape));
-            if (picture != null) drawPicture(minecraft, picture, cx + PREVIEW_X, cy + PREVIEW_Y, size, time);
-            drawStats(
-                minecraft.fontRenderer,
-                preview,
-                cx + PREVIEW_X - PREVIEW_SIZE / 2,
-                cy + PREVIEW_Y + PREVIEW_MAX / 2 + 2);
-        }
+        // The numbers are for debugging; players read the shape from the impact preview and the wand
+        if (preview.stats.isWatching()) drawStats(minecraft.fontRenderer, preview, cx + STATS_X, cy + STATS_Y);
         GL11.glColor4f(1, 1, 1, 1);
-    }
-
-    /** A thin ring filling clockwise from the top while the use key is held into charge mode. */
-    private static void drawEnteringRing(double cx, double cy, float progress) {
-        double eased = 1 - Math.pow(1 - progress, 2);
-        ring(cx, cy, RING_RADIUS, RING_THICKNESS, 0, Math.PI * 2, 1, 1, 1, 0.2F);
-        ring(cx, cy, RING_RADIUS, RING_THICKNESS, 0, Math.PI * 2 * eased, 1, 1, 1, 0.9F);
     }
 
     /** The arc of what can be drawn at once, open at the bottom, filled clockwise from the lower left. */
@@ -122,39 +103,9 @@ public final class ChannelIndicator {
         return new float[] { 1, 0.6F - 0.45F * k, 0.15F - 0.05F * k };
     }
 
-    private static void ring(double cx, double cy, double radius, double thickness, double from, double sweep, float r,
-        float g, float b, float a) {
-        if (sweep <= 0) return;
-        Tessellator t = Tessellator.instance;
-        t.startDrawing(GL11.GL_TRIANGLE_STRIP);
-        t.setColorRGBA_F(r, g, b, a);
-        int segments = Math.max(2, (int) Math.ceil(SEGMENTS * sweep / (Math.PI * 2)));
-        for (int i = 0; i <= segments; i++) {
-            double angle = from + sweep * i / segments;
-            vertex(t, cx, cy, angle, radius);
-            vertex(t, cx, cy, angle, radius + thickness);
-        }
-        t.draw();
-    }
-
     /** A point on a circle, with angle 0 straight up and growing clockwise. */
     private static void vertex(Tessellator t, double cx, double cy, double angle, double radius) {
         t.addVertex(cx + Math.sin(angle) * radius, cy - Math.cos(angle) * radius, 0);
-    }
-
-    private static void drawPicture(Minecraft minecraft, ResourceLocation picture, double cx, double cy, double size,
-        float time) {
-        double half = size / 2 * (1 + 0.04 * Math.sin(time * Math.PI * 2));
-        minecraft.getTextureManager()
-            .bindTexture(picture);
-        GL11.glColor4f(1, 1, 1, 1);
-        Tessellator t = Tessellator.instance;
-        t.startDrawingQuads();
-        t.addVertexWithUV(cx - half, cy + half, 0, 0, 1);
-        t.addVertexWithUV(cx + half, cy + half, 0, 1, 1);
-        t.addVertexWithUV(cx + half, cy - half, 0, 1, 0);
-        t.addVertexWithUV(cx - half, cy - half, 0, 0, 0);
-        t.draw();
     }
 
     /** One line per stat, left-aligned, each saying how it is tuned; then how to cast. */

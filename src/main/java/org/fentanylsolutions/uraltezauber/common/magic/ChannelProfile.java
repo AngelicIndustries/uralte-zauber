@@ -80,14 +80,9 @@ public abstract class ChannelProfile {
         return 0;
     }
 
-    /** How big the spell's preview is drawn, 1 being its tap default. */
+    /** How big the spell's impact preview is drawn, 1 being its tap default. */
     public double previewScale(int[] steps) {
         return 1;
-    }
-
-    /** The picture of the spell drawn above the crosshair while it is shown, scaled by {@link #previewScale}. */
-    public net.minecraft.util.ResourceLocation previewTexture() {
-        return null;
     }
 
     /** The radius of the area the spell will cover around its caster, for one that covers one; 0 otherwise. */

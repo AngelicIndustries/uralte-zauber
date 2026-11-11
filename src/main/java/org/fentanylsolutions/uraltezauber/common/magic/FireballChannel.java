@@ -15,9 +15,6 @@ public final class FireballChannel extends ChannelProfile {
     public static final int POWER = 0, REACH = 1;
     static final int POWER_STEPS = 11, REACH_STEPS = 6, DEFAULT_REACH = 1;
     private static final double BASE_DAMAGE = 5, BASE_RANGE = 20;
-    private static final net.minecraft.util.ResourceLocation TEXTURE = new net.minecraft.util.ResourceLocation(
-        "uraltezauber",
-        "textures/entity/magic_fireball.png");
 
     FireballChannel() {
         super(0.04, 0.4, 0.3, 0.3, new Stat("damage", POWER_STEPS, 0) {
@@ -68,11 +65,6 @@ public final class FireballChannel extends ChannelProfile {
     @Override
     public double reach(int[] steps) {
         return range(share(steps, REACH));
-    }
-
-    @Override
-    public net.minecraft.util.ResourceLocation previewTexture() {
-        return TEXTURE;
     }
 
     @Override

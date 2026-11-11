@@ -196,7 +196,8 @@ public final class MagicHud extends Gui {
     private void number(Minecraft minecraft, int rowX, int x, int rowY, String stat, double value, double max) {
         String text = String.format(java.util.Locale.ROOT, "%.0f/%.0f", value, max);
         minecraft.fontRenderer.drawStringWithShadow(text, x, rowY + 1, 0xE0E0E0);
-        numbers.add(new Number(stat, rowX, rowY, x + minecraft.fontRenderer.getStringWidth(text) - rowX, ROW_HEIGHT));
+        numbers.add(
+            new Number(stat, value, rowX, rowY, x + minecraft.fontRenderer.getStringWidth(text) - rowX, ROW_HEIGHT));
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glColor4f(1, 1, 1, 1);
     }
@@ -218,7 +219,15 @@ public final class MagicHud extends Gui {
             for (Number number : numbers)
                 if (number.contains(mouseX, mouseY)) menu = new Menu(number.stat, mouseX, mouseY);
         }
-        if (menu == null) return;
+        if (menu == null) {
+            // A left click on a row fills in the command that sets it
+            if (leftClick) for (Number number : numbers) if (number.contains(mouseX, mouseY)) {
+                Minecraft.getMinecraft()
+                    .displayGuiScreen(new GuiChat(MagicDebugOverlay.set(number.stat, number.value)));
+                return;
+            }
+            return;
+        }
         Minecraft minecraft = Minecraft.getMinecraft();
         String fill = StatCollector.translateToLocal("uraltezauber.magic.fill");
         int width = minecraft.fontRenderer.getStringWidth(fill) + 8, height = 12;
@@ -236,10 +245,12 @@ public final class MagicHud extends Gui {
     private static final class Number {
 
         private final String stat;
+        private final double value;
         private final int x, y, width, height;
 
-        private Number(String stat, int x, int y, int width, int height) {
+        private Number(String stat, double value, int x, int y, int width, int height) {
             this.stat = stat;
+            this.value = value;
             this.x = x;
             this.y = y;
             this.width = width;
