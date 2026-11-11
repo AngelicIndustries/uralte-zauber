@@ -16,15 +16,27 @@ public final class RenderMagicProjectile extends RenderUnlitCutoutProjectile {
 
     private final float scale;
     private final ResourceLocation texture;
+    private final boolean sizedByDamage;
 
     public RenderMagicProjectile(float scale, ResourceLocation texture) {
+        this(scale, texture, false);
+    }
+
+    /** With {@code sizedByDamage}, a fireball looks as big as it was charged. */
+    public RenderMagicProjectile(float scale, ResourceLocation texture, boolean sizedByDamage) {
         this.scale = scale;
         this.texture = texture;
+        this.sizedByDamage = sizedByDamage;
     }
 
     @Override
     protected void renderProjectile(Entity entity, float partialTicks) {
-        GL11.glScalef(scale, scale, scale);
+        float size = scale;
+        if (sizedByDamage
+            && entity instanceof org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball fireball)
+            size *= (float) org.fentanylsolutions.uraltezauber.common.magic.FireballChannel
+                .sizeFor(fireball.getSpellDamage());
+        GL11.glScalef(size, size, size);
         GL11.glRotatef(180 - renderManager.playerViewY, 0, 1, 0);
         float pitch = Minecraft.getMinecraft().gameSettings.thirdPersonView == 2 ? renderManager.playerViewX
             : -renderManager.playerViewX;

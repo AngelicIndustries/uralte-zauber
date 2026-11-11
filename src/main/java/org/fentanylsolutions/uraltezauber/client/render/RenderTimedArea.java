@@ -60,7 +60,11 @@ public final class RenderTimedArea extends Render implements SoftProjectileRende
                 double radius = area.getRadius() * Math.max(.001, BubbleFormation.radius(formation))
                     * Math.max(.001, Math.min(1, area.remaining(partial) / 10F));
                 GL11.glScaled(radius, radius, radius);
-                ForcefieldSurface.draw(age, fade, field.impactFlash(partial), BubbleFormation.glow(formation));
+                ForcefieldSurface.draw(
+                    age,
+                    fade * field.flicker(partial),
+                    field.impactFlash(partial),
+                    BubbleFormation.glow(formation));
             } else {
                 bindTexture(HEALING);
                 GL11.glTranslated(0, 0.03 + 0.015 * Math.sin(age * Math.PI / 40), 0);

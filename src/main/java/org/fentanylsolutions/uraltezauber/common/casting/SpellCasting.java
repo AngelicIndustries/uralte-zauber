@@ -33,6 +33,9 @@ import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
+import org.fentanylsolutions.uraltezauber.common.magic.ChanneledCasting;
+import org.fentanylsolutions.uraltezauber.common.magic.ChanneledSpells;
+import org.fentanylsolutions.uraltezauber.common.magic.MagicStats;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.ownership.SpellOwnership;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
@@ -330,6 +333,20 @@ public final class SpellCasting {
             .get(spellId);
         if (definition == null) {
             return SpellCastResult.UNKNOWN_SPELL;
+        }
+        if (ChanneledSpells.isChanneled(spellId)) {
+            // Players charge these on the client and send the shape; anything else casting one taps it
+            WandCastSession existing = ACTIVE_WAND_CASTS.get(caster.getUniqueID());
+            if (existing != null) {
+                finishWandCast(caster, existing);
+            }
+            return ChanneledCasting.request(
+                caster,
+                hand,
+                spellId,
+                MagicStats.getOrCreate(caster)
+                    .shapeOf(spellId),
+                ChanneledCasting.Action.TAP);
         }
         SpellCastEvent.Pre pre = new SpellCastEvent.Pre(
             SpellCastSource.WAND,

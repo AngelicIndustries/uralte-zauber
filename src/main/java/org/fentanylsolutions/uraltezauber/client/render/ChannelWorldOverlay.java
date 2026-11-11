@@ -1,0 +1,259 @@
+package org.fentanylsolutions.uraltezauber.client.render;
+
+import java.util.List;
+
+import net.minecraft.block.Block;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.entity.RenderManager;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.MathHelper;
+import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.Vec3;
+import net.minecraft.world.World;
+import net.minecraftforge.client.event.RenderWorldLastEvent;
+import net.minecraftforge.common.MinecraftForge;
+
+import org.fentanylsolutions.uraltezauber.client.input.ChannelControls;
+import org.fentanylsolutions.uraltezauber.common.magic.ChannelProfile;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL13;
+
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+
+/**
+ * A magical overlay in the world for the shown channelled spell. For a projectile: where it would strike, lit up; that
+ * point dropped to the ground and marked there, with a thread between the two; and a creature it would hit, outlined
+ * in a magical rim.
+ * For a spell covering an area around its caster: that circle on the ground.
+ */
+public final class ChannelWorldOverlay {
+
+    private static final ChannelWorldOverlay INSTANCE = new ChannelWorldOverlay();
+    private static final double LIFT = 0.04;
+    private static final int GROUND_SEARCH = 24;
+    /** Projectiles collide with entities through a margin around their boxes, as thrown ones do. */
+    private static final double ENTITY_MARGIN = 0.3;
+
+    public static void init() {
+        MinecraftForge.EVENT_BUS.register(INSTANCE);
+    }
+
+    @SubscribeEvent
+    public void onRenderWorldLast(RenderWorldLastEvent event) {
+        if (!ChannelControls.displayed() || ShaderPackCompatibility.isShadowPass()) return;
+        Minecraft minecraft = Minecraft.getMinecraft();
+        EntityPlayer player = minecraft.thePlayer;
+        ChannelProfile profile = ChannelControls.profile();
+        if (player == null || profile == null || minecraft.theWorld == null) return;
+        int[] shape = ChannelControls.shape();
+        double reach = profile.reach(shape), area = profile.area(shape);
+        if (reach <= 0 && area <= 0) return;
+        float partial = event.partialTicks;
+        float time = SoftProjectileRenderPass.INSTANCE.animationSeconds();
+
+        Strike strike = reach > 0 ? strike(player, reach, partial) : null;
+        int activeTexture = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
+        GL11.glPushAttrib(
+            GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT
+                | GL11.GL_DEPTH_BUFFER_BIT
+                | GL11.GL_CURRENT_BIT
+                | GL11.GL_LINE_BIT
+                | GL11.GL_POLYGON_BIT
+                | GL11.GL_LIGHTING_BIT);
+        GL11.glPushMatrix();
+        try {
+            OpenGlHelper.setActiveTexture(OpenGlHelper.lightmapTexUnit);
+            GL11.glDisable(GL11.GL_TEXTURE_2D);
+            OpenGlHelper.setActiveTexture(OpenGlHelper.defaultTexUnit);
+            GL11.glDisable(GL11.GL_TEXTURE_2D);
+            GL11.glDisable(GL11.GL_LIGHTING);
+            GL11.glDisable(GL11.GL_FOG);
+            GL11.glDisable(GL11.GL_ALPHA_TEST);
+            GL11.glDisable(GL11.GL_CULL_FACE);
+            GL11.glEnable(GL11.GL_DEPTH_TEST);
+            GL11.glDepthFunc(GL11.GL_LEQUAL);
+            GL11.glDepthMask(false);
+            GL11.glEnable(GL11.GL_BLEND);
+            OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE);
+            GL11.glShadeModel(GL11.GL_SMOOTH);
+            GL11.glEnable(GL11.GL_POLYGON_OFFSET_FILL);
+            GL11.glPolygonOffset(-1, -4);
+            GL11.glTranslated(-RenderManager.renderPosX, -RenderManager.renderPosY, -RenderManager.renderPosZ);
+
+            double feetX = lerp(player.prevPosX, player.posX, partial),
+                feetY = lerp(player.prevPosY, player.posY, partial) - player.yOffset,
+                feetZ = lerp(player.prevPosZ, player.posZ, partial);
+            if (strike != null) drawProjectile(minecraft.theWorld, strike, time);
+            // A field already up is let go by a tap; its size only matters for a new one, charged to replace it
+            boolean fieldUp = profile.sustained() && !ChannelControls.charging()
+                && org.fentanylsolutions.uraltezauber.common.entity.EntityForcefield.sustainedBy(player) != null;
+            if (area > 0 && !fieldUp) {
+                double ground = ground(minecraft.theWorld, feetX, feetY + 0.5, feetZ);
+                if (!Double.isNaN(ground)) groundRing(feetX, ground + LIFT, feetZ, area, 0.08, time, 0.55F);
+            }
+        } finally {
+            GL11.glPopMatrix();
+            GL11.glPopAttrib();
+            OpenGlHelper.setActiveTexture(activeTexture);
+        }
+        if (strike != null && strike.entity instanceof EntityLivingBase living)
+            EntityOutline.magic(living, partial, 1, time);
+    }
+
+    private static final class Strike {
+
+        private final Vec3 from, point;
+        private final Entity entity;
+        private final boolean hit;
+
+        private Strike(Vec3 from, Vec3 point, Entity entity, boolean hit) {
+            this.from = from;
+            this.point = point;
+            this.entity = entity;
+            this.hit = hit;
+        }
+    }
+
+    /** Where a projectile flying straight from the eyes, as far as {@code reach}, would strike. */
+    @SuppressWarnings("unchecked")
+    private static Strike strike(EntityPlayer player, double reach, float partial) {
+        // The client's own player stands at eye height
+        Vec3 eye = player.getPosition(partial);
+        Vec3 look = player.getLook(partial);
+        Vec3 end = eye.addVector(look.xCoord * reach, look.yCoord * reach, look.zCoord * reach);
+        MovingObjectPosition block = player.worldObj
+            .func_147447_a(Vec3.createVectorHelper(eye.xCoord, eye.yCoord, eye.zCoord), end, false, true, false);
+        Vec3 point = block == null ? end : block.hitVec;
+        Entity struck = null;
+        double nearest = eye.distanceTo(point);
+        List<Entity> candidates = player.worldObj.getEntitiesWithinAABBExcludingEntity(
+            player,
+            player.boundingBox.addCoord(look.xCoord * reach, look.yCoord * reach, look.zCoord * reach)
+                .expand(1, 1, 1));
+        for (Entity candidate : candidates) {
+            if (!candidate.canBeCollidedWith() || candidate == player.ridingEntity) continue;
+            AxisAlignedBB box = candidate.boundingBox.expand(ENTITY_MARGIN, ENTITY_MARGIN, ENTITY_MARGIN);
+            MovingObjectPosition intercept = box.calculateIntercept(eye, point);
+            if (intercept == null) continue;
+            double distance = eye.distanceTo(intercept.hitVec);
+            if (distance < nearest) {
+                nearest = distance;
+                struck = candidate;
+                point = intercept.hitVec;
+            }
+        }
+        return new Strike(eye, point, struck, block != null || struck != null);
+    }
+
+    private static void drawProjectile(World world, Strike strike, float time) {
+        Vec3 point = strike.point;
+        // Dropped from just short of the strike, so one on a wall falls in front of it rather than inside it
+        Vec3 back = point.subtract(strike.from)
+            .normalize();
+        double markX = point.xCoord + back.xCoord * 0.05, markZ = point.zCoord + back.zCoord * 0.05;
+        double groundAtStrike = ground(world, markX, point.yCoord + 0.1, markZ);
+        if (!Double.isNaN(groundAtStrike)) {
+            double markY = groundAtStrike + LIFT;
+            groundRing(markX, markY, markZ, 0.45, 0.07, time, 0.85F);
+            groundRing(markX, markY, markZ, 0.12, 0.12, time, 0.7F);
+            // A faint thread up from the mark to the strike itself
+            if (point.yCoord - markY > 0.3) thread(markX, markY, markZ, point.yCoord, time);
+        }
+        strikeMark(point, strike.hit, time);
+    }
+
+    /** A flat ring on the ground, its dashes slowly turning. */
+    static void groundRing(double x, double y, double z, double radius, double width, float time, float alpha) {
+        Tessellator t = Tessellator.instance;
+        int segments = Math.max(24, (int) (radius * 24));
+        double spin = time * 0.8;
+        t.startDrawing(GL11.GL_TRIANGLE_STRIP);
+        for (int i = 0; i <= segments; i++) {
+            double angle = spin + Math.PI * 2 * i / segments;
+            float dash = radius > 0.3 ? 0.55F + 0.45F * (float) Math.cos(angle * 6 - spin * 3) : 1;
+            double cos = Math.cos(angle), sin = Math.sin(angle);
+            t.setColorRGBA_F(1, 1, 1, alpha * dash);
+            t.addVertex(x + cos * radius, y, z + sin * radius);
+            t.setColorRGBA_F(1, 1, 1, 0);
+            t.addVertex(x + cos * (radius + width), y, z + sin * (radius + width));
+        }
+        t.draw();
+        t.startDrawing(GL11.GL_TRIANGLE_STRIP);
+        for (int i = 0; i <= segments; i++) {
+            double angle = spin + Math.PI * 2 * i / segments;
+            float dash = radius > 0.3 ? 0.55F + 0.45F * (float) Math.cos(angle * 6 - spin * 3) : 1;
+            double cos = Math.cos(angle), sin = Math.sin(angle);
+            t.setColorRGBA_F(1, 1, 1, alpha * dash);
+            t.addVertex(x + cos * radius, y, z + sin * radius);
+            t.setColorRGBA_F(1, 1, 1, 0);
+            t.addVertex(x + cos * Math.max(0, radius - width), y, z + sin * Math.max(0, radius - width));
+        }
+        t.draw();
+    }
+
+    private static void thread(double x, double from, double z, double to, float time) {
+        Tessellator t = Tessellator.instance;
+        t.startDrawing(GL11.GL_LINES);
+        double step = 0.25;
+        for (double y = from; y < to; y += step * 2) {
+            float alpha = 0.35F + 0.15F * (float) Math.sin(y * 4 - time * 5);
+            t.setColorRGBA_F(1, 1, 1, alpha);
+            t.addVertex(x, y, z);
+            t.addVertex(x, Math.min(to, y + step), z);
+        }
+        t.draw();
+    }
+
+    /** Where the projectile itself strikes: a bright pulsing star, facing the camera. */
+    private static void strikeMark(Vec3 point, boolean hit, float time) {
+        float pulse = 0.75F + 0.25F * (float) Math.sin(time * Math.PI * 3);
+        double size = (hit ? 0.32 : 0.22) * pulse;
+        GL11.glPushMatrix();
+        GL11.glTranslated(point.xCoord, point.yCoord, point.zCoord);
+        GL11.glRotatef(-RenderManager.instance.playerViewY, 0, 1, 0);
+        GL11.glRotatef(RenderManager.instance.playerViewX, 1, 0, 0);
+        GL11.glDisable(GL11.GL_DEPTH_TEST);
+        Tessellator t = Tessellator.instance;
+        t.startDrawing(GL11.GL_TRIANGLE_FAN);
+        t.setColorRGBA_F(1, 1, 1, hit ? 0.9F : 0.55F);
+        t.addVertex(0, 0, 0);
+        int points = 8;
+        for (int i = 0; i <= points * 2; i++) {
+            double angle = Math.PI * 2 * i / (points * 2) + time * 0.6;
+            double radius = i % 2 == 0 ? size : size * 0.3;
+            t.setColorRGBA_F(1, 1, 1, 0);
+            t.addVertex(Math.cos(angle) * radius, Math.sin(angle) * radius, 0);
+        }
+        t.draw();
+        GL11.glEnable(GL11.GL_DEPTH_TEST);
+        GL11.glPopMatrix();
+    }
+
+    /** The top of the ground at or below {@code fromY}, or NaN when there is none near. */
+    static double ground(World world, double x, double fromY, double z) {
+        int bx = MathHelper.floor_double(x), bz = MathHelper.floor_double(z), y = MathHelper.floor_double(fromY);
+        for (int i = 0; i <= GROUND_SEARCH && y >= 0; i++, y--) {
+            Block block = world.getBlock(bx, y, bz);
+            if (block.getMaterial()
+                .isLiquid()) return y + 0.88;
+            AxisAlignedBB box = block.getCollisionBoundingBoxFromPool(world, bx, y, bz);
+            if (box == null) continue;
+            // A thin snow layer or carpet collides at its base, but is seen on top
+            block.setBlockBoundsBasedOnState(world, bx, y, bz);
+            double top = Math.max(box.maxY, y + block.getBlockBoundsMaxY());
+            if (top <= fromY + 1.0E-3) return top;
+        }
+        return Double.NaN;
+    }
+
+    private static double lerp(double from, double to, float partial) {
+        return from + (to - from) * partial;
+    }
+
+    private ChannelWorldOverlay() {}
+}

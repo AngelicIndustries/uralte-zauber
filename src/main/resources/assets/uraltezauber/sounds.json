@@ -1810,5 +1810,7 @@
       "minecraft:step/snow3",
       "minecraft:step/snow4"
     ]
-  }
+  },
+  "magic.heartbeat.in": { "category": "master", "sounds": [{ "name": "uraltezauber:magic/heartbeat_in", "stream": false }] },
+  "magic.heartbeat.out": { "category": "master", "sounds": [{ "name": "uraltezauber:magic/heartbeat_out", "stream": false }] }
 }

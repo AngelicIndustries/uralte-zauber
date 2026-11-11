@@ -167,6 +167,7 @@ public class CommonProxy {
             ConfigurationManager.registerConfig(org.fentanylsolutions.uraltezauber.config.ArmourConfig.class);
             ConfigurationManager.registerConfig(WorldgenConfig.class);
             ConfigurationManager.registerConfig(DebugConfig.class);
+            ConfigurationManager.registerConfig(org.fentanylsolutions.uraltezauber.config.MagicConfig.class);
         } catch (ConfigException exception) {
             throw new IllegalStateException("Unable to register Uralte Zauber configuration", exception);
         }
@@ -220,6 +221,8 @@ public class CommonProxy {
             .register(org.fentanylsolutions.uraltezauber.common.spell.ChargeMovement.INSTANCE);
         CompatManager.init();
         MinecraftForge.EVENT_BUS.register(PlayerSpellEventHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(org.fentanylsolutions.uraltezauber.common.magic.MagicEventHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(org.fentanylsolutions.uraltezauber.common.magic.MagicForce.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FrostEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FearEffectHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(MindTrickEffectHandler.INSTANCE);
@@ -259,6 +262,7 @@ public class CommonProxy {
             .register(ArtefactEventHandler.INSTANCE);
         GameTests.register(AmuletGameTests.class);
         GameTests.register(CharmGameTests.class);
+        GameTests.register(org.fentanylsolutions.uraltezauber.gametest.MagicGameTests.class);
         if (cpw.mods.fml.common.Loader.isModLoaded("dimdoors")) {
             GameTests.register(DimDoorsGameTests.class);
             GameTests.register(SpectralWarpDoorGameTests.class);
@@ -284,6 +288,9 @@ public class CommonProxy {
             .register(PlayerSpellEventHandler.INSTANCE);
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
+            .register(org.fentanylsolutions.uraltezauber.common.magic.MagicEventHandler.INSTANCE);
+        cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
             .register(FrozenEntityEventHandler.INSTANCE);
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
@@ -301,6 +308,7 @@ public class CommonProxy {
         event.registerServerCommand(new CommandSpellBook());
         event.registerServerCommand(new CommandSpellScroll());
         event.registerServerCommand(new CommandWand());
+        event.registerServerCommand(new org.fentanylsolutions.uraltezauber.common.command.CommandMagic());
         if (UralteZauber.isDebugMode()) event.registerServerCommand(new CommandDebugHurt());
         if (UralteZauber.areGameTestsEnabled()) event.registerServerCommand(new CommandGameTest());
     }
@@ -439,6 +447,8 @@ public class CommonProxy {
     public void handleStatusMessage(String translationKey) {}
 
     public void handleRiftCores() {}
+
+    public void handleMagicStats(org.fentanylsolutions.uraltezauber.common.network.PacketMagicStats message) {}
 
     public void handleResurrectionStatus(int entityId, int remaining) {}
 

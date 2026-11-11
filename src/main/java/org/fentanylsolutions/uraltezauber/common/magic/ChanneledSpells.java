@@ -1,0 +1,30 @@
+package org.fentanylsolutions.uraltezauber.common.magic;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import net.minecraft.util.ResourceLocation;
+
+import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
+
+/** The spells cast from the caster's own reserve and shaped as they are cast. Every other spell uses wand mana. */
+public final class ChanneledSpells {
+
+    private static final Map<ResourceLocation, ChannelProfile> PROFILES = new HashMap<>();
+
+    static {
+        PROFILES.put(SpellIds.FIREBALL, new FireballChannel());
+        PROFILES.put(SpellIds.FORCEFIELD, new ForcefieldChannel());
+    }
+
+    /** The spell's channel profile, or {@code null} when it is cast from wand mana. */
+    public static ChannelProfile get(ResourceLocation spellId) {
+        return spellId == null ? null : PROFILES.get(spellId);
+    }
+
+    public static boolean isChanneled(ResourceLocation spellId) {
+        return get(spellId) != null;
+    }
+
+    private ChanneledSpells() {}
+}

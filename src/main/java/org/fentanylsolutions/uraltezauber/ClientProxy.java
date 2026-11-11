@@ -442,6 +442,11 @@ public class ClientProxy extends CommonProxy {
         ClientCommandHandler.instance.registerCommand(new CommandWandHelix());
         hideConjuredItemsFromNei();
         WandControls.init();
+        org.fentanylsolutions.uraltezauber.client.input.ChannelControls.init();
+        org.fentanylsolutions.uraltezauber.client.gui.MagicHud.init();
+        org.fentanylsolutions.uraltezauber.client.gui.ChannelIndicator.init();
+        org.fentanylsolutions.uraltezauber.client.gui.MagicDebugOverlay.init();
+        org.fentanylsolutions.uraltezauber.client.render.ChannelWorldOverlay.init();
         WandHud.init();
         ContinuousSpellSounds.init();
         org.fentanylsolutions.uraltezauber.client.audio.TimeBubbleSounds.init();
@@ -587,7 +592,7 @@ public class ClientProxy extends CommonProxy {
             "textures/entity/magic_fireball.png");
         RenderingRegistry.registerEntityRenderingHandler(
             EntityMagicFireball.class,
-            new RenderMagicProjectile(0.7F, fireballTexture));
+            new RenderMagicProjectile(0.7F, fireballTexture, true));
         RenderingRegistry.registerEntityRenderingHandler(
             EntityLargeMagicFireball.class,
             new RenderMagicProjectile(1.5F, fireballTexture));
@@ -1172,6 +1177,15 @@ public class ClientProxy extends CommonProxy {
                     org.fentanylsolutions.uraltezauber.client.particle.MasterSpellEffects.forcefieldImpact(x, y, z);
                     return;
                 }
+                if (SpellEffectIds.FORCEFIELD_SHATTER.equals(effectId)) {
+                    if (entity instanceof org.fentanylsolutions.uraltezauber.common.entity.EntityForcefield field) {
+                        org.fentanylsolutions.uraltezauber.client.render.ForcefieldBreak
+                            .start(field.worldObj, field.posX, field.posY, field.posZ, field.getRadius(), x, y, z);
+                        // The break draws the field from now on
+                        field.setDead();
+                    }
+                    return;
+                }
                 if (SpellIds.BLINK.equals(effectId)) {
                     BlinkEffects.spawnDeparture(Minecraft.getMinecraft().theWorld, entity, x, y, z);
                     return;
@@ -1289,6 +1303,15 @@ public class ClientProxy extends CommonProxy {
                             LeapEffects.spawn(living.worldObj, x, y, z);
                         }
                 }
+            });
+    }
+
+    @Override
+    public void handleMagicStats(org.fentanylsolutions.uraltezauber.common.network.PacketMagicStats message) {
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> {
+                EntityPlayer player = Minecraft.getMinecraft().thePlayer;
+                if (player != null) message.apply(player);
             });
     }
 

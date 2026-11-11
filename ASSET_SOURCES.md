@@ -622,3 +622,30 @@ License: [ZapSplat Standard License](https://www.zapsplat.com/license-type/stand
 | Uralte Zauber path | Original asset | Changes |
 | --- | --- | --- |
 | `sounds/thunderbolt.ogg` | `PM_DSGNMisc_Electrick_Arc_Energy_Impact_Zap_Arc_Light_Saber_Force_25_PMSFX_PLASMCO_4175.mp3`, Plasma Core/PMSFX, © 2025 | Downmixed from stereo 48 kHz MP3 to mono 44.1 kHz Ogg Vorbis; original SHA-256 `4463193349630f6868c651ddb9bf1cfa7619f4306db0403399cddd6bbbf2bbd6`; converted SHA-256 `d055545011bc3271eebe2e2e26dc4cbf155938598d851dd7a7e5f8fafb8ce8db` |
+
+## Luxbound
+
+Source: <https://github.com/JackOfNoneTrades/luxbound> at commit `56e7c6b433943e05e5651f8e075516b9fe9dc37d`
+
+License: LGPL-3.0
+
+| Uralte Zauber path | Upstream path | Changes |
+| --- | --- | --- |
+| `textures/gui/magic_bars.png` | `src/main/resources/assets/luxbound/textures/gui/icons.png` | Path only; the reserve and stamina bars and the mental-health brains; SHA-256 `e5b1deaeffe29c9f473080d0c9348f2ade6a58478b7639e1d949283b3d9ad79f` |
+
+## Original magic HUD icons
+
+`textures/gui/magic_icons.png` holds two 9x9 icons drawn for Uralte Zauber: a flask for the mana reserve and a
+running figure with a lightning bolt for stamina, after line-art references the project owner chose. SHA-256
+`9861425b0d5d080cc3ba9a8a8a02adc1bdd5235d2d4d89428465a6c9ff9567f0`.
+
+## Enhanced Visuals Legacy
+
+Source: <https://github.com/AngelicIndustries/EnhancedVisualsLegacy> at commit `aae454f84f9be0fa157268eb03b00550bda0c5bd`, based on CreativeMD's Enhanced Visuals
+
+License: GPL-3.0
+
+| Uralte Zauber path | Upstream path | Changes |
+| --- | --- | --- |
+| `sounds/magic/heartbeat_in.ogg` | `src/main/resources/assets/sonicvisuals/sounds/heartbeatIn.ogg` | Path only; SHA-256 `ffb7413675c53f6ec48622e3b6a9976b770e9788e567924435a150eebec763cb` |
+| `sounds/magic/heartbeat_out.ogg` | `src/main/resources/assets/sonicvisuals/sounds/heartbeatOut.ogg` | Path only; SHA-256 `ec4ad313e6014b72379b0d6d15cb7a9024d25ea2d503a3488f0f2b76e409dc9c` |

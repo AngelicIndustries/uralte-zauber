@@ -185,6 +185,27 @@ public final class UralteZauberNetwork {
             PacketRiftCores.class,
             NetworkProtocol.RIFT_CORES_PACKET_ID,
             Side.CLIENT);
+        CHANNEL.registerMessage(
+            PacketMagicStats.Handler.class,
+            PacketMagicStats.class,
+            NetworkProtocol.MAGIC_STATS_PACKET_ID,
+            Side.CLIENT);
+        CHANNEL.registerMessage(
+            PacketChannelCast.Handler.class,
+            PacketChannelCast.class,
+            NetworkProtocol.CHANNEL_CAST_PACKET_ID,
+            Side.SERVER);
+    }
+
+    public static void syncMagicStats(EntityPlayerMP player) {
+        org.fentanylsolutions.uraltezauber.common.magic.MagicStats stats = org.fentanylsolutions.uraltezauber.common.magic.MagicStats
+            .get(player);
+        if (stats != null && player.playerNetServerHandler != null) CHANNEL.sendTo(new PacketMagicStats(stats), player);
+    }
+
+    public static void requestChannelCast(CastingHand hand, ResourceLocation spell, int[] steps,
+        org.fentanylsolutions.uraltezauber.common.magic.ChanneledCasting.Action action) {
+        CHANNEL.sendToServer(new PacketChannelCast(hand, spell, steps, action));
     }
 
     public static void sendResurrectionStatus(EntityPlayerMP player, int remaining) {
@@ -359,8 +380,14 @@ public final class UralteZauberNetwork {
     }
 
     public static void sendSpellEntityEffectAt(ResourceLocation effectId, double x, double y, double z, int dimension) {
+        sendSpellEntityEffectAt(effectId, 0, x, y, z, dimension);
+    }
+
+    /** An effect at a point which also concerns an entity, such as a forcefield struck there. */
+    public static void sendSpellEntityEffectAt(ResourceLocation effectId, int entityId, double x, double y, double z,
+        int dimension) {
         CHANNEL.sendToAllAround(
-            new PacketSpellEntityEffect(effectId, 0, x, y, z),
+            new PacketSpellEntityEffect(effectId, entityId, x, y, z),
             new NetworkRegistry.TargetPoint(dimension, x, y, z, 32));
     }
 

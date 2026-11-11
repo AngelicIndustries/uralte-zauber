@@ -1,6 +1,8 @@
 package org.fentanylsolutions.uraltezauber.common.entity;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -10,16 +12,41 @@ import net.minecraft.network.play.server.S12PacketEntityVelocity;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
+import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
+import org.fentanylsolutions.uraltezauber.common.magic.ChanneledSpells;
+import org.fentanylsolutions.uraltezauber.common.magic.ForcefieldChannel;
+import org.fentanylsolutions.uraltezauber.common.magic.MagicChanneling;
+import org.fentanylsolutions.uraltezauber.common.magic.MagicForce;
+import org.fentanylsolutions.uraltezauber.common.magic.MagicStats;
 import org.fentanylsolutions.uraltezauber.common.ownership.SpellOwnership;
 import org.fentanylsolutions.uraltezauber.common.ownership.SpellRelations;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellMovement;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellProtections;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
+import org.fentanylsolutions.uraltezauber.config.MagicConfig;
 
-/** Spherical barrier with server-owned repulsion and exact ray intersections. */
+/**
+ * Spherical barrier with server-owned repulsion and exact ray intersections. A sustained field, raised by a channelled
+ * cast, has no lifetime of its own: its caster pays for it each second and for each blow it stops, it flickers when
+ * their magic is unstable, and it shatters when a blow asks more than they can give.
+ */
 public final class EntityForcefield extends EntityTimedArea {
+
+    private static final int SUSTAINED_LIFETIME = 20 * 60 * 60 * 24 * 365;
+    private static final int UPKEEP_INTERVAL = 20;
+    private static final int FLICKER_TICKS = 10;
+    private static final int FADE_TICKS = 10;
+    private static final double TETHER = 16;
+    private static final byte IMPACT_STATE = 21, FLICKER_STATE = 22, FADE_STATE = 24;
 
     private int wear;
     private int lastImpactTick = -1000;
+    private boolean sustained;
+    private int flickerTicks;
+    /** Projectiles already met, so one that bounces along the shell is only paid for once. */
+    private final Map<Integer, Integer> met = new HashMap<>();
 
     public EntityForcefield(World world) {
         super(world);
@@ -30,6 +57,146 @@ public final class EntityForcefield extends EntityTimedArea {
     protected void resize() {
         setSize((float) (radius * 2), (float) (radius * 2));
         yOffset = (float) radius;
+    }
+
+    /**
+     * Sounds from just above the centre. Minecraft would place them at the entity's base, a radius below: under the
+     * ground for a field around someone's feet, where Sound Physics muffles them to nothing.
+     */
+    @Override
+    public void playSound(String name, float volume, float pitch) {
+        worldObj.playSoundEffect(posX, posY + 1, posZ, name, volume, pitch);
+    }
+
+    /** Raises a field that lasts while its caster sustains it. */
+    public static boolean raiseSustained(SpellCastContext context, double radius) {
+        if (!Double.isFinite(radius) || radius <= 0 || radius > 32 || !context.hasCaster()) return false;
+        World world = context.getWorld();
+        Entity caster = context.requireCaster();
+        EntityForcefield field = new EntityForcefield(world);
+        field.initialize(
+            context.getOwner(),
+            caster.posX,
+            caster.boundingBox.minY,
+            caster.posZ,
+            SUSTAINED_LIFETIME,
+            radius,
+            0,
+            0);
+        field.sustained = true;
+        if (!world.getEntitiesWithinAABB(EntityForcefield.class, field.boundingBox)
+            .isEmpty() || !world.spawnEntityInWorld(field)) return false;
+        world.playSoundAtEntity(caster, "uraltezauber:spell.forcefield", 1, 1);
+        return true;
+    }
+
+    /** The field this player is sustaining, if any. */
+    public static EntityForcefield sustainedBy(net.minecraft.entity.player.EntityPlayer player) {
+        for (Object loaded : player.worldObj.loadedEntityList)
+            if (loaded instanceof EntityForcefield field && field.sustained
+                && !field.isDead
+                && player.getUniqueID()
+                    .equals(field.getSpellOwnerId()))
+                return field;
+        return null;
+    }
+
+    public boolean isSustained() {
+        return sustained;
+    }
+
+    /** Whether the field stops things this tick; a flickering one lets them through. */
+    public boolean isHolding() {
+        return !isDead && flickerTicks <= 0;
+    }
+
+    /** Lets a sustained field go: it fades over half a second and costs nothing more. */
+    public void release() {
+        if (!sustained || isDead) return;
+        sustained = false;
+        fadeOut();
+        worldObj.setEntityState(this, FADE_STATE);
+        playSound("uraltezauber:entity.shield.deflect", 0.6F, 0.7F);
+    }
+
+    private void fadeOut() {
+        shortenLifetime(Math.max(0, (int) remaining(0) - FADE_TICKS));
+    }
+
+    /**
+     * Breaks a sustained field outright, struck from {@code from}. Watchers see it crack from where the blow landed on
+     * it, then burst.
+     */
+    public void shatter(Vec3 from) {
+        if (isDead) return;
+        sustained = false;
+        double dx = from == null ? 0 : from.xCoord - posX, dy = from == null ? 1 : from.yCoord - posY,
+            dz = from == null ? 0 : from.zCoord - posZ, length = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (length < 1.0E-6) {
+            dx = 0;
+            dy = length = 1;
+        }
+        org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork.sendSpellEntityEffectAt(
+            org.fentanylsolutions.uraltezauber.common.spell.SpellEffectIds.FORCEFIELD_SHATTER,
+            getEntityId(),
+            posX + dx / length * radius,
+            posY + dy / length * radius,
+            posZ + dz / length * radius,
+            worldObj.provider.dimensionId);
+        playSound("dig.glass", 1.5F, 1);
+        setDead();
+    }
+
+    /**
+     * Meets a blow from {@code from} with the caster's magic. Returns the share of it they covered; short of all of
+     * it, the field shatters.
+     */
+    public double absorb(double force, String label, Vec3 from) {
+        if (!(getSpellOwnerEntity() instanceof net.minecraft.entity.player.EntityPlayer caster)
+            || !caster.isEntityAlive()) {
+            shatter(from);
+            return 0;
+        }
+        double covered = MagicChanneling.absorb(caster, element(), force, label);
+        if (covered < 1) shatter(from);
+        return covered;
+    }
+
+    private static SpellElement element() {
+        var definition = SpellDataManager.current()
+            .get(SpellIds.FORCEFIELD);
+        return definition == null ? SpellElement.HEALING : definition.getElement();
+    }
+
+    /** Pays the upkeep and rolls for a flicker. Returns false when the field could not be kept up. */
+    private boolean keepUp() {
+        Entity owner = getSpellOwnerEntity();
+        if (!(owner instanceof net.minecraft.entity.player.EntityPlayer caster) || !caster.isEntityAlive()
+            || caster.worldObj != worldObj
+            || caster.getDistanceSq(posX, posY, posZ) > (radius + TETHER) * (radius + TETHER)) {
+            release();
+            return false;
+        }
+        if (!MagicChanneling
+            .upkeep(caster, element(), ForcefieldChannel.upkeep(radius) * UPKEEP_INTERVAL / 20, "forcefield upkeep")) {
+            release();
+            return false;
+        }
+        MagicStats stats = MagicStats.getOrCreate(caster);
+        double chance = stats.instability(
+            ChanneledSpells.get(SpellIds.FORCEFIELD)
+                .instability(),
+            ForcefieldChannel.shaping(radius),
+            element());
+        if (rand.nextDouble() < chance) {
+            flickerTicks = FLICKER_TICKS;
+            worldObj.setEntityState(this, FLICKER_STATE);
+            playSound("uraltezauber:entity.shield.deflect", 0.4F, 1.8F);
+            stats.noteRoll(String.format(java.util.Locale.ROOT, "forcefield flickered (%.3f)", chance));
+        }
+        met.values()
+            .removeIf(tick -> ticksExisted - tick > 40);
+        return true;
     }
 
     public boolean contains(double x, double y, double z) {
@@ -59,7 +226,10 @@ public final class EntityForcefield extends EntityTimedArea {
         super.onUpdate();
         if (worldObj.isRemote && ticksExisted == 1)
             org.fentanylsolutions.uraltezauber.UralteZauber.proxy.playForcefieldAmbient(this);
+        if (flickerTicks > 0) flickerTicks--;
         if (isDead || worldObj.isRemote) return;
+        if (sustained && ticksExisted % UPKEEP_INTERVAL == 0 && !keepUp()) return;
+        if (flickerTicks > 0) return;
         List<Entity> nearby = worldObj.getEntitiesWithinAABBExcludingEntity(this, boundingBox.expand(4, 4, 4));
         for (Entity entity : nearby) {
             if (entity.isDead || entity instanceof EntityXPOrb || entity instanceof EntityMagicConstruct) continue;
@@ -77,6 +247,13 @@ public final class EntityForcefield extends EntityTimedArea {
             boolean living = entity instanceof EntityLivingBase;
             Vec3 impact = intercept(current, next);
             if (living ? distance > radius + entity.width / 2 && impact == null : impact == null) continue;
+            if (sustained && !living && met.put(entity.getEntityId(), ticksExisted) == null) {
+                double covered = absorb(MagicForce.of(entity), "forcefield hit", current);
+                if (covered < 1) {
+                    MagicForce.weaken(entity, 1 - covered);
+                    return;
+                }
+            }
             if (living && getSpellOwnerEntity() instanceof net.minecraft.entity.player.EntityPlayer player
                 && org.fentanylsolutions.uraltezauber.api.artefact.ArtefactAccess
                     .isActive(player, org.fentanylsolutions.uraltezauber.common.item.ModItems.RING_INTERDICTION))
@@ -111,8 +288,9 @@ public final class EntityForcefield extends EntityTimedArea {
                 player.playerNetServerHandler.sendPacket(new S12PacketEntityVelocity(entity));
             if (ticksExisted % 5 == 0) {
                 playSound("uraltezauber:entity.shield.deflect", 0.3F, 1.3F);
-                wearDown();
-                worldObj.setEntityState(this, (byte) 21);
+                if (!sustained) wearDown();
+                else if (living && absorb(MagicConfig.forcePerShove, "forcefield shove", current) < 1) return;
+                worldObj.setEntityState(this, IMPACT_STATE);
                 org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork.sendSpellEntityEffectAt(
                     org.fentanylsolutions.uraltezauber.common.spell.SpellIds.FORCEFIELD,
                     posX + dx / distance * radius,
@@ -160,14 +338,24 @@ public final class EntityForcefield extends EntityTimedArea {
 
     @Override
     public void handleHealthUpdate(byte state) {
-        if (state == 21) {
-            wearDown();
+        if (state == IMPACT_STATE) {
+            if (!sustained) wearDown();
             lastImpactTick = ticksExisted;
+        } else if (state == FLICKER_STATE) flickerTicks = FLICKER_TICKS;
+        else if (state == FADE_STATE) {
+            sustained = false;
+            fadeOut();
         } else super.handleHealthUpdate(state);
     }
 
     public float impactFlash(float partial) {
         return Math.max(0, 1 - (ticksExisted - lastImpactTick + partial) / 12F);
+    }
+
+    /** Visibility while flickering, 1 otherwise. */
+    public float flicker(float partial) {
+        if (flickerTicks <= 0) return 1;
+        return (ticksExisted & 2) == 0 ? 0.15F : 0.55F;
     }
 
     @Override
@@ -180,23 +368,27 @@ public final class EntityForcefield extends EntityTimedArea {
     protected void writeConstructToNBT(net.minecraft.nbt.NBTTagCompound nbt) {
         super.writeConstructToNBT(nbt);
         nbt.setInteger("wear", wear);
+        nbt.setBoolean("sustained", sustained);
     }
 
     @Override
     protected void readConstructFromNBT(net.minecraft.nbt.NBTTagCompound nbt) {
         super.readConstructFromNBT(nbt);
         wear = Math.max(0, nbt.getInteger("wear"));
+        sustained = nbt.getBoolean("sustained");
     }
 
     @Override
     protected void writeConstructSpawnData(io.netty.buffer.ByteBuf buffer) {
         super.writeConstructSpawnData(buffer);
         buffer.writeInt(wear);
+        buffer.writeBoolean(sustained);
     }
 
     @Override
     protected void readConstructSpawnData(io.netty.buffer.ByteBuf buffer) {
         super.readConstructSpawnData(buffer);
         wear = Math.max(0, buffer.readInt());
+        sustained = buffer.readBoolean();
     }
 }

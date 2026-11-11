@@ -18,6 +18,10 @@ public final class SpellEffectIds {
         UralteZauber.MODID,
         "resurrection_ready");
 
+    public static final ResourceLocation FORCEFIELD_SHATTER = new ResourceLocation(
+        UralteZauber.MODID,
+        "forcefield_shatter");
+
     public static final ResourceLocation BLINK_ARRIVAL = new ResourceLocation(UralteZauber.MODID, "blink_arrival");
     public static final ResourceLocation CELESTIAL_SCORCH = new ResourceLocation(
         UralteZauber.MODID,

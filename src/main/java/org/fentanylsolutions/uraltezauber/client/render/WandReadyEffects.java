@@ -83,6 +83,7 @@ public final class WandReadyEffects {
     private static final double READINESS_FADE_OUT_PER_SECOND = 7.5;
     private static final double SPELL_SWITCH_TRANSITION_SECONDS = 0.32;
     private static final double MAX_VISUAL_DELTA_SECONDS = 0.05;
+    private static final java.nio.FloatBuffer CONSTANT_COLOUR = org.lwjgl.BufferUtils.createFloatBuffer(4);
     private static final double DEPTH_WRITE_READINESS_THRESHOLD = 0.18;
     private static final List<Vec3[]> NO_LIGHTNING_FORKS = Collections.emptyList();
     private static final int[] lastGeometryLogTick = { Integer.MIN_VALUE, Integer.MIN_VALUE };
@@ -115,9 +116,14 @@ public final class WandReadyEffects {
             spellState == null ? 0 : spellState.readiness,
             profile.speed(),
             time);
-        ResourceLocation mask = crystalMask(player.getItemIcon(renderedStack, pass));
-        renderEffectFrame(minecraft, transition.outgoing, profile, mask);
-        renderEffectFrame(minecraft, transition.current, profile, mask);
+        IIcon wandIcon = player.getItemIcon(renderedStack, pass);
+        ResourceLocation mask = crystalMask(wandIcon);
+        // A neutral wand's crystal glows in its own colours, and more vividly the further its spell is tuned
+        Crystal crystal = heldStack != null && heldStack.getItem() instanceof WandItem wand
+            && wand.getElement(heldStack) == null ? new Crystal(wandTexture(wandIcon), tuning(player, spellState))
+                : null;
+        renderEffectFrame(minecraft, transition.outgoing, profile, mask, crystal);
+        renderEffectFrame(minecraft, transition.current, profile, mask, crystal);
         if (transition.current != null) {
             logGeometry(player, type, hand, transition.current.spell, profile, transition.current.visual.rotationPhase);
         }
@@ -138,11 +144,12 @@ public final class WandReadyEffects {
             palette,
             profile,
             ReadyVisualFrame.fullyReady(profile, time),
-            crystalMask(icon));
+            crystalMask(icon),
+            null);
     }
 
     private static void renderEffectFrame(Minecraft minecraft, ReadyEffectFrame effect, Profile profile,
-        ResourceLocation crystalMask) {
+        ResourceLocation crystalMask, Crystal crystal) {
         if (effect == null) {
             return;
         }
@@ -152,11 +159,12 @@ public final class WandReadyEffects {
             ReadySpellParticles.palette(effect.spell.getElement()),
             profile,
             effect.visual,
-            crystalMask);
+            crystalMask,
+            crystal);
     }
 
     private static void renderCrystalAura(Minecraft minecraft, SpellDefinition spell, Palette palette, Profile profile,
-        ReadyVisualFrame visual, ResourceLocation crystalMask) {
+        ReadyVisualFrame visual, ResourceLocation crystalMask, Crystal crystal) {
         Matrix4f itemMatrix = currentModelView();
         double itemScale = itemScale(itemMatrix);
         boolean shaderPackActive = ShaderPackCompatibility.isShaderPackActive();
@@ -175,7 +183,9 @@ public final class WandReadyEffects {
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240, 240);
-            if (crystalMask != null) {
+            if (crystal != null)
+                drawNativeCrystal(crystal, crystalMask, visual.effectTime, shaderPackActive, visual.readiness);
+            else if (crystalMask != null) {
                 drawCrystalGlow(crystalMask, palette, visual.effectTime, shaderPackActive, visual.readiness);
             }
 
@@ -380,6 +390,105 @@ public final class WandReadyEffects {
         pulseAlpha *= (float) readiness;
         drawCrystalMaskOnAllFaces(mask, palette.red(), palette.green(), palette.blue(), baseAlpha);
         drawCrystalMaskOnAllFaces(mask, palette.fadeRed(), palette.fadeGreen(), palette.fadeBlue(), pulseAlpha);
+    }
+
+    /**
+     * The crystal in its own colours: deepened towards them, by twice their product with what was drawn, so that it
+     * grows more vivid rather than brighter; and a halo of the same colours around it, wider and stronger the heavier
+     * the tuning.
+     */
+    private static void drawNativeCrystal(Crystal crystal, ResourceLocation crystalMask, double time,
+        boolean shaderPackActive, double readiness) {
+        WandCrystalMaskTexture.Mask colours = WandCrystalMaskTexture.bindColours(crystal.texture, crystalMask);
+        if (colours == null) {
+            return;
+        }
+        float vibrance = (float) ((0.3 + 0.7 * crystal.tuning) * readiness);
+        GL11.glEnable(GL11.GL_ALPHA_TEST);
+        GL11.glAlphaFunc(GL11.GL_GREATER, 0.1F);
+        // Interpolate each texel towards mid grey, which the doubling multiply leaves unchanged
+        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE, GL13.GL_COMBINE);
+        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_COMBINE_RGB, GL13.GL_INTERPOLATE);
+        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_SOURCE0_RGB, GL11.GL_TEXTURE);
+        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_OPERAND0_RGB, GL11.GL_SRC_COLOR);
+        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_SOURCE1_RGB, GL13.GL_CONSTANT);
+        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_OPERAND1_RGB, GL11.GL_SRC_COLOR);
+        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_SOURCE2_RGB, GL13.GL_CONSTANT);
+        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_OPERAND2_RGB, GL11.GL_SRC_ALPHA);
+        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_COMBINE_ALPHA, GL11.GL_REPLACE);
+        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_SOURCE0_ALPHA, GL11.GL_TEXTURE);
+        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_OPERAND0_ALPHA, GL11.GL_SRC_ALPHA);
+        CONSTANT_COLOUR.clear();
+        CONSTANT_COLOUR.put(new float[] { 0.5F, 0.5F, 0.5F, vibrance })
+            .flip();
+        GL11.glTexEnv(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_COLOR, CONSTANT_COLOUR);
+        GL11.glBlendFunc(GL11.GL_DST_COLOR, GL11.GL_SRC_COLOR);
+        drawCrystalMaskOnAllFaces(colours, 1, 1, 1, 1);
+        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE, GL11.GL_MODULATE);
+
+        GL11.glDisable(GL11.GL_ALPHA_TEST);
+        drawHalo(crystal, crystalMask, time, shaderPackActive, readiness);
+    }
+
+    /** A soft bloom of the crystal's colours past its edges: tight and faint untuned, broad and strong when heavy. */
+    private static void drawHalo(Crystal crystal, ResourceLocation crystalMask, double time, boolean shaderPackActive,
+        double readiness) {
+        WandCrystalMaskTexture.Halo halo = WandCrystalMaskTexture.bindHalo(crystal.texture, crystalMask);
+        if (halo == null) {
+            return;
+        }
+        double pulse = 0.5 + 0.5 * Math.sin(time * 3.6), heavy = crystal.tuning * crystal.tuning;
+        float alpha = (float) ((0.12 + 0.55 * heavy + 0.1 * heavy * pulse) * readiness * (shaderPackActive ? 1.6 : 1));
+        double grow = 0.4 + 0.3 * crystal.tuning;
+        double cx = (halo.minX + halo.maxX) / 2, cy = (halo.minY + halo.maxY) / 2,
+            hx = (halo.maxX - halo.minX) / 2 * grow, hy = (halo.maxY - halo.minY) / 2 * grow;
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+        GL11.glColor4f(1, 1, 1, Math.min(1, alpha));
+        Tessellator t = Tessellator.instance;
+        // On both faces of the flat item, just off its surface; the item's own space mirrors the texture
+        for (double z : new double[] { 0.002, -ITEM_THICKNESS - 0.002 }) {
+            t.startDrawingQuads();
+            t.addVertexWithUV(cx - hx, cy - hy, z, 1, 1);
+            t.addVertexWithUV(cx + hx, cy - hy, z, 0, 1);
+            t.addVertexWithUV(cx + hx, cy + hy, z, 0, 0);
+            t.addVertexWithUV(cx - hx, cy + hy, z, 1, 0);
+            t.draw();
+        }
+    }
+
+    /** The texture a wand's icon was stitched from. */
+    private static ResourceLocation wandTexture(IIcon icon) {
+        if (icon == null) return null;
+        String name = icon.getIconName();
+        int separator = name.indexOf(':');
+        String domain = separator < 0 ? "minecraft" : name.substring(0, separator);
+        return new ResourceLocation(domain, "textures/items/" + name.substring(separator + 1) + ".png");
+    }
+
+    /** How far the shown channelled spell's shape is pushed past its defaults, 0 for any other spell. */
+    private static double tuning(EntityPlayer player, ReadySpellState state) {
+        if (state == null) return 0;
+        ResourceLocation spell = state.spell.getId();
+        org.fentanylsolutions.uraltezauber.common.magic.ChannelProfile profile = org.fentanylsolutions.uraltezauber.common.magic.ChanneledSpells
+            .get(spell);
+        if (profile == null) return 0;
+        if (spell.equals(org.fentanylsolutions.uraltezauber.client.input.ChannelControls.spell()))
+            return profile.shaping(org.fentanylsolutions.uraltezauber.client.input.ChannelControls.shape());
+        org.fentanylsolutions.uraltezauber.common.magic.MagicStats stats = org.fentanylsolutions.uraltezauber.common.magic.MagicStats
+            .get(player);
+        return stats == null ? 0 : profile.shaping(stats.shapeOf(spell));
+    }
+
+    /** A neutral wand's crystal, and how far its spell is tuned. */
+    private static final class Crystal {
+
+        private final ResourceLocation texture;
+        private final double tuning;
+
+        private Crystal(ResourceLocation texture, double tuning) {
+            this.texture = texture;
+            this.tuning = tuning;
+        }
     }
 
     private static void drawCrystalMaskOnAllFaces(WandCrystalMaskTexture.Mask mask, float red, float green, float blue,
@@ -1223,6 +1332,10 @@ public final class WandReadyEffects {
         }
         SpellDefinition definition = SpellDataManager.current()
             .get(spellId);
+        if (definition != null && SpellCastSource.WAND.isEnabledFor(definition)
+            && org.fentanylsolutions.uraltezauber.common.magic.ChanneledSpells.isChanneled(spellId)) {
+            return new ReadySpellState(definition, channeledReadiness(player, stack, slotCount, selectedSlot, spellId));
+        }
         if (definition == null || !SpellCastSource.WAND.isEnabledFor(definition)
             || definition.getTier()
                 .ordinal()
@@ -1253,6 +1366,22 @@ public final class WandReadyEffects {
         int cost = resolved.getManaCost();
         double manaReadiness = cost <= 0 ? 1 : clamp01((double) WandData.getMana(stack, capacity) / cost);
         return new ReadySpellState(definition, Math.min(cooldownReadiness, manaReadiness));
+    }
+
+    /**
+     * A channelled spell draws on its caster, not the wand: it is ready whenever its cooldown has passed. Its effect
+     * is calm at the tap defaults and grows, with more and longer trails, the further the spell is tuned.
+     */
+    private static double channeledReadiness(EntityPlayer player, ItemStack stack, int slotCount, int selectedSlot,
+        ResourceLocation spellId) {
+        int remaining = WandData.getCooldown(stack, slotCount, selectedSlot);
+        int maximum = WandData.getMaximumCooldown(stack, slotCount, selectedSlot);
+        double cooldown = remaining <= 0 || player.capabilities.isCreativeMode ? 1
+            : maximum <= 0 ? 0 : clamp01(1 - (double) remaining / maximum);
+        SpellDefinition definition = SpellDataManager.current()
+            .get(spellId);
+        double tuning = definition == null ? 0 : tuning(player, new ReadySpellState(definition, 1));
+        return cooldown * (0.6 + 0.4 * tuning);
     }
 
     private static final class ReadySpellState {
