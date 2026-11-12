@@ -39,6 +39,7 @@ Optional [Backhand 1.7.0+](https://github.com/GTNewHorizons/Backhand) [![curse](
 * The [GTNewHorizons](https://github.com/GTNewHorizons) community and build tooling
 * Thunderbolt sound: Plasma Core/PMSFX via [ZapSplat](https://www.zapsplat.com)
   ([Standard License](https://www.zapsplat.com/license-type/standard-license/))
+* Spirit wolf texture: [anatevka](https://anatevka-xd.github.io/art/)
 
 Uralte Zauber is an unofficial project and is not affiliated with or endorsed by
 Electroblob or the Wizardry Redux team.
