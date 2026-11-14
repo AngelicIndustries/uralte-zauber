@@ -31,7 +31,8 @@ import cpw.mods.fml.common.gameevent.TickEvent;
  * The reserve and stamina bars, each with its icon, and the mental-health brains above the hunger row (above
  * Luxbound's, when it is there). While a channelled spell is shown, the bars pulse over what casting it would take.
  * With the debug overlay on, each shows its numbers, which a right click with chat open offers to fill. And the
- * strain a tiring body is felt as: a red edge to the screen, and a heartbeat that quickens as stamina runs out.
+ * strain a tiring body is felt as: a red edge to the screen that flashes with every beat, partly staying once the
+ * player is badly tired, and a heartbeat heard as stamina runs out.
  */
 public final class MagicHud extends Gui {
 
@@ -40,7 +41,6 @@ public final class MagicHud extends Gui {
     private static final ResourceLocation BARS = new ResourceLocation(
         UralteZauber.MODID,
         "textures/gui/magic_bars.png");
-    private static final ResourceLocation VIGNETTE = new ResourceLocation("textures/misc/vignette.png");
     private static final ResourceLocation HEARTBEAT_IN = new ResourceLocation(UralteZauber.MODID, "magic.heartbeat.in");
     private static final ResourceLocation HEARTBEAT_OUT = new ResourceLocation(
         UralteZauber.MODID,
@@ -56,13 +56,17 @@ public final class MagicHud extends Gui {
     private static final long SLOW_DROP_FLASH = 600, BRUTAL_DROP_FLASH = 1200;
     /** Below these shares of stamina, the edge of the screen reddens, then the heart is heard. */
     private static final double RED_BELOW = 0.4, HEARTBEAT_BELOW = 0.25;
-    private static final int PULSE_TICKS = 8;
+    /** How long each beat's flash takes to fade, as Enhanced Visuals' heartbeat does. */
+    private static final int PULSE_TICKS = 12;
+    /** From this far into exhaustion, part of the overlay stays, under the flashes. */
+    private static final double STEADY_FROM = 0.35;
 
     private final Random random = new Random();
     private double lastMental = -1, previousMental = -1;
     private long flashUntil;
     private boolean brutalDrop;
     private int beatCountdown, outCountdown, pulse;
+    private float pulsePeak;
     private double lastStamina = -1;
     /** Where the debug numbers were drawn this frame, for the fill menu. */
     private final java.util.List<Number> numbers = new java.util.ArrayList<>();
@@ -84,33 +88,57 @@ public final class MagicHud extends Gui {
         Minecraft minecraft = Minecraft.getMinecraft();
         MagicStats stats = minecraft.thePlayer == null ? null : MagicStats.get(minecraft.thePlayer);
         if (stats == null || stats.getMaxStamina() <= 0) return;
-        double share = stats.getStamina() / stats.getMaxStamina();
-        double red = Math.max(0, Math.min(1, (RED_BELOW - share) / RED_BELOW)) + pulse / (double) PULSE_TICKS * 0.35;
-        if (red > 0.01) drawRedEdge(event.resolution, (float) Math.min(1, red));
+        double depth = Math.max(0, Math.min(1, (RED_BELOW - stats.getStamina() / stats.getMaxStamina()) / RED_BELOW));
+        // Two vignettes: a tight one that stays from mid exhaustion on, and a broader one that flashes with each
+        // beat, fading as Enhanced Visuals' heartbeat does
+        double steady = Math.max(0, (depth - STEADY_FROM) / (1 - STEADY_FROM)) * 0.6;
+        double flash = pulsePeak * Math.max(0, pulse - event.partialTicks) / PULSE_TICKS;
+        if (steady > 0.005) drawVignette(event.resolution, 0.8, 1.42, (float) steady);
+        if (flash > 0.005) drawVignette(event.resolution, 0.35, 1.3, (float) flash);
     }
 
-    /** Vanilla's vignette, with green and blue taken from the edges instead of all light: a red rim. */
-    private static void drawRedEdge(ScaledResolution resolution, float strength) {
-        Minecraft.getMinecraft()
-            .getTextureManager()
-            .bindTexture(VIGNETTE);
+    private static final int VIGNETTE_COLUMNS = 32, VIGNETTE_ROWS = 18;
+
+    /**
+     * A red vignette, clear within {@code inner} of the screen's centre and deepening to {@code alpha} at
+     * {@code outer}, both measured as a share of the half-width and half-height; the corners lie at about 1.41.
+     */
+    private static void drawVignette(ScaledResolution resolution, double inner, double outer, float alpha) {
+        int width = resolution.getScaledWidth(), height = resolution.getScaledHeight();
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
         GL11.glDisable(GL11.GL_DEPTH_TEST);
         GL11.glDepthMask(false);
+        GL11.glDisable(GL11.GL_ALPHA_TEST);
+        GL11.glDisable(GL11.GL_CULL_FACE);
         GL11.glEnable(GL11.GL_BLEND);
-        OpenGlHelper.glBlendFunc(GL11.GL_ZERO, GL11.GL_ONE_MINUS_SRC_COLOR, GL11.GL_ONE, GL11.GL_ZERO);
-        GL11.glColor4f(strength * 0.25F, strength, strength, 1);
-        int width = resolution.getScaledWidth(), height = resolution.getScaledHeight();
+        OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
+        GL11.glShadeModel(GL11.GL_SMOOTH);
         Tessellator t = Tessellator.instance;
         t.startDrawingQuads();
-        t.addVertexWithUV(0, height, -90, 0, 1);
-        t.addVertexWithUV(width, height, -90, 1, 1);
-        t.addVertexWithUV(width, 0, -90, 1, 0);
-        t.addVertexWithUV(0, 0, -90, 0, 0);
+        for (int row = 0; row < VIGNETTE_ROWS; row++) for (int column = 0; column < VIGNETTE_COLUMNS; column++) {
+            vignetteVertex(t, column, row, width, height, inner, outer, alpha);
+            vignetteVertex(t, column, row + 1, width, height, inner, outer, alpha);
+            vignetteVertex(t, column + 1, row + 1, width, height, inner, outer, alpha);
+            vignetteVertex(t, column + 1, row, width, height, inner, outer, alpha);
+        }
         t.draw();
+        GL11.glShadeModel(GL11.GL_FLAT);
         GL11.glDepthMask(true);
         GL11.glEnable(GL11.GL_DEPTH_TEST);
+        GL11.glEnable(GL11.GL_ALPHA_TEST);
+        GL11.glEnable(GL11.GL_CULL_FACE);
+        GL11.glEnable(GL11.GL_TEXTURE_2D);
         GL11.glColor4f(1, 1, 1, 1);
-        OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
+    }
+
+    private static void vignetteVertex(Tessellator t, int column, int row, int width, int height, double inner,
+        double outer, float alpha) {
+        double u = (double) column / VIGNETTE_COLUMNS, v = (double) row / VIGNETTE_ROWS;
+        double x = u * 2 - 1, y = v * 2 - 1, distance = Math.sqrt(x * x + y * y);
+        double k = Math.max(0, Math.min(1, (distance - inner) / (outer - inner)));
+        // Smoothstep, so the edge of the clear centre does not show
+        t.setColorRGBA_F(0.7F, 0.03F, 0.02F, (float) (alpha * k * k * (3 - 2 * k)));
+        t.addVertex(u * width, v * height, -90);
     }
 
     @SubscribeEvent
@@ -332,7 +360,10 @@ public final class MagicHud extends Gui {
         return Math.max(0, Math.min(max, value));
     }
 
-    /** The heart is heard below a quarter of stamina, beating faster and louder the closer it comes to nothing. */
+    /**
+     * The heart beats below 40% of stamina, flashing the red edge, and is heard below a quarter, beating faster and
+     * louder the closer it comes to nothing.
+     */
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
@@ -348,17 +379,22 @@ public final class MagicHud extends Gui {
         // Health starting to pay is felt as one hard beat at once
         if (lastStamina > 0 && stats.getStamina() <= 0) beatCountdown = 1;
         lastStamina = stats.getStamina();
-        float urgency = (float) Math.max(0, Math.min(1, 1 - share / HEARTBEAT_BELOW));
+        // The edge flashes on every beat while it shows; the heart is only heard the closer it gets to nothing
+        float tired = (float) Math.max(0, Math.min(1, 1 - share / RED_BELOW)),
+            urgency = (float) Math.max(0, Math.min(1, 1 - share / HEARTBEAT_BELOW));
         if (outCountdown > 0 && --outCountdown == 0) play(minecraft, HEARTBEAT_OUT, 0.35F + 0.5F * urgency);
-        if (share >= HEARTBEAT_BELOW && beatCountdown <= 1) {
+        if (share >= RED_BELOW && beatCountdown <= 1) {
             beatCountdown = 0;
             return;
         }
         if (beatCountdown > 0 && --beatCountdown > 0) return;
-        play(minecraft, HEARTBEAT_IN, 0.45F + 0.55F * urgency);
-        outCountdown = 5;
+        if (share < HEARTBEAT_BELOW) {
+            play(minecraft, HEARTBEAT_IN, 0.45F + 0.55F * urgency);
+            outCountdown = 5;
+        }
         pulse = PULSE_TICKS;
-        beatCountdown = Math.round(30 - 16 * urgency);
+        pulsePeak = 0.35F + 0.5F * tired;
+        beatCountdown = Math.round(34 - 20 * tired);
     }
 
     private static void play(Minecraft minecraft, ResourceLocation sound, float volume) {
