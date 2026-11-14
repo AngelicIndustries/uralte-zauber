@@ -72,11 +72,23 @@ public class WandSpellBindingTest {
     }
 
     @Test
-    public void incompatibleLaterBookDoesNotBlockCompatibleSlots() {
+    public void aHigherTierSpellBindsToAnyWand() {
         ItemStack wand = wand();
 
         WandBindingResult result = WandSpellBinding
             .apply(wand, Arrays.asList(book(NOVICE), book(APPRENTICE), null), snapshot());
+
+        assertEquals(Status.SUCCESS, result.getStatus());
+        assertEquals(2, result.getChangedSlots());
+        assertEquals(Arrays.asList(NOVICE, APPRENTICE, WandData.EMPTY_SPELL), WandData.getSpells(wand, SLOT_COUNT));
+    }
+
+    @Test
+    public void incompatibleLaterBookDoesNotBlockCompatibleSlots() {
+        ItemStack wand = wand();
+
+        WandBindingResult result = WandSpellBinding
+            .apply(wand, Arrays.asList(book(NOVICE), book(WAND_DISABLED), null), snapshot());
 
         assertEquals(Status.SUCCESS, result.getStatus());
         assertEquals(1, result.getChangedSlots());
@@ -111,7 +123,7 @@ public class WandSpellBindingTest {
         ItemStack wand = wand();
 
         WandBindingResult result = WandSpellBinding
-            .apply(wand, Arrays.asList(book(APPRENTICE), book(UNKNOWN), null), snapshot());
+            .apply(wand, Arrays.asList(book(WAND_DISABLED), book(UNKNOWN), null), snapshot());
 
         assertEquals(Status.NO_CHANGES, result.getStatus());
         assertNull(wand.getTagCompound());

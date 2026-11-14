@@ -13,6 +13,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastResult;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
+import org.fentanylsolutions.uraltezauber.common.command.CommandMagic;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityForcefield;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
@@ -22,7 +23,9 @@ import org.fentanylsolutions.uraltezauber.common.magic.ChanneledCasting;
 import org.fentanylsolutions.uraltezauber.common.magic.ChanneledSpells;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicDraw;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicEnvironment;
+import org.fentanylsolutions.uraltezauber.common.magic.MagicStage;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicStats;
+import org.fentanylsolutions.uraltezauber.common.magic.WandShapes;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 import org.fentanylsolutions.uraltezauber.config.MagicConfig;
@@ -32,16 +35,24 @@ public final class MagicGameTests {
 
     private MagicGameTests() {}
 
-    @GameTest(description = "A tapped Fireball is paid from the caster's reserve, not the wand")
+    @GameTest(description = "An untuned wand taps Fireball at the caster's sweet spot, paid from their reserve")
     public static void tapCastsFromTheReserve(TestContext t) {
-        TestPlayer mage = mage(t, "Tap", 0, 0, SpellIds.FIREBALL);
+        TestPlayer mage = apprentice(t, "Tap", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
         ChannelProfile fireball = ChanneledSpells.get(SpellIds.FIREBALL);
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                MagicDraw.Result expected = stats.preview(SpellElement.FIRE, fireball.baseCost(fireball.defaults()));
-                t.checkNear(10, expected.need(), "a tap's cost");
+                // The strongest Fireball within an apprentice's outflow of 30: 11 damage for 29 mana
+                int[] sweetSpot = WandShapes.of(
+                    mage.entity(),
+                    mage.entity()
+                        .getHeldItem(),
+                    SpellIds.FIREBALL);
+                t.check(java.util.Arrays.equals(new int[] { 6, 0 }, sweetSpot), "the sweet spot");
+                MagicDraw.Result expected = stats.preview(fireball, sweetSpot, SpellElement.FIRE);
+                t.checkNear(29.15, expected.need(), "the sweet spot's cost");
+                t.check(expected.load() <= 1, "the sweet spot does not overdraw");
                 tap(t, mage);
                 t.checkNear(100 - expected.covered(), stats.getReserve(), "reserve after a tap");
                 t.checkNear(100 - expected.staminaDrain(), stats.getStamina(), "stamina after a tap");
@@ -51,52 +62,293 @@ public final class MagicGameTests {
     }
 
     @GameTest(
-        description = "A Fireball charged to full power overdraws a novice: past the reserve and stamina, health pays")
-    public static void fullPowerOverdrawsIntoHealth(TestContext t) {
-        TestPlayer mage = mage(t, "Overdraw", 0, 0, SpellIds.FIREBALL);
+        description = "A Fireball pushed far past an apprentice's outflow tires them out, and health pays the rest")
+    public static void pushingPastTheOutflowOverdrawsIntoHealth(TestContext t) {
+        TestPlayer mage = apprentice(t, "Overdraw", SpellIds.FIREBALL, ModItems.ADVANCED_WAND);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                launch(t, mage, SpellIds.FIREBALL, 10, 1);
-                // 50 mana against 30 throughput: 30 covered at the very edge, 20 overdrawn
-                t.checkNear(70, stats.getReserve(), "reserve after the full draw");
-                t.checkNear(0, stats.getStamina(), "stamina after the full draw");
-                t.check(mage.health() < 20, "health should pay what stamina could not, has " + mage.health());
+                // 88 mana in one tick against an outflow of 30: 135 stamina, 35 more than there is
+                launch(t, mage, SpellIds.FIREBALL, 17, 0);
+                t.checkNear(100 - 87.58, stats.getReserve(), "reserve after the push");
+                t.checkNear(0, stats.getStamina(), "stamina after the push");
+                t.checkNear(20 - 7.03, mage.health(), "health pays what stamina could not");
+            })
+            .succeed();
+    }
+
+    @GameTest(
+        description = "There is no ceiling on overdrawing: an apprentice pouring everything into one Fireball dies")
+    public static void aDesperateMageCanKillThemselves(TestContext t) {
+        TestPlayer mage = apprentice(t, "Desperate", SpellIds.FIREBALL, ModItems.MASTER_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                stats.setCapacity(1000);
+                stats.setReserve(1000);
+                launch(t, mage, SpellIds.FIREBALL, 28, 0);
+            })
+            .then(
+                () -> t.check(
+                    !mage.entity()
+                        .isEntityAlive(),
+                    "263 mana in one tick through an outflow of 30 should kill"))
+            .succeed();
+    }
+
+    @GameTest(description = "Mana only comes from the reserve: a cast it cannot cover draws nothing and hurts no one")
+    public static void aCastBeyondTheReserveDrawsNothing(TestContext t) {
+        TestPlayer mage = apprentice(t, "Empty", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                stats.setReserve(10);
+                SpellCastResult result = ChanneledCasting.request(
+                    mage.entity(),
+                    CastingHand.MAIN_HAND,
+                    SpellIds.FIREBALL,
+                    WandShapes.of(
+                        mage.entity(),
+                        mage.entity()
+                            .getHeldItem(),
+                        SpellIds.FIREBALL),
+                    ChanneledCasting.Action.TAP);
+                t.check(
+                    result == SpellCastResult.INSUFFICIENT_RESERVE,
+                    "16 mana from 10 should not cast, got " + result);
+                t.checkNear(10, stats.getReserve(), "nothing is drawn");
+                t.checkNear(100, stats.getStamina(), "stamina does not stand in for mana");
+                t.checkNear(20, mage.health(), "nor does health");
+                t.check(fireballs(t, mage).isEmpty(), "nothing should be cast");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "A little more than the wand carries chokes it: the mana is lost and nothing is cast")
+    public static void aWandChokesOnALittleTooMuch(TestContext t) {
+        TestPlayer mage = apprentice(t, "Choke", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                stats.setOutflow(1000);
+                // 43 mana in one tick; an apprentice wand lets 40 through
+                t.check(request(mage, 10, 0) == SpellCastResult.WAND_OUTFLOW_EXCEEDED, "the wand should choke");
+                t.checkNear(100 - 43.49, stats.getReserve(), "the mana pushed into the wand is lost");
+                t.check(fireballs(t, mage).isEmpty(), "nothing should be cast");
+                t.check(
+                    !mage.entity()
+                        .isBurning(),
+                    "a wand only a little overloaded should not burn");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Far more than the wand carries makes it combust, setting its wielder alight")
+    public static void aWandCombustsUnderFarTooMuch(TestContext t) {
+        TestPlayer mage = apprentice(t, "Combust", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                stats.setOutflow(1000);
+                // 65 mana in one tick, more than half again an apprentice wand's 40
+                t.check(request(mage, 14, 0) == SpellCastResult.WAND_OUTFLOW_EXCEEDED, "the wand should give way");
+                t.checkNear(100 - 64.88, stats.getReserve(), "the mana pushed into the wand is lost");
+                t.check(fireballs(t, mage).isEmpty(), "nothing should be cast");
                 t.check(
                     mage.entity()
-                        .isEntityAlive(),
-                    "a single full fireball should not kill a healthy novice");
+                        .isBurning(),
+                    "the combusting wand should set its wielder alight");
+                t.check(
+                    mage.entity()
+                        .getHeldItem() == null,
+                    "the combusting wand should be destroyed");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "A higher-tier spell bound to a lower wand casts while the wand carries it")
+    public static void aHigherSpellCastsFromALowerWand(TestContext t) {
+        TestPlayer mage = apprentice(t, "Lower", SpellIds.FIREBALL, ModItems.NOVICE_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                // A novice wand lets 12 through: an affine apprentice's sweet spot through it costs 11.9
+                stats.setAffinity(SpellElement.FIRE, 2);
+                tap(t, mage);
+                t.checkNear(100 - 11.93, stats.getReserve(), "the apprentice spell is cast through the novice wand");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "A preset makes the player a mage of that stage, with a full reserve")
+    public static void aPresetSetsAStage(TestContext t) {
+        TestPlayer mage = mage(t, "Preset", 0, 0, SpellIds.FIREBALL);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                new CommandMagic().processCommand(mage.entity(), new String[] { "preset", "advanced" });
+                t.check(MagicStage.ADVANCED.matches(stats), "the player should be an advanced mage");
+                t.checkNear(800, stats.getReserve(), "an advanced mage's full reserve");
+                t.checkNear(80, stats.getOutflow(), "an advanced mage's outflow");
+                // The editor may only set, fill and pick presets
+                CommandMagic.runForEditor(mage.entity(), new String[] { "reset" });
+                t.check(MagicStage.ADVANCED.matches(stats), "the editor must not reset");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "A novice cannot channel even the weakest Fireball, an apprentice spell; affinity helps")
+    public static void aSpellBeyondTheOutflowCannotForm(TestContext t) {
+        TestPlayer mage = mage(t, "Weak", 0, 0, SpellIds.FIREBALL);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                SpellCastResult result = ChanneledCasting.request(
+                    mage.entity(),
+                    CastingHand.MAIN_HAND,
+                    SpellIds.FIREBALL,
+                    WandShapes.of(
+                        mage.entity(),
+                        mage.entity()
+                            .getHeldItem(),
+                        SpellIds.FIREBALL),
+                    ChanneledCasting.Action.TAP);
+                t.check(result == SpellCastResult.INSUFFICIENT_OUTFLOW, "the fireball should not form, got " + result);
+                t.checkNear(100, stats.getReserve(), "nothing is drawn");
+                t.checkNear(100, stats.getStamina(), "nothing tires");
+                // With twice the affinity, the weakest fireball needs only 8 mana, within a novice's 10; their sweet
+                // spot, 9.8
+                stats.setAffinity(SpellElement.FIRE, 2);
+                tap(t, mage);
+                t.checkNear(100 - 9.77, stats.getReserve(), "an affine novice casts it");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "An element's flow widens the outflow for its spells: the same push hardly tires")
+    public static void elementalFlowWidensTheOutflow(TestContext t) {
+        TestPlayer mage = mage(t, "Flow", 0, 0, SpellIds.FIREBALL);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                // A novice's fire outflow of 30 forms the Fireball, and channels 26 mana of it without overdrawing
+                stats.setFlow(SpellElement.FIRE, 3);
+                launch(t, mage, SpellIds.FIREBALL, 5, 0);
+                t.checkNear(100 - 26.38, stats.getReserve(), "the mana is drawn");
+                t.checkNear(100 - 14.79, stats.getStamina(), "within the outflow, a fair toll");
+                t.checkNear(20, mage.health(), "health is untouched");
             })
             .succeed();
     }
 
     @GameTest(timeout = 100, description = "A charged Fireball flies as charged, and a tap then casts the same shape")
     public static void aTapCastsTheLastShape(TestContext t) {
-        TestPlayer mage = mage(t, "Shape", 0, 0, SpellIds.FIREBALL);
+        TestPlayer mage = apprentice(t, "Shape", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
         t.sequence()
             .waitTicks(2)
             .then(() -> {
                 // Plenty to draw on, so the casts are only about the shape
-                stats.setThroughput(1000);
+                stats.setOutflow(1000);
                 stats.setCapacity(1000);
                 stats.setReserve(1000);
-                launch(t, mage, SpellIds.FIREBALL, 10, 5);
-                t.checkNear(1000 - 62, stats.getReserve(), "full power and reach cost 62");
+                // Tuning leaves its shape on the wand step by step, then casts it
+                ChanneledCasting.request(
+                    mage.entity(),
+                    CastingHand.MAIN_HAND,
+                    SpellIds.FIREBALL,
+                    new int[] { 5, 4 },
+                    ChanneledCasting.Action.REMEMBER);
+                launch(t, mage, SpellIds.FIREBALL, 5, 4);
+                t.checkNear(1000 - 34.38, stats.getReserve(), "10 damage over 60 blocks costs 34");
                 List<EntityMagicFireball> fireballs = fireballs(t, mage);
                 t.check(fireballs.size() == 1, "one fireball should fly, found " + fireballs.size());
                 if (!fireballs.isEmpty()) t.checkNear(
-                    15,
+                    10,
                     fireballs.get(0)
                         .getSpellDamage(),
-                    "a full fireball's damage");
+                    "the fireball's damage");
                 t.check(
-                    java.util.Arrays.equals(new int[] { 10, 5 }, stats.shapeOf(SpellIds.FIREBALL)),
+                    java.util.Arrays.equals(
+                        new int[] { 5, 4 },
+                        WandShapes.of(
+                            mage.entity(),
+                            mage.entity()
+                                .getHeldItem(),
+                            SpellIds.FIREBALL)),
                     "the shape should be remembered");
                 clearCooldown(mage);
                 tap(t, mage);
-                t.checkNear(1000 - 124, stats.getReserve(), "a tap casts the remembered shape again");
+                t.checkNear(1000 - 2 * 34.38, stats.getReserve(), "a tap casts the remembered shape again");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Resetting a wand's tuning returns it to its wielder's sweet spot, which grows with them")
+    public static void resettingFollowsTheSweetSpot(TestContext t) {
+        TestPlayer mage = apprentice(t, "Reset", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                ItemStack wand = mage.entity()
+                    .getHeldItem();
+                for (ChanneledCasting.Action action : new ChanneledCasting.Action[] { ChanneledCasting.Action.REMEMBER,
+                    ChanneledCasting.Action.RESET })
+                    ChanneledCasting
+                        .request(mage.entity(), CastingHand.MAIN_HAND, SpellIds.FIREBALL, new int[] { 3, 1 }, action);
+                t.check(
+                    java.util.Arrays.equals(new int[] { 6, 0 }, WandShapes.of(mage.entity(), wand, SpellIds.FIREBALL)),
+                    "back at an apprentice's sweet spot");
+                // A stronger mage, but an apprentice wand: the wand's 40 a tick now limits the sweet spot
+                stats.setOutflow(80);
+                t.check(
+                    java.util.Arrays.equals(new int[] { 9, 0 }, WandShapes.of(mage.entity(), wand, SpellIds.FIREBALL)),
+                    "the sweet spot grows, up to what the wand carries");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Each wand keeps its own tuning of a spell")
+    public static void eachWandKeepsItsOwnTuning(TestContext t) {
+        TestPlayer mage = apprentice(t, "Two", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                ItemStack first = mage.entity()
+                    .getHeldItem(), second = first.copy();
+                ChanneledCasting.request(
+                    mage.entity(),
+                    CastingHand.MAIN_HAND,
+                    SpellIds.FIREBALL,
+                    new int[] { 3, 1 },
+                    ChanneledCasting.Action.REMEMBER);
+                t.check(
+                    java.util.Arrays.equals(new int[] { 3, 1 }, WandShapes.of(mage.entity(), first, SpellIds.FIREBALL)),
+                    "the tuned wand keeps its tuning");
+                mage.entity().inventory.setInventorySlotContents(mage.entity().inventory.currentItem, second);
+                ChanneledCasting.request(
+                    mage.entity(),
+                    CastingHand.MAIN_HAND,
+                    SpellIds.FIREBALL,
+                    new int[] { 0, 2 },
+                    ChanneledCasting.Action.REMEMBER);
+                t.check(
+                    java.util.Arrays.equals(new int[] { 3, 1 }, WandShapes.of(mage.entity(), first, SpellIds.FIREBALL)),
+                    "tuning another wand leaves the first as it was");
+                t.check(
+                    java.util.Arrays
+                        .equals(new int[] { 0, 2 }, WandShapes.of(mage.entity(), second, SpellIds.FIREBALL)),
+                    "the other wand has its own tuning");
             })
             .succeed();
     }
@@ -117,39 +369,47 @@ public final class MagicGameTests {
                 t.check(result.isSuccess(), "remembering should succeed, got " + result);
                 t.checkNear(100, stats.getReserve(), "remembering costs nothing");
                 t.check(
-                    java.util.Arrays.equals(new int[] { 4, 2 }, stats.shapeOf(SpellIds.FIREBALL)),
+                    java.util.Arrays.equals(
+                        new int[] { 4, 2 },
+                        WandShapes.of(
+                            mage.entity(),
+                            mage.entity()
+                                .getHeldItem(),
+                            SpellIds.FIREBALL)),
                     "the tuning is kept");
                 t.check(fireballs(t, mage).isEmpty(), "nothing should be cast");
             })
             .succeed();
     }
 
-    @GameTest(description = "Any other way of casting from the wand taps the shape last cast")
+    @GameTest(description = "Any other way of casting from the wand casts its tuning")
     public static void otherCastsTapTheLastShape(TestContext t) {
-        TestPlayer mage = mage(t, "Remember", 0, 0, SpellIds.FIREBALL);
+        TestPlayer mage = apprentice(t, "Remember", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
         ChannelProfile fireball = ChanneledSpells.get(SpellIds.FIREBALL);
-        double cost = fireball.baseCost(new int[] { 4, 2 });
+        double cost = fireball.baseCost(new int[] { 2, 1 });
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                launch(t, mage, SpellIds.FIREBALL, 4, 2);
-                t.checkNear(100 - cost, stats.getReserve(), "the launch's cost");
-                clearCooldown(mage);
-                stats.setReserve(100);
+                ChanneledCasting.request(
+                    mage.entity(),
+                    CastingHand.MAIN_HAND,
+                    SpellIds.FIREBALL,
+                    new int[] { 2, 1 },
+                    ChanneledCasting.Action.REMEMBER);
                 SpellCastResult tapped = SpellCasting.beginHeldWandCast(
                     mage.entity(),
                     mage.entity()
                         .getHeldItem());
                 t.check(tapped.isSuccess(), "a held-wand cast should tap, got " + tapped);
-                t.checkNear(100 - cost, stats.getReserve(), "the tap casts the same shape");
+                t.checkNear(100 - cost, stats.getReserve(), "the cast uses the wand's tuning");
             })
             .succeed();
     }
 
     @GameTest(timeout = 120, description = "A forcefield turns an arrow it can pay for, from its caster's reserve")
     public static void forcefieldStopsWhatItCanPayFor(TestContext t) {
-        TestPlayer mage = mage(t, "Field", 0, 0, SpellIds.FORCEFIELD);
+        TestPlayer mage = adept(t, "Field");
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
         double[] afterRaising = new double[1];
         EntityForcefield[] field = new EntityForcefield[1];
@@ -160,12 +420,14 @@ public final class MagicGameTests {
                 field[0] = t.track(EntityForcefield.sustainedBy(mage.entity()));
                 t.check(field[0] != null, "a tap should raise a sustained field");
                 afterRaising[0] = stats.getReserve();
-                t.checkNear(100 - 24, afterRaising[0], "raising a radius 3 field costs 24");
+                t.checkNear(300 - 55, afterRaising[0], "raising a radius 3 field costs 55");
                 shoot(t, mage, 8);
             })
-            .waitUntil("the arrow meets the field", () -> stats.getReserve() < afterRaising[0] - 10, 60)
+            .waitUntil("the arrow meets the field", () -> "forcefield hit".equals(stats.getLastDrawLabel()), 60)
             .then(() -> {
                 t.check(!field[0].isDead, "the field should hold");
+                double paid = afterRaising[0] - stats.getReserve();
+                t.check(paid > 2 && paid < 4, "stopping a 3 damage arrow should cost about 3, cost " + paid);
                 t.check(mage.health() == 20, "the arrow should not get through, health " + mage.health());
             })
             .succeed();
@@ -175,7 +437,7 @@ public final class MagicGameTests {
         timeout = 120,
         description = "A blow beyond the caster's throughput shatters the field and comes through weakened")
     public static void forcefieldShattersUnderTooMuch(TestContext t) {
-        TestPlayer mage = mage(t, "Shatter", 0, 0, SpellIds.FORCEFIELD);
+        TestPlayer mage = adept(t, "Shatter");
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
         EntityForcefield[] field = new EntityForcefield[1];
         t.sequence()
@@ -184,7 +446,7 @@ public final class MagicGameTests {
                 tap(t, mage);
                 field[0] = t.track(EntityForcefield.sustainedBy(mage.entity()));
                 t.check(field[0] != null, "a tap should raise a sustained field");
-                stats.setThroughput(2);
+                stats.setOutflow(2);
                 shoot(t, mage, 8);
             })
             .waitUntil("the field shatters", () -> field[0].isDead, 60)
@@ -198,7 +460,7 @@ public final class MagicGameTests {
 
     @GameTest(timeout = 60, description = "Casting Forcefield again lets the raised field go")
     public static void castingAgainLetsTheFieldGo(TestContext t) {
-        TestPlayer mage = mage(t, "Dispel", 0, 0, SpellIds.FORCEFIELD);
+        TestPlayer mage = adept(t, "Dispel");
         EntityForcefield[] field = new EntityForcefield[1];
         t.sequence()
             .waitTicks(2)
@@ -222,7 +484,7 @@ public final class MagicGameTests {
 
     @GameTest(timeout = 80, description = "A field its caster can no longer pay for falls")
     public static void upkeepEndsAnUnpaidField(TestContext t) {
-        TestPlayer mage = mage(t, "Upkeep", 0, 0, SpellIds.FORCEFIELD);
+        TestPlayer mage = adept(t, "Upkeep");
         EntityForcefield[] field = new EntityForcefield[1];
         t.sequence()
             .waitTicks(2)
@@ -257,7 +519,7 @@ public final class MagicGameTests {
             .succeed();
     }
 
-    @GameTest(timeout = 100, description = "The reserve refills from the land: magic everywhere, healing on the plains")
+    @GameTest(timeout = 140, description = "The reserve refills from the land: magic everywhere, healing on the plains")
     public static void reserveRefillsFromTheLand(TestContext t) {
         TestPlayer mage = mage(t, "Refill", 0, 0, SpellIds.FIREBALL);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
@@ -269,16 +531,65 @@ public final class MagicGameTests {
                 t.checkNear(1, weights[SpellElement.MAGIC.ordinal()], "magic weighs 1 everywhere");
                 stats.setReserve(50);
             })
-            .waitUntil("the reserve refills", () -> stats.getReserve() > 50.5, 60)
+            .waitUntil("the reserve refills", () -> stats.getReserve() > 50.2, 100)
             .succeed();
     }
 
-    /** A novice with a wand holding only {@code spell}, and no wand mana. Misfires are off, so outcomes are fixed. */
+    @GameTest(timeout = 140, description = "Pressure beyond the inflow is not taken in: it strains the mage")
+    public static void pressureBeyondTheInflowStrains(TestContext t) {
+        TestPlayer mage = mage(t, "Pressure", 0, 0, SpellIds.FIREBALL);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        double perWeight = MagicConfig.pressurePerWeight;
+        MagicConfig.pressurePerWeight = 4;
+        t.cleanup(() -> MagicConfig.pressurePerWeight = perWeight);
+        double[] before = new double[1];
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> stats.setReserve(50))
+            .waitUntil("the pressure strains", () -> stats.getStamina() < 99, 40)
+            .then(() -> before[0] = stats.getReserve())
+            .waitTicks(20)
+            .then(() -> {
+                // Twenty ticks of an inflow of 0.1, give or take a tick; unchecked, the pressure would give 10
+                t.checkBetween(1.5, 2.5, stats.getReserve() - before[0], "only the inflow is taken in");
+                t.check(stats.getStamina() < 90, "stamina should keep falling, has " + stats.getStamina());
+            })
+            .succeed();
+    }
+
+    /**
+     * A novice with an apprentice wand holding only {@code spell}, and no wand mana. Misfires are off, so outcomes are
+     * fixed.
+     */
     private static TestPlayer mage(TestContext t, String name, double dx, double dz, ResourceLocation spell) {
+        return mage(t, name, dx, dz, spell, ModItems.APPRENTICE_WAND);
+    }
+
+    /** As {@link #mage}, grown to an apprentice's outflow of 30, enough for apprentice spells, with this wand. */
+    private static TestPlayer apprentice(TestContext t, String name, ResourceLocation spell,
+        net.minecraft.item.Item wand) {
+        TestPlayer mage = mage(t, name, 0, 0, spell, wand);
+        MagicStats.getOrCreate(mage.entity())
+            .setOutflow(30);
+        return mage;
+    }
+
+    /** An advanced mage with an advanced wand holding Forcefield: an outflow of 80 and a full reserve of 300. */
+    private static TestPlayer adept(TestContext t, String name) {
+        TestPlayer mage = mage(t, name, 0, 0, SpellIds.FORCEFIELD, ModItems.ADVANCED_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        stats.setOutflow(80);
+        stats.setCapacity(300);
+        stats.setReserve(300);
+        return mage;
+    }
+
+    private static TestPlayer mage(TestContext t, String name, double dx, double dz, ResourceLocation spell,
+        net.minecraft.item.Item wandItem) {
         double instability = MagicConfig.instabilityScale;
         MagicConfig.instabilityScale = 0;
         t.cleanup(() -> MagicConfig.instabilityScale = instability);
-        ItemStack stack = new ItemStack(ModItems.APPRENTICE_WAND);
+        ItemStack stack = new ItemStack(wandItem);
         WandItem wand = (WandItem) stack.getItem();
         WandData.setSpell(stack, wand.getManaCapacity(stack), wand.getSpellSlotCount(stack), 0, spell);
         wand.setMana(stack, 0);
@@ -292,6 +603,16 @@ public final class MagicGameTests {
         return mage;
     }
 
+    /** Casts the Fireball shaped so from charge mode, returning how it went. */
+    private static SpellCastResult request(TestPlayer mage, int power, int reach) {
+        return ChanneledCasting.request(
+            mage.entity(),
+            CastingHand.MAIN_HAND,
+            SpellIds.FIREBALL,
+            new int[] { power, reach },
+            ChanneledCasting.Action.LAUNCH);
+    }
+
     /** A tap: the shape last used, cast at once. */
     private static void tap(TestContext t, TestPlayer mage) {
         ResourceLocation spell = selected(mage);
@@ -299,8 +620,11 @@ public final class MagicGameTests {
             mage.entity(),
             CastingHand.MAIN_HAND,
             spell,
-            MagicStats.getOrCreate(mage.entity())
-                .shapeOf(spell),
+            WandShapes.of(
+                mage.entity(),
+                mage.entity()
+                    .getHeldItem(),
+                spell),
             ChanneledCasting.Action.TAP);
         t.check(result.isSuccess(), "a tap should cast, got " + result);
     }

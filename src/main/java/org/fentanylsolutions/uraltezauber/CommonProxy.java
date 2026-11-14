@@ -450,6 +450,8 @@ public class CommonProxy {
 
     public void handleMagicStats(org.fentanylsolutions.uraltezauber.common.network.PacketMagicStats message) {}
 
+    public void openMagicEditor() {}
+
     public void handleResurrectionStatus(int entityId, int remaining) {}
 
     public void handleBombEffect(ResourceLocation effectId, double x, double y, double z, float blastMultiplier,

@@ -108,13 +108,6 @@ public final class CommandWand extends CommandBase {
         if (!definition.isAvailableFrom(SpellAvailability.WANDS)) {
             throw new CommandException("commands.uraltezauber.wand.source_disabled", spellId);
         }
-        if (definition.getTier()
-            .ordinal()
-            > heldWand.wand.getTier(heldWand.stack)
-                .ordinal()) {
-            throw new CommandException("commands.uraltezauber.wand.tier_too_low", spellId);
-        }
-
         WandData.setSpell(heldWand.stack, heldWand.capacity, heldWand.slotCount, slot, spellId);
         WandSelection.syncHeldItem(heldWand.player);
         sender.addChatMessage(new ChatComponentTranslation("commands.uraltezauber.wand.set", slot + 1, spellId));

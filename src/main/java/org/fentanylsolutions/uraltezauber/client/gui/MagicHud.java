@@ -167,7 +167,8 @@ public final class MagicHud extends Gui {
             .bindTexture(BARS);
         updateMentalFlash(stats.getMental(), stats.getMaxMental());
         drawBrains(minecraft, x, brainsY, stats.getMental(), stats.getMaxMental());
-        double reserveAfter = preview == null ? stats.getReserve() : stats.getReserve() - preview.draw.covered();
+        // What the cast needs, even past the reserve: then the whole bar flashes red, and the cast does not go off
+        double reserveAfter = preview == null ? stats.getReserve() : stats.getReserve() - preview.draw.need();
         drawBar(
             x,
             reserveRow + barInset,
@@ -176,7 +177,7 @@ public final class MagicHud extends Gui {
             reserveAfter,
             stats.getCapacity(),
             pulse,
-            false);
+            reserveAfter < 0);
         double staminaAfter = preview == null ? stats.getStamina() : stats.getStamina() - preview.stamina;
         drawBar(
             x,

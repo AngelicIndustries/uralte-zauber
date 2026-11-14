@@ -17,24 +17,24 @@ import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.common.magic.ChannelProfile;
 import org.fentanylsolutions.uraltezauber.common.magic.ChanneledCasting;
 import org.fentanylsolutions.uraltezauber.common.magic.ChanneledSpells;
-import org.fentanylsolutions.uraltezauber.common.magic.MagicStats;
+import org.fentanylsolutions.uraltezauber.common.magic.WandShapes;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.spell.Possession;
 import org.lwjgl.input.Keyboard;
-import org.lwjgl.input.Mouse;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 
 /**
- * Casting a channelled spell from the wand. A right click casts the tuning last used. A middle click toggles tuning
- * mode, where scrolling tunes the first stat, the attack button held with scrolling the second, the use button held
- * with scrolling the third, and a click of the use button casts; leaving it keeps the tuning. A middle click with
- * shift held resets the tuning to the spell's defaults, in either mode. The spell's overlays show whenever it is
- * selected. A
- * click at something in reach that does something when right-clicked (a button, a door, a chest, a villager) is left
- * to vanilla and casts nothing; any other click is the controls' alone.
+ * Casting a channelled spell from the wand. A right click casts the wand's tuning of it, or, untuned, the player's
+ * sweet spot. Holding Ctrl fades tuning mode in, and letting go fades it out: there scrolling tunes the first stat and
+ * Shift and scrolling the second, each step kept on the wand at once, and a right click casts and leaves the mode
+ * until Ctrl is let go. Shift and scrolling without Ctrl changes the wand's spell. A middle click with shift held
+ * resets the wand's tuning to the sweet spot, in either mode. The spell's overlays show
+ * whenever it is selected. A click at something in reach
+ * that does something when right-clicked (a button, a door, a chest, a villager) is left to vanilla and casts nothing;
+ * any other right click is the controls' alone.
  */
 public final class ChannelControls {
 
@@ -42,16 +42,19 @@ public final class ChannelControls {
     private static final ResourceLocation STEP_SOUND = new ResourceLocation(
         UralteZauber.MODID,
         "item.wand.switch_spell");
+    /** Ticks tuning mode takes to fade in, and to fade out. */
+    private static final float FADE_IN = 3, FADE_OUT = 5;
 
     private static boolean tuning;
+    /** Set by a cast from tuning mode, until Ctrl is let go: the mode stays shut till it is pressed again. */
+    private static boolean castLock;
+    private static float fade, previousFade;
     private static ResourceLocation spell;
     private static ChannelProfile profile;
     private static CastingHand hand;
     private static int selectedSlot = -1, heldSlot = -1;
     private static int[] shape = new int[0];
-    /** The use and attack buttons as tuning mode sees them; vanilla does not see them there at all. */
-    private static boolean useDown, attackDown, scrolledWhileUse;
-    /** Whether a use press outside tuning mode was a cast, so that its release is the controls' too. */
+    /** Whether a use press was a cast, so that its release is the controls' too. */
     private static boolean castPress;
     /** Block classes known to do something, or nothing, when right-clicked. */
     private static final java.util.Map<Class<?>, Boolean> ACTIVATED_BLOCKS = new java.util.HashMap<>();
@@ -72,6 +75,12 @@ public final class ChannelControls {
         return tuning;
     }
 
+    /** How far tuning mode has faded in, from 0 to 1, eased. */
+    public static float tuningAlpha(float partialTicks) {
+        float value = previousFade + (fade - previousFade) * partialTicks;
+        return value * value * (3 - 2 * value);
+    }
+
     public static ResourceLocation spell() {
         return spell;
     }
@@ -85,14 +94,22 @@ public final class ChannelControls {
         return shape;
     }
 
-    /** Which stat scrolling tunes now: the third with the use button held, the second with attack held. */
+    /** The wand the shown spell is selected on. */
+    public static ItemStack wand() {
+        EntityPlayer player = Minecraft.getMinecraft().thePlayer;
+        return hand == null || player == null ? null : PlayerHandCompat.getItem(player, hand);
+    }
+
+    /** Which stat scrolling tunes now: the second with Shift held, the first otherwise. */
     public static int tunedStat() {
-        return useDown ? 2 : attackDown ? 1 : 0;
+        return isShiftDown() ? 1 : 0;
     }
 
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
+        previousFade = fade;
+        fade = tuning ? Math.min(1, fade + 1 / FADE_IN) : Math.max(0, fade - 1 / FADE_OUT);
         Minecraft minecraft = Minecraft.getMinecraft();
         EntityPlayer player = minecraft.thePlayer;
         if (player == null) {
@@ -101,20 +118,19 @@ public final class ChannelControls {
             return;
         }
         follow(player);
+        boolean held = isControlDown();
+        if (!held) castLock = false;
         if (spell == null) return;
         if (!canHandleInput(minecraft)) {
-            if (tuning) leave(minecraft);
+            tuning = false;
             castPress = false;
             return;
         }
-        if (tuning) {
-            // A button let go somewhere the controls never heard of must not stay held
-            if (!isDown(minecraft.gameSettings.keyBindUseItem)) useDown = false;
-            if (!isDown(minecraft.gameSettings.keyBindAttack)) attackDown = false;
-        }
+        if (tuning && !held) tuning = false;
+        else if (!tuning && held && !castLock) tuning = true;
     }
 
-    /** Keeps track of the channelled spell selected on the wand in hand. */
+    /** Keeps track of the channelled spell selected on the wand in hand, and of the wand's tuning of it. */
     private static void follow(EntityPlayer player) {
         CastingHand wandHand = PlayerHandCompat.getPreferredWandHand(player);
         ItemStack stack = wandHand == null ? null : PlayerHandCompat.getItem(player, wandHand);
@@ -128,107 +144,75 @@ public final class ChannelControls {
         int held = player.inventory.currentItem;
         boolean changed = selected == null ? spell != null
             : !selected.equals(spell) || slot != selectedSlot || held != heldSlot || wandHand != hand;
-        if (changed && tuning) leave(Minecraft.getMinecraft());
+        if (changed) tuning = false;
         spell = selected;
         profile = ChanneledSpells.get(selected);
         hand = wandHand;
         selectedSlot = slot;
         heldSlot = held;
-        if (spell != null && !tuning) {
-            MagicStats stats = MagicStats.get(player);
-            shape = stats == null ? profile.defaults() : stats.shapeOf(spell);
-        }
+        if (spell != null && !tuning) shape = WandShapes.of(player, stack, spell);
     }
 
     @SubscribeEvent
     public void onMouse(MouseEvent event) {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (spell == null || !canHandleInput(minecraft)) return;
-        int use = mouseButton(minecraft.gameSettings.keyBindUseItem),
-            attack = mouseButton(minecraft.gameSettings.keyBindAttack);
-        if (event.button == 2) {
+        int use = mouseButton(minecraft.gameSettings.keyBindUseItem);
+        if (event.button == 2 && isShiftDown()) {
+            // Resets the tuning in either mode; a plain middle click is vanilla's
             event.setCanceled(true);
-            if (!event.buttonstate) return;
-            // With shift, the tuning resets and the mode stays as it is
-            if (isShiftDown()) reset(minecraft);
-            else if (tuning) leave(minecraft);
-            else enter(minecraft);
+            if (event.buttonstate) reset(minecraft);
             return;
         }
-        if (tuning) tune(minecraft, event, use, attack);
-        else if (event.button == use) {
-            if (event.buttonstate) {
-                // A click meant for a button, a door or a villager is theirs; any other is a cast, and vanilla and
-                // Backhand never see it
-                castPress = !interacts(minecraft);
-                if (castPress) {
-                    event.setCanceled(true);
-                    cast(minecraft, ChanneledCasting.Action.TAP);
-                }
-            } else if (castPress) {
-                castPress = false;
-                event.setCanceled(true);
+        if (tuning && event.dwheel != 0) {
+            event.setCanceled(true);
+            tune(minecraft, event.dwheel > 0 ? 1 : -1);
+            return;
+        }
+        if (event.button != use) return;
+        if (event.buttonstate) {
+            // In tuning mode every click casts; otherwise a click meant for a button, a door or a villager is theirs,
+            // and any other is a cast that vanilla and Backhand never see
+            castPress = tuning || !interacts(minecraft);
+            if (!castPress) return;
+            event.setCanceled(true);
+            if (!tuning) cast(minecraft, ChanneledCasting.Action.TAP);
+            else if (cast(minecraft, ChanneledCasting.Action.LAUNCH)) {
+                tuning = false;
+                castLock = true;
             }
+        } else if (castPress) {
+            castPress = false;
+            event.setCanceled(true);
         }
     }
 
-    private static void tune(Minecraft minecraft, MouseEvent event, int use, int attack) {
-        if (event.button == use) {
-            event.setCanceled(true);
-            if (event.buttonstate) {
-                useDown = true;
-                scrolledWhileUse = false;
-            } else {
-                useDown = false;
-                if (!scrolledWhileUse) cast(minecraft, ChanneledCasting.Action.LAUNCH);
-            }
-        } else if (event.button == attack) {
-            event.setCanceled(true);
-            attackDown = event.buttonstate;
-        } else if (event.dwheel != 0 && !isShiftDown()) {
-            event.setCanceled(true);
-            int stat = tunedStat();
-            if (useDown) scrolledWhileUse = true;
-            if (stat >= profile.statCount()) return;
-            int[] tuned = shape.clone();
-            tuned[stat] += event.dwheel > 0 ? 1 : -1;
-            tuned = profile.clamp(tuned);
-            if (tuned[stat] == shape[stat]) return;
-            shape = tuned;
-            minecraft.getSoundHandler()
-                .playSound(PositionedSoundRecord.func_147674_a(STEP_SOUND, 1.2F + 0.08F * shape[stat]));
-        }
-    }
-
-    private static void enter(Minecraft minecraft) {
-        tuning = true;
-        useDown = scrolledWhileUse = false;
-        attackDown = isDown(minecraft.gameSettings.keyBindAttack);
-        // Vanilla must not go on attacking with a button that was already held
-        KeyBinding.setKeyBindState(minecraft.gameSettings.keyBindAttack.getKeyCode(), false);
-        minecraft.getSoundHandler()
-            .playSound(PositionedSoundRecord.func_147674_a(STEP_SOUND, 0.8F));
-    }
-
-    /** Leaves tuning mode, keeping the tuning for the next cast. */
-    private static void leave(Minecraft minecraft) {
-        tuning = false;
-        useDown = attackDown = false;
+    private static void tune(Minecraft minecraft, int direction) {
+        int stat = tunedStat();
+        if (stat >= profile.statCount()) return;
+        int[] tuned = shape.clone();
+        tuned[stat] += direction;
+        tuned = profile.clamp(tuned);
+        if (tuned[stat] == shape[stat]) return;
+        shape = tuned;
         send(ChanneledCasting.Action.REMEMBER);
         minecraft.getSoundHandler()
-            .playSound(PositionedSoundRecord.func_147674_a(STEP_SOUND, 0.6F));
+            .playSound(PositionedSoundRecord.func_147674_a(STEP_SOUND, 1.2F + 0.04F * shape[stat]));
     }
 
-    /** Back to the spell's defaults. */
+    /** Back to the sweet spot: the wand forgets its tuning of the spell. */
     private static void reset(Minecraft minecraft) {
-        shape = profile.defaults();
-        send(ChanneledCasting.Action.REMEMBER);
+        send(ChanneledCasting.Action.RESET);
+        shape = WandShapes.of(minecraft.thePlayer, wand(), spell);
         minecraft.getSoundHandler()
             .playSound(PositionedSoundRecord.func_147674_a(STEP_SOUND, 0.5F));
     }
 
-    private static void cast(Minecraft minecraft, ChanneledCasting.Action action) {
-        if (!onCooldown(minecraft)) send(action);
+    /** Asks the server to cast, unless the wand is cooling down; returns whether it asked. */
+    private static boolean cast(Minecraft minecraft, ChanneledCasting.Action action) {
+        if (onCooldown(minecraft)) return false;
+        send(action);
+        return true;
     }
 
     private static boolean onCooldown(Minecraft minecraft) {
@@ -240,10 +224,9 @@ public final class ChannelControls {
 
     private static void send(ChanneledCasting.Action action) {
         if (spell == null || hand == null) return;
-        EntityPlayer player = Minecraft.getMinecraft().thePlayer;
-        MagicStats stats = player == null ? null : MagicStats.get(player);
-        // Remembered here at once, so the overlays do not snap back before the server's copy arrives
-        if (stats != null) stats.rememberShape(spell, shape);
+        // Kept on this copy of the wand at once, so the overlays do not snap back before the server's copy arrives
+        if (action == ChanneledCasting.Action.REMEMBER) WandShapes.remember(wand(), spell, shape);
+        else if (action == ChanneledCasting.Action.RESET) WandShapes.clear(wand(), spell);
         UralteZauberNetwork.requestChannelCast(hand, spell, shape, action);
     }
 
@@ -297,9 +280,9 @@ public final class ChannelControls {
         return code < 0 ? code + 100 : -2;
     }
 
-    private static boolean isDown(KeyBinding binding) {
-        int code = binding.getKeyCode();
-        return code < 0 ? Mouse.isButtonDown(code + 100) : code > 0 && Keyboard.isKeyDown(code);
+    /** Read directly rather than bound: Minecraft lets one binding have a key, and left Ctrl is often sprint's. */
+    private static boolean isControlDown() {
+        return Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) || Keyboard.isKeyDown(Keyboard.KEY_RCONTROL);
     }
 
     private static boolean isShiftDown() {

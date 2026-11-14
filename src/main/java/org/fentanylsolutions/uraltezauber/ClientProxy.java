@@ -445,6 +445,7 @@ public class ClientProxy extends CommonProxy {
         org.fentanylsolutions.uraltezauber.client.input.ChannelControls.init();
         org.fentanylsolutions.uraltezauber.client.gui.MagicHud.init();
         org.fentanylsolutions.uraltezauber.client.gui.ChannelIndicator.init();
+        org.fentanylsolutions.uraltezauber.client.gui.WandStrain.init();
         org.fentanylsolutions.uraltezauber.client.gui.MagicDebugOverlay.init();
         org.fentanylsolutions.uraltezauber.client.render.ChannelWorldOverlay.init();
         WandHud.init();
@@ -1313,6 +1314,14 @@ public class ClientProxy extends CommonProxy {
                 EntityPlayer player = Minecraft.getMinecraft().thePlayer;
                 if (player != null) message.apply(player);
             });
+    }
+
+    @Override
+    public void openMagicEditor() {
+        Minecraft.getMinecraft()
+            .func_152344_a(
+                () -> Minecraft.getMinecraft()
+                    .displayGuiScreen(new org.fentanylsolutions.uraltezauber.client.gui.GuiMagicEditor()));
     }
 
     @Override

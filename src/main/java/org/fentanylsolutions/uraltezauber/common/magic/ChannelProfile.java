@@ -10,8 +10,9 @@ import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
 
 /**
- * How a channelled spell is shaped: up to three stats, each stepped up and down while charging. A tap casts the shape
- * last used; holding the use key enters charge mode, where the stats are tuned and a click casts them.
+ * How a channelled spell is shaped: one or two stats, each stepped up and down while tuning. A tap casts the wand's
+ * tuning, or its wielder's sweet spot; holding Ctrl enters tuning mode, where the stats are tuned and a click casts
+ * them.
  */
 public abstract class ChannelProfile {
 
@@ -21,8 +22,8 @@ public abstract class ChannelProfile {
 
     protected ChannelProfile(double instability, double fizzleWeight, double backfireWeight, double surgeWeight,
         Stat... stats) {
-        if (stats.length == 0 || stats.length > 3)
-            throw new IllegalArgumentException("A channel has one to three stats");
+        // Ctrl and scrolling tunes the first, with Shift the second
+        if (stats.length == 0 || stats.length > 2) throw new IllegalArgumentException("A channel has one or two stats");
         this.stats = stats;
         this.instability = instability;
         this.fizzleWeight = fizzleWeight;
@@ -45,6 +46,11 @@ public abstract class ChannelProfile {
         return steps;
     }
 
+    /** The weakest form: every stat at its lowest step. */
+    public final int[] weakest() {
+        return new int[stats.length];
+    }
+
     /** A shape every stat of which is in range; missing stats take their default. */
     public final int[] clamp(int[] steps) {
         int[] clamped = defaults();
@@ -61,7 +67,23 @@ public abstract class ChannelProfile {
     /** Mana the shape costs before the caster's affinity. */
     public abstract double baseCost(int[] steps);
 
-    /** How far the shape is pushed past the tap default, from 0 to 1: the furthest any stat goes. */
+    /**
+     * The stat an untuned wand raises as far as its wielder can channel without overdrawing, or -1 to keep every stat
+     * at its default, as for a spell whose cost goes on.
+     */
+    public int sweetSpotStat() {
+        return 0;
+    }
+
+    /** Ticks a cast draws its mana over; it needs its cost divided by these of the caster's outflow each tick. */
+    public int formationTicks() {
+        return 1;
+    }
+
+    /**
+     * How far the shape is pushed past the tap default, from 0 to 1: the furthest any stat goes. The wand's crystal
+     * shows it.
+     */
     public double shaping(int[] steps) {
         double furthest = 0;
         for (int i = 0; i < stats.length; i++) {

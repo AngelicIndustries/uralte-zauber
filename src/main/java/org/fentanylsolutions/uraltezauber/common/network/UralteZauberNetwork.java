@@ -195,6 +195,25 @@ public final class UralteZauberNetwork {
             PacketChannelCast.class,
             NetworkProtocol.CHANNEL_CAST_PACKET_ID,
             Side.SERVER);
+        CHANNEL.registerMessage(
+            PacketMagicCommand.Handler.class,
+            PacketMagicCommand.class,
+            NetworkProtocol.MAGIC_COMMAND_PACKET_ID,
+            Side.SERVER);
+        CHANNEL.registerMessage(
+            PacketOpenMagicEditor.Handler.class,
+            PacketOpenMagicEditor.class,
+            NetworkProtocol.OPEN_MAGIC_EDITOR_PACKET_ID,
+            Side.CLIENT);
+    }
+
+    /** Asks the server to carry out {@code /uzmagic} with these arguments for the player, from the magic editor. */
+    public static void sendMagicCommand(String... arguments) {
+        CHANNEL.sendToServer(new PacketMagicCommand(arguments));
+    }
+
+    public static void openMagicEditor(EntityPlayerMP player) {
+        if (player.playerNetServerHandler != null) CHANNEL.sendTo(new PacketOpenMagicEditor(), player);
     }
 
     public static void syncMagicStats(EntityPlayerMP player) {

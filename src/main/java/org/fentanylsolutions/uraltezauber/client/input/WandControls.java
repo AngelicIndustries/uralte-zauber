@@ -69,8 +69,10 @@ public final class WandControls {
     @SubscribeEvent
     public void onMouseInput(MouseEvent event) {
         Minecraft minecraft = Minecraft.getMinecraft();
+        // Shift and scrolling while tuning a channelled spell tunes it instead
         if (!ClientConfig.enableShiftScrollSpellSelection || event.dwheel == 0
             || !isShiftDown()
+            || ChannelControls.charging()
             || !canHandleInput(minecraft)) {
             return;
         }

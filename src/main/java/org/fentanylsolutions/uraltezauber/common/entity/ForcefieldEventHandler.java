@@ -73,7 +73,7 @@ public final class ForcefieldEventHandler {
                 blocked = true;
                 break;
             }
-            double covered = field.absorb(event.ammount * MagicConfig.forcePerDamage, "forcefield attack", source);
+            double covered = field.absorb(event.ammount * MagicConfig.manaPerDamage, "forcefield attack", source);
             if (covered >= 1) {
                 blocked = true;
                 break;
@@ -127,7 +127,7 @@ public final class ForcefieldEventHandler {
                         Vec3.createVectorHelper(pos.chunkPosX + 0.5, pos.chunkPosY + 0.5, pos.chunkPosZ + 0.5)));
             if (behind.isEmpty() && !reachesBlocks) return true;
             double covered = field
-                .absorb(event.explosion.explosionSize * MagicConfig.forcePerExplosionSize, "forcefield blast", source);
+                .absorb(event.explosion.explosionSize * MagicConfig.manaPerExplosionSize, "forcefield blast", source);
             if (covered >= 1) return false;
             for (Entity entity : behind)
                 if (entity instanceof EntityLivingBase living) MagicForce.weakenNextHit(living, 1 - covered);

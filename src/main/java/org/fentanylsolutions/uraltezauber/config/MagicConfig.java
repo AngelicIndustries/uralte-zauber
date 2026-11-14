@@ -15,10 +15,20 @@ public final class MagicConfig {
     @Config.RangeDouble(min = 1, max = 100000)
     public static double startingReserve = 100;
 
-    @Config.Comment("Most mana a new player can draw in one go: one cast, or one hit absorbed by a forcefield.")
-    @Config.DefaultDouble(30)
-    @Config.RangeDouble(min = 1, max = 100000)
-    public static double startingThroughput = 30;
+    @Config.Comment({ "Mana a tick a new player can channel out: a cast taking more in one tick overdraws, which tires",
+        "them steeply. Spells whose weakest form needs more cannot be cast at all. Spells' tiers follow from it: novice",
+        "spells need at most 12, apprentice 40, advanced 120, as their wands let through. An apprentice might reach",
+        "about 30, an advanced mage 80, an expert 150." })
+    @Config.DefaultDouble(10)
+    @Config.RangeDouble(min = 0.01, max = 100000)
+    public static double startingOutflow = 10;
+
+    @Config.Comment({
+        "Mana a tick a new player can take in from the land and other sources. Pressure beyond it strains",
+        "them. An expert might reach about 3." })
+    @Config.DefaultDouble(0.1)
+    @Config.RangeDouble(min = 0.001, max = 100000)
+    public static double startingInflow = 0.1;
 
     @Config.Comment("Maximum stamina.")
     @Config.DefaultDouble(100)
@@ -30,72 +40,111 @@ public final class MagicConfig {
     @Config.RangeDouble(min = 1, max = 100000)
     public static double maxMentalHealth = 100;
 
-    @Config.Comment("Reserve refilled each second, per unit of an element's weight where the player stands, before affinity.")
-    @Config.DefaultDouble(0.5)
+    @Config.Comment({
+        "Mana a second the land presses into a mage for each unit of an element's weight where they stand,",
+        "before affinity. Magic weighs 1 everywhere, so ordinary land gives about 0.1 to 0.3 a second." })
+    @Config.DefaultDouble(0.08)
     @Config.RangeDouble(min = 0, max = 1000)
-    public static double refillPerSecond = 0.5;
+    public static double pressurePerWeight = 0.08;
 
-    @Config.Comment("Stamina drained per mana drawn, before the edge and mental-health multipliers.")
-    @Config.DefaultDouble(0.5)
-    @Config.RangeDouble(min = 0, max = 100)
-    public static double staminaPerMana = 0.5;
+    @Config.Comment({ "Stamina a draw costs for each tick it takes all of a mage's outflow. A lighter draw costs much",
+        "less: a quarter of it at half the outflow." })
+    @Config.DefaultDouble(20)
+    @Config.RangeDouble(min = 0, max = 10000)
+    public static double exertionAtFullOutflow = 20;
 
-    @Config.Comment("How much harder a draw at the very edge (all your throughput, or an emptied reserve) drains stamina: 1 + this × edge³.")
-    @Config.DefaultDouble(4)
-    @Config.RangeDouble(min = 0, max = 100)
-    public static double edgeStrain = 4;
+    @Config.Comment({
+        "Stamina a draw costs, on top, for each further outflow's worth it takes in one tick. There is no",
+        "ceiling: what stamina cannot pay, health does. Neither ever stands in for mana the reserve lacks." })
+    @Config.DefaultDouble(60)
+    @Config.RangeDouble(min = 0, max = 10000)
+    public static double exertionPerExtraOutflow = 60;
 
     @Config.Comment("At no mental health, stamina drain and instability are multiplied by 1 + this.")
     @Config.DefaultDouble(1.5)
     @Config.RangeDouble(min = 0, max = 100)
     public static double mentalStrain = 1.5;
 
-    @Config.Comment("Stamina paid for each mana a cast needs beyond the reserve or throughput.")
-    @Config.DefaultDouble(3)
-    @Config.RangeDouble(min = 0, max = 100)
-    public static double overdrawStaminaPerMana = 3;
-
     @Config.Comment("Stamina owed per point of health lost, once stamina has run out.")
     @Config.DefaultDouble(5)
     @Config.RangeDouble(min = 0.1, max = 1000)
     public static double staminaPerHealth = 5;
 
-    @Config.Comment("Seconds without a cast or absorbed hit before stamina regenerates.")
+    @Config.Comment("Seconds without a cast, absorbed hit or overpressure before stamina regenerates.")
     @Config.DefaultDouble(3)
     @Config.RangeDouble(min = 0, max = 600)
     public static double staminaRegenDelay = 3;
 
     @Config.Comment("Stamina regenerated each second once it may regenerate.")
-    @Config.DefaultDouble(4)
+    @Config.DefaultDouble(2.5)
     @Config.RangeDouble(min = 0, max = 1000)
-    public static double staminaRegenPerSecond = 4;
+    public static double staminaRegenPerSecond = 2.5;
+
+    @Config.Comment("Stamina lost each second for each inflow's worth of pressure beyond what a mage can take in.")
+    @Config.DefaultDouble(10)
+    @Config.RangeDouble(min = 0, max = 10000)
+    public static double overpressureStamina = 10;
 
     @Config.Comment("Stamina lost per mana a forcefield failed to cover when it shattered, on top of the draw itself.")
     @Config.DefaultDouble(2)
     @Config.RangeDouble(min = 0, max = 100)
     public static double shatterStaminaPerMana = 2;
 
-    @Config.Comment("Force of an attack against a forcefield, per point of its damage.")
-    @Config.DefaultDouble(5)
-    @Config.RangeDouble(min = 0, max = 1000)
-    public static double forcePerDamage = 5;
-
-    @Config.Comment("Force of an explosion against a forcefield, per unit of its size.")
-    @Config.DefaultDouble(10)
-    @Config.RangeDouble(min = 0, max = 1000)
-    public static double forcePerExplosionSize = 10;
-
-    @Config.Comment("Force of a mob shoving against a forcefield, each time it is pushed back.")
+    @Config.Comment("Mana a forcefield pays to stop a blow, per point of its damage.")
     @Config.DefaultDouble(1)
     @Config.RangeDouble(min = 0, max = 1000)
-    public static double forcePerShove = 1;
+    public static double manaPerDamage = 1;
+
+    @Config.Comment("Mana a forcefield pays to stop an explosion, per unit of its size: a creeper's is 3, TNT's 4.")
+    @Config.DefaultDouble(8)
+    @Config.RangeDouble(min = 0, max = 1000)
+    public static double manaPerExplosionSize = 8;
+
+    @Config.Comment("Mana a forcefield pays each time it pushes a mob back, up to four times a second for each.")
+    @Config.DefaultDouble(1)
+    @Config.RangeDouble(min = 0, max = 1000)
+    public static double manaPerShove = 1;
+
+    @Config.Comment({
+        "Most mana a tick a novice wand lets through. A cast needing more each tick chokes it: the spell fails",
+        "and its mana is spent, and pushed far enough, the wand combusts." })
+    @Config.DefaultDouble(12)
+    @Config.RangeDouble(min = 0.01, max = 100000)
+    public static double noviceWandOutflow = 12;
+
+    @Config.Comment("Most mana a tick an apprentice wand lets through.")
+    @Config.DefaultDouble(40)
+    @Config.RangeDouble(min = 0.01, max = 100000)
+    public static double apprenticeWandOutflow = 40;
+
+    @Config.Comment("Most mana a tick an advanced wand lets through.")
+    @Config.DefaultDouble(120)
+    @Config.RangeDouble(min = 0.01, max = 100000)
+    public static double advancedWandOutflow = 120;
+
+    @Config.Comment("Most mana a tick a master wand lets through.")
+    @Config.DefaultDouble(300)
+    @Config.RangeDouble(min = 0.01, max = 100000)
+    public static double masterWandOutflow = 300;
+
+    @Config.Comment({
+        "How many times what a wand lets through a cast may need before the wand, rather than only smoking",
+        "and choking, combusts and sets its wielder alight. Either way the spell fails and its mana is spent." })
+    @Config.DefaultDouble(1.5)
+    @Config.RangeDouble(min = 1, max = 100)
+    public static double wandCombustsAt = 1.5;
+
+    @Config.Comment("Seconds a combusting wand sets its wielder on fire for.")
+    @Config.DefaultInt(5)
+    @Config.RangeInt(min = 0, max = 60)
+    public static int wandCombustionFireSeconds = 5;
 
     @Config.Comment("Multiplies every channelled spell's instability. 0 makes casting perfectly stable.")
     @Config.DefaultDouble(1)
     @Config.RangeDouble(min = 0, max = 100)
     public static double instabilityScale = 1;
 
-    @Config.Comment({ "Element weights a biome dictionary type adds to reserve refill, as TYPE=element:weight.",
+    @Config.Comment({ "Element weights a biome dictionary type adds to the pressure on a mage, as TYPE=element:weight.",
         "Magic always weighs 1, everywhere." })
     @Config.DefaultStringList({ "HOT=fire:1", "NETHER=fire:2", "COLD=ice:1", "SNOWY=ice:1", "MOUNTAIN=lightning:1",
         "FOREST=earth:1", "JUNGLE=earth:1", "SWAMP=necromancy:1", "SPOOKY=necromancy:1", "DEAD=necromancy:1",
@@ -104,17 +153,17 @@ public final class MagicConfig {
         "MOUNTAIN=lightning:1", "FOREST=earth:1", "JUNGLE=earth:1", "SWAMP=necromancy:1", "SPOOKY=necromancy:1",
         "DEAD=necromancy:1", "MAGICAL=sorcery:1", "END=sorcery:2", "PLAINS=healing:1", "LUSH=healing:1" };
 
-    @Config.Comment("Lightning weight a thunderstorm overhead adds to reserve refill.")
+    @Config.Comment("Lightning weight a thunderstorm overhead adds.")
     @Config.DefaultDouble(2)
     @Config.RangeDouble(min = 0, max = 100)
     public static double thunderLightning = 2;
 
-    @Config.Comment("Necromancy weight the night adds to reserve refill.")
+    @Config.Comment("Necromancy weight the night adds.")
     @Config.DefaultDouble(0.5)
     @Config.RangeDouble(min = 0, max = 100)
     public static double nightNecromancy = 0.5;
 
-    @Config.Comment("Healing weight the day adds to reserve refill.")
+    @Config.Comment("Healing weight the day adds.")
     @Config.DefaultDouble(0.5)
     @Config.RangeDouble(min = 0, max = 100)
     public static double dayHealing = 0.5;

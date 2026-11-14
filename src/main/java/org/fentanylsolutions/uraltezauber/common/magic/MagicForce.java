@@ -30,19 +30,19 @@ public final class MagicForce {
     /** Entities about to be hit, this tick, by a blow that broke through: the share of its damage left. */
     private static final Map<EntityLivingBase, Weakened> WEAKENED_HITS = new WeakHashMap<>();
 
-    /** A projectile's force: its damage, or the damage it is known to deal, scaled to mana. */
+    /** A projectile's force: the mana it takes to stop it, from its damage or the damage it is known to deal. */
     public static double of(Entity projectile) {
         double damage;
         if (projectile instanceof EntityArrow arrow) damage = arrow.getDamage()
             * Math.sqrt(arrow.motionX * arrow.motionX + arrow.motionY * arrow.motionY + arrow.motionZ * arrow.motionZ);
         else if (projectile instanceof EntityMagicFireball fireball) damage = fireball.getSpellDamage();
         else if (projectile instanceof EntityLargeFireball fireball)
-            return 6 * MagicConfig.forcePerDamage + fireball.field_92057_e * MagicConfig.forcePerExplosionSize;
+            return 6 * MagicConfig.manaPerDamage + fireball.field_92057_e * MagicConfig.manaPerExplosionSize;
         else if (projectile instanceof EntitySmallFireball) damage = 5;
         else if (projectile instanceof EntityFireball) damage = 8;
         else if (projectile instanceof EntityThrowable) damage = 1;
         else damage = 4;
-        return Math.max(1, damage) * MagicConfig.forcePerDamage;
+        return Math.max(1, damage) * MagicConfig.manaPerDamage;
     }
 
     /** Leaves a projectile with {@code share} of its harm. */

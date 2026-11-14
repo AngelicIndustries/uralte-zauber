@@ -31,16 +31,22 @@ import org.fentanylsolutions.uraltezauber.common.spell.Possession;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.statue.FrozenEntityState;
 import org.fentanylsolutions.uraltezauber.common.wand.WandProgression;
+import org.fentanylsolutions.uraltezauber.config.MagicConfig;
 
 /**
  * Casting channelled spells from a wand. The client charges them; the server is told the shape and what to do with it,
- * and casts from the caster's reserve. Wand mana, tier and modifiers play no part.
+ * and casts from the caster's reserve. Any spell can be bound to any wand. A spell beyond its caster or their reserve
+ * draws nothing; one
+ * beyond the wand chokes it, spending the mana for nothing, and pushed far beyond, the wand combusts. Wand mana, tier
+ * and modifiers play no other part.
  */
 public final class ChanneledCasting {
 
     public enum Action {
-        /** Only remember the shape, as when charge mode is left without casting. */
+        /** Only remember the shape on the wand, as each tuning step does. */
         REMEMBER,
+        /** Forget the wand's tuning, so that it follows its wielder's sweet spot again. */
+        RESET,
         /** A tap: casts the shape, or lets a sustained spell that is up go. */
         TAP,
         /** Cast from charge mode: casts the shape, replacing a sustained spell that is up. */
@@ -50,13 +56,6 @@ public final class ChanneledCasting {
     /** Carries out a request for the channelled spell selected on the wand in {@code hand}. */
     public static SpellCastResult request(EntityPlayerMP caster, CastingHand hand, ResourceLocation spellId,
         int[] steps, Action action) {
-        if (action == Action.REMEMBER) {
-            // Charge mode may have ended because the wand was put away; the tuning is kept all the same
-            if (!ChanneledSpells.isChanneled(spellId)) return SpellCastResult.UNKNOWN_SPELL;
-            MagicStats.getOrCreate(caster)
-                .rememberShape(spellId, steps);
-            return SpellCastResult.SUCCESS;
-        }
         ItemStack stack = hand == null ? null : PlayerHandCompat.getItem(caster, hand);
         if (stack == null || !(stack.getItem() instanceof WandItem wand)) return SpellCastResult.INVALID_CASTING_ITEM;
         int slotCount = wand.getSpellSlotCount(stack);
@@ -67,8 +66,13 @@ public final class ChanneledCasting {
             .get(spellId);
         if (profile == null || definition == null) return SpellCastResult.UNKNOWN_SPELL;
         int[] shape = profile.clamp(steps);
-        MagicStats.getOrCreate(caster)
-            .rememberShape(spellId, shape);
+        // Each wand keeps its own tuning of each spell, as each tuning step leaves it
+        if (action == Action.REMEMBER || action == Action.RESET) {
+            if (action == Action.REMEMBER) WandShapes.remember(stack, spellId, shape);
+            else WandShapes.clear(stack, spellId);
+            syncInventory(caster);
+            return SpellCastResult.SUCCESS;
+        }
 
         if (!caster.isEntityAlive() || FrozenEntityState.isFrozen(caster)
             || caster.openContainer != caster.inventoryContainer
@@ -82,7 +86,22 @@ public final class ChanneledCasting {
         int selectedSlot = WandData.getSelectedSlot(stack, slotCount);
         if (!caster.capabilities.isCreativeMode && WandData.getCooldown(stack, slotCount, selectedSlot) > 0)
             return SpellCastResult.ON_COOLDOWN;
+        MagicStats stats = MagicStats.getOrCreate(caster);
+        if (!stats.canForm(profile, definition.getElement())) return SpellCastResult.INSUFFICIENT_OUTFLOW;
+        // Mana only ever comes from the reserve: stamina and health pay the strain, never the mana itself
+        if (!stats.preview(profile, shape, definition.getElement())
+            .covers()) return SpellCastResult.INSUFFICIENT_RESERVE;
+        if (!carries(stack, stats, profile, shape, definition.getElement())) {
+            overload(caster, hand, stack, wand, slotCount, selectedSlot, definition, profile, shape);
+            return SpellCastResult.WAND_OUTFLOW_EXCEEDED;
+        }
         return cast(caster, stack, hand, wand, slotCount, selectedSlot, definition, behavior, profile, shape);
+    }
+
+    /** Whether the wand lets through the mana a tick this shape needs of this mage. */
+    public static boolean carries(ItemStack wand, MagicStats stats, ChannelProfile profile, int[] steps,
+        SpellElement element) {
+        return stats.flowOf(profile, steps, element) <= MagicChanneling.wandOutflow(wand) * (1 + 1.0E-9);
     }
 
     /** As {@link #request}, telling the caster why it failed. */
@@ -106,7 +125,7 @@ public final class ChanneledCasting {
 
         MagicStats stats = MagicStats.getOrCreate(caster);
         SpellElement element = definition.getElement();
-        double chance = stats.instability(profile.instability(), profile.shaping(steps), element);
+        double chance = stats.castInstability(profile, element, stats.preview(profile, steps, element));
         double roll = caster.getRNG()
             .nextDouble();
         ChannelProfile.Misfire misfire = roll < chance ? profile.misfire(
@@ -129,6 +148,7 @@ public final class ChanneledCasting {
             caster,
             element,
             profile.baseCost(steps),
+            profile.formationTicks(),
             definition.getId()
                 .getResourcePath());
         stats.syncNow();
@@ -158,6 +178,58 @@ public final class ChanneledCasting {
         UralteZauberNetwork.syncPlayerData(caster);
         syncInventory(caster);
         return SpellCastResult.SUCCESS;
+    }
+
+    /**
+     * The mage pushes more through the wand than it carries: the mana is drawn and lost, the wand smokes and chokes,
+     * and pushed far enough past what it carries, it combusts, burning away and setting the mage alight.
+     */
+    private static void overload(EntityPlayerMP caster, CastingHand hand, ItemStack stack, WandItem wand, int slotCount,
+        int selectedSlot, SpellDefinition definition, ChannelProfile profile, int[] steps) {
+        MagicStats stats = MagicStats.getOrCreate(caster);
+        SpellElement element = definition.getElement();
+        double over = stats.flowOf(profile, steps, element) / Math.max(1.0E-9, MagicChanneling.wandOutflow(stack));
+        MagicChanneling.cast(
+            caster,
+            element,
+            profile.baseCost(steps),
+            profile.formationTicks(),
+            definition.getId()
+                .getResourcePath() + " (wand overload)");
+        stats.noteRoll(String.format(Locale.ROOT, "wand overloaded x%.2f", over));
+        stats.syncNow();
+        if (!caster.capabilities.isCreativeMode) WandData
+            .setCooldown(stack, wand.getManaCapacity(stack), slotCount, selectedSlot, definition.getCooldownTicks());
+        boolean combusts = over > MagicConfig.wandCombustsAt;
+        double x = caster.posX + caster.getLookVec().xCoord * 0.6,
+            y = caster.posY + caster.getEyeHeight() - 0.3 + caster.getLookVec().yCoord * 0.6,
+            z = caster.posZ + caster.getLookVec().zCoord * 0.6;
+        if (caster.worldObj instanceof WorldServer world) {
+            world.func_147487_a("largesmoke", x, y, z, combusts ? 24 : 12, 0.15, 0.15, 0.15, 0.03);
+            if (combusts) {
+                world.func_147487_a("flame", x, y, z, 30, 0.25, 0.25, 0.25, 0.06);
+                world.func_147487_a("lava", x, y, z, 6, 0.1, 0.1, 0.1, 0);
+                world.func_147487_a(
+                    "iconcrack_" + net.minecraft.item.Item.getIdFromItem(stack.getItem()),
+                    x,
+                    y,
+                    z,
+                    16,
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.08);
+            }
+        }
+        if (combusts) {
+            caster.worldObj.playSoundEffect(x, y, z, "mob.ghast.fireball", 0.8F, 0.9F);
+            caster.worldObj.playSoundEffect(x, y, z, "fire.ignite", 1, 0.8F);
+            caster.worldObj.playSoundEffect(x, y, z, "random.break", 0.9F, 0.8F);
+            caster.setFire(MagicConfig.wandCombustionFireSeconds);
+            PlayerHandCompat.setItem(caster, hand, null);
+        } else caster.worldObj.playSoundEffect(x, y, z, "random.fizz", 0.9F, 0.6F);
+        caster.swingItem();
+        syncInventory(caster);
     }
 
     private static void syncInventory(EntityPlayerMP caster) {

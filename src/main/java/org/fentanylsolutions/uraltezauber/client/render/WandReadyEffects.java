@@ -120,7 +120,8 @@ public final class WandReadyEffects {
         ResourceLocation mask = crystalMask(wandIcon);
         // A neutral wand's crystal glows in its own colours, and more vividly the further its spell is tuned
         Crystal crystal = heldStack != null && heldStack.getItem() instanceof WandItem wand
-            && wand.getElement(heldStack) == null ? new Crystal(wandTexture(wandIcon), tuning(player, spellState))
+            && wand.getElement(heldStack) == null
+                ? new Crystal(wandTexture(wandIcon), tuning(player, heldStack, spellState))
                 : null;
         renderEffectFrame(minecraft, transition.outgoing, profile, mask, crystal);
         renderEffectFrame(minecraft, transition.current, profile, mask, crystal);
@@ -465,8 +466,8 @@ public final class WandReadyEffects {
         return new ResourceLocation(domain, "textures/items/" + name.substring(separator + 1) + ".png");
     }
 
-    /** How far the shown channelled spell's shape is pushed past its defaults, 0 for any other spell. */
-    private static double tuning(EntityPlayer player, ReadySpellState state) {
+    /** How far the shown channelled spell's shape is pushed past its defaults on this wand, 0 for any other spell. */
+    private static double tuning(EntityPlayer player, ItemStack wand, ReadySpellState state) {
         if (state == null) return 0;
         ResourceLocation spell = state.spell.getId();
         org.fentanylsolutions.uraltezauber.common.magic.ChannelProfile profile = org.fentanylsolutions.uraltezauber.common.magic.ChanneledSpells
@@ -474,9 +475,7 @@ public final class WandReadyEffects {
         if (profile == null) return 0;
         if (spell.equals(org.fentanylsolutions.uraltezauber.client.input.ChannelControls.spell()))
             return profile.shaping(org.fentanylsolutions.uraltezauber.client.input.ChannelControls.shape());
-        org.fentanylsolutions.uraltezauber.common.magic.MagicStats stats = org.fentanylsolutions.uraltezauber.common.magic.MagicStats
-            .get(player);
-        return stats == null ? 0 : profile.shaping(stats.shapeOf(spell));
+        return profile.shaping(org.fentanylsolutions.uraltezauber.common.magic.WandShapes.of(player, wand, spell));
     }
 
     /** A neutral wand's crystal, and how far its spell is tuned. */
@@ -1380,7 +1379,7 @@ public final class WandReadyEffects {
             : maximum <= 0 ? 0 : clamp01(1 - (double) remaining / maximum);
         SpellDefinition definition = SpellDataManager.current()
             .get(spellId);
-        double tuning = definition == null ? 0 : tuning(player, new ReadySpellState(definition, 1));
+        double tuning = definition == null ? 0 : tuning(player, stack, new ReadySpellState(definition, 1));
         return cooldown * (0.6 + 0.4 * tuning);
     }
 

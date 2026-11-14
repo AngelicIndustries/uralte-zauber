@@ -16,21 +16,24 @@ import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.config.MagicConfig;
 
-/** How strongly each element runs through the place a mage stands, and so how fast it fills their reserve. */
+/**
+ * How strongly each element runs through the place a mage stands: the pressure that fills their reserve, as far as
+ * their inflow takes it in.
+ */
 public final class MagicEnvironment {
 
     private static String[] parsedFrom;
     private static List<BiomeWeight> biomeWeights = Collections.emptyList();
 
-    /** Fills {@code refill} with each element's reserve refill per second for this player, where they stand now. */
-    static void weigh(EntityPlayer player, double[] refill, MagicStats stats) {
+    /** Fills {@code pressure} with the mana a second each element presses into this player, where they stand now. */
+    static void weigh(EntityPlayer player, double[] pressure, MagicStats stats) {
         double[] weights = weights(
             player.worldObj,
             MathHelper.floor_double(player.posX),
             MathHelper.floor_double(player.posY),
             MathHelper.floor_double(player.posZ));
         for (SpellElement element : SpellElement.values())
-            refill[element.ordinal()] = MagicConfig.refillPerSecond * weights[element.ordinal()]
+            pressure[element.ordinal()] = MagicConfig.pressurePerWeight * weights[element.ordinal()]
                 * stats.effectiveAffinity(element);
     }
 

@@ -188,7 +188,10 @@ public final class WandCastingDiagnostics {
             matrixTick);
     }
 
-    /** Captures a selected lightning spell's tip even while its wand is in the normal charged/released pose. */
+    /**
+     * Captures the tip of a wand whose selected spell needs it outside a cast, in the normal pose: a lightning spell's,
+     * or a channelled spell's, which smokes from it when tuned past what the wand carries.
+     */
     public static void captureSelectedWandTip(EntityPlayer player, ItemStack renderedStack, ItemRenderType type) {
         if (player == null || renderedStack == null || !(renderedStack.getItem() instanceof WandItem wand)) {
             return;
@@ -199,7 +202,8 @@ public final class WandCastingDiagnostics {
             return;
         }
         ResourceLocation spellId = WandData.getSelectedSpell(renderedStack, slotCount);
-        if (LightningWandTipPolicy.usesExactTip(spellId)) {
+        if (LightningWandTipPolicy.usesExactTip(spellId)
+            || org.fentanylsolutions.uraltezauber.common.magic.ChanneledSpells.isChanneled(spellId)) {
             captureRenderedTip(player, type, hand, spellId);
         }
     }

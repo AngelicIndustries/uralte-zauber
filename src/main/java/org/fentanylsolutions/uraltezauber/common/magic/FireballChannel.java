@@ -7,27 +7,33 @@ import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifie
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
 
 /**
- * Fireball: power, then reach. Power costs about three times as much as reach. The tap default is today's fireball:
- * 5 damage, 20 blocks, 10 mana.
+ * Fireball, an apprentice spell: power, then reach. Its weakest form, which a tap casts until it is tuned, deals 5
+ * damage over 20 blocks for 16 mana, more than a novice can channel at once. Each step of power adds a point of
+ * damage, and each costs more than the last: damage grows with the log of the mana poured in,
+ * {@code 5 + 10 ln(mana / 16)}, so there is no cap, only ever less for each mana more: about 27 for an expert's 150,
+ * 34 for 300. Each step of reach adds 10 blocks for 2 mana.
  */
 public final class FireballChannel extends ChannelProfile {
 
     public static final int POWER = 0, REACH = 1;
-    static final int POWER_STEPS = 11, REACH_STEPS = 6, DEFAULT_REACH = 1;
-    private static final double BASE_DAMAGE = 5, BASE_RANGE = 20;
+    static final int POWER_STEPS = 46, REACH_STEPS = 5;
+    private static final double BASE_DAMAGE = 5, BASE_RANGE = 20, WEAKEST_MANA = 16, DAMAGE_PER_E = 10;
+    private static final double RANGE_PER_STEP = 10, MANA_PER_REACH_STEP = 2;
+    /** Power steps at which the crystal shows the shape as fully tuned. */
+    private static final double TUNED_POWER = 20;
 
     FireballChannel() {
-        super(0.04, 0.4, 0.3, 0.3, new Stat("damage", POWER_STEPS, 0) {
+        super(0.02, 0.4, 0.3, 0.3, new Stat("damage", POWER_STEPS, 0) {
 
             @Override
             public String value(int step) {
-                return number(damage((double) step / (POWER_STEPS - 1)));
+                return number(damage(step));
             }
-        }, new Stat("reach", REACH_STEPS, DEFAULT_REACH) {
+        }, new Stat("reach", REACH_STEPS, 0) {
 
             @Override
             public String value(int step) {
-                return number(range((double) step / (REACH_STEPS - 1)));
+                return number(range(step));
             }
         });
     }
@@ -37,44 +43,50 @@ public final class FireballChannel extends ChannelProfile {
         return Math.max(0.5, Math.min(3, 1 + (damage - BASE_DAMAGE) / 10));
     }
 
-    static double damage(double power) {
-        return BASE_DAMAGE + 10 * power;
+    static double damage(int power) {
+        return BASE_DAMAGE + power;
     }
 
-    static double range(double reach) {
-        return 10 + 50 * reach;
+    /** Mana that buys a fireball's damage at this power step. */
+    static double powerMana(int power) {
+        return WEAKEST_MANA * Math.exp((damage(power) - BASE_DAMAGE) / DAMAGE_PER_E);
     }
 
-    private static double defaultReach() {
-        return (double) DEFAULT_REACH / (REACH_STEPS - 1);
+    static double range(int reach) {
+        return BASE_RANGE + RANGE_PER_STEP * reach;
     }
 
     @Override
     public double baseCost(int[] steps) {
-        return 10 * (1 + 4 * share(steps, POWER) + 1.5 * (share(steps, REACH) - defaultReach()));
+        return powerMana(steps[POWER]) + MANA_PER_REACH_STEP * steps[REACH];
+    }
+
+    @Override
+    public double shaping(int[] steps) {
+        return Math.min(1, Math.max(steps[POWER] / TUNED_POWER, share(steps, REACH)));
     }
 
     @Override
     public SpellModifiers modifiers(int[] steps) {
         return SpellModifiers.builder()
-            .multiply(BuiltInSpellModifiers.POTENCY, damage(share(steps, POWER)) / BASE_DAMAGE)
-            .multiply(BuiltInSpellModifiers.RANGE, range(share(steps, REACH)) / BASE_RANGE)
+            .multiply(BuiltInSpellModifiers.POTENCY, damage(steps[POWER]) / BASE_DAMAGE)
+            .multiply(BuiltInSpellModifiers.RANGE, range(steps[REACH]) / BASE_RANGE)
             .build();
     }
 
     @Override
     public double reach(int[] steps) {
-        return range(share(steps, REACH));
+        return range(steps[REACH]);
     }
 
     @Override
     public double previewScale(int[] steps) {
-        return sizeFor(damage(share(steps, POWER)));
+        return sizeFor(damage(steps[POWER]));
     }
 
     @Override
     public void backfire(EntityPlayerMP caster, int[] steps) {
         caster.setFire(3);
-        caster.attackEntityFrom(DamageSource.inFire, (float) (damage(share(steps, POWER)) * 0.3));
+        caster.attackEntityFrom(DamageSource.inFire, (float) (damage(steps[POWER]) * 0.3));
     }
 }

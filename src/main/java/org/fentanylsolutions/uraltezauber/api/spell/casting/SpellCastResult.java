@@ -12,6 +12,12 @@ public enum SpellCastResult {
     SOURCE_DISABLED(false, "source_disabled"),
     TIER_TOO_LOW(false, "tier_too_low"),
     INSUFFICIENT_MANA(false, "insufficient_mana"),
+    /** The caster's reserve holds less mana than the spell, shaped as it is, needs. */
+    INSUFFICIENT_RESERVE(false, "insufficient_reserve"),
+    /** The caster cannot channel enough mana a tick for even the weakest form of the spell. */
+    INSUFFICIENT_OUTFLOW(false, "insufficient_outflow"),
+    /** The spell, shaped as it is, needed more mana a tick than the wand lets through, and choked it. */
+    WAND_OUTFLOW_EXCEEDED(false, "wand_outflow_exceeded"),
     ON_COOLDOWN(false, "on_cooldown"),
     UNREGISTERED_BEHAVIOR(false, "unregistered_behavior"),
     UNSUPPORTED_ORIGIN(false, "unsupported_origin"),

@@ -3,11 +3,9 @@ package org.fentanylsolutions.uraltezauber.client.gui;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiChat;
-import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -51,56 +49,55 @@ public final class MagicDebugOverlay {
         writer.add(
             String.format(Locale.ROOT, "capacity %.1f", stats.getCapacity()),
             set("capacity", stats.getCapacity()));
-        writer.add(
-            String.format(Locale.ROOT, "throughput %.1f", stats.getThroughput()),
-            set("throughput", stats.getThroughput()));
+        writer
+            .add(String.format(Locale.ROOT, "outflow %.2f/t", stats.getOutflow()), set("outflow", stats.getOutflow()));
+        writer.add(String.format(Locale.ROOT, "inflow %.3f/t", stats.getInflow()), set("inflow", stats.getInflow()));
         writer.add(
             String.format(Locale.ROOT, "efficiency %.2f", stats.getEfficiency()),
             set("efficiency", stats.getEfficiency()));
         writer.add(
             String.format(Locale.ROOT, "mental strain x%.2f", stats.mentalMultiplier()),
             set("mental", stats.getMental()));
-        double total = 0;
         for (SpellElement element : SpellElement.values()) {
-            double perSecond = stats.getRefill(element);
-            total += perSecond;
+            String name = element.getSerializedName();
             writer.add(
-                String.format(
-                    Locale.ROOT,
-                    "%s affinity %.2f, refill %.2f/s",
-                    element.getSerializedName(),
-                    stats.getAffinity(element),
-                    perSecond),
-                set("affinity " + element.getSerializedName(), stats.getAffinity(element)));
+                new String[] { String.format(Locale.ROOT, "%s affinity %.2f", name, stats.getAffinity(element)),
+                    String.format(Locale.ROOT, ", flow %.2f", stats.getFlow(element)),
+                    String.format(Locale.ROOT, ", %.2f/s", stats.getPressure(element)) },
+                new String[] { set("affinity " + name, stats.getAffinity(element)),
+                    set("flow " + name, stats.getFlow(element)), null });
         }
-        writer.add(String.format(Locale.ROOT, "refill %.2f/s", total), null);
+        double pressing = stats.totalPressure(), takenIn = stats.getInflow() * 20;
+        writer.add(
+            String.format(
+                Locale.ROOT,
+                "pressure %.2f/s of %.2f/s%s",
+                pressing,
+                takenIn,
+                pressing > takenIn ? " §cstraining" : ""),
+            null);
         MagicDraw.Result draw = stats.getLastDraw();
         if (draw != null) {
             writer.add("last draw: " + stats.getLastDrawLabel(), null);
             writer.add(
                 String
-                    .format(Locale.ROOT, "need %.1f covered %.1f edge %.2f", draw.need(), draw.covered(), draw.edge()),
+                    .format(Locale.ROOT, "need %.1f covered %.1f load %.2f", draw.need(), draw.covered(), draw.load()),
                 null);
             writer
                 .add(String.format(Locale.ROOT, "drain %.1f short %.1f", draw.staminaDrain(), draw.shortfall()), null);
         }
         if (!stats.getLastRoll()
             .isEmpty()) writer.add("last roll " + stats.getLastRoll(), null);
-        for (Map.Entry<ResourceLocation, int[]> shape : stats.getShapes()
-            .entrySet())
-            writer.add(
-                shape.getKey()
-                    .getResourcePath() + " shape "
-                    + java.util.Arrays.toString(shape.getValue()),
-                null);
         ChannelPreview preview = ChannelPreview.current();
         if (preview != null) {
+            SpellElement element = preview.definition.getElement();
             writer.add(
                 String.format(
                     Locale.ROOT,
-                    "shown %s: cost %.1f need %.1f of %.1f",
+                    "shown %s %s: cost %.1f need %.1f of %.1f",
                     preview.definition.getId()
                         .getResourcePath(),
+                    java.util.Arrays.toString(preview.shape),
                     preview.profile.baseCost(preview.shape),
                     preview.draw.need(),
                     preview.limit),
@@ -108,12 +105,21 @@ public final class MagicDebugOverlay {
             writer.add(
                 String.format(
                     Locale.ROOT,
-                    "stamina %.1f, instability %.3f",
+                    "flow %.2f/t of %.2f/t, wand %.1f/t, load %.2f",
+                    stats.flowOf(preview.profile, preview.shape, element),
+                    stats.outflow(element),
+                    preview.wandLimit / preview.profile.formationTicks(),
+                    preview.draw.load()),
+                null);
+            String blocked = !preview.formable ? " §ccannot form"
+                : !preview.affordable ? " §cnot enough mana" : !preview.carried ? " §cwand chokes" : "";
+            writer.add(
+                String.format(
+                    Locale.ROOT,
+                    "stamina %.1f, instability %.3f%s",
                     preview.stamina,
-                    stats.instability(
-                        preview.profile.instability(),
-                        preview.profile.shaping(preview.shape),
-                        preview.definition.getElement())),
+                    stats.castInstability(preview.profile, element, preview.draw),
+                    blocked),
                 null);
         }
     }
@@ -159,9 +165,17 @@ public final class MagicDebugOverlay {
 
         /** A line; {@code command} is the heading's when empty, and none when {@code null}. */
         private void add(String text, String command) {
-            if (command != null) {
-                int textWidth = minecraft.fontRenderer.getStringWidth(text);
-                lines.add(new Line(width - textWidth - MARGIN, TOP + right.size() * LINE_HEIGHT, textWidth, command));
+            add(new String[] { text }, new String[] { command });
+        }
+
+        /** A line in parts, each taking a click for its own command. */
+        private void add(String[] parts, String[] commands) {
+            String text = String.join("", parts);
+            int x = width - minecraft.fontRenderer.getStringWidth(text) - MARGIN, y = TOP + right.size() * LINE_HEIGHT;
+            for (int i = 0; i < parts.length; i++) {
+                int partWidth = minecraft.fontRenderer.getStringWidth(parts[i]);
+                if (commands[i] != null) lines.add(new Line(x, y, partWidth, commands[i]));
+                x += partWidth;
             }
             right.add(text);
         }

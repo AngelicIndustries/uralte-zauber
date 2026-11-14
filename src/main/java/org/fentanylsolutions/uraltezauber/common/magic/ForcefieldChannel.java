@@ -10,8 +10,9 @@ import org.fentanylsolutions.uraltezauber.common.entity.EntityForcefield;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
 
 /**
- * Forcefield: its radius. It stays up for as long as its caster pays its upkeep, each blow it stops is drawn from them
- * at once, and a tap lets it go.
+ * Forcefield, an advanced spell: its radius. It snaps up at once, for more mana in one tick than an apprentice wand
+ * lets through; it then stays up for as long as its caster pays its upkeep, each blow it stops is drawn from them at
+ * once, and a tap lets it go.
  */
 public final class ForcefieldChannel extends ChannelProfile {
 
@@ -35,7 +36,7 @@ public final class ForcefieldChannel extends ChannelProfile {
 
     /** Mana a field of this radius costs each second it stays up. */
     public static double upkeep(double radius) {
-        return 0.2 * radius * radius;
+        return 0.5 * radius * radius;
     }
 
     /** How far a field of this radius is pushed past the tap default, from 0 to 1. */
@@ -45,7 +46,7 @@ public final class ForcefieldChannel extends ChannelProfile {
 
     @Override
     public double baseCost(int[] steps) {
-        return 15 + 3 * radius(steps[RADIUS]);
+        return 25 + 10 * radius(steps[RADIUS]);
     }
 
     @Override
@@ -68,6 +69,12 @@ public final class ForcefieldChannel extends ChannelProfile {
     @Override
     public double previewScale(int[] steps) {
         return radius(steps[RADIUS]) / DEFAULT_RADIUS_BLOCKS;
+    }
+
+    /** Its upkeep goes on as long as it stands, so an untuned field keeps its default radius. */
+    @Override
+    public int sweetSpotStat() {
+        return -1;
     }
 
     @Override

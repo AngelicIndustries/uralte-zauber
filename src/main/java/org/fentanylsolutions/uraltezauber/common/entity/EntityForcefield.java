@@ -177,8 +177,12 @@ public final class EntityForcefield extends EntityTimedArea {
             release();
             return false;
         }
-        if (!MagicChanneling
-            .upkeep(caster, element(), ForcefieldChannel.upkeep(radius) * UPKEEP_INTERVAL / 20, "forcefield upkeep")) {
+        if (!MagicChanneling.upkeep(
+            caster,
+            element(),
+            ForcefieldChannel.upkeep(radius) * UPKEEP_INTERVAL / 20,
+            UPKEEP_INTERVAL,
+            "forcefield upkeep")) {
             release();
             return false;
         }
@@ -289,7 +293,7 @@ public final class EntityForcefield extends EntityTimedArea {
             if (ticksExisted % 5 == 0) {
                 playSound("uraltezauber:entity.shield.deflect", 0.3F, 1.3F);
                 if (!sustained) wearDown();
-                else if (living && absorb(MagicConfig.forcePerShove, "forcefield shove", current) < 1) return;
+                else if (living && absorb(MagicConfig.manaPerShove, "forcefield shove", current) < 1) return;
                 worldObj.setEntityState(this, IMPACT_STATE);
                 org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork.sendSpellEntityEffectAt(
                     org.fentanylsolutions.uraltezauber.common.spell.SpellIds.FORCEFIELD,

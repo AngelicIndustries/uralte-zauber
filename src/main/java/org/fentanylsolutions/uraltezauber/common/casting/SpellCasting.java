@@ -35,7 +35,6 @@ import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.common.magic.ChanneledCasting;
 import org.fentanylsolutions.uraltezauber.common.magic.ChanneledSpells;
-import org.fentanylsolutions.uraltezauber.common.magic.MagicStats;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.ownership.SpellOwnership;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
@@ -344,8 +343,7 @@ public final class SpellCasting {
                 caster,
                 hand,
                 spellId,
-                MagicStats.getOrCreate(caster)
-                    .shapeOf(spellId),
+                org.fentanylsolutions.uraltezauber.common.magic.WandShapes.of(caster, stack, spellId),
                 ChanneledCasting.Action.TAP);
         }
         SpellCastEvent.Pre pre = new SpellCastEvent.Pre(

@@ -62,13 +62,8 @@ public final class WandSpellBinding {
             if (definition == null) {
                 continue;
             }
+            // Any spell binds to any wand; how much a wand can carry is found out by casting through it
             if (!definition.isAvailableFrom(SpellAvailability.WANDS)) {
-                continue;
-            }
-            if (definition.getTier()
-                .ordinal()
-                > wand.getTier(wandStack)
-                    .ordinal()) {
                 continue;
             }
             replacement.set(slot, spellId);
