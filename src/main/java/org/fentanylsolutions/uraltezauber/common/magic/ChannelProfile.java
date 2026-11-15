@@ -117,8 +117,8 @@ public abstract class ChannelProfile {
         return false;
     }
 
-    /** Ends the caster's sustained spell, returning whether there was one. */
-    public boolean dispel(EntityPlayerMP caster) {
+    /** Ends the caster's sustained spell, returning whether there was one; quietly when a new one replaces it. */
+    public boolean dispel(EntityPlayerMP caster, boolean replacing) {
         return false;
     }
 

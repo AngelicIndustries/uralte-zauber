@@ -12,6 +12,13 @@ public abstract class EntityTimedArea extends EntityMagicConstruct {
 
     protected double radius = 3;
     protected float power = 1;
+
+    /** An area is magic, not a weight: it does not hold down pressure plates or trip wires it covers. */
+    @Override
+    public boolean doesEntityNotTriggerPressurePlate() {
+        return true;
+    }
+
     protected float healing = 1;
     private long expiresAt;
     private float presentationStartAge = Float.NaN;

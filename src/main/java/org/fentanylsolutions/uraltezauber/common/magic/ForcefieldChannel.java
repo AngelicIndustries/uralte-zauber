@@ -39,6 +39,14 @@ public final class ForcefieldChannel extends ChannelProfile {
         return 0.5 * radius * radius;
     }
 
+    /**
+     * How many times a radius 3 field's mana a field of this radius pays to stop a blow: a wide field is thin, a tight
+     * one strong.
+     */
+    public static double thinness(double radius) {
+        return radius / DEFAULT_RADIUS_BLOCKS;
+    }
+
     /** How far a field of this radius is pushed past the tap default, from 0 to 1. */
     public static double shaping(double radius) {
         return Math.max(0, Math.min(1, (radius - DEFAULT_RADIUS_BLOCKS) / DEFAULT_RADIUS_BLOCKS));
@@ -83,10 +91,10 @@ public final class ForcefieldChannel extends ChannelProfile {
     }
 
     @Override
-    public boolean dispel(EntityPlayerMP caster) {
+    public boolean dispel(EntityPlayerMP caster, boolean replacing) {
         EntityForcefield field = EntityForcefield.sustainedBy(caster);
         if (field == null) return false;
-        field.release();
+        field.release(replacing ? null : "message.uraltezauber.forcefield.released");
         return true;
     }
 

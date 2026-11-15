@@ -171,9 +171,9 @@ public final class ChannelControls {
         }
         if (event.button != use) return;
         if (event.buttonstate) {
-            // In tuning mode every click casts; otherwise a click meant for a button, a door or a villager is theirs,
-            // and any other is a cast that vanilla and Backhand never see
-            castPress = tuning || !interacts(minecraft);
+            // A click meant for a button, a door or a villager is theirs, as is one with something in the main hand
+            // while the wand is in the other; any other is a cast that vanilla and Backhand never see
+            castPress = !interacts(minecraft) && !mainHandBusy(minecraft);
             if (!castPress) return;
             event.setCanceled(true);
             if (!tuning) cast(minecraft, ChanneledCasting.Action.TAP);
@@ -230,6 +230,12 @@ public final class ChannelControls {
         UralteZauberNetwork.requestChannelCast(hand, spell, shape, action);
     }
 
+    /** Whether the wand is in the off-hand and the main hand holds something a right click would use instead. */
+    private static boolean mainHandBusy(Minecraft minecraft) {
+        return hand != CastingHand.MAIN_HAND
+            && PlayerHandCompat.getItem(minecraft.thePlayer, CastingHand.MAIN_HAND) != null;
+    }
+
     /** Whether a right click now would do something to what is in reach, rather than cast. */
     private static boolean interacts(Minecraft minecraft) {
         net.minecraft.util.MovingObjectPosition target = minecraft.objectMouseOver;
@@ -238,9 +244,7 @@ public final class ChannelControls {
             case BLOCK -> {
                 // Sneaking at a block is the wand's own business: dispelling a construct, marking a place
                 if (minecraft.thePlayer.isSneaking()) return true;
-                return activates(
-                    minecraft.theWorld.getBlock(target.blockX, target.blockY, target.blockZ)
-                        .getClass());
+                return activates(minecraft.theWorld, target.blockX, target.blockY, target.blockZ);
             }
             case ENTITY -> {
                 net.minecraft.entity.Entity entity = target.entityHit;
@@ -255,8 +259,29 @@ public final class ChannelControls {
         }
     }
 
-    /** Whether a block class has a right-click action of its own: it overrides onBlockActivated somewhere. */
-    private static boolean activates(Class<?> block) {
+    /**
+     * Whether a right click on this block is meant for it: a door, a button, a bed and their like, or a block with a
+     * tile entity and a right-click action of its own, such as a chest or a machine. Plain blocks some mod lets a tool
+     * act on, such as Et Futurum's dirt for hoes, are the wand's.
+     */
+    private static boolean activates(net.minecraft.world.World world, int x, int y, int z) {
+        net.minecraft.block.Block block = world.getBlock(x, y, z);
+        if (block instanceof net.minecraft.block.BlockDoor || block instanceof net.minecraft.block.BlockTrapDoor
+            || block instanceof net.minecraft.block.BlockFenceGate
+            || block instanceof net.minecraft.block.BlockButton
+            || block instanceof net.minecraft.block.BlockLever
+            || block instanceof net.minecraft.block.BlockBed
+            || block instanceof net.minecraft.block.BlockCake
+            || block instanceof net.minecraft.block.BlockRedstoneDiode
+            || block instanceof net.minecraft.block.BlockWorkbench
+            || block instanceof net.minecraft.block.BlockAnvil
+            || block instanceof net.minecraft.block.BlockCauldron
+            || block instanceof net.minecraft.block.BlockDragonEgg) return true;
+        return block.hasTileEntity(world.getBlockMetadata(x, y, z)) && overridesActivation(block.getClass());
+    }
+
+    /** Whether a block class overrides onBlockActivated somewhere. */
+    private static boolean overridesActivation(Class<?> block) {
         return ACTIVATED_BLOCKS.computeIfAbsent(block, type -> {
             for (Class<?> c = type; c != null && c != net.minecraft.block.Block.class; c = c.getSuperclass())
                 for (java.lang.reflect.Method method : c.getDeclaredMethods())

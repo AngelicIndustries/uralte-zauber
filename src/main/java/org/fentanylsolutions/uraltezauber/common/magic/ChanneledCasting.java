@@ -82,7 +82,8 @@ public final class ChanneledCasting {
             .get(definition.getBehaviorId());
         if (behavior == null) return SpellCastResult.UNREGISTERED_BEHAVIOR;
         if (!behavior.supportsCast(origin(caster), SpellCastSource.WAND)) return SpellCastResult.UNSUPPORTED_ORIGIN;
-        if (profile.sustained() && profile.dispel(caster) && action == Action.TAP) return SpellCastResult.SUCCESS;
+        if (profile.sustained() && profile.dispel(caster, action != Action.TAP) && action == Action.TAP)
+            return SpellCastResult.SUCCESS;
         int selectedSlot = WandData.getSelectedSlot(stack, slotCount);
         if (!caster.capabilities.isCreativeMode && WandData.getCooldown(stack, slotCount, selectedSlot) > 0)
             return SpellCastResult.ON_COOLDOWN;
@@ -156,11 +157,18 @@ public final class ChanneledCasting {
             .setCooldown(stack, wand.getManaCapacity(stack), slotCount, selectedSlot, resolved.getCooldownTicks());
         if (misfire == ChannelProfile.Misfire.FIZZLE || misfire == ChannelProfile.Misfire.BACKFIRE) {
             fizzle(caster);
+            UralteZauberNetwork.sendStatusMessage(
+                caster,
+                misfire == ChannelProfile.Misfire.FIZZLE ? "message.uraltezauber.misfire.fizzle"
+                    : "message.uraltezauber.misfire.backfire");
             if (misfire == ChannelProfile.Misfire.BACKFIRE) profile.backfire(caster, steps);
             syncInventory(caster);
             return SpellCastResult.SUCCESS;
         }
-        if (misfire == ChannelProfile.Misfire.SURGE) MagicChanneling.strain(caster, draw.staminaDrain() * 2);
+        if (misfire == ChannelProfile.Misfire.SURGE) {
+            UralteZauberNetwork.sendStatusMessage(caster, "message.uraltezauber.misfire.surge");
+            MagicChanneling.strain(caster, draw.staminaDrain() * 2);
+        }
         if (!caster.isEntityAlive()) return SpellCastResult.SUCCESS;
 
         SpellCastContext context = new SpellCastContext(origin(caster), resolved, SpellCastSource.WAND);
@@ -237,18 +245,14 @@ public final class ChanneledCasting {
         caster.inventoryContainer.detectAndSendChanges();
     }
 
+    /** Smoke from the wand's end, in front of the caster where they can see it, and a fizz. */
     private static void fizzle(EntityPlayerMP caster) {
-        caster.worldObj.playSoundAtEntity(caster, "random.fizz", 0.6F, 1.4F);
-        if (caster.worldObj instanceof WorldServer world) world.func_147487_a(
-            "smoke",
-            caster.posX,
-            caster.posY + caster.getEyeHeight() - 0.3,
-            caster.posZ,
-            12,
-            0.25,
-            0.25,
-            0.25,
-            0.02);
+        net.minecraft.util.Vec3 look = caster.getLookVec();
+        double x = caster.posX + look.xCoord * 0.8, y = caster.posY + caster.getEyeHeight() - 0.2 + look.yCoord * 0.8,
+            z = caster.posZ + look.zCoord * 0.8;
+        caster.worldObj.playSoundEffect(x, y, z, "random.fizz", 0.9F, 1.2F);
+        if (caster.worldObj instanceof WorldServer world)
+            world.func_147487_a("largesmoke", x, y, z, 14, 0.15, 0.15, 0.15, 0.02);
     }
 
     private static SpellCastOrigin origin(EntityPlayerMP caster) {

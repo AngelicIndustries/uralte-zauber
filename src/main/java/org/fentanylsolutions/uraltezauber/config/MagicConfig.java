@@ -90,15 +90,17 @@ public final class MagicConfig {
     @Config.RangeDouble(min = 0, max = 100)
     public static double shatterStaminaPerMana = 2;
 
-    @Config.Comment("Mana a forcefield pays to stop a blow, per point of its damage.")
+    @Config.Comment({ "Mana a forcefield of radius 3 pays to stop a blow, per point of its damage. Every blow costs a",
+        "field radius / 3 times as much: a wide field is thin, a tight one strong." })
     @Config.DefaultDouble(1)
     @Config.RangeDouble(min = 0, max = 1000)
     public static double manaPerDamage = 1;
 
-    @Config.Comment("Mana a forcefield pays to stop an explosion, per unit of its size: a creeper's is 3, TNT's 4.")
-    @Config.DefaultDouble(8)
+    @Config.Comment({ "Mana a forcefield pays to stop an explosion, per unit of its size: a creeper's is 3, TNT's 4, a",
+        "charged creeper's 6." })
+    @Config.DefaultDouble(15)
     @Config.RangeDouble(min = 0, max = 1000)
-    public static double manaPerExplosionSize = 8;
+    public static double manaPerExplosionSize = 15;
 
     @Config.Comment("Mana a forcefield pays each time it pushes a mob back, up to four times a second for each.")
     @Config.DefaultDouble(1)

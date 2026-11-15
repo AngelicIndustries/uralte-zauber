@@ -156,4 +156,11 @@ public class MagicDrawTest {
         assertEquals(0, ForcefieldChannel.shaping(3), EPSILON);
         assertEquals(1, ForcefieldChannel.shaping(6), EPSILON);
     }
+
+    @Test
+    public void aWideFieldIsThin() {
+        assertEquals(2.0 / 3, ForcefieldChannel.thinness(2), EPSILON);
+        assertEquals(1, ForcefieldChannel.thinness(3), EPSILON);
+        assertEquals(2, ForcefieldChannel.thinness(6), EPSILON);
+    }
 }

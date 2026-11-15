@@ -433,6 +433,37 @@ public final class MagicGameTests {
             .succeed();
     }
 
+    @GameTest(timeout = 120, description = "A wide field is thin: the same arrow costs twice as much at radius 6")
+    public static void aWideFieldPaysMoreForEachBlow(TestContext t) {
+        TestPlayer mage = adept(t, "Wide");
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        double[] afterRaising = new double[1];
+        EntityForcefield[] field = new EntityForcefield[1];
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                stats.setOutflow(200);
+                ChanneledCasting.request(
+                    mage.entity(),
+                    CastingHand.MAIN_HAND,
+                    SpellIds.FORCEFIELD,
+                    new int[] { 4 },
+                    ChanneledCasting.Action.REMEMBER);
+                tap(t, mage);
+                field[0] = t.track(EntityForcefield.sustainedBy(mage.entity()));
+                t.check(field[0] != null, "a tap should raise a radius 6 field");
+                afterRaising[0] = stats.getReserve();
+                t.checkNear(300 - 85, afterRaising[0], "raising a radius 6 field costs 85");
+                shoot(t, mage, 10);
+            })
+            .waitUntil("the arrow meets the field", () -> "forcefield hit".equals(stats.getLastDrawLabel()), 60)
+            .then(() -> {
+                double paid = afterRaising[0] - stats.getReserve();
+                t.check(paid > 4.5 && paid < 7.5, "a 3 damage arrow should cost about 6 at radius 6, cost " + paid);
+            })
+            .succeed();
+    }
+
     @GameTest(
         timeout = 120,
         description = "A blow beyond the caster's throughput shatters the field and comes through weakened")
@@ -479,6 +510,51 @@ public final class MagicGameTests {
                     "letting go costs nothing");
             })
             .waitUntil("the released field fades", () -> field[0].isDead, 30)
+            .succeed();
+    }
+
+    @GameTest(timeout = 60, description = "Casting from tuning mode replaces the field, even standing inside it")
+    public static void tuningModeReplacesTheField(TestContext t) {
+        TestPlayer mage = adept(t, "Replace");
+        EntityForcefield[] fields = new EntityForcefield[2];
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                tap(t, mage);
+                fields[0] = t.track(EntityForcefield.sustainedBy(mage.entity()));
+                t.check(fields[0] != null, "a tap should raise a field");
+                launch(t, mage, SpellIds.FORCEFIELD, 1);
+                fields[1] = t.track(EntityForcefield.sustainedBy(mage.entity()));
+                t.check(
+                    fields[1] != null && fields[1] != fields[0],
+                    "a new field should stand where the old one fades");
+                t.check(!fields[0].isSustained(), "the old field should be let go");
+            })
+            .succeed();
+    }
+
+    @GameTest(timeout = 60, description = "A field does not hold down a pressure plate it covers")
+    public static void aFieldDoesNotHoldDownAPressurePlate(TestContext t) {
+        TestPlayer mage = adept(t, "Plate");
+        int x = (int) Math.floor(t.x(2)), y = (int) Math.floor(t.y(0)), z = (int) Math.floor(t.z(0));
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                t.setBlock(2, 0, 0, net.minecraft.init.Blocks.wooden_pressure_plate);
+                tap(t, mage);
+                t.check(EntityForcefield.sustainedBy(mage.entity()) != null, "a tap should raise a field");
+                // As if something had stepped off it: the plate looks for what still weighs on it
+                t.world()
+                    .setBlockMetadataWithNotify(x, y, z, 1, 2);
+                t.world()
+                    .scheduleBlockUpdate(x, y, z, net.minecraft.init.Blocks.wooden_pressure_plate, 2);
+            })
+            .waitTicks(10)
+            .then(
+                () -> t.check(
+                    t.world()
+                        .getBlockMetadata(x, y, z) == 0,
+                    "the plate should spring back up under the field"))
             .succeed();
     }
 

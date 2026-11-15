@@ -44,6 +44,8 @@ public final class EntityForcefield extends EntityTimedArea {
     private int wear;
     private int lastImpactTick = -1000;
     private boolean sustained;
+    /** Let go and fading: it no longer stands in a new field's way. */
+    private boolean released;
     private int flickerTicks;
     /** Projectiles already met, so one that bounces along the shell is only paid for once. */
     private final Map<Integer, Integer> met = new HashMap<>();
@@ -84,8 +86,9 @@ public final class EntityForcefield extends EntityTimedArea {
             0,
             0);
         field.sustained = true;
-        if (!world.getEntitiesWithinAABB(EntityForcefield.class, field.boundingBox)
-            .isEmpty() || !world.spawnEntityInWorld(field)) return false;
+        for (Object other : world.getEntitiesWithinAABB(EntityForcefield.class, field.boundingBox))
+            if (!((EntityForcefield) other).released) return false;
+        if (!world.spawnEntityInWorld(field)) return false;
         world.playSoundAtEntity(caster, "uraltezauber:spell.forcefield", 1, 1);
         return true;
     }
@@ -110,10 +113,16 @@ public final class EntityForcefield extends EntityTimedArea {
         return !isDead && flickerTicks <= 0;
     }
 
-    /** Lets a sustained field go: it fades over half a second and costs nothing more. */
-    public void release() {
+    /**
+     * Lets a sustained field go: it fades over half a second and costs nothing more. Its caster is told why, by
+     * {@code reason}'s translation key, unless it is {@code null}.
+     */
+    public void release(String reason) {
         if (!sustained || isDead) return;
         sustained = false;
+        released = true;
+        if (reason != null && getSpellOwnerEntity() instanceof EntityPlayerMP caster)
+            org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork.sendStatusMessage(caster, reason);
         fadeOut();
         worldObj.setEntityState(this, FADE_STATE);
         playSound("uraltezauber:entity.shield.deflect", 0.6F, 0.7F);
@@ -148,8 +157,8 @@ public final class EntityForcefield extends EntityTimedArea {
     }
 
     /**
-     * Meets a blow from {@code from} with the caster's magic. Returns the share of it they covered; short of all of
-     * it, the field shatters.
+     * Meets a blow from {@code from} with the caster's magic, dearer the wider the field. Returns the share of it they
+     * covered; short of all of it, the field shatters.
      */
     public double absorb(double force, String label, Vec3 from) {
         if (!(getSpellOwnerEntity() instanceof net.minecraft.entity.player.EntityPlayer caster)
@@ -157,7 +166,7 @@ public final class EntityForcefield extends EntityTimedArea {
             shatter(from);
             return 0;
         }
-        double covered = MagicChanneling.absorb(caster, element(), force, label);
+        double covered = MagicChanneling.absorb(caster, element(), force * ForcefieldChannel.thinness(radius), label);
         if (covered < 1) shatter(from);
         return covered;
     }
@@ -174,7 +183,7 @@ public final class EntityForcefield extends EntityTimedArea {
         if (!(owner instanceof net.minecraft.entity.player.EntityPlayer caster) || !caster.isEntityAlive()
             || caster.worldObj != worldObj
             || caster.getDistanceSq(posX, posY, posZ) > (radius + TETHER) * (radius + TETHER)) {
-            release();
+            release("message.uraltezauber.forcefield.too_far");
             return false;
         }
         if (!MagicChanneling.upkeep(
@@ -183,7 +192,7 @@ public final class EntityForcefield extends EntityTimedArea {
             ForcefieldChannel.upkeep(radius) * UPKEEP_INTERVAL / 20,
             UPKEEP_INTERVAL,
             "forcefield upkeep")) {
-            release();
+            release("message.uraltezauber.forcefield.no_mana");
             return false;
         }
         MagicStats stats = MagicStats.getOrCreate(caster);
