@@ -17,18 +17,11 @@ import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
 public abstract class ChannelProfile {
 
     private final Stat[] stats;
-    private final double instability;
-    private final double fizzleWeight, backfireWeight, surgeWeight;
 
-    protected ChannelProfile(double instability, double fizzleWeight, double backfireWeight, double surgeWeight,
-        Stat... stats) {
+    protected ChannelProfile(Stat... stats) {
         // Ctrl and scrolling tunes the first, with Shift the second
         if (stats.length == 0 || stats.length > 2) throw new IllegalArgumentException("A channel has one or two stats");
         this.stats = stats;
-        this.instability = instability;
-        this.fizzleWeight = fizzleWeight;
-        this.backfireWeight = backfireWeight;
-        this.surgeWeight = surgeWeight;
     }
 
     public final int statCount() {
@@ -42,7 +35,7 @@ public abstract class ChannelProfile {
     /** The tap default: every stat at its default step. */
     public final int[] defaults() {
         int[] steps = new int[stats.length];
-        for (int i = 0; i < stats.length; i++) steps[i] = stats[i].defaultStep;
+        for (int i = 0; i < stats.length; i++) steps[i] = stats[i].defaultStep();
         return steps;
     }
 
@@ -55,13 +48,13 @@ public abstract class ChannelProfile {
     public final int[] clamp(int[] steps) {
         int[] clamped = defaults();
         if (steps != null) for (int i = 0; i < Math.min(steps.length, stats.length); i++)
-            clamped[i] = Math.max(0, Math.min(stats[i].steps - 1, steps[i]));
+            clamped[i] = Math.max(0, Math.min(stats[i].steps() - 1, steps[i]));
         return clamped;
     }
 
     /** A stat's share of its range, from 0 at its lowest step to 1 at its highest. */
     protected final double share(int[] steps, int stat) {
-        return stats[stat].steps <= 1 ? 0 : (double) steps[stat] / (stats[stat].steps - 1);
+        return stats[stat].steps() <= 1 ? 0 : (double) steps[stat] / (stats[stat].steps() - 1);
     }
 
     /** Mana the shape costs before the caster's affinity. */
@@ -88,8 +81,8 @@ public abstract class ChannelProfile {
         double furthest = 0;
         for (int i = 0; i < stats.length; i++) {
             Stat stat = stats[i];
-            int room = stat.steps - 1 - stat.defaultStep;
-            if (room > 0) furthest = Math.max(furthest, (double) Math.max(0, steps[i] - stat.defaultStep) / room);
+            int room = stat.steps() - 1 - stat.defaultStep();
+            if (room > 0) furthest = Math.max(furthest, (double) Math.max(0, steps[i] - stat.defaultStep()) / room);
         }
         return furthest;
     }
@@ -130,36 +123,43 @@ public abstract class ChannelProfile {
     /** Recoil of a backfire on the caster, for spells that have one. */
     public void backfire(EntityPlayerMP caster, int[] steps) {}
 
-    public double instability() {
-        return instability;
-    }
+    /** The spell's own chance to misfire, before strain, mental health and affinity. */
+    public abstract double instability();
+
+    /** How likely each misfire is against the others: a fizzle, a backfire, a surge. */
+    protected abstract double[] misfireWeights();
 
     /** Picks a misfire from this spell's weights, given a uniform roll in [0, 1). */
     public Misfire misfire(double roll) {
-        double total = fizzleWeight + backfireWeight + surgeWeight, pick = roll * total;
-        if (pick < fizzleWeight) return Misfire.FIZZLE;
-        if (pick < fizzleWeight + backfireWeight) return Misfire.BACKFIRE;
+        double[] weights = misfireWeights();
+        double fizzle = Math.max(0, weights[0]), backfire = Math.max(0, weights[1]), surge = Math.max(0, weights[2]);
+        double total = fizzle + backfire + surge, pick = roll * total;
+        if (total <= 0 || pick < fizzle) return Misfire.FIZZLE;
+        if (pick < fizzle + backfire) return Misfire.BACKFIRE;
         return Misfire.SURGE;
     }
 
-    /** One tunable stat: how many steps it has, where a tap leaves it, and how a step reads. */
+    /**
+     * One tunable stat: how many steps it has and where an untuned shape leaves it, both read as they are needed, so
+     * that the config may change them, and how a step reads.
+     */
     public abstract static class Stat {
 
         private final String key;
-        private final int steps, defaultStep;
+        private final java.util.function.IntSupplier steps, defaultStep;
 
-        protected Stat(String key, int steps, int defaultStep) {
+        protected Stat(String key, java.util.function.IntSupplier steps, java.util.function.IntSupplier defaultStep) {
             this.key = key;
             this.steps = steps;
             this.defaultStep = defaultStep;
         }
 
         public int steps() {
-            return steps;
+            return Math.max(1, steps.getAsInt());
         }
 
         public int defaultStep() {
-            return defaultStep;
+            return Math.max(0, Math.min(steps() - 1, defaultStep.getAsInt()));
         }
 
         /** The step's value as the player reads it, such as "15" for damage. */

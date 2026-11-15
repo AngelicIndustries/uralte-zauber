@@ -25,7 +25,7 @@ import org.fentanylsolutions.uraltezauber.common.protection.SpellMovement;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellProtections;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
-import org.fentanylsolutions.uraltezauber.config.MagicConfig;
+import org.fentanylsolutions.uraltezauber.config.ForcefieldConfig;
 
 /**
  * Spherical barrier with server-owned repulsion and exact ray intersections. A sustained field, raised by a channelled
@@ -36,9 +36,7 @@ public final class EntityForcefield extends EntityTimedArea {
 
     private static final int SUSTAINED_LIFETIME = 20 * 60 * 60 * 24 * 365;
     private static final int UPKEEP_INTERVAL = 20;
-    private static final int FLICKER_TICKS = 10;
     private static final int FADE_TICKS = 10;
-    private static final double TETHER = 16;
     private static final byte IMPACT_STATE = 21, FLICKER_STATE = 22, FADE_STATE = 24;
 
     private int wear;
@@ -139,26 +137,46 @@ public final class EntityForcefield extends EntityTimedArea {
     public void shatter(Vec3 from) {
         if (isDead) return;
         sustained = false;
+        Vec3 point = shellPoint(from);
+        org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork.sendSpellEntityEffectAt(
+            org.fentanylsolutions.uraltezauber.common.spell.SpellEffectIds.FORCEFIELD_SHATTER,
+            getEntityId(),
+            point.xCoord,
+            point.yCoord,
+            point.zCoord,
+            worldObj.provider.dimensionId);
+        playSound("dig.glass", 1.5F, 1);
+        setDead();
+    }
+
+    /** Lights the shell where a blow from {@code from} lands on it, with a thud. */
+    private void ripple(Vec3 from) {
+        Vec3 point = shellPoint(from);
+        worldObj.setEntityState(this, IMPACT_STATE);
+        org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork.sendSpellEntityEffectAt(
+            org.fentanylsolutions.uraltezauber.common.spell.SpellIds.FORCEFIELD,
+            point.xCoord,
+            point.yCoord,
+            point.zCoord,
+            worldObj.provider.dimensionId);
+        playSound("uraltezauber:entity.shield.deflect", 0.5F, 1.1F);
+    }
+
+    /** The point of the shell facing {@code from}; its top when there is nothing to face. */
+    private Vec3 shellPoint(Vec3 from) {
         double dx = from == null ? 0 : from.xCoord - posX, dy = from == null ? 1 : from.yCoord - posY,
             dz = from == null ? 0 : from.zCoord - posZ, length = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (length < 1.0E-6) {
             dx = 0;
             dy = length = 1;
         }
-        org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork.sendSpellEntityEffectAt(
-            org.fentanylsolutions.uraltezauber.common.spell.SpellEffectIds.FORCEFIELD_SHATTER,
-            getEntityId(),
-            posX + dx / length * radius,
-            posY + dy / length * radius,
-            posZ + dz / length * radius,
-            worldObj.provider.dimensionId);
-        playSound("dig.glass", 1.5F, 1);
-        setDead();
+        return Vec3
+            .createVectorHelper(posX + dx / length * radius, posY + dy / length * radius, posZ + dz / length * radius);
     }
 
     /**
      * Meets a blow from {@code from} with the caster's magic, dearer the wider the field. Returns the share of it they
-     * covered; short of all of it, the field shatters.
+     * covered: all of it, and the shell ripples where it landed; short of that, the field shatters.
      */
     public double absorb(double force, String label, Vec3 from) {
         if (!(getSpellOwnerEntity() instanceof net.minecraft.entity.player.EntityPlayer caster)
@@ -168,6 +186,7 @@ public final class EntityForcefield extends EntityTimedArea {
         }
         double covered = MagicChanneling.absorb(caster, element(), force * ForcefieldChannel.thinness(radius), label);
         if (covered < 1) shatter(from);
+        else ripple(from);
         return covered;
     }
 
@@ -182,7 +201,8 @@ public final class EntityForcefield extends EntityTimedArea {
         Entity owner = getSpellOwnerEntity();
         if (!(owner instanceof net.minecraft.entity.player.EntityPlayer caster) || !caster.isEntityAlive()
             || caster.worldObj != worldObj
-            || caster.getDistanceSq(posX, posY, posZ) > (radius + TETHER) * (radius + TETHER)) {
+            || caster.getDistanceSq(posX, posY, posZ)
+                > (radius + ForcefieldConfig.tetherBlocks) * (radius + ForcefieldConfig.tetherBlocks)) {
             release("message.uraltezauber.forcefield.too_far");
             return false;
         }
@@ -202,7 +222,7 @@ public final class EntityForcefield extends EntityTimedArea {
             ForcefieldChannel.shaping(radius),
             element());
         if (rand.nextDouble() < chance) {
-            flickerTicks = FLICKER_TICKS;
+            flickerTicks = ForcefieldConfig.flickerTicks;
             worldObj.setEntityState(this, FLICKER_STATE);
             playSound("uraltezauber:entity.shield.deflect", 0.4F, 1.8F);
             stats.noteRoll(String.format(java.util.Locale.ROOT, "forcefield flickered (%.3f)", chance));
@@ -300,9 +320,13 @@ public final class EntityForcefield extends EntityTimedArea {
             if (entity instanceof EntityPlayerMP player)
                 player.playerNetServerHandler.sendPacket(new S12PacketEntityVelocity(entity));
             if (ticksExisted % 5 == 0) {
+                // A mob's push against a sustained field is a blow like any other: paid for, rippling where it lands
+                if (sustained && living) {
+                    if (absorb(ForcefieldConfig.manaPerShove, "forcefield shove", current) < 1) return;
+                    continue;
+                }
                 playSound("uraltezauber:entity.shield.deflect", 0.3F, 1.3F);
                 if (!sustained) wearDown();
-                else if (living && absorb(MagicConfig.manaPerShove, "forcefield shove", current) < 1) return;
                 worldObj.setEntityState(this, IMPACT_STATE);
                 org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork.sendSpellEntityEffectAt(
                     org.fentanylsolutions.uraltezauber.common.spell.SpellIds.FORCEFIELD,
@@ -354,7 +378,7 @@ public final class EntityForcefield extends EntityTimedArea {
         if (state == IMPACT_STATE) {
             if (!sustained) wearDown();
             lastImpactTick = ticksExisted;
-        } else if (state == FLICKER_STATE) flickerTicks = FLICKER_TICKS;
+        } else if (state == FLICKER_STATE) flickerTicks = ForcefieldConfig.flickerTicks;
         else if (state == FADE_STATE) {
             sustained = false;
             fadeOut();

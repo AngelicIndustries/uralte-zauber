@@ -427,7 +427,7 @@ public final class MagicGameTests {
             .then(() -> {
                 t.check(!field[0].isDead, "the field should hold");
                 double paid = afterRaising[0] - stats.getReserve();
-                t.check(paid > 2 && paid < 4, "stopping a 3 damage arrow should cost about 3, cost " + paid);
+                t.check(paid > 7.5 && paid < 10.5, "stopping a 3 damage arrow should cost about 9, cost " + paid);
                 t.check(mage.health() == 20, "the arrow should not get through, health " + mage.health());
             })
             .succeed();
@@ -459,7 +459,40 @@ public final class MagicGameTests {
             .waitUntil("the arrow meets the field", () -> "forcefield hit".equals(stats.getLastDrawLabel()), 60)
             .then(() -> {
                 double paid = afterRaising[0] - stats.getReserve();
-                t.check(paid > 4.5 && paid < 7.5, "a 3 damage arrow should cost about 6 at radius 6, cost " + paid);
+                t.check(paid > 15 && paid < 21, "a 3 damage arrow should cost about 18 at radius 6, cost " + paid);
+            })
+            .succeed();
+    }
+
+    @GameTest(timeout = 120, description = "A fire charge from a dispenser is stopped and paid for like an arrow")
+    public static void forcefieldStopsAFireCharge(TestContext t) {
+        TestPlayer mage = adept(t, "Charge");
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        double[] afterRaising = new double[1];
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                tap(t, mage);
+                t.check(EntityForcefield.sustainedBy(mage.entity()) != null, "a tap should raise a field");
+                afterRaising[0] = stats.getReserve();
+                // As a dispenser fires one: no shooter, flying west at the mage's chest
+                net.minecraft.entity.projectile.EntitySmallFireball charge = new net.minecraft.entity.projectile.EntitySmallFireball(
+                    t.world(),
+                    t.x(8),
+                    mage.entity().posY + 1.2,
+                    t.z(0),
+                    -1,
+                    0,
+                    0);
+                t.track(charge);
+                t.world()
+                    .spawnEntityInWorld(charge);
+            })
+            .waitUntil("the charge meets the field", () -> "forcefield hit".equals(stats.getLastDrawLabel()), 80)
+            .then(() -> {
+                double paid = afterRaising[0] - stats.getReserve();
+                t.check(paid > 13 && paid < 17, "a fire charge should cost about 15 at radius 3, cost " + paid);
+                t.check(mage.health() == 20, "the charge should not get through, health " + mage.health());
             })
             .succeed();
     }

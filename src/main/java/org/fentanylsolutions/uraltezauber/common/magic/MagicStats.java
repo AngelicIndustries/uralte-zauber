@@ -171,8 +171,11 @@ public final class MagicStats implements IExtendedEntityProperties {
 
     /** The chance a spell of this element, with this instability and strain, misfires for this mage now. */
     public double instability(double base, double strain, SpellElement element) {
-        return MagicDraw
-            .instability(base * MagicConfig.instabilityScale, strain, mentalMultiplier(), effectiveAffinity(element));
+        return MagicDraw.instability(
+            base * MagicConfig.instabilityScale,
+            strain * MagicConfig.instabilityPerStrain,
+            mentalMultiplier(),
+            effectiveAffinity(element));
     }
 
     /** The chance this cast misfires: the harder it pushes against the mage's outflow, the likelier. */
@@ -211,7 +214,7 @@ public final class MagicStats implements IExtendedEntityProperties {
             outflow(element),
             mentalMultiplier(),
             exertion(),
-            MagicConfig.shatterStaminaPerMana);
+            org.fentanylsolutions.uraltezauber.config.ForcefieldConfig.shatterStaminaPerMana);
     }
 
     /** Stamina a cast spread over {@code ticks} at this load would cost this mage now. */
@@ -233,7 +236,10 @@ public final class MagicStats implements IExtendedEntityProperties {
     }
 
     private static MagicDraw.Exertion exertion() {
-        return new MagicDraw.Exertion(MagicConfig.exertionAtFullOutflow, MagicConfig.exertionPerExtraOutflow);
+        return new MagicDraw.Exertion(
+            MagicConfig.exertionAtFullOutflow,
+            MagicConfig.exertionPerExtraOutflow,
+            MagicConfig.exertionLinearShare);
     }
 
     // Changes made by drawing

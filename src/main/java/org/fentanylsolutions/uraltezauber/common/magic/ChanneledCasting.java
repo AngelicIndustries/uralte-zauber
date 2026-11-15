@@ -42,6 +42,9 @@ import org.fentanylsolutions.uraltezauber.config.MagicConfig;
  */
 public final class ChanneledCasting {
 
+    /** How far ahead of the caster's eyes, and how far below them, a held wand's end is taken to be. */
+    private static final double TIP_REACH = 0.8, TIP_DROP = 0.25;
+
     public enum Action {
         /** Only remember the shape on the wand, as each tuning step does. */
         REMEMBER,
@@ -167,7 +170,7 @@ public final class ChanneledCasting {
         }
         if (misfire == ChannelProfile.Misfire.SURGE) {
             UralteZauberNetwork.sendStatusMessage(caster, "message.uraltezauber.misfire.surge");
-            MagicChanneling.strain(caster, draw.staminaDrain() * 2);
+            MagicChanneling.strain(caster, draw.staminaDrain() * (MagicConfig.surgeStaminaMultiplier - 1));
         }
         if (!caster.isEntityAlive()) return SpellCastResult.SUCCESS;
 
@@ -209,9 +212,8 @@ public final class ChanneledCasting {
         if (!caster.capabilities.isCreativeMode) WandData
             .setCooldown(stack, wand.getManaCapacity(stack), slotCount, selectedSlot, definition.getCooldownTicks());
         boolean combusts = over > MagicConfig.wandCombustsAt;
-        double x = caster.posX + caster.getLookVec().xCoord * 0.6,
-            y = caster.posY + caster.getEyeHeight() - 0.3 + caster.getLookVec().yCoord * 0.6,
-            z = caster.posZ + caster.getLookVec().zCoord * 0.6;
+        net.minecraft.util.Vec3 tip = wandTip(caster);
+        double x = tip.xCoord, y = tip.yCoord, z = tip.zCoord;
         if (caster.worldObj instanceof WorldServer world) {
             world.func_147487_a("largesmoke", x, y, z, combusts ? 24 : 12, 0.15, 0.15, 0.15, 0.03);
             if (combusts) {
@@ -245,11 +247,19 @@ public final class ChanneledCasting {
         caster.inventoryContainer.detectAndSendChanges();
     }
 
+    /** About where a held wand's end is: ahead of the caster's eyes and a little below, where they can see it. */
+    private static net.minecraft.util.Vec3 wandTip(EntityPlayerMP caster) {
+        net.minecraft.util.Vec3 look = caster.getLookVec();
+        return net.minecraft.util.Vec3.createVectorHelper(
+            caster.posX + look.xCoord * TIP_REACH,
+            caster.posY + caster.getEyeHeight() - TIP_DROP + look.yCoord * TIP_REACH,
+            caster.posZ + look.zCoord * TIP_REACH);
+    }
+
     /** Smoke from the wand's end, in front of the caster where they can see it, and a fizz. */
     private static void fizzle(EntityPlayerMP caster) {
-        net.minecraft.util.Vec3 look = caster.getLookVec();
-        double x = caster.posX + look.xCoord * 0.8, y = caster.posY + caster.getEyeHeight() - 0.2 + look.yCoord * 0.8,
-            z = caster.posZ + look.zCoord * 0.8;
+        net.minecraft.util.Vec3 tip = wandTip(caster);
+        double x = tip.xCoord, y = tip.yCoord, z = tip.zCoord;
         caster.worldObj.playSoundEffect(x, y, z, "random.fizz", 0.9F, 1.2F);
         if (caster.worldObj instanceof WorldServer world)
             world.func_147487_a("largesmoke", x, y, z, 14, 0.15, 0.15, 0.15, 0.02);

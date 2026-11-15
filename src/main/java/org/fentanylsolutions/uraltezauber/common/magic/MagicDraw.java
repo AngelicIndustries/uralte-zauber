@@ -11,9 +11,12 @@ public final class MagicDraw {
     /** Below this, an affinity is treated as this, so that no element is wholly out of reach. */
     public static final double MIN_AFFINITY = 0.05;
 
-    /** How hard drawing is on the body: stamina a tick at full outflow, and for each further outflow's worth. */
+    /**
+     * How hard drawing is on the body: stamina a tick at full outflow, and for each further outflow's worth; and the
+     * share of the full cost that grows evenly with the load, the rest growing with its cube.
+     */
     @Desugar
-    public record Exertion(double atFull, double perExtra) {}
+    public record Exertion(double atFull, double perExtra, double linearShare) {}
 
     /**
      * One draw: the mana it needed after affinity, the part the reserve covered, its load (the share of the mage's
@@ -67,7 +70,8 @@ public final class MagicDraw {
      */
     public static double exertion(double load, Exertion exertion) {
         double x = Math.max(0, load);
-        if (x <= 1) return exertion.atFull() * (0.3 * x + 0.7 * x * x * x);
+        double linear = Math.max(0, Math.min(1, exertion.linearShare()));
+        if (x <= 1) return exertion.atFull() * (linear * x + (1 - linear) * x * x * x);
         return exertion.atFull() + exertion.perExtra() * (x - 1);
     }
 
@@ -83,11 +87,11 @@ public final class MagicDraw {
     }
 
     /**
-     * The chance a spell misfires: its own instability, raised by how hard it strains its caster (for a cast, its load
-     * squared) and by a strained mind, lowered by affinity.
+     * The chance a spell misfires: its own instability, raised by how hard it strains its caster (already weighted) and
+     * by a strained mind, lowered by affinity.
      */
     public static double instability(double base, double strain, double mentalMultiplier, double affinity) {
-        return clamp01(base * (1 + 2 * Math.max(0, strain)) * mentalMultiplier / Math.max(MIN_AFFINITY, affinity));
+        return clamp01(base * (1 + Math.max(0, strain)) * mentalMultiplier / Math.max(MIN_AFFINITY, affinity));
     }
 
     static double clamp01(double value) {

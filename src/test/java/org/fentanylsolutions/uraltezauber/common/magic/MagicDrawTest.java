@@ -9,7 +9,7 @@ import org.junit.Test;
 public class MagicDrawTest {
 
     private static final double EPSILON = 1.0E-9;
-    private static final MagicDraw.Exertion EXERTION = new MagicDraw.Exertion(20, 60);
+    private static final MagicDraw.Exertion EXERTION = new MagicDraw.Exertion(20, 60, 0.3);
 
     private static MagicDraw.Result cast(double cost, double affinity, double reserve, double outflow, int ticks) {
         return MagicDraw.cast(cost, affinity, reserve, outflow, ticks, 1, EXERTION);
@@ -97,12 +97,13 @@ public class MagicDrawTest {
 
     @Test
     public void instabilityRisesWithStrainAndAStrainedMindAndFallsWithAffinity() {
+        // The strain comes weighted: twice a cast's load squared, by default
         assertEquals(0.04, MagicDraw.instability(0.04, 0, 1, 1), EPSILON);
-        assertEquals(0.12, MagicDraw.instability(0.04, 1, 1, 1), EPSILON);
-        assertEquals(0.06, MagicDraw.instability(0.04, 1, 1, 2), EPSILON);
-        assertEquals(0.3, MagicDraw.instability(0.04, 1, 2.5, 1), EPSILON);
-        assertEquals(0.36, MagicDraw.instability(0.04, 4, 1, 1), EPSILON);
-        assertEquals(1, MagicDraw.instability(0.9, 1, 2.5, 1), EPSILON);
+        assertEquals(0.12, MagicDraw.instability(0.04, 2, 1, 1), EPSILON);
+        assertEquals(0.06, MagicDraw.instability(0.04, 2, 1, 2), EPSILON);
+        assertEquals(0.3, MagicDraw.instability(0.04, 2, 2.5, 1), EPSILON);
+        assertEquals(0.36, MagicDraw.instability(0.04, 8, 1, 1), EPSILON);
+        assertEquals(1, MagicDraw.instability(0.9, 2, 2.5, 1), EPSILON);
     }
 
     @Test
@@ -122,10 +123,25 @@ public class MagicDrawTest {
         assertEquals(144.4, fireball.baseCost(new int[] { 22, 0 }), 0.1);
         assertEquals(290.8, fireball.baseCost(new int[] { 29, 0 }), 0.1);
         // Each 10 blocks of reach costs 2
-        assertEquals(24, fireball.baseCost(new int[] { 0, FireballChannel.REACH_STEPS - 1 }), EPSILON);
-        assertEquals(60, fireball.reach(new int[] { 0, FireballChannel.REACH_STEPS - 1 }), EPSILON);
+        assertEquals(
+            24,
+            fireball.baseCost(
+                new int[] { 0, fireball.stat(FireballChannel.REACH)
+                    .steps() - 1 }),
+            EPSILON);
+        assertEquals(
+            60,
+            fireball.reach(
+                new int[] { 0, fireball.stat(FireballChannel.REACH)
+                    .steps() - 1 }),
+            EPSILON);
         assertEquals(0, fireball.shaping(tap), EPSILON);
-        assertEquals(1, fireball.shaping(new int[] { 0, FireballChannel.REACH_STEPS - 1 }), EPSILON);
+        assertEquals(
+            1,
+            fireball.shaping(
+                new int[] { 0, fireball.stat(FireballChannel.REACH)
+                    .steps() - 1 }),
+            EPSILON);
         assertEquals(0.5, fireball.shaping(new int[] { 10, 0 }), EPSILON);
     }
 
@@ -133,7 +149,10 @@ public class MagicDrawTest {
     public void aShapeIsKeptInRange() {
         FireballChannel fireball = new FireballChannel();
         int[] clamped = fireball.clamp(new int[] { 99, -3 });
-        assertEquals(FireballChannel.POWER_STEPS - 1, clamped[FireballChannel.POWER]);
+        assertEquals(
+            fireball.stat(FireballChannel.POWER)
+                .steps() - 1,
+            clamped[FireballChannel.POWER]);
         assertEquals(0, clamped[FireballChannel.REACH]);
         assertEquals(0, fireball.clamp(new int[] { 2 })[FireballChannel.REACH]);
     }

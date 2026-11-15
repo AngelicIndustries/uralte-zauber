@@ -60,6 +60,23 @@ public final class MagicConfig {
     @Config.RangeDouble(min = 0, max = 10000)
     public static double exertionPerExtraOutflow = 60;
 
+    @Config.Comment({ "Share of a full draw's exertion that grows evenly with the load; the rest grows with its cube,",
+        "so light draws cost little and near-full ones steeply more." })
+    @Config.DefaultDouble(0.3)
+    @Config.RangeDouble(min = 0, max = 1)
+    public static double exertionLinearShare = 0.3;
+
+    @Config.Comment({ "How much strain raises a spell's chance to misfire: chance = base × (1 + this × strain), where",
+        "a cast's strain is its load squared, 1 at the full outflow." })
+    @Config.DefaultDouble(2)
+    @Config.RangeDouble(min = 0, max = 100)
+    public static double instabilityPerStrain = 2;
+
+    @Config.Comment("A surging misfire's stamina drain, as a multiple of the draw's own.")
+    @Config.DefaultDouble(3)
+    @Config.RangeDouble(min = 1, max = 100)
+    public static double surgeStaminaMultiplier = 3;
+
     @Config.Comment("At no mental health, stamina drain and instability are multiplied by 1 + this.")
     @Config.DefaultDouble(1.5)
     @Config.RangeDouble(min = 0, max = 100)
@@ -84,28 +101,6 @@ public final class MagicConfig {
     @Config.DefaultDouble(10)
     @Config.RangeDouble(min = 0, max = 10000)
     public static double overpressureStamina = 10;
-
-    @Config.Comment("Stamina lost per mana a forcefield failed to cover when it shattered, on top of the draw itself.")
-    @Config.DefaultDouble(2)
-    @Config.RangeDouble(min = 0, max = 100)
-    public static double shatterStaminaPerMana = 2;
-
-    @Config.Comment({ "Mana a forcefield of radius 3 pays to stop a blow, per point of its damage. Every blow costs a",
-        "field radius / 3 times as much: a wide field is thin, a tight one strong." })
-    @Config.DefaultDouble(1)
-    @Config.RangeDouble(min = 0, max = 1000)
-    public static double manaPerDamage = 1;
-
-    @Config.Comment({ "Mana a forcefield pays to stop an explosion, per unit of its size: a creeper's is 3, TNT's 4, a",
-        "charged creeper's 6." })
-    @Config.DefaultDouble(15)
-    @Config.RangeDouble(min = 0, max = 1000)
-    public static double manaPerExplosionSize = 15;
-
-    @Config.Comment("Mana a forcefield pays each time it pushes a mob back, up to four times a second for each.")
-    @Config.DefaultDouble(1)
-    @Config.RangeDouble(min = 0, max = 1000)
-    public static double manaPerShove = 1;
 
     @Config.Comment({
         "Most mana a tick a novice wand lets through. A cast needing more each tick chokes it: the spell fails",

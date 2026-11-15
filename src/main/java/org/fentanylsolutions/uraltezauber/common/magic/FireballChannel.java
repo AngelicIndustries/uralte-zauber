@@ -5,31 +5,33 @@ import net.minecraft.util.DamageSource;
 
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
+import org.fentanylsolutions.uraltezauber.config.FireballConfig;
 
 /**
- * Fireball, an apprentice spell: power, then reach. Its weakest form, which a tap casts until it is tuned, deals 5
- * damage over 20 blocks for 16 mana, more than a novice can channel at once. Each step of power adds a point of
- * damage, and each costs more than the last: damage grows with the log of the mana poured in,
- * {@code 5 + 10 ln(mana / 16)}, so there is no cap, only ever less for each mana more: about 27 for an expert's 150,
- * 34 for 300. Each step of reach adds 10 blocks for 2 mana.
+ * Fireball, an apprentice spell: power, then reach, as {@link FireballConfig} sets them. Its weakest form, which an
+ * untuned wand raises to its wielder's sweet spot, deals 5 damage over 20 blocks for 16 mana, more than a novice can
+ * channel at once. Each step of power adds a point of damage, and each costs more than the last: damage grows with
+ * the log of the mana poured in, {@code 5 + 10 ln(mana / 16)}, so there is no cap, only ever less for each mana more:
+ * about 27 for an expert's 150, 34 for 300. Each step of reach adds 10 blocks for 2 mana.
  */
 public final class FireballChannel extends ChannelProfile {
 
     public static final int POWER = 0, REACH = 1;
-    static final int POWER_STEPS = 46, REACH_STEPS = 5;
-    private static final double BASE_DAMAGE = 5, BASE_RANGE = 20, WEAKEST_MANA = 16, DAMAGE_PER_E = 10;
-    private static final double RANGE_PER_STEP = 10, MANA_PER_REACH_STEP = 2;
-    /** Power steps at which the crystal shows the shape as fully tuned. */
+    /** The spell data's own damage and range, which the potency and range modifiers scale. */
+    private static final double SPELL_DAMAGE = 5, SPELL_RANGE = 20;
+    /** How the fireball's size follows its damage: today's at 5, twice that at 15, at most three times. */
+    private static final double SIZE_DAMAGE = 5, DAMAGE_PER_SIZE = 10, MIN_SIZE = 0.5, MAX_SIZE = 3;
+    /** Power steps at which the wand's crystal shows the shape as fully tuned. */
     private static final double TUNED_POWER = 20;
 
     FireballChannel() {
-        super(0.02, 0.4, 0.3, 0.3, new Stat("damage", POWER_STEPS, 0) {
+        super(new Stat("damage", FireballChannel::powerSteps, () -> 0) {
 
             @Override
             public String value(int step) {
                 return number(damage(step));
             }
-        }, new Stat("reach", REACH_STEPS, 0) {
+        }, new Stat("reach", () -> FireballConfig.reachSteps + 1, () -> 0) {
 
             @Override
             public String value(int step) {
@@ -38,27 +40,32 @@ public final class FireballChannel extends ChannelProfile {
         });
     }
 
-    /** How big a fireball dealing {@code damage} looks: today's at 5, twice that at 15. */
+    /** How big a fireball dealing {@code damage} looks. */
     public static double sizeFor(double damage) {
-        return Math.max(0.5, Math.min(3, 1 + (damage - BASE_DAMAGE) / 10));
+        return Math.max(MIN_SIZE, Math.min(MAX_SIZE, 1 + (damage - SIZE_DAMAGE) / DAMAGE_PER_SIZE));
+    }
+
+    /** Power steps from the weakest damage to the highest, a point of damage each. */
+    static int powerSteps() {
+        return Math.max(1, (int) Math.floor(FireballConfig.maxDamage - FireballConfig.baseDamage) + 1);
     }
 
     static double damage(int power) {
-        return BASE_DAMAGE + power;
+        return FireballConfig.baseDamage + power;
     }
 
     /** Mana that buys a fireball's damage at this power step. */
     static double powerMana(int power) {
-        return WEAKEST_MANA * Math.exp((damage(power) - BASE_DAMAGE) / DAMAGE_PER_E);
+        return FireballConfig.weakestMana * Math.exp(power / FireballConfig.damagePerEFold);
     }
 
     static double range(int reach) {
-        return BASE_RANGE + RANGE_PER_STEP * reach;
+        return FireballConfig.baseRange + FireballConfig.rangePerStep * reach;
     }
 
     @Override
     public double baseCost(int[] steps) {
-        return powerMana(steps[POWER]) + MANA_PER_REACH_STEP * steps[REACH];
+        return powerMana(steps[POWER]) + FireballConfig.manaPerReachStep * steps[REACH];
     }
 
     @Override
@@ -67,10 +74,20 @@ public final class FireballChannel extends ChannelProfile {
     }
 
     @Override
+    public double instability() {
+        return FireballConfig.instability;
+    }
+
+    @Override
+    protected double[] misfireWeights() {
+        return new double[] { FireballConfig.fizzleWeight, FireballConfig.backfireWeight, FireballConfig.surgeWeight };
+    }
+
+    @Override
     public SpellModifiers modifiers(int[] steps) {
         return SpellModifiers.builder()
-            .multiply(BuiltInSpellModifiers.POTENCY, damage(steps[POWER]) / BASE_DAMAGE)
-            .multiply(BuiltInSpellModifiers.RANGE, range(steps[REACH]) / BASE_RANGE)
+            .multiply(BuiltInSpellModifiers.POTENCY, damage(steps[POWER]) / SPELL_DAMAGE)
+            .multiply(BuiltInSpellModifiers.RANGE, range(steps[REACH]) / SPELL_RANGE)
             .build();
     }
 
@@ -86,7 +103,8 @@ public final class FireballChannel extends ChannelProfile {
 
     @Override
     public void backfire(EntityPlayerMP caster, int[] steps) {
-        caster.setFire(3);
-        caster.attackEntityFrom(DamageSource.inFire, (float) (damage(steps[POWER]) * 0.3));
+        caster.setFire(FireballConfig.backfireFireSeconds);
+        caster
+            .attackEntityFrom(DamageSource.inFire, (float) (damage(steps[POWER]) * FireballConfig.backfireDamageShare));
     }
 }

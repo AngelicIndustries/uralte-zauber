@@ -8,53 +8,59 @@ import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifie
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityForcefield;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
+import org.fentanylsolutions.uraltezauber.config.ForcefieldConfig;
 
 /**
- * Forcefield, an advanced spell: its radius. It snaps up at once, for more mana in one tick than an apprentice wand
- * lets through; it then stays up for as long as its caster pays its upkeep, each blow it stops is drawn from them at
- * once, and a tap lets it go.
+ * Forcefield, an advanced spell: its radius, as {@link ForcefieldConfig} sets it. It snaps up at once, for more mana in
+ * one tick than an apprentice wand lets through; it then stays up for as long as its caster pays its upkeep, each blow
+ * it stops is drawn from them at once, and a tap lets it go.
  */
 public final class ForcefieldChannel extends ChannelProfile {
 
     public static final int RADIUS = 0;
-    static final int RADIUS_STEPS = 5, DEFAULT_RADIUS = 1;
-    private static final double MIN_RADIUS = 2, DEFAULT_RADIUS_BLOCKS = 3;
+    /** The spell data's own effect radius, which the blast radius modifier scales. */
+    private static final double SPELL_RADIUS = 3;
 
     ForcefieldChannel() {
-        super(0.03, 0.5, 0, 0.5, new Stat("radius", RADIUS_STEPS, DEFAULT_RADIUS) {
+        super(
+            new Stat(
+                "radius",
+                () -> ForcefieldConfig.maxRadius - ForcefieldConfig.minRadius + 1,
+                () -> ForcefieldConfig.defaultRadius - ForcefieldConfig.minRadius) {
 
-            @Override
-            public String value(int step) {
-                return number(radius(step));
-            }
-        });
+                @Override
+                public String value(int step) {
+                    return number(radius(step));
+                }
+            });
     }
 
     static double radius(int step) {
-        return MIN_RADIUS + step;
+        return ForcefieldConfig.minRadius + step;
     }
 
     /** Mana a field of this radius costs each second it stays up. */
     public static double upkeep(double radius) {
-        return 0.5 * radius * radius;
+        return ForcefieldConfig.upkeepPerRadiusSquared * radius * radius;
     }
 
     /**
-     * How many times a radius 3 field's mana a field of this radius pays to stop a blow: a wide field is thin, a tight
+     * How many times a default field's mana a field of this radius pays to stop a blow: a wide field is thin, a tight
      * one strong.
      */
     public static double thinness(double radius) {
-        return radius / DEFAULT_RADIUS_BLOCKS;
+        return radius / ForcefieldConfig.defaultRadius;
     }
 
-    /** How far a field of this radius is pushed past the tap default, from 0 to 1. */
+    /** How far a field of this radius is pushed past the default one, from 0 to 1 at twice its radius. */
     public static double shaping(double radius) {
-        return Math.max(0, Math.min(1, (radius - DEFAULT_RADIUS_BLOCKS) / DEFAULT_RADIUS_BLOCKS));
+        double standard = ForcefieldConfig.defaultRadius;
+        return Math.max(0, Math.min(1, (radius - standard) / standard));
     }
 
     @Override
     public double baseCost(int[] steps) {
-        return 25 + 10 * radius(steps[RADIUS]);
+        return ForcefieldConfig.raiseMana + ForcefieldConfig.raiseManaPerRadius * radius(steps[RADIUS]);
     }
 
     @Override
@@ -63,9 +69,19 @@ public final class ForcefieldChannel extends ChannelProfile {
     }
 
     @Override
+    public double instability() {
+        return ForcefieldConfig.instability;
+    }
+
+    @Override
+    protected double[] misfireWeights() {
+        return new double[] { ForcefieldConfig.fizzleWeight, 0, ForcefieldConfig.surgeWeight };
+    }
+
+    @Override
     public SpellModifiers modifiers(int[] steps) {
         return SpellModifiers.builder()
-            .multiply(BuiltInSpellModifiers.BLAST_RADIUS, radius(steps[RADIUS]) / DEFAULT_RADIUS_BLOCKS)
+            .multiply(BuiltInSpellModifiers.BLAST_RADIUS, radius(steps[RADIUS]) / SPELL_RADIUS)
             .build();
     }
 
@@ -76,7 +92,7 @@ public final class ForcefieldChannel extends ChannelProfile {
 
     @Override
     public double previewScale(int[] steps) {
-        return radius(steps[RADIUS]) / DEFAULT_RADIUS_BLOCKS;
+        return radius(steps[RADIUS]) / ForcefieldConfig.defaultRadius;
     }
 
     /** Its upkeep goes on as long as it stands, so an untuned field keeps its default radius. */
