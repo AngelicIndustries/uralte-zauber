@@ -22,19 +22,19 @@ final class ChannelPreview {
     final int[] shape;
     final MagicDraw.Result draw;
     /**
-     * The most this cast can draw before it overdraws: the lower of the reserve and what the outflow channels over the
-     * cast, in its own mana.
+     * The most this cast can draw: the lower of the reserve and what the outflux pushes over the cast, in its own
+     * mana.
      */
     final double limit;
-    /** The most the wand lets this cast draw, in the same mana. */
-    final double wandLimit;
-    /** Whether the player can channel even the weakest form of the spell. */
-    final boolean formable;
+    /** The most the wand's conductivity lets this cast draw, in the same mana. */
+    final double conductivity;
+    /** Whether each tick of the cast fits within the player's outflux for its element. */
+    final boolean fits;
     /** Whether the reserve holds what the cast needs. */
     final boolean affordable;
-    /** Whether the wand lets this shape through. */
-    final boolean carried;
-    /** Stamina the cast would cost, overdraw included. */
+    /** Whether the wand's conductivity lets this shape through. */
+    final boolean conducted;
+    /** Stamina the cast would cost. */
     final double stamina;
 
     private ChannelPreview(MagicStats stats, ChannelProfile profile, SpellDefinition definition, int[] shape,
@@ -46,11 +46,11 @@ final class ChannelPreview {
         SpellElement element = definition.getElement();
         draw = stats.preview(profile, shape, element);
         int ticks = profile.formationTicks();
-        limit = Math.min(stats.getReserve(), stats.outflow(element) * ticks);
-        wandLimit = MagicChanneling.wandOutflow(wand) * ticks;
-        formable = stats.canForm(profile, element);
+        limit = Math.min(stats.getReserve(), stats.outflux(element) * ticks);
+        conductivity = MagicChanneling.wandConductivity(wand) * ticks;
+        fits = stats.canChannel(profile, shape, element);
         affordable = draw.covers();
-        carried = ChanneledCasting.carries(wand, stats, profile, shape, element);
+        conducted = ChanneledCasting.conducts(wand, stats, profile, shape, element);
         stamina = draw.staminaDrain();
     }
 
@@ -72,14 +72,14 @@ final class ChannelPreview {
     }
 
     /**
-     * Whether a cast now would draw any mana: anything the player can form and their reserve covers, even if the wand
-     * then chokes on it.
+     * Whether a cast now would draw any mana: anything within the player's outflux that their reserve covers, even if
+     * the wand then chokes on it.
      */
     boolean draws() {
-        return formable && affordable;
+        return fits && affordable;
     }
 
-    /** How hard the cast pushes the player's outflow: 1 at the sweet spot, more when it overdraws. */
+    /** How much of the player's outflux each tick of the cast takes, from 0 to 1. */
     double load() {
         return draw.load();
     }
@@ -89,9 +89,9 @@ final class ChannelPreview {
         return stats.staminaFor(load, profile.formationTicks());
     }
 
-    /** How many times what the wand carries the cast needs each tick; above 1 it chokes the wand. */
+    /** How many times its conductivity the cast needs each tick; above 1 it chokes the wand. */
     double wandStrain() {
-        return wandLimit <= 0 ? Double.POSITIVE_INFINITY : draw.need() / wandLimit;
+        return conductivity <= 0 ? Double.POSITIVE_INFINITY : draw.need() / conductivity;
     }
 
     /** Whether the cast would cost more stamina than the player has, so that health pays the rest. */

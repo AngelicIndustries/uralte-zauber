@@ -9,6 +9,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityForcefield;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
 import org.fentanylsolutions.uraltezauber.config.ForcefieldConfig;
+import org.fentanylsolutions.uraltezauber.config.MagicKnobsConfig;
 
 /**
  * Forcefield, an advanced spell: its radius, as {@link ForcefieldConfig} sets it. It snaps up at once, for more mana in
@@ -41,7 +42,15 @@ public final class ForcefieldChannel extends ChannelProfile {
 
     /** Mana a field of this radius costs each second it stays up. */
     public static double upkeep(double radius) {
-        return ForcefieldConfig.upkeepPerRadiusSquared * radius * radius;
+        return ForcefieldConfig.upkeepPerRadiusSquared * radius * radius * MagicKnobsConfig.spellCost;
+    }
+
+    /**
+     * Mana a field of this radius pays to stop a blow a default field would stop for {@code force}: thinned with its
+     * radius, times the spell cost knob.
+     */
+    public static double blow(double force, double radius) {
+        return force * thinness(radius) * MagicKnobsConfig.spellCost;
     }
 
     /**
@@ -59,7 +68,7 @@ public final class ForcefieldChannel extends ChannelProfile {
     }
 
     @Override
-    public double baseCost(int[] steps) {
+    protected double mana(int[] steps) {
         return ForcefieldConfig.raiseMana + ForcefieldConfig.raiseManaPerRadius * radius(steps[RADIUS]);
     }
 

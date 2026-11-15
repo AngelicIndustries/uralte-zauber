@@ -8,6 +8,7 @@ import net.minecraft.util.StatCollector;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
+import org.fentanylsolutions.uraltezauber.config.MagicKnobsConfig;
 
 /**
  * How a channelled spell is shaped: one or two stats, each stepped up and down while tuning. A tap casts the wand's
@@ -57,18 +58,23 @@ public abstract class ChannelProfile {
         return stats[stat].steps() <= 1 ? 0 : (double) steps[stat] / (stats[stat].steps() - 1);
     }
 
-    /** Mana the shape costs before the caster's affinity. */
-    public abstract double baseCost(int[] steps);
+    /** Mana the shape costs with the spell cost knob at 1. */
+    protected abstract double mana(int[] steps);
+
+    /** Mana the shape costs: its own, times the spell cost knob. */
+    public final double cost(int[] steps) {
+        return mana(steps) * MagicKnobsConfig.spellCost;
+    }
 
     /**
-     * The stat an untuned wand raises as far as its wielder can channel without overdrawing, or -1 to keep every stat
-     * at its default, as for a spell whose cost goes on.
+     * The stat an untuned wand raises as far as its wielder's outflux and the wand let it, or -1 to keep every stat at
+     * its default, as for a spell whose cost goes on.
      */
     public int sweetSpotStat() {
         return 0;
     }
 
-    /** Ticks a cast draws its mana over; it needs its cost divided by these of the caster's outflow each tick. */
+    /** Ticks a cast draws its mana over; it needs its cost divided by these of the caster's outflux each tick. */
     public int formationTicks() {
         return 1;
     }
@@ -123,7 +129,7 @@ public abstract class ChannelProfile {
     /** Recoil of a backfire on the caster, for spells that have one. */
     public void backfire(EntityPlayerMP caster, int[] steps) {}
 
-    /** The spell's own chance to misfire, before strain, mental health and affinity. */
+    /** The spell's own chance to misfire, before strain, composure and affinity. */
     public abstract double instability();
 
     /** How likely each misfire is against the others: a fizzle, a backfire, a surge. */

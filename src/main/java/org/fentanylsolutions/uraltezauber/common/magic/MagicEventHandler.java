@@ -99,12 +99,12 @@ public final class MagicEventHandler {
         int x = MathHelper.floor_double(player.posX), y = MathHelper.floor_double(player.posY),
             z = MathHelper.floor_double(player.posZ);
         if (y < DARK_BELOW_Y && world.getBlockLightValue(x, y + 1, z) <= DARK_LIGHT)
-            stats.loseMental(MagicConfig.darknessMentalLoss);
+            stats.loseComposure(MagicConfig.darknessComposureLoss);
         long now = world.getTotalWorldTime();
         playing.removeIf(record -> record.endsAt <= now);
         for (Record record : playing) if (record.dimension == world.provider.dimensionId
             && player.getDistanceSq(record.x + 0.5, record.y + 0.5, record.z + 0.5) <= MUSIC_RADIUS * MUSIC_RADIUS) {
-                stats.gainMental(MagicConfig.musicMentalGain);
+                stats.gainComposure(MagicConfig.musicComposureGain);
                 break;
             }
     }
@@ -122,7 +122,7 @@ public final class MagicEventHandler {
         for (Object other : dead.worldObj.playerEntities) if (other instanceof EntityPlayer witness && witness != dead
             && witness.getDistanceSqToEntity(dead) <= DEATH_RADIUS * DEATH_RADIUS)
             MagicStats.getOrCreate(witness)
-                .loseMental(MagicConfig.nearbyDeathMentalLoss);
+                .loseComposure(MagicConfig.nearbyDeathComposureLoss);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -131,7 +131,7 @@ public final class MagicEventHandler {
             || event.source == MagicChanneling.STRAIN
             || event.ammount <= 0) return;
         if (event.source.isMagicDamage() || event.source instanceof ISpellDamageSource) MagicStats.getOrCreate(player)
-            .loseMental(event.ammount * MagicConfig.magicHitMentalLoss);
+            .loseComposure(event.ammount * MagicConfig.magicHitComposureLoss);
     }
 
     @SubscribeEvent
@@ -147,7 +147,7 @@ public final class MagicEventHandler {
             counted.count = 0;
         }
         if (counted.count++ < HARVESTS_PER_MINUTE) MagicStats.getOrCreate(player)
-            .gainMental(MagicConfig.harvestMentalGain);
+            .gainComposure(MagicConfig.harvestComposureGain);
     }
 
     private static boolean isGrownCrop(Block block, int meta) {
@@ -202,7 +202,7 @@ public final class MagicEventHandler {
         if (last != null && now - last < PETTING_COOLDOWN) return;
         lastPetted.put(animal, now);
         MagicStats.getOrCreate(player)
-            .gainMental(MagicConfig.pettingMentalGain);
+            .gainComposure(MagicConfig.pettingComposureGain);
     }
 
     private static final class Record {

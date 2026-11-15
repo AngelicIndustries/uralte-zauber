@@ -13,12 +13,11 @@ import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.BiomeDictionary;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
-import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.config.MagicConfig;
 
 /**
  * How strongly each element runs through the place a mage stands: the pressure that fills their reserve, as far as
- * their inflow takes it in.
+ * their influx takes it in.
  */
 public final class MagicEnvironment {
 
@@ -32,15 +31,15 @@ public final class MagicEnvironment {
             MathHelper.floor_double(player.posX),
             MathHelper.floor_double(player.posY),
             MathHelper.floor_double(player.posZ));
-        for (SpellElement element : SpellElement.values())
+        for (MagicElement element : MagicElement.values())
             pressure[element.ordinal()] = MagicConfig.pressurePerWeight * weights[element.ordinal()]
                 * stats.effectiveAffinity(element);
     }
 
-    /** The weight of each element at a spot: magic everywhere, plus its biome's types and the sky above it. */
+    /** The weight of each element at a spot: Lys everywhere, plus its biome's types and the sky above it. */
     public static double[] weights(World world, int x, int y, int z) {
-        double[] weights = new double[SpellElement.values().length];
-        weights[SpellElement.MAGIC.ordinal()] = 1;
+        double[] weights = new double[MagicElement.values().length];
+        weights[MagicElement.LYS.ordinal()] = 1;
         BiomeGenBase biome = world.getBiomeGenForCoords(x, z);
         if (biome != null) {
             List<BiomeDictionary.Type> types = Arrays.asList(BiomeDictionary.getTypesForBiome(biome));
@@ -49,9 +48,9 @@ public final class MagicEnvironment {
         }
         if (!world.provider.hasNoSky) {
             if (world.isThundering() && world.canBlockSeeTheSky(x, y + 1, z))
-                weights[SpellElement.LIGHTNING.ordinal()] += MagicConfig.thunderLightning;
-            if (world.isDaytime()) weights[SpellElement.HEALING.ordinal()] += MagicConfig.dayHealing;
-            else weights[SpellElement.NECROMANCY.ordinal()] += MagicConfig.nightNecromancy;
+                weights[MagicElement.ELDORN.ordinal()] += MagicConfig.thunderEldorn;
+            if (world.isDaytime()) weights[MagicElement.LYS.ordinal()] += MagicConfig.dayLys;
+            else weights[MagicElement.NEBEL.ordinal()] += MagicConfig.nightNebel;
         }
         return weights;
     }
@@ -75,9 +74,7 @@ public final class MagicEnvironment {
                         BiomeDictionary.Type.valueOf(
                             typeAndRest[0].trim()
                                 .toUpperCase(Locale.ROOT)),
-                        SpellElement.fromSerializedName(
-                            elementAndWeight[0].trim()
-                                .toLowerCase(Locale.ROOT)),
+                        element(elementAndWeight[0]),
                         Double.parseDouble(elementAndWeight[1].trim())));
             } catch (RuntimeException e) {
                 UralteZauber.LOG.warn("Ignoring malformed magic biome element entry \"{}\"", entry);
@@ -86,13 +83,20 @@ public final class MagicEnvironment {
         return Collections.unmodifiableList(result);
     }
 
+    /** An element by its name. */
+    private static MagicElement element(String name) {
+        MagicElement element = MagicElement.fromName(name);
+        if (element == null) throw new IllegalArgumentException("Unknown element: " + name);
+        return element;
+    }
+
     private static final class BiomeWeight {
 
         private final BiomeDictionary.Type type;
-        private final SpellElement element;
+        private final MagicElement element;
         private final double weight;
 
-        private BiomeWeight(BiomeDictionary.Type type, SpellElement element, double weight) {
+        private BiomeWeight(BiomeDictionary.Type type, MagicElement element, double weight) {
             this.type = type;
             this.element = element;
             this.weight = weight;

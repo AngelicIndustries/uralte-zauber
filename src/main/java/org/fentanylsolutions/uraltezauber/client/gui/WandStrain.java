@@ -10,7 +10,7 @@ import net.minecraft.world.World;
 import org.fentanylsolutions.uraltezauber.client.input.ChannelControls;
 import org.fentanylsolutions.uraltezauber.client.render.WandCastingDiagnostics;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
-import org.fentanylsolutions.uraltezauber.config.MagicConfig;
+import org.fentanylsolutions.uraltezauber.common.magic.MagicChanneling;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -44,7 +44,7 @@ public final class WandStrain {
         if (strain <= 1) return;
         Vec3 tip = tip(player, preview);
         World world = minecraft.theWorld;
-        double bursting = MagicConfig.wandCombustsAt;
+        double bursting = MagicChanneling.wandBurstsAt();
         if (strain <= bursting) {
             // Choking: a wisp now and then, more often the nearer it is to bursting
             double near = (strain - 1) / Math.max(1.0E-9, bursting - 1);

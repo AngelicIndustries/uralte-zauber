@@ -5,8 +5,8 @@ import org.fentanylsolutions.uraltezauber.UralteZauber;
 import com.gtnewhorizon.gtnhlib.config.Config;
 
 /**
- * The magic editor's presets for each stage of a mage, after the spell tiers each can cast. A novice is a new player,
- * whose values are the magic category's starting ones.
+ * The magic editor's presets for each stage of a mage, after the spell tiers each can cast: their reserve, outflux and
+ * influx. A novice is a new player, whose values are the magic category's starting ones.
  */
 @Config(modid = UralteZauber.MODID, category = "magic_stages", configSubDirectory = UralteZauber.MODID)
 @Config.LangKeyPattern(pattern = "%mod.config.%cat.%field")
@@ -19,11 +19,11 @@ public final class MagicStageConfig {
 
     @Config.DefaultDouble(30)
     @Config.RangeDouble(min = 0.01, max = 100000)
-    public static double apprenticeOutflow = 30;
+    public static double apprenticeOutflux = 30;
 
     @Config.DefaultDouble(0.3)
     @Config.RangeDouble(min = 0.001, max = 100000)
-    public static double apprenticeInflow = 0.3;
+    public static double apprenticeInflux = 0.3;
 
     @Config.DefaultDouble(800)
     @Config.RangeDouble(min = 1, max = 100000)
@@ -31,11 +31,11 @@ public final class MagicStageConfig {
 
     @Config.DefaultDouble(80)
     @Config.RangeDouble(min = 0.01, max = 100000)
-    public static double advancedOutflow = 80;
+    public static double advancedOutflux = 80;
 
-    @Config.DefaultDouble(1)
+    @Config.DefaultDouble(0.8)
     @Config.RangeDouble(min = 0.001, max = 100000)
-    public static double advancedInflow = 1;
+    public static double advancedInflux = 0.8;
 
     @Config.DefaultDouble(2000)
     @Config.RangeDouble(min = 1, max = 100000)
@@ -43,11 +43,11 @@ public final class MagicStageConfig {
 
     @Config.DefaultDouble(150)
     @Config.RangeDouble(min = 0.01, max = 100000)
-    public static double masterOutflow = 150;
+    public static double masterOutflux = 150;
 
-    @Config.DefaultDouble(3)
+    @Config.DefaultDouble(1.5)
     @Config.RangeDouble(min = 0.001, max = 100000)
-    public static double masterInflow = 3;
+    public static double masterInflux = 1.5;
 
     private MagicStageConfig() {}
 }

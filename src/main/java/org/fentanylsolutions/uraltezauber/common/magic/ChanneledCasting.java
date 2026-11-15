@@ -91,21 +91,23 @@ public final class ChanneledCasting {
         if (!caster.capabilities.isCreativeMode && WandData.getCooldown(stack, slotCount, selectedSlot) > 0)
             return SpellCastResult.ON_COOLDOWN;
         MagicStats stats = MagicStats.getOrCreate(caster);
-        if (!stats.canForm(profile, definition.getElement())) return SpellCastResult.INSUFFICIENT_OUTFLOW;
+        // Outflux is a hard limit: nothing needing more mana a tick than it lets out is cast
+        if (!stats.canChannel(profile, shape, definition.getElement())) return SpellCastResult.INSUFFICIENT_OUTFLUX;
         // Mana only ever comes from the reserve: stamina and health pay the strain, never the mana itself
         if (!stats.preview(profile, shape, definition.getElement())
             .covers()) return SpellCastResult.INSUFFICIENT_RESERVE;
-        if (!carries(stack, stats, profile, shape, definition.getElement())) {
+        // So is the wand's conductivity, but pushing past it is punished: the mana is lost on the wand
+        if (!conducts(stack, stats, profile, shape, definition.getElement())) {
             overload(caster, hand, stack, wand, slotCount, selectedSlot, definition, profile, shape);
-            return SpellCastResult.WAND_OUTFLOW_EXCEEDED;
+            return SpellCastResult.CONDUCTIVITY_EXCEEDED;
         }
         return cast(caster, stack, hand, wand, slotCount, selectedSlot, definition, behavior, profile, shape);
     }
 
-    /** Whether the wand lets through the mana a tick this shape needs of this mage. */
-    public static boolean carries(ItemStack wand, MagicStats stats, ChannelProfile profile, int[] steps,
+    /** Whether the wand's conductivity lets through the mana a tick this shape needs. */
+    public static boolean conducts(ItemStack wand, MagicStats stats, ChannelProfile profile, int[] steps,
         SpellElement element) {
-        return stats.flowOf(profile, steps, element) <= MagicChanneling.wandOutflow(wand) * (1 + 1.0E-9);
+        return stats.flowOf(profile, steps, element) <= MagicChanneling.wandConductivity(wand) * (1 + 1.0E-9);
     }
 
     /** As {@link #request}, telling the caster why it failed. */
@@ -151,7 +153,7 @@ public final class ChanneledCasting {
         MagicDraw.Result draw = MagicChanneling.cast(
             caster,
             element,
-            profile.baseCost(steps),
+            profile.cost(steps),
             profile.formationTicks(),
             definition.getId()
                 .getResourcePath());
@@ -192,18 +194,19 @@ public final class ChanneledCasting {
     }
 
     /**
-     * The mage pushes more through the wand than it carries: the mana is drawn and lost, the wand smokes and chokes,
-     * and pushed far enough past what it carries, it combusts, burning away and setting the mage alight.
+     * The mage pushes more through the wand than it conducts: the spell never forms, the mana is drawn and lost, the
+     * wand smokes and chokes, and pushed far enough past its conductivity, it combusts, burning away and setting the
+     * mage alight.
      */
     private static void overload(EntityPlayerMP caster, CastingHand hand, ItemStack stack, WandItem wand, int slotCount,
         int selectedSlot, SpellDefinition definition, ChannelProfile profile, int[] steps) {
         MagicStats stats = MagicStats.getOrCreate(caster);
         SpellElement element = definition.getElement();
-        double over = stats.flowOf(profile, steps, element) / Math.max(1.0E-9, MagicChanneling.wandOutflow(stack));
+        double over = stats.flowOf(profile, steps, element) / Math.max(1.0E-9, MagicChanneling.wandConductivity(stack));
         MagicChanneling.cast(
             caster,
             element,
-            profile.baseCost(steps),
+            profile.cost(steps),
             profile.formationTicks(),
             definition.getId()
                 .getResourcePath() + " (wand overload)");
@@ -211,7 +214,7 @@ public final class ChanneledCasting {
         stats.syncNow();
         if (!caster.capabilities.isCreativeMode) WandData
             .setCooldown(stack, wand.getManaCapacity(stack), slotCount, selectedSlot, definition.getCooldownTicks());
-        boolean combusts = over > MagicConfig.wandCombustsAt;
+        boolean combusts = over > MagicChanneling.wandBurstsAt();
         net.minecraft.util.Vec3 tip = wandTip(caster);
         double x = tip.xCoord, y = tip.yCoord, z = tip.zCoord;
         if (caster.worldObj instanceof WorldServer world) {

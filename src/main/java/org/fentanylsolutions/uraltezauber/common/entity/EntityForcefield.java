@@ -184,7 +184,7 @@ public final class EntityForcefield extends EntityTimedArea {
             shatter(from);
             return 0;
         }
-        double covered = MagicChanneling.absorb(caster, element(), force * ForcefieldChannel.thinness(radius), label);
+        double covered = MagicChanneling.absorb(caster, element(), ForcefieldChannel.blow(force, radius), label);
         if (covered < 1) shatter(from);
         else ripple(from);
         return covered;

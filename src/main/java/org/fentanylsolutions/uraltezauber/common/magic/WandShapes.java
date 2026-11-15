@@ -11,7 +11,8 @@ import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 
 /**
  * How each wand had each of its channelled spells tuned, kept on the wand. A wand not tuned for a spell, or reset,
- * casts it at its wielder's sweet spot: as strong as they can channel through it without overdrawing.
+ * casts it at its wielder's sweet spot: the strongest shape that fits both their outflux and what the wand lets
+ * through.
  */
 public final class WandShapes {
 
@@ -35,8 +36,8 @@ public final class WandShapes {
     }
 
     /**
-     * The spell's defaults with its sweet-spot stat raised as far as the player can channel it through this wand
-     * without overdrawing, or the defaults when that is already too much.
+     * The spell's defaults with its sweet-spot stat raised as far as both the player's outflux and this wand let it,
+     * or the defaults when that is already too much.
      */
     public static int[] sweetSpot(EntityPlayer player, ItemStack wand, ResourceLocation spell, ChannelProfile profile) {
         int[] shape = profile.defaults();
@@ -45,7 +46,7 @@ public final class WandShapes {
         SpellDefinition definition = SpellDataManager.current()
             .get(spell);
         if (stat < 0 || stats == null || definition == null) return shape;
-        double limit = Math.min(stats.outflow(definition.getElement()), MagicChanneling.wandOutflow(wand));
+        double limit = Math.min(stats.outflux(definition.getElement()), MagicChanneling.wandConductivity(wand));
         int[] best = shape.clone();
         for (int step = shape[stat] + 1; step < profile.stat(stat)
             .steps(); step++) {

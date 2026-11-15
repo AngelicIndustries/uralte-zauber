@@ -21,14 +21,18 @@ import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.magic.ChannelProfile;
 import org.fentanylsolutions.uraltezauber.common.magic.ChanneledCasting;
 import org.fentanylsolutions.uraltezauber.common.magic.ChanneledSpells;
+import org.fentanylsolutions.uraltezauber.common.magic.MagicChanneling;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicDraw;
+import org.fentanylsolutions.uraltezauber.common.magic.MagicElement;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicEnvironment;
+import org.fentanylsolutions.uraltezauber.common.magic.MagicKnob;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicStage;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicStats;
 import org.fentanylsolutions.uraltezauber.common.magic.WandShapes;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 import org.fentanylsolutions.uraltezauber.config.MagicConfig;
+import org.fentanylsolutions.uraltezauber.config.MagicKnobsConfig;
 
 /** In-world tests of the channelled magic prototype, run with {@code /uztest magic}. */
 public final class MagicGameTests {
@@ -43,7 +47,7 @@ public final class MagicGameTests {
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                // The strongest Fireball within an apprentice's outflow of 30: 11 damage for 29 mana
+                // The strongest Fireball within an apprentice's outflux of 30: 11 damage for 29 mana
                 int[] sweetSpot = WandShapes.of(
                     mage.entity(),
                     mage.entity()
@@ -61,40 +65,36 @@ public final class MagicGameTests {
             .succeed();
     }
 
-    @GameTest(
-        description = "A Fireball pushed far past an apprentice's outflow tires them out, and health pays the rest")
-    public static void pushingPastTheOutflowOverdrawsIntoHealth(TestContext t) {
-        TestPlayer mage = apprentice(t, "Overdraw", SpellIds.FIREBALL, ModItems.ADVANCED_WAND);
+    @GameTest(description = "Outflux is a hard limit: a Fireball needing more mana a tick is not cast at all")
+    public static void aSpellBeyondTheOutfluxIsNotCast(TestContext t) {
+        TestPlayer mage = apprentice(t, "Beyond", SpellIds.FIREBALL, ModItems.ADVANCED_WAND);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                // 88 mana in one tick against an outflow of 30: 135 stamina, 35 more than there is
-                launch(t, mage, SpellIds.FIREBALL, 17, 0);
-                t.checkNear(100 - 87.58, stats.getReserve(), "reserve after the push");
-                t.checkNear(0, stats.getStamina(), "stamina after the push");
-                t.checkNear(20 - 7.03, mage.health(), "health pays what stamina could not");
+                // 88 mana in one tick against an outflux of 30
+                SpellCastResult result = request(mage, 17, 0);
+                t.check(result == SpellCastResult.INSUFFICIENT_OUTFLUX, "the cast should be refused, got " + result);
+                t.checkNear(100, stats.getReserve(), "nothing is drawn");
+                t.checkNear(100, stats.getStamina(), "nothing tires");
+                t.check(fireballs(t, mage).isEmpty(), "nothing should be cast");
             })
             .succeed();
     }
 
-    @GameTest(
-        description = "There is no ceiling on overdrawing: an apprentice pouring everything into one Fireball dies")
-    public static void aDesperateMageCanKillThemselves(TestContext t) {
-        TestPlayer mage = apprentice(t, "Desperate", SpellIds.FIREBALL, ModItems.MASTER_WAND);
+    @GameTest(description = "Stamina costs in proportion to the outflux a cast takes; when it runs out, health pays")
+    public static void exhaustionIsPaidInHealth(TestContext t) {
+        TestPlayer mage = apprentice(t, "Spent", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                stats.setCapacity(1000);
-                stats.setReserve(1000);
-                launch(t, mage, SpellIds.FIREBALL, 28, 0);
+                // 29.15 of an outflux of 30 costs 20 x 29.15 / 30 = 19.43 stamina; 5 are left, 14.43 are owed
+                stats.setStamina(5);
+                launch(t, mage, SpellIds.FIREBALL, 6, 0);
+                t.checkNear(0, stats.getStamina(), "stamina is spent");
+                t.checkNear(20 - 14.43 / 5, mage.health(), "health pays 1 for every 5 stamina owed");
             })
-            .then(
-                () -> t.check(
-                    !mage.entity()
-                        .isEntityAlive(),
-                    "263 mana in one tick through an outflow of 30 should kill"))
             .succeed();
     }
 
@@ -127,16 +127,16 @@ public final class MagicGameTests {
             .succeed();
     }
 
-    @GameTest(description = "A little more than the wand carries chokes it: the mana is lost and nothing is cast")
+    @GameTest(description = "A little more than the wand conducts chokes it: the mana is lost and nothing forms")
     public static void aWandChokesOnALittleTooMuch(TestContext t) {
         TestPlayer mage = apprentice(t, "Choke", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                stats.setOutflow(1000);
-                // 43 mana in one tick; an apprentice wand lets 40 through
-                t.check(request(mage, 10, 0) == SpellCastResult.WAND_OUTFLOW_EXCEEDED, "the wand should choke");
+                stats.setOutflux(1000);
+                // 43 mana in one tick; an apprentice wand conducts 40
+                t.check(request(mage, 10, 0) == SpellCastResult.CONDUCTIVITY_EXCEEDED, "the wand should choke");
                 t.checkNear(100 - 43.49, stats.getReserve(), "the mana pushed into the wand is lost");
                 t.check(fireballs(t, mage).isEmpty(), "nothing should be cast");
                 t.check(
@@ -147,16 +147,16 @@ public final class MagicGameTests {
             .succeed();
     }
 
-    @GameTest(description = "Far more than the wand carries makes it combust, setting its wielder alight")
+    @GameTest(description = "Far more than the wand conducts makes it combust, setting its wielder alight")
     public static void aWandCombustsUnderFarTooMuch(TestContext t) {
         TestPlayer mage = apprentice(t, "Combust", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                stats.setOutflow(1000);
+                stats.setOutflux(1000);
                 // 65 mana in one tick, more than half again an apprentice wand's 40
-                t.check(request(mage, 14, 0) == SpellCastResult.WAND_OUTFLOW_EXCEEDED, "the wand should give way");
+                t.check(request(mage, 14, 0) == SpellCastResult.CONDUCTIVITY_EXCEEDED, "the wand should give way");
                 t.checkNear(100 - 64.88, stats.getReserve(), "the mana pushed into the wand is lost");
                 t.check(fireballs(t, mage).isEmpty(), "nothing should be cast");
                 t.check(
@@ -171,17 +171,30 @@ public final class MagicGameTests {
             .succeed();
     }
 
-    @GameTest(description = "A higher-tier spell bound to a lower wand casts while the wand carries it")
-    public static void aHigherSpellCastsFromALowerWand(TestContext t) {
+    @GameTest(description = "A novice wand cannot conduct an apprentice spell, however affine its wielder")
+    public static void aLowerWandCannotConductAHigherSpell(TestContext t) {
         TestPlayer mage = apprentice(t, "Lower", SpellIds.FIREBALL, ModItems.NOVICE_WAND);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                // A novice wand lets 12 through: an affine apprentice's sweet spot through it costs 11.9
-                stats.setAffinity(SpellElement.FIRE, 2);
-                tap(t, mage);
-                t.checkNear(100 - 11.93, stats.getReserve(), "the apprentice spell is cast through the novice wand");
+                // Affinity widens the mage, not the wand: the weakest Fireball's 16 a tick is more than its 12
+                stats.setAffinity(MagicElement.ELDORN, 2);
+                SpellCastResult result = ChanneledCasting.request(
+                    mage.entity(),
+                    CastingHand.MAIN_HAND,
+                    SpellIds.FIREBALL,
+                    WandShapes.of(
+                        mage.entity(),
+                        mage.entity()
+                            .getHeldItem(),
+                        SpellIds.FIREBALL),
+                    ChanneledCasting.Action.TAP);
+                t.check(result == SpellCastResult.CONDUCTIVITY_EXCEEDED, "the novice wand should choke, got " + result);
+                t.check(
+                    mage.entity()
+                        .getHeldItem() != null,
+                    "a third more than it conducts only chokes the wand");
             })
             .succeed();
     }
@@ -196,7 +209,7 @@ public final class MagicGameTests {
                 new CommandMagic().processCommand(mage.entity(), new String[] { "preset", "advanced" });
                 t.check(MagicStage.ADVANCED.matches(stats), "the player should be an advanced mage");
                 t.checkNear(800, stats.getReserve(), "an advanced mage's full reserve");
-                t.checkNear(80, stats.getOutflow(), "an advanced mage's outflow");
+                t.checkNear(80, stats.getOutflux(), "an advanced mage's outflux");
                 // The editor may only set, fill and pick presets
                 CommandMagic.runForEditor(mage.entity(), new String[] { "reset" });
                 t.check(MagicStage.ADVANCED.matches(stats), "the editor must not reset");
@@ -205,7 +218,7 @@ public final class MagicGameTests {
     }
 
     @GameTest(description = "A novice cannot channel even the weakest Fireball, an apprentice spell; affinity helps")
-    public static void aSpellBeyondTheOutflowCannotForm(TestContext t) {
+    public static void aSpellBeyondTheOutfluxCannotForm(TestContext t) {
         TestPlayer mage = mage(t, "Weak", 0, 0, SpellIds.FIREBALL);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
         t.sequence()
@@ -221,30 +234,31 @@ public final class MagicGameTests {
                             .getHeldItem(),
                         SpellIds.FIREBALL),
                     ChanneledCasting.Action.TAP);
-                t.check(result == SpellCastResult.INSUFFICIENT_OUTFLOW, "the fireball should not form, got " + result);
+                t.check(result == SpellCastResult.INSUFFICIENT_OUTFLUX, "the fireball should not form, got " + result);
                 t.checkNear(100, stats.getReserve(), "nothing is drawn");
                 t.checkNear(100, stats.getStamina(), "nothing tires");
-                // With twice the affinity, the weakest fireball needs only 8 mana, within a novice's 10; their sweet
-                // spot, 9.8
-                stats.setAffinity(SpellElement.FIRE, 2);
+                // Twice the affinity doubles a novice's Eldorn outflux to 20: enough for the weakest Fireball's 16, and
+                // a
+                // sweet spot of 19.5
+                stats.setAffinity(MagicElement.ELDORN, 2);
                 tap(t, mage);
-                t.checkNear(100 - 9.77, stats.getReserve(), "an affine novice casts it");
+                t.checkNear(100 - 19.54, stats.getReserve(), "an affine novice casts it");
             })
             .succeed();
     }
 
-    @GameTest(description = "An element's flow widens the outflow for its spells: the same push hardly tires")
-    public static void elementalFlowWidensTheOutflow(TestContext t) {
+    @GameTest(description = "An element's affinity widens the outflux for its spells: the same push hardly tires")
+    public static void affinityWidensTheOutflux(TestContext t) {
         TestPlayer mage = mage(t, "Flow", 0, 0, SpellIds.FIREBALL);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                // A novice's fire outflow of 30 forms the Fireball, and channels 26 mana of it without overdrawing
-                stats.setFlow(SpellElement.FIRE, 3);
+                // A novice's Eldorn outflux of 30 forms the Fireball, and channels 26 mana of it without overdrawing
+                stats.setAffinity(MagicElement.ELDORN, 3);
                 launch(t, mage, SpellIds.FIREBALL, 5, 0);
                 t.checkNear(100 - 26.38, stats.getReserve(), "the mana is drawn");
-                t.checkNear(100 - 14.79, stats.getStamina(), "within the outflow, a fair toll");
+                t.checkNear(100 - 20 * 26.38 / 30, stats.getStamina(), "stamina in proportion to the outflux taken");
                 t.checkNear(20, mage.health(), "health is untouched");
             })
             .succeed();
@@ -258,7 +272,7 @@ public final class MagicGameTests {
             .waitTicks(2)
             .then(() -> {
                 // Plenty to draw on, so the casts are only about the shape
-                stats.setOutflow(1000);
+                stats.setOutflux(1000);
                 stats.setCapacity(1000);
                 stats.setReserve(1000);
                 // Tuning leaves its shape on the wand step by step, then casts it
@@ -310,7 +324,7 @@ public final class MagicGameTests {
                     java.util.Arrays.equals(new int[] { 6, 0 }, WandShapes.of(mage.entity(), wand, SpellIds.FIREBALL)),
                     "back at an apprentice's sweet spot");
                 // A stronger mage, but an apprentice wand: the wand's 40 a tick now limits the sweet spot
-                stats.setOutflow(80);
+                stats.setOutflux(80);
                 t.check(
                     java.util.Arrays.equals(new int[] { 9, 0 }, WandShapes.of(mage.entity(), wand, SpellIds.FIREBALL)),
                     "the sweet spot grows, up to what the wand carries");
@@ -387,7 +401,7 @@ public final class MagicGameTests {
         TestPlayer mage = apprentice(t, "Remember", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
         ChannelProfile fireball = ChanneledSpells.get(SpellIds.FIREBALL);
-        double cost = fireball.baseCost(new int[] { 2, 1 });
+        double cost = fireball.cost(new int[] { 2, 1 });
         t.sequence()
             .waitTicks(2)
             .then(() -> {
@@ -442,7 +456,7 @@ public final class MagicGameTests {
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                stats.setOutflow(200);
+                stats.setOutflux(200);
                 ChanneledCasting.request(
                     mage.entity(),
                     CastingHand.MAIN_HAND,
@@ -510,7 +524,7 @@ public final class MagicGameTests {
                 tap(t, mage);
                 field[0] = t.track(EntityForcefield.sustainedBy(mage.entity()));
                 t.check(field[0] != null, "a tap should raise a sustained field");
-                stats.setOutflow(2);
+                stats.setOutflux(2);
                 shoot(t, mage, 8);
             })
             .waitUntil("the field shatters", () -> field[0].isDead, 60)
@@ -608,6 +622,81 @@ public final class MagicGameTests {
             .succeed();
     }
 
+    @GameTest(description = "Casting near the sweet spot trains outflux, which a night's sleep settles into growth")
+    public static void trainingSettlesIntoGrowthOvernight(TestContext t) {
+        TestPlayer mage = apprentice(t, "Train", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                stats.setCapacity(1000);
+                stats.setReserve(1000);
+                // Five casts at the sweet spot, each at load 0.97: 0.22 of training above the training load
+                for (int i = 0; i < 5; i++) {
+                    clearCooldown(mage);
+                    launch(t, mage, SpellIds.FIREBALL, 6, 0);
+                    stats.setStamina(100);
+                }
+                double trained = stats.getOutfluxTraining();
+                t.checkNear(5 * (29.15 / 30 - 0.75), trained, "the day's outflux training");
+                stats.sleptThroughTheNight();
+                // Towards an apprentice's ceiling of 40, by 15% of the way for a full day's 5 of training
+                t.checkNear(30 + 10 * 0.15 * trained / 5, stats.getOutflux(), "outflux after a night");
+                t.checkNear(0, stats.getOutfluxTraining(), "the night settles the training");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Training stops at a stage's ceiling; a breakthrough opens the next")
+    public static void aStageCeilingHoldsUntilABreakthrough(TestContext t) {
+        TestPlayer mage = apprentice(t, "Ceiling", SpellIds.FIREBALL, ModItems.ADVANCED_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                stats.setStage(1);
+                stats.setOutflux(40);
+                stats.setCapacity(1000);
+                stats.setReserve(1000);
+                launch(t, mage, SpellIds.FIREBALL, 9, 0);
+                stats.sleptThroughTheNight();
+                t.checkNear(40, stats.getOutflux(), "an apprentice's outflux stops at 40");
+                stats.setStage(2);
+                clearCooldown(mage);
+                stats.setStamina(100);
+                launch(t, mage, SpellIds.FIREBALL, 9, 0);
+                stats.sleptThroughTheNight();
+                t.check(stats.getOutflux() > 40, "past the breakthrough it grows again, has " + stats.getOutflux());
+            })
+            .succeed();
+    }
+
+    @GameTest(
+        description = "A breakthrough's element focus leans the globe: that element's affinity can grow, its rival's falls")
+    public static void anElementFocusLeansTheGlobe(TestContext t) {
+        TestPlayer mage = mage(t, "Affine", 0, 0, SpellIds.FIREBALL);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                // A novice's ceilings are all 1: nothing to grow into
+                t.checkNear(1, stats.affinityCeiling(MagicElement.ELDORN), "a novice's Eldorn ceiling");
+                t.check(stats.breakThrough(MagicStats.Focus.PROJECTIVE, MagicElement.ELDORN), "the breakthrough");
+                t.check(stats.getStage() == 1, "an apprentice now");
+                t.checkNear(1.25, stats.affinityCeiling(MagicElement.ELDORN), "the focused element rises");
+                t.checkNear(1.1, stats.affinityCeiling(MagicElement.WALD), "an ally keeps the stage's base");
+                t.checkNear(0.95, stats.affinityCeiling(MagicElement.QUELL), "the rival falls");
+                t.checkNear(40 * 1.15, stats.outfluxCeiling(), "a Projective focus raises outflux ceilings by 15%");
+                t.checkNear(0.4 / 1.5, stats.influxCeiling(), "and lowers influx ceilings by a third");
+                stats.setOutflux(30);
+                launch(t, mage, SpellIds.FIREBALL, 6, 0);
+                stats.sleptThroughTheNight();
+                t.check(stats.getAffinity(MagicElement.ELDORN) > 1, "Eldorn affinity grows from Fireball's use");
+                t.checkNear(1, stats.getAffinity(MagicElement.QUELL), "Quell is untouched");
+            })
+            .succeed();
+    }
+
     @GameTest(description = "Watching a player die nearby shakes the mind")
     public static void witnessingADeathShakesTheMind(TestContext t) {
         TestPlayer witness = t.player("Witness", -3, 0)
@@ -621,14 +710,14 @@ public final class MagicGameTests {
                 stats.reset();
                 victim.hurt(DamageSource.outOfWorld, 1000);
                 t.checkNear(
-                    stats.getMaxMental() - MagicConfig.nearbyDeathMentalLoss,
-                    stats.getMental(),
+                    stats.getMaxComposure() - MagicConfig.nearbyDeathComposureLoss,
+                    stats.getComposure(),
                     "mental health after a death nearby");
             })
             .succeed();
     }
 
-    @GameTest(timeout = 140, description = "The reserve refills from the land: magic everywhere, healing on the plains")
+    @GameTest(timeout = 140, description = "The reserve refills from the land: Lys everywhere, more on the plains")
     public static void reserveRefillsFromTheLand(TestContext t) {
         TestPlayer mage = mage(t, "Refill", 0, 0, SpellIds.FIREBALL);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
@@ -637,15 +726,16 @@ public final class MagicGameTests {
             .then(() -> {
                 double[] weights = MagicEnvironment
                     .weights(t.world(), (int) Math.floor(t.x(0)), (int) Math.floor(t.y(0)), (int) Math.floor(t.z(0)));
-                t.checkNear(1, weights[SpellElement.MAGIC.ordinal()], "magic weighs 1 everywhere");
+                // Lys weighs 1 everywhere, more on the plains and by day
+                t.check(weights[MagicElement.LYS.ordinal()] >= 1, "Lys should weigh at least 1 everywhere");
                 stats.setReserve(50);
             })
             .waitUntil("the reserve refills", () -> stats.getReserve() > 50.2, 100)
             .succeed();
     }
 
-    @GameTest(timeout = 140, description = "Pressure beyond the inflow is not taken in: it strains the mage")
-    public static void pressureBeyondTheInflowStrains(TestContext t) {
+    @GameTest(timeout = 140, description = "Pressure beyond the influx is not taken in: it strains the mage")
+    public static void pressureBeyondTheInfluxStrains(TestContext t) {
         TestPlayer mage = mage(t, "Pressure", 0, 0, SpellIds.FIREBALL);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
         double perWeight = MagicConfig.pressurePerWeight;
@@ -659,11 +749,107 @@ public final class MagicGameTests {
             .then(() -> before[0] = stats.getReserve())
             .waitTicks(20)
             .then(() -> {
-                // Twenty ticks of an inflow of 0.1, give or take a tick; unchecked, the pressure would give 10
-                t.checkBetween(1.5, 2.5, stats.getReserve() - before[0], "only the inflow is taken in");
+                // Twenty ticks of an influx of 0.1, give or take a tick; unchecked, the pressure would give 10
+                t.checkBetween(1.5, 2.5, stats.getReserve() - before[0], "only the influx is taken in");
                 t.check(stats.getStamina() < 90, "stamina should keep falling, has " + stats.getStamina());
             })
             .succeed();
+    }
+
+    @GameTest(description = "Each big knob scales its whole family at once, for a mage already grown, and back again")
+    public static void theKnobsScaleTheirFamilies(TestContext t) {
+        TestPlayer mage = apprentice(t, "Knobs", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        ChannelProfile fireball = ChanneledSpells.get(SpellIds.FIREBALL);
+        MagicKnob[] turned = { MagicKnob.SPELL_COST, MagicKnob.STAMINA_COST, MagicKnob.WAND_CONDUCTIVITY,
+            MagicKnob.OUTFLUX, MagicKnob.INFLUX, MagicKnob.RESERVE };
+        for (MagicKnob knob : turned) {
+            double was = knob.get();
+            t.cleanup(() -> knob.set(was));
+        }
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                for (MagicKnob knob : turned) knob.set(2);
+                t.checkNear(60, stats.getOutflux(), "the outflux knob doubles a grown mage's outflux");
+                t.checkNear(80, stats.outfluxCeiling(), "and their ceiling");
+                t.checkNear(0.2, stats.getInflux(), "the influx knob doubles their influx");
+                t.checkNear(200, stats.getCapacity(), "the reserve knob doubles their reserve");
+                t.checkNear(200, stats.getReserve(), "which stays full");
+                t.checkNear(1000, stats.reserveCeiling(), "and its ceiling");
+                t.checkNear(
+                    80,
+                    MagicChanneling.wandConductivity(
+                        mage.entity()
+                            .getHeldItem()),
+                    "the wand conductivity knob doubles an apprentice wand's 40");
+                t.checkNear(32, fireball.cost(fireball.weakest()), "the spell cost knob doubles every spell's mana");
+                // Twice the cost through twice the outflux: the same sweet spot of 29.15 mana, now 58.3
+                int[] sweetSpot = WandShapes.of(
+                    mage.entity(),
+                    mage.entity()
+                        .getHeldItem(),
+                    SpellIds.FIREBALL);
+                t.check(java.util.Arrays.equals(new int[] { 6, 0 }, sweetSpot), "the sweet spot holds");
+                double cost = 2 * 16 * Math.exp(0.6);
+                launch(t, mage, SpellIds.FIREBALL, 6, 0);
+                t.checkNear(200 - cost, stats.getReserve(), "the cast draws twice the mana");
+                t.checkNear(100 - 2 * 20 * cost / 60, stats.getStamina(), "and the stamina knob doubles its drain");
+                for (MagicKnob knob : turned) knob.set(1);
+                t.checkNear(30, stats.getOutflux(), "at 1 the outflux is as it was");
+                t.checkNear((200 - cost) / 2, stats.getReserve(), "and the reserve is as full as it was");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "The health cost knob scales the health exhaustion takes for the stamina owed")
+    public static void theHealthCostKnobScalesExhaustion(TestContext t) {
+        TestPlayer mage = apprentice(t, "HealthKnob", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        turn(t, MagicKnob.HEALTH_COST, 2);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                // 20 x 29.15 / 30 = 19.43 stamina; 5 are left, 14.43 are owed, and each 5 now take 2 health
+                stats.setStamina(5);
+                launch(t, mage, SpellIds.FIREBALL, 6, 0);
+                double owed = 20 * 16 * Math.exp(0.6) / 30 - 5;
+                t.checkNear(20 - 2 * owed / 5, mage.health(), "health pays twice as much for the stamina owed");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "The wand burst knob moves the point past its conductivity at which a wand combusts")
+    public static void theWandBurstKnobMovesTheBurstingPoint(TestContext t) {
+        TestPlayer mage = apprentice(t, "BurstKnob", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        turn(t, MagicKnob.WAND_BURST, 2);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                t.checkNear(3, MagicChanneling.wandBurstsAt(), "twice the 1.5 times its conductivity");
+                stats.setOutflux(1000);
+                // 65 mana in one tick, 1.6 times an apprentice wand's 40: it would combust at 1.5, but only chokes at 3
+                t.check(request(mage, 14, 0) == SpellCastResult.CONDUCTIVITY_EXCEEDED, "the wand should choke");
+                t.check(
+                    mage.entity()
+                        .getHeldItem() != null,
+                    "the wand should survive");
+                t.check(
+                    !mage.entity()
+                        .isBurning(),
+                    "and not set its wielder alight");
+                MagicKnob.WAND_BURST.set(0.1);
+                t.checkNear(1, MagicChanneling.wandBurstsAt(), "the bursting point never falls below the conductivity");
+            })
+            .succeed();
+    }
+
+    /** Turns a knob for this test only. */
+    private static void turn(TestContext t, MagicKnob knob, double value) {
+        double was = knob.get();
+        t.cleanup(() -> knob.set(was));
+        knob.set(value);
     }
 
     /**
@@ -674,20 +860,22 @@ public final class MagicGameTests {
         return mage(t, name, dx, dz, spell, ModItems.APPRENTICE_WAND);
     }
 
-    /** As {@link #mage}, grown to an apprentice's outflow of 30, enough for apprentice spells, with this wand. */
+    /** As {@link #mage}, grown to an apprentice's outflux of 30, enough for apprentice spells, with this wand. */
     private static TestPlayer apprentice(TestContext t, String name, ResourceLocation spell,
         net.minecraft.item.Item wand) {
         TestPlayer mage = mage(t, name, 0, 0, spell, wand);
-        MagicStats.getOrCreate(mage.entity())
-            .setOutflow(30);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        stats.setStage(1);
+        stats.setOutflux(30);
         return mage;
     }
 
-    /** An advanced mage with an advanced wand holding Forcefield: an outflow of 80 and a full reserve of 300. */
+    /** An advanced mage with an advanced wand holding Forcefield: an outflux of 80 and a full reserve of 300. */
     private static TestPlayer adept(TestContext t, String name) {
         TestPlayer mage = mage(t, name, 0, 0, SpellIds.FORCEFIELD, ModItems.ADVANCED_WAND);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
-        stats.setOutflow(80);
+        stats.setStage(2);
+        stats.setOutflux(80);
         stats.setCapacity(300);
         stats.setReserve(300);
         return mage;
@@ -695,9 +883,9 @@ public final class MagicGameTests {
 
     private static TestPlayer mage(TestContext t, String name, double dx, double dz, ResourceLocation spell,
         net.minecraft.item.Item wandItem) {
-        double instability = MagicConfig.instabilityScale;
-        MagicConfig.instabilityScale = 0;
-        t.cleanup(() -> MagicConfig.instabilityScale = instability);
+        double misfires = MagicKnobsConfig.misfires;
+        MagicKnobsConfig.misfires = 0;
+        t.cleanup(() -> MagicKnobsConfig.misfires = misfires);
         ItemStack stack = new ItemStack(wandItem);
         WandItem wand = (WandItem) stack.getItem();
         WandData.setSpell(stack, wand.getManaCapacity(stack), wand.getSpellSlotCount(stack), 0, spell);

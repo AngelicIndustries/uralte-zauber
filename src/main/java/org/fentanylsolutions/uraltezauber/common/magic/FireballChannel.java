@@ -64,7 +64,7 @@ public final class FireballChannel extends ChannelProfile {
     }
 
     @Override
-    public double baseCost(int[] steps) {
+    protected double mana(int[] steps) {
         return powerMana(steps[POWER]) + FireballConfig.manaPerReachStep * steps[REACH];
     }
 

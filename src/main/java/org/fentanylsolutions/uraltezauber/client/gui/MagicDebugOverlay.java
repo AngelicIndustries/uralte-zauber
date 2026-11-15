@@ -12,7 +12,9 @@ import net.minecraftforge.common.MinecraftForge;
 
 import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicDraw;
+import org.fentanylsolutions.uraltezauber.common.magic.MagicElement;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicStats;
+import org.fentanylsolutions.uraltezauber.config.MagicProgressionConfig;
 import org.lwjgl.input.Mouse;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -20,7 +22,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 /**
  * The stats a player never sees, in the top right corner while the debug numbers are on, folded to a single heading.
  * With chat open, a click on the heading folds or unfolds them, and a click on a stat puts the command that sets it,
- * with its current value, in the chat. Reserve, stamina and mental health show as numbers beside their bars instead.
+ * with its current value, in the chat. Reserve, stamina and composure show as numbers beside their bars instead.
  */
 public final class MagicDebugOverlay {
 
@@ -49,25 +51,63 @@ public final class MagicDebugOverlay {
         writer.add(
             String.format(Locale.ROOT, "capacity %.1f", stats.getCapacity()),
             set("capacity", stats.getCapacity()));
-        writer
-            .add(String.format(Locale.ROOT, "outflow %.2f/t", stats.getOutflow()), set("outflow", stats.getOutflow()));
-        writer.add(String.format(Locale.ROOT, "inflow %.3f/t", stats.getInflow()), set("inflow", stats.getInflow()));
         writer.add(
-            String.format(Locale.ROOT, "efficiency %.2f", stats.getEfficiency()),
-            set("efficiency", stats.getEfficiency()));
+            new String[] { String.format(Locale.ROOT, "outflux %.2f/t", stats.getOutflux()),
+                String.format(Locale.ROOT, ", influx %.3f/t", stats.getInflux()) },
+            new String[] { set("outflux", stats.getOutflux()), set("influx", stats.getInflux()) });
         writer.add(
-            String.format(Locale.ROOT, "mental strain x%.2f", stats.mentalMultiplier()),
-            set("mental", stats.getMental()));
-        for (SpellElement element : SpellElement.values()) {
+            String.format(Locale.ROOT, "composure strain x%.2f", stats.composureMultiplier()),
+            set("composure", stats.getComposure()));
+        StringBuilder foci = new StringBuilder();
+        if (stats.getProjective() > 0) foci.append("projective x")
+            .append(stats.getProjective());
+        if (stats.getReceptive() > 0) foci.append(foci.length() == 0 ? "" : " ")
+            .append("receptive x")
+            .append(stats.getReceptive());
+        if (stats.getReservoirs() > 0) foci.append(foci.length() == 0 ? "" : " ")
+            .append("reservoir x")
+            .append(stats.getReservoirs());
+        for (MagicElement element : MagicElement.values())
+            if (stats.getFoci(element) > 0) foci.append(foci.length() == 0 ? "" : " ")
+                .append(element.getSerializedName())
+                .append(stats.getFoci(element) > 1 ? "x" + stats.getFoci(element) : "");
+        writer.add(
+            String.format(
+                Locale.ROOT,
+                "stage %s: up to outflux %.0f, influx %.2f, reserve %.0f%s",
+                org.fentanylsolutions.uraltezauber.common.magic.MagicStage.values()[stats.getStage()]
+                    .getSerializedName(),
+                stats.outfluxCeiling(),
+                stats.influxCeiling(),
+                stats.reserveCeiling(),
+                foci.length() == 0 ? "" : ", foci " + foci),
+            null);
+        writer.add(
+            String.format(
+                Locale.ROOT,
+                "trained today: out %.1f/%.0f, in %.0f/%.0f, reserve %.2f/%.0f",
+                stats.getOutfluxTraining(),
+                MagicProgressionConfig.outfluxTrainingPerDay,
+                stats.getInfluxTraining(),
+                MagicProgressionConfig.influxTrainingPerDay,
+                stats.getReserveTraining(),
+                MagicProgressionConfig.reserveTrainingPerDay),
+            null);
+        for (MagicElement element : MagicElement.values()) {
+            if (!element.playable()) continue;
             String name = element.getSerializedName();
             writer.add(
-                new String[] { String.format(Locale.ROOT, "%s affinity %.2f", name, stats.getAffinity(element)),
-                    String.format(Locale.ROOT, ", flow %.2f", stats.getFlow(element)),
+                new String[] {
+                    String.format(
+                        Locale.ROOT,
+                        "%s affinity %.2f/%.2f",
+                        name,
+                        stats.getAffinity(element),
+                        stats.affinityCeiling(element)),
                     String.format(Locale.ROOT, ", %.2f/s", stats.getPressure(element)) },
-                new String[] { set("affinity " + name, stats.getAffinity(element)),
-                    set("flow " + name, stats.getFlow(element)), null });
+                new String[] { set("affinity " + name, stats.getAffinity(element)), null });
         }
-        double pressing = stats.totalPressure(), takenIn = stats.getInflow() * 20;
+        double pressing = stats.totalPressure(), takenIn = stats.getInflux() * 20;
         writer.add(
             String.format(
                 Locale.ROOT,
@@ -98,7 +138,7 @@ public final class MagicDebugOverlay {
                     preview.definition.getId()
                         .getResourcePath(),
                     java.util.Arrays.toString(preview.shape),
-                    preview.profile.baseCost(preview.shape),
+                    preview.profile.cost(preview.shape),
                     preview.draw.need(),
                     preview.limit),
                 null);
@@ -107,12 +147,12 @@ public final class MagicDebugOverlay {
                     Locale.ROOT,
                     "flow %.2f/t of %.2f/t, wand %.1f/t, load %.2f",
                     stats.flowOf(preview.profile, preview.shape, element),
-                    stats.outflow(element),
-                    preview.wandLimit / preview.profile.formationTicks(),
+                    stats.outflux(element),
+                    preview.conductivity / preview.profile.formationTicks(),
                     preview.draw.load()),
                 null);
-            String blocked = !preview.formable ? " §ccannot form"
-                : !preview.affordable ? " §cnot enough mana" : !preview.carried ? " §cwand chokes" : "";
+            String blocked = !preview.fits ? " §cbeyond outflux"
+                : !preview.affordable ? " §cnot enough mana" : !preview.conducted ? " §cwand chokes" : "";
             writer.add(
                 String.format(
                     Locale.ROOT,

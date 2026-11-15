@@ -3,12 +3,13 @@ package org.fentanylsolutions.uraltezauber.common.magic;
 import java.util.Locale;
 
 import org.fentanylsolutions.uraltezauber.config.MagicConfig;
+import org.fentanylsolutions.uraltezauber.config.MagicKnobsConfig;
 import org.fentanylsolutions.uraltezauber.config.MagicStageConfig;
 
 /**
- * Rough stages of a mage's growth, named after the spell tiers each can cast: what their reserve, outflow and inflow
- * might be, as {@link MagicStageConfig} sets them. A novice is a new player; the rest are guides for tuning, until
- * mages grow on their own.
+ * Rough stages of a mage's growth, named after the spell tiers each can cast: what their reserve, outflux and influx
+ * might be, as {@link MagicStageConfig} sets them, times their knobs. A novice is a new player; the rest are presets
+ * for tuning.
  */
 public enum MagicStage {
 
@@ -28,7 +29,7 @@ public enum MagicStage {
     }
 
     public double capacity() {
-        return switch (this) {
+        return MagicKnobsConfig.reserve * switch (this) {
             case NOVICE -> MagicConfig.startingReserve;
             case APPRENTICE -> MagicStageConfig.apprenticeReserve;
             case ADVANCED -> MagicStageConfig.advancedReserve;
@@ -36,37 +37,43 @@ public enum MagicStage {
         };
     }
 
-    public double outflow() {
-        return switch (this) {
-            case NOVICE -> MagicConfig.startingOutflow;
-            case APPRENTICE -> MagicStageConfig.apprenticeOutflow;
-            case ADVANCED -> MagicStageConfig.advancedOutflow;
-            case MASTER -> MagicStageConfig.masterOutflow;
+    public double outflux() {
+        return MagicKnobsConfig.outflux * switch (this) {
+            case NOVICE -> MagicConfig.startingOutflux;
+            case APPRENTICE -> MagicStageConfig.apprenticeOutflux;
+            case ADVANCED -> MagicStageConfig.advancedOutflux;
+            case MASTER -> MagicStageConfig.masterOutflux;
         };
     }
 
-    public double inflow() {
-        return switch (this) {
-            case NOVICE -> MagicConfig.startingInflow;
-            case APPRENTICE -> MagicStageConfig.apprenticeInflow;
-            case ADVANCED -> MagicStageConfig.advancedInflow;
-            case MASTER -> MagicStageConfig.masterInflow;
+    public double influx() {
+        return MagicKnobsConfig.influx * switch (this) {
+            case NOVICE -> MagicConfig.startingInflux;
+            case APPRENTICE -> MagicStageConfig.apprenticeInflux;
+            case ADVANCED -> MagicStageConfig.advancedInflux;
+            case MASTER -> MagicStageConfig.masterInflux;
         };
     }
 
-    /** Gives the mage this stage's reserve, outflow and inflow, with a full reserve and full stamina. */
+    /**
+     * Makes the mage one of this stage: its reserve, full, its outflux and influx, no foci, and full
+     * stamina.
+     */
     public void apply(MagicStats stats) {
         stats.setCapacity(capacity());
         stats.setReserve(capacity());
-        stats.setOutflow(outflow());
-        stats.setInflow(inflow());
+        stats.clearFoci();
+        stats.setOutflux(outflux());
+        stats.setInflux(influx());
         stats.setStamina(stats.getMaxStamina());
+        stats.setStage(ordinal());
     }
 
-    /** Whether the mage is at this stage's reserve, outflow and inflow. */
+    /** Whether the mage is at this stage, with its reserve and channel. */
     public boolean matches(MagicStats stats) {
-        return close(stats.getCapacity(), capacity()) && close(stats.getOutflow(), outflow())
-            && close(stats.getInflow(), inflow());
+        return stats.getStage() == ordinal() && close(stats.getCapacity(), capacity())
+            && close(stats.getOutflux(), outflux())
+            && close(stats.getInflux(), influx());
     }
 
     private static boolean close(double a, double b) {

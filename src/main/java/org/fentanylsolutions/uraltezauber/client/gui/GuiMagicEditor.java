@@ -14,7 +14,8 @@ import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.util.StatCollector;
 
-import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
+import org.fentanylsolutions.uraltezauber.common.magic.MagicElement;
+import org.fentanylsolutions.uraltezauber.common.magic.MagicKnob;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicStage;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicStats;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
@@ -22,13 +23,14 @@ import org.lwjgl.input.Keyboard;
 
 /**
  * {@code /uzmagic gui}: every one of the player's magic stats on a slider, with a field for an exact value and presets
- * for each stage of a mage. Edits go to the server as {@code /uzmagic} would send them, so they need the same rights.
- * The game runs on behind it, so the bars show each change as it lands.
+ * for each stage of a mage, and the big knobs that scale every mage's. Edits go to the server as {@code /uzmagic} would
+ * send them, so they need the same rights. The game runs on behind it, so the bars show each change as it lands.
  */
 public final class GuiMagicEditor extends GuiScreen {
 
     private static final int PANEL_WIDTH = 392, ROW = 18, BODY = 58, PAD = 10;
-    private static final int TAB_MAGE = 1, TAB_ELEMENTS = 2, DONE = 3, NEUTRAL = 4, PRESETS = 10;
+    private static final int TAB_MAGE = 1, TAB_ELEMENTS = 2, TAB_KNOBS = 3, DONE = 4, NEUTRAL = 5, KNOBS_AT_1 = 6,
+        PRESETS = 10;
     private static final int PANEL = 0xE4101219, EDGE = 0xFF2E3344, TEXT = 0xFFE6E8EE, MUTED = 0xFF969CAE;
     private static final int ACCENT = 0xFF8D76E4, TRACK = 0xFF232733, KNOB = 0xFFF2F2F8;
     /** Ticks between edits sent while a slider is dragged. */
@@ -37,7 +39,7 @@ public final class GuiMagicEditor extends GuiScreen {
     private static final int SENT_SHOWN = 12;
 
     /** Which tab was open, kept for the next time the editor opens. */
-    private static boolean showingElements;
+    private static int tab = TAB_MAGE;
 
     private final List<Control> controls = new ArrayList<>();
     private int left, top, panelHeight, ticks;
@@ -47,15 +49,20 @@ public final class GuiMagicEditor extends GuiScreen {
         Keyboard.enableRepeatEvents(true);
         buttonList.clear();
         controls.clear();
-        int rows = showingElements ? SpellElement.values().length : 7;
+        int rows = switch (tab) {
+            case TAB_ELEMENTS -> playable().size();
+            case TAB_KNOBS -> MagicKnob.values().length;
+            default -> 6;
+        };
         panelHeight = BODY + rows * ROW + 34;
         left = (width - PANEL_WIDTH) / 2;
         top = Math.max(4, (height - panelHeight) / 2);
 
-        buttonList.add(new Flat(TAB_MAGE, left + PANEL_WIDTH - PAD - 124, top + 7, 60, "Mage"));
-        buttonList.add(new Flat(TAB_ELEMENTS, left + PANEL_WIDTH - PAD - 60, top + 7, 60, "Elements"));
+        buttonList.add(new Flat(TAB_MAGE, left + PANEL_WIDTH - PAD - 188, top + 7, 60, "Mage"));
+        buttonList.add(new Flat(TAB_ELEMENTS, left + PANEL_WIDTH - PAD - 124, top + 7, 60, "Elements"));
+        buttonList.add(new Flat(TAB_KNOBS, left + PANEL_WIDTH - PAD - 60, top + 7, 60, "Knobs"));
         int presetX = left + PAD + 46;
-        if (!showingElements) for (MagicStage stage : MagicStage.values()) {
+        if (tab == TAB_MAGE) for (MagicStage stage : MagicStage.values()) {
             String name = stage.getSerializedName();
             buttonList.add(
                 new Flat(
@@ -69,32 +76,63 @@ public final class GuiMagicEditor extends GuiScreen {
         buttonList.add(new Flat(DONE, left + PANEL_WIDTH - PAD - 60, top + panelHeight - 22, 60, "Done"));
 
         int y = top + BODY;
-        if (showingElements) {
+        if (tab == TAB_ELEMENTS) {
             buttonList.add(new Flat(NEUTRAL, left + PAD, top + panelHeight - 22, 100, "All neutral"));
-            for (SpellElement element : SpellElement.values()) {
+            for (MagicElement element : playable()) {
                 String name = element.getSerializedName();
                 int x = left + PAD + 62;
                 controls.add(
-                    new Control(x, y, 104, 40, true, 0.05, 20, () -> stats().getAffinity(element), "affinity", name));
+                    new Control(
+                        x,
+                        y,
+                        232,
+                        70,
+                        true,
+                        0.05,
+                        20,
+                        () -> stats().getAffinity(element),
+                        "set",
+                        "affinity",
+                        name));
+                y += ROW;
+            }
+        } else if (tab == TAB_KNOBS) {
+            buttonList.add(new Flat(KNOBS_AT_1, left + PAD, top + panelHeight - 22, 100, "All at 1"));
+            for (MagicKnob knob : MagicKnob.values()) {
                 controls.add(
-                    new Control(x + 156, y, 104, 40, true, 0.05, 20, () -> stats().getFlow(element), "flow", name));
+                    new Control(
+                        left + PAD + 80,
+                        y,
+                        214,
+                        70,
+                        true,
+                        0.1,
+                        10,
+                        knob::get,
+                        "knob",
+                        knob.getSerializedName()));
                 y += ROW;
             }
         } else {
             mage(y, true, 10, 10000, () -> stats().getCapacity(), "capacity");
             mage(y += ROW, false, 0, -1, () -> stats().getReserve(), "reserve");
-            mage(y += ROW, true, 0.5, 1000, () -> stats().getOutflow(), "outflow");
-            mage(y += ROW, true, 0.005, 30, () -> stats().getInflow(), "inflow");
-            mage(y += ROW, true, 0.05, 20, () -> stats().getEfficiency(), "efficiency");
+            mage(y += ROW, true, 0.5, 1000, () -> stats().getOutflux(), "outflux");
+            mage(y += ROW, true, 0.005, 30, () -> stats().getInflux(), "influx");
             mage(y += ROW, false, 0, -1, () -> stats().getStamina(), "stamina");
-            mage(y += ROW, false, 0, -1, () -> stats().getMental(), "mental");
+            mage(y += ROW, false, 0, -1, () -> stats().getComposure(), "composure");
         }
         for (Control control : controls) buttonList.add(control.slider);
     }
 
     /** A row of the mage tab. A {@code max} of -1 is the stat's own maximum: capacity, or full stamina or mind. */
     private void mage(int y, boolean log, double min, double max, DoubleSupplier current, String stat) {
-        controls.add(new Control(left + PAD + 80, y, 214, 70, log, min, max, current, stat));
+        controls.add(new Control(left + PAD + 80, y, 214, 70, log, min, max, current, "set", stat));
+    }
+
+    private static List<MagicElement> playable() {
+        List<MagicElement> elements = new ArrayList<>();
+        for (MagicElement element : MagicElement.values()) if (element.playable()) elements.add(element);
+        return elements;
     }
 
     private MagicStats stats() {
@@ -126,13 +164,15 @@ public final class GuiMagicEditor extends GuiScreen {
     @Override
     protected void actionPerformed(GuiButton button) {
         if (button.id == DONE) mc.displayGuiScreen(null);
-        else if (button.id == TAB_MAGE || button.id == TAB_ELEMENTS) {
+        else if (button.id == TAB_MAGE || button.id == TAB_ELEMENTS || button.id == TAB_KNOBS) {
             for (Control control : controls) control.flush();
-            showingElements = button.id == TAB_ELEMENTS;
+            tab = button.id;
             initGui();
-        } else if (button.id == NEUTRAL) for (SpellElement element : SpellElement.values()) {
+        } else if (button.id == NEUTRAL) for (MagicElement element : playable()) {
             UralteZauberNetwork.sendMagicCommand("set", "affinity", element.getSerializedName(), "1");
-            UralteZauberNetwork.sendMagicCommand("set", "flow", element.getSerializedName(), "1");
+        }
+        else if (button.id == KNOBS_AT_1) for (MagicKnob knob : MagicKnob.values()) {
+            UralteZauberNetwork.sendMagicCommand("knob", knob.getSerializedName(), "1");
         }
         else if (button.id >= PRESETS && button.id < PRESETS + MagicStage.values().length) UralteZauberNetwork
             .sendMagicCommand("preset", MagicStage.values()[button.id - PRESETS].getSerializedName());
@@ -165,27 +205,45 @@ public final class GuiMagicEditor extends GuiScreen {
         fontRendererObj.drawStringWithShadow("Magic stats", left + PAD, top + 10, TEXT);
         fontRendererObj
             .drawString("debug", left + PAD + fontRendererObj.getStringWidth("Magic stats") + 6, top + 10, MUTED);
-        if (!showingElements) fontRendererObj.drawString("Preset", left + PAD, top + 33, MUTED);
+        if (tab == TAB_MAGE) fontRendererObj.drawString("Preset", left + PAD, top + 33, MUTED);
         drawRect(left + PAD, top + BODY - 8, left + PANEL_WIDTH - PAD, top + BODY - 7, EDGE);
 
-        if (showingElements) {
-            fontRendererObj.drawString("affinity", left + PAD + 62, top + BODY - 18, MUTED);
-            fontRendererObj.drawString("flow", left + PAD + 218, top + BODY - 18, MUTED);
+        if (tab == TAB_KNOBS) {
+            fontRendererObj.drawString(
+                "each multiplies a whole family of numbers, for every mage",
+                left + PAD,
+                top + BODY - 28,
+                MUTED);
+            fontRendererObj.drawString("and is saved to the config at once", left + PAD, top + BODY - 18, MUTED);
             int y = top + BODY;
-            for (SpellElement element : SpellElement.values()) {
+            for (MagicKnob knob : MagicKnob.values()) {
                 fontRendererObj.drawString(
-                    StatCollector.translateToLocal("element.uraltezauber." + element.getSerializedName()),
+                    StatCollector.translateToLocal(knob.getTranslationKey()) + " ×",
                     left + PAD,
                     y + 2,
                     TEXT);
                 y += ROW;
             }
+        } else if (tab == TAB_ELEMENTS) {
+            fontRendererObj.drawString(
+                "affinity: widens the channel for the element, steadies it, draws its pressure",
+                left + PAD,
+                top + BODY - 18,
+                MUTED);
+            int y = top + BODY;
+            for (MagicElement element : playable()) {
+                fontRendererObj
+                    .drawString(StatCollector.translateToLocal(element.getTranslationKey()), left + PAD, y + 2, TEXT);
+                y += ROW;
+            }
         } else {
-            String[] labels = { "Capacity", "Reserve", "Outflow /t", "Inflow /t", "Efficiency", "Stamina", "Mental" };
+            String[] labels = { "Capacity", "Reserve", "Outflux /t", "Influx /t", "Stamina", "Composure" };
             for (int i = 0; i < labels.length; i++)
                 fontRendererObj.drawString(labels[i], left + PAD, top + BODY + i * ROW + 2, TEXT);
+
         }
-        fontRendererObj
+        // The other tabs keep a button there
+        if (tab == TAB_MAGE) fontRendererObj
             .drawString("Drag a slider, or type a value and press Enter", left + PAD, top + panelHeight - 18, MUTED);
         super.drawScreen(mouseX, mouseY, partialTicks);
         for (Control control : controls) control.field.drawTextBox();
@@ -196,7 +254,7 @@ public final class GuiMagicEditor extends GuiScreen {
         return switch (stat) {
             case "reserve" -> stats().getCapacity();
             case "stamina" -> stats().getMaxStamina();
-            default -> stats().getMaxMental();
+            default -> stats().getMaxComposure();
         };
     }
 
@@ -217,15 +275,17 @@ public final class GuiMagicEditor extends GuiScreen {
             .toPlainString();
     }
 
-    /** Rounds a slid value to two significant figures on a log scale, or to a whole number on a linear one. */
-    static double snap(double value, boolean log) {
+    /**
+     * Rounds a slid value to two significant figures on a log scale, or to a whole number on a linear one.
+     */
+    static double snap(double value, boolean log, double span) {
         if (!log) return Math.rint(value);
         if (value <= 0) return value;
         return new BigDecimal(value).round(new MathContext(2))
             .doubleValue();
     }
 
-    /** One stat: its slider, its field, and the command that sets it. */
+    /** One stat or knob: its slider, its field, and the command that sets it, to which the value is added. */
     private final class Control {
 
         private final boolean log;
@@ -237,14 +297,12 @@ public final class GuiMagicEditor extends GuiScreen {
         private int sentAt = -SENT_SHOWN;
 
         private Control(int x, int y, int sliderWidth, int fieldWidth, boolean log, double min, double max,
-            DoubleSupplier current, String... stat) {
+            DoubleSupplier current, String... command) {
             this.log = log;
             this.min = () -> min;
-            this.max = max >= 0 ? () -> max : () -> ceiling(stat[0]);
+            this.max = max >= 0 ? () -> max : () -> ceiling(command[1]);
             this.current = current;
-            command = new String[stat.length + 1];
-            command[0] = "set";
-            System.arraycopy(stat, 0, command, 1, stat.length);
+            this.command = command;
             slider = new Slider(this, x, y, sliderWidth);
             field = new GuiTextField(fontRendererObj, x + sliderWidth + 6, y, fieldWidth, 12);
             field.setMaxStringLength(16);
@@ -260,7 +318,7 @@ public final class GuiMagicEditor extends GuiScreen {
         double valueAt(double position) {
             double low = min.getAsDouble(), high = Math.max(low + 1.0E-9, max.getAsDouble());
             double value = log ? low * Math.pow(high / low, position) : low + (high - low) * position;
-            return snap(value, log);
+            return snap(value, log, high - low);
         }
 
         void slide(double value) {
@@ -372,8 +430,7 @@ public final class GuiMagicEditor extends GuiScreen {
         }
 
         private boolean active() {
-            if (id == TAB_MAGE) return !showingElements;
-            if (id == TAB_ELEMENTS) return showingElements;
+            if (id == TAB_MAGE || id == TAB_ELEMENTS || id == TAB_KNOBS) return id == tab;
             if (id >= PRESETS && id < PRESETS + MagicStage.values().length)
                 return MagicStage.values()[id - PRESETS].matches(stats());
             return false;

@@ -33,10 +33,12 @@ public class GuiFactory implements SimpleGuiFactory {
                 ArmourConfig.class,
                 WorldgenConfig.class,
                 DebugConfig.class,
+                org.fentanylsolutions.uraltezauber.config.MagicKnobsConfig.class,
                 org.fentanylsolutions.uraltezauber.config.MagicConfig.class,
                 org.fentanylsolutions.uraltezauber.config.FireballConfig.class,
                 org.fentanylsolutions.uraltezauber.config.ForcefieldConfig.class,
-                org.fentanylsolutions.uraltezauber.config.MagicStageConfig.class);
+                org.fentanylsolutions.uraltezauber.config.MagicStageConfig.class,
+                org.fentanylsolutions.uraltezauber.config.MagicProgressionConfig.class);
         }
     }
 }

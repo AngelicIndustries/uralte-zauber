@@ -28,7 +28,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 
 /**
- * The reserve and stamina bars, each with its icon, and the mental-health brains above the hunger row (above
+ * The reserve and stamina bars, each with its icon, and the composure brains above the hunger row (above
  * Luxbound's, when it is there). While a channelled spell is shown, the bars pulse over what casting it would take.
  * With the debug overlay on, each shows its numbers, which a right click with chat open offers to fill. And the
  * strain a tiring body is felt as: a red edge to the screen that flashes with every beat, partly staying once the
@@ -62,7 +62,7 @@ public final class MagicHud extends Gui {
     private static final double STEADY_FROM = 0.35;
 
     private final Random random = new Random();
-    private double lastMental = -1, previousMental = -1;
+    private double lastComposure = -1, previousComposure = -1;
     private long flashUntil;
     private boolean brutalDrop;
     private int beatCountdown, outCountdown, pulse;
@@ -165,8 +165,8 @@ public final class MagicHud extends Gui {
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         minecraft.getTextureManager()
             .bindTexture(BARS);
-        updateMentalFlash(stats.getMental(), stats.getMaxMental());
-        drawBrains(minecraft, x, brainsY, stats.getMental(), stats.getMaxMental());
+        updateComposureFlash(stats.getComposure(), stats.getMaxComposure());
+        drawBrains(minecraft, x, brainsY, stats.getComposure(), stats.getMaxComposure());
         // What the cast needs, even past the reserve: then the whole bar flashes red, and the cast does not go off
         double reserveAfter = preview == null ? stats.getReserve() : stats.getReserve() - preview.draw.need();
         drawBar(
@@ -197,7 +197,7 @@ public final class MagicHud extends Gui {
             int numbersX = x + BAR_WIDTH + ICON_SIZE + 3;
             number(minecraft, x, numbersX, reserveRow, "reserve", stats.getReserve(), stats.getCapacity());
             number(minecraft, x, numbersX, staminaRow, "stamina", stats.getStamina(), stats.getMaxStamina());
-            number(minecraft, x, numbersX, brainsY, "mental", stats.getMental(), stats.getMaxMental());
+            number(minecraft, x, numbersX, brainsY, "composure", stats.getComposure(), stats.getMaxComposure());
         }
         GL11.glDisable(GL11.GL_BLEND);
         GL11.glColor4f(1, 1, 1, 1);
@@ -303,9 +303,9 @@ public final class MagicHud extends Gui {
         }
     }
 
-    private void drawBrains(Minecraft minecraft, int x, int y, double mental, double max) {
+    private void drawBrains(Minecraft minecraft, int x, int y, double composure, double max) {
         if (max <= 0) return;
-        double current = clamp(mental, max), previous = clamp(previousMental, max);
+        double current = clamp(composure, max), previous = clamp(previousComposure, max);
         boolean flashing = flashUntil > Minecraft.getSystemTime()
             && minecraft.ingameGUI.getUpdateCounter() / 3 % 2 == 1;
         random.setSeed(minecraft.ingameGUI.getUpdateCounter() * 312871L);
@@ -326,27 +326,27 @@ public final class MagicHud extends Gui {
             drawTexturedModalRect(x, y, BRAIN_STATE_U + state * BRAIN_SIZE, BRAIN_V, BRAIN_SIZE, BRAIN_SIZE);
     }
 
-    private void updateMentalFlash(double mental, double max) {
-        double current = max <= 0 ? 0 : clamp(mental, max);
-        if (lastMental < 0) {
-            lastMental = previousMental = current;
+    private void updateComposureFlash(double composure, double max) {
+        double current = max <= 0 ? 0 : clamp(composure, max);
+        if (lastComposure < 0) {
+            lastComposure = previousComposure = current;
             return;
         }
-        double drop = lastMental - current;
+        double drop = lastComposure - current;
         if (drop > 0) {
-            previousMental = lastMental;
+            previousComposure = lastComposure;
             brutalDrop = drop > max / BRAINS;
             flashUntil = Minecraft.getSystemTime() + (brutalDrop ? BRUTAL_DROP_FLASH : SLOW_DROP_FLASH);
-        } else if (current > lastMental || flashUntil <= Minecraft.getSystemTime()) {
-            previousMental = current;
+        } else if (current > lastComposure || flashUntil <= Minecraft.getSystemTime()) {
+            previousComposure = current;
             brutalDrop = false;
-            if (current > lastMental) flashUntil = 0;
+            if (current > lastComposure) flashUntil = 0;
         }
-        lastMental = current;
+        lastComposure = current;
     }
 
-    private static int brainState(int index, double mental, double max) {
-        double perBrain = max / BRAINS, local = mental - index * perBrain;
+    private static int brainState(int index, double composure, double max) {
+        double perBrain = max / BRAINS, local = composure - index * perBrain;
         if (perBrain <= 0 || local <= 0) return -1;
         double fill = Math.min(1, local / perBrain);
         return Math.min(BRAIN_STATES - 1, (int) Math.floor((1 - fill) * BRAIN_STATES));

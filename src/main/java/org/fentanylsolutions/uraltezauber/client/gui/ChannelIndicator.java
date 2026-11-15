@@ -14,12 +14,11 @@ import org.lwjgl.opengl.GL11;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
 /**
- * Around the crosshair in tuning mode, faded in and out with it: an arc of how hard the shape would push the mage's
- * outflow, with their sweet spot, the most they can channel without overdrawing, marked halfway. The fill is white up
- * to it; past it, it reddens with the share of the mage's stamina the cast would take, so the same push looks worse
- * when they are tired, and it pulses when stamina would not cover it and health would pay. A spell the mage cannot
- * channel even weakly, or has not the mana for, shows only a red arc. While debugging, the stats show beside it. The
- * impact preview shows the spell's size, and the wand's crystal how far it is tuned.
+ * Around the crosshair in tuning mode, faded in and out with it: an arc that spans the mage's outflux for the spell's
+ * element, filled by the share of it each tick of the shape takes. The fill reddens with the share of the mage's
+ * stamina the cast would cost, and pulses when stamina would not cover it and health would pay. A shape beyond the
+ * outflux, or the reserve, shows only a red arc. While debugging, the stats show beside it. The impact preview shows
+ * the spell's size, and the wand's crystal how far it is tuned.
  */
 public final class ChannelIndicator {
 
@@ -29,8 +28,6 @@ public final class ChannelIndicator {
     /** Where the debug stat lines start, right of the crosshair, past the arc. */
     private static final double STATS_X = 34, STATS_Y = -10;
     private static final int SEGMENTS = 64;
-    /** The arc's span, in loads: twice the sweet spot, which sits halfway along it. */
-    private static final double SPAN = 2;
 
     public static void init() {
         MinecraftForge.EVENT_BUS.register(INSTANCE);
@@ -82,15 +79,15 @@ public final class ChannelIndicator {
         }
         t.draw();
         if (blocked) return;
-        double filled = Math.min(1, preview.load() / SPAN);
+        double filled = Math.min(1, preview.load());
         float pulse = preview.hurts() ? 0.6F + 0.4F * (float) Math.sin(time * Math.PI * 4) : 1;
         if (filled > 0) {
             int segments = Math.max(2, (int) Math.ceil(SEGMENTS * filled));
             double stamina = Math.max(1.0E-9, preview.stats.getStamina());
             t.startDrawing(GL11.GL_TRIANGLE_STRIP);
             for (int i = 0; i <= segments; i++) {
-                double position = filled * i / segments, load = position * SPAN;
-                float[] color = color(load <= 1 ? 0 : preview.staminaAt(load) / stamina);
+                double position = filled * i / segments;
+                float[] color = color(preview.staminaAt(position) / stamina);
                 t.setColorRGBA_F(color[0], color[1], color[2], 0.95F * alpha * pulse);
                 double angle = start + sweep * position;
                 vertex(t, cx, cy, angle, ARC_RADIUS);
@@ -98,20 +95,11 @@ public final class ChannelIndicator {
             }
             t.draw();
         }
-        // The sweet spot, halfway, over the fill
-        double angle = start + sweep / SPAN, across = 0.035;
-        t.startDrawing(GL11.GL_TRIANGLE_STRIP);
-        t.setColorRGBA_F(0.92F, 0.78F, 0.38F, 0.95F * alpha);
-        vertex(t, cx, cy, angle - across, ARC_RADIUS - 3);
-        vertex(t, cx, cy, angle + across, ARC_RADIUS - 3);
-        vertex(t, cx, cy, angle - across, ARC_RADIUS + ARC_THICKNESS + 3);
-        vertex(t, cx, cy, angle + across, ARC_RADIUS + ARC_THICKNESS + 3);
-        t.draw();
     }
 
-    /** White, reddening with the share of the mage's stamina a push would take, fully red at all of it. */
+    /** White, reddening with the share of the mage's stamina a cast would take, fully red at all of it. */
     static float[] color(double share) {
-        float red = (float) Math.sqrt(Math.max(0, Math.min(1, share)));
+        float red = (float) Math.max(0, Math.min(1, share));
         return new float[] { 1, 1 - 0.88F * red, 1 - 0.92F * red };
     }
 

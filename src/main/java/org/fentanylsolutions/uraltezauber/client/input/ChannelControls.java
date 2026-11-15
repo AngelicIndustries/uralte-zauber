@@ -194,10 +194,27 @@ public final class ChannelControls {
         tuned[stat] += direction;
         tuned = profile.clamp(tuned);
         if (tuned[stat] == shape[stat]) return;
+        if (tuned[stat] > shape[stat] && !withinOutflux(minecraft, tuned)) {
+            // Outflux is a hard limit: tuning stops where the shape would need more each tick. A wand's conductivity
+            // can be pushed past, and smokes to warn of what that would do
+            minecraft.getSoundHandler()
+                .playSound(PositionedSoundRecord.func_147674_a(STEP_SOUND, 0.5F));
+            return;
+        }
         shape = tuned;
         send(ChanneledCasting.Action.REMEMBER);
         minecraft.getSoundHandler()
             .playSound(PositionedSoundRecord.func_147674_a(STEP_SOUND, 1.2F + 0.04F * shape[stat]));
+    }
+
+    /** Whether each tick of this shape fits within the player's outflux for the spell's element. */
+    private static boolean withinOutflux(Minecraft minecraft, int[] steps) {
+        org.fentanylsolutions.uraltezauber.common.magic.MagicStats stats = org.fentanylsolutions.uraltezauber.common.magic.MagicStats
+            .get(minecraft.thePlayer);
+        org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition definition = org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager
+            .current()
+            .get(spell);
+        return stats == null || definition == null || stats.canChannel(profile, steps, definition.getElement());
     }
 
     /** Back to the sweet spot: the wand forgets its tuning of the spell. */

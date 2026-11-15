@@ -5,8 +5,8 @@ import java.nio.charset.StandardCharsets;
 import net.minecraft.entity.player.EntityPlayer;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
-import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicDraw;
+import org.fentanylsolutions.uraltezauber.common.magic.MagicElement;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicStats;
 
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
@@ -17,91 +17,86 @@ import io.netty.buffer.ByteBuf;
 /** A mage's own magic, sent to them; with the debug details while they watch them. */
 public final class PacketMagicStats implements IMessage {
 
-    private static final int ELEMENTS = SpellElement.values().length;
+    private static final int ELEMENTS = MagicElement.values().length;
     private static final int MAX_TEXT = 256;
 
     private int version = NetworkProtocol.VERSION;
-    private double capacity, reserve, outflow, inflow, efficiency, stamina, maxStamina, mental, maxMental;
-    private final double[] affinity = new double[ELEMENTS], flow = new double[ELEMENTS],
-        pressure = new double[ELEMENTS];
-    private String drawLabel = "", roll = "";
-    private boolean watching;
-    private MagicDraw.Result draw;
+    private MagicStats.Snapshot snapshot = new MagicStats.Snapshot();
 
     @SuppressWarnings("unused")
     public PacketMagicStats() {}
 
     PacketMagicStats(MagicStats stats) {
-        capacity = stats.getCapacity();
-        reserve = stats.getReserve();
-        outflow = stats.getOutflow();
-        inflow = stats.getInflow();
-        efficiency = stats.getEfficiency();
-        stamina = stats.getStamina();
-        maxStamina = stats.getMaxStamina();
-        mental = stats.getMental();
-        maxMental = stats.getMaxMental();
-        for (SpellElement element : SpellElement.values()) {
-            affinity[element.ordinal()] = stats.getAffinity(element);
-            flow[element.ordinal()] = stats.getFlow(element);
-            pressure[element.ordinal()] = stats.getPressure(element);
-        }
-        watching = stats.isWatching();
-        if (watching) {
-            draw = stats.getLastDraw();
-            drawLabel = stats.getLastDrawLabel();
-            roll = stats.getLastRoll();
-        }
+        snapshot = stats.snapshot();
     }
 
     @Override
     public void toBytes(ByteBuf buffer) {
+        MagicStats.Snapshot s = snapshot;
         buffer.writeInt(version);
-        for (double value : new double[] { capacity, reserve, outflow, inflow, efficiency, stamina, maxStamina, mental,
-            maxMental }) buffer.writeDouble(value);
-        for (double value : affinity) buffer.writeDouble(value);
-        for (double value : flow) buffer.writeDouble(value);
-        buffer.writeBoolean(watching);
-        if (!watching) return;
-        for (double value : pressure) buffer.writeDouble(value);
-        buffer.writeBoolean(draw != null);
-        if (draw != null) {
-            buffer.writeDouble(draw.need());
-            buffer.writeDouble(draw.covered());
-            buffer.writeDouble(draw.load());
-            buffer.writeDouble(draw.staminaDrain());
-            buffer.writeDouble(draw.shortfall());
+        for (double value : new double[] { s.capacity, s.reserve, s.outflux, s.influx, s.stamina, s.maxStamina,
+            s.composure, s.maxComposure }) buffer.writeDouble(value);
+        buffer.writeByte(s.stage);
+        buffer.writeByte(s.projective);
+        buffer.writeByte(s.receptive);
+        buffer.writeByte(s.reservoirs);
+        for (int i = 0; i < ELEMENTS; i++) {
+            buffer.writeDouble(s.affinity[i]);
+            buffer.writeByte(s.foci[i]);
         }
-        writeString(buffer, drawLabel);
-        writeString(buffer, roll);
+        buffer.writeBoolean(s.watching);
+        if (!s.watching) return;
+        for (double value : s.pressure) buffer.writeDouble(value);
+        buffer.writeDouble(s.outfluxTraining);
+        buffer.writeDouble(s.influxTraining);
+        buffer.writeDouble(s.reserveTraining);
+        buffer.writeBoolean(s.lastDraw != null);
+        if (s.lastDraw != null) {
+            buffer.writeDouble(s.lastDraw.need());
+            buffer.writeDouble(s.lastDraw.covered());
+            buffer.writeDouble(s.lastDraw.load());
+            buffer.writeDouble(s.lastDraw.staminaDrain());
+            buffer.writeDouble(s.lastDraw.shortfall());
+        }
+        writeString(buffer, s.lastDrawLabel);
+        writeString(buffer, s.lastRoll);
     }
 
     @Override
     public void fromBytes(ByteBuf buffer) {
         version = buffer.readInt();
         if (version != NetworkProtocol.VERSION) return;
-        capacity = buffer.readDouble();
-        reserve = buffer.readDouble();
-        outflow = buffer.readDouble();
-        inflow = buffer.readDouble();
-        efficiency = buffer.readDouble();
-        stamina = buffer.readDouble();
-        maxStamina = buffer.readDouble();
-        mental = buffer.readDouble();
-        maxMental = buffer.readDouble();
-        for (int i = 0; i < ELEMENTS; i++) affinity[i] = buffer.readDouble();
-        for (int i = 0; i < ELEMENTS; i++) flow[i] = buffer.readDouble();
-        watching = buffer.readBoolean();
-        if (!watching) return;
-        for (int i = 0; i < ELEMENTS; i++) pressure[i] = buffer.readDouble();
-        if (buffer.readBoolean()) draw = new MagicDraw.Result(
+        MagicStats.Snapshot s = snapshot;
+        s.capacity = buffer.readDouble();
+        s.reserve = buffer.readDouble();
+        s.outflux = buffer.readDouble();
+        s.influx = buffer.readDouble();
+        s.stamina = buffer.readDouble();
+        s.maxStamina = buffer.readDouble();
+        s.composure = buffer.readDouble();
+        s.maxComposure = buffer.readDouble();
+        s.stage = buffer.readUnsignedByte();
+        s.projective = buffer.readUnsignedByte();
+        s.receptive = buffer.readUnsignedByte();
+        s.reservoirs = buffer.readUnsignedByte();
+        for (int i = 0; i < ELEMENTS; i++) {
+            s.affinity[i] = buffer.readDouble();
+            s.foci[i] = buffer.readUnsignedByte();
+        }
+        s.watching = buffer.readBoolean();
+        if (!s.watching) return;
+        for (int i = 0; i < ELEMENTS; i++) s.pressure[i] = buffer.readDouble();
+        s.outfluxTraining = buffer.readDouble();
+        s.influxTraining = buffer.readDouble();
+        s.reserveTraining = buffer.readDouble();
+        if (buffer.readBoolean()) s.lastDraw = new MagicDraw.Result(
             buffer.readDouble(),
             buffer.readDouble(),
             buffer.readDouble(),
             buffer.readDouble(),
             buffer.readDouble());
-        drawLabel = readString(buffer);
-        roll = readString(buffer);
+        s.lastDrawLabel = readString(buffer);
+        s.lastRoll = readString(buffer);
     }
 
     private static void writeString(ByteBuf buffer, String value) {
@@ -121,23 +116,7 @@ public final class PacketMagicStats implements IMessage {
     /** Applies the snapshot to the client player's copy. Called on the client thread. */
     public void apply(EntityPlayer player) {
         MagicStats.getOrCreate(player)
-            .receive(
-                capacity,
-                reserve,
-                outflow,
-                inflow,
-                efficiency,
-                affinity,
-                flow,
-                stamina,
-                maxStamina,
-                mental,
-                maxMental,
-                watching,
-                draw,
-                drawLabel,
-                roll,
-                pressure);
+            .receive(snapshot);
     }
 
     public static final class Handler implements IMessageHandler<PacketMagicStats, IMessage> {

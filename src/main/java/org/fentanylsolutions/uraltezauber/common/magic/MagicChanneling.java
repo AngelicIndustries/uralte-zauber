@@ -8,6 +8,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.config.MagicConfig;
+import org.fentanylsolutions.uraltezauber.config.MagicKnobsConfig;
 
 /** Draws on a mage's reserve, and makes their body pay the strain: stamina first, then health, never mana. */
 public final class MagicChanneling {
@@ -17,49 +18,60 @@ public final class MagicChanneling {
         .setDamageIsAbsolute();
 
     /**
-     * A cast the reserve covers. Pushed past the outflow, it tires the body steeply and without end, and whatever
-     * stamina cannot pay, health does. Callers make sure the reserve covers it; the body never supplies mana.
+     * A cast the reserve covers, within the outflux: it tires the body in proportion, and whatever stamina cannot pay,
+     * health does. Callers make sure it can be cast; the body never supplies mana.
      */
-    public static MagicDraw.Result cast(EntityPlayer player, SpellElement element, double baseCost, int ticks,
+    public static MagicDraw.Result cast(EntityPlayer player, SpellElement element, double cost, int ticks,
         String label) {
         MagicStats stats = MagicStats.getOrCreate(player);
-        MagicDraw.Result draw = stats.preview(element, baseCost, ticks);
-        hurt(player, stats.take(draw, label, true));
+        MagicDraw.Result draw = stats.preview(element, cost, ticks);
+        hurt(player, stats.take(draw, element, label, true));
         return draw;
     }
 
-    /** Keeps a sustained spell up for another while. Upkeep never overdraws: returns false, taking nothing. */
-    public static boolean upkeep(EntityPlayer player, SpellElement element, double baseCost, int ticks, String label) {
+    /** Keeps a sustained spell up for another while. Upkeep the reserve cannot cover returns false, taking nothing. */
+    public static boolean upkeep(EntityPlayer player, SpellElement element, double cost, int ticks, String label) {
         MagicStats stats = MagicStats.getOrCreate(player);
-        MagicDraw.Result draw = stats.preview(element, baseCost, ticks);
+        MagicDraw.Result draw = stats.preview(element, cost, ticks);
         if (!draw.covers()) return false;
-        hurt(player, stats.take(draw, label, false));
+        hurt(player, stats.take(draw, element, label, false));
         return true;
     }
 
     /**
      * Meets a blow of {@code force} with the mage's magic, in the one tick it lands. Returns the share of it they
-     * covered: 1 when they stopped it. Short of that, beyond their outflow or their reserve, the barrier gives way,
+     * covered: 1 when they stopped it. Short of that, beyond their outflux or their reserve, the barrier gives way,
      * and the shortfall jolts their stamina, then their health.
      */
     public static double absorb(EntityPlayer player, SpellElement element, double force, String label) {
         MagicStats stats = MagicStats.getOrCreate(player);
         MagicDraw.Result draw = stats.previewBlock(element, force);
-        hurt(player, stats.take(draw, label, true));
+        hurt(player, stats.take(draw, element, label, true));
         return draw.need() <= 0 ? 1 : draw.covered() / draw.need();
     }
 
-    /** The most mana a tick this wand lets through; a cast that needs more each tick cannot be cast with it. */
-    public static double wandOutflow(ItemStack stack) {
+    /**
+     * This wand's conductivity, times its knob: the most mana a tick it lets through. A spell that needs more each tick
+     * never forms, and chokes the wand.
+     */
+    public static double wandConductivity(ItemStack stack) {
         if (stack == null || !(stack.getItem() instanceof WandItem wand)) return 0;
         SpellTier tier = wand.getTier(stack);
-        if (tier == null) return MagicConfig.noviceWandOutflow;
-        return switch (tier) {
-            case NOVICE -> MagicConfig.noviceWandOutflow;
-            case APPRENTICE -> MagicConfig.apprenticeWandOutflow;
-            case ADVANCED -> MagicConfig.advancedWandOutflow;
-            case MASTER -> MagicConfig.masterWandOutflow;
+        double conductivity = tier == null ? MagicConfig.noviceWandConductivity : switch (tier) {
+            case NOVICE -> MagicConfig.noviceWandConductivity;
+            case APPRENTICE -> MagicConfig.apprenticeWandConductivity;
+            case ADVANCED -> MagicConfig.advancedWandConductivity;
+            case MASTER -> MagicConfig.masterWandConductivity;
         };
+        return conductivity * MagicKnobsConfig.wandConductivity;
+    }
+
+    /**
+     * How many times its conductivity a cast must need before a wand combusts rather than only choking, times the
+     * wand burst knob; never below the conductivity itself.
+     */
+    public static double wandBurstsAt() {
+        return Math.max(1, MagicConfig.wandCombustsAt * MagicKnobsConfig.wandBurst);
     }
 
     /** Further strain on top of a draw, such as a surge. */
@@ -75,7 +87,9 @@ public final class MagicChanneling {
         // Strain comes on top of whatever else hit this tick, so a blow's immunity frames must not swallow it.
         int immunity = player.hurtResistantTime;
         player.hurtResistantTime = 0;
-        player.attackEntityFrom(STRAIN, (float) (unpaidStamina / MagicConfig.staminaPerHealth));
+        player.attackEntityFrom(
+            STRAIN,
+            (float) (unpaidStamina / MagicConfig.staminaPerHealth * MagicKnobsConfig.healthCost));
         player.hurtResistantTime = Math.max(immunity, player.hurtResistantTime);
     }
 
