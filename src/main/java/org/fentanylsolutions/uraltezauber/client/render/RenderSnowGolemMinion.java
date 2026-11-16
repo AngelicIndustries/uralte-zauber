@@ -73,10 +73,14 @@ public final class RenderSnowGolemMinion extends RenderSnowMan {
     }
 
     static float transitionOpacity(EntitySnowGolemMinion minion, float partialTicks) {
-        float arrival = Math.min(1, (minion.ticksExisted + partialTicks) / EntitySnowGolemMinion.TRANSITION_TICKS);
         int remainingTicks = minion.getRemainingLifetimeTicks();
-        float departure = remainingTicks <= 0 ? 0
-            : Math.min(1, Math.max(0, remainingTicks - partialTicks) / EntitySnowGolemMinion.TRANSITION_TICKS);
+        // Without a lifetime it never arrives or leaves, like the other minions (and in previews of the mob)
+        if (remainingTicks <= 0) {
+            return 1;
+        }
+        float arrival = Math.min(1, (minion.ticksExisted + partialTicks) / EntitySnowGolemMinion.TRANSITION_TICKS);
+        float departure = Math
+            .min(1, Math.max(0, remainingTicks - partialTicks) / EntitySnowGolemMinion.TRANSITION_TICKS);
         float progress = Math.min(arrival, departure);
         return progress * progress * (3 - 2 * progress);
     }
