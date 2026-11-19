@@ -165,4 +165,18 @@ public class MagicDrawTest {
         assertEquals(1, ForcefieldChannel.thinness(3), EPSILON);
         assertEquals(2, ForcefieldChannel.thinness(6), EPSILON);
     }
+
+    @Test
+    public void magicMissileStaysAStarter() {
+        MagicMissileChannel missile = new MagicMissileChannel();
+        // 8 mana at its weakest, within a new player's outflux of 10
+        assertEquals(8, missile.cost(missile.weakest()), EPSILON);
+        // Each point of damage costs about 1.4 times the last: 5 damage for 16 mana, as the weakest Fireball
+        assertEquals(8 * Math.exp(1 / 3.0), missile.cost(new int[] { 1, 0 }), 1.0E-9);
+        assertEquals(5, MagicMissileChannel.damage(2), EPSILON);
+        assertEquals(15.6, missile.cost(new int[] { 2, 0 }), 0.05);
+        // Reach: 6 blocks a step for 1 mana, to 42
+        assertEquals(42, MagicMissileChannel.range(4), EPSILON);
+        assertEquals(12, missile.cost(new int[] { 0, 4 }), EPSILON);
+    }
 }

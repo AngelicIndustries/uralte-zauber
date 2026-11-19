@@ -40,6 +40,7 @@ public final class PacketMagicStats implements IMessage {
         buffer.writeBoolean(s.watching);
         if (!s.watching) return;
         for (double value : s.pressure) buffer.writeDouble(value);
+        for (double value : s.affinityTraining) buffer.writeDouble(value);
         buffer.writeDouble(s.channelTraining);
         buffer.writeDouble(s.reserveTraining);
         buffer.writeBoolean(s.lastDraw != null);
@@ -71,6 +72,7 @@ public final class PacketMagicStats implements IMessage {
         s.watching = buffer.readBoolean();
         if (!s.watching) return;
         for (int i = 0; i < ELEMENTS; i++) s.pressure[i] = buffer.readDouble();
+        for (int i = 0; i < ELEMENTS; i++) s.affinityTraining[i] = buffer.readDouble();
         s.channelTraining = buffer.readDouble();
         s.reserveTraining = buffer.readDouble();
         if (buffer.readBoolean()) s.lastDraw = new MagicDraw.Result(

@@ -67,6 +67,49 @@ public final class MagicGameTests {
             .succeed();
     }
 
+    @GameTest(description = "A new player taps Magic Missile from their reserve, within their outflux of 10")
+    public static void aNewPlayerTapsMagicMissile(TestContext t) {
+        TestPlayer mage = mage(t, "Missile", 0, 0, SpellIds.MAGIC_MISSILE, ModItems.NOVICE_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                // The strongest missile within 10 a tick is the weakest: 3 damage for 8 mana
+                int[] sweetSpot = WandShapes.of(
+                    mage.entity(),
+                    mage.entity()
+                        .getHeldItem(),
+                    SpellIds.MAGIC_MISSILE);
+                t.check(java.util.Arrays.equals(new int[] { 0, 0 }, sweetSpot), "the sweet spot");
+                tap(t, mage);
+                t.checkNear(100 - 8, stats.getReserve(), "reserve after a tap");
+                t.checkNear(100 - 20 * 8 / 10.0, stats.getStamina(), "stamina after a tap");
+                t.check(
+                    !t.world()
+                        .getEntitiesWithinAABB(
+                            org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile.class,
+                            mage.entity().boundingBox.expand(4, 2, 4))
+                        .isEmpty(),
+                    "a missile should fly");
+                t.check(mana(mage) == 0, "the wand's mana should be untouched");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Channelled spells have no cooldown: stamina is what limits casting")
+    public static void channelledSpellsHaveNoCooldown(TestContext t) {
+        TestPlayer mage = apprentice(t, "Again", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                launch(t, mage, SpellIds.FIREBALL, 6, 0);
+                launch(t, mage, SpellIds.FIREBALL, 6, 0);
+                t.checkNear(100 - 2 * 16 * Math.exp(0.6), stats.getReserve(), "both casts draw");
+            })
+            .succeed();
+    }
+
     @GameTest(description = "Outflux is a hard limit: a Fireball needing more mana a tick is not cast at all")
     public static void aSpellBeyondTheOutfluxIsNotCast(TestContext t) {
         TestPlayer mage = apprentice(t, "Beyond", SpellIds.FIREBALL, ModItems.ADVANCED_WAND);

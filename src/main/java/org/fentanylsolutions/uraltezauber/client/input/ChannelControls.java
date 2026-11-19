@@ -42,8 +42,10 @@ public final class ChannelControls {
     private static final ResourceLocation STEP_SOUND = new ResourceLocation(
         UralteZauber.MODID,
         "item.wand.switch_spell");
-    /** A dull knock where tuning meets the outflux, and the least time between two of them. */
-    private static final ResourceLocation LIMIT_SOUND = new ResourceLocation("random.wood_click");
+    /**
+     * Where tuning meets the outflux, the step sound sounds below every step's pitch (1.2 and up), at most this often.
+     */
+    private static final float LIMIT_PITCH = 0.7F;
     private static final long LIMIT_SOUND_COOLDOWN_MS = 300;
     private static long limitSoundAt;
     /** Ticks tuning mode takes to fade in, and to fade out. */
@@ -205,7 +207,7 @@ public final class ChannelControls {
             if (now - limitSoundAt >= LIMIT_SOUND_COOLDOWN_MS) {
                 limitSoundAt = now;
                 minecraft.getSoundHandler()
-                    .playSound(PositionedSoundRecord.func_147674_a(LIMIT_SOUND, 0.5F));
+                    .playSound(PositionedSoundRecord.func_147674_a(STEP_SOUND, LIMIT_PITCH));
             }
             return;
         }

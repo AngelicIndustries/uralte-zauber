@@ -533,7 +533,8 @@ public final class MagicStats implements IExtendedEntityProperties {
     public static final class Snapshot {
 
         public double capacity, reserve, outflux, influx, stamina, maxStamina, composure, maxComposure;
-        public final double[] affinity = new double[ELEMENTS], pressure = new double[ELEMENTS];
+        public final double[] affinity = new double[ELEMENTS], pressure = new double[ELEMENTS],
+            affinityTraining = new double[ELEMENTS];
         public double channelTraining, reserveTraining;
         public boolean watching;
         public MagicDraw.Result lastDraw;
@@ -553,6 +554,7 @@ public final class MagicStats implements IExtendedEntityProperties {
         snapshot.maxComposure = maxComposure;
         System.arraycopy(affinity, 0, snapshot.affinity, 0, ELEMENTS);
         System.arraycopy(pressure, 0, snapshot.pressure, 0, ELEMENTS);
+        System.arraycopy(affinityTraining, 0, snapshot.affinityTraining, 0, ELEMENTS);
         snapshot.channelTraining = channelTraining;
         snapshot.reserveTraining = reserveTraining;
         snapshot.watching = watching;
@@ -574,6 +576,7 @@ public final class MagicStats implements IExtendedEntityProperties {
         maxComposure = snapshot.maxComposure;
         System.arraycopy(snapshot.affinity, 0, affinity, 0, ELEMENTS);
         System.arraycopy(snapshot.pressure, 0, pressure, 0, ELEMENTS);
+        System.arraycopy(snapshot.affinityTraining, 0, affinityTraining, 0, ELEMENTS);
         channelTraining = snapshot.channelTraining;
         reserveTraining = snapshot.reserveTraining;
         watching = snapshot.watching;

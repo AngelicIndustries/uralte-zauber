@@ -70,15 +70,24 @@ public final class MagicDebugOverlay {
                 days(stats.channelDays()),
                 days(stats.reserveDays())),
             null);
-        writer.add(
+        // Each element practised today joins the line, rather than a line of its own
+        StringBuilder practised = new StringBuilder(
             String.format(
                 Locale.ROOT,
                 "practised today: channel %.2f/%.0f, reserve %.2f/%.0f",
                 stats.getChannelTraining(),
                 MagicProgressionConfig.channelPracticePerDay,
                 stats.getReserveTraining(),
-                MagicProgressionConfig.reservePracticePerDay),
-            null);
+                MagicProgressionConfig.reservePracticePerDay));
+        for (MagicElement element : MagicElement.values())
+            if (element.playable() && stats.getAffinityTraining(element) > 0.005) practised.append(
+                String.format(
+                    Locale.ROOT,
+                    ", %s %.2f/%.0f",
+                    element.getSerializedName(),
+                    stats.getAffinityTraining(element),
+                    MagicProgressionConfig.affinityPracticePerDay));
+        writer.add(practised.toString(), null);
         for (MagicElement element : MagicElement.values()) {
             if (!element.playable()) continue;
             String name = element.getSerializedName();
@@ -86,11 +95,10 @@ public final class MagicDebugOverlay {
                 new String[] {
                     String.format(
                         Locale.ROOT,
-                        "%s affinity %.2f (%s d, today %.2f)",
+                        "%s affinity %.2f (%s d)",
                         name,
                         stats.getAffinity(element),
-                        days(stats.affinityDays(element)),
-                        stats.getAffinityTraining(element)),
+                        days(stats.affinityDays(element))),
                     String.format(Locale.ROOT, ", %.2f/s", stats.getPressure(element)) },
                 new String[] { set("affinity " + name, stats.getAffinity(element)), null });
         }

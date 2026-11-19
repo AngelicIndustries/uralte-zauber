@@ -183,6 +183,10 @@ public final class MagicConfig {
     @Config.RangeDouble(min = 0, max = 1000)
     public static double pettingComposureGain = 2;
 
+    @Config.Comment("Magic Missile as a channelled spell: what each step of damage and reach costs, and how it misfires.")
+    @Config.LangKey("uraltezauber.config.magic.magicmissile")
+    public static final MagicMissile magicMissile = new MagicMissile();
+
     @Config.Comment("Fireball as a channelled spell: what each step of power and reach costs, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.fireball")
     public static final Fireball fireball = new Fireball();
@@ -190,6 +194,79 @@ public final class MagicConfig {
     @Config.Comment("Forcefield as a channelled spell: raising and keeping it, what blows cost it, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.forcefield")
     public static final Forcefield forcefield = new Forcefield();
+
+    /** Magic Missile's tuning, a subcategory of the magic category: {@code MagicConfig.magicMissile}. */
+    public static final class MagicMissile {
+
+        @Config.Comment({ "Mana the weakest Magic Missile needs in its one tick: within a new player's outflux, and a",
+            "novice wand's 12." })
+        @Config.DefaultDouble(8)
+        @Config.RangeDouble(min = 0.01, max = 100000)
+        public double weakestMana = 8;
+
+        @Config.Comment("Damage of the weakest Magic Missile. Each step of damage adds a point.")
+        @Config.DefaultDouble(3)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double baseDamage = 3;
+
+        @Config.Comment({ "Damage gained each time the mana poured into damage is multiplied by e (about 2.7):",
+            "damage = baseDamage + this × ln(mana / weakestMana). At 3, each point costs about 1.4 times the last." })
+        @Config.DefaultDouble(3)
+        @Config.RangeDouble(min = 0.01, max = 1000)
+        public double damagePerEFold = 3;
+
+        @Config.Comment("Highest damage a Magic Missile can be tuned to.")
+        @Config.DefaultDouble(20)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double maxDamage = 20;
+
+        @Config.Comment("Range of the weakest Magic Missile, in blocks.")
+        @Config.DefaultDouble(18)
+        @Config.RangeDouble(min = 1, max = 1000)
+        public double baseRange = 18;
+
+        @Config.Comment("Blocks of range each step of reach adds.")
+        @Config.DefaultDouble(6)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double rangePerStep = 6;
+
+        @Config.Comment("Steps of reach above the weakest Magic Missile's.")
+        @Config.DefaultInt(4)
+        @Config.RangeInt(min = 0, max = 50)
+        public int reachSteps = 4;
+
+        @Config.Comment("Mana each step of reach costs.")
+        @Config.DefaultDouble(1)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double manaPerReachStep = 1;
+
+        @Config.Comment("Base chance a Magic Missile misfires, before strain, composure and affinity.")
+        @Config.DefaultDouble(0.01)
+        @Config.RangeDouble(min = 0, max = 1)
+        public double instability = 0.01;
+
+        @Config.Comment("Relative odds that a misfire fizzles: the mana is spent and nothing flies.")
+        @Config.DefaultDouble(1)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double fizzleWeight = 1;
+
+        @Config.Comment("Relative odds that a misfire backfires, the missile striking its caster.")
+        @Config.DefaultDouble(0)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double backfireWeight = 0;
+
+        @Config.Comment("Relative odds that a misfire surges: the missile flies, but strains its caster harder.")
+        @Config.DefaultDouble(0)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double surgeWeight = 0;
+
+        @Config.Comment("Share of the missile's damage a backfire deals its caster.")
+        @Config.DefaultDouble(0.3)
+        @Config.RangeDouble(min = 0, max = 10)
+        public double backfireDamageShare = 0.3;
+
+        MagicMissile() {}
+    }
 
     /** Fireball's tuning, a subcategory of the magic category: {@code MagicConfig.fireball}. */
     public static final class Fireball {

@@ -13,6 +13,7 @@ public final class ChanneledSpells {
     private static final Map<ResourceLocation, ChannelProfile> PROFILES = new HashMap<>();
 
     static {
+        PROFILES.put(SpellIds.MAGIC_MISSILE, new MagicMissileChannel());
         PROFILES.put(SpellIds.FIREBALL, new FireballChannel());
         PROFILES.put(SpellIds.FORCEFIELD, new ForcefieldChannel());
     }

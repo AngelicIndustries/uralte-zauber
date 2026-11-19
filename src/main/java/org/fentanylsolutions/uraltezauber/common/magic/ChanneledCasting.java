@@ -98,10 +98,10 @@ public final class ChanneledCasting {
             .covers()) return SpellCastResult.INSUFFICIENT_RESERVE;
         // So is the wand's conductivity, but pushing past it is punished: the mana is lost on the wand
         if (!conducts(stack, stats, profile, shape, definition.getElement())) {
-            overload(caster, hand, stack, wand, slotCount, selectedSlot, definition, profile, shape);
+            overload(caster, hand, stack, definition, profile, shape);
             return SpellCastResult.CONDUCTIVITY_EXCEEDED;
         }
-        return cast(caster, stack, hand, wand, slotCount, selectedSlot, definition, behavior, profile, shape);
+        return cast(caster, stack, hand, wand, definition, behavior, profile, shape);
     }
 
     /** Whether the wand's conductivity lets through the mana a tick this shape needs. */
@@ -119,8 +119,7 @@ public final class ChanneledCasting {
     }
 
     private static SpellCastResult cast(EntityPlayerMP caster, ItemStack stack, CastingHand hand, WandItem wand,
-        int slotCount, int selectedSlot, SpellDefinition definition, SpellBehavior behavior, ChannelProfile profile,
-        int[] steps) {
+        SpellDefinition definition, SpellBehavior behavior, ChannelProfile profile, int[] steps) {
         SpellCastEvent.Pre pre = new SpellCastEvent.Pre(
             SpellCastSource.WAND,
             definition,
@@ -157,9 +156,8 @@ public final class ChanneledCasting {
             profile.formationTicks(),
             definition.getId()
                 .getResourcePath());
+        // No cooldown: stamina is what limits how often a mage casts
         stats.syncNow();
-        if (!caster.capabilities.isCreativeMode && !profile.sustained()) WandData
-            .setCooldown(stack, wand.getManaCapacity(stack), slotCount, selectedSlot, resolved.getCooldownTicks());
         if (misfire == ChannelProfile.Misfire.FIZZLE || misfire == ChannelProfile.Misfire.BACKFIRE) {
             fizzle(caster);
             UralteZauberNetwork.sendStatusMessage(
@@ -198,8 +196,8 @@ public final class ChanneledCasting {
      * wand smokes and chokes, and pushed far enough past its conductivity, it combusts, burning away and setting the
      * mage alight.
      */
-    private static void overload(EntityPlayerMP caster, CastingHand hand, ItemStack stack, WandItem wand, int slotCount,
-        int selectedSlot, SpellDefinition definition, ChannelProfile profile, int[] steps) {
+    private static void overload(EntityPlayerMP caster, CastingHand hand, ItemStack stack, SpellDefinition definition,
+        ChannelProfile profile, int[] steps) {
         MagicStats stats = MagicStats.getOrCreate(caster);
         SpellElement element = definition.getElement();
         double over = stats.flowOf(profile, steps, element) / Math.max(1.0E-9, MagicChanneling.wandConductivity(stack));
@@ -212,8 +210,6 @@ public final class ChanneledCasting {
                 .getResourcePath() + " (wand overload)");
         stats.noteRoll(String.format(Locale.ROOT, "wand overloaded x%.2f", over));
         stats.syncNow();
-        if (!caster.capabilities.isCreativeMode) WandData
-            .setCooldown(stack, wand.getManaCapacity(stack), slotCount, selectedSlot, definition.getCooldownTicks());
         boolean combusts = over > MagicChanneling.wandBurstsAt();
         net.minecraft.util.Vec3 tip = wandTip(caster);
         double x = tip.xCoord, y = tip.yCoord, z = tip.zCoord;
