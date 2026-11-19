@@ -13,7 +13,7 @@ import net.minecraft.entity.projectile.EntityThrowable;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicFireball;
-import org.fentanylsolutions.uraltezauber.config.ForcefieldConfig;
+import org.fentanylsolutions.uraltezauber.config.MagicConfig;
 
 import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -37,13 +37,13 @@ public final class MagicForce {
             * Math.sqrt(arrow.motionX * arrow.motionX + arrow.motionY * arrow.motionY + arrow.motionZ * arrow.motionZ);
         else if (projectile instanceof EntityMagicFireball fireball) damage = fireball.getSpellDamage();
         else if (projectile instanceof EntityLargeFireball fireball)
-            return ForcefieldConfig.largeFireballDamage * ForcefieldConfig.manaPerDamage
-                + fireball.field_92057_e * ForcefieldConfig.manaPerExplosionSize;
-        else if (projectile instanceof EntitySmallFireball) damage = ForcefieldConfig.smallFireballDamage;
-        else if (projectile instanceof EntityFireball) damage = ForcefieldConfig.otherFireballDamage;
-        else if (projectile instanceof EntityThrowable) damage = ForcefieldConfig.thrownDamage;
-        else damage = ForcefieldConfig.unknownProjectileDamage;
-        return Math.max(1, damage) * ForcefieldConfig.manaPerDamage;
+            return MagicConfig.forcefield.largeFireballDamage * MagicConfig.forcefield.manaPerDamage
+                + fireball.field_92057_e * MagicConfig.forcefield.manaPerExplosionSize;
+        else if (projectile instanceof EntitySmallFireball) damage = MagicConfig.forcefield.smallFireballDamage;
+        else if (projectile instanceof EntityFireball) damage = MagicConfig.forcefield.otherFireballDamage;
+        else if (projectile instanceof EntityThrowable) damage = MagicConfig.forcefield.thrownDamage;
+        else damage = MagicConfig.forcefield.unknownProjectileDamage;
+        return Math.max(1, damage) * MagicConfig.forcefield.manaPerDamage;
     }
 
     /** Leaves a projectile with {@code share} of its harm. */

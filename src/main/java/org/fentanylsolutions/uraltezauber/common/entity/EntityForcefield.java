@@ -25,7 +25,7 @@ import org.fentanylsolutions.uraltezauber.common.protection.SpellMovement;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellProtections;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
-import org.fentanylsolutions.uraltezauber.config.ForcefieldConfig;
+import org.fentanylsolutions.uraltezauber.config.MagicConfig;
 
 /**
  * Spherical barrier with server-owned repulsion and exact ray intersections. A sustained field, raised by a channelled
@@ -202,7 +202,7 @@ public final class EntityForcefield extends EntityTimedArea {
         if (!(owner instanceof net.minecraft.entity.player.EntityPlayer caster) || !caster.isEntityAlive()
             || caster.worldObj != worldObj
             || caster.getDistanceSq(posX, posY, posZ)
-                > (radius + ForcefieldConfig.tetherBlocks) * (radius + ForcefieldConfig.tetherBlocks)) {
+                > (radius + MagicConfig.forcefield.tetherBlocks) * (radius + MagicConfig.forcefield.tetherBlocks)) {
             release("message.uraltezauber.forcefield.too_far");
             return false;
         }
@@ -222,7 +222,7 @@ public final class EntityForcefield extends EntityTimedArea {
             ForcefieldChannel.shaping(radius),
             element());
         if (rand.nextDouble() < chance) {
-            flickerTicks = ForcefieldConfig.flickerTicks;
+            flickerTicks = MagicConfig.forcefield.flickerTicks;
             worldObj.setEntityState(this, FLICKER_STATE);
             playSound("uraltezauber:entity.shield.deflect", 0.4F, 1.8F);
             stats.noteRoll(String.format(java.util.Locale.ROOT, "forcefield flickered (%.3f)", chance));
@@ -322,7 +322,7 @@ public final class EntityForcefield extends EntityTimedArea {
             if (ticksExisted % 5 == 0) {
                 // A mob's push against a sustained field is a blow like any other: paid for, rippling where it lands
                 if (sustained && living) {
-                    if (absorb(ForcefieldConfig.manaPerShove, "forcefield shove", current) < 1) return;
+                    if (absorb(MagicConfig.forcefield.manaPerShove, "forcefield shove", current) < 1) return;
                     continue;
                 }
                 playSound("uraltezauber:entity.shield.deflect", 0.3F, 1.3F);
@@ -378,7 +378,7 @@ public final class EntityForcefield extends EntityTimedArea {
         if (state == IMPACT_STATE) {
             if (!sustained) wearDown();
             lastImpactTick = ticksExisted;
-        } else if (state == FLICKER_STATE) flickerTicks = ForcefieldConfig.flickerTicks;
+        } else if (state == FLICKER_STATE) flickerTicks = MagicConfig.forcefield.flickerTicks;
         else if (state == FADE_STATE) {
             sustained = false;
             fadeOut();

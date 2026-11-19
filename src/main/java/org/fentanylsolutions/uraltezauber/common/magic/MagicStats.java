@@ -19,7 +19,6 @@ import net.minecraftforge.common.util.Constants.NBT;
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
-import org.fentanylsolutions.uraltezauber.config.ForcefieldConfig;
 import org.fentanylsolutions.uraltezauber.config.MagicConfig;
 import org.fentanylsolutions.uraltezauber.config.MagicKnobsConfig;
 import org.fentanylsolutions.uraltezauber.config.MagicProgressionConfig;
@@ -27,8 +26,8 @@ import org.fentanylsolutions.uraltezauber.config.MagicProgressionConfig;
 /**
  * A mage's own magic: one reserve of mana; their outflux and influx, the mana a tick they can channel out and take in;
  * for each magic element an affinity, which widens their outflux for its spells, steadies them and draws its pressure
- * faster; their stage and the foci of their breakthroughs; what the day has trained them in; and the stamina and
- * composure that drawing wears down. The server owns it; the client holds the copy its owner was last sent.
+ * faster; what the day has trained them in, which a night's sleep settles into growth; and the stamina and composure
+ * that drawing wears down. The server owns it; the client holds the copy its owner was last sent.
  * <p>
  * Outflux, influx and the reserve are kept as they would be with their {@link MagicKnobsConfig} knobs at 1, and read
  * through the knobs, so that turning one changes every mage at once.
@@ -36,7 +35,7 @@ import org.fentanylsolutions.uraltezauber.config.MagicProgressionConfig;
 public final class MagicStats implements IExtendedEntityProperties {
 
     public static final String IDENTIFIER = UralteZauber.MODID + ":magic";
-    public static final int DATA_VERSION = 7;
+    public static final int DATA_VERSION = 8;
     static final String NBT_KEY = "UralteZauberMagic";
     private static final int ELEMENTS = MagicElement.values().length;
     private static final int SYNC_INTERVAL = 5;
@@ -52,13 +51,10 @@ public final class MagicStats implements IExtendedEntityProperties {
     private double stamina, composure;
     private double maxStamina, maxComposure;
     private int regenPause;
-    /** Stage breakthroughs made: 0 a novice, 1 an apprentice, 2 advanced, 3 a master. */
-    private int stage;
-    /** Projective, Receptive and Reservoir foci taken at breakthroughs, and how often each element was focused on. */
-    private int projective, receptive, reservoirs;
-    private final int[] foci = new int[ELEMENTS];
+    /** The overworld day the mage last saw dawn on, or -1 before they have been counted. */
+    private long lastDay = -1;
     /** What the day has trained, settled into growth by a night's sleep. */
-    private double outfluxTraining, influxTraining, reserveTraining;
+    private double channelTraining, reserveTraining;
     private final double[] affinityTraining = new double[ELEMENTS];
 
     private EntityPlayer player;
@@ -105,9 +101,7 @@ public final class MagicStats implements IExtendedEntityProperties {
         stamina = maxStamina;
         composure = maxComposure;
         regenPause = 0;
-        stage = 0;
-        projective = receptive = reservoirs = 0;
-        Arrays.fill(foci, 0);
+        lastDay = -1;
         clearTraining();
         lastDraw = null;
         lastDrawLabel = "";
@@ -130,20 +124,12 @@ public final class MagicStats implements IExtendedEntityProperties {
         nbt.setDouble("reserve", reserve);
         nbt.setDouble("outflux", outflux);
         nbt.setDouble("influx", influx);
-        nbt.setInteger("projective", projective);
-        nbt.setInteger("receptive", receptive);
         nbt.setDouble("stamina", stamina);
         nbt.setDouble("composure", composure);
-        nbt.setInteger("stage", stage);
-        nbt.setInteger("reservoirs", reservoirs);
+        nbt.setLong("day", lastDay);
         nbt.setTag("affinity", perElement(affinity));
-        NBTTagCompound focused = new NBTTagCompound();
-        for (MagicElement element : MagicElement.values())
-            focused.setInteger(element.getSerializedName(), foci[element.ordinal()]);
-        nbt.setTag("foci", focused);
         NBTTagCompound training = new NBTTagCompound();
-        training.setDouble("outflux", outfluxTraining);
-        training.setDouble("influx", influxTraining);
+        training.setDouble("channel", channelTraining);
         training.setDouble("reserve", reserveTraining);
         training.setTag("affinity", perElement(affinityTraining));
         nbt.setTag("training", training);
@@ -171,47 +157,37 @@ public final class MagicStats implements IExtendedEntityProperties {
         influx = Math.max(0.001, finite(nbt.getDouble("influx"), MagicConfig.startingInflux));
         setStamina(nbt.getDouble("stamina"));
         setComposure(nbt.getDouble("composure"));
-        projective = Math.max(0, nbt.getInteger("projective"));
-        receptive = Math.max(0, nbt.getInteger("receptive"));
-        setStage(nbt.getInteger("stage"));
-        reservoirs = Math.max(0, nbt.getInteger("reservoirs"));
-        NBTTagCompound affinities = nbt.getCompoundTag("affinity"), focused = nbt.getCompoundTag("foci"),
-            training = nbt.getCompoundTag("training"), affinityTrained = training.getCompoundTag("affinity");
+        lastDay = nbt.hasKey("day") ? nbt.getLong("day") : -1;
+        NBTTagCompound affinities = nbt.getCompoundTag("affinity"), training = nbt.getCompoundTag("training"),
+            affinityTrained = training.getCompoundTag("affinity");
         for (MagicElement element : MagicElement.values()) {
             String name = element.getSerializedName();
             if (affinities.hasKey(name)) setAffinity(element, affinities.getDouble(name));
-            foci[element.ordinal()] = Math.max(0, focused.getInteger(name));
             affinityTraining[element.ordinal()] = Math.max(0, affinityTrained.getDouble(name));
         }
-        outfluxTraining = Math.max(0, training.getDouble("outflux"));
-        influxTraining = Math.max(0, training.getDouble("influx"));
+        channelTraining = Math.max(0, training.getDouble("channel"));
         reserveTraining = Math.max(0, training.getDouble("reserve"));
     }
 
     /**
-     * Respawning keeps what the mage is, their breakthroughs and their state of mind, but not the mana, exhaustion or
-     * unslept training of their death.
+     * Respawning keeps what the mage has grown into and their state of mind, but not the mana, exhaustion or unslept
+     * training of their death.
      */
     public void copyFrom(MagicStats original, boolean death) {
         System.arraycopy(original.affinity, 0, affinity, 0, ELEMENTS);
-        stage = original.stage;
-        reservoirs = original.reservoirs;
-        System.arraycopy(original.foci, 0, foci, 0, ELEMENTS);
         if (!death) {
-            outfluxTraining = original.outfluxTraining;
-            influxTraining = original.influxTraining;
+            channelTraining = original.channelTraining;
             reserveTraining = original.reserveTraining;
             System.arraycopy(original.affinityTraining, 0, affinityTraining, 0, ELEMENTS);
         }
         capacity = original.capacity;
         outflux = original.outflux;
         influx = original.influx;
-        projective = original.projective;
-        receptive = original.receptive;
         composure = original.composure;
         reserve = death ? 0 : original.reserve;
         stamina = death ? maxStamina : original.stamina;
         watching = original.watching;
+        lastDay = original.lastDay;
         markDirty();
     }
 
@@ -271,7 +247,7 @@ public final class MagicStats implements IExtendedEntityProperties {
             outflux(element),
             composureMultiplier(),
             staminaPerOutflux(),
-            ForcefieldConfig.shatterStaminaPerMana * MagicKnobsConfig.staminaCost);
+            MagicConfig.forcefield.shatterStaminaPerMana * MagicKnobsConfig.staminaCost);
     }
 
     /** Stamina a draw costs for each full outflux's worth of mana it takes. */
@@ -315,11 +291,11 @@ public final class MagicStats implements IExtendedEntityProperties {
     }
 
     /**
-     * A draw's training: its load above the training load trains the channel, and the share of the reserve it drew
-     * trains capacity and its element's affinity.
+     * A draw's training: its load above the training load trains the channel, outflux and influx, and the share of the
+     * reserve it drew trains the reserve and its element's affinity.
      */
     private void train(MagicElement element, MagicDraw.Result draw) {
-        outfluxTraining += MagicGrowth.outfluxTraining(draw.load());
+        channelTraining += MagicGrowth.channelTraining(draw.load());
         double drawn = draw.covered() / Math.max(1, getCapacity());
         reserveTraining += drawn;
         if (element.playable()) affinityTraining[element.ordinal()] += drawn;
@@ -357,18 +333,24 @@ public final class MagicStats implements IExtendedEntityProperties {
 
     /**
      * One server tick: take in what the surroundings press in, up to the influx, and suffer what presses beyond it;
-     * train the channel when it takes in all it can; regenerate stamina; and keep the client told.
+     * regenerate stamina; and keep the client told.
      */
     void tick() {
         if (player == null || player.worldObj == null || player.worldObj.isRemote) return;
         if (player.ticksExisted % 20 == 0) MagicEnvironment.weigh(player, pressure, this);
+        long today = day(player.worldObj);
+        if (lastDay < 0 || today < lastDay) lastDay = today;
+        else if (today > lastDay) {
+            // However many days passed, as while logged out, the practice settles once
+            lastDay = today;
+            dawn();
+        }
         double pressing = totalPressure() / 20, influx = getInflux();
         if (reserve < capacity && pressing > 0) {
             reserve = Math.min(capacity, reserve + Math.min(pressing, influx) / MagicKnobsConfig.reserve);
             markDirty();
         }
         double over = MagicDraw.overpressure(pressing, influx);
-        if (pressing >= influx && (reserve < capacity || over > 0)) influxTraining += 1 + over;
         if (over > 0) {
             pauseRegen();
             MagicChanneling.strain(player, over * MagicConfig.overpressureStamina * MagicKnobsConfig.staminaCost / 20);
@@ -387,9 +369,22 @@ public final class MagicStats implements IExtendedEntityProperties {
 
     // Growth
 
-    /** A night slept through: stamina returns, and the day's training settles into growth, which the mage is told. */
-    public void sleptThroughTheNight() {
+    /** The day the overworld's clock is on; every dimension's time follows it. */
+    private static long day(World fallback) {
+        World overworld = net.minecraftforge.common.DimensionManager.getWorld(0);
+        return (overworld != null ? overworld : fallback).getWorldTime() / 24000L;
+    }
+
+    /** A night slept through: stamina returns. */
+    public void slept() {
         stamina = maxStamina;
+        markDirty();
+    }
+
+    /**
+     * Dawn, for every mage, asleep or not: the day's training settles into growth, and the mage is told what grew.
+     */
+    public void dawn() {
         List<IChatComponent> grown = settle();
         if (!grown.isEmpty() && player != null) {
             IChatComponent message = new ChatComponentTranslation("message.uraltezauber.growth");
@@ -401,35 +396,36 @@ public final class MagicStats implements IExtendedEntityProperties {
     }
 
     /**
-     * Settles the day's training into growth, each stat a share of the way towards its ceiling, and clears it.
-     * Pushing out trains outflux, and influx a little; taking in trains influx, and outflux a little. Returns a line
-     * for each stat that grew.
+     * Settles the day's training into growth along each stat's curve, and clears it. Pushing near the outflux grows the
+     * channel, outflux and influx alike; drawing mana grows the reserve, and the affinity of its element. Returns a
+     * line for each stat that grew.
      */
     public List<IChatComponent> settle() {
         List<IChatComponent> grown = new ArrayList<>();
-        double share = MagicProgressionConfig.nightlyShare, cross = MagicProgressionConfig.crossTraining;
-        double pushed = outfluxTraining / MagicProgressionConfig.outfluxTrainingPerDay,
-            takenIn = influxTraining / MagicProgressionConfig.influxTrainingPerDay;
-        double before = getOutflux();
-        setOutflux(MagicGrowth.grow(before, outfluxCeiling(), pushed + cross * takenIn, share));
-        note(grown, new ChatComponentTranslation("uraltezauber.stat.outflux"), before, getOutflux());
-        before = getInflux();
-        setInflux(MagicGrowth.grow(before, influxCeiling(), takenIn + cross * pushed, share));
-        note(grown, new ChatComponentTranslation("uraltezauber.stat.influx"), before, getInflux());
-        before = getCapacity();
-        setCapacity(
-            MagicGrowth
-                .grow(before, reserveCeiling(), reserveTraining / MagicProgressionConfig.reserveTrainingPerDay, share));
-        note(grown, new ChatComponentTranslation("uraltezauber.stat.reserve"), before, getCapacity());
+        double channel = channelTraining / MagicProgressionConfig.channelPracticePerDay;
+        // The curves run on the values as they are kept, before their knobs; the mage is told them after
+        double before = outflux;
+        outflux = MagicGrowth.grow(outflux, MagicConfig.startingOutflux, MagicProgressionConfig.masterOutflux, channel);
+        note(grown, "uraltezauber.stat.outflux", before * MagicKnobsConfig.outflux, getOutflux());
+        before = influx;
+        influx = MagicGrowth.grow(influx, MagicConfig.startingInflux, MagicProgressionConfig.masterInflux, channel);
+        note(grown, "uraltezauber.stat.influx", before * MagicKnobsConfig.influx, getInflux());
+        before = capacity;
+        capacity = MagicGrowth.grow(
+            capacity,
+            MagicConfig.startingReserve,
+            MagicProgressionConfig.masterReserve,
+            reserveTraining / MagicProgressionConfig.reservePracticePerDay);
+        note(grown, "uraltezauber.stat.reserve", before * MagicKnobsConfig.reserve, getCapacity());
         for (MagicElement element : MagicElement.values()) {
             if (!element.playable()) continue;
             int e = element.ordinal();
             before = affinity[e];
             affinity[e] = MagicGrowth.grow(
                 affinity[e],
-                affinityCeiling(element),
-                affinityTraining[e] / MagicProgressionConfig.affinityTrainingPerDay,
-                share);
+                1,
+                MagicProgressionConfig.masterAffinity,
+                affinityTraining[e] / MagicProgressionConfig.affinityPracticePerDay);
             note(
                 grown,
                 new ChatComponentTranslation(
@@ -443,6 +439,10 @@ public final class MagicStats implements IExtendedEntityProperties {
         return grown;
     }
 
+    private static void note(List<IChatComponent> grown, String stat, double before, double after) {
+        note(grown, new ChatComponentTranslation(stat), before, after);
+    }
+
     private static void note(List<IChatComponent> grown, IChatComponent stat, double before, double after) {
         if (after - before < 1.0E-3) return;
         grown.add(
@@ -450,111 +450,66 @@ public final class MagicStats implements IExtendedEntityProperties {
                 new ChatComponentText(String.format(Locale.ROOT, " %s → %s", number(before), number(after)))));
     }
 
+    /** Short, but fine enough that a night's growth shows: more places the smaller the value. */
     private static String number(double value) {
-        return value >= 100 ? String.format(Locale.ROOT, "%.0f", value)
-            : value >= 10 ? String.format(Locale.ROOT, "%.1f", value) : String.format(Locale.ROOT, "%.2f", value);
+        String pattern = value >= 100 ? "%.0f" : value >= 10 ? "%.1f" : value >= 1 ? "%.2f" : "%.3f";
+        return String.format(Locale.ROOT, pattern, value);
     }
 
     private void clearTraining() {
-        outfluxTraining = influxTraining = reserveTraining = 0;
+        channelTraining = reserveTraining = 0;
         Arrays.fill(affinityTraining, 0);
     }
 
     /**
-     * A stage breakthrough: the next stage's ceilings open, and its foci lean the mage. A Projective focus raises
-     * their outflux ceilings and lowers their influx ceilings, a Receptive one the other way about, a Reservoir deepens
-     * every reserve ceiling, and the element focus pulls their centre on the globe.
-     * Returns false, changing nothing, for a master, or for Nebel.
+     * Makes the mage what {@code days} of full practice make a new player's channel and reserve, with a full reserve
+     * and full stamina; affinities stay as they are. For tuning.
      */
-    public boolean breakThrough(Focus focus, MagicElement element) {
-        if (stage >= MagicGrowth.STAGES - 1 || focus == null || element == null || !element.playable()) return false;
-        stage++;
-        switch (focus) {
-            case PROJECTIVE -> projective++;
-            case RECEPTIVE -> receptive++;
-            case RESERVOIR -> reservoirs++;
-        }
-        foci[element.ordinal()]++;
-        markDirty();
-        return true;
-    }
-
-    /** The channel focus a breakthrough leans a mage towards. */
-    public enum Focus {
-
-        PROJECTIVE,
-        RECEPTIVE,
-        RESERVOIR;
-
-        public String getSerializedName() {
-            return name().toLowerCase(Locale.ROOT);
-        }
-
-        public static Focus fromName(String name) {
-            String key = name.trim()
-                .toLowerCase(Locale.ROOT);
-            for (Focus focus : values()) if (focus.getSerializedName()
-                .equals(key)) return focus;
-            return null;
-        }
-    }
-
-    // Stages and ceilings
-
-    public int getStage() {
-        return stage;
-    }
-
-    public void setStage(int value) {
-        stage = MagicGrowth.clampStage(value);
+    public void practised(double days) {
+        outflux = MagicGrowth.valueAt(MagicConfig.startingOutflux, MagicProgressionConfig.masterOutflux, days);
+        influx = MagicGrowth.valueAt(MagicConfig.startingInflux, MagicProgressionConfig.masterInflux, days);
+        capacity = MagicGrowth.valueAt(MagicConfig.startingReserve, MagicProgressionConfig.masterReserve, days);
+        reserve = capacity;
+        stamina = maxStamina;
         markDirty();
     }
 
-    public int getReservoirs() {
-        return reservoirs;
+    /** Whether the mage's channel and reserve stand where {@code days} of full practice lead a new player. */
+    public boolean isPractised(double days) {
+        return close(
+            outflux,
+            MagicGrowth.valueAt(MagicConfig.startingOutflux, MagicProgressionConfig.masterOutflux, days))
+            && close(influx, MagicGrowth.valueAt(MagicConfig.startingInflux, MagicProgressionConfig.masterInflux, days))
+            && close(
+                capacity,
+                MagicGrowth.valueAt(MagicConfig.startingReserve, MagicProgressionConfig.masterReserve, days));
     }
 
-    public int getFoci(MagicElement element) {
-        return foci[element.ordinal()];
+    private static boolean close(double a, double b) {
+        return Math.abs(a - b) <= 1.0E-6 * Math.max(1, Math.abs(b));
     }
 
-    public int getProjective() {
-        return projective;
+    /** How many days of full practice the mage's outflux stands for. */
+    public double channelDays() {
+        return MagicGrowth.daysAt(MagicConfig.startingOutflux, MagicProgressionConfig.masterOutflux, outflux);
     }
 
-    public int getReceptive() {
-        return receptive;
+    /** How many days of full practice the mage's reserve stands for. */
+    public double reserveDays() {
+        return MagicGrowth.daysAt(MagicConfig.startingReserve, MagicProgressionConfig.masterReserve, capacity);
     }
 
-    /** Clears the foci of every breakthrough, leaving the stage as it is: for tuning. */
-    public void clearFoci() {
-        Arrays.fill(foci, 0);
-        reservoirs = projective = receptive = 0;
-        markDirty();
+    /** How many days of full practice the mage's affinity in this element stands for. */
+    public double affinityDays(MagicElement element) {
+        return MagicGrowth.daysAt(1, MagicProgressionConfig.masterAffinity, affinity[element.ordinal()]);
     }
 
-    public double outfluxCeiling() {
-        return MagicGrowth.outfluxCeiling(stage, projective, receptive);
+    public double getChannelTraining() {
+        return channelTraining;
     }
 
-    public double influxCeiling() {
-        return MagicGrowth.influxCeiling(stage, projective, receptive);
-    }
-
-    public double reserveCeiling() {
-        return MagicGrowth.reserveCeiling(stage, reservoirs);
-    }
-
-    public double affinityCeiling(MagicElement element) {
-        return MagicGrowth.affinityCeiling(stage, element, foci);
-    }
-
-    public double getOutfluxTraining() {
-        return outfluxTraining;
-    }
-
-    public double getInfluxTraining() {
-        return influxTraining;
+    public double getAffinityTraining(MagicElement element) {
+        return affinityTraining[element.ordinal()];
     }
 
     public double getReserveTraining() {
@@ -578,10 +533,8 @@ public final class MagicStats implements IExtendedEntityProperties {
     public static final class Snapshot {
 
         public double capacity, reserve, outflux, influx, stamina, maxStamina, composure, maxComposure;
-        public int stage, projective, receptive, reservoirs;
         public final double[] affinity = new double[ELEMENTS], pressure = new double[ELEMENTS];
-        public final int[] foci = new int[ELEMENTS];
-        public double outfluxTraining, influxTraining, reserveTraining;
+        public double channelTraining, reserveTraining;
         public boolean watching;
         public MagicDraw.Result lastDraw;
         public String lastDrawLabel = "", lastRoll = "";
@@ -598,15 +551,9 @@ public final class MagicStats implements IExtendedEntityProperties {
         snapshot.maxStamina = maxStamina;
         snapshot.composure = composure;
         snapshot.maxComposure = maxComposure;
-        snapshot.stage = stage;
-        snapshot.projective = projective;
-        snapshot.receptive = receptive;
-        snapshot.reservoirs = reservoirs;
         System.arraycopy(affinity, 0, snapshot.affinity, 0, ELEMENTS);
-        System.arraycopy(foci, 0, snapshot.foci, 0, ELEMENTS);
         System.arraycopy(pressure, 0, snapshot.pressure, 0, ELEMENTS);
-        snapshot.outfluxTraining = outfluxTraining;
-        snapshot.influxTraining = influxTraining;
+        snapshot.channelTraining = channelTraining;
         snapshot.reserveTraining = reserveTraining;
         snapshot.watching = watching;
         snapshot.lastDraw = lastDraw;
@@ -625,15 +572,9 @@ public final class MagicStats implements IExtendedEntityProperties {
         maxStamina = snapshot.maxStamina;
         composure = snapshot.composure;
         maxComposure = snapshot.maxComposure;
-        stage = snapshot.stage;
-        projective = snapshot.projective;
-        receptive = snapshot.receptive;
-        reservoirs = snapshot.reservoirs;
         System.arraycopy(snapshot.affinity, 0, affinity, 0, ELEMENTS);
-        System.arraycopy(snapshot.foci, 0, foci, 0, ELEMENTS);
         System.arraycopy(snapshot.pressure, 0, pressure, 0, ELEMENTS);
-        outfluxTraining = snapshot.outfluxTraining;
-        influxTraining = snapshot.influxTraining;
+        channelTraining = snapshot.channelTraining;
         reserveTraining = snapshot.reserveTraining;
         watching = snapshot.watching;
         lastDraw = snapshot.lastDraw;
@@ -649,7 +590,8 @@ public final class MagicStats implements IExtendedEntityProperties {
     }
 
     public void setCapacity(double value) {
-        capacity = Math.max(1, finite(value, MagicStage.NOVICE.capacity())) / MagicKnobsConfig.reserve;
+        capacity = Math.max(1, finite(value, MagicConfig.startingReserve * MagicKnobsConfig.reserve))
+            / MagicKnobsConfig.reserve;
         reserve = Math.min(reserve, capacity);
         markDirty();
     }
@@ -670,7 +612,8 @@ public final class MagicStats implements IExtendedEntityProperties {
     }
 
     public void setOutflux(double value) {
-        outflux = Math.max(0.01, finite(value, MagicStage.NOVICE.outflux())) / MagicKnobsConfig.outflux;
+        outflux = Math.max(0.01, finite(value, MagicConfig.startingOutflux * MagicKnobsConfig.outflux))
+            / MagicKnobsConfig.outflux;
         markDirty();
     }
 
@@ -680,7 +623,8 @@ public final class MagicStats implements IExtendedEntityProperties {
     }
 
     public void setInflux(double value) {
-        influx = Math.max(0.001, finite(value, MagicStage.NOVICE.influx())) / MagicKnobsConfig.influx;
+        influx = Math.max(0.001, finite(value, MagicConfig.startingInflux * MagicKnobsConfig.influx))
+            / MagicKnobsConfig.influx;
         markDirty();
     }
 

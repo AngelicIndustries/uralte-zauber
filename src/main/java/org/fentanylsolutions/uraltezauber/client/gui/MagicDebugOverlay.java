@@ -39,6 +39,11 @@ public final class MagicDebugOverlay {
         MinecraftForge.EVENT_BUS.register(INSTANCE);
     }
 
+    /** Days of practice, short: "∞" at or past a master's value. */
+    private static String days(double days) {
+        return Double.isInfinite(days) ? "∞" : String.format(Locale.ROOT, "%.1f", days);
+    }
+
     @SubscribeEvent
     public void onText(RenderGameOverlayEvent.Text event) {
         lines.clear();
@@ -58,40 +63,21 @@ public final class MagicDebugOverlay {
         writer.add(
             String.format(Locale.ROOT, "composure strain x%.2f", stats.composureMultiplier()),
             set("composure", stats.getComposure()));
-        StringBuilder foci = new StringBuilder();
-        if (stats.getProjective() > 0) foci.append("projective x")
-            .append(stats.getProjective());
-        if (stats.getReceptive() > 0) foci.append(foci.length() == 0 ? "" : " ")
-            .append("receptive x")
-            .append(stats.getReceptive());
-        if (stats.getReservoirs() > 0) foci.append(foci.length() == 0 ? "" : " ")
-            .append("reservoir x")
-            .append(stats.getReservoirs());
-        for (MagicElement element : MagicElement.values())
-            if (stats.getFoci(element) > 0) foci.append(foci.length() == 0 ? "" : " ")
-                .append(element.getSerializedName())
-                .append(stats.getFoci(element) > 1 ? "x" + stats.getFoci(element) : "");
         writer.add(
             String.format(
                 Locale.ROOT,
-                "stage %s: up to outflux %.0f, influx %.2f, reserve %.0f%s",
-                org.fentanylsolutions.uraltezauber.common.magic.MagicStage.values()[stats.getStage()]
-                    .getSerializedName(),
-                stats.outfluxCeiling(),
-                stats.influxCeiling(),
-                stats.reserveCeiling(),
-                foci.length() == 0 ? "" : ", foci " + foci),
+                "grown: channel %s, reserve %s days of practice",
+                days(stats.channelDays()),
+                days(stats.reserveDays())),
             null);
         writer.add(
             String.format(
                 Locale.ROOT,
-                "trained today: out %.1f/%.0f, in %.0f/%.0f, reserve %.2f/%.0f",
-                stats.getOutfluxTraining(),
-                MagicProgressionConfig.outfluxTrainingPerDay,
-                stats.getInfluxTraining(),
-                MagicProgressionConfig.influxTrainingPerDay,
+                "practised today: channel %.2f/%.0f, reserve %.2f/%.0f",
+                stats.getChannelTraining(),
+                MagicProgressionConfig.channelPracticePerDay,
                 stats.getReserveTraining(),
-                MagicProgressionConfig.reserveTrainingPerDay),
+                MagicProgressionConfig.reservePracticePerDay),
             null);
         for (MagicElement element : MagicElement.values()) {
             if (!element.playable()) continue;
@@ -100,10 +86,11 @@ public final class MagicDebugOverlay {
                 new String[] {
                     String.format(
                         Locale.ROOT,
-                        "%s affinity %.2f/%.2f",
+                        "%s affinity %.2f (%s d, today %.2f)",
                         name,
                         stats.getAffinity(element),
-                        stats.affinityCeiling(element)),
+                        days(stats.affinityDays(element)),
+                        stats.getAffinityTraining(element)),
                     String.format(Locale.ROOT, ", %.2f/s", stats.getPressure(element)) },
                 new String[] { set("affinity " + name, stats.getAffinity(element)), null });
         }
@@ -118,13 +105,19 @@ public final class MagicDebugOverlay {
             null);
         MagicDraw.Result draw = stats.getLastDraw();
         if (draw != null) {
-            writer.add("last draw: " + stats.getLastDrawLabel(), null);
-            writer.add(
-                String
-                    .format(Locale.ROOT, "need %.1f covered %.1f load %.2f", draw.need(), draw.covered(), draw.load()),
-                null);
+            // The exact toll of the last draw, so the cost knobs can be checked against a number, not a refilling bar
             writer
-                .add(String.format(Locale.ROOT, "drain %.1f short %.1f", draw.staminaDrain(), draw.shortfall()), null);
+                .add(
+                    String.format(
+                        Locale.ROOT,
+                        "last draw, %s: %.1f mana at load %.2f, %.1f stamina%s",
+                        stats.getLastDrawLabel(),
+                        draw.covered(),
+                        draw.load(),
+                        draw.staminaDrain(),
+                        draw.shortfall() > 1.0E-9 ? String.format(Locale.ROOT, ", %.1f mana short", draw.shortfall())
+                            : ""),
+                    null);
         }
         if (!stats.getLastRoll()
             .isEmpty()) writer.add("last roll " + stats.getLastRoll(), null);

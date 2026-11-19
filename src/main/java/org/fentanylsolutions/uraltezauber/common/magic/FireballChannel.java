@@ -5,10 +5,11 @@ import net.minecraft.util.DamageSource;
 
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
-import org.fentanylsolutions.uraltezauber.config.FireballConfig;
+import org.fentanylsolutions.uraltezauber.config.MagicConfig;
 
 /**
- * Fireball, an apprentice spell: power, then reach, as {@link FireballConfig} sets them. Its weakest form, which an
+ * Fireball, an apprentice spell: power, then reach, as {@link MagicConfig.Fireball} sets them. Its weakest form, which
+ * an
  * untuned wand raises to its wielder's sweet spot, deals 5 damage over 20 blocks for 16 mana, more than a novice can
  * channel at once. Each step of power adds a point of damage, and each costs more than the last: damage grows with
  * the log of the mana poured in, {@code 5 + 10 ln(mana / 16)}, so there is no cap, only ever less for each mana more:
@@ -31,7 +32,7 @@ public final class FireballChannel extends ChannelProfile {
             public String value(int step) {
                 return number(damage(step));
             }
-        }, new Stat("reach", () -> FireballConfig.reachSteps + 1, () -> 0) {
+        }, new Stat("reach", () -> MagicConfig.fireball.reachSteps + 1, () -> 0) {
 
             @Override
             public String value(int step) {
@@ -47,25 +48,25 @@ public final class FireballChannel extends ChannelProfile {
 
     /** Power steps from the weakest damage to the highest, a point of damage each. */
     static int powerSteps() {
-        return Math.max(1, (int) Math.floor(FireballConfig.maxDamage - FireballConfig.baseDamage) + 1);
+        return Math.max(1, (int) Math.floor(MagicConfig.fireball.maxDamage - MagicConfig.fireball.baseDamage) + 1);
     }
 
     static double damage(int power) {
-        return FireballConfig.baseDamage + power;
+        return MagicConfig.fireball.baseDamage + power;
     }
 
     /** Mana that buys a fireball's damage at this power step. */
     static double powerMana(int power) {
-        return FireballConfig.weakestMana * Math.exp(power / FireballConfig.damagePerEFold);
+        return MagicConfig.fireball.weakestMana * Math.exp(power / MagicConfig.fireball.damagePerEFold);
     }
 
     static double range(int reach) {
-        return FireballConfig.baseRange + FireballConfig.rangePerStep * reach;
+        return MagicConfig.fireball.baseRange + MagicConfig.fireball.rangePerStep * reach;
     }
 
     @Override
     protected double mana(int[] steps) {
-        return powerMana(steps[POWER]) + FireballConfig.manaPerReachStep * steps[REACH];
+        return powerMana(steps[POWER]) + MagicConfig.fireball.manaPerReachStep * steps[REACH];
     }
 
     @Override
@@ -75,12 +76,13 @@ public final class FireballChannel extends ChannelProfile {
 
     @Override
     public double instability() {
-        return FireballConfig.instability;
+        return MagicConfig.fireball.instability;
     }
 
     @Override
     protected double[] misfireWeights() {
-        return new double[] { FireballConfig.fizzleWeight, FireballConfig.backfireWeight, FireballConfig.surgeWeight };
+        return new double[] { MagicConfig.fireball.fizzleWeight, MagicConfig.fireball.backfireWeight,
+            MagicConfig.fireball.surgeWeight };
     }
 
     @Override
@@ -103,8 +105,9 @@ public final class FireballChannel extends ChannelProfile {
 
     @Override
     public void backfire(EntityPlayerMP caster, int[] steps) {
-        caster.setFire(FireballConfig.backfireFireSeconds);
-        caster
-            .attackEntityFrom(DamageSource.inFire, (float) (damage(steps[POWER]) * FireballConfig.backfireDamageShare));
+        caster.setFire(MagicConfig.fireball.backfireFireSeconds);
+        caster.attackEntityFrom(
+            DamageSource.inFire,
+            (float) (damage(steps[POWER]) * MagicConfig.fireball.backfireDamageShare));
     }
 }

@@ -42,21 +42,19 @@ public final class MagicKnobsConfig {
     @Config.RangeDouble(min = 0.01, max = 100)
     public static double wandBurst = 1;
 
-    @Config.Comment({
-        "Multiplies every mage's outflux: a new player's, every stage's ceiling and preset, and what each",
+    @Config.Comment({ "Multiplies every mage's outflux: a new player's, a master's, and what each",
         "mage has trained to." })
     @Config.DefaultDouble(1)
     @Config.RangeDouble(min = 0.01, max = 100)
     public static double outflux = 1;
 
-    @Config.Comment({ "Multiplies every mage's influx: a new player's, every stage's ceiling and preset, and what each",
+    @Config.Comment({ "Multiplies every mage's influx: a new player's, a master's, and what each",
         "mage has trained to." })
     @Config.DefaultDouble(1)
     @Config.RangeDouble(min = 0.01, max = 100)
     public static double influx = 1;
 
-    @Config.Comment({
-        "Multiplies every mage's reserve: a new player's, every stage's ceiling and preset, and what each",
+    @Config.Comment({ "Multiplies every mage's reserve: a new player's, a master's, and what each",
         "mage has trained to. The mana in it scales along, so it stays as full as it was." })
     @Config.DefaultDouble(1)
     @Config.RangeDouble(min = 0.01, max = 100)

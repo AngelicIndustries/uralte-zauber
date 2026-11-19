@@ -42,6 +42,10 @@ public final class ChannelControls {
     private static final ResourceLocation STEP_SOUND = new ResourceLocation(
         UralteZauber.MODID,
         "item.wand.switch_spell");
+    /** A dull knock where tuning meets the outflux, and the least time between two of them. */
+    private static final ResourceLocation LIMIT_SOUND = new ResourceLocation("random.wood_click");
+    private static final long LIMIT_SOUND_COOLDOWN_MS = 300;
+    private static long limitSoundAt;
     /** Ticks tuning mode takes to fade in, and to fade out. */
     private static final float FADE_IN = 3, FADE_OUT = 5;
 
@@ -197,8 +201,12 @@ public final class ChannelControls {
         if (tuned[stat] > shape[stat] && !withinOutflux(minecraft, tuned)) {
             // Outflux is a hard limit: tuning stops where the shape would need more each tick. A wand's conductivity
             // can be pushed past, and smokes to warn of what that would do
-            minecraft.getSoundHandler()
-                .playSound(PositionedSoundRecord.func_147674_a(STEP_SOUND, 0.5F));
+            long now = System.currentTimeMillis();
+            if (now - limitSoundAt >= LIMIT_SOUND_COOLDOWN_MS) {
+                limitSoundAt = now;
+                minecraft.getSoundHandler()
+                    .playSound(PositionedSoundRecord.func_147674_a(LIMIT_SOUND, 0.5F));
+            }
             return;
         }
         shape = tuned;

@@ -183,5 +183,203 @@ public final class MagicConfig {
     @Config.RangeDouble(min = 0, max = 1000)
     public static double pettingComposureGain = 2;
 
+    @Config.Comment("Fireball as a channelled spell: what each step of power and reach costs, and how it misfires.")
+    @Config.LangKey("uraltezauber.config.magic.fireball")
+    public static final Fireball fireball = new Fireball();
+
+    @Config.Comment("Forcefield as a channelled spell: raising and keeping it, what blows cost it, and how it misfires.")
+    @Config.LangKey("uraltezauber.config.magic.forcefield")
+    public static final Forcefield forcefield = new Forcefield();
+
+    /** Fireball's tuning, a subcategory of the magic category: {@code MagicConfig.fireball}. */
+    public static final class Fireball {
+
+        @Config.Comment({
+            "Mana the weakest Fireball needs in its one tick. It sets the spell's tier: a novice wand lets 12",
+            "through, an apprentice wand 40." })
+        @Config.DefaultDouble(16)
+        @Config.RangeDouble(min = 0.01, max = 100000)
+        public double weakestMana = 16;
+
+        @Config.Comment("Damage of the weakest Fireball. Each step of power adds a point.")
+        @Config.DefaultDouble(5)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double baseDamage = 5;
+
+        @Config.Comment({ "Damage gained each time the mana poured into power is multiplied by e (about 2.7):",
+            "damage = baseDamage + this × ln(mana / weakestMana). Higher grows faster; there is no cap." })
+        @Config.DefaultDouble(10)
+        @Config.RangeDouble(min = 0.01, max = 1000)
+        public double damagePerEFold = 10;
+
+        @Config.Comment("Highest damage power can be tuned to.")
+        @Config.DefaultDouble(50)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double maxDamage = 50;
+
+        @Config.Comment("Range of the weakest Fireball, in blocks.")
+        @Config.DefaultDouble(20)
+        @Config.RangeDouble(min = 1, max = 1000)
+        public double baseRange = 20;
+
+        @Config.Comment("Blocks of range each step of reach adds.")
+        @Config.DefaultDouble(10)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double rangePerStep = 10;
+
+        @Config.Comment("Steps of reach above the weakest Fireball's.")
+        @Config.DefaultInt(4)
+        @Config.RangeInt(min = 0, max = 50)
+        public int reachSteps = 4;
+
+        @Config.Comment("Mana each step of reach costs.")
+        @Config.DefaultDouble(2)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double manaPerReachStep = 2;
+
+        @Config.Comment("Base chance a Fireball misfires, before strain, mental health and affinity.")
+        @Config.DefaultDouble(0.02)
+        @Config.RangeDouble(min = 0, max = 1)
+        public double instability = 0.02;
+
+        @Config.Comment("Relative odds that a misfire fizzles: the mana is spent and nothing is cast.")
+        @Config.DefaultDouble(0.4)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double fizzleWeight = 0.4;
+
+        @Config.Comment("Relative odds that a misfire backfires, burning its caster.")
+        @Config.DefaultDouble(0.3)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double backfireWeight = 0.3;
+
+        @Config.Comment("Relative odds that a misfire surges: the Fireball flies, but strains its caster harder.")
+        @Config.DefaultDouble(0.3)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double surgeWeight = 0.3;
+
+        @Config.Comment("Share of the Fireball's damage a backfire deals its caster.")
+        @Config.DefaultDouble(0.3)
+        @Config.RangeDouble(min = 0, max = 10)
+        public double backfireDamageShare = 0.3;
+
+        @Config.Comment("Seconds a backfire sets its caster on fire for.")
+        @Config.DefaultInt(3)
+        @Config.RangeInt(min = 0, max = 60)
+        public int backfireFireSeconds = 3;
+
+        Fireball() {}
+    }
+
+    /** Forcefield's tuning, a subcategory of the magic category: {@code MagicConfig.forcefield}. */
+    public static final class Forcefield {
+
+        @Config.Comment({
+            "Mana raising a field costs in its one tick, before its radius. With raiseManaPerRadius it sets",
+            "the spell's tier: an apprentice wand lets 40 through." })
+        @Config.DefaultDouble(25)
+        @Config.RangeDouble(min = 0, max = 100000)
+        public double raiseMana = 25;
+
+        @Config.Comment("Mana raising a field costs for each block of its radius.")
+        @Config.DefaultDouble(10)
+        @Config.RangeDouble(min = 0, max = 100000)
+        public double raiseManaPerRadius = 10;
+
+        @Config.Comment("Mana a field costs each second it stands, per block of its radius squared.")
+        @Config.DefaultDouble(0.5)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double upkeepPerRadiusSquared = 0.5;
+
+        @Config.Comment("Smallest radius a field can be tuned to, in blocks.")
+        @Config.DefaultInt(2)
+        @Config.RangeInt(min = 1, max = 32)
+        public int minRadius = 2;
+
+        @Config.Comment("Largest radius a field can be tuned to, in blocks.")
+        @Config.DefaultInt(6)
+        @Config.RangeInt(min = 1, max = 32)
+        public int maxRadius = 6;
+
+        @Config.Comment({ "Radius of an untuned field, in blocks. Blows cost a field radius / this times their mana: a",
+            "wider field is thinner." })
+        @Config.DefaultInt(3)
+        @Config.RangeInt(min = 1, max = 32)
+        public int defaultRadius = 3;
+
+        @Config.Comment("Mana a field of the default radius pays to stop a blow, per point of its damage.")
+        @Config.DefaultDouble(3)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double manaPerDamage = 3;
+
+        @Config.Comment({
+            "Mana a field of the default radius pays to stop an explosion, per unit of its size: a creeper's",
+            "is 3, TNT's 4, a charged creeper's 6." })
+        @Config.DefaultDouble(15)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double manaPerExplosionSize = 15;
+
+        @Config.Comment("Mana a field of the default radius pays each time it pushes back a mob pressing on it.")
+        @Config.DefaultDouble(5)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double manaPerShove = 5;
+
+        @Config.Comment("Stamina lost per mana a field failed to cover when it shattered, on top of the draw itself.")
+        @Config.DefaultDouble(2)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double shatterStaminaPerMana = 2;
+
+        @Config.Comment("Damage assumed for a small fireball, as from a blaze or a dispenser's fire charge.")
+        @Config.DefaultDouble(5)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double smallFireballDamage = 5;
+
+        @Config.Comment("Damage assumed for a ghast's fireball's direct hit; its blast counts as an explosion on top.")
+        @Config.DefaultDouble(6)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double largeFireballDamage = 6;
+
+        @Config.Comment("Damage assumed for any other fireball, such as a wither skull.")
+        @Config.DefaultDouble(8)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double otherFireballDamage = 8;
+
+        @Config.Comment("Damage assumed for a thrown thing, such as a snowball, an egg or a potion.")
+        @Config.DefaultDouble(1)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double thrownDamage = 1;
+
+        @Config.Comment("Damage assumed for any projectile not otherwise known.")
+        @Config.DefaultDouble(4)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double unknownProjectileDamage = 4;
+
+        @Config.Comment("Blocks past a field's edge its caster can go before it fades.")
+        @Config.DefaultDouble(16)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double tetherBlocks = 16;
+
+        @Config.Comment("Ticks an unstable field flickers for, letting things through.")
+        @Config.DefaultInt(10)
+        @Config.RangeInt(min = 0, max = 200)
+        public int flickerTicks = 10;
+
+        @Config.Comment("Base chance, each second, a field flickers, and a raising misfires, before strain and affinity.")
+        @Config.DefaultDouble(0.03)
+        @Config.RangeDouble(min = 0, max = 1)
+        public double instability = 0.03;
+
+        @Config.Comment("Relative odds that a misfired raising fizzles: the mana is spent and no field rises.")
+        @Config.DefaultDouble(0.5)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double fizzleWeight = 0.5;
+
+        @Config.Comment("Relative odds that a misfired raising surges: the field rises, but strains its caster harder.")
+        @Config.DefaultDouble(0.5)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double surgeWeight = 0.5;
+
+        Forcefield() {}
+    }
+
     private MagicConfig() {}
 }

@@ -8,11 +8,12 @@ import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifie
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityForcefield;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
-import org.fentanylsolutions.uraltezauber.config.ForcefieldConfig;
+import org.fentanylsolutions.uraltezauber.config.MagicConfig;
 import org.fentanylsolutions.uraltezauber.config.MagicKnobsConfig;
 
 /**
- * Forcefield, an advanced spell: its radius, as {@link ForcefieldConfig} sets it. It snaps up at once, for more mana in
+ * Forcefield, an advanced spell: its radius, as {@link MagicConfig.Forcefield} sets it. It snaps up at once, for more
+ * mana in
  * one tick than an apprentice wand lets through; it then stays up for as long as its caster pays its upkeep, each blow
  * it stops is drawn from them at once, and a tap lets it go.
  */
@@ -26,8 +27,8 @@ public final class ForcefieldChannel extends ChannelProfile {
         super(
             new Stat(
                 "radius",
-                () -> ForcefieldConfig.maxRadius - ForcefieldConfig.minRadius + 1,
-                () -> ForcefieldConfig.defaultRadius - ForcefieldConfig.minRadius) {
+                () -> MagicConfig.forcefield.maxRadius - MagicConfig.forcefield.minRadius + 1,
+                () -> MagicConfig.forcefield.defaultRadius - MagicConfig.forcefield.minRadius) {
 
                 @Override
                 public String value(int step) {
@@ -37,12 +38,12 @@ public final class ForcefieldChannel extends ChannelProfile {
     }
 
     static double radius(int step) {
-        return ForcefieldConfig.minRadius + step;
+        return MagicConfig.forcefield.minRadius + step;
     }
 
     /** Mana a field of this radius costs each second it stays up. */
     public static double upkeep(double radius) {
-        return ForcefieldConfig.upkeepPerRadiusSquared * radius * radius * MagicKnobsConfig.spellCost;
+        return MagicConfig.forcefield.upkeepPerRadiusSquared * radius * radius * MagicKnobsConfig.spellCost;
     }
 
     /**
@@ -58,18 +59,18 @@ public final class ForcefieldChannel extends ChannelProfile {
      * one strong.
      */
     public static double thinness(double radius) {
-        return radius / ForcefieldConfig.defaultRadius;
+        return radius / MagicConfig.forcefield.defaultRadius;
     }
 
     /** How far a field of this radius is pushed past the default one, from 0 to 1 at twice its radius. */
     public static double shaping(double radius) {
-        double standard = ForcefieldConfig.defaultRadius;
+        double standard = MagicConfig.forcefield.defaultRadius;
         return Math.max(0, Math.min(1, (radius - standard) / standard));
     }
 
     @Override
     protected double mana(int[] steps) {
-        return ForcefieldConfig.raiseMana + ForcefieldConfig.raiseManaPerRadius * radius(steps[RADIUS]);
+        return MagicConfig.forcefield.raiseMana + MagicConfig.forcefield.raiseManaPerRadius * radius(steps[RADIUS]);
     }
 
     @Override
@@ -79,12 +80,12 @@ public final class ForcefieldChannel extends ChannelProfile {
 
     @Override
     public double instability() {
-        return ForcefieldConfig.instability;
+        return MagicConfig.forcefield.instability;
     }
 
     @Override
     protected double[] misfireWeights() {
-        return new double[] { ForcefieldConfig.fizzleWeight, 0, ForcefieldConfig.surgeWeight };
+        return new double[] { MagicConfig.forcefield.fizzleWeight, 0, MagicConfig.forcefield.surgeWeight };
     }
 
     @Override
@@ -101,7 +102,7 @@ public final class ForcefieldChannel extends ChannelProfile {
 
     @Override
     public double previewScale(int[] steps) {
-        return radius(steps[RADIUS]) / ForcefieldConfig.defaultRadius;
+        return radius(steps[RADIUS]) / MagicConfig.forcefield.defaultRadius;
     }
 
     /** Its upkeep goes on as long as it stands, so an untuned field keeps its default radius. */

@@ -19,7 +19,6 @@ public enum MagicElement {
     LYS("lys", -1),
     NEBEL("nebel", -1);
 
-    private static final int RING = 4;
     private final String serializedName;
     /** Where on the ring it sits, a quarter turn apart; -1 off the ring. */
     private final int ringIndex;
@@ -44,15 +43,6 @@ public enum MagicElement {
     /** Whether players may grow in it; Nebel is a power for evil wizards and their like. */
     public boolean playable() {
         return this != NEBEL;
-    }
-
-    /** The ring direction's x and z, for an element on the ring. */
-    double ringX() {
-        return onRing() ? Math.cos(ringIndex * 2 * Math.PI / RING) : 0;
-    }
-
-    double ringZ() {
-        return onRing() ? Math.sin(ringIndex * 2 * Math.PI / RING) : 0;
     }
 
     /** The magic element a spell of this older element belongs to. */

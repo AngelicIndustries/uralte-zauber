@@ -16,7 +16,7 @@ import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.event.world.ExplosionEvent;
 
 import org.fentanylsolutions.uraltezauber.common.magic.MagicForce;
-import org.fentanylsolutions.uraltezauber.config.ForcefieldConfig;
+import org.fentanylsolutions.uraltezauber.config.MagicConfig;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
@@ -73,7 +73,8 @@ public final class ForcefieldEventHandler {
                 blocked = true;
                 break;
             }
-            double covered = field.absorb(event.ammount * ForcefieldConfig.manaPerDamage, "forcefield attack", source);
+            double covered = field
+                .absorb(event.ammount * MagicConfig.forcefield.manaPerDamage, "forcefield attack", source);
             if (covered >= 1) {
                 blocked = true;
                 break;
@@ -127,7 +128,7 @@ public final class ForcefieldEventHandler {
                         Vec3.createVectorHelper(pos.chunkPosX + 0.5, pos.chunkPosY + 0.5, pos.chunkPosZ + 0.5)));
             if (behind.isEmpty() && !reachesBlocks) return true;
             double covered = field.absorb(
-                event.explosion.explosionSize * ForcefieldConfig.manaPerExplosionSize,
+                event.explosion.explosionSize * MagicConfig.forcefield.manaPerExplosionSize,
                 "forcefield blast",
                 source);
             if (covered >= 1) return false;

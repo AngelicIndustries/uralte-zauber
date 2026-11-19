@@ -169,9 +169,6 @@ public class CommonProxy {
             ConfigurationManager.registerConfig(DebugConfig.class);
             ConfigurationManager.registerConfig(org.fentanylsolutions.uraltezauber.config.MagicKnobsConfig.class);
             ConfigurationManager.registerConfig(org.fentanylsolutions.uraltezauber.config.MagicConfig.class);
-            ConfigurationManager.registerConfig(org.fentanylsolutions.uraltezauber.config.FireballConfig.class);
-            ConfigurationManager.registerConfig(org.fentanylsolutions.uraltezauber.config.ForcefieldConfig.class);
-            ConfigurationManager.registerConfig(org.fentanylsolutions.uraltezauber.config.MagicStageConfig.class);
             ConfigurationManager.registerConfig(org.fentanylsolutions.uraltezauber.config.MagicProgressionConfig.class);
         } catch (ConfigException exception) {
             throw new IllegalStateException("Unable to register Uralte Zauber configuration", exception);

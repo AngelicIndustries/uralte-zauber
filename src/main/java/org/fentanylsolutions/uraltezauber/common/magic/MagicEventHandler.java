@@ -111,9 +111,12 @@ public final class MagicEventHandler {
 
     @SubscribeEvent
     public void onWakeUp(PlayerWakeUpEvent event) {
-        // Only a night slept through, not leaving the bed early
-        if (!event.wakeImmediatly && !event.entityPlayer.worldObj.isRemote) MagicStats.getOrCreate(event.entityPlayer)
-            .sleptThroughTheNight();
+        EntityPlayer player = event.entityPlayer;
+        if (event.wakeImmediatly || player.worldObj.isRemote) return;
+        // Only a night slept through: skipped by everyone's sleep, or ended by daylight in bed. Leaving the bed early
+        // wakes the player the same way, but at night
+        if (!event.updateWorld || player.worldObj.isDaytime()) MagicStats.getOrCreate(player)
+            .slept();
     }
 
     @SubscribeEvent

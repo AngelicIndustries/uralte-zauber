@@ -7,6 +7,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.player.PlayerWakeUpEvent;
 
 import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastResult;
@@ -25,8 +27,8 @@ import org.fentanylsolutions.uraltezauber.common.magic.MagicChanneling;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicDraw;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicElement;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicEnvironment;
+import org.fentanylsolutions.uraltezauber.common.magic.MagicGrowth;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicKnob;
-import org.fentanylsolutions.uraltezauber.common.magic.MagicStage;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicStats;
 import org.fentanylsolutions.uraltezauber.common.magic.WandShapes;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
@@ -199,20 +201,21 @@ public final class MagicGameTests {
             .succeed();
     }
 
-    @GameTest(description = "A preset makes the player a mage of that stage, with a full reserve")
-    public static void aPresetSetsAStage(TestContext t) {
+    @GameTest(description = "A preset makes the player what so many days of full practice make a new player")
+    public static void aPresetSetsDaysOfPractice(TestContext t) {
         TestPlayer mage = mage(t, "Preset", 0, 0, SpellIds.FIREBALL);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                new CommandMagic().processCommand(mage.entity(), new String[] { "preset", "advanced" });
-                t.check(MagicStage.ADVANCED.matches(stats), "the player should be an advanced mage");
-                t.checkNear(800, stats.getReserve(), "an advanced mage's full reserve");
-                t.checkNear(80, stats.getOutflux(), "an advanced mage's outflux");
-                // The editor may only set, fill and pick presets
+                new CommandMagic().processCommand(mage.entity(), new String[] { "preset", "90" });
+                // Three quarters of the way from 10 to 300, counted in multiples: 10 x 30^0.75
+                t.checkNear(10 * Math.pow(30, 0.75), stats.getOutflux(), "the outflux of 90 days");
+                t.checkNear(100 * Math.pow(30, 0.75), stats.getReserve(), "a full reserve of 90 days");
+                t.check(stats.isPractised(90), "the preset should match");
+                // The editor may only set, fill, pick presets and turn knobs
                 CommandMagic.runForEditor(mage.entity(), new String[] { "reset" });
-                t.check(MagicStage.ADVANCED.matches(stats), "the editor must not reset");
+                t.check(stats.isPractised(90), "the editor must not reset");
             })
             .succeed();
     }
@@ -622,7 +625,7 @@ public final class MagicGameTests {
             .succeed();
     }
 
-    @GameTest(description = "Casting near the sweet spot trains outflux, which a night's sleep settles into growth")
+    @GameTest(description = "Casting near the outflux trains the channel, which a night's sleep grows along its curve")
     public static void trainingSettlesIntoGrowthOvernight(TestContext t) {
         TestPlayer mage = apprentice(t, "Train", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
@@ -637,62 +640,116 @@ public final class MagicGameTests {
                     launch(t, mage, SpellIds.FIREBALL, 6, 0);
                     stats.setStamina(100);
                 }
-                double trained = stats.getOutfluxTraining();
-                t.checkNear(5 * (29.15 / 30 - 0.75), trained, "the day's outflux training");
-                stats.sleptThroughTheNight();
-                // Towards an apprentice's ceiling of 40, by 15% of the way for a full day's 5 of training
-                t.checkNear(30 + 10 * 0.15 * trained / 5, stats.getOutflux(), "outflux after a night");
-                t.checkNear(0, stats.getOutfluxTraining(), "the night settles the training");
+                double trained = stats.getChannelTraining(), practice = trained / 5;
+                t.checkNear(5 * (16 * Math.exp(0.6) / 30 - 0.75), trained, "the day's channel training");
+                stats.dawn();
+                t.checkNear(MagicGrowth.grow(30, 10, 300, practice), stats.getOutflux(), "outflux after a night");
+                t.check(stats.getOutflux() > 30, "outflux grew, has " + stats.getOutflux());
+                t.checkNear(MagicGrowth.grow(0.1, 0.1, 3, practice), stats.getInflux(), "influx grows alike");
+                t.checkNear(0, stats.getChannelTraining(), "the night settles the training");
             })
             .succeed();
     }
 
-    @GameTest(description = "Training stops at a stage's ceiling; a breakthrough opens the next")
-    public static void aStageCeilingHoldsUntilABreakthrough(TestContext t) {
-        TestPlayer mage = apprentice(t, "Ceiling", SpellIds.FIREBALL, ModItems.ADVANCED_WAND);
+    @GameTest(description = "Dawn settles the day's practice for every mage, asleep or not")
+    public static void dawnSettlesPracticeForEveryone(TestContext t) {
+        TestPlayer mage = apprentice(t, "Dawn", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        long time = t.world()
+            .getWorldTime();
+        t.cleanup(
+            () -> t.world()
+                .setWorldTime(time));
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                launch(t, mage, SpellIds.FIREBALL, 6, 0);
+                t.check(stats.getChannelTraining() > 0, "the cast practises the channel");
+                t.world()
+                    .setWorldTime((time / 24000 + 1) * 24000);
+            })
+            .waitTicks(2)
+            .then(() -> {
+                t.checkNear(0, stats.getChannelTraining(), "dawn settles the practice");
+                t.check(stats.getOutflux() > 30, "and the outflux grew, has " + stats.getOutflux());
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "A night slept through refills stamina; leaving the bed at night does not")
+    public static void onlyANightSleptThroughRefillsStamina(TestContext t) {
+        TestPlayer mage = mage(t, "Sleeper", 0, 0, SpellIds.FIREBALL);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        long time = t.world()
+            .getWorldTime();
+        t.cleanup(
+            () -> t.world()
+                .setWorldTime(time));
+        t.sequence()
+            .waitTicks(2)
+            .then(
+                () -> {
+                    t.world()
+                        .setWorldTime(time / 24000 * 24000 + 18000);
+                })
+            .waitTicks(2)
+            .then(() -> {
+                stats.setStamina(10);
+                // Leaving the bed wakes the player as a night slept through does, but at night
+                MinecraftForge.EVENT_BUS.post(new PlayerWakeUpEvent(mage.entity(), false, true, true));
+                t.checkNear(10, stats.getStamina(), "leaving the bed at night refills nothing");
+                // Everyone's sleep skipped the night
+                MinecraftForge.EVENT_BUS.post(new PlayerWakeUpEvent(mage.entity(), false, false, true));
+                t.checkNear(100, stats.getStamina(), "a night slept through refills stamina");
+                stats.setStamina(10);
+                t.world()
+                    .setWorldTime(time / 24000 * 24000 + 24000 + 1000);
+            })
+            .waitTicks(2)
+            .then(() -> {
+                // Woken by daylight in bed
+                MinecraftForge.EVENT_BUS.post(new PlayerWakeUpEvent(mage.entity(), false, true, true));
+                t.checkNear(100, stats.getStamina(), "waking to daylight refills stamina");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "A wand that cannot strain its wielder cannot train them: practice needs a matching wand")
+    public static void aWandTooSmallStopsPractice(TestContext t) {
+        TestPlayer mage = apprentice(t, "Small", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                stats.setStage(1);
-                stats.setOutflux(40);
-                stats.setCapacity(1000);
-                stats.setReserve(1000);
+                // An outflux of 60 through a wand conducting 40: its strongest Fireball, 39 mana, is a load of 0.66
+                stats.setOutflux(60);
                 launch(t, mage, SpellIds.FIREBALL, 9, 0);
-                stats.sleptThroughTheNight();
-                t.checkNear(40, stats.getOutflux(), "an apprentice's outflux stops at 40");
-                stats.setStage(2);
-                clearCooldown(mage);
-                stats.setStamina(100);
-                launch(t, mage, SpellIds.FIREBALL, 9, 0);
-                stats.sleptThroughTheNight();
-                t.check(stats.getOutflux() > 40, "past the breakthrough it grows again, has " + stats.getOutflux());
+                t.checkNear(0, stats.getChannelTraining(), "nothing trains below the training load");
+                stats.dawn();
+                t.checkNear(60, stats.getOutflux(), "and the outflux stays");
             })
             .succeed();
     }
 
     @GameTest(
-        description = "A breakthrough's element focus leans the globe: that element's affinity can grow, its rival's falls")
-    public static void anElementFocusLeansTheGlobe(TestContext t) {
+        description = "Drawing an element's mana grows its affinity overnight, and the reserve; its rival is untouched")
+    public static void affinityGrowsFromItsElementsUse(TestContext t) {
         TestPlayer mage = mage(t, "Affine", 0, 0, SpellIds.FIREBALL);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                // A novice's ceilings are all 1: nothing to grow into
-                t.checkNear(1, stats.affinityCeiling(MagicElement.ELDORN), "a novice's Eldorn ceiling");
-                t.check(stats.breakThrough(MagicStats.Focus.PROJECTIVE, MagicElement.ELDORN), "the breakthrough");
-                t.check(stats.getStage() == 1, "an apprentice now");
-                t.checkNear(1.25, stats.affinityCeiling(MagicElement.ELDORN), "the focused element rises");
-                t.checkNear(1.1, stats.affinityCeiling(MagicElement.WALD), "an ally keeps the stage's base");
-                t.checkNear(0.95, stats.affinityCeiling(MagicElement.QUELL), "the rival falls");
-                t.checkNear(40 * 1.15, stats.outfluxCeiling(), "a Projective focus raises outflux ceilings by 15%");
-                t.checkNear(0.4 / 1.5, stats.influxCeiling(), "and lowers influx ceilings by a third");
                 stats.setOutflux(30);
                 launch(t, mage, SpellIds.FIREBALL, 6, 0);
-                stats.sleptThroughTheNight();
-                t.check(stats.getAffinity(MagicElement.ELDORN) > 1, "Eldorn affinity grows from Fireball's use");
+                // 29.15 of a reserve of 100 drawn: 0.29 of a full day's practice of both
+                double drawn = 16 * Math.exp(0.6) / 100;
+                stats.dawn();
+                t.checkNear(
+                    MagicGrowth.valueAt(1, 2, drawn),
+                    stats.getAffinity(MagicElement.ELDORN),
+                    "Eldorn affinity grows from Fireball's use");
                 t.checkNear(1, stats.getAffinity(MagicElement.QUELL), "Quell is untouched");
+                t.checkNear(MagicGrowth.valueAt(100, 3000, drawn), stats.getCapacity(), "the reserve grows");
             })
             .succeed();
     }
@@ -772,11 +829,9 @@ public final class MagicGameTests {
             .then(() -> {
                 for (MagicKnob knob : turned) knob.set(2);
                 t.checkNear(60, stats.getOutflux(), "the outflux knob doubles a grown mage's outflux");
-                t.checkNear(80, stats.outfluxCeiling(), "and their ceiling");
                 t.checkNear(0.2, stats.getInflux(), "the influx knob doubles their influx");
                 t.checkNear(200, stats.getCapacity(), "the reserve knob doubles their reserve");
                 t.checkNear(200, stats.getReserve(), "which stays full");
-                t.checkNear(1000, stats.reserveCeiling(), "and its ceiling");
                 t.checkNear(
                     80,
                     MagicChanneling.wandConductivity(
@@ -864,9 +919,8 @@ public final class MagicGameTests {
     private static TestPlayer apprentice(TestContext t, String name, ResourceLocation spell,
         net.minecraft.item.Item wand) {
         TestPlayer mage = mage(t, name, 0, 0, spell, wand);
-        MagicStats stats = MagicStats.getOrCreate(mage.entity());
-        stats.setStage(1);
-        stats.setOutflux(30);
+        MagicStats.getOrCreate(mage.entity())
+            .setOutflux(30);
         return mage;
     }
 
@@ -874,7 +928,6 @@ public final class MagicGameTests {
     private static TestPlayer adept(TestContext t, String name) {
         TestPlayer mage = mage(t, name, 0, 0, SpellIds.FORCEFIELD, ModItems.ADVANCED_WAND);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
-        stats.setStage(2);
         stats.setOutflux(80);
         stats.setCapacity(300);
         stats.setReserve(300);

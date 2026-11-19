@@ -36,19 +36,11 @@ public final class PacketMagicStats implements IMessage {
         buffer.writeInt(version);
         for (double value : new double[] { s.capacity, s.reserve, s.outflux, s.influx, s.stamina, s.maxStamina,
             s.composure, s.maxComposure }) buffer.writeDouble(value);
-        buffer.writeByte(s.stage);
-        buffer.writeByte(s.projective);
-        buffer.writeByte(s.receptive);
-        buffer.writeByte(s.reservoirs);
-        for (int i = 0; i < ELEMENTS; i++) {
-            buffer.writeDouble(s.affinity[i]);
-            buffer.writeByte(s.foci[i]);
-        }
+        for (int i = 0; i < ELEMENTS; i++) buffer.writeDouble(s.affinity[i]);
         buffer.writeBoolean(s.watching);
         if (!s.watching) return;
         for (double value : s.pressure) buffer.writeDouble(value);
-        buffer.writeDouble(s.outfluxTraining);
-        buffer.writeDouble(s.influxTraining);
+        buffer.writeDouble(s.channelTraining);
         buffer.writeDouble(s.reserveTraining);
         buffer.writeBoolean(s.lastDraw != null);
         if (s.lastDraw != null) {
@@ -75,19 +67,11 @@ public final class PacketMagicStats implements IMessage {
         s.maxStamina = buffer.readDouble();
         s.composure = buffer.readDouble();
         s.maxComposure = buffer.readDouble();
-        s.stage = buffer.readUnsignedByte();
-        s.projective = buffer.readUnsignedByte();
-        s.receptive = buffer.readUnsignedByte();
-        s.reservoirs = buffer.readUnsignedByte();
-        for (int i = 0; i < ELEMENTS; i++) {
-            s.affinity[i] = buffer.readDouble();
-            s.foci[i] = buffer.readUnsignedByte();
-        }
+        for (int i = 0; i < ELEMENTS; i++) s.affinity[i] = buffer.readDouble();
         s.watching = buffer.readBoolean();
         if (!s.watching) return;
         for (int i = 0; i < ELEMENTS; i++) s.pressure[i] = buffer.readDouble();
-        s.outfluxTraining = buffer.readDouble();
-        s.influxTraining = buffer.readDouble();
+        s.channelTraining = buffer.readDouble();
         s.reserveTraining = buffer.readDouble();
         if (buffer.readBoolean()) s.lastDraw = new MagicDraw.Result(
             buffer.readDouble(),

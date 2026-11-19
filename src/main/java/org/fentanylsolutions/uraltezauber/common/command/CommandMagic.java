@@ -14,7 +14,6 @@ import net.minecraft.util.EnumChatFormatting;
 
 import org.fentanylsolutions.uraltezauber.common.magic.MagicElement;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicKnob;
-import org.fentanylsolutions.uraltezauber.common.magic.MagicStage;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicStats;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.config.MagicKnobsConfig;
@@ -28,7 +27,7 @@ import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
 public final class CommandMagic extends CommandBase {
 
     private static final List<String> OPERATIONS = Arrays
-        .asList("debug", "gui", "set", "fill", "preset", "stage", "breakthrough", "sleep", "reset", "knob");
+        .asList("debug", "gui", "set", "fill", "preset", "dawn", "reset", "knob");
     /** What the editor may ask for on its player's behalf. */
     private static final List<String> EDITOR_OPERATIONS = Arrays.asList("set", "fill", "preset", "knob");
     private static final List<String> STATS = Arrays
@@ -75,28 +74,14 @@ public final class CommandMagic extends CommandBase {
             case "gui" -> UralteZauberNetwork.openMagicEditor(player);
             case "set" -> set(sender, stats, arguments);
             case "knob" -> knob(sender, arguments);
-            case "stage" -> {
-                MagicStage stage = arguments.length == 2 ? MagicStage.fromSerializedName(arguments[1]) : null;
-                if (stage == null) throw new CommandException(getCommandUsage(sender));
-                stats.setStage(stage.ordinal());
-                stats.syncNow();
-            }
-            case "breakthrough" -> {
-                // Until the rituals that will make them, a breakthrough's foci are picked by hand
-                MagicStats.Focus focus = arguments.length == 3 ? MagicStats.Focus.fromName(arguments[1]) : null;
-                if (focus == null) throw new CommandException(getCommandUsage(sender));
-                if (!stats.breakThrough(focus, element(arguments[2])))
-                    throw new CommandException("commands.uraltezauber.magic.no_breakthrough");
-                stats.syncNow();
-            }
-            case "sleep" -> {
-                stats.sleptThroughTheNight();
+            case "dawn" -> {
+                stats.dawn();
                 stats.syncNow();
             }
             case "preset" -> {
-                MagicStage stage = arguments.length == 2 ? MagicStage.fromSerializedName(arguments[1]) : null;
-                if (stage == null) throw new CommandException(getCommandUsage(sender));
-                stage.apply(stats);
+                // Where so many days of full practice lead a new player
+                if (arguments.length != 2) throw new CommandException(getCommandUsage(sender));
+                stats.practised(parseDoubleBounded(sender, arguments[1], 0, 100000));
                 stats.syncNow();
             }
             case "fill" -> {
@@ -187,18 +172,6 @@ public final class CommandMagic extends CommandBase {
         if (arguments.length == 2 && "fill".equals(arguments[0])) return getListOfStringsFromIterableMatchingLastWord(
             arguments,
             Arrays.asList("reserve", "stamina", "composure"));
-        if (arguments.length == 2 && "breakthrough".equals(arguments[0])) {
-            List<String> foci = new ArrayList<>();
-            for (MagicStats.Focus focus : MagicStats.Focus.values()) foci.add(focus.getSerializedName());
-            return getListOfStringsFromIterableMatchingLastWord(arguments, foci);
-        }
-        if (arguments.length == 3 && "breakthrough".equals(arguments[0]))
-            return getListOfStringsFromIterableMatchingLastWord(arguments, playableElements());
-        if (arguments.length == 2 && ("preset".equals(arguments[0]) || "stage".equals(arguments[0]))) {
-            List<String> stages = new ArrayList<>();
-            for (MagicStage stage : MagicStage.values()) stages.add(stage.getSerializedName());
-            return getListOfStringsFromIterableMatchingLastWord(arguments, stages);
-        }
         if (arguments.length == 2 && "set".equals(arguments[0]))
             return getListOfStringsFromIterableMatchingLastWord(arguments, STATS);
         if (arguments.length == 2 && "knob".equals(arguments[0])) {
