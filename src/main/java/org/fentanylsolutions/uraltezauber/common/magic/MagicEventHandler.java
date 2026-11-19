@@ -28,6 +28,7 @@ import net.minecraftforge.event.entity.player.PlayerWakeUpEvent;
 import net.minecraftforge.event.world.BlockEvent;
 
 import org.fentanylsolutions.uraltezauber.api.damage.ISpellDamageSource;
+import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.config.MagicConfig;
 
 import cpw.mods.fml.common.eventhandler.EventPriority;
@@ -107,6 +108,15 @@ public final class MagicEventHandler {
                 stats.gainComposure(MagicConfig.musicComposureGain);
                 break;
             }
+    }
+
+    /** Someone who comes to see a mage learns at once what can be sensed of them. */
+    @SubscribeEvent
+    public void onStartTracking(net.minecraftforge.event.entity.player.PlayerEvent.StartTracking event) {
+        if (!(event.entityPlayer instanceof net.minecraft.entity.player.EntityPlayerMP viewer)) return;
+        if (event.target instanceof EntityPlayer mage) UralteZauberNetwork.syncMagicPresenceTo(mage, viewer);
+        else if (event.target instanceof net.minecraft.entity.EntityLivingBase creature && MobMagic.isSet(creature))
+            UralteZauberNetwork.syncMobMagicTo(creature, viewer);
     }
 
     @SubscribeEvent

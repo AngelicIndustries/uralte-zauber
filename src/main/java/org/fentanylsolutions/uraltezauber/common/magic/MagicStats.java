@@ -39,6 +39,8 @@ public final class MagicStats implements IExtendedEntityProperties {
     static final String NBT_KEY = "UralteZauberMagic";
     private static final int ELEMENTS = MagicElement.values().length;
     private static final int SYNC_INTERVAL = 5;
+    /** Ticks between checks whether what others sense of the mage has changed enough to tell them. */
+    private static final int PRESENCE_INTERVAL = 10;
 
     /** For each element, how many times the usual outflux its spells can be channelled out at, and how steadily. */
     private final double[] affinity = new double[ELEMENTS];
@@ -62,6 +64,9 @@ public final class MagicStats implements IExtendedEntityProperties {
     private int syncCooldown;
     private MagicDraw.Result lastDraw;
     private String lastDrawLabel = "", lastRoll = "";
+    /** What the players who see this mage were last told of them. */
+    private final double[] sentAffinity = new double[ELEMENTS];
+    private double sentStamina = -1, sentComposure = -1;
 
     public MagicStats() {
         reset();
@@ -359,12 +364,36 @@ public final class MagicStats implements IExtendedEntityProperties {
             stamina = Math.min(maxStamina, stamina + MagicConfig.staminaRegenPerSecond / 20);
             markDirty();
         }
+        if (player.ticksExisted % PRESENCE_INTERVAL == 0 && player instanceof EntityPlayerMP mage
+            && presenceChanged()) {
+            UralteZauberNetwork.syncMagicPresence(mage);
+            System.arraycopy(affinity, 0, sentAffinity, 0, ELEMENTS);
+            sentStamina = stamina;
+            sentComposure = composure;
+        }
         if (syncCooldown > 0) syncCooldown--;
         if (dirty && syncCooldown == 0 && player instanceof EntityPlayerMP owner) {
             UralteZauberNetwork.syncMagicStats(owner);
             dirty = false;
             syncCooldown = SYNC_INTERVAL;
         }
+    }
+
+    /** Whether what others sense of the mage has changed by more than a glance would show. */
+    private boolean presenceChanged() {
+        if (Math.abs(stamina - sentStamina) > 0.5 || Math.abs(composure - sentComposure) > 0.5) return true;
+        for (int e = 0; e < ELEMENTS; e++) if (Math.abs(affinity[e] - sentAffinity[e]) > 1.0E-3) return true;
+        return false;
+    }
+
+    /** Copies what was sensed of another mage into this client-side copy of them. */
+    public void receivePresence(double[] affinity, double stamina, double maxStamina, double composure,
+        double maxComposure) {
+        System.arraycopy(affinity, 0, this.affinity, 0, ELEMENTS);
+        this.maxStamina = maxStamina;
+        this.maxComposure = maxComposure;
+        this.stamina = stamina;
+        this.composure = composure;
     }
 
     // Growth

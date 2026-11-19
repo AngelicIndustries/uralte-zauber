@@ -1,6 +1,6 @@
 #version 120
 
-// A magical white rim around a creature, with light flowing along it. The second half of its distance runs down the
+// A magical rim around a creature, white unless tinted, with light flowing along it. The second half of its distance runs down the
 // column over the first half's rows. Blocks in front of the creature hide it, as they hide the creature.
 uniform sampler2D spread;
 uniform sampler2D sceneDepth;
@@ -10,6 +10,7 @@ uniform vec2 screenSize;
 uniform float entityDepth;
 uniform float time;
 uniform float strength;
+uniform vec3 tint;
 
 varying vec2 uv;
 
@@ -32,5 +33,5 @@ void main() {
     // A bright inner edge, then a softer halo
     float edge = smoothstep(0.55, 0.85, rim);
     float intensity = (pow(rim, 1.6) * 0.7 + edge * 0.5) * flow;
-    gl_FragColor = vec4(1.0, 1.0, 1.0, clamp(intensity, 0.0, 1.0) * strength);
+    gl_FragColor = vec4(tint, clamp(intensity, 0.0, 1.0) * strength);
 }

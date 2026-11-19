@@ -205,6 +205,11 @@ public final class UralteZauberNetwork {
             PacketOpenMagicEditor.class,
             NetworkProtocol.OPEN_MAGIC_EDITOR_PACKET_ID,
             Side.CLIENT);
+        CHANNEL.registerMessage(
+            PacketMagicPresence.Handler.class,
+            PacketMagicPresence.class,
+            NetworkProtocol.MAGIC_PRESENCE_PACKET_ID,
+            Side.CLIENT);
     }
 
     /** Asks the server to carry out {@code /uzmagic} with these arguments for the player, from the magic editor. */
@@ -220,6 +225,35 @@ public final class UralteZauberNetwork {
         org.fentanylsolutions.uraltezauber.common.magic.MagicStats stats = org.fentanylsolutions.uraltezauber.common.magic.MagicStats
             .get(player);
         if (stats != null && player.playerNetServerHandler != null) CHANNEL.sendTo(new PacketMagicStats(stats), player);
+    }
+
+    /** Sends what others can sense of this mage to everyone who sees them. */
+    public static void syncMagicPresence(EntityPlayerMP player) {
+        org.fentanylsolutions.uraltezauber.common.magic.MagicStats stats = org.fentanylsolutions.uraltezauber.common.magic.MagicStats
+            .get(player);
+        if (stats == null || !(player.worldObj instanceof net.minecraft.world.WorldServer world)) return;
+        PacketMagicPresence packet = new PacketMagicPresence(player.getEntityId(), stats);
+        for (EntityPlayer viewer : world.getEntityTracker()
+            .getTrackingPlayers(player))
+            if (viewer instanceof EntityPlayerMP watcher && watcher.playerNetServerHandler != null)
+                CHANNEL.sendTo(packet, watcher);
+    }
+
+    /** Sends what can be sensed of {@code mage} to one player who has just come to see them. */
+    public static void syncMagicPresenceTo(EntityPlayer mage, EntityPlayerMP viewer) {
+        org.fentanylsolutions.uraltezauber.common.magic.MagicStats stats = org.fentanylsolutions.uraltezauber.common.magic.MagicStats
+            .get(mage);
+        if (stats != null && viewer.playerNetServerHandler != null)
+            CHANNEL.sendTo(new PacketMagicPresence(mage.getEntityId(), stats), viewer);
+    }
+
+    /** Sends what can be sensed of a creature that is not a player to one player who sees it. */
+    public static void syncMobMagicTo(EntityLivingBase creature, EntityPlayerMP viewer) {
+        if (viewer.playerNetServerHandler != null) CHANNEL.sendTo(
+            new PacketMagicPresence(
+                creature.getEntityId(),
+                org.fentanylsolutions.uraltezauber.common.magic.MobMagic.affinities(creature)),
+            viewer);
     }
 
     public static void requestChannelCast(CastingHand hand, ResourceLocation spell, int[] steps,

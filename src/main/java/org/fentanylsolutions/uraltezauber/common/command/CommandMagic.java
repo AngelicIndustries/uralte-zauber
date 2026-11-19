@@ -12,9 +12,11 @@ import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 
+import org.fentanylsolutions.uraltezauber.common.magic.MagicDraw;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicElement;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicKnob;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicStats;
+import org.fentanylsolutions.uraltezauber.common.magic.MobMagic;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.config.MagicKnobsConfig;
 
@@ -27,7 +29,7 @@ import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
 public final class CommandMagic extends CommandBase {
 
     private static final List<String> OPERATIONS = Arrays
-        .asList("debug", "gui", "set", "fill", "preset", "dawn", "reset", "knob");
+        .asList("debug", "gui", "set", "fill", "preset", "dawn", "reset", "knob", "target");
     /** What the editor may ask for on its player's behalf. */
     private static final List<String> EDITOR_OPERATIONS = Arrays.asList("set", "fill", "preset", "knob");
     private static final List<String> STATS = Arrays
@@ -74,6 +76,7 @@ public final class CommandMagic extends CommandBase {
             case "gui" -> UralteZauberNetwork.openMagicEditor(player);
             case "set" -> set(sender, stats, arguments);
             case "knob" -> knob(sender, arguments);
+            case "target" -> target(sender, player, arguments);
             case "dawn" -> {
                 stats.dawn();
                 stats.syncNow();
@@ -133,6 +136,33 @@ public final class CommandMagic extends CommandBase {
         if (knob == null) throw new CommandException("commands.uraltezauber.magic.no_knob", arguments[1]);
         knob.set(parseDouble(sender, arguments[2]));
         ConfigurationManager.save(MagicKnobsConfig.class);
+    }
+
+    /**
+     * Spawns a Zombie Pigman in front of the player to practise Telekinesis on: neutral until provoked, holding the
+     * item named (a golden sword unless named), with the Raum affinity given, which its name tag shows.
+     */
+    private void target(ICommandSender sender, EntityPlayerMP player, String[] arguments) {
+        if (arguments.length < 2 || arguments.length > 3) throw new CommandException(getCommandUsage(sender));
+        double raum = parseDoubleBounded(sender, arguments[1], MagicDraw.MIN_AFFINITY, 100);
+        net.minecraft.item.Item item = arguments.length == 3 ? getItemByText(sender, arguments[2])
+            : net.minecraft.init.Items.golden_sword;
+        net.minecraft.entity.monster.EntityPigZombie pigman = new net.minecraft.entity.monster.EntityPigZombie(
+            player.worldObj);
+        net.minecraft.util.Vec3 look = player.getLookVec();
+        pigman.setLocationAndAngles(
+            player.posX + look.xCoord * 4,
+            player.posY,
+            player.posZ + look.zCoord * 4,
+            player.rotationYaw + 180,
+            0);
+        pigman.setCurrentItemOrArmor(0, new net.minecraft.item.ItemStack(item));
+        pigman.setEquipmentDropChance(0, 0);
+        pigman.func_110163_bv();
+        pigman.setCustomNameTag(String.format(java.util.Locale.ROOT, "Raum %.2f", raum));
+        pigman.setAlwaysRenderNameTag(true);
+        player.worldObj.spawnEntityInWorld(pigman);
+        MobMagic.setAffinity(pigman, MagicElement.RAUM, raum);
     }
 
     private static MagicElement element(String name) {

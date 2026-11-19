@@ -187,6 +187,22 @@ public final class MagicConfig {
     @Config.LangKey("uraltezauber.config.magic.magicmissile")
     public static final MagicMissile magicMissile = new MagicMissile();
 
+    @Config.Comment("Thunderbolt as a channelled spell: what each step of damage and knockback costs, and how it misfires.")
+    @Config.LangKey("uraltezauber.config.magic.thunderbolt")
+    public static final Thunderbolt thunderbolt = new Thunderbolt();
+
+    @Config.Comment("Freeze as a channelled spell: what each step of damage and Frost costs, and how it misfires.")
+    @Config.LangKey("uraltezauber.config.magic.freeze")
+    public static final Freeze freeze = new Freeze();
+
+    @Config.Comment("Dart as a channelled spell: what each step of damage and Weakness costs, and how it misfires.")
+    @Config.LangKey("uraltezauber.config.magic.dart")
+    public static final Dart dart = new Dart();
+
+    @Config.Comment("Telekinesis as a channelled spell: what reach and disarming cost, and how it misfires.")
+    @Config.LangKey("uraltezauber.config.magic.telekinesis")
+    public static final Telekinesis telekinesis = new Telekinesis();
+
     @Config.Comment("Fireball as a channelled spell: what each step of power and reach costs, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.fireball")
     public static final Fireball fireball = new Fireball();
@@ -266,6 +282,280 @@ public final class MagicConfig {
         public double backfireDamageShare = 0.3;
 
         MagicMissile() {}
+    }
+
+    /** Thunderbolt's tuning, a subcategory of the magic category: {@code MagicConfig.thunderbolt}. */
+    public static final class Thunderbolt {
+
+        @Config.Comment("Mana the weakest Thunderbolt needs in its one tick: its old cost times 1.6 would be 16, held to a novice wand's 12.")
+        @Config.DefaultDouble(12)
+        @Config.RangeDouble(min = 0.01, max = 100000)
+        public double weakestMana = 12;
+
+        @Config.Comment("Damage of the weakest Thunderbolt. Each step of damage adds a point.")
+        @Config.DefaultDouble(3)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double baseDamage = 3;
+
+        @Config.Comment({ "Damage gained each time the mana poured into damage is multiplied by e (about 2.7):",
+            "damage = baseDamage + this × ln(mana / weakestMana). At 3, each point costs about 1.4 times the last." })
+        @Config.DefaultDouble(3)
+        @Config.RangeDouble(min = 0.01, max = 1000)
+        public double damagePerEFold = 3;
+
+        @Config.Comment("Highest damage a Thunderbolt can be tuned to.")
+        @Config.DefaultDouble(20)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double maxDamage = 20;
+
+        @Config.Comment("Knockback of the weakest Thunderbolt.")
+        @Config.DefaultDouble(0.2)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double baseKnockback = 0.2;
+
+        @Config.Comment("Knockback each step of knockback adds.")
+        @Config.DefaultDouble(0.2)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double knockbackPerStep = 0.2;
+
+        @Config.Comment("Steps of knockback above the weakest Thunderbolt's.")
+        @Config.DefaultInt(4)
+        @Config.RangeInt(min = 0, max = 50)
+        public int knockbackSteps = 4;
+
+        @Config.Comment("Mana each step of knockback costs.")
+        @Config.DefaultDouble(1)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double manaPerKnockbackStep = 1;
+
+        @Config.Comment("Share of the bolt's damage a backfire shocks its caster with.")
+        @Config.DefaultDouble(0.3)
+        @Config.RangeDouble(min = 0, max = 10)
+        public double backfireDamageShare = 0.3;
+
+        @Config.Comment("Base chance a Thunderbolt misfires, before strain, composure and affinity.")
+        @Config.DefaultDouble(0.02)
+        @Config.RangeDouble(min = 0, max = 1)
+        public double instability = 0.02;
+
+        @Config.Comment("Relative odds that a misfire fizzles: the mana is spent and nothing is cast.")
+        @Config.DefaultDouble(0.4)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double fizzleWeight = 0.4;
+
+        @Config.Comment("Relative odds that a misfire backfires: the bolt shocks its caster.")
+        @Config.DefaultDouble(0.3)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double backfireWeight = 0.3;
+
+        @Config.Comment("Relative odds that a misfire surges: the spell is cast, but strains its caster harder.")
+        @Config.DefaultDouble(0.3)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double surgeWeight = 0.3;
+
+        Thunderbolt() {}
+    }
+
+    /** Freeze's tuning, a subcategory of the magic category: {@code MagicConfig.freeze}. */
+    public static final class Freeze {
+
+        @Config.Comment("Mana the weakest Freeze needs in its one tick: within a new player's outflux.")
+        @Config.DefaultDouble(8)
+        @Config.RangeDouble(min = 0.01, max = 100000)
+        public double weakestMana = 8;
+
+        @Config.Comment("Damage of the weakest Freeze. Each step of damage adds a point.")
+        @Config.DefaultDouble(3)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double baseDamage = 3;
+
+        @Config.Comment({ "Damage gained each time the mana poured into damage is multiplied by e (about 2.7):",
+            "damage = baseDamage + this × ln(mana / weakestMana). At 3, each point costs about 1.4 times the last." })
+        @Config.DefaultDouble(3)
+        @Config.RangeDouble(min = 0.01, max = 1000)
+        public double damagePerEFold = 3;
+
+        @Config.Comment("Highest damage a Freeze can be tuned to.")
+        @Config.DefaultDouble(20)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double maxDamage = 20;
+
+        @Config.Comment("Seconds of Frost the weakest Freeze leaves.")
+        @Config.DefaultDouble(10)
+        @Config.RangeDouble(min = 0, max = 10000)
+        public double baseFrostSeconds = 10;
+
+        @Config.Comment("Seconds of Frost each step of duration adds.")
+        @Config.DefaultDouble(5)
+        @Config.RangeDouble(min = 0, max = 10000)
+        public double frostSecondsPerStep = 5;
+
+        @Config.Comment("Steps of duration above the weakest Freeze's.")
+        @Config.DefaultInt(4)
+        @Config.RangeInt(min = 0, max = 50)
+        public int frostSteps = 4;
+
+        @Config.Comment("Mana each step of duration costs.")
+        @Config.DefaultDouble(1)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double manaPerFrostStep = 1;
+
+        @Config.Comment("Base chance a Freeze misfires, before strain, composure and affinity.")
+        @Config.DefaultDouble(0.02)
+        @Config.RangeDouble(min = 0, max = 1)
+        public double instability = 0.02;
+
+        @Config.Comment("Relative odds that a misfire fizzles: the mana is spent and nothing is cast.")
+        @Config.DefaultDouble(0.4)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double fizzleWeight = 0.4;
+
+        @Config.Comment("Relative odds that a misfire backfires: the cold turns on its caster, frosting them for as long.")
+        @Config.DefaultDouble(0.3)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double backfireWeight = 0.3;
+
+        @Config.Comment("Relative odds that a misfire surges: the spell is cast, but strains its caster harder.")
+        @Config.DefaultDouble(0.3)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double surgeWeight = 0.3;
+
+        Freeze() {}
+    }
+
+    /** Dart's tuning, a subcategory of the magic category: {@code MagicConfig.dart}. */
+    public static final class Dart {
+
+        @Config.Comment("Mana the weakest Dart needs in its one tick: within a new player's outflux.")
+        @Config.DefaultDouble(8)
+        @Config.RangeDouble(min = 0.01, max = 100000)
+        public double weakestMana = 8;
+
+        @Config.Comment("Damage of the weakest Dart. Each step of damage adds a point.")
+        @Config.DefaultDouble(4)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double baseDamage = 4;
+
+        @Config.Comment({ "Damage gained each time the mana poured into damage is multiplied by e (about 2.7):",
+            "damage = baseDamage + this × ln(mana / weakestMana). At 3, each point costs about 1.4 times the last." })
+        @Config.DefaultDouble(3)
+        @Config.RangeDouble(min = 0.01, max = 1000)
+        public double damagePerEFold = 3;
+
+        @Config.Comment("Highest damage a Dart can be tuned to.")
+        @Config.DefaultDouble(20)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double maxDamage = 20;
+
+        @Config.Comment("Seconds of Weakness the weakest Dart leaves.")
+        @Config.DefaultDouble(10)
+        @Config.RangeDouble(min = 0, max = 10000)
+        public double baseWeaknessSeconds = 10;
+
+        @Config.Comment("Seconds of Weakness each step of duration adds.")
+        @Config.DefaultDouble(5)
+        @Config.RangeDouble(min = 0, max = 10000)
+        public double weaknessSecondsPerStep = 5;
+
+        @Config.Comment("Steps of duration above the weakest Dart's.")
+        @Config.DefaultInt(4)
+        @Config.RangeInt(min = 0, max = 50)
+        public int weaknessSteps = 4;
+
+        @Config.Comment("Mana each step of duration costs.")
+        @Config.DefaultDouble(1)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double manaPerWeaknessStep = 1;
+
+        @Config.Comment("Base chance a Dart misfires, before strain, composure and affinity.")
+        @Config.DefaultDouble(0.02)
+        @Config.RangeDouble(min = 0, max = 1)
+        public double instability = 0.02;
+
+        @Config.Comment("Relative odds that a misfire fizzles: the mana is spent and nothing is cast.")
+        @Config.DefaultDouble(0.4)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double fizzleWeight = 0.4;
+
+        @Config.Comment("Relative odds that a misfire backfires: the dart's poison turns on its caster, weakening them for as long.")
+        @Config.DefaultDouble(0.3)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double backfireWeight = 0.3;
+
+        @Config.Comment("Relative odds that a misfire surges: the spell is cast, but strains its caster harder.")
+        @Config.DefaultDouble(0.3)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double surgeWeight = 0.3;
+
+        Dart() {}
+    }
+
+    /** Telekinesis's tuning, a subcategory of the magic category: {@code MagicConfig.telekinesis}. */
+    public static final class Telekinesis {
+
+        @Config.Comment("Mana the shortest Telekinesis needs in its one tick: within a new player's outflux.")
+        @Config.DefaultDouble(8)
+        @Config.RangeDouble(min = 0.01, max = 100000)
+        public double weakestMana = 8;
+
+        @Config.Comment("Reach of the shortest Telekinesis, in blocks.")
+        @Config.DefaultDouble(8)
+        @Config.RangeDouble(min = 1, max = 1000)
+        public double baseRange = 8;
+
+        @Config.Comment("Blocks each step of reach adds.")
+        @Config.DefaultDouble(4)
+        @Config.RangeDouble(min = 0.1, max = 1000)
+        public double rangePerStep = 4;
+
+        @Config.Comment("How many times the last each step of reach costs: at 1.5, 8 mana for 8 blocks, 91 for 32.")
+        @Config.DefaultDouble(1.5)
+        @Config.RangeDouble(min = 1, max = 10)
+        public double rangeStepFactor = 1.5;
+
+        @Config.Comment("Longest reach Telekinesis can be tuned to, in blocks.")
+        @Config.DefaultDouble(32)
+        @Config.RangeDouble(min = 1, max = 1000)
+        public double maxRange = 32;
+
+        @Config.Comment({
+            "Mana disarming costs for each point of the target's health, times the target's Raum affinity. The",
+            "cast costs the larger of this and its reach; a caster who cannot push that much disarms nothing." })
+        @Config.DefaultDouble(0.5)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double disarmManaPerHealth = 0.5;
+
+        @Config.Comment("What a target's full exhaustion multiplies the cost of disarming them by.")
+        @Config.DefaultDouble(0.5)
+        @Config.RangeDouble(min = 0, max = 1)
+        public double exhaustedResolve = 0.5;
+
+        @Config.Comment("What a target's lost composure multiplies the cost of disarming them by, at none left.")
+        @Config.DefaultDouble(0.5)
+        @Config.RangeDouble(min = 0, max = 1)
+        public double brokenResolve = 0.5;
+
+        @Config.Comment("Base chance a Telekinesis misfires, before strain, composure and affinity.")
+        @Config.DefaultDouble(0.02)
+        @Config.RangeDouble(min = 0, max = 1)
+        public double instability = 0.02;
+
+        @Config.Comment("Relative odds that a misfire fizzles: the mana is spent and nothing moves.")
+        @Config.DefaultDouble(0.4)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double fizzleWeight = 0.4;
+
+        @Config.Comment("Relative odds that a misfire backfires: its caster's own grip slips, dropping what they hold.")
+        @Config.DefaultDouble(0.3)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double backfireWeight = 0.3;
+
+        @Config.Comment("Relative odds that a misfire surges: the spell is cast, but strains its caster harder.")
+        @Config.DefaultDouble(0.3)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double surgeWeight = 0.3;
+
+        Telekinesis() {}
     }
 
     /** Fireball's tuning, a subcategory of the magic category: {@code MagicConfig.fireball}. */

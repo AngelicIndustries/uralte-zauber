@@ -1,6 +1,7 @@
 package org.fentanylsolutions.uraltezauber.client.gui;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 
 import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
@@ -11,6 +12,7 @@ import org.fentanylsolutions.uraltezauber.common.magic.ChanneledCasting;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicChanneling;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicDraw;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicStats;
+import org.fentanylsolutions.uraltezauber.common.magic.TelekinesisChannel;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 
 /** What casting the shown shape would take from the player now. */
@@ -36,16 +38,32 @@ final class ChannelPreview {
     final boolean conducted;
     /** Stamina the cast would cost. */
     final double stamina;
+    /**
+     * For a Telekinesis aimed at someone holding something: whether disarming them is beyond the player now, though
+     * the cast itself is not. Within reach, the draw is the disarm's whole price.
+     */
+    final boolean disarmBeyond;
 
-    private ChannelPreview(MagicStats stats, ChannelProfile profile, SpellDefinition definition, int[] shape,
-        ItemStack wand) {
+    private ChannelPreview(EntityPlayer player, MagicStats stats, ChannelProfile profile, SpellDefinition definition,
+        int[] shape, ItemStack wand) {
         this.stats = stats;
         this.profile = profile;
         this.definition = definition;
         this.shape = shape;
         SpellElement element = definition.getElement();
-        draw = stats.preview(profile, shape, element);
         int ticks = profile.formationTicks();
+        MagicDraw.Result cast = stats.preview(profile, shape, element);
+        boolean beyond = false;
+        if (profile instanceof TelekinesisChannel) {
+            // The disarm costs what the target's hold takes, if the player can push it at all
+            TelekinesisChannel.AimedDisarm disarm = TelekinesisChannel.aimedDisarm(player, stats, shape, element, wand);
+            if (disarm != null && disarm.cost() > cast.need()) {
+                if (disarm.within()) cast = stats.preview(element, disarm.cost(), ticks);
+                else beyond = true;
+            }
+        }
+        draw = cast;
+        disarmBeyond = beyond;
         limit = Math.min(stats.getReserve(), stats.outflux(element) * ticks);
         conductivity = MagicChanneling.wandConductivity(wand) * ticks;
         fits = stats.canChannel(profile, shape, element);
@@ -68,7 +86,13 @@ final class ChannelPreview {
             && org.fentanylsolutions.uraltezauber.common.entity.EntityForcefield.sustainedBy(minecraft.thePlayer)
                 != null)
             return null;
-        return new ChannelPreview(stats, profile, definition, ChannelControls.shape(), ChannelControls.wand());
+        return new ChannelPreview(
+            minecraft.thePlayer,
+            stats,
+            profile,
+            definition,
+            ChannelControls.shape(),
+            ChannelControls.wand());
     }
 
     /**

@@ -30,6 +30,7 @@ import org.fentanylsolutions.uraltezauber.common.magic.MagicEnvironment;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicGrowth;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicKnob;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicStats;
+import org.fentanylsolutions.uraltezauber.common.magic.TelekinesisChannel;
 import org.fentanylsolutions.uraltezauber.common.magic.WandShapes;
 import org.fentanylsolutions.uraltezauber.common.player.PlayerSpellData;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
@@ -92,6 +93,226 @@ public final class MagicGameTests {
                         .isEmpty(),
                     "a missile should fly");
                 t.check(mana(mage) == 0, "the wand's mana should be untouched");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "A new player taps Dart from their reserve; Thunderbolt waits for an outflux of 12")
+    public static void aNewPlayerTapsDartButNotYetThunderbolt(TestContext t) {
+        TestPlayer mage = mage(t, "Novice", 0, 0, SpellIds.DART, ModItems.NOVICE_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                tap(t, mage);
+                t.checkNear(100 - 8, stats.getReserve(), "a Dart draws 8 mana");
+                ItemStack stack = mage.entity()
+                    .getHeldItem();
+                WandItem wand = (WandItem) stack.getItem();
+                WandData.setSpell(
+                    stack,
+                    wand.getManaCapacity(stack),
+                    wand.getSpellSlotCount(stack),
+                    0,
+                    SpellIds.THUNDERBOLT);
+                PlayerSpellData.getOrCreate(mage.entity())
+                    .discover(SpellIds.THUNDERBOLT);
+                SpellCastResult result = ChanneledCasting.request(
+                    mage.entity(),
+                    CastingHand.MAIN_HAND,
+                    SpellIds.THUNDERBOLT,
+                    new int[] { 0, 0 },
+                    ChanneledCasting.Action.TAP);
+                t.check(
+                    result == SpellCastResult.INSUFFICIENT_OUTFLUX,
+                    "12 a tick is past an outflux of 10, got " + result);
+                stats.setOutflux(12);
+                t.check(
+                    ChanneledCasting
+                        .request(
+                            mage.entity(),
+                            CastingHand.MAIN_HAND,
+                            SpellIds.THUNDERBOLT,
+                            new int[] { 0, 0 },
+                            ChanneledCasting.Action.TAP)
+                        .isSuccess(),
+                    "at 12 it is cast");
+                t.checkNear(100 - 8 - 12, stats.getReserve(), "a Thunderbolt draws 12");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Backfires turn each spell on its caster: a shock, Frost, Weakness")
+    public static void backfiresTurnOnTheCaster(TestContext t) {
+        TestPlayer mage = mage(t, "Backfire", 0, 0, SpellIds.FREEZE);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                ChanneledSpells.get(SpellIds.THUNDERBOLT)
+                    .backfire(mage.entity(), new int[] { 0, 0 });
+                t.check(mage.health() < 20, "a Thunderbolt's backfire shocks its caster, health " + mage.health());
+                ChanneledSpells.get(SpellIds.FREEZE)
+                    .backfire(mage.entity(), new int[] { 0, 2 });
+                net.minecraft.potion.PotionEffect frost = mage.entity()
+                    .getActivePotionEffect(org.fentanylsolutions.uraltezauber.common.effect.ModPotions.frost);
+                t.check(
+                    frost != null && frost.getDuration() == 400,
+                    "a Freeze's backfire frosts its caster for its 20 seconds");
+                ChanneledSpells.get(SpellIds.DART)
+                    .backfire(mage.entity(), new int[] { 0, 0 });
+                t.check(
+                    mage.entity()
+                        .isPotionActive(net.minecraft.potion.Potion.weakness),
+                    "a Dart's backfire weakens its caster");
+            })
+            .succeed();
+    }
+
+    @GameTest(
+        description = "Disarming costs half a mana per point of health, times Raum affinity, less for the worn down")
+    public static void disarmingReadsHealthAffinityAndResolve(TestContext t) {
+        TestPlayer target = mage(t, "Held", 3, 0, SpellIds.MAGIC_MISSILE);
+        MagicStats stats = MagicStats.getOrCreate(target.entity());
+        net.minecraft.entity.monster.EntityZombie zombie = new net.minecraft.entity.monster.EntityZombie(t.world());
+        zombie.setPosition(t.x(-3), t.y(0), t.z(0));
+        t.world()
+            .spawnEntityInWorld(zombie);
+        t.cleanup(zombie::setDead);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                t.checkNear(10, TelekinesisChannel.disarmCost(zombie), "a zombie at 20 health");
+                zombie.setHealth(10);
+                t.checkNear(5, TelekinesisChannel.disarmCost(zombie), "a wounded one");
+                t.checkNear(10, TelekinesisChannel.disarmCost(target.entity()), "a fresh new mage");
+                stats.setAffinity(MagicElement.RAUM, 2);
+                t.checkNear(20, TelekinesisChannel.disarmCost(target.entity()), "a mage of Raum 2");
+                stats.setStamina(0);
+                stats.setComposure(0);
+                t.checkNear(5, TelekinesisChannel.disarmCost(target.entity()), "the same, exhausted and broken");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "A channelled disarm pays what it needs, and a caster who cannot push it disarms nothing")
+    public static void aDisarmPaysWhatItNeeds(TestContext t) {
+        TestPlayer mage = mage(t, "Grip", 0, 0, SpellIds.TELEKINESIS, ModItems.NOVICE_WAND);
+        TestPlayer strong = mage(t, "Firm", 3, 0, SpellIds.MAGIC_MISSILE);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        net.minecraft.entity.monster.EntityZombie zombie = new net.minecraft.entity.monster.EntityZombie(t.world());
+        zombie.setPosition(t.x(-3), t.y(0), t.z(0));
+        t.world()
+            .spawnEntityInWorld(zombie);
+        t.cleanup(zombie::setDead);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                // The cast paid its 8; a zombie needs 10, within a new player's outflux of 10
+                boolean disarms = TelekinesisChannel
+                    .casting(mage.entity(), SpellElement.SORCERY, 8, () -> TelekinesisChannel.payToDisarm(zombie));
+                t.check(disarms, "the zombie can be disarmed");
+                t.checkNear(100 - 2, stats.getReserve(), "the disarm draws the 2 more it needs");
+                // A mage of Raum 2 needs 20, past an outflux of 10
+                MagicStats.getOrCreate(strong.entity())
+                    .setAffinity(MagicElement.RAUM, 2);
+                boolean beyond = TelekinesisChannel.casting(
+                    mage.entity(),
+                    SpellElement.SORCERY,
+                    8,
+                    () -> TelekinesisChannel.payToDisarm(strong.entity()));
+                t.check(!beyond, "a stronger mage holds on");
+                t.checkNear(100 - 2, stats.getReserve(), "and nothing more is drawn");
+                t.check(TelekinesisChannel.payToDisarm(zombie), "outside a channelled cast, disarming is as it was");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "The preview finds who a Telekinesis would disarm: someone in reach, holding something")
+    public static void telekinesisFindsWhoItWouldDisarm(TestContext t) {
+        TestPlayer mage = mage(t, "Aim", 0, 0, SpellIds.TELEKINESIS, ModItems.NOVICE_WAND);
+        net.minecraft.entity.monster.EntityZombie zombie = new net.minecraft.entity.monster.EntityZombie(t.world());
+        zombie.setPosition(t.x(4), t.y(0), t.z(0));
+        t.world()
+            .spawnEntityInWorld(zombie);
+        t.cleanup(zombie::setDead);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                mage.lookAt(zombie);
+                t.check(
+                    TelekinesisChannel.aimedTarget(mage.entity(), new int[] { 0 }) == null,
+                    "an empty-handed zombie has nothing to lose");
+                zombie.setCurrentItemOrArmor(0, new ItemStack(net.minecraft.init.Items.iron_sword));
+                t.check(
+                    TelekinesisChannel.aimedTarget(mage.entity(), new int[] { 0 }) == zombie,
+                    "a zombie with a sword, 4 blocks off, is in the shortest reach of 8");
+                zombie.setPosition(t.x(12), t.y(0), t.z(0));
+                mage.lookAt(zombie);
+                t.check(
+                    TelekinesisChannel.aimedTarget(mage.entity(), new int[] { 0 }) == null,
+                    "at 12 blocks it is beyond the shortest reach");
+                t.check(
+                    TelekinesisChannel.aimedTarget(mage.entity(), new int[] { 2 }) == zombie,
+                    "and within a reach of 16");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "A practice target with Raum 2 holds on against a new player, and turns on them")
+    public static void aPracticeTargetResistsAndReacts(TestContext t) {
+        TestPlayer mage = mage(t, "Practice", 0, 0, SpellIds.TELEKINESIS, ModItems.NOVICE_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        net.minecraft.entity.monster.EntityPigZombie[] spawned = new net.minecraft.entity.monster.EntityPigZombie[1];
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                // Facing east, so the target stands four blocks along
+                mage.face(-90, 0);
+                new CommandMagic().processCommand(mage.entity(), new String[] { "target", "2" });
+                List<net.minecraft.entity.monster.EntityPigZombie> found = t.world()
+                    .getEntitiesWithinAABB(
+                        net.minecraft.entity.monster.EntityPigZombie.class,
+                        mage.entity().boundingBox.expand(6, 3, 6));
+                t.check(found.size() == 1, "one target should stand there, found " + found.size());
+                spawned[0] = found.get(0);
+                t.cleanup(spawned[0]::setDead);
+                t.checkNear(
+                    2,
+                    org.fentanylsolutions.uraltezauber.common.magic.MobMagic.affinity(spawned[0], MagicElement.RAUM),
+                    "its Raum affinity");
+                t.checkNear(20, TelekinesisChannel.disarmCost(spawned[0]), "20 health at Raum 2 costs 20 to disarm");
+                mage.lookAt(spawned[0]);
+                SpellCastResult result = ChanneledCasting.request(
+                    mage.entity(),
+                    CastingHand.MAIN_HAND,
+                    SpellIds.TELEKINESIS,
+                    new int[] { 0 },
+                    ChanneledCasting.Action.TAP);
+                t.check(result.isSuccess(), "the cast itself goes off, got " + result);
+                t.check(spawned[0].getHeldItem() != null, "the target keeps its sword");
+                t.checkNear(100 - 8, stats.getReserve(), "only the reach's 8 is drawn");
+                int anger = cpw.mods.fml.relauncher.ReflectionHelper.getPrivateValue(
+                    net.minecraft.entity.monster.EntityPigZombie.class,
+                    spawned[0],
+                    "angerLevel",
+                    "field_70837_d");
+                t.check(anger > 0, "and it is angry");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "A Telekinesis backfire makes its caster drop what they hold")
+    public static void aTelekinesisBackfireDropsWhatIsHeld(TestContext t) {
+        TestPlayer mage = mage(t, "Slip", 0, 0, SpellIds.TELEKINESIS, ModItems.NOVICE_WAND);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                ChanneledSpells.get(SpellIds.TELEKINESIS)
+                    .backfire(mage.entity(), new int[] { 0 });
+                t.check(
+                    mage.entity()
+                        .getHeldItem() == null,
+                    "the wand slips from the caster's hand");
             })
             .succeed();
     }

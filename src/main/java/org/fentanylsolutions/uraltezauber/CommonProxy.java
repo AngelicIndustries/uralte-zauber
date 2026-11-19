@@ -452,6 +452,8 @@ public class CommonProxy {
 
     public void handleMagicStats(org.fentanylsolutions.uraltezauber.common.network.PacketMagicStats message) {}
 
+    public void handleMagicPresence(org.fentanylsolutions.uraltezauber.common.network.PacketMagicPresence message) {}
+
     public void openMagicEditor() {}
 
     public void handleResurrectionStatus(int entityId, int remaining) {}

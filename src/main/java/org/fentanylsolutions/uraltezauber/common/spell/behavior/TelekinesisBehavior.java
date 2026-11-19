@@ -30,7 +30,8 @@ public final class TelekinesisBehavior extends RaySpellBehavior {
     private static final String CAST_SOUND = UralteZauber.MODID + ":spell.telekinesis";
     private static final float CAST_SOUND_VOLUME = 1;
     private static final float CAST_SOUND_PITCH = 1;
-    private static final float AIM_ASSIST = 0.4F;
+    /** How far the ray bends towards a target, shared with the preview of a channelled cast. */
+    public static final float AIM_ASSIST = 0.4F;
     private static final double ITEM_PULL_DIVISOR = 6;
     private static final double DISARM_PULL_DIVISOR = 20;
 
@@ -71,19 +72,29 @@ public final class TelekinesisBehavior extends RaySpellBehavior {
         SpellBehaviorEffects.playSound(context, CAST_SOUND, CAST_SOUND_VOLUME, CAST_SOUND_PITCH);
     }
 
-    private static boolean disarm(SpellCastContext context, EntityLivingBase target, Vec3 origin) {
+    /** Whether {@code caster} could disarm {@code target}, mana aside: the target holds something and may lose it. */
+    public static boolean canDisarm(Entity caster, EntityLivingBase target) {
         if (org.fentanylsolutions.uraltezauber.common.item.AmuletEffects.isAnchored(target)) return false;
         if (!GameplayConfig.allowTelekineticDisarmament
             || !EntityConfigMatcher.matches(target, GameplayConfig.telekinesisDisarmWhitelist)) {
             return false;
         }
-        if (target instanceof EntityPlayer targetPlayer && context.getOwner()
-            .getEntity() instanceof EntityPlayer casterPlayer && !casterPlayer.canAttackPlayer(targetPlayer)) {
+        if (target instanceof EntityPlayer targetPlayer && caster instanceof EntityPlayer casterPlayer
+            && !casterPlayer.canAttackPlayer(targetPlayer)) {
             return false;
         }
+        return getHeldObject(target) != null;
+    }
 
+    private static boolean disarm(SpellCastContext context, EntityLivingBase target, Vec3 origin) {
+        if (!canDisarm(
+            context.getOwner()
+                .getEntity(),
+            target)) return false;
         ItemStack held = getHeldObject(target);
-        if (held == null) {
+        // Cast from a channelling wand, the caster pays for the disarm, and may not be able to
+        if (!org.fentanylsolutions.uraltezauber.common.magic.TelekinesisChannel.payToDisarm(target)) {
+            resist(context, target);
             return false;
         }
         EntityItem dropped = target.entityDropItem(held, 0);
@@ -101,6 +112,38 @@ public final class TelekinesisBehavior extends RaySpellBehavior {
         dropped.motionZ = velocity.zCoord;
         dropped.velocityChanged = true;
         return true;
+    }
+
+    /**
+     * A target whose hold was too strong shows it: it swings what it holds, a puff of magic breaks at its hand, and a
+     * Zombie Pigman takes it as a blow, turning on the caster as if struck.
+     */
+    private static void resist(SpellCastContext context, EntityLivingBase target) {
+        target.swingItem();
+        if (target.worldObj instanceof net.minecraft.world.WorldServer world) world.func_147487_a(
+            "witchMagic",
+            target.posX,
+            target.posY + target.height * 0.6,
+            target.posZ,
+            16,
+            0.3,
+            0.2,
+            0.3,
+            0.05);
+        if (target instanceof net.minecraft.entity.monster.EntityPigZombie pigman) {
+            target.worldObj.playSoundAtEntity(pigman, "mob.zombiepig.zpigangry", 1.5F, 1.4F);
+            // The anger a blow would bring, without the blow
+            cpw.mods.fml.relauncher.ReflectionHelper.setPrivateValue(
+                net.minecraft.entity.monster.EntityPigZombie.class,
+                pigman,
+                400 + pigman.getRNG()
+                    .nextInt(400),
+                "angerLevel",
+                "field_70837_d");
+            net.minecraft.entity.Entity caster = context.getOwner()
+                .getEntity();
+            if (caster != null) pigman.setTarget(caster);
+        } else target.worldObj.playSoundAtEntity(target, "random.anvil_land", 0.4F, 1.6F);
     }
 
     private static boolean provoke(SpellCastContext context, EntityLivingBase target) {

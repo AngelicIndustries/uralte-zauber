@@ -68,18 +68,20 @@ public final class ChannelIndicator {
     private static void drawArc(double cx, double cy, ChannelPreview preview, float alpha, float time) {
         double start = -ARC_HALF_SWEEP, sweep = 2 * ARC_HALF_SWEEP;
         boolean blocked = !preview.draws();
+        double filled = Math.min(1, preview.load());
         Tessellator t = Tessellator.instance;
         t.startDrawing(GL11.GL_TRIANGLE_STRIP);
         for (int i = 0; i <= SEGMENTS; i++) {
             double angle = start + sweep * i / SEGMENTS;
-            if (blocked) t.setColorRGBA_F(0.55F, 0.04F, 0.03F, 0.6F * alpha);
+            // All red: nothing can be cast. Red past the fill: the cast can, but not what it is aimed to do
+            if (blocked || preview.disarmBeyond && (double) i / SEGMENTS > filled)
+                t.setColorRGBA_F(0.55F, 0.04F, 0.03F, 0.6F * alpha);
             else t.setColorRGBA_F(0, 0, 0, 0.35F * alpha);
             vertex(t, cx, cy, angle, ARC_RADIUS - 1);
             vertex(t, cx, cy, angle, ARC_RADIUS + ARC_THICKNESS + 1);
         }
         t.draw();
         if (blocked) return;
-        double filled = Math.min(1, preview.load());
         float pulse = preview.hurts() ? 0.6F + 0.4F * (float) Math.sin(time * Math.PI * 4) : 1;
         if (filled > 0) {
             int segments = Math.max(2, (int) Math.ceil(SEGMENTS * filled));

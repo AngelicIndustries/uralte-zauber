@@ -64,13 +64,25 @@ public final class EntityOutline {
 
     /** A broad magical rim that blocks in front of the creature hide. Call during {@code RenderWorldLastEvent}. */
     public static void magic(EntityLivingBase living, float partial, float strength, float time) {
+        magic(living, partial, strength, time, 1, 1, 1);
+    }
+
+    /** {@link #magic(EntityLivingBase, float, float, float)} in a colour of its own. */
+    public static void magic(EntityLivingBase living, float partial, float strength, float time, float red, float green,
+        float blue) {
         initialize();
         if (magicProgram == 0 || spreadProgram == 0
             || silhouetteProgram == 0
             || depthCopyFailed
             || !OpenGlHelper.isFramebufferEnabled()) return;
+        tint[0] = red;
+        tint[1] = green;
+        tint[2] = blue;
         draw(living, partial, true, magicProgram, strength, time);
     }
+
+    /** The colour of the magical rim being drawn. */
+    private static final float[] tint = { 1, 1, 1 };
 
     private static void draw(EntityLivingBase living, float partial, boolean occluded, int program, float strength,
         float time) {
@@ -170,6 +182,7 @@ public final class EntityOutline {
                 GL20.glUniform2f(GL20.glGetUniformLocation(program, "screenSize"), width, height);
                 GL20.glUniform1f(GL20.glGetUniformLocation(program, "time"), time);
                 GL20.glUniform1f(GL20.glGetUniformLocation(program, "entityDepth"), area.nearestDepth);
+                GL20.glUniform3f(GL20.glGetUniformLocation(program, "tint"), tint[0], tint[1], tint[2]);
             }
             quad(area, width, height);
             source.unbindFramebufferTexture();

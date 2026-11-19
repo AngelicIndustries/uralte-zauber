@@ -20,6 +20,8 @@ import net.minecraftforge.common.MinecraftForge;
 
 import org.fentanylsolutions.uraltezauber.client.input.ChannelControls;
 import org.fentanylsolutions.uraltezauber.common.magic.ChannelProfile;
+import org.fentanylsolutions.uraltezauber.common.magic.MagicStats;
+import org.fentanylsolutions.uraltezauber.common.magic.TelekinesisChannel;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 
@@ -38,6 +40,10 @@ public final class ChannelWorldOverlay {
     private static final int GROUND_SEARCH = 24;
     /** Projectiles collide with entities through a margin around their boxes, as thrown ones do. */
     private static final double ENTITY_MARGIN = 0.3;
+    /** The red of a target whose hold is too strong, for its outline and the marks where the cast would strike. */
+    private static final float[] TOO_STRONG = { 1, 0.18F, 0.12F }, WHITE = { 1, 1, 1 };
+    /** The colour the marks are drawn in this frame. */
+    private static float[] mark = WHITE;
 
     public static void init() {
         MinecraftForge.EVENT_BUS.register(INSTANCE);
@@ -57,6 +63,9 @@ public final class ChannelWorldOverlay {
         float time = SoftProjectileRenderPass.INSTANCE.animationSeconds();
 
         Strike strike = reach > 0 ? strike(player, reach, partial) : null;
+        // Telekinesis marks whom it would disarm: in red when their hold is too strong for the player
+        TelekinesisChannel.AimedDisarm disarm = profile instanceof TelekinesisChannel ? disarm(player, shape) : null;
+        mark = disarm != null && !disarm.within() ? TOO_STRONG : WHITE;
         int activeTexture = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
         GL11.glPushAttrib(
             GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT
@@ -101,8 +110,18 @@ public final class ChannelWorldOverlay {
             GL11.glPopAttrib();
             OpenGlHelper.setActiveTexture(activeTexture);
         }
-        if (strike != null && strike.entity instanceof EntityLivingBase living)
+        if (disarm != null) EntityOutline.magic(disarm.target(), partial, 1, time, mark[0], mark[1], mark[2]);
+        else if (strike != null && strike.entity instanceof EntityLivingBase living)
             EntityOutline.magic(living, partial, 1, time);
+    }
+
+    private static TelekinesisChannel.AimedDisarm disarm(EntityPlayer player, int[] shape) {
+        MagicStats stats = MagicStats.get(player);
+        org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition definition = org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager
+            .current()
+            .get(ChannelControls.spell());
+        if (stats == null || definition == null) return null;
+        return TelekinesisChannel.aimedDisarm(player, stats, shape, definition.getElement(), ChannelControls.wand());
     }
 
     private static final class Strike {
@@ -178,9 +197,9 @@ public final class ChannelWorldOverlay {
             double angle = spin + Math.PI * 2 * i / segments;
             float dash = radius > 0.3 ? 0.55F + 0.45F * (float) Math.cos(angle * 6 - spin * 3) : 1;
             double cos = Math.cos(angle), sin = Math.sin(angle);
-            t.setColorRGBA_F(1, 1, 1, alpha * dash);
+            t.setColorRGBA_F(mark[0], mark[1], mark[2], alpha * dash);
             t.addVertex(x + cos * radius, y, z + sin * radius);
-            t.setColorRGBA_F(1, 1, 1, 0);
+            t.setColorRGBA_F(mark[0], mark[1], mark[2], 0);
             t.addVertex(x + cos * (radius + width), y, z + sin * (radius + width));
         }
         t.draw();
@@ -189,9 +208,9 @@ public final class ChannelWorldOverlay {
             double angle = spin + Math.PI * 2 * i / segments;
             float dash = radius > 0.3 ? 0.55F + 0.45F * (float) Math.cos(angle * 6 - spin * 3) : 1;
             double cos = Math.cos(angle), sin = Math.sin(angle);
-            t.setColorRGBA_F(1, 1, 1, alpha * dash);
+            t.setColorRGBA_F(mark[0], mark[1], mark[2], alpha * dash);
             t.addVertex(x + cos * radius, y, z + sin * radius);
-            t.setColorRGBA_F(1, 1, 1, 0);
+            t.setColorRGBA_F(mark[0], mark[1], mark[2], 0);
             t.addVertex(x + cos * Math.max(0, radius - width), y, z + sin * Math.max(0, radius - width));
         }
         t.draw();
@@ -203,7 +222,7 @@ public final class ChannelWorldOverlay {
         double step = 0.25;
         for (double y = from; y < to; y += step * 2) {
             float alpha = 0.35F + 0.15F * (float) Math.sin(y * 4 - time * 5);
-            t.setColorRGBA_F(1, 1, 1, alpha);
+            t.setColorRGBA_F(mark[0], mark[1], mark[2], alpha);
             t.addVertex(x, y, z);
             t.addVertex(x, Math.min(to, y + step), z);
         }
@@ -221,13 +240,13 @@ public final class ChannelWorldOverlay {
         GL11.glDisable(GL11.GL_DEPTH_TEST);
         Tessellator t = Tessellator.instance;
         t.startDrawing(GL11.GL_TRIANGLE_FAN);
-        t.setColorRGBA_F(1, 1, 1, hit ? 0.9F : 0.55F);
+        t.setColorRGBA_F(mark[0], mark[1], mark[2], hit ? 0.9F : 0.55F);
         t.addVertex(0, 0, 0);
         int points = 8;
         for (int i = 0; i <= points * 2; i++) {
             double angle = Math.PI * 2 * i / (points * 2) + time * 0.6;
             double radius = i % 2 == 0 ? size : size * 0.3;
-            t.setColorRGBA_F(1, 1, 1, 0);
+            t.setColorRGBA_F(mark[0], mark[1], mark[2], 0);
             t.addVertex(Math.cos(angle) * radius, Math.sin(angle) * radius, 0);
         }
         t.draw();

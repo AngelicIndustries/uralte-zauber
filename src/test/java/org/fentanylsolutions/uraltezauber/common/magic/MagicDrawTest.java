@@ -179,4 +179,58 @@ public class MagicDrawTest {
         assertEquals(42, MagicMissileChannel.range(4), EPSILON);
         assertEquals(12, missile.cost(new int[] { 0, 4 }), EPSILON);
     }
+
+    @Test
+    public void thunderboltShovesHarderForMoreMana() {
+        ThunderboltChannel bolt = new ThunderboltChannel();
+        // Its old cost times 1.6 would be 16: held to a novice wand's 12
+        assertEquals(12, bolt.cost(bolt.weakest()), EPSILON);
+        assertEquals(12 * Math.exp(1 / 3.0), bolt.cost(new int[] { 1, 0 }), 1.0E-9);
+        assertEquals(1.0, ThunderboltChannel.knockback(4), EPSILON);
+        assertEquals(16, bolt.cost(new int[] { 0, 4 }), EPSILON);
+        assertEquals(
+            5,
+            bolt.modifiers(new int[] { 0, 4 })
+                .get(org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers.KNOCKBACK),
+            EPSILON);
+    }
+
+    @Test
+    public void freezeAndDartLastLongerForMoreMana() {
+        FreezeChannel freeze = new FreezeChannel();
+        DartChannel dart = new DartChannel();
+        assertEquals(8, freeze.cost(freeze.weakest()), EPSILON);
+        assertEquals(8, dart.cost(dart.weakest()), EPSILON);
+        // Dart hits a point harder than Freeze for the same mana
+        assertEquals(3, FreezeChannel.damage(0), EPSILON);
+        assertEquals(4, DartChannel.damage(0), EPSILON);
+        // 10 seconds and 5 more a step, up to 30, for 1 mana each
+        assertEquals(30, FreezeChannel.seconds(4), EPSILON);
+        assertEquals(12, freeze.cost(new int[] { 0, 4 }), EPSILON);
+        assertEquals(
+            3,
+            freeze.modifiers(new int[] { 0, 4 })
+                .get(org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers.DURATION),
+            EPSILON);
+        assertEquals(
+            2,
+            dart.modifiers(new int[] { 0, 2 })
+                .get(org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers.DURATION),
+            EPSILON);
+    }
+
+    @Test
+    public void telekinesisReachesFurtherAtRisingCost() {
+        TelekinesisChannel telekinesis = new TelekinesisChannel();
+        // 8 blocks for 8 mana; each step 4 blocks more for 1.5 times the last, to 32 blocks for 91
+        assertEquals(8, telekinesis.cost(telekinesis.weakest()), EPSILON);
+        assertEquals(12, telekinesis.cost(new int[] { 1 }), EPSILON);
+        assertEquals(7, TelekinesisChannel.reachSteps());
+        assertEquals(32, TelekinesisChannel.range(6), EPSILON);
+        assertEquals(8 * Math.pow(1.5, 6), telekinesis.cost(new int[] { 6 }), 1.0E-9);
+        // A full tank holds firm, an empty one at half
+        assertEquals(1, TelekinesisChannel.resolve(1, 0.5), EPSILON);
+        assertEquals(0.75, TelekinesisChannel.resolve(0.5, 0.5), EPSILON);
+        assertEquals(0.5, TelekinesisChannel.resolve(0, 0.5), EPSILON);
+    }
 }

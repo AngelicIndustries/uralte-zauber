@@ -14,6 +14,10 @@ public final class ChanneledSpells {
 
     static {
         PROFILES.put(SpellIds.MAGIC_MISSILE, new MagicMissileChannel());
+        PROFILES.put(SpellIds.THUNDERBOLT, new ThunderboltChannel());
+        PROFILES.put(SpellIds.FREEZE, new FreezeChannel());
+        PROFILES.put(SpellIds.DART, new DartChannel());
+        PROFILES.put(SpellIds.TELEKINESIS, new TelekinesisChannel());
         PROFILES.put(SpellIds.FIREBALL, new FireballChannel());
         PROFILES.put(SpellIds.FORCEFIELD, new ForcefieldChannel());
     }

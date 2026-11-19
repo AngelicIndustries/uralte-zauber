@@ -1317,6 +1317,18 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
+    public void handleMagicPresence(org.fentanylsolutions.uraltezauber.common.network.PacketMagicPresence message) {
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> {
+                Minecraft minecraft = Minecraft.getMinecraft();
+                if (minecraft.theWorld == null) return;
+                // Only others: a mage's own magic comes whole, in the stats packet
+                if (minecraft.theWorld.getEntityByID(message.getEntityId()) instanceof EntityLivingBase other
+                    && other != minecraft.thePlayer) message.apply(other);
+            });
+    }
+
+    @Override
     public void openMagicEditor() {
         Minecraft.getMinecraft()
             .func_152344_a(

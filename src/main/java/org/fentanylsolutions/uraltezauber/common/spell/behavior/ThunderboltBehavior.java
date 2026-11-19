@@ -42,9 +42,7 @@ public final class ThunderboltBehavior implements SpellBehavior {
         double range = context.getProfile()
             .scale(BuiltInSpellProperties.RANGE, BuiltInSpellModifiers.RANGE);
         double knockback = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.KNOCKBACK_STRENGTH);
+            .scale(BuiltInSpellProperties.KNOCKBACK_STRENGTH, BuiltInSpellModifiers.KNOCKBACK);
         if (damage > Float.MAX_VALUE || knockback > Float.MAX_VALUE
             || range <= 0
             || range > MAX_RANGE

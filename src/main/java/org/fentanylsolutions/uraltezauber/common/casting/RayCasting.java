@@ -55,6 +55,26 @@ public final class RayCasting {
             ignoreLivingEntities);
     }
 
+    /**
+     * The same ray as {@link #trace(EntityLivingBase, double, boolean, boolean, float, boolean)}, from where the caster
+     * looks now, on either side: for previews of what a cast would hit, never for the cast itself.
+     */
+    public static SpellRayTrace traceView(EntityLivingBase caster, double range, boolean hitLiquids,
+        boolean ignoreUncollidables, float aimAssist, boolean ignoreLivingEntities) {
+        Objects.requireNonNull(caster, "caster");
+        return trace(
+            caster.worldObj,
+            caster,
+            Vec3.createVectorHelper(caster.posX, caster.posY + caster.getEyeHeight(), caster.posZ),
+            caster.getLookVec()
+                .normalize(),
+            range,
+            hitLiquids,
+            ignoreUncollidables,
+            aimAssist,
+            ignoreLivingEntities);
+    }
+
     public static SpellRayTrace trace(SpellCastOrigin castOrigin, double range, boolean hitLiquids,
         boolean ignoreUncollidables, float aimAssist, boolean ignoreLivingEntities) {
         Objects.requireNonNull(castOrigin, "castOrigin");
