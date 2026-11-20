@@ -6,6 +6,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.ISound;
 import net.minecraft.client.audio.PositionedSound;
+import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiChat;
 import net.minecraft.client.gui.ScaledResolution;
@@ -70,6 +71,11 @@ public final class MagicHud extends Gui {
     private static final int BARS_X = 10;
     /** How long the bars take to fade out once they may, and how long they show when the reserve is full again. */
     private static final long BARS_FADE = 1000, FULL_AGAIN = 1500;
+    /** How quickly the bars fade in when they appear, in milliseconds. */
+    private static final long BARS_FADE_IN = 150;
+    /** The chime when the reserve is full again: three rising notes, a tick or two apart. */
+    private static final ResourceLocation CHIME = new ResourceLocation("note.pling");
+    private static final float[] CHIME_PITCHES = { 1, 1.26F, 1.5F };
     private static final long SLOW_DROP_FLASH = 600, BRUTAL_DROP_FLASH = 1200;
     /** Below these shares of stamina, the edge of the screen reddens, then the heart is heard. */
     private static final double RED_BELOW = 0.4, HEARTBEAT_BELOW = 0.25;
@@ -90,6 +96,9 @@ public final class MagicHud extends Gui {
     /** When a cast was last refused for too little reserve, which flashes the reserve bar. */
     private static long reserveFlashedAt = Long.MIN_VALUE / 2;
     private double seenReserve = -1, seenStamina = -1;
+    /** When the bars last began to show, and how visible they were last frame. */
+    private long barsShownAt;
+    private float lastBarsAlpha;
     /** Where the debug numbers were drawn this frame, for the fill menu. */
     private final java.util.List<Number> numbers = new java.util.ArrayList<>();
     private Menu menu;
@@ -301,10 +310,22 @@ public final class MagicHud extends Gui {
         if (linger < 0) return 1;
         boolean refused = CastCue.fading(reserveFlashedAt) > 0;
         if (holdsWand(minecraft) || fell || refused) barsUntil = now + (long) (linger * 1000);
-        // A moment's sight of the full reserve: the mage knows they are ready
-        else if (fullAgain) barsUntil = Math.max(barsUntil, now + FULL_AGAIN);
+        // A moment's sight of the full reserve, and a chime: the mage knows they are ready
+        else if (fullAgain) {
+            barsUntil = Math.max(barsUntil, now + FULL_AGAIN);
+            chime(minecraft);
+        }
         long past = now - barsUntil;
-        return past <= 0 ? 1 : Math.max(0, 1 - (float) past / BARS_FADE);
+        float alpha = past <= 0 ? 1 : Math.max(0, 1 - (float) past / BARS_FADE);
+        // Appearing, they fade in quickly rather than snap
+        if (lastBarsAlpha <= 0.01F && alpha > 0.01F) barsShownAt = now;
+        lastBarsAlpha = alpha;
+        return alpha * Math.min(1, (float) (now - barsShownAt) / BARS_FADE_IN);
+    }
+
+    private static void chime(Minecraft minecraft) {
+        for (int note = 0; note < CHIME_PITCHES.length; note++) minecraft.getSoundHandler()
+            .playDelayedSound(PositionedSoundRecord.func_147674_a(CHIME, CHIME_PITCHES[note]), note * 2);
     }
 
     /** Flashes the reserve bar, showing it even if hidden: a cast was refused, the reserve too low to pay. */

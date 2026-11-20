@@ -93,6 +93,9 @@ public final class ChannelWorldOverlay {
         EntityPlayer player = minecraft.thePlayer;
         ChannelProfile profile = ChannelControls.profile();
         if (player == null || profile == null || minecraft.theWorld == null) return;
+        // A spell beyond the mage's outflux would strike nowhere
+        if (!org.fentanylsolutions.uraltezauber.common.magic.ChanneledSpells.canForm(player, ChannelControls.spell()))
+            return;
         int[] shape = ChannelControls.shape();
         double reach = profile.reach(shape), area = profile.area(shape);
         if (reach <= 0 && area <= 0) return;
