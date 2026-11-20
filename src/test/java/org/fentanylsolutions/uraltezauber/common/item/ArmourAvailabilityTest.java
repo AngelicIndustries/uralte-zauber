@@ -55,8 +55,11 @@ public class ArmourAvailabilityTest {
             names.load(stream);
         }
         assertEquals(36, saved.size());
-        for (Field field : saved.keySet())
-            assertNotNull(names.getProperty("uraltezauber.config.armour." + field.getName()));
+        // GTNHLib looks a field's name up in lower case
+        for (Field field : saved.keySet()) assertNotNull(
+            names.getProperty(
+                "uraltezauber.config.armour." + field.getName()
+                    .toLowerCase(java.util.Locale.ROOT)));
         for (WizardArmourClass type : WizardArmourClass.values()) {
             Field master = ArmourConfig.class.getField(type.getId() + "Enabled");
             master.setBoolean(null, false);

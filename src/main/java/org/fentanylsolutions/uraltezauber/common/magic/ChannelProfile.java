@@ -3,6 +3,8 @@ package org.fentanylsolutions.uraltezauber.common.magic;
 import java.util.Arrays;
 
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.item.Item;
+import net.minecraft.potion.Potion;
 import net.minecraft.util.StatCollector;
 
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
@@ -111,6 +113,11 @@ public abstract class ChannelProfile {
         return 0;
     }
 
+    /** Mana a sustained shape costs each second it stands; nothing for a spell that is cast and done. */
+    public double upkeep(int[] steps) {
+        return 0;
+    }
+
     /** Whether the spell stays up and is paid for while it lasts, so that a tap lets it go. */
     public boolean sustained() {
         return false;
@@ -168,8 +175,28 @@ public abstract class ChannelProfile {
             return Math.max(0, Math.min(steps() - 1, defaultStep.getAsInt()));
         }
 
+        /** Names the stat's label and its icon. */
+        public String key() {
+            return key;
+        }
+
         /** The step's value as the player reads it, such as "15" for damage. */
         public abstract String value(int step);
+
+        /** The status this stat is how long of, whose own icon then shows it; null for any other stat. */
+        public Potion status() {
+            return null;
+        }
+
+        /** An item whose icon shows the step, such as the pickaxe of a tool level; null for a stat with its own. */
+        public Item item(int step) {
+            return null;
+        }
+
+        /** The step's value alone, with its unit, such as "30s", for beside the stat's icon. */
+        public String brief(int step) {
+            return StatCollector.translateToLocalFormatted("uraltezauber.channel." + key + ".short", value(step));
+        }
 
         /** "Damage: 15", localised. */
         public String describe(int step) {
@@ -186,7 +213,8 @@ public abstract class ChannelProfile {
         SURGE
     }
 
-    static String number(double value) {
+    /** A value as the player reads it: whole, or to a tenth. */
+    public static String number(double value) {
         return value == Math.rint(value) ? Integer.toString((int) value)
             : String.format(java.util.Locale.ROOT, "%.1f", value);
     }

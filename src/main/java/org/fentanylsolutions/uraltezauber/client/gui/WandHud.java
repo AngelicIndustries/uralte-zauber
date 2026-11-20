@@ -18,8 +18,10 @@ import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.client.audio.WandChargeEffects;
+import org.fentanylsolutions.uraltezauber.client.render.SpellColours;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
+import org.fentanylsolutions.uraltezauber.common.magic.MagicElement;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellTranslations;
@@ -41,6 +43,8 @@ public final class WandHud extends Gui {
     private static final ResourceLocation DEFAULT_SKIN = new ResourceLocation(
         UralteZauber.MODID,
         "textures/gui/spell_hud/default.png");
+    /** The symbol after the selected spell's name, and the room it takes from the name. */
+    private static final int SYMBOL_SIZE = 9, SYMBOL_ROOM = SYMBOL_SIZE + 3;
     private static final ResourceLocation UNKNOWN_SPELL_ICON = new ResourceLocation(
         UralteZauber.MODID,
         "textures/spells/none.png");
@@ -266,10 +270,29 @@ public final class WandHud extends Gui {
 
         ResourceLocation previousSpell = adjacentSpell(spells, selectedSlot, -1);
         ResourceLocation nextSpell = adjacentSpell(spells, selectedSlot, 1);
-        String previousName = formattedSpellName(player, previousSpell, false);
-        String selectedName = formattedSpellName(player, selectedSpell, cooldown > 0);
-        String nextName = formattedSpellName(player, nextSpell, false);
-        renderSpellNames(minecraft.fontRenderer, x, y, previousName, selectedName, nextName, partialTicks);
+        String previousName = formattedSpellName(player, previousSpell, !canForm(player, previousSpell));
+        String selectedName = formattedSpellName(
+            player,
+            selectedSpell,
+            cooldown > 0 || !canForm(player, selectedSpell));
+        String nextName = formattedSpellName(player, nextSpell, !canForm(player, nextSpell));
+        SpellDefinition selected = SpellDataManager.current()
+            .get(selectedSpell);
+        MagicElement element = selected != null && isDiscovered(player, selectedSpell)
+            ? MagicElement.of(selected.getElement())
+            : null;
+        renderSpellNames(
+            minecraft.fontRenderer,
+            x,
+            y,
+            previousName,
+            selectedName,
+            nextName,
+            SpellColours.rgb(previousSpell),
+            SpellColours.rgb(selectedSpell),
+            SpellColours.rgb(nextSpell),
+            element,
+            partialTicks);
     }
 
     private void renderBackground(Minecraft minecraft, EntityPlayer player, ItemStack stack,
@@ -280,6 +303,8 @@ public final class WandHud extends Gui {
 
         minecraft.getTextureManager()
             .bindTexture(spellIcon);
+        // A spell beyond the mage's outflux is greyed, as one still cooling down
+        if (!canForm(player, selectedSpell)) GL11.glColor4f(0.4F, 0.4F, 0.4F, 1);
         drawTexturedQuad(
             x + SPELL_ICON_INSET_X,
             y + HEIGHT - SPELL_ICON_INSET_Y - SPELL_ICON_SIZE,
@@ -291,13 +316,16 @@ public final class WandHud extends Gui {
             SPELL_ICON_SIZE,
             SPELL_ICON_SIZE,
             SPELL_ICON_SIZE);
-
+        GL11.glColor4f(1, 1, 1, 1);
         minecraft.getTextureManager()
             .bindTexture(DEFAULT_SKIN);
-        int textureU = player.capabilities.isCreativeMode ? WIDTH : 0;
+        // A spell of the new magic has no cooldown to show, nor has creative mode: the frame without the chain
+        boolean noCooldown = player.capabilities.isCreativeMode
+            || org.fentanylsolutions.uraltezauber.common.magic.ChanneledSpells.isChanneled(selectedSpell);
+        int textureU = noCooldown ? WIDTH : 0;
         drawTexturedModalRect(x, y, textureU, 0, WIDTH, HEIGHT);
 
-        if (player.capabilities.isCreativeMode) {
+        if (noCooldown) {
             return;
         }
         int maximumCooldown = WandData.getMaximumCooldown(stack, slotCount, selectedSlot);
@@ -315,8 +343,11 @@ public final class WandHud extends Gui {
         }
     }
 
+    /**
+     * The names in their spells' colours, and after the selected one, its element's symbol in the element's colour.
+     */
     private void renderSpellNames(FontRenderer font, int x, int y, String previousName, String selectedName,
-        String nextName, float partialTicks) {
+        String nextName, int previousRgb, int selectedRgb, int nextRgb, MagicElement element, float partialTicks) {
         int selectedX = x + TEXT_INSET_X;
         int selectedY = y + HEIGHT - TEXT_INSET_Y - font.FONT_HEIGHT / 2 - 1;
         int maximumWidth = WIDTH - TEXT_INSET_X;
@@ -328,16 +359,22 @@ public final class WandHud extends Gui {
                 selectedX - SPELL_CASCADE_X,
                 selectedY - SPELL_CASCADE_Y - 1,
                 ADJACENT_NAME_SCALE,
-                ADJACENT_NAME_COLOR,
+                ADJACENT_NAME_COLOR & 0xFF000000 | previousRgb,
                 maximumWidth + SPELL_CASCADE_X);
-            drawScaledString(font, selectedName, selectedX, selectedY, 1, 0xFFFFFFFF, maximumWidth);
+            int room = element == null ? maximumWidth : maximumWidth - SYMBOL_ROOM;
+            drawScaledString(font, selectedName, selectedX, selectedY, 1, 0xFF000000 | selectedRgb, room);
+            if (element != null) {
+                int width = font.getStringWidth(selectedName);
+                float drawn = width <= 0 ? 0 : width * Math.min(1, (float) room / width);
+                ElementSymbols.draw(element, selectedX + drawn + 3, selectedY - 1, SYMBOL_SIZE);
+            }
             drawScaledString(
                 font,
                 nextName,
                 selectedX + SPELL_CASCADE_X,
                 selectedY + SPELL_CASCADE_Y,
                 ADJACENT_NAME_SCALE,
-                ADJACENT_NAME_COLOR,
+                ADJACENT_NAME_COLOR & 0xFF000000 | nextRgb,
                 maximumWidth - SPELL_CASCADE_X);
             return;
         }
@@ -358,11 +395,32 @@ public final class WandHud extends Gui {
         int nextColor = translucentWhite(0.3F + 0.7F * progress);
 
         if (reverse) {
-            drawScaledString(font, selectedName, previousX, previousY, previousScale, previousColor, maximumWidth);
-            drawScaledString(font, nextName, nextX, nextY, nextScale, nextColor, maximumWidth);
+            drawScaledString(
+                font,
+                selectedName,
+                previousX,
+                previousY,
+                previousScale,
+                previousColor & 0xFF000000 | selectedRgb,
+                maximumWidth);
+            drawScaledString(font, nextName, nextX, nextY, nextScale, nextColor & 0xFF000000 | nextRgb, maximumWidth);
         } else {
-            drawScaledString(font, previousName, previousX, previousY, previousScale, previousColor, maximumWidth);
-            drawScaledString(font, selectedName, nextX, nextY, nextScale, nextColor, maximumWidth);
+            drawScaledString(
+                font,
+                previousName,
+                previousX,
+                previousY,
+                previousScale,
+                previousColor & 0xFF000000 | previousRgb,
+                maximumWidth);
+            drawScaledString(
+                font,
+                selectedName,
+                nextX,
+                nextY,
+                nextScale,
+                nextColor & 0xFF000000 | selectedRgb,
+                maximumWidth);
         }
     }
 
@@ -414,11 +472,15 @@ public final class WandHud extends Gui {
         if (!isDiscovered(player, spell)) {
             return "\u00A79" + SpellGlyphData.getClientName(spell);
         }
-        SpellDefinition definition = SpellDataManager.current()
-            .get(spell);
-        String formatting = coolingDown ? "\u00A78"
-            : definition == null ? "\u00A77" : SpellTranslations.elementFormatting(definition.getElement());
-        return formatting + SpellTranslations.displayName(spell);
+        // Otherwise drawn in the spell's own colour
+        if (coolingDown) return "\u00A78" + SpellTranslations.displayName(spell);
+        return SpellDataManager.current()
+            .get(spell) == null ? "\u00A77" + SpellTranslations.displayName(spell)
+                : SpellTranslations.displayName(spell);
+    }
+
+    private static boolean canForm(EntityPlayer player, ResourceLocation spell) {
+        return spell == null || org.fentanylsolutions.uraltezauber.common.magic.ChanneledSpells.canForm(player, spell);
     }
 
     private static ResourceLocation spellIcon(ResourceLocation spell) {

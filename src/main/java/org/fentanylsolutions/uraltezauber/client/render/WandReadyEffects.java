@@ -136,7 +136,7 @@ public final class WandReadyEffects {
             return;
         }
         SpellDefinition readySpell = spellState.spell;
-        Palette palette = ReadySpellParticles.palette(readySpell.getElement());
+        Palette palette = SpellColours.palette(readySpell.getId());
         Profile profile = WandHelixTuning.shared();
         double time = Minecraft.getSystemTime() / 1000.0;
         renderCrystalAura(
@@ -157,7 +157,7 @@ public final class WandReadyEffects {
         renderCrystalAura(
             minecraft,
             effect.spell,
-            ReadySpellParticles.palette(effect.spell.getElement()),
+            SpellColours.palette(effect.spell.getId()),
             profile,
             effect.visual,
             crystalMask,
@@ -1333,6 +1333,8 @@ public final class WandReadyEffects {
             .get(spellId);
         if (definition != null && SpellCastSource.WAND.isEnabledFor(definition)
             && org.fentanylsolutions.uraltezauber.common.magic.ChanneledSpells.isChanneled(spellId)) {
+            // A spell beyond the mage's outflux is not ready, however long they wait
+            if (!org.fentanylsolutions.uraltezauber.common.magic.ChanneledSpells.canForm(player, spellId)) return null;
             return new ReadySpellState(definition, channeledReadiness(player, stack, slotCount, selectedSlot, spellId));
         }
         if (definition == null || !SpellCastSource.WAND.isEnabledFor(definition)

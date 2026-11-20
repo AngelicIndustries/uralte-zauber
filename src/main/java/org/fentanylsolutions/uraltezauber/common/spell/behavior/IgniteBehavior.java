@@ -34,7 +34,10 @@ public final class IgniteBehavior extends RaySpellBehavior {
         if (!living.isImmuneToFire()) {
             int duration = context.getProfile()
                 .scale(BuiltInSpellProperties.BURN_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
-            living.setFire(duration);
+            // A target at home in Eldorn burns for less, one estranged from it for longer
+            double affinity = org.fentanylsolutions.uraltezauber.common.magic.MobMagic
+                .affinity(living, org.fentanylsolutions.uraltezauber.common.magic.MagicElement.ELDORN);
+            if (duration > 0) living.setFire(Math.max(1, (int) Math.floor(duration / affinity)));
         }
         return true;
     }

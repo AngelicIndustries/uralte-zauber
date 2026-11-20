@@ -457,6 +457,7 @@ public class ClientProxy extends CommonProxy {
         WandCastingDiagnostics.init();
         WandCrystalMaskTexture.init();
         FrostSkinTextureCache.init();
+        org.fentanylsolutions.uraltezauber.client.render.SpellColours.init();
         LightningWandTipCad.init();
         SpectralItemEffects.init();
         WandHelixPreview.init();
@@ -1340,6 +1341,12 @@ public class ClientProxy extends CommonProxy {
     public void handleRiftCores() {
         if (Loader.isModLoaded("dimdoors")) Minecraft.getMinecraft()
             .func_152344_a(DimDoorsRiftCores::highlight);
+    }
+
+    @Override
+    public void handleCastCue(org.fentanylsolutions.uraltezauber.common.network.PacketCastCue.Cue cue) {
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> org.fentanylsolutions.uraltezauber.client.gui.CastCue.show(cue));
     }
 
     @Override

@@ -98,7 +98,7 @@ public class RenderUnlitCutoutProjectileTest {
     public void fireAndMissileArtworkIsByteIdentical() throws Exception {
         assertEquals("6656c9827018d87064c519d1b9b4716567f281f725156c9c7aeca3c2cd248207", checksum("magic_fireball"));
         assertEquals("00b13da1b67dea812845efbe3b7c688099554f933f94906206c39921709ab6ac", checksum("firebolt"));
-        assertEquals("c55a527bb72c45fe17c00664aea5a499a9d2d3331f8c7af47a991b9ccbe6b599", checksum("magic_missile"));
+        assertEquals("12e5923545f05ddff2c301c8c7b4ccc6edc7d22fbbde8c9ad39c8b8bd8b258cf", checksum("magic_missile"));
     }
 
     private String checksum(String name) throws Exception {

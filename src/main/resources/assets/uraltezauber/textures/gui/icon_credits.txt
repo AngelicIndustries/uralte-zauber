@@ -1,0 +1,24 @@
+Uralte Zauber HUD icons: icons from game-icons.net, licensed under CC BY 3.0
+(https://creativecommons.org/licenses/by/3.0/). Changes: recoloured, and given a dark halo.
+
+Stat icons (channel_stats.png)
+  damage        "Broadsword" by Lorc        https://game-icons.net/1x1/lorc/broadsword.html
+  reach         "Bullseye" by Skoll         https://game-icons.net/1x1/skoll/bullseye.html
+  radius        original drawing
+  knockback     "Punch blast" by Lorc       https://game-icons.net/1x1/lorc/punch-blast.html
+  duration      "Hourglass" by Lorc         https://game-icons.net/1x1/lorc/hourglass.html
+  burn          "Burning dot" by Lorc       https://game-icons.net/1x1/lorc/burning-dot.html
+  root          "Wolf trap" by Lorc         https://game-icons.net/1x1/lorc/wolf-trap.html
+  area          "Cubes" by Lorc             https://game-icons.net/1x1/lorc/cubes.html
+  strength      "Sprint" by Lorc            https://game-icons.net/1x1/lorc/sprint.html
+  lifetime      "Player time" by Delapouite https://game-icons.net/1x1/delapouite/player-time.html
+  healing       "Heart plus" by Zeromancer  https://game-icons.net/1x1/zeromancer/heart-plus.html
+  zombies       "Minions" by Lorc           https://game-icons.net/1x1/lorc/minions.html
+
+Element symbols (element_symbols.png)
+  eldorn        "Lightning flame" by Delapouite  https://game-icons.net/1x1/delapouite/lightning-flame.html
+  wald          "Sprout" by Lorc                 https://game-icons.net/1x1/lorc/sprout.html
+  quell         "Snowflake 2" by Lorc, inside two rings  https://game-icons.net/1x1/lorc/snowflake-2.html
+  raum          "Vortex" by Lorc                 https://game-icons.net/1x1/lorc/vortex.html
+  lys           "Polar star" by Delapouite       https://game-icons.net/1x1/delapouite/polar-star.html
+  nebel         "Moon" by Lorc                   https://game-icons.net/1x1/lorc/moon.html

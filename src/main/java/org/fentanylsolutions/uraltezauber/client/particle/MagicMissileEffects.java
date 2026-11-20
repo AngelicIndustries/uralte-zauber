@@ -9,7 +9,9 @@ import net.minecraft.util.Vec3;
 import net.minecraftforge.client.event.TextureStitchEvent;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.client.render.SpellColours;
 import org.fentanylsolutions.uraltezauber.common.entity.EntityMagicMissile;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
@@ -64,20 +66,26 @@ public final class MagicMissileEffects {
         double x = missile.posX;
         double y = missile.posY;
         double z = missile.posZ;
-        float fadeRed = 1;
-        float fadeGreen = 1;
-        float fadeBlue = 0.65f;
         if (impact.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK && impact.hitVec != null) {
             Vec3 hit = impact.hitVec;
             x = hit.xCoord + net.minecraft.util.Facing.offsetsXForSide[impact.sideHit] * 0.15;
             y = hit.yCoord + net.minecraft.util.Facing.offsetsYForSide[impact.sideHit] * 0.15;
             z = hit.zCoord + net.minecraft.util.Facing.offsetsZForSide[impact.sideHit] * 0.15;
-            fadeRed = 0.85f;
-            fadeGreen = 0.5f;
-            fadeBlue = 0.8f;
         }
-        Minecraft.getMinecraft().effectRenderer
-            .addEffect(EntityMagicFlashFX.unlit(missile.worldObj, x, y, z, 1, 1, 0.65f, fadeRed, fadeGreen, fadeBlue));
+        // The flash goes from the spell's glow to its colour
+        ReadySpellParticles.Palette palette = SpellColours.palette(SpellIds.MAGIC_MISSILE);
+        Minecraft.getMinecraft().effectRenderer.addEffect(
+            EntityMagicFlashFX.unlit(
+                missile.worldObj,
+                x,
+                y,
+                z,
+                palette.fadeRed(),
+                palette.fadeGreen(),
+                palette.fadeBlue(),
+                palette.red(),
+                palette.green(),
+                palette.blue()));
     }
 
     private static void spawnSparkle(EntityMagicMissile missile, double x, double y, double z) {
@@ -85,6 +93,8 @@ public final class MagicMissileEffects {
         double particleX = x + (random.nextDouble() * 2 - 1) * SPARKLE_SPREAD;
         double particleY = y + (random.nextDouble() * 2 - 1) * SPARKLE_SPREAD;
         double particleZ = z + (random.nextDouble() * 2 - 1) * SPARKLE_SPREAD;
+        // Each sparkle fades from the spell's glow to its colour
+        ReadySpellParticles.Palette palette = SpellColours.palette(SpellIds.MAGIC_MISSILE);
         Minecraft.getMinecraft().effectRenderer.addEffect(
             new EntityMagicSparkleFX(
                 missile.worldObj,
@@ -95,7 +105,13 @@ public final class MagicMissileEffects {
                 particleY - y,
                 particleZ - z,
                 20 + random.nextInt(10),
-                SPARKLE_ICONS));
+                SPARKLE_ICONS,
+                palette.fadeRed(),
+                palette.fadeGreen(),
+                palette.fadeBlue(),
+                palette.red(),
+                palette.green(),
+                palette.blue()));
     }
 
     static IIcon[] sparkleIcons() {

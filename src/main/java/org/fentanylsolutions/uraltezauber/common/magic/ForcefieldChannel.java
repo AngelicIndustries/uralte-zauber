@@ -42,6 +42,11 @@ public final class ForcefieldChannel extends ChannelProfile {
     }
 
     /** Mana a field of this radius costs each second it stays up. */
+    @Override
+    public double upkeep(int[] steps) {
+        return upkeep(radius(clamp(steps)[0]));
+    }
+
     public static double upkeep(double radius) {
         return MagicConfig.forcefield.upkeepPerRadiusSquared * radius * radius * MagicKnobsConfig.spellCost;
     }

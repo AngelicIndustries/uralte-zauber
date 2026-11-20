@@ -207,6 +207,9 @@ public final class MagicGameTests {
         t.sequence()
             .waitTicks(2)
             .then(() -> {
+                // Whole, though the sun may have set it alight
+                zombie.extinguish();
+                zombie.setHealth(zombie.getMaxHealth());
                 // The cast paid its 8; a zombie needs 10, within a new player's outflux of 10
                 boolean disarms = TelekinesisChannel
                     .casting(mage.entity(), SpellElement.SORCERY, 8, () -> TelekinesisChannel.payToDisarm(zombie));
@@ -223,6 +226,26 @@ public final class MagicGameTests {
                 t.check(!beyond, "a stronger mage holds on");
                 t.checkNear(100 - 2, stats.getReserve(), "and nothing more is drawn");
                 t.check(TelekinesisChannel.payToDisarm(zombie), "outside a channelled cast, disarming is as it was");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "A spell forms only once the mage's outflux reaches its weakest shape")
+    public static void aSpellFormsOnceOutfluxReachesItsWeakestShape(TestContext t) {
+        TestPlayer mage = mage(t, "Novice", 0, 0, SpellIds.THUNDERBOLT, ModItems.NOVICE_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .then(() -> {
+                stats.setOutflux(10);
+                t.check(
+                    !ChanneledSpells.canForm(mage.entity(), SpellIds.THUNDERBOLT),
+                    "Thunderbolt's weakest shape, 12 mana, is past an outflux of 10");
+                t.check(
+                    ChanneledSpells.canForm(mage.entity(), SpellIds.MAGIC_MISSILE),
+                    "Magic Missile's 8 is within it");
+                t.check(ChanneledSpells.canForm(mage.entity(), SpellIds.HEAL_ALLY), "a spell of wand mana always can");
+                stats.setOutflux(12);
+                t.check(ChanneledSpells.canForm(mage.entity(), SpellIds.THUNDERBOLT), "an outflux of 12 forms it");
             })
             .succeed();
     }
@@ -297,6 +320,52 @@ public final class MagicGameTests {
                     "angerLevel",
                     "field_70837_d");
                 t.check(anger > 0, "and it is angry");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "A new player heals from their reserve: 4 health for 8 mana at the sweet spot")
+    public static void aNewPlayerHeals(TestContext t) {
+        TestPlayer mage = mage(t, "Healer", 0, 0, SpellIds.HEAL, ModItems.NOVICE_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                mage.health(10);
+                tap(t, mage);
+                t.checkNear(100 - 8, stats.getReserve(), "a Heal draws 8 mana");
+                t.checkNear(14, mage.health(), "and heals 4");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Ignite burns a target at home in Eldorn for less: half as long at Eldorn 2")
+    public static void igniteBurnsTheEldornAffineLess(TestContext t) {
+        TestPlayer mage = mage(t, "Igniter", 0, 0, SpellIds.IGNITE, ModItems.NOVICE_WAND);
+        net.minecraft.entity.monster.EntityZombie plain = new net.minecraft.entity.monster.EntityZombie(t.world()),
+            affine = new net.minecraft.entity.monster.EntityZombie(t.world());
+        plain.setPosition(t.x(4), t.y(0), t.z(0));
+        affine.setPosition(t.x(-4), t.y(0), t.z(0));
+        t.world()
+            .spawnEntityInWorld(plain);
+        t.world()
+            .spawnEntityInWorld(affine);
+        t.cleanup(plain::setDead);
+        t.cleanup(affine::setDead);
+        org.fentanylsolutions.uraltezauber.common.magic.MobMagic.setAffinity(affine, MagicElement.ELDORN, 2);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                mage.lookAt(plain);
+                tap(t, mage);
+                mage.lookAt(affine);
+                tap(t, mage);
+                int plainFire = cpw.mods.fml.relauncher.ReflectionHelper
+                    .getPrivateValue(net.minecraft.entity.Entity.class, plain, "fire", "field_70151_c");
+                int affineFire = cpw.mods.fml.relauncher.ReflectionHelper
+                    .getPrivateValue(net.minecraft.entity.Entity.class, affine, "fire", "field_70151_c");
+                t.check(plainFire == 200, "10 seconds of fire, has " + plainFire);
+                t.check(affineFire == 100, "5 seconds at Eldorn 2, has " + affineFire);
             })
             .succeed();
     }

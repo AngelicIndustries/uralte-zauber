@@ -11,6 +11,7 @@ import net.minecraft.client.gui.GuiChat;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.client.event.GuiScreenEvent;
@@ -19,7 +20,11 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent.ElementType;
 import net.minecraftforge.common.MinecraftForge;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
+import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
+import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicStats;
+import org.fentanylsolutions.uraltezauber.config.ClientConfig;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
@@ -28,8 +33,9 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 
 /**
- * The reserve and stamina bars, each with its icon, and the composure brains above the hunger row (above
- * Luxbound's, when it is there). While a channelled spell is shown, the bars pulse over what casting it would take.
+ * The reserve and stamina bars, each with its icon, above the hunger row (above Luxbound's, when it is there), which
+ * fade away a while after the wand is put away; and composure as a brain above the experience level, emptying from the
+ * top like a glass. While a channelled spell is shown, the bars pulse over what casting it would take.
  * With the debug overlay on, each shows its numbers, which a right click with chat open offers to fill. And the
  * strain a tiring body is felt as: a red edge to the screen that flashes with every beat, partly staying once the
  * player is badly tired, and a heartbeat heard as stamina runs out.
@@ -48,11 +54,22 @@ public final class MagicHud extends Gui {
     private static final ResourceLocation ICONS = new ResourceLocation(
         UralteZauber.MODID,
         "textures/gui/magic_icons.png");
-    private static final int ICON_SPACING = 8, BAR_WIDTH = 90, BAR_HEIGHT = 5, ROW_GAP = 1, ROW_HEIGHT = 9,
-        ICON_SIZE = 9;
-    private static final int RESERVE_U = 0, STAMINA_U = 90, UNDERLAY_V = 9, OVERLAY_V = 14;
-    private static final int BRAINS = 10, BRAIN_SIZE = 9, BRAIN_BACKGROUND_U = 0, BRAIN_V = 28, BRAIN_STATE_U = 36,
-        BRAIN_STATES = 8;
+    /**
+     * The bars as drawn, ending where the hunger row ends; the texture's are longer, and lend their right ends to
+     * these.
+     */
+    private static final int BAR_WIDTH = 81, BAR_TEXTURE_WIDTH = 90, BAR_END = 3, BAR_HEIGHT = 5, ROW_GAP = 1,
+        ROW_HEIGHT = 9, ICON_SIZE = 9;
+    private static final int RESERVE_U = 0, STAMINA_U = BAR_TEXTURE_WIDTH, UNDERLAY_V = 9, OVERLAY_V = 14;
+    private static final ResourceLocation BRAIN = new ResourceLocation(
+        UralteZauber.MODID,
+        "textures/gui/composure_brain.png");
+    /** The brain's icon, and the rows of it that are brain: what composure fills, from the bottom. */
+    private static final int BRAIN_ICON = 16, BRAIN_TOP = 2, BRAIN_BOTTOM = 14;
+    /** How far right of the screen's centre the bars start, clear of the brain above the level number. */
+    private static final int BARS_X = 10;
+    /** How long the bars take to fade out once they may, and how long they show when the reserve is full again. */
+    private static final long BARS_FADE = 1000, FULL_AGAIN = 1500;
     private static final long SLOW_DROP_FLASH = 600, BRUTAL_DROP_FLASH = 1200;
     /** Below these shares of stamina, the edge of the screen reddens, then the heart is heard. */
     private static final double RED_BELOW = 0.4, HEARTBEAT_BELOW = 0.25;
@@ -68,6 +85,11 @@ public final class MagicHud extends Gui {
     private int beatCountdown, outCountdown, pulse;
     private float pulsePeak;
     private double lastStamina = -1;
+    /** Until when the bars stay, and the reserve and stamina last seen, whose falling brings them back. */
+    private long barsUntil;
+    /** When a cast was last refused for too little reserve, which flashes the reserve bar. */
+    private static long reserveFlashedAt = Long.MIN_VALUE / 2;
+    private double seenReserve = -1, seenStamina = -1;
     /** Where the debug numbers were drawn this frame, for the fill menu. */
     private final java.util.List<Number> numbers = new java.util.ArrayList<>();
     private Menu menu;
@@ -150,11 +172,13 @@ public final class MagicHud extends Gui {
             || !minecraft.playerController.shouldDrawHUD()) return;
         MagicStats stats = MagicStats.get(minecraft.thePlayer);
         if (stats == null) return;
-        int x = event.resolution.getScaledWidth() / 2 + 91 - BAR_WIDTH;
-        int brainsY = event.resolution.getScaledHeight() - 49;
-        if (minecraft.thePlayer.isInsideOfMaterial(Material.water)) brainsY -= 10;
-        if (Luxbound.PRESENT) brainsY -= 2 * (BAR_HEIGHT + ROW_GAP) + BRAIN_SIZE + ROW_GAP;
-        int staminaRow = brainsY - ROW_HEIGHT - ROW_GAP, reserveRow = staminaRow - ROW_HEIGHT - ROW_GAP;
+        int centre = event.resolution.getScaledWidth() / 2, height = event.resolution.getScaledHeight();
+        int x = centre + BARS_X;
+        int staminaRow = height - 49;
+        if (minecraft.thePlayer.isInsideOfMaterial(Material.water)) staminaRow -= 10;
+        if (Luxbound.PRESENT) staminaRow -= 2 * (BAR_HEIGHT + ROW_GAP) + ROW_GAP;
+        int reserveRow = staminaRow - ROW_HEIGHT - ROW_GAP;
+        float barsAlpha = barsAlpha(minecraft, stats);
         int barInset = (ROW_HEIGHT - BAR_HEIGHT) / 2;
         ChannelPreview preview = ChannelPreview.current();
         float pulse = 0.4F + 0.35F
@@ -163,41 +187,67 @@ public final class MagicHud extends Gui {
         GL11.glColor4f(1, 1, 1, 1);
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        updateComposureFlash(stats.getComposure(), stats.getMaxComposure());
+        int brainX = centre - BRAIN_ICON / 2, brainY = height - 36 - BRAIN_BOTTOM;
+        drawBrain(minecraft, brainX, brainY, stats.getComposure(), stats.getMaxComposure());
         minecraft.getTextureManager()
             .bindTexture(BARS);
-        updateComposureFlash(stats.getComposure(), stats.getMaxComposure());
-        drawBrains(minecraft, x, brainsY, stats.getComposure(), stats.getMaxComposure());
-        // What the cast needs, even past the reserve: then the whole bar flashes red, and the cast does not go off
-        double reserveAfter = preview == null ? stats.getReserve() : stats.getReserve() - preview.draw.need();
-        drawBar(
-            x,
-            reserveRow + barInset,
-            RESERVE_U,
-            stats.getReserve(),
-            reserveAfter,
-            stats.getCapacity(),
-            pulse,
-            reserveAfter < 0);
-        double staminaAfter = preview == null ? stats.getStamina() : stats.getStamina() - preview.stamina;
-        drawBar(
-            x,
-            staminaRow + barInset,
-            STAMINA_U,
-            stats.getStamina(),
-            staminaAfter,
-            stats.getMaxStamina(),
-            pulse,
-            staminaAfter < 0);
-        GL11.glColor4f(1, 1, 1, 1);
-        minecraft.getTextureManager()
-            .bindTexture(ICONS);
-        func_146110_a(x + BAR_WIDTH + 1, reserveRow, 0, 0, ICON_SIZE, ICON_SIZE, 32, 16);
-        func_146110_a(x + BAR_WIDTH + 1, staminaRow, ICON_SIZE, 0, ICON_SIZE, ICON_SIZE, 32, 16);
+        if (barsAlpha > 0.01F) {
+            // What the cast needs, even past the reserve: then the whole bar flashes red, and the cast does not go off
+            double reserveAfter = preview == null ? stats.getReserve() : stats.getReserve() - preview.draw.need();
+            drawBar(
+                x,
+                reserveRow + barInset,
+                RESERVE_U,
+                stats.getReserve(),
+                reserveAfter,
+                stats.getCapacity(),
+                pulse,
+                reserveAfter < 0,
+                barsAlpha);
+            float refused = CastCue.fading(reserveFlashedAt);
+            if (refused > 0) {
+                // The whole bar red for a moment, shaking: the reserve could not pay for the cast
+                GL11.glColor4f(1, 0.25F, 0.2F, 0.85F * refused * barsAlpha);
+                drawSpan(x, reserveRow + barInset + random.nextInt(3) - 1, RESERVE_U, OVERLAY_V, 0, BAR_WIDTH);
+                GL11.glColor4f(1, 1, 1, 1);
+            }
+            double staminaAfter = preview == null ? stats.getStamina() : stats.getStamina() - preview.stamina;
+            drawBar(
+                x,
+                staminaRow + barInset,
+                STAMINA_U,
+                stats.getStamina(),
+                staminaAfter,
+                stats.getMaxStamina(),
+                pulse,
+                staminaAfter < 0,
+                barsAlpha);
+            GL11.glColor4f(1, 1, 1, barsAlpha);
+            minecraft.getTextureManager()
+                .bindTexture(ICONS);
+            func_146110_a(x + BAR_WIDTH + 1, reserveRow, 0, 0, ICON_SIZE, ICON_SIZE, 32, 16);
+            func_146110_a(x + BAR_WIDTH + 1, staminaRow, ICON_SIZE, 0, ICON_SIZE, ICON_SIZE, 32, 16);
+            GL11.glColor4f(1, 1, 1, 1);
+        }
         if (stats.isWatching()) {
             int numbersX = x + BAR_WIDTH + ICON_SIZE + 3;
-            number(minecraft, x, numbersX, reserveRow, "reserve", stats.getReserve(), stats.getCapacity());
-            number(minecraft, x, numbersX, staminaRow, "stamina", stats.getStamina(), stats.getMaxStamina());
-            number(minecraft, x, numbersX, brainsY, "composure", stats.getComposure(), stats.getMaxComposure());
+            if (barsAlpha > 0.01F) {
+                number(minecraft, x, numbersX, reserveRow, "reserve", stats.getReserve(), stats.getCapacity());
+                number(minecraft, x, numbersX, staminaRow, "stamina", stats.getStamina(), stats.getMaxStamina());
+            }
+            String composure = String
+                .format(java.util.Locale.ROOT, "%.0f/%.0f", stats.getComposure(), stats.getMaxComposure());
+            // Above the brain, clear of the armour row and of the bars
+            int composureX = brainX + BRAIN_ICON - minecraft.fontRenderer.getStringWidth(composure);
+            number(
+                minecraft,
+                composureX,
+                composureX,
+                brainY - ROW_HEIGHT + BRAIN_TOP - 1,
+                "composure",
+                stats.getComposure(),
+                stats.getMaxComposure());
         }
         GL11.glDisable(GL11.GL_BLEND);
         GL11.glColor4f(1, 1, 1, 1);
@@ -209,16 +259,65 @@ public final class MagicHud extends Gui {
      * A bar filled to {@code value}, with the part a cast would take, down to {@code after}, pulsing; red when the
      * cast would take more than there is.
      */
-    private void drawBar(int x, int y, int u, double value, double after, double max, float pulse, boolean overdrawn) {
-        drawTexturedModalRect(x, y, u, UNDERLAY_V, BAR_WIDTH, BAR_HEIGHT);
+    private void drawBar(int x, int y, int u, double value, double after, double max, float pulse, boolean overdrawn,
+        float alpha) {
+        GL11.glColor4f(1, 1, 1, alpha);
+        drawSpan(x, y, u, UNDERLAY_V, 0, BAR_WIDTH);
         int full = filled(value, max), kept = filled(Math.max(0, after), max);
-        if (kept > 0) drawTexturedModalRect(x, y, u, OVERLAY_V, kept, BAR_HEIGHT);
+        if (kept > 0) drawSpan(x, y, u, OVERLAY_V, 0, kept);
         if (full > kept) {
-            if (overdrawn) GL11.glColor4f(1, 0.35F, 0.3F, pulse + 0.2F);
-            else GL11.glColor4f(1, 1, 1, pulse);
-            drawTexturedModalRect(x + kept, y, u + kept, OVERLAY_V, full - kept, BAR_HEIGHT);
-            GL11.glColor4f(1, 1, 1, 1);
+            if (overdrawn) GL11.glColor4f(1, 0.35F, 0.3F, (pulse + 0.2F) * alpha);
+            else GL11.glColor4f(1, 1, 1, pulse * alpha);
+            drawSpan(x, y, u, OVERLAY_V, kept, full);
         }
+        GL11.glColor4f(1, 1, 1, 1);
+    }
+
+    /**
+     * Columns {@code from} to {@code to} of a bar: its last few from the end of the texture's, the rest from its start.
+     */
+    private void drawSpan(int x, int y, int u, int v, int from, int to) {
+        int split = BAR_WIDTH - BAR_END, end = u + BAR_TEXTURE_WIDTH - BAR_WIDTH;
+        if (from < split) drawTexturedModalRect(x + from, y, u + from, v, Math.min(to, split) - from, BAR_HEIGHT);
+        if (to > split) {
+            int start = Math.max(from, split);
+            drawTexturedModalRect(x + start, y, end + start, v, to - start, BAR_HEIGHT);
+        }
+    }
+
+    /**
+     * How visible the bars are: fully while a wand is held, and for a while after it is put away or either bar last
+     * fell, then fading out. When the reserve fills up again, they show for a moment.
+     */
+    private float barsAlpha(Minecraft minecraft, MagicStats stats) {
+        double linger = ClientConfig.magicBarsLingerSeconds;
+        long now = Minecraft.getSystemTime();
+        boolean fell = seenReserve >= 0 && stats.getReserve() < seenReserve - 0.01
+            || seenStamina >= 0 && stats.getStamina() < seenStamina - 0.01;
+        double full = stats.getCapacity() - 0.01;
+        boolean fullAgain = seenReserve >= 0 && seenReserve < full && stats.getReserve() >= full;
+        seenReserve = stats.getReserve();
+        seenStamina = stats.getStamina();
+        if (linger < 0) return 1;
+        boolean refused = CastCue.fading(reserveFlashedAt) > 0;
+        if (holdsWand(minecraft) || fell || refused) barsUntil = now + (long) (linger * 1000);
+        // A moment's sight of the full reserve: the mage knows they are ready
+        else if (fullAgain) barsUntil = Math.max(barsUntil, now + FULL_AGAIN);
+        long past = now - barsUntil;
+        return past <= 0 ? 1 : Math.max(0, 1 - (float) past / BARS_FADE);
+    }
+
+    /** Flashes the reserve bar, showing it even if hidden: a cast was refused, the reserve too low to pay. */
+    static void flashReserve() {
+        reserveFlashedAt = Minecraft.getSystemTime();
+    }
+
+    private static boolean holdsWand(Minecraft minecraft) {
+        for (CastingHand hand : CastingHand.values()) {
+            ItemStack held = PlayerHandCompat.getItem(minecraft.thePlayer, hand);
+            if (held != null && held.getItem() instanceof WandItem) return true;
+        }
+        return false;
     }
 
     /** A row's numbers; the whole row, from its bar to the end of its numbers, takes the fill menu's right click. */
@@ -303,27 +402,25 @@ public final class MagicHud extends Gui {
         }
     }
 
-    private void drawBrains(Minecraft minecraft, int x, int y, double composure, double max) {
+    /**
+     * Composure as a brain, emptying from the top like a glass, the darkened brain showing where it has drained. It
+     * shakes when composure drops, and trembles when little is left.
+     */
+    private void drawBrain(Minecraft minecraft, int x, int y, double composure, double max) {
         if (max <= 0) return;
-        double current = clamp(composure, max), previous = clamp(previousComposure, max);
+        double share = clamp(composure, max) / max;
         boolean flashing = flashUntil > Minecraft.getSystemTime()
             && minecraft.ingameGUI.getUpdateCounter() / 3 % 2 == 1;
         random.setSeed(minecraft.ingameGUI.getUpdateCounter() * 312871L);
-        for (int i = 0; i < BRAINS; i++) {
-            int iconX = x + BAR_WIDTH - BRAIN_SIZE - i * ICON_SPACING, iconY = y;
-            if (current <= max * 0.2) iconY += random.nextInt(2);
-            boolean hit = flashing && brainState(i, current, max) != brainState(i, previous, max);
-            if (hit) iconY += brutalDrop ? random.nextInt(5) - 2 : random.nextInt(3) - 1;
-            int backgroundU = BRAIN_BACKGROUND_U + (hit ? brutalDrop ? BRAIN_SIZE * 2 : BRAIN_SIZE : 0);
-            drawTexturedModalRect(iconX, iconY, backgroundU, BRAIN_V, BRAIN_SIZE, BRAIN_SIZE);
-            if (flashing) drawBrainState(iconX, iconY, brainState(i, previous, max));
-            drawBrainState(iconX, iconY, brainState(i, current, max));
-        }
-    }
-
-    private void drawBrainState(int x, int y, int state) {
-        if (state >= 0)
-            drawTexturedModalRect(x, y, BRAIN_STATE_U + state * BRAIN_SIZE, BRAIN_V, BRAIN_SIZE, BRAIN_SIZE);
+        if (flashing) y += brutalDrop ? random.nextInt(5) - 2 : random.nextInt(3) - 1;
+        else if (share <= 0.2) y += random.nextInt(2);
+        minecraft.getTextureManager()
+            .bindTexture(BRAIN);
+        GL11.glColor4f(1, 1, 1, 1);
+        func_146110_a(x, y, BRAIN_ICON, 0, BRAIN_ICON, BRAIN_ICON, BRAIN_ICON * 2, BRAIN_ICON);
+        int level = BRAIN_TOP + (int) Math.round((1 - share) * (BRAIN_BOTTOM - BRAIN_TOP));
+        if (level < BRAIN_BOTTOM)
+            func_146110_a(x, y + level, 0, level, BRAIN_ICON, BRAIN_BOTTOM - level, BRAIN_ICON * 2, BRAIN_ICON);
     }
 
     private void updateComposureFlash(double composure, double max) {
@@ -335,7 +432,8 @@ public final class MagicHud extends Gui {
         double drop = lastComposure - current;
         if (drop > 0) {
             previousComposure = lastComposure;
-            brutalDrop = drop > max / BRAINS;
+            // A tenth of the whole at once is a brutal drop
+            brutalDrop = drop > max / 10;
             flashUntil = Minecraft.getSystemTime() + (brutalDrop ? BRUTAL_DROP_FLASH : SLOW_DROP_FLASH);
         } else if (current > lastComposure || flashUntil <= Minecraft.getSystemTime()) {
             previousComposure = current;
@@ -343,13 +441,6 @@ public final class MagicHud extends Gui {
             if (current > lastComposure) flashUntil = 0;
         }
         lastComposure = current;
-    }
-
-    private static int brainState(int index, double composure, double max) {
-        double perBrain = max / BRAINS, local = composure - index * perBrain;
-        if (perBrain <= 0 || local <= 0) return -1;
-        double fill = Math.min(1, local / perBrain);
-        return Math.min(BRAIN_STATES - 1, (int) Math.floor((1 - fill) * BRAIN_STATES));
     }
 
     private static int filled(double value, double max) {

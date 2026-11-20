@@ -448,6 +448,8 @@ public class CommonProxy {
 
     public void handleStatusMessage(String translationKey) {}
 
+    public void handleCastCue(org.fentanylsolutions.uraltezauber.common.network.PacketCastCue.Cue cue) {}
+
     public void handleRiftCores() {}
 
     public void handleMagicStats(org.fentanylsolutions.uraltezauber.common.network.PacketMagicStats message) {}

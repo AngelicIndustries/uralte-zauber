@@ -133,7 +133,15 @@ public final class ChannelControls {
             return;
         }
         if (tuning && !held) tuning = false;
-        else if (!tuning && held && !castLock) tuning = true;
+        else if (!tuning && held && !castLock && tunable()) tuning = true;
+    }
+
+    /** Whether the shown spell has anything to tune: a spell like Snowball has nothing, and no tuning mode. */
+    private static boolean tunable() {
+        if (profile == null) return false;
+        for (int i = 0; i < profile.statCount(); i++) if (profile.stat(i)
+            .steps() > 1) return true;
+        return false;
     }
 
     /** Keeps track of the channelled spell selected on the wand in hand, and of the wand's tuning of it. */
@@ -213,8 +221,21 @@ public final class ChannelControls {
         }
         shape = tuned;
         send(ChanneledCasting.Action.REMEMBER);
+        // Higher the dearer the shape, up to the whole outflux: the mage hears how hard they push
         minecraft.getSoundHandler()
-            .playSound(PositionedSoundRecord.func_147674_a(STEP_SOUND, 1.2F + 0.04F * shape[stat]));
+            .playSound(PositionedSoundRecord.func_147674_a(STEP_SOUND, 0.9F + 0.9F * (float) outfluxShare(minecraft)));
+    }
+
+    /** The share of the player's outflux for the spell's element that each tick of the shape takes. */
+    private static double outfluxShare(Minecraft minecraft) {
+        org.fentanylsolutions.uraltezauber.common.magic.MagicStats stats = org.fentanylsolutions.uraltezauber.common.magic.MagicStats
+            .get(minecraft.thePlayer);
+        org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition definition = org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager
+            .current()
+            .get(spell);
+        if (stats == null || definition == null) return 0.5;
+        double outflux = stats.outflux(definition.getElement());
+        return outflux <= 0 ? 1 : Math.min(1, stats.flowOf(profile, shape, definition.getElement()) / outflux);
     }
 
     /** Whether each tick of this shape fits within the player's outflux for the spell's element. */

@@ -15,7 +15,7 @@
     "looting": true
   },
   "tier": "novice",
-  "element": "sorcery",
+  "element": "magic",
   "type": "utility",
   "cost": 5,
   "chargeup": 0,

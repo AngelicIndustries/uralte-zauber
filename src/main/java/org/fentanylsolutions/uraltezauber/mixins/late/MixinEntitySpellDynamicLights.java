@@ -107,8 +107,9 @@ public abstract class MixinEntitySpellDynamicLights implements IDynamicLightSour
         if (spellEntity instanceof EntitySparkBomb) {
             return BlockLightProvider.packRGB(3, 11, 12);
         }
+        // Lys gold, Magic Missile's colour
         if (spellEntity instanceof EntityMagicMissile) {
-            return BlockLightProvider.packRGB(8, 2, 10);
+            return BlockLightProvider.packRGB(12, 11, 1);
         }
         if (spellEntity instanceof EntityFireSigil) {
             return BlockLightProvider.packRGB(7, 3, 0);

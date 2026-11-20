@@ -199,6 +199,66 @@ public final class MagicConfig {
     @Config.LangKey("uraltezauber.config.magic.dart")
     public static final Dart dart = new Dart();
 
+    @Config.Comment("Arc as a channelled spell: what each step costs, and how it misfires.")
+    @Config.LangKey("uraltezauber.config.magic.arc")
+    public static final SpellTuning arc = new SpellTuning(8, 3, 1, 1.4, 17, 8, 2, 4, 1, 1);
+
+    @Config.Comment("Ignite as a channelled spell: what each step costs, and how it misfires.")
+    @Config.LangKey("uraltezauber.config.magic.ignite")
+    public static final SpellTuning ignite = new SpellTuning(8, 10, 10 / 3.0, 1.4, 6, 10, 3, 4, 1, 1);
+
+    @Config.Comment("Smoke Bomb as a channelled spell: what each step costs, and how it misfires.")
+    @Config.LangKey("uraltezauber.config.magic.smokebomb")
+    public static final SpellTuning smokeBomb = new SpellTuning(12, 3, 1, 1.4, 3, 6, 2, 4, 1, 1);
+
+    @Config.Comment("Snare as a channelled spell: what each step costs, and how it misfires.")
+    @Config.LangKey("uraltezauber.config.magic.snare")
+    public static final SpellTuning snare = new SpellTuning(12, 6, 1, 1.4, 14, 5, 1, 5, 1, 1);
+
+    @Config.Comment("Mine as a channelled spell: what each step costs, and how it misfires.")
+    @Config.LangKey("uraltezauber.config.magic.mine")
+    public static final SpellTuning mine = new SpellTuning(8, 0, 1, 1.4, 3, 0, 1, 3, 8, 2);
+
+    @Config.Comment("Leap as a channelled spell: what each step costs, and how it misfires.")
+    @Config.LangKey("uraltezauber.config.magic.leap")
+    public static final SpellTuning leap = new SpellTuning(12, 1, 1 / 3.0, 1.4, 3, 0, 0, 0, 0, 1);
+
+    @Config.Comment("Snowball as a channelled spell: what each step costs, and how it misfires.")
+    @Config.LangKey("uraltezauber.config.magic.snowball")
+    public static final SpellTuning snowball = new SpellTuning(1.6, 1, 0, 1.4, 0, 0, 0, 0, 0, 1);
+
+    @Config.Comment("Conjure Block as a channelled spell: what each step costs, and how it misfires.")
+    @Config.LangKey("uraltezauber.config.magic.conjureblock")
+    public static final SpellTuning conjureBlock = new SpellTuning(12, 45, 15, 1.4, 6, 10, 3, 4, 1, 1);
+
+    @Config.Comment("Light as a channelled spell: what each step costs, and how it misfires.")
+    @Config.LangKey("uraltezauber.config.magic.light")
+    public static final SpellTuning light = new SpellTuning(8, 30, 10, 1.4, 6, 4, 2, 4, 1, 1);
+
+    @Config.Comment("Muffle as a channelled spell: what each step costs, and how it misfires.")
+    @Config.LangKey("uraltezauber.config.magic.muffle")
+    public static final SpellTuning muffle = new SpellTuning(8, 30, 10, 1.4, 6, 0, 0, 0, 0, 1);
+
+    @Config.Comment("Heal as a channelled spell: what each step costs, and how it misfires.")
+    @Config.LangKey("uraltezauber.config.magic.heal")
+    public static final SpellTuning heal = new SpellTuning(8, 4, 1, 1.4, 16, 0, 0, 0, 0, 1);
+
+    @Config.Comment("Ward as a channelled spell: what each step costs, and how it misfires.")
+    @Config.LangKey("uraltezauber.config.magic.ward")
+    public static final SpellTuning ward = new SpellTuning(8, 30, 10, 1.4, 6, 0, 0, 0, 0, 1);
+
+    @Config.Comment("Evade as a channelled spell: what each step costs, and how it misfires.")
+    @Config.LangKey("uraltezauber.config.magic.evade")
+    public static final SpellTuning evade = new SpellTuning(8, 1, 0, 1.4, 0, 0, 0, 0, 0, 1);
+
+    @Config.Comment("Mind Trick as a channelled spell: what each step costs, and how it misfires.")
+    @Config.LangKey("uraltezauber.config.magic.mindtrick")
+    public static final SpellTuning mindTrick = new SpellTuning(12, 15, 5, 1.4, 6, 8, 2, 4, 1, 1);
+
+    @Config.Comment("Summon Zombie as a channelled spell: what each step costs, and how it misfires.")
+    @Config.LangKey("uraltezauber.config.magic.summonzombie")
+    public static final SpellTuning summonZombie = new SpellTuning(12, 30, 10, 1.4, 6, 1, 1, 2, 12, 2);
+
     @Config.Comment("Telekinesis as a channelled spell: what reach and disarming cost, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.telekinesis")
     public static final Telekinesis telekinesis = new Telekinesis();
@@ -488,6 +548,87 @@ public final class MagicConfig {
         public double surgeWeight = 0.3;
 
         Dart() {}
+    }
+
+    /**
+     * The tuning of a channelled novice spell, a subcategory of the magic category: its weakest form, a main stat and
+     * at most one more, and how it misfires. Each field's default is what the spell sets it to.
+     */
+    public static final class SpellTuning {
+
+        @Config.Comment("Mana the weakest form needs in its one tick.")
+        @Config.RangeDouble(min = 0.01, max = 100000)
+        public double weakestMana;
+
+        @Config.Comment("The main stat of the weakest form.")
+        @Config.RangeDouble(min = 0, max = 100000)
+        public double mainBase;
+
+        @Config.Comment("What each step of the main stat adds.")
+        @Config.RangeDouble(min = 0, max = 100000)
+        public double mainPerStep;
+
+        @Config.Comment("How many times the last each step of the main stat costs: 1.4 is the shared law.")
+        @Config.RangeDouble(min = 1, max = 10)
+        public double mainStepFactor;
+
+        @Config.Comment("Steps of the main stat above the weakest form's.")
+        @Config.RangeInt(min = 0, max = 100)
+        public int mainSteps;
+
+        @Config.Comment("The second stat of the weakest form, for a spell that has one.")
+        @Config.RangeDouble(min = 0, max = 100000)
+        public double secondBase;
+
+        @Config.Comment("What each step of the second stat adds.")
+        @Config.RangeDouble(min = 0, max = 100000)
+        public double secondPerStep;
+
+        @Config.Comment("Steps of the second stat above the weakest form's; 0 for a spell without one.")
+        @Config.RangeInt(min = 0, max = 100)
+        public int secondSteps;
+
+        @Config.Comment("Mana the first step of the second stat costs.")
+        @Config.RangeDouble(min = 0, max = 100000)
+        public double secondMana;
+
+        @Config.Comment("How many times the last each further step of the second stat costs: 1 for the same each step.")
+        @Config.RangeDouble(min = 1, max = 10)
+        public double secondStepFactor;
+
+        @Config.Comment("Base chance it misfires, before strain, composure and affinity.")
+        @Config.RangeDouble(min = 0, max = 1)
+        public double instability = 0.02;
+
+        @Config.Comment("Relative odds that a misfire fizzles: the mana is spent and nothing is cast.")
+        @Config.RangeDouble(min = 0, max = 100)
+        public double fizzleWeight = 0.4;
+
+        @Config.Comment("Relative odds that a misfire backfires, turning the spell on its caster.")
+        @Config.RangeDouble(min = 0, max = 100)
+        public double backfireWeight = 0.3;
+
+        @Config.Comment("Relative odds that a misfire surges: the spell is cast, but strains its caster harder.")
+        @Config.RangeDouble(min = 0, max = 100)
+        public double surgeWeight = 0.3;
+
+        @Config.Comment("Share of a damaging or healing spell's main stat a backfire turns on its caster.")
+        @Config.RangeDouble(min = 0, max = 10)
+        public double backfireShare = 0.3;
+
+        SpellTuning(double weakestMana, double mainBase, double mainPerStep, double mainStepFactor, int mainSteps,
+            double secondBase, double secondPerStep, int secondSteps, double secondMana, double secondStepFactor) {
+            this.weakestMana = weakestMana;
+            this.mainBase = mainBase;
+            this.mainPerStep = mainPerStep;
+            this.mainStepFactor = mainStepFactor;
+            this.mainSteps = mainSteps;
+            this.secondBase = secondBase;
+            this.secondPerStep = secondPerStep;
+            this.secondSteps = secondSteps;
+            this.secondMana = secondMana;
+            this.secondStepFactor = secondStepFactor;
+        }
     }
 
     /** Telekinesis's tuning, a subcategory of the magic category: {@code MagicConfig.telekinesis}. */

@@ -210,6 +210,11 @@ public final class UralteZauberNetwork {
             PacketMagicPresence.class,
             NetworkProtocol.MAGIC_PRESENCE_PACKET_ID,
             Side.CLIENT);
+        CHANNEL.registerMessage(
+            PacketCastCue.Handler.class,
+            PacketCastCue.class,
+            NetworkProtocol.CAST_CUE_PACKET_ID,
+            Side.CLIENT);
     }
 
     /** Asks the server to carry out {@code /uzmagic} with these arguments for the player, from the magic editor. */
@@ -460,6 +465,11 @@ public final class UralteZauberNetwork {
     public static void sendSpellAreaEffectTo(EntityPlayerMP player, ResourceLocation effectId, double x, double y,
         double z, double radius) {
         CHANNEL.sendTo(new PacketSpellAreaEffect(effectId, x, y, z, radius), player);
+    }
+
+    /** Tells the player's HUD that a channelled cast was refused, and for what it lacked. */
+    public static void sendCastCue(EntityPlayerMP player, PacketCastCue.Cue cue) {
+        if (player != null && cue != null) CHANNEL.sendTo(new PacketCastCue(cue), player);
     }
 
     public static void sendStatusMessage(EntityPlayerMP player, String translationKey) {

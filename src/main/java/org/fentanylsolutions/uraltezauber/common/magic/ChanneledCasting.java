@@ -4,7 +4,6 @@ import java.util.Locale;
 
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.MinecraftForge;
@@ -24,6 +23,7 @@ import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
+import org.fentanylsolutions.uraltezauber.common.network.PacketCastCue;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.ownership.SpellOwnership;
 import org.fentanylsolutions.uraltezauber.common.player.SpellDiscovery;
@@ -114,8 +114,13 @@ public final class ChanneledCasting {
     public static void requestAndReport(EntityPlayerMP caster, CastingHand hand, ResourceLocation spellId, int[] steps,
         Action action) {
         SpellCastResult result = request(caster, hand, spellId, steps, action);
-        if (result.shouldNotifyPlayer()) caster
-            .addChatMessage(new ChatComponentTranslation("message.uraltezauber.cast." + result.getSerializedName()));
+        if (!result.shouldNotifyPlayer()) return;
+        // What the mage lacks shows on their HUD, flashing, not in words
+        if (result == SpellCastResult.INSUFFICIENT_OUTFLUX)
+            UralteZauberNetwork.sendCastCue(caster, PacketCastCue.Cue.OUTFLUX);
+        else if (result == SpellCastResult.INSUFFICIENT_RESERVE)
+            UralteZauberNetwork.sendCastCue(caster, PacketCastCue.Cue.RESERVE);
+        else UralteZauberNetwork.sendStatusMessage(caster, "message.uraltezauber.cast." + result.getSerializedName());
     }
 
     private static SpellCastResult cast(EntityPlayerMP caster, ItemStack stack, CastingHand hand, WandItem wand,
@@ -160,10 +165,9 @@ public final class ChanneledCasting {
         stats.syncNow();
         if (misfire == ChannelProfile.Misfire.FIZZLE || misfire == ChannelProfile.Misfire.BACKFIRE) {
             fizzle(caster);
-            UralteZauberNetwork.sendStatusMessage(
-                caster,
-                misfire == ChannelProfile.Misfire.FIZZLE ? "message.uraltezauber.misfire.fizzle"
-                    : "message.uraltezauber.misfire.backfire");
+            if (misfire == ChannelProfile.Misfire.FIZZLE)
+                UralteZauberNetwork.sendCastCue(caster, PacketCastCue.Cue.FIZZLE);
+            else UralteZauberNetwork.sendStatusMessage(caster, "message.uraltezauber.misfire.backfire");
             if (misfire == ChannelProfile.Misfire.BACKFIRE) profile.backfire(caster, steps);
             syncInventory(caster);
             return SpellCastResult.SUCCESS;

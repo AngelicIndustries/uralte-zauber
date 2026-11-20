@@ -226,7 +226,8 @@ public class SpellDataLoaderTest {
 
         SpellDefinition light = snapshot.require(id("light"));
         Assert.assertEquals(SpellTier.NOVICE, light.getTier());
-        Assert.assertEquals(SpellElement.SORCERY, light.getElement());
+        // Light is Lys's in the new magic, which the old "magic" element maps to
+        Assert.assertEquals(SpellElement.MAGIC, light.getElement());
         Assert.assertEquals(5, light.getManaCost());
         Assert.assertEquals(15, light.getCooldownTicks());
         Assert.assertEquals(
@@ -2080,8 +2081,8 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        // Reviewed defaults including the placed slow/speed time bubbles.
-        Assert.assertEquals("24fd432abe68d7fba0286d55835b4aff74349deb0309b75b96b94b6398c6694a", first.getHash());
+        // Reviewed defaults including the placed slow/speed time bubbles, and Light moved to the magic element.
+        Assert.assertEquals("23d82546de36aa7804fa75f04541df76a5e25437bc83552cd75a9985fcef7628", first.getHash());
     }
 
     @Test

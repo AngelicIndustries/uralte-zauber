@@ -15,7 +15,6 @@ import net.minecraft.world.World;
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellAvailability;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
-import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookData;
 import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookItem;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
@@ -86,7 +85,10 @@ public final class ItemSpellBook extends Item implements SpellBookItem {
         if (spellId != null && !SpellDiscovery.isVisibleTo(player, spellId)) {
             return DEFAULT_BOOKMARK_COLOR;
         }
-        return definition == null ? DEFAULT_BOOKMARK_COLOR : elementColor(definition.getElement());
+        if (definition == null) return DEFAULT_BOOKMARK_COLOR;
+        float[] colour = org.fentanylsolutions.uraltezauber.client.render.SpellColours
+            .element(org.fentanylsolutions.uraltezauber.common.magic.MagicElement.of(definition.getElement()));
+        return Math.round(colour[0] * 255) << 16 | Math.round(colour[1] * 255) << 8 | Math.round(colour[2] * 255);
     }
 
     @Override
@@ -137,7 +139,8 @@ public final class ItemSpellBook extends Item implements SpellBookItem {
         SpellDefinition definition = SpellDataManager.current()
             .get(spellId);
         if (definition != null) {
-            tooltip.add(
+            // The new magic has no tiers
+            if (!org.fentanylsolutions.uraltezauber.common.magic.ChanneledSpells.isChanneled(spellId)) tooltip.add(
                 StatCollector.translateToLocalFormatted(
                     "item.uraltezauber.spell_book.tier",
                     StatCollector.translateToLocal(
@@ -154,18 +157,5 @@ public final class ItemSpellBook extends Item implements SpellBookItem {
                             .getSerializedName()));
             }
         }
-    }
-
-    static int elementColor(SpellElement element) {
-        return switch (element) {
-            case MAGIC -> 0xAAAAAA;
-            case FIRE -> 0xAA0000;
-            case ICE -> 0x55FFFF;
-            case LIGHTNING -> 0x00AAAA;
-            case NECROMANCY -> 0xAA00AA;
-            case EARTH -> 0x00AA00;
-            case SORCERY -> 0x55FF55;
-            case HEALING -> 0xFFFF55;
-        };
     }
 }

@@ -1,0 +1,11 @@
+{
+  "elements": {
+    "eldorn": "#f24500",
+    "wald": "#1db510",
+    "quell": "#0074e7",
+    "raum": "#8764c8",
+    "lys": "#ffe508",
+    "nebel": "#8d84a0"
+  },
+  "spells": {}
+}

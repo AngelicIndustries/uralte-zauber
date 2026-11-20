@@ -233,4 +233,35 @@ public class MagicDrawTest {
         assertEquals(0.75, TelekinesisChannel.resolve(0.5, 0.5), EPSILON);
         assertEquals(0.5, TelekinesisChannel.resolve(0, 0.5), EPSILON);
     }
+
+    @Test
+    public void theNoviceBatchStartsWithinANoviceWand() {
+        java.util.Map<net.minecraft.util.ResourceLocation, ChannelProfile> profiles = new java.util.HashMap<>();
+        NoviceChannels.register(profiles);
+        assertEquals(15, profiles.size());
+        for (java.util.Map.Entry<net.minecraft.util.ResourceLocation, ChannelProfile> entry : profiles.entrySet()) {
+            ChannelProfile profile = entry.getValue();
+            double weakest = profile.cost(profile.weakest());
+            org.junit.Assert.assertTrue(entry.getKey() + " costs " + weakest, weakest <= 12 + EPSILON);
+        }
+        ChannelProfile mine = profiles.get(org.fentanylsolutions.uraltezauber.common.spell.SpellIds.MINE),
+            summon = profiles.get(org.fentanylsolutions.uraltezauber.common.spell.SpellIds.SUMMON_ZOMBIE),
+            heal = profiles.get(org.fentanylsolutions.uraltezauber.common.spell.SpellIds.HEAL),
+            light = profiles.get(org.fentanylsolutions.uraltezauber.common.spell.SpellIds.LIGHT);
+        // Tool levels double: stone +8, iron +16 more, diamond +32 more
+        assertEquals(8 + 8, mine.cost(new int[] { 0, 1 }), EPSILON);
+        assertEquals(8 + 56, mine.cost(new int[] { 0, 3 }), EPSILON);
+        // A second zombie for 12 more, a third for 24 more
+        assertEquals(12 + 36, summon.cost(new int[] { 0, 2 }), EPSILON);
+        // Only damage and healing climb to the sweet spot
+        assertEquals(0, heal.sweetSpotStat());
+        assertEquals(-1, light.sweetSpotStat());
+        // The shared law: a 30 s Light, +10 s a step at 1.4 times the mana
+        assertEquals(8 * 1.4 * 1.4, light.cost(new int[] { 2, 0 }), 1.0E-9);
+        assertEquals(
+            2,
+            light.modifiers(new int[] { 3, 0 })
+                .get(org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers.DURATION),
+            EPSILON);
+    }
 }

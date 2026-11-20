@@ -35,6 +35,11 @@ public final class DartChannel extends ChannelProfile {
             public String value(int step) {
                 return number(seconds(step));
             }
+
+            @Override
+            public net.minecraft.potion.Potion status() {
+                return Potion.weakness;
+            }
         });
     }
 

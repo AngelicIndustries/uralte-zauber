@@ -12,6 +12,13 @@ public final class ClientConfig {
     @Config.DefaultBoolean(true)
     public static boolean showWandHud = true;
 
+    @Config.Comment({
+        "Seconds the reserve and stamina bars stay after the player puts their wand away, or after either",
+        "last fell; then they fade out. Negative keeps them always." })
+    @Config.DefaultDouble(5)
+    @Config.RangeDouble(min = -1, max = 3600)
+    public static double magicBarsLingerSeconds = 5;
+
     @Config.Comment("Show the charge meter around the crosshair while charging a wand.")
     @Config.DefaultBoolean(true)
     public static boolean showChargeMeter = true;
