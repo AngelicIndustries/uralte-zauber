@@ -127,7 +127,7 @@ public final class EntityForcefield extends EntityTimedArea {
     }
 
     private void fadeOut() {
-        shortenLifetime(Math.max(0, (int) remaining(0) - FADE_TICKS));
+        expireIn(FADE_TICKS);
     }
 
     /**
@@ -209,7 +209,7 @@ public final class EntityForcefield extends EntityTimedArea {
         if (!MagicChanneling.upkeep(
             caster,
             element(),
-            ForcefieldChannel.upkeep(radius) * UPKEEP_INTERVAL / 20,
+            ForcefieldChannel.upkeepFor(radius) * UPKEEP_INTERVAL / 20,
             UPKEEP_INTERVAL,
             "forcefield upkeep")) {
             release("message.uraltezauber.forcefield.no_mana");
@@ -219,7 +219,7 @@ public final class EntityForcefield extends EntityTimedArea {
         double chance = stats.instability(
             ChanneledSpells.get(SpellIds.FORCEFIELD)
                 .instability(),
-            ForcefieldChannel.shaping(radius),
+            ForcefieldChannel.shapingFor(radius),
             element());
         if (rand.nextDouble() < chance) {
             flickerTicks = MagicConfig.forcefield.flickerTicks;

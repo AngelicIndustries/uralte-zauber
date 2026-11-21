@@ -59,7 +59,6 @@ public final class SpellIds {
     public static final ResourceLocation CONTAINMENT = id("containment");
     public static final ResourceLocation GUARDIAN_BEAM = id("guardian_beam");
     public static final ResourceLocation SATIETY = id("satiety");
-    public static final ResourceLocation GREATER_WARD = id("greater_ward");
     public static final ResourceLocation RAY_OF_PURIFICATION = id("ray_of_purification");
     public static final ResourceLocation REMOVE_CURSE = id("remove_curse");
     public static final ResourceLocation MIRAGE = id("mirage");

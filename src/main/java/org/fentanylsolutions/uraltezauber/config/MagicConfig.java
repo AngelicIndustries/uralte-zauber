@@ -183,87 +183,94 @@ public final class MagicConfig {
     @Config.RangeDouble(min = 0, max = 1000)
     public static double pettingComposureGain = 2;
 
-    @Config.Comment("Magic Missile as a channelled spell: what each step of damage and reach costs, and how it misfires.")
+    @Config.Comment("How many times the last each notch of the channelling dial takes in mana: 1.25 is a quarter more.")
+    @Config.DefaultDouble(1.25)
+    @Config.RangeDouble(min = 1.05, max = 3)
+    public static double manaNotch = 1.25;
+
+    @Config.Comment("Light Bolt as a channelled spell: its damage, then its reach, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.magicmissile")
-    public static final MagicMissile magicMissile = new MagicMissile();
+    public static final SpellTuning magicMissile = new SpellTuning(8, 3, 2, 20, 18, 12.6, 42).misfires(0.01, 1, 0, 0);
 
-    @Config.Comment("Thunderbolt as a channelled spell: what each step of damage and knockback costs, and how it misfires.")
+    @Config.Comment("Thunderbolt as a channelled spell: its damage, then its knockback, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.thunderbolt")
-    public static final Thunderbolt thunderbolt = new Thunderbolt();
+    public static final SpellTuning thunderbolt = new SpellTuning(12, 3, 2, 20, 0.2, 0.14, 1);
 
-    @Config.Comment("Freeze as a channelled spell: what each step of damage and Frost costs, and how it misfires.")
+    @Config.Comment("Freeze as a channelled spell: its damage, then the seconds of Frost it inflicts, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.freeze")
-    public static final Freeze freeze = new Freeze();
+    public static final SpellTuning freeze = new SpellTuning(8, 3, 2, 20, 10, 7, 30);
 
-    @Config.Comment("Dart as a channelled spell: what each step of damage and Weakness costs, and how it misfires.")
+    @Config.Comment("Dart as a channelled spell: its damage, then the seconds of Weakness it inflicts, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.dart")
-    public static final Dart dart = new Dart();
+    public static final SpellTuning dart = new SpellTuning(8, 4, 2, 20, 10, 7, 30);
 
-    @Config.Comment("Arc as a channelled spell: what each step costs, and how it misfires.")
+    @Config.Comment("Arc as a channelled spell: its damage, then its reach, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.arc")
-    public static final SpellTuning arc = new SpellTuning(8, 3, 1, 1.4, 17, 8, 2, 4, 1, 1);
+    public static final SpellTuning arc = new SpellTuning(8, 3, 2, 20, 8, 5.6, 16);
 
-    @Config.Comment("Ignite as a channelled spell: what each step costs, and how it misfires.")
+    @Config.Comment("Ignite as a channelled spell: its burning seconds, then its reach, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.ignite")
-    public static final SpellTuning ignite = new SpellTuning(8, 10, 10 / 3.0, 1.4, 6, 10, 3, 4, 1, 1);
+    public static final SpellTuning ignite = new SpellTuning(8, 10, 7, 30, 10, 7, 22);
 
-    @Config.Comment("Smoke Bomb as a channelled spell: what each step costs, and how it misfires.")
+    @Config.Comment("Smoke Bomb as a channelled spell: its cloud's radius, then the seconds of Blindness, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.smokebomb")
-    public static final SpellTuning smokeBomb = new SpellTuning(12, 3, 1, 1.4, 3, 6, 2, 4, 1, 1);
+    public static final SpellTuning smokeBomb = new SpellTuning(12, 3, 2, 6, 6, 4.2, 14);
 
-    @Config.Comment("Snare as a channelled spell: what each step costs, and how it misfires.")
+    @Config.Comment("Snare as a channelled spell: its damage, then the seconds it roots, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.snare")
-    public static final SpellTuning snare = new SpellTuning(12, 6, 1, 1.4, 14, 5, 1, 5, 1, 1);
+    public static final SpellTuning snare = new SpellTuning(12, 6, 2, 20, 5, 3.5, 10);
 
-    @Config.Comment("Mine as a channelled spell: what each step costs, and how it misfires.")
+    @Config.Comment({
+        "Mine as a channelled spell: its blast, one block, which mana does not widen, then its tool level",
+        "(whole levels: wood, stone, iron, diamond), and how it misfires." })
     @Config.LangKey("uraltezauber.config.magic.mine")
-    public static final SpellTuning mine = new SpellTuning(8, 0, 1, 1.4, 3, 0, 1, 3, 8, 2);
+    public static final SpellTuning mine = new SpellTuning(8, 0, 0, 0, 0, 1, 3);
 
-    @Config.Comment("Leap as a channelled spell: what each step costs, and how it misfires.")
+    @Config.Comment("Leap as a channelled spell: its strength, a multiple of the plain leap, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.leap")
-    public static final SpellTuning leap = new SpellTuning(12, 1, 1 / 3.0, 1.4, 3, 0, 0, 0, 0, 1);
+    public static final SpellTuning leap = new SpellTuning(12, 1, 0.7, 2);
 
-    @Config.Comment("Snowball as a channelled spell: what each step costs, and how it misfires.")
+    @Config.Comment("Snowball as a channelled spell: nothing grows, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.snowball")
-    public static final SpellTuning snowball = new SpellTuning(1.6, 1, 0, 1.4, 0, 0, 0, 0, 0, 1);
+    public static final SpellTuning snowball = new SpellTuning(1.6, 1, 0, 0);
 
-    @Config.Comment("Conjure Block as a channelled spell: what each step costs, and how it misfires.")
+    @Config.Comment("Conjure Block as a channelled spell: its block's lifetime in seconds, then its reach, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.conjureblock")
-    public static final SpellTuning conjureBlock = new SpellTuning(12, 45, 15, 1.4, 6, 10, 3, 4, 1, 1);
+    public static final SpellTuning conjureBlock = new SpellTuning(12, 45, 31, 135, 10, 7, 22);
 
-    @Config.Comment("Light as a channelled spell: what each step costs, and how it misfires.")
+    @Config.Comment("Light as a channelled spell: its seconds, then its reach, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.light")
-    public static final SpellTuning light = new SpellTuning(8, 30, 10, 1.4, 6, 4, 2, 4, 1, 1);
+    public static final SpellTuning light = new SpellTuning(8, 30, 21, 90, 4, 2.8, 12);
 
-    @Config.Comment("Muffle as a channelled spell: what each step costs, and how it misfires.")
+    @Config.Comment("Muffle as a channelled spell: its seconds, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.muffle")
-    public static final SpellTuning muffle = new SpellTuning(8, 30, 10, 1.4, 6, 0, 0, 0, 0, 1);
+    public static final SpellTuning muffle = new SpellTuning(8, 30, 21, 90);
 
-    @Config.Comment("Heal as a channelled spell: what each step costs, and how it misfires.")
+    @Config.Comment("Heal as a channelled spell: the health it restores, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.heal")
-    public static final SpellTuning heal = new SpellTuning(8, 4, 1, 1.4, 16, 0, 0, 0, 0, 1);
+    public static final SpellTuning heal = new SpellTuning(8, 4, 2, 20);
 
-    @Config.Comment("Ward as a channelled spell: what each step costs, and how it misfires.")
+    @Config.Comment("Ward as a channelled spell: its seconds, then its level (whole levels: Ward I to III), and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.ward")
-    public static final SpellTuning ward = new SpellTuning(8, 30, 10, 1.4, 6, 0, 0, 0, 0, 1);
+    public static final SpellTuning ward = new SpellTuning(8, 30, 21, 90, 1, 1, 3);
 
-    @Config.Comment("Evade as a channelled spell: what each step costs, and how it misfires.")
+    @Config.Comment("Evade as a channelled spell: nothing grows, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.evade")
-    public static final SpellTuning evade = new SpellTuning(8, 1, 0, 1.4, 0, 0, 0, 0, 0, 1);
+    public static final SpellTuning evade = new SpellTuning(8, 1, 0, 0);
 
-    @Config.Comment("Mind Trick as a channelled spell: what each step costs, and how it misfires.")
+    @Config.Comment("Mind Trick as a channelled spell: its seconds, then its reach, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.mindtrick")
-    public static final SpellTuning mindTrick = new SpellTuning(12, 15, 5, 1.4, 6, 8, 2, 4, 1, 1);
+    public static final SpellTuning mindTrick = new SpellTuning(12, 15, 10, 45, 8, 5.6, 16);
 
-    @Config.Comment("Summon Zombie as a channelled spell: what each step costs, and how it misfires.")
+    @Config.Comment("Summon Zombie as a channelled spell: its zombies' lifetime in seconds, then how many (whole zombies), and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.summonzombie")
-    public static final SpellTuning summonZombie = new SpellTuning(12, 30, 10, 1.4, 6, 1, 1, 2, 12, 2);
+    public static final SpellTuning summonZombie = new SpellTuning(12, 30, 21, 90, 1, 1, 3);
 
     @Config.Comment("Telekinesis as a channelled spell: what reach and disarming cost, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.telekinesis")
     public static final Telekinesis telekinesis = new Telekinesis();
 
-    @Config.Comment("Fireball as a channelled spell: what each step of power and reach costs, and how it misfires.")
+    @Config.Comment("Fireball as a channelled spell: how its damage and reach grow with the mana, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.fireball")
     public static final Fireball fireball = new Fireball();
 
@@ -271,330 +278,40 @@ public final class MagicConfig {
     @Config.LangKey("uraltezauber.config.magic.forcefield")
     public static final Forcefield forcefield = new Forcefield();
 
-    /** Magic Missile's tuning, a subcategory of the magic category: {@code MagicConfig.magicMissile}. */
-    public static final class MagicMissile {
-
-        @Config.Comment({ "Mana the weakest Magic Missile needs in its one tick: within a new player's outflux, and a",
-            "novice wand's 12." })
-        @Config.DefaultDouble(8)
-        @Config.RangeDouble(min = 0.01, max = 100000)
-        public double weakestMana = 8;
-
-        @Config.Comment("Damage of the weakest Magic Missile. Each step of damage adds a point.")
-        @Config.DefaultDouble(3)
-        @Config.RangeDouble(min = 0, max = 1000)
-        public double baseDamage = 3;
-
-        @Config.Comment({ "Damage gained each time the mana poured into damage is multiplied by e (about 2.7):",
-            "damage = baseDamage + this × ln(mana / weakestMana). At 3, each point costs about 1.4 times the last." })
-        @Config.DefaultDouble(3)
-        @Config.RangeDouble(min = 0.01, max = 1000)
-        public double damagePerEFold = 3;
-
-        @Config.Comment("Highest damage a Magic Missile can be tuned to.")
-        @Config.DefaultDouble(20)
-        @Config.RangeDouble(min = 0, max = 1000)
-        public double maxDamage = 20;
-
-        @Config.Comment("Range of the weakest Magic Missile, in blocks.")
-        @Config.DefaultDouble(18)
-        @Config.RangeDouble(min = 1, max = 1000)
-        public double baseRange = 18;
-
-        @Config.Comment("Blocks of range each step of reach adds.")
-        @Config.DefaultDouble(6)
-        @Config.RangeDouble(min = 0, max = 1000)
-        public double rangePerStep = 6;
-
-        @Config.Comment("Steps of reach above the weakest Magic Missile's.")
-        @Config.DefaultInt(4)
-        @Config.RangeInt(min = 0, max = 50)
-        public int reachSteps = 4;
-
-        @Config.Comment("Mana each step of reach costs.")
-        @Config.DefaultDouble(1)
-        @Config.RangeDouble(min = 0, max = 1000)
-        public double manaPerReachStep = 1;
-
-        @Config.Comment("Base chance a Magic Missile misfires, before strain, composure and affinity.")
-        @Config.DefaultDouble(0.01)
-        @Config.RangeDouble(min = 0, max = 1)
-        public double instability = 0.01;
-
-        @Config.Comment("Relative odds that a misfire fizzles: the mana is spent and nothing flies.")
-        @Config.DefaultDouble(1)
-        @Config.RangeDouble(min = 0, max = 100)
-        public double fizzleWeight = 1;
-
-        @Config.Comment("Relative odds that a misfire backfires, the missile striking its caster.")
-        @Config.DefaultDouble(0)
-        @Config.RangeDouble(min = 0, max = 100)
-        public double backfireWeight = 0;
-
-        @Config.Comment("Relative odds that a misfire surges: the missile flies, but strains its caster harder.")
-        @Config.DefaultDouble(0)
-        @Config.RangeDouble(min = 0, max = 100)
-        public double surgeWeight = 0;
-
-        @Config.Comment("Share of the missile's damage a backfire deals its caster.")
-        @Config.DefaultDouble(0.3)
-        @Config.RangeDouble(min = 0, max = 10)
-        public double backfireDamageShare = 0.3;
-
-        MagicMissile() {}
-    }
-
-    /** Thunderbolt's tuning, a subcategory of the magic category: {@code MagicConfig.thunderbolt}. */
-    public static final class Thunderbolt {
-
-        @Config.Comment("Mana the weakest Thunderbolt needs in its one tick: its old cost times 1.6 would be 16, held to a novice wand's 12.")
-        @Config.DefaultDouble(12)
-        @Config.RangeDouble(min = 0.01, max = 100000)
-        public double weakestMana = 12;
-
-        @Config.Comment("Damage of the weakest Thunderbolt. Each step of damage adds a point.")
-        @Config.DefaultDouble(3)
-        @Config.RangeDouble(min = 0, max = 1000)
-        public double baseDamage = 3;
-
-        @Config.Comment({ "Damage gained each time the mana poured into damage is multiplied by e (about 2.7):",
-            "damage = baseDamage + this × ln(mana / weakestMana). At 3, each point costs about 1.4 times the last." })
-        @Config.DefaultDouble(3)
-        @Config.RangeDouble(min = 0.01, max = 1000)
-        public double damagePerEFold = 3;
-
-        @Config.Comment("Highest damage a Thunderbolt can be tuned to.")
-        @Config.DefaultDouble(20)
-        @Config.RangeDouble(min = 0, max = 1000)
-        public double maxDamage = 20;
-
-        @Config.Comment("Knockback of the weakest Thunderbolt.")
-        @Config.DefaultDouble(0.2)
-        @Config.RangeDouble(min = 0, max = 100)
-        public double baseKnockback = 0.2;
-
-        @Config.Comment("Knockback each step of knockback adds.")
-        @Config.DefaultDouble(0.2)
-        @Config.RangeDouble(min = 0, max = 100)
-        public double knockbackPerStep = 0.2;
-
-        @Config.Comment("Steps of knockback above the weakest Thunderbolt's.")
-        @Config.DefaultInt(4)
-        @Config.RangeInt(min = 0, max = 50)
-        public int knockbackSteps = 4;
-
-        @Config.Comment("Mana each step of knockback costs.")
-        @Config.DefaultDouble(1)
-        @Config.RangeDouble(min = 0, max = 1000)
-        public double manaPerKnockbackStep = 1;
-
-        @Config.Comment("Share of the bolt's damage a backfire shocks its caster with.")
-        @Config.DefaultDouble(0.3)
-        @Config.RangeDouble(min = 0, max = 10)
-        public double backfireDamageShare = 0.3;
-
-        @Config.Comment("Base chance a Thunderbolt misfires, before strain, composure and affinity.")
-        @Config.DefaultDouble(0.02)
-        @Config.RangeDouble(min = 0, max = 1)
-        public double instability = 0.02;
-
-        @Config.Comment("Relative odds that a misfire fizzles: the mana is spent and nothing is cast.")
-        @Config.DefaultDouble(0.4)
-        @Config.RangeDouble(min = 0, max = 100)
-        public double fizzleWeight = 0.4;
-
-        @Config.Comment("Relative odds that a misfire backfires: the bolt shocks its caster.")
-        @Config.DefaultDouble(0.3)
-        @Config.RangeDouble(min = 0, max = 100)
-        public double backfireWeight = 0.3;
-
-        @Config.Comment("Relative odds that a misfire surges: the spell is cast, but strains its caster harder.")
-        @Config.DefaultDouble(0.3)
-        @Config.RangeDouble(min = 0, max = 100)
-        public double surgeWeight = 0.3;
-
-        Thunderbolt() {}
-    }
-
-    /** Freeze's tuning, a subcategory of the magic category: {@code MagicConfig.freeze}. */
-    public static final class Freeze {
-
-        @Config.Comment("Mana the weakest Freeze needs in its one tick: within a new player's outflux.")
-        @Config.DefaultDouble(8)
-        @Config.RangeDouble(min = 0.01, max = 100000)
-        public double weakestMana = 8;
-
-        @Config.Comment("Damage of the weakest Freeze. Each step of damage adds a point.")
-        @Config.DefaultDouble(3)
-        @Config.RangeDouble(min = 0, max = 1000)
-        public double baseDamage = 3;
-
-        @Config.Comment({ "Damage gained each time the mana poured into damage is multiplied by e (about 2.7):",
-            "damage = baseDamage + this × ln(mana / weakestMana). At 3, each point costs about 1.4 times the last." })
-        @Config.DefaultDouble(3)
-        @Config.RangeDouble(min = 0.01, max = 1000)
-        public double damagePerEFold = 3;
-
-        @Config.Comment("Highest damage a Freeze can be tuned to.")
-        @Config.DefaultDouble(20)
-        @Config.RangeDouble(min = 0, max = 1000)
-        public double maxDamage = 20;
-
-        @Config.Comment("Seconds of Frost the weakest Freeze leaves.")
-        @Config.DefaultDouble(10)
-        @Config.RangeDouble(min = 0, max = 10000)
-        public double baseFrostSeconds = 10;
-
-        @Config.Comment("Seconds of Frost each step of duration adds.")
-        @Config.DefaultDouble(5)
-        @Config.RangeDouble(min = 0, max = 10000)
-        public double frostSecondsPerStep = 5;
-
-        @Config.Comment("Steps of duration above the weakest Freeze's.")
-        @Config.DefaultInt(4)
-        @Config.RangeInt(min = 0, max = 50)
-        public int frostSteps = 4;
-
-        @Config.Comment("Mana each step of duration costs.")
-        @Config.DefaultDouble(1)
-        @Config.RangeDouble(min = 0, max = 1000)
-        public double manaPerFrostStep = 1;
-
-        @Config.Comment("Base chance a Freeze misfires, before strain, composure and affinity.")
-        @Config.DefaultDouble(0.02)
-        @Config.RangeDouble(min = 0, max = 1)
-        public double instability = 0.02;
-
-        @Config.Comment("Relative odds that a misfire fizzles: the mana is spent and nothing is cast.")
-        @Config.DefaultDouble(0.4)
-        @Config.RangeDouble(min = 0, max = 100)
-        public double fizzleWeight = 0.4;
-
-        @Config.Comment("Relative odds that a misfire backfires: the cold turns on its caster, frosting them for as long.")
-        @Config.DefaultDouble(0.3)
-        @Config.RangeDouble(min = 0, max = 100)
-        public double backfireWeight = 0.3;
-
-        @Config.Comment("Relative odds that a misfire surges: the spell is cast, but strains its caster harder.")
-        @Config.DefaultDouble(0.3)
-        @Config.RangeDouble(min = 0, max = 100)
-        public double surgeWeight = 0.3;
-
-        Freeze() {}
-    }
-
-    /** Dart's tuning, a subcategory of the magic category: {@code MagicConfig.dart}. */
-    public static final class Dart {
-
-        @Config.Comment("Mana the weakest Dart needs in its one tick: within a new player's outflux.")
-        @Config.DefaultDouble(8)
-        @Config.RangeDouble(min = 0.01, max = 100000)
-        public double weakestMana = 8;
-
-        @Config.Comment("Damage of the weakest Dart. Each step of damage adds a point.")
-        @Config.DefaultDouble(4)
-        @Config.RangeDouble(min = 0, max = 1000)
-        public double baseDamage = 4;
-
-        @Config.Comment({ "Damage gained each time the mana poured into damage is multiplied by e (about 2.7):",
-            "damage = baseDamage + this × ln(mana / weakestMana). At 3, each point costs about 1.4 times the last." })
-        @Config.DefaultDouble(3)
-        @Config.RangeDouble(min = 0.01, max = 1000)
-        public double damagePerEFold = 3;
-
-        @Config.Comment("Highest damage a Dart can be tuned to.")
-        @Config.DefaultDouble(20)
-        @Config.RangeDouble(min = 0, max = 1000)
-        public double maxDamage = 20;
-
-        @Config.Comment("Seconds of Weakness the weakest Dart leaves.")
-        @Config.DefaultDouble(10)
-        @Config.RangeDouble(min = 0, max = 10000)
-        public double baseWeaknessSeconds = 10;
-
-        @Config.Comment("Seconds of Weakness each step of duration adds.")
-        @Config.DefaultDouble(5)
-        @Config.RangeDouble(min = 0, max = 10000)
-        public double weaknessSecondsPerStep = 5;
-
-        @Config.Comment("Steps of duration above the weakest Dart's.")
-        @Config.DefaultInt(4)
-        @Config.RangeInt(min = 0, max = 50)
-        public int weaknessSteps = 4;
-
-        @Config.Comment("Mana each step of duration costs.")
-        @Config.DefaultDouble(1)
-        @Config.RangeDouble(min = 0, max = 1000)
-        public double manaPerWeaknessStep = 1;
-
-        @Config.Comment("Base chance a Dart misfires, before strain, composure and affinity.")
-        @Config.DefaultDouble(0.02)
-        @Config.RangeDouble(min = 0, max = 1)
-        public double instability = 0.02;
-
-        @Config.Comment("Relative odds that a misfire fizzles: the mana is spent and nothing is cast.")
-        @Config.DefaultDouble(0.4)
-        @Config.RangeDouble(min = 0, max = 100)
-        public double fizzleWeight = 0.4;
-
-        @Config.Comment("Relative odds that a misfire backfires: the dart's poison turns on its caster, weakening them for as long.")
-        @Config.DefaultDouble(0.3)
-        @Config.RangeDouble(min = 0, max = 100)
-        public double backfireWeight = 0.3;
-
-        @Config.Comment("Relative odds that a misfire surges: the spell is cast, but strains its caster harder.")
-        @Config.DefaultDouble(0.3)
-        @Config.RangeDouble(min = 0, max = 100)
-        public double surgeWeight = 0.3;
-
-        Dart() {}
-    }
-
     /**
-     * The tuning of a channelled novice spell, a subcategory of the magic category: its weakest form, a main stat and
-     * at most one more, and how it misfires. Each field's default is what the spell sets it to.
+     * A channelled spell's numbers, a subcategory of the magic category: the mana of its weakest form, and for each of
+     * its one or two properties its value there, what it gains for each doubling of the mana, and its cap; then how it
+     * misfires. Each field's default is what the spell sets it to.
      */
     public static final class SpellTuning {
 
-        @Config.Comment("Mana the weakest form needs in its one tick.")
+        @Config.Comment("Mana the weakest form takes in its one tick.")
         @Config.RangeDouble(min = 0.01, max = 100000)
         public double weakestMana;
 
-        @Config.Comment("The main stat of the weakest form.")
+        @Config.Comment("The first property at the weakest form.")
         @Config.RangeDouble(min = 0, max = 100000)
         public double mainBase;
 
-        @Config.Comment("What each step of the main stat adds.")
+        @Config.Comment("What the first property gains for each doubling of the mana; 0 for a property that stays.")
         @Config.RangeDouble(min = 0, max = 100000)
-        public double mainPerStep;
+        public double mainPerDoubling;
 
-        @Config.Comment("How many times the last each step of the main stat costs: 1.4 is the shared law.")
-        @Config.RangeDouble(min = 1, max = 10)
-        public double mainStepFactor;
+        @Config.Comment("The most the first property reaches; 0 for no cap.")
+        @Config.RangeDouble(min = 0, max = 100000)
+        public double mainCap;
 
-        @Config.Comment("Steps of the main stat above the weakest form's.")
-        @Config.RangeInt(min = 0, max = 100)
-        public int mainSteps;
-
-        @Config.Comment("The second stat of the weakest form, for a spell that has one.")
+        @Config.Comment("The second property at the weakest form, for a spell that has one.")
         @Config.RangeDouble(min = 0, max = 100000)
         public double secondBase;
 
-        @Config.Comment("What each step of the second stat adds.")
+        @Config.Comment("What the second property gains for each doubling of the mana.")
         @Config.RangeDouble(min = 0, max = 100000)
-        public double secondPerStep;
+        public double secondPerDoubling;
 
-        @Config.Comment("Steps of the second stat above the weakest form's; 0 for a spell without one.")
-        @Config.RangeInt(min = 0, max = 100)
-        public int secondSteps;
-
-        @Config.Comment("Mana the first step of the second stat costs.")
+        @Config.Comment("The most the second property reaches; 0 for no cap.")
         @Config.RangeDouble(min = 0, max = 100000)
-        public double secondMana;
-
-        @Config.Comment("How many times the last each further step of the second stat costs: 1 for the same each step.")
-        @Config.RangeDouble(min = 1, max = 10)
-        public double secondStepFactor;
+        public double secondCap;
 
         @Config.Comment("Base chance it misfires, before strain, composure and affinity.")
         @Config.RangeDouble(min = 0, max = 1)
@@ -612,22 +329,32 @@ public final class MagicConfig {
         @Config.RangeDouble(min = 0, max = 100)
         public double surgeWeight = 0.3;
 
-        @Config.Comment("Share of a damaging or healing spell's main stat a backfire turns on its caster.")
+        @Config.Comment("Share of a damaging or healing spell's first property a backfire turns on its caster.")
         @Config.RangeDouble(min = 0, max = 10)
         public double backfireShare = 0.3;
 
-        SpellTuning(double weakestMana, double mainBase, double mainPerStep, double mainStepFactor, int mainSteps,
-            double secondBase, double secondPerStep, int secondSteps, double secondMana, double secondStepFactor) {
+        SpellTuning(double weakestMana, double mainBase, double mainPerDoubling, double mainCap, double secondBase,
+            double secondPerDoubling, double secondCap) {
             this.weakestMana = weakestMana;
             this.mainBase = mainBase;
-            this.mainPerStep = mainPerStep;
-            this.mainStepFactor = mainStepFactor;
-            this.mainSteps = mainSteps;
+            this.mainPerDoubling = mainPerDoubling;
+            this.mainCap = mainCap;
             this.secondBase = secondBase;
-            this.secondPerStep = secondPerStep;
-            this.secondSteps = secondSteps;
-            this.secondMana = secondMana;
-            this.secondStepFactor = secondStepFactor;
+            this.secondPerDoubling = secondPerDoubling;
+            this.secondCap = secondCap;
+        }
+
+        SpellTuning(double weakestMana, double mainBase, double mainPerDoubling, double mainCap) {
+            this(weakestMana, mainBase, mainPerDoubling, mainCap, 0, 0, 0);
+        }
+
+        /** Misfires other than the shared ones. */
+        SpellTuning misfires(double instability, double fizzleWeight, double backfireWeight, double surgeWeight) {
+            this.instability = instability;
+            this.fizzleWeight = fizzleWeight;
+            this.backfireWeight = backfireWeight;
+            this.surgeWeight = surgeWeight;
+            return this;
         }
     }
 
@@ -644,17 +371,12 @@ public final class MagicConfig {
         @Config.RangeDouble(min = 1, max = 1000)
         public double baseRange = 8;
 
-        @Config.Comment("Blocks each step of reach adds.")
-        @Config.DefaultDouble(4)
-        @Config.RangeDouble(min = 0.1, max = 1000)
-        public double rangePerStep = 4;
+        @Config.Comment("Blocks of reach each doubling of the mana adds: at 7, 8 blocks for 8 mana, 32 for about 85.")
+        @Config.DefaultDouble(7)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double rangePerDoubling = 7;
 
-        @Config.Comment("How many times the last each step of reach costs: at 1.5, 8 mana for 8 blocks, 91 for 32.")
-        @Config.DefaultDouble(1.5)
-        @Config.RangeDouble(min = 1, max = 10)
-        public double rangeStepFactor = 1.5;
-
-        @Config.Comment("Longest reach Telekinesis can be tuned to, in blocks.")
+        @Config.Comment("Longest reach Telekinesis grows to, in blocks.")
         @Config.DefaultDouble(32)
         @Config.RangeDouble(min = 1, max = 1000)
         public double maxRange = 32;
@@ -709,18 +431,19 @@ public final class MagicConfig {
         @Config.RangeDouble(min = 0.01, max = 100000)
         public double weakestMana = 16;
 
-        @Config.Comment("Damage of the weakest Fireball. Each step of power adds a point.")
+        @Config.Comment("Damage of the weakest Fireball.")
         @Config.DefaultDouble(5)
         @Config.RangeDouble(min = 0, max = 1000)
         public double baseDamage = 5;
 
-        @Config.Comment({ "Damage gained each time the mana poured into power is multiplied by e (about 2.7):",
-            "damage = baseDamage + this × ln(mana / weakestMana). Higher grows faster; there is no cap." })
-        @Config.DefaultDouble(10)
-        @Config.RangeDouble(min = 0.01, max = 1000)
-        public double damagePerEFold = 10;
+        @Config.Comment({
+            "Damage each doubling of the mana adds: at 7, 5 for 16 mana, about 27 for 150 and 34 for 300.",
+            "It grows with the log of the mana, ever less for each mana more." })
+        @Config.DefaultDouble(7)
+        @Config.RangeDouble(min = 0, max = 1000)
+        public double damagePerDoubling = 7;
 
-        @Config.Comment("Highest damage power can be tuned to.")
+        @Config.Comment("Highest damage a Fireball reaches.")
         @Config.DefaultDouble(50)
         @Config.RangeDouble(min = 0, max = 1000)
         public double maxDamage = 50;
@@ -730,20 +453,15 @@ public final class MagicConfig {
         @Config.RangeDouble(min = 1, max = 1000)
         public double baseRange = 20;
 
-        @Config.Comment("Blocks of range each step of reach adds.")
-        @Config.DefaultDouble(10)
+        @Config.Comment("Blocks of range each doubling of the mana adds.")
+        @Config.DefaultDouble(14)
         @Config.RangeDouble(min = 0, max = 1000)
-        public double rangePerStep = 10;
+        public double rangePerDoubling = 14;
 
-        @Config.Comment("Steps of reach above the weakest Fireball's.")
-        @Config.DefaultInt(4)
-        @Config.RangeInt(min = 0, max = 50)
-        public int reachSteps = 4;
-
-        @Config.Comment("Mana each step of reach costs.")
-        @Config.DefaultDouble(2)
-        @Config.RangeDouble(min = 0, max = 1000)
-        public double manaPerReachStep = 2;
+        @Config.Comment("Longest range a Fireball reaches, in blocks.")
+        @Config.DefaultDouble(60)
+        @Config.RangeDouble(min = 1, max = 1000)
+        public double maxRange = 60;
 
         @Config.Comment("Base chance a Fireball misfires, before strain, mental health and affinity.")
         @Config.DefaultDouble(0.02)
@@ -782,37 +500,38 @@ public final class MagicConfig {
     public static final class Forcefield {
 
         @Config.Comment({
-            "Mana raising a field costs in its one tick, before its radius. With raiseManaPerRadius it sets",
-            "the spell's tier: an apprentice wand lets 40 through." })
-        @Config.DefaultDouble(25)
-        @Config.RangeDouble(min = 0, max = 100000)
-        public double raiseMana = 25;
+            "Mana raising the smallest field costs in its one tick. It sets the spell's tier: an apprentice",
+            "wand lets 40 through." })
+        @Config.DefaultDouble(45)
+        @Config.RangeDouble(min = 0.01, max = 100000)
+        public double weakestMana = 45;
 
-        @Config.Comment("Mana raising a field costs for each block of its radius.")
-        @Config.DefaultDouble(10)
-        @Config.RangeDouble(min = 0, max = 100000)
-        public double raiseManaPerRadius = 10;
+        @Config.Comment("Blocks of radius each doubling of the mana adds: at 4.4, 2 blocks for 45 mana, 6 for about 85.")
+        @Config.DefaultDouble(4.4)
+        @Config.RangeDouble(min = 0, max = 100)
+        public double radiusPerDoubling = 4.4;
 
         @Config.Comment("Mana a field costs each second it stands, per block of its radius squared.")
         @Config.DefaultDouble(0.5)
         @Config.RangeDouble(min = 0, max = 1000)
         public double upkeepPerRadiusSquared = 0.5;
 
-        @Config.Comment("Smallest radius a field can be tuned to, in blocks.")
-        @Config.DefaultInt(2)
-        @Config.RangeInt(min = 1, max = 32)
-        public int minRadius = 2;
+        @Config.Comment("Radius of the smallest field, in blocks.")
+        @Config.DefaultDouble(2)
+        @Config.RangeDouble(min = 1, max = 32)
+        public double minRadius = 2;
 
-        @Config.Comment("Largest radius a field can be tuned to, in blocks.")
-        @Config.DefaultInt(6)
-        @Config.RangeInt(min = 1, max = 32)
-        public int maxRadius = 6;
+        @Config.Comment("Largest radius a field grows to, in blocks.")
+        @Config.DefaultDouble(6)
+        @Config.RangeDouble(min = 1, max = 32)
+        public double maxRadius = 6;
 
-        @Config.Comment({ "Radius of an untuned field, in blocks. Blows cost a field radius / this times their mana: a",
-            "wider field is thinner." })
-        @Config.DefaultInt(3)
-        @Config.RangeInt(min = 1, max = 32)
-        public int defaultRadius = 3;
+        @Config.Comment({
+            "Radius at which a field pays for blows what the next settings say. A field of another radius",
+            "pays radius / this times as much: a wider field is thinner." })
+        @Config.DefaultDouble(3)
+        @Config.RangeDouble(min = 1, max = 32)
+        public double referenceRadius = 3;
 
         @Config.Comment("Mana a field of the default radius pays to stop a blow, per point of its damage.")
         @Config.DefaultDouble(3)

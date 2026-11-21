@@ -1,8 +1,6 @@
 package org.fentanylsolutions.uraltezauber.common.gui;
 
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
 
@@ -18,7 +16,6 @@ import net.minecraft.util.StatCollector;
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.mana.ManaStorageItem;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
-import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellTier;
 import org.fentanylsolutions.uraltezauber.api.spellbook.SpellBookItem;
 import org.fentanylsolutions.uraltezauber.api.wand.WandData;
@@ -94,7 +91,6 @@ public final class ArcaneWorkbenchGui {
     private static final UITexture CLEAR_BUTTON = texture(72, 236, 16, 16, true);
     private static final UITexture CLEAR_BUTTON_DISABLED = texture(88, 236, 16, 16, true);
     private static final UITexture CLEAR_BUTTON_HOVERED = texture(104, 236, 16, 16, true);
-    private static final Map<SpellElement, UITexture> ELEMENT_ICONS = elementIcons();
 
     public static ModularPanel build(TileEntityArcaneWorkbench workbench, PosGuiData guiData,
         PanelSyncManager syncManager, UISettings settings) {
@@ -696,20 +692,6 @@ public final class ArcaneWorkbenchGui {
             .build();
     }
 
-    private static Map<SpellElement, UITexture> elementIcons() {
-        Map<SpellElement, UITexture> icons = new EnumMap<>(SpellElement.class);
-        for (SpellElement element : SpellElement.values()) {
-            icons.put(
-                element,
-                UITexture.builder()
-                    .location(UralteZauber.MODID, "gui/container/element_icon_" + element.getSerializedName())
-                    .imageSize(8, 8)
-                    .nonOpaque()
-                    .build());
-        }
-        return icons;
-    }
-
     private static final class AnimatedWorkbenchBackground implements IDrawable {
 
         private final IntSupplier timer;
@@ -808,11 +790,15 @@ public final class ArcaneWorkbenchGui {
             if (definition == null) {
                 return;
             }
+            // The element's symbol in its colour, as the wand HUD and the spell book show it
             float alpha = spellEntryAlpha(itemHandler, slot, context.getPartialTicks());
-            GL11.glColor4f(1, 1, 1, alpha);
-            ELEMENT_ICONS.get(definition.getElement())
-                .draw(x, y, width, height);
-            GL11.glColor4f(1, 1, 1, 1);
+            org.fentanylsolutions.uraltezauber.client.gui.ElementSymbols.draw(
+                org.fentanylsolutions.uraltezauber.common.magic.MagicElement.of(definition.getElement()),
+                x,
+                y,
+                Math.min(width, height),
+                1,
+                alpha);
         }
     }
 
@@ -898,10 +884,14 @@ public final class ArcaneWorkbenchGui {
             if (definition == null) {
                 return;
             }
-            GL11.glColor4f(0.5F, 0.5F, 0.5F, 0.6F);
-            ELEMENT_ICONS.get(definition.getElement())
-                .draw(x + (width - 8) / 2, y + (height - 8) / 2, 8, 8);
-            GL11.glColor4f(1, 1, 1, 1);
+            // A spell bound but not shown: its element's symbol, dimmed
+            org.fentanylsolutions.uraltezauber.client.gui.ElementSymbols.draw(
+                org.fentanylsolutions.uraltezauber.common.magic.MagicElement.of(definition.getElement()),
+                x + (width - 8) / 2.0,
+                y + (height - 8) / 2.0,
+                8,
+                0.5F,
+                0.6F);
         }
     }
 

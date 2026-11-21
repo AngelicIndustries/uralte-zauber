@@ -34,7 +34,7 @@ import org.fentanylsolutions.uraltezauber.common.wand.WandProgression;
 import org.fentanylsolutions.uraltezauber.config.MagicConfig;
 
 /**
- * Casting channelled spells from a wand. The client charges them; the server is told the shape and what to do with it,
+ * Casting channelled spells from a wand. The client charges them; the server is told the notch and what to do with it,
  * and casts from the caster's reserve. Any spell can be bound to any wand. A spell beyond its caster or their reserve
  * draws nothing; one
  * beyond the wand chokes it, spending the mana for nothing, and pushed far beyond, the wand combusts. Wand mana, tier
@@ -46,19 +46,19 @@ public final class ChanneledCasting {
     private static final double TIP_REACH = 0.8, TIP_DROP = 0.25;
 
     public enum Action {
-        /** Only remember the shape on the wand, as each tuning step does. */
+        /** Only remember the notch on the wand, as each turn of the dial does. */
         REMEMBER,
-        /** Forget the wand's tuning, so that it follows its wielder's sweet spot again. */
+        /** Turn the wand's dial for the spell back to its weakest form. */
         RESET,
-        /** A tap: casts the shape, or lets a sustained spell that is up go. */
+        /** A tap: casts at the wand's notch, or lets a sustained spell that is up go. */
         TAP,
-        /** Cast from charge mode: casts the shape, replacing a sustained spell that is up. */
+        /** Cast from charge mode: casts at the notch, replacing a sustained spell that is up. */
         LAUNCH
     }
 
     /** Carries out a request for the channelled spell selected on the wand in {@code hand}. */
-    public static SpellCastResult request(EntityPlayerMP caster, CastingHand hand, ResourceLocation spellId,
-        int[] steps, Action action) {
+    public static SpellCastResult request(EntityPlayerMP caster, CastingHand hand, ResourceLocation spellId, int notch,
+        Action action) {
         ItemStack stack = hand == null ? null : PlayerHandCompat.getItem(caster, hand);
         if (stack == null || !(stack.getItem() instanceof WandItem wand)) return SpellCastResult.INVALID_CASTING_ITEM;
         int slotCount = wand.getSpellSlotCount(stack);
@@ -68,8 +68,8 @@ public final class ChanneledCasting {
         SpellDefinition definition = SpellDataManager.current()
             .get(spellId);
         if (profile == null || definition == null) return SpellCastResult.UNKNOWN_SPELL;
-        int[] shape = profile.clamp(steps);
-        // Each wand keeps its own tuning of each spell, as each tuning step leaves it
+        int shape = ChannelProfile.clamp(notch);
+        // Each wand keeps its own dial for each spell, as each turn of it leaves it
         if (action == Action.REMEMBER || action == Action.RESET) {
             if (action == Action.REMEMBER) WandShapes.remember(stack, spellId, shape);
             else WandShapes.clear(stack, spellId);
@@ -104,16 +104,16 @@ public final class ChanneledCasting {
         return cast(caster, stack, hand, wand, definition, behavior, profile, shape);
     }
 
-    /** Whether the wand's conductivity lets through the mana a tick this shape needs. */
-    public static boolean conducts(ItemStack wand, MagicStats stats, ChannelProfile profile, int[] steps,
+    /** Whether the wand's conductivity lets through the mana a tick a cast at this notch needs. */
+    public static boolean conducts(ItemStack wand, MagicStats stats, ChannelProfile profile, int notch,
         SpellElement element) {
-        return stats.flowOf(profile, steps, element) <= MagicChanneling.wandConductivity(wand) * (1 + 1.0E-9);
+        return stats.flowOf(profile, notch, element) <= MagicChanneling.wandConductivity(wand) * (1 + 1.0E-9);
     }
 
     /** As {@link #request}, telling the caster why it failed. */
-    public static void requestAndReport(EntityPlayerMP caster, CastingHand hand, ResourceLocation spellId, int[] steps,
+    public static void requestAndReport(EntityPlayerMP caster, CastingHand hand, ResourceLocation spellId, int notch,
         Action action) {
-        SpellCastResult result = request(caster, hand, spellId, steps, action);
+        SpellCastResult result = request(caster, hand, spellId, notch, action);
         if (!result.shouldNotifyPlayer()) return;
         // What the mage lacks shows on their HUD, flashing, not in words
         if (result == SpellCastResult.INSUFFICIENT_OUTFLUX)
@@ -124,18 +124,18 @@ public final class ChanneledCasting {
     }
 
     private static SpellCastResult cast(EntityPlayerMP caster, ItemStack stack, CastingHand hand, WandItem wand,
-        SpellDefinition definition, SpellBehavior behavior, ChannelProfile profile, int[] steps) {
+        SpellDefinition definition, SpellBehavior behavior, ChannelProfile profile, int notch) {
         SpellCastEvent.Pre pre = new SpellCastEvent.Pre(
             SpellCastSource.WAND,
             definition,
             caster,
-            profile.modifiers(steps));
+            profile.modifiers(notch));
         if (MinecraftForge.EVENT_BUS.post(pre)) return SpellCastResult.CANCELED;
         ResolvedSpellProfile resolved = pre.getProfile();
 
         MagicStats stats = MagicStats.getOrCreate(caster);
         SpellElement element = definition.getElement();
-        double chance = stats.castInstability(profile, element, stats.preview(profile, steps, element));
+        double chance = stats.castInstability(profile, element, stats.preview(profile, notch, element));
         double roll = caster.getRNG()
             .nextDouble();
         ChannelProfile.Misfire misfire = roll < chance ? profile.misfire(
@@ -157,7 +157,7 @@ public final class ChanneledCasting {
         MagicDraw.Result draw = MagicChanneling.cast(
             caster,
             element,
-            profile.cost(steps),
+            profile.cost(notch),
             profile.formationTicks(),
             definition.getId()
                 .getResourcePath());
@@ -168,7 +168,7 @@ public final class ChanneledCasting {
             if (misfire == ChannelProfile.Misfire.FIZZLE)
                 UralteZauberNetwork.sendCastCue(caster, PacketCastCue.Cue.FIZZLE);
             else UralteZauberNetwork.sendStatusMessage(caster, "message.uraltezauber.misfire.backfire");
-            if (misfire == ChannelProfile.Misfire.BACKFIRE) profile.backfire(caster, steps);
+            if (misfire == ChannelProfile.Misfire.BACKFIRE) profile.backfire(caster, notch);
             syncInventory(caster);
             return SpellCastResult.SUCCESS;
         }
@@ -180,7 +180,7 @@ public final class ChanneledCasting {
 
         SpellCastContext context = new SpellCastContext(origin(caster), resolved, SpellCastSource.WAND);
         boolean succeeded = PlayerHandCompat
-            .withHand(caster, hand, () -> profile.cast(caster, behavior, context, steps));
+            .withHand(caster, hand, () -> profile.cast(caster, behavior, context, notch));
         caster.swingItem();
         if (!succeeded) {
             syncInventory(caster);
@@ -201,14 +201,14 @@ public final class ChanneledCasting {
      * mage alight.
      */
     private static void overload(EntityPlayerMP caster, CastingHand hand, ItemStack stack, SpellDefinition definition,
-        ChannelProfile profile, int[] steps) {
+        ChannelProfile profile, int notch) {
         MagicStats stats = MagicStats.getOrCreate(caster);
         SpellElement element = definition.getElement();
-        double over = stats.flowOf(profile, steps, element) / Math.max(1.0E-9, MagicChanneling.wandConductivity(stack));
+        double over = stats.flowOf(profile, notch, element) / Math.max(1.0E-9, MagicChanneling.wandConductivity(stack));
         MagicChanneling.cast(
             caster,
             element,
-            profile.cost(steps),
+            profile.cost(notch),
             profile.formationTicks(),
             definition.getId()
                 .getResourcePath() + " (wand overload)");

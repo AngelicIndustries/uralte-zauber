@@ -16,10 +16,6 @@ public final class ChanneledSpells {
     private static final Map<ResourceLocation, ChannelProfile> PROFILES = new HashMap<>();
 
     static {
-        PROFILES.put(SpellIds.MAGIC_MISSILE, new MagicMissileChannel());
-        PROFILES.put(SpellIds.THUNDERBOLT, new ThunderboltChannel());
-        PROFILES.put(SpellIds.FREEZE, new FreezeChannel());
-        PROFILES.put(SpellIds.DART, new DartChannel());
         PROFILES.put(SpellIds.TELEKINESIS, new TelekinesisChannel());
         NoviceChannels.register(PROFILES);
         PROFILES.put(SpellIds.FIREBALL, new FireballChannel());
@@ -46,7 +42,7 @@ public final class ChanneledSpells {
             .get(spellId);
         return profile == null || stats == null
             || definition == null
-            || stats.canChannel(profile, profile.weakest(), definition.getElement());
+            || stats.canChannel(profile, 0, definition.getElement());
     }
 
     private ChanneledSpells() {}

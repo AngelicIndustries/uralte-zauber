@@ -24,11 +24,11 @@ import org.lwjgl.opengl.GL11;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
 /**
- * Around the crosshair in tuning mode, faded in and out with it: an arc that spans the mage's outflux for the spell's
- * element, filled by the share of it each tick of the shape takes. The fill reddens with the share of the mage's
- * stamina the cast would cost, and pulses when stamina would not cover it and health would pay. A shape beyond the
- * outflux, or the reserve, shows only a red arc. While debugging, the stats show beside it. The impact preview shows
- * the spell's size, and the wand's crystal how far it is tuned.
+ * Around the crosshair while the dial is turned, faded in and out with it: an arc that spans the mage's outflux for
+ * the spell's element, filled by the share of it each tick of the cast takes. The fill reddens with the share of the
+ * mage's stamina the cast would cost, and pulses when stamina would not cover it and health would pay. A cast beyond
+ * the outflux, or the reserve, shows only a red arc. Below it, each growing property's value at the notch. The impact
+ * preview shows the spell's size, and the wand's crystal how far the dial is turned.
  */
 public final class ChannelIndicator {
 
@@ -59,14 +59,14 @@ public final class ChannelIndicator {
         "strength",
         "lifetime",
         "healing",
-        "zombies");
+        "zombies",
+        "level");
     /**
      * The rows of stats below the crosshair: how far down they start, the gaps between a row's number, icon and bar,
      * and
      * the size of each.
      */
-    private static final int ROWS_Y = 30, ICON = 16, ROW_GAP = 3, NUMBER_GAP = 3, STEPS_GAP = 4, STEPS_WIDTH = 48,
-        STEPS_HEIGHT = 5;
+    private static final int ROWS_Y = 30, ICON = 16, ROW_GAP = 3, NUMBER_GAP = 3;
 
     public static void init() {
         MinecraftForge.EVENT_BUS.register(INSTANCE);
@@ -178,76 +178,69 @@ public final class ChannelIndicator {
     }
 
     /**
-     * Below the arc, a row for each stat that tunes: its value, its icon, then a bar of its steps, lit up to the
-     * shape's.
-     * The row that scrolling tunes now is bright, the other dim. The rows are centred under the crosshair as one block,
-     * their icons in a column.
+     * Below the arc, a row for each property that grows: its value at the shown notch, then its icon. The rows are
+     * centred under the crosshair as one block, their icons in a column.
      */
     private static void drawRows(Minecraft minecraft, double cx, double cy, ChannelPreview preview, float alpha) {
         ChannelProfile profile = preview.profile;
         FontRenderer font = minecraft.fontRenderer;
-        int tuned = ChannelControls.tunedStat();
-        String[] values = new String[profile.statCount()];
+        String[] values = new String[profile.propertyCount()];
         int numbers = 0;
-        for (int i = 0; i < profile.statCount(); i++) {
-            ChannelProfile.Stat stat = profile.stat(i);
+        for (int i = 0; i < profile.propertyCount(); i++) {
+            ChannelProfile.Property property = profile.property(i);
+            double value = profile.value(i, preview.notch);
             // A pickaxe shows its tool level itself
-            if (stat.steps() <= 1 || stat.item(preview.shape[i]) != null) continue;
-            values[i] = stat.brief(preview.shape[i]);
+            if (!property.grows() || property.item(value) != null) continue;
+            values[i] = property.brief(value);
             numbers = Math.max(numbers, font.getStringWidth(values[i]));
         }
         int numberColumn = numbers > 0 ? numbers + NUMBER_GAP : 0;
-        int width = numberColumn + ICON + STEPS_GAP + STEPS_WIDTH;
-        int iconX = (int) Math.round(cx - width / 2.0) + numberColumn, y = (int) Math.round(cy + ROWS_Y);
-        for (int i = 0; i < profile.statCount(); i++) {
-            ChannelProfile.Stat stat = profile.stat(i);
-            if (stat.steps() <= 1) continue;
-            float rowAlpha = alpha * (i == tuned ? 1 : 0.45F);
+        int iconX = (int) Math.round(cx - (numberColumn + ICON) / 2.0) + numberColumn,
+            y = (int) Math.round(cy + ROWS_Y);
+        int colour = Math.max(4, Math.round(alpha * 255)) << 24 | 0xFFFFFF;
+        for (int i = 0; i < profile.propertyCount(); i++) {
+            ChannelProfile.Property property = profile.property(i);
+            if (!property.grows()) continue;
             if (values[i] != null) font.drawStringWithShadow(
                 values[i],
                 iconX - NUMBER_GAP - font.getStringWidth(values[i]),
                 y + (ICON - font.FONT_HEIGHT) / 2 + 1,
-                Math.max(4, Math.round(rowAlpha * 255)) << 24 | 0xFFFFFF);
+                colour);
             GL11.glEnable(GL11.GL_BLEND);
-            drawIcon(minecraft, stat, preview.shape[i], iconX, y, rowAlpha);
-            drawSteps(
-                iconX + ICON + STEPS_GAP,
-                y + (ICON - STEPS_HEIGHT) / 2,
-                stat.steps(),
-                preview.shape[i] + 1,
-                rowAlpha);
+            drawIcon(minecraft, property, profile.value(i, preview.notch), iconX, y, alpha);
             y += ICON + ROW_GAP;
         }
         GL11.glColor4f(1, 1, 1, 1);
     }
 
     /**
-     * A stat's icon: the item that shows its step, such as a tool level's pickaxe; the status it is how long of; or its
-     * own.
+     * A property's icon: the item that shows its value, such as a tool level's pickaxe; the status it is how long of;
+     * or its own.
      */
-    private static void drawIcon(Minecraft minecraft, ChannelProfile.Stat stat, int step, int x, int y, float alpha) {
-        drawIcon(minecraft, stat, step, x, y, alpha, WHITE);
+    private static void drawIcon(Minecraft minecraft, ChannelProfile.Property property, double value, int x, int y,
+        float alpha) {
+        drawIcon(minecraft, property, value, x, y, alpha, WHITE);
     }
 
     /**
      * A stat's icon, {@code size} across, its own icon tinted so; an item or a status keeps its colours, as on a light
      * page.
      */
-    static void drawStatIcon(Minecraft minecraft, ChannelProfile.Stat stat, int step, double x, double y, double size,
-        float[] tint) {
+    static void drawStatIcon(Minecraft minecraft, ChannelProfile.Property property, double value, double x, double y,
+        double size, float[] tint) {
         GL11.glPushMatrix();
         GL11.glTranslated(x, y, 0);
         GL11.glScaled(size / ICON, size / ICON, 1);
-        drawIcon(minecraft, stat, step, 0, 0, 1, tint);
+        drawIcon(minecraft, property, value, 0, 0, 1, tint);
         GL11.glPopMatrix();
         GL11.glColor4f(1, 1, 1, 1);
     }
 
-    private static void drawIcon(Minecraft minecraft, ChannelProfile.Stat stat, int step, int x, int y, float alpha,
-        float[] tint) {
+    private static void drawIcon(Minecraft minecraft, ChannelProfile.Property property, double value, int x, int y,
+        float alpha, float[] tint) {
         GL11.glColor4f(1, 1, 1, alpha);
-        Item item = stat.item(step);
-        Potion status = stat.status();
+        Item item = property.item(value);
+        Potion status = property.status();
         if (item != null) {
             IIcon icon = item.getIconFromDamage(0);
             if (icon == null) return;
@@ -255,7 +248,7 @@ public final class ChannelIndicator {
                 .bindTexture(TextureMap.locationItemsTexture);
             quad(x, y, ICON, ICON, icon.getMinU(), icon.getMinV(), icon.getMaxU(), icon.getMaxV());
         } else if (status != null) {
-            // Statuses are drawn 18 across, as in the inventory
+            // A status's symbol marks its level, drawn 18 across as in the inventory
             if (status.hasStatusIcon()) {
                 int index = status.getStatusIconIndex();
                 minecraft.getTextureManager()
@@ -265,7 +258,8 @@ public final class ChannelIndicator {
             }
             status.renderInventoryEffect(x - 7, y - 8, new PotionEffect(status.id, 0), minecraft);
         } else {
-            int index = ICON_KEYS.indexOf(stat.key());
+            // How long a status lasts is a duration like any other: the hourglass
+            int index = ICON_KEYS.indexOf("blindness".equals(property.key()) ? "duration" : property.key());
             if (index < 0) return;
             minecraft.getTextureManager()
                 .bindTexture(STAT_ICONS);
@@ -291,25 +285,6 @@ public final class ChannelIndicator {
         t.addVertexWithUV(x + width, y, 0, maxU, minV);
         t.addVertexWithUV(x, y, 0, minU, minV);
         t.draw();
-    }
-
-    /** A bar cut into the stat's steps, the first {@code lit} of them white. */
-    private static void drawSteps(int x, int y, int steps, int lit, float alpha) {
-        GL11.glDisable(GL11.GL_TEXTURE_2D);
-        double gap = steps <= 24 ? 1 : 0, width = (STEPS_WIDTH - gap * (steps - 1)) / steps;
-        Tessellator t = Tessellator.instance;
-        t.startDrawingQuads();
-        for (int i = 0; i < steps; i++) {
-            double left = x + i * (width + gap);
-            if (i < lit) t.setColorRGBA_F(1, 1, 1, 0.95F * alpha);
-            else t.setColorRGBA_F(0, 0, 0, 0.35F * alpha);
-            t.addVertex(left, y + STEPS_HEIGHT, 0);
-            t.addVertex(left + width, y + STEPS_HEIGHT, 0);
-            t.addVertex(left + width, y, 0);
-            t.addVertex(left, y, 0);
-        }
-        t.draw();
-        GL11.glEnable(GL11.GL_TEXTURE_2D);
     }
 
     /** White, reddening with the share of the mage's stamina a cast would take, fully red at all of it. */

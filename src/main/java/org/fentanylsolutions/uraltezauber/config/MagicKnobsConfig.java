@@ -13,8 +13,8 @@ import com.gtnewhorizon.gtnhlib.config.Config;
 @Config.Sync
 public final class MagicKnobsConfig {
 
-    @Config.Comment({ "Multiplies the mana of every channelled spell: each step of a Fireball, and a Forcefield's",
-        "raising, upkeep and blows. What a spell does stays the same; only its price changes." })
+    @Config.Comment({ "Multiplies the mana of every channelled spell: each notch of the dial, and a Forcefield's",
+        "upkeep and blows. What a spell does stays the same; only its price changes." })
     @Config.DefaultDouble(1)
     @Config.RangeDouble(min = 0.01, max = 100)
     public static double spellCost = 1;

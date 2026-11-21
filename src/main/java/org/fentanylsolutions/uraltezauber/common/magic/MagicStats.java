@@ -239,9 +239,9 @@ public final class MagicStats implements IExtendedEntityProperties {
         return MagicDraw.cast(cost, getReserve(), outflux(element), ticks, composureMultiplier(), staminaPerOutflux());
     }
 
-    /** What casting a channelled spell in this shape would do now. */
-    public MagicDraw.Result preview(ChannelProfile profile, int[] steps, SpellElement element) {
-        return preview(element, profile.cost(steps), profile.formationTicks());
+    /** What casting a channelled spell at this notch would do now. */
+    public MagicDraw.Result preview(ChannelProfile profile, int notch, SpellElement element) {
+        return preview(element, profile.cost(notch), profile.formationTicks());
     }
 
     /** What meeting a blow of {@code force} would do now. */
@@ -265,17 +265,17 @@ public final class MagicStats implements IExtendedEntityProperties {
         return Math.max(1, ticks) * Math.max(0, load) * staminaPerOutflux() * composureMultiplier();
     }
 
-    /** Mana a tick a spell in this shape needs channelled out: the same for every mage. */
-    public double flowOf(ChannelProfile profile, int[] steps, SpellElement element) {
-        return Math.max(0, profile.cost(steps)) / profile.formationTicks();
+    /** Mana a tick a spell cast at this notch needs channelled out: the same for every mage. */
+    public double flowOf(ChannelProfile profile, int notch, SpellElement element) {
+        return Math.max(0, profile.cost(notch)) / profile.formationTicks();
     }
 
     /**
-     * Whether this mage can push the spell in this shape: each tick of it fits within their outflux for its element.
+     * Whether this mage can push the spell at this notch: each tick of it fits within their outflux for its element.
      * Nothing more can be cast. A spell whose weakest form does not fit is beyond them: there are no tiers, only this.
      */
-    public boolean canChannel(ChannelProfile profile, int[] steps, SpellElement element) {
-        return flowOf(profile, steps, element) <= outflux(element) * (1 + 1.0E-9);
+    public boolean canChannel(ChannelProfile profile, int notch, SpellElement element) {
+        return flowOf(profile, notch, element) <= outflux(element) * (1 + 1.0E-9);
     }
 
     // Changes made by drawing

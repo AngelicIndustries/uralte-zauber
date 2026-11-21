@@ -14,6 +14,7 @@ Stat icons (channel_stats.png)
   lifetime      "Player time" by Delapouite https://game-icons.net/1x1/delapouite/player-time.html
   healing       "Heart plus" by Zeromancer  https://game-icons.net/1x1/zeromancer/heart-plus.html
   zombies       "Minions" by Lorc           https://game-icons.net/1x1/lorc/minions.html
+  level         "Upgrade" by Delapouite     https://game-icons.net/1x1/delapouite/upgrade.html
 
 Element symbols (element_symbols.png)
   eldorn        "Lightning flame" by Delapouite  https://game-icons.net/1x1/delapouite/lightning-flame.html

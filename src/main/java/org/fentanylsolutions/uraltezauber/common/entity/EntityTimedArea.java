@@ -68,6 +68,14 @@ public abstract class EntityTimedArea extends EntityMagicConstruct {
         expiresAt -= Math.max(0, ticks);
     }
 
+    /**
+     * Ends the area in {@code ticks}, or sooner if it was ending sooner anyway. Counted in whole ticks: a lifetime as
+     * long as a sustained field's is past what a {@code float} counts to the tick.
+     */
+    protected final void expireIn(int ticks) {
+        if (worldObj != null) expiresAt = Math.min(expiresAt, worldObj.getTotalWorldTime() + Math.max(0, ticks));
+    }
+
     protected final void prolongLifetime(int ticks) {
         if (ticks <= 0) return;
         extendConstructLifetime(ticks);

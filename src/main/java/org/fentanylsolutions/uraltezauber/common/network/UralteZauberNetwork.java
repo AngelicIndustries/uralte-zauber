@@ -261,9 +261,9 @@ public final class UralteZauberNetwork {
             viewer);
     }
 
-    public static void requestChannelCast(CastingHand hand, ResourceLocation spell, int[] steps,
+    public static void requestChannelCast(CastingHand hand, ResourceLocation spell, int notch,
         org.fentanylsolutions.uraltezauber.common.magic.ChanneledCasting.Action action) {
-        CHANNEL.sendToServer(new PacketChannelCast(hand, spell, steps, action));
+        CHANNEL.sendToServer(new PacketChannelCast(hand, spell, notch, action));
     }
 
     public static void sendResurrectionStatus(EntityPlayerMP player, int remaining) {

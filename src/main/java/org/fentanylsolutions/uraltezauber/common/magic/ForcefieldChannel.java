@@ -12,75 +12,71 @@ import org.fentanylsolutions.uraltezauber.config.MagicConfig;
 import org.fentanylsolutions.uraltezauber.config.MagicKnobsConfig;
 
 /**
- * Forcefield, an advanced spell: its radius, as {@link MagicConfig.Forcefield} sets it. It snaps up at once, for more
- * mana in
- * one tick than an apprentice wand lets through; it then stays up for as long as its caster pays its upkeep, each blow
- * it stops is drawn from them at once, and a tap lets it go.
+ * Forcefield, an advanced spell: its radius, as {@link MagicConfig.Forcefield} sets it, growing with the mana poured
+ * in.
+ * It snaps up at once, for more mana in one tick than an apprentice wand lets through; it then stays up for as long as
+ * its caster pays its upkeep, each blow it stops is drawn from them at once, and a tap lets it go. A wider field is
+ * thinner, so each blow costs it more.
  */
 public final class ForcefieldChannel extends ChannelProfile {
 
-    public static final int RADIUS = 0;
     /** The spell data's own effect radius, which the blast radius modifier scales. */
     private static final double SPELL_RADIUS = 3;
 
     ForcefieldChannel() {
         super(
-            new Stat(
+            Property.of(
                 "radius",
-                () -> MagicConfig.forcefield.maxRadius - MagicConfig.forcefield.minRadius + 1,
-                () -> MagicConfig.forcefield.defaultRadius - MagicConfig.forcefield.minRadius) {
-
-                @Override
-                public String value(int step) {
-                    return number(radius(step));
-                }
-            });
+                () -> MagicConfig.forcefield.minRadius,
+                () -> MagicConfig.forcefield.radiusPerDoubling,
+                () -> MagicConfig.forcefield.maxRadius));
     }
 
-    static double radius(int step) {
-        return MagicConfig.forcefield.minRadius + step;
+    private double radius(int notch) {
+        return value(0, notch);
+    }
+
+    /** Mana a field raised at this notch costs each second it stays up. */
+    @Override
+    public double upkeep(int notch) {
+        return upkeepFor(radius(notch));
     }
 
     /** Mana a field of this radius costs each second it stays up. */
-    @Override
-    public double upkeep(int[] steps) {
-        return upkeep(radius(clamp(steps)[0]));
-    }
-
-    public static double upkeep(double radius) {
+    public static double upkeepFor(double radius) {
         return MagicConfig.forcefield.upkeepPerRadiusSquared * radius * radius * MagicKnobsConfig.spellCost;
     }
 
     /**
-     * Mana a field of this radius pays to stop a blow a default field would stop for {@code force}: thinned with its
-     * radius, times the spell cost knob.
+     * Mana a field of this radius pays to stop a blow a field of the reference radius would stop for {@code force}:
+     * thinned with its radius, times the spell cost knob.
      */
     public static double blow(double force, double radius) {
         return force * thinness(radius) * MagicKnobsConfig.spellCost;
     }
 
     /**
-     * How many times a default field's mana a field of this radius pays to stop a blow: a wide field is thin, a tight
+     * How many times a reference field's mana a field of this radius pays to stop a blow: a wide field is thin, a tight
      * one strong.
      */
     public static double thinness(double radius) {
-        return radius / MagicConfig.forcefield.defaultRadius;
+        return radius / MagicConfig.forcefield.referenceRadius;
     }
 
-    /** How far a field of this radius is pushed past the default one, from 0 to 1 at twice its radius. */
-    public static double shaping(double radius) {
-        double standard = MagicConfig.forcefield.defaultRadius;
-        return Math.max(0, Math.min(1, (radius - standard) / standard));
-    }
-
-    @Override
-    protected double mana(int[] steps) {
-        return MagicConfig.forcefield.raiseMana + MagicConfig.forcefield.raiseManaPerRadius * radius(steps[RADIUS]);
+    /** How far a field of this radius has grown, from 0 at the smallest to 1 at the largest. */
+    public static double shapingFor(double radius) {
+        double least = MagicConfig.forcefield.minRadius, most = MagicConfig.forcefield.maxRadius;
+        return most <= least ? 0 : Math.max(0, Math.min(1, (radius - least) / (most - least)));
     }
 
     @Override
-    public double shaping(int[] steps) {
-        return shaping(radius(steps[RADIUS]));
+    protected double weakestMana() {
+        return MagicConfig.forcefield.weakestMana;
+    }
+
+    @Override
+    public double shaping(int notch) {
+        return shapingFor(radius(notch));
     }
 
     @Override
@@ -94,26 +90,15 @@ public final class ForcefieldChannel extends ChannelProfile {
     }
 
     @Override
-    public SpellModifiers modifiers(int[] steps) {
+    public SpellModifiers modifiers(int notch) {
         return SpellModifiers.builder()
-            .multiply(BuiltInSpellModifiers.BLAST_RADIUS, radius(steps[RADIUS]) / SPELL_RADIUS)
+            .multiply(BuiltInSpellModifiers.BLAST_RADIUS, radius(notch) / SPELL_RADIUS)
             .build();
     }
 
     @Override
-    public double area(int[] steps) {
-        return radius(steps[RADIUS]);
-    }
-
-    @Override
-    public double previewScale(int[] steps) {
-        return radius(steps[RADIUS]) / MagicConfig.forcefield.defaultRadius;
-    }
-
-    /** Its upkeep goes on as long as it stands, so an untuned field keeps its default radius. */
-    @Override
-    public int sweetSpotStat() {
-        return -1;
+    public double area(int notch) {
+        return radius(notch);
     }
 
     @Override
@@ -130,7 +115,7 @@ public final class ForcefieldChannel extends ChannelProfile {
     }
 
     @Override
-    public boolean cast(EntityPlayerMP caster, SpellBehavior behavior, SpellCastContext context, int[] steps) {
+    public boolean cast(EntityPlayerMP caster, SpellBehavior behavior, SpellCastContext context, int notch) {
         return EntityForcefield.raiseSustained(
             context,
             context.getProfile()

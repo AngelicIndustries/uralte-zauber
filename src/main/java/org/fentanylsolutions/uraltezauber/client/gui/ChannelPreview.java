@@ -15,13 +15,13 @@ import org.fentanylsolutions.uraltezauber.common.magic.MagicStats;
 import org.fentanylsolutions.uraltezauber.common.magic.TelekinesisChannel;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager;
 
-/** What casting the shown shape would take from the player now. */
+/** What casting the shown spell at the shown notch would take from the player now. */
 final class ChannelPreview {
 
     final MagicStats stats;
     final ChannelProfile profile;
     final SpellDefinition definition;
-    final int[] shape;
+    final int notch;
     final MagicDraw.Result draw;
     /**
      * The most this cast can draw: the lower of the reserve and what the outflux pushes over the cast, in its own
@@ -34,7 +34,7 @@ final class ChannelPreview {
     final boolean fits;
     /** Whether the reserve holds what the cast needs. */
     final boolean affordable;
-    /** Whether the wand's conductivity lets this shape through. */
+    /** Whether the wand's conductivity lets a cast at this notch through. */
     final boolean conducted;
     /** Stamina the cast would cost. */
     final double stamina;
@@ -45,18 +45,18 @@ final class ChannelPreview {
     final boolean disarmBeyond;
 
     private ChannelPreview(EntityPlayer player, MagicStats stats, ChannelProfile profile, SpellDefinition definition,
-        int[] shape, ItemStack wand) {
+        int notch, ItemStack wand) {
         this.stats = stats;
         this.profile = profile;
         this.definition = definition;
-        this.shape = shape;
+        this.notch = notch;
         SpellElement element = definition.getElement();
         int ticks = profile.formationTicks();
-        MagicDraw.Result cast = stats.preview(profile, shape, element);
+        MagicDraw.Result cast = stats.preview(profile, notch, element);
         boolean beyond = false;
         if (profile instanceof TelekinesisChannel) {
             // The disarm costs what the target's hold takes, if the player can push it at all
-            TelekinesisChannel.AimedDisarm disarm = TelekinesisChannel.aimedDisarm(player, stats, shape, element, wand);
+            TelekinesisChannel.AimedDisarm disarm = TelekinesisChannel.aimedDisarm(player, stats, notch, element, wand);
             if (disarm != null && disarm.cost() > cast.need()) {
                 if (disarm.within()) cast = stats.preview(element, disarm.cost(), ticks);
                 else beyond = true;
@@ -66,9 +66,9 @@ final class ChannelPreview {
         disarmBeyond = beyond;
         limit = Math.min(stats.getReserve(), stats.outflux(element) * ticks);
         conductivity = MagicChanneling.wandConductivity(wand) * ticks;
-        fits = stats.canChannel(profile, shape, element);
+        fits = stats.canChannel(profile, notch, element);
         affordable = draw.covers();
-        conducted = ChanneledCasting.conducts(wand, stats, profile, shape, element);
+        conducted = ChanneledCasting.conducts(wand, stats, profile, notch, element);
         stamina = draw.staminaDrain();
     }
 
@@ -91,7 +91,7 @@ final class ChannelPreview {
             stats,
             profile,
             definition,
-            ChannelControls.shape(),
+            ChannelControls.notch(),
             ChannelControls.wand());
     }
 

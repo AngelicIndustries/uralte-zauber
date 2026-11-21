@@ -58,6 +58,8 @@ dependencies {
     // Dimensional Doors' Limbo events let the Amulet of the Immortal save a player from Limbo; its door and rift API
     // carries the spells in compat/dimdoors.
     devOnlyNonPublishable("org.dimdev.dimdoors:DimensionalDoors:7427d84-snapshot:dev") { transitive = false }
+    // Past Footsteps plays steps on the client; Muffle silences them through its ActorSilencers API.
+    compileOnly("industries.angelic.pastfootsteps:PastFootsteps:656b492-snapshot:dev") { transitive = false }
     // OpenBlocks graves give a revived player their contents back where the grave stood (compat/openblocks).
     devOnlyNonPublishable("com.github.GTNewHorizons:OpenBlocks:1.13.0-GTNH:dev") { transitive = false }
     devOnlyNonPublishable("com.github.GTNewHorizons:OpenModsLib:0.11.0:dev") { transitive = false }

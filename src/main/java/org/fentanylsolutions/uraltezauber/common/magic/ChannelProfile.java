@@ -1,6 +1,8 @@
 package org.fentanylsolutions.uraltezauber.common.magic;
 
-import java.util.Arrays;
+import java.util.function.DoubleFunction;
+import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
 
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.Item;
@@ -10,70 +12,86 @@ import net.minecraft.util.StatCollector;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
+import org.fentanylsolutions.uraltezauber.config.MagicConfig;
 import org.fentanylsolutions.uraltezauber.config.MagicKnobsConfig;
 
 /**
- * How a channelled spell is shaped: one or two stats, each stepped up and down while tuning. A tap casts the wand's
- * tuning, or its wielder's sweet spot; holding Ctrl enters tuning mode, where the stats are tuned and a click casts
- * them.
+ * How a channelled spell is shaped: by the mana poured into it, and nothing else. The dial, Ctrl and the scroll wheel,
+ * sets that mana in notches from the weakest form up, each a configurable share more than the last. Each property of
+ * the spell that grows gains a fixed amount for each doubling of the mana, up to its cap if it has one. A tap casts the
+ * wand's setting, the weakest form until the dial is turned.
  */
 public abstract class ChannelProfile {
 
-    private final Stat[] stats;
+    /** The farthest the dial turns, far past any mage's outflux. */
+    public static final int MAX_NOTCH = 64;
 
-    protected ChannelProfile(Stat... stats) {
-        // Ctrl and scrolling tunes the first, with Shift the second
-        if (stats.length == 0 || stats.length > 2) throw new IllegalArgumentException("A channel has one or two stats");
-        this.stats = stats;
+    private final Property[] properties;
+
+    protected ChannelProfile(Property... properties) {
+        this.properties = properties;
     }
 
-    public final int statCount() {
-        return stats.length;
+    public final int propertyCount() {
+        return properties.length;
     }
 
-    public final Stat stat(int index) {
-        return stats[index];
+    public final Property property(int index) {
+        return properties[index];
     }
 
-    /** The tap default: every stat at its default step. */
-    public final int[] defaults() {
-        int[] steps = new int[stats.length];
-        for (int i = 0; i < stats.length; i++) steps[i] = stats[i].defaultStep();
-        return steps;
+    /** Mana the weakest form takes, with the spell cost knob at 1. */
+    protected abstract double weakestMana();
+
+    /** How many times the last each notch of the dial takes. */
+    public static double notchFactor() {
+        return Math.max(1.01, MagicConfig.manaNotch);
     }
 
-    /** The weakest form: every stat at its lowest step. */
-    public final int[] weakest() {
-        return new int[stats.length];
+    /** A notch on the dial: none below the weakest form, none past the farthest. */
+    public static int clamp(int notch) {
+        return Math.max(0, Math.min(MAX_NOTCH, notch));
     }
 
-    /** A shape every stat of which is in range; missing stats take their default. */
-    public final int[] clamp(int[] steps) {
-        int[] clamped = defaults();
-        if (steps != null) for (int i = 0; i < Math.min(steps.length, stats.length); i++)
-            clamped[i] = Math.max(0, Math.min(stats[i].steps() - 1, steps[i]));
-        return clamped;
+    /** Doublings of the weakest form's mana that a cast at this notch takes. */
+    public static double doublings(int notch) {
+        return clamp(notch) * Math.log(notchFactor()) / Math.log(2);
     }
 
-    /** A stat's share of its range, from 0 at its lowest step to 1 at its highest. */
-    protected final double share(int[] steps, int stat) {
-        return stats[stat].steps() <= 1 ? 0 : (double) steps[stat] / (stats[stat].steps() - 1);
+    /** Mana a cast at this notch takes, with the spell cost knob at 1. */
+    public final double mana(int notch) {
+        return weakestMana() * Math.pow(notchFactor(), clamp(notch));
     }
 
-    /** Mana the shape costs with the spell cost knob at 1. */
-    protected abstract double mana(int[] steps);
+    /** Mana a cast at this notch costs: its own, times the spell cost knob. */
+    public final double cost(int notch) {
+        return mana(notch) * MagicKnobsConfig.spellCost;
+    }
 
-    /** Mana the shape costs: its own, times the spell cost knob. */
-    public final double cost(int[] steps) {
-        return mana(steps) * MagicKnobsConfig.spellCost;
+    /** A property's value at this notch. */
+    public final double value(int property, int notch) {
+        return properties[property].at(doublings(notch));
+    }
+
+    /** Whether turning the dial changes anything: whether any property grows. */
+    public final boolean tunable() {
+        for (Property property : properties) if (property.grows()) return true;
+        return false;
     }
 
     /**
-     * The stat an untuned wand raises as far as its wielder's outflux and the wand let it, or -1 to keep every stat at
-     * its default, as for a spell whose cost goes on.
+     * The last notch at which anything still grows: past it every property that grows has reached its cap, and more
+     * mana would buy nothing. The farthest notch while any grows without one.
      */
-    public int sweetSpotStat() {
-        return 0;
+    public final int topNotch() {
+        double doublings = 0;
+        for (Property property : properties) {
+            if (!property.grows()) continue;
+            if (!property.capped()) return MAX_NOTCH;
+            doublings = Math.max(doublings, (property.cap() - property.base()) / property.perDoubling());
+        }
+        double perNotch = Math.log(notchFactor()) / Math.log(2);
+        return clamp((int) Math.ceil(doublings / perNotch - 1.0E-9));
     }
 
     /** Ticks a cast draws its mana over; it needs its cost divided by these of the caster's outflux each tick. */
@@ -81,40 +99,26 @@ public abstract class ChannelProfile {
         return 1;
     }
 
-    /**
-     * How far the shape is pushed past the tap default, from 0 to 1: the furthest any stat goes. The wand's crystal
-     * shows it.
-     */
-    public double shaping(int[] steps) {
-        double furthest = 0;
-        for (int i = 0; i < stats.length; i++) {
-            Stat stat = stats[i];
-            int room = stat.steps() - 1 - stat.defaultStep();
-            if (room > 0) furthest = Math.max(furthest, (double) Math.max(0, steps[i] - stat.defaultStep()) / room);
-        }
-        return furthest;
+    /** How far the dial is turned, from 0 at the weakest form to 1 at three doublings. The wand's crystal shows it. */
+    public double shaping(int notch) {
+        return Math.min(1, doublings(notch) / 3);
     }
 
-    /** The spell's usual modifiers that carry out the shape. */
-    public abstract SpellModifiers modifiers(int[] steps);
+    /** The spell's usual modifiers that carry out a cast at this notch. */
+    public abstract SpellModifiers modifiers(int notch);
 
-    /** How far the shaped spell flies, for a projectile; 0 for anything else. */
-    public double reach(int[] steps) {
+    /** How far the spell flies at this notch, for a projectile; 0 for anything else. */
+    public double reach(int notch) {
         return 0;
-    }
-
-    /** How big the spell's impact preview is drawn, 1 being its tap default. */
-    public double previewScale(int[] steps) {
-        return 1;
     }
 
     /** The radius of the area the spell will cover around its caster, for one that covers one; 0 otherwise. */
-    public double area(int[] steps) {
+    public double area(int notch) {
         return 0;
     }
 
-    /** Mana a sustained shape costs each second it stands; nothing for a spell that is cast and done. */
-    public double upkeep(int[] steps) {
+    /** Mana a sustained cast at this notch costs each second it stands; nothing for a spell cast and done. */
+    public double upkeep(int notch) {
         return 0;
     }
 
@@ -128,13 +132,13 @@ public abstract class ChannelProfile {
         return false;
     }
 
-    /** Carries out the shaped spell. */
-    public boolean cast(EntityPlayerMP caster, SpellBehavior behavior, SpellCastContext context, int[] steps) {
+    /** Carries out the spell, cast at this notch. */
+    public boolean cast(EntityPlayerMP caster, SpellBehavior behavior, SpellCastContext context, int notch) {
         return behavior.cast(context);
     }
 
     /** Recoil of a backfire on the caster, for spells that have one. */
-    public void backfire(EntityPlayerMP caster, int[] steps) {}
+    public void backfire(EntityPlayerMP caster, int notch) {}
 
     /** The spell's own chance to misfire, before strain, composure and affinity. */
     public abstract double instability();
@@ -153,54 +157,119 @@ public abstract class ChannelProfile {
     }
 
     /**
-     * One tunable stat: how many steps it has and where an untuned shape leaves it, both read as they are needed, so
-     * that the config may change them, and how a step reads.
+     * One property of a spell: its value at the weakest form, what it gains for each doubling of the mana, and its cap,
+     * each read as it is needed so that the config may change them; how it reads; and the icon that shows it, when not
+     * its own.
      */
-    public abstract static class Stat {
+    public static final class Property {
 
         private final String key;
-        private final java.util.function.IntSupplier steps, defaultStep;
+        private final DoubleSupplier base, perDoubling, cap;
+        private boolean whole;
+        private DoubleFunction<String> format = ChannelProfile::number;
+        private Supplier<Potion> status;
+        private DoubleFunction<Item> item;
 
-        protected Stat(String key, java.util.function.IntSupplier steps, java.util.function.IntSupplier defaultStep) {
+        private Property(String key, DoubleSupplier base, DoubleSupplier perDoubling, DoubleSupplier cap) {
             this.key = key;
-            this.steps = steps;
-            this.defaultStep = defaultStep;
+            this.base = base;
+            this.perDoubling = perDoubling;
+            this.cap = cap;
         }
 
-        public int steps() {
-            return Math.max(1, steps.getAsInt());
+        /** A property that grows by {@code perDoubling} a doubling, up to {@code cap}, or without one at 0 or less. */
+        public static Property of(String key, DoubleSupplier base, DoubleSupplier perDoubling, DoubleSupplier cap) {
+            return new Property(key, base, perDoubling, cap);
         }
 
-        public int defaultStep() {
-            return Math.max(0, Math.min(steps() - 1, defaultStep.getAsInt()));
+        /** A property that stays what it is, however much mana is poured in. */
+        public static Property fixed(String key, DoubleSupplier value) {
+            return new Property(key, value, () -> 0, () -> 0);
         }
 
-        /** Names the stat's label and its icon. */
+        /** Counted in whole numbers, rounding down, as a number of minions or a level. */
+        public Property whole() {
+            whole = true;
+            return this;
+        }
+
+        public Property format(DoubleFunction<String> format) {
+            this.format = format;
+            return this;
+        }
+
+        /** The status this property is the level of, whose symbol then shows it. */
+        public Property status(Supplier<Potion> status) {
+            this.status = status;
+            return this;
+        }
+
+        /** An item whose icon shows each value, such as the pickaxe of a tool level. */
+        public Property item(DoubleFunction<Item> item) {
+            this.item = item;
+            return this;
+        }
+
+        /** Names the property's label and its icon. */
         public String key() {
             return key;
         }
 
-        /** The step's value as the player reads it, such as "15" for damage. */
-        public abstract String value(int step);
+        public double base() {
+            return base.getAsDouble();
+        }
 
-        /** The status this stat is how long of, whose own icon then shows it; null for any other stat. */
+        public double perDoubling() {
+            return Math.max(0, perDoubling.getAsDouble());
+        }
+
+        /** The most it reaches, or infinity when it has no cap. */
+        public double cap() {
+            double value = cap.getAsDouble();
+            return value > 0 ? Math.max(base(), value) : Double.POSITIVE_INFINITY;
+        }
+
+        /** Whether it counts in whole numbers, as minions or levels. */
+        public boolean isWhole() {
+            return whole;
+        }
+
+        public boolean capped() {
+            return cap() < Double.POSITIVE_INFINITY;
+        }
+
+        /** Whether it grows with the mana at all. */
+        public boolean grows() {
+            return perDoubling() > 0 && cap() > base();
+        }
+
+        /** Its value after so many doublings of the weakest form's mana. */
+        public double at(double doublings) {
+            double value = Math.min(cap(), base() + perDoubling() * Math.max(0, doublings));
+            return whole ? Math.floor(value + 1.0E-9) : value;
+        }
+
+        /** A value as the player reads it, such as "15" for damage. */
+        public String value(double value) {
+            return format.apply(value);
+        }
+
         public Potion status() {
-            return null;
+            return status == null ? null : status.get();
         }
 
-        /** An item whose icon shows the step, such as the pickaxe of a tool level; null for a stat with its own. */
-        public Item item(int step) {
-            return null;
+        public Item item(double value) {
+            return item == null ? null : item.apply(value);
         }
 
-        /** The step's value alone, with its unit, such as "30s", for beside the stat's icon. */
-        public String brief(int step) {
-            return StatCollector.translateToLocalFormatted("uraltezauber.channel." + key + ".short", value(step));
+        /** A value alone, with its unit, such as "30s", for beside the property's icon. */
+        public String brief(double value) {
+            return StatCollector.translateToLocalFormatted("uraltezauber.channel." + key + ".short", value(value));
         }
 
         /** "Damage: 15", localised. */
-        public String describe(int step) {
-            return StatCollector.translateToLocalFormatted("uraltezauber.channel." + key, value(step));
+        public String describe(double value) {
+            return StatCollector.translateToLocalFormatted("uraltezauber.channel." + key, value(value));
         }
     }
 
@@ -221,6 +290,6 @@ public abstract class ChannelProfile {
 
     @Override
     public String toString() {
-        return getClass().getSimpleName() + Arrays.toString(defaults());
+        return getClass().getSimpleName() + "(" + weakestMana() + " mana at its weakest)";
     }
 }

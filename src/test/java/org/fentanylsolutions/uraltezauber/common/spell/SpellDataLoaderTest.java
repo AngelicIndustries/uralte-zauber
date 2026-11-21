@@ -28,7 +28,7 @@ public class SpellDataLoaderTest {
     public void loadsVerticalSliceDefinitions() throws Exception {
         SpellSnapshot snapshot = load(temporaryFolder.newFolder("empty"));
 
-        Assert.assertEquals(189, snapshot.size());
+        Assert.assertEquals(188, snapshot.size());
         for (SpellDefinition definition : snapshot.values()) {
             if (definition.getType() == SpellType.MINION) {
                 Assert.assertEquals(
@@ -2081,8 +2081,9 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        // Reviewed defaults including the placed slow/speed time bubbles, and Light moved to the magic element.
-        Assert.assertEquals("23d82546de36aa7804fa75f04541df76a5e25437bc83552cd75a9985fcef7628", first.getHash());
+        // Reviewed defaults including the placed slow/speed time bubbles, Light moved to the magic element, and
+        // Greater Ward merged into Ward.
+        Assert.assertEquals("cbff9b2e8170f991e5fbe7bb45a56d2d155f6114287a6946e73ecbd279868a4b", first.getHash());
     }
 
     @Test

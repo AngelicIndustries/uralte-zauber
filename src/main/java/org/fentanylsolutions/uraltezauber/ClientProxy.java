@@ -448,6 +448,8 @@ public class ClientProxy extends CommonProxy {
         org.fentanylsolutions.uraltezauber.client.gui.WandStrain.init();
         org.fentanylsolutions.uraltezauber.client.gui.MagicDebugOverlay.init();
         org.fentanylsolutions.uraltezauber.client.render.ChannelWorldOverlay.init();
+        if (Loader.isModLoaded("pastfootsteps"))
+            org.fentanylsolutions.uraltezauber.compat.pastfootsteps.PastFootstepsMuffle.init();
         WandHud.init();
         ContinuousSpellSounds.init();
         org.fentanylsolutions.uraltezauber.client.audio.TimeBubbleSounds.init();

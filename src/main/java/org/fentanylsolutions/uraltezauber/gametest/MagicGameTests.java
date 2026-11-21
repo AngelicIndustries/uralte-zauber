@@ -23,6 +23,7 @@ import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.magic.ChannelProfile;
 import org.fentanylsolutions.uraltezauber.common.magic.ChanneledCasting;
 import org.fentanylsolutions.uraltezauber.common.magic.ChanneledSpells;
+import org.fentanylsolutions.uraltezauber.common.magic.FireballChannel;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicChanneling;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicDraw;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicElement;
@@ -42,7 +43,7 @@ public final class MagicGameTests {
 
     private MagicGameTests() {}
 
-    @GameTest(description = "An untuned wand taps Fireball at the caster's sweet spot, paid from their reserve")
+    @GameTest(description = "An untuned wand taps Fireball's weakest form, paid from the caster's reserve")
     public static void tapCastsFromTheReserve(TestContext t) {
         TestPlayer mage = apprentice(t, "Tap", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
@@ -50,16 +51,15 @@ public final class MagicGameTests {
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                // The strongest Fireball within an apprentice's outflux of 30: 11 damage for 29 mana
-                int[] sweetSpot = WandShapes.of(
-                    mage.entity(),
+                // The weakest Fireball: 5 damage for 16 mana
+                int notch = WandShapes.of(
                     mage.entity()
                         .getHeldItem(),
                     SpellIds.FIREBALL);
-                t.check(java.util.Arrays.equals(new int[] { 6, 0 }, sweetSpot), "the sweet spot");
-                MagicDraw.Result expected = stats.preview(fireball, sweetSpot, SpellElement.FIRE);
-                t.checkNear(29.15, expected.need(), "the sweet spot's cost");
-                t.check(expected.load() <= 1, "the sweet spot does not overdraw");
+                t.check(notch == 0, "an untuned wand is at its weakest form, at notch " + notch);
+                MagicDraw.Result expected = stats.preview(fireball, notch, SpellElement.FIRE);
+                t.checkNear(16, expected.need(), "the weakest form's cost");
+                t.check(expected.load() <= 1, "it does not overdraw");
                 tap(t, mage);
                 t.checkNear(100 - expected.covered(), stats.getReserve(), "reserve after a tap");
                 t.checkNear(100 - expected.staminaDrain(), stats.getStamina(), "stamina after a tap");
@@ -75,13 +75,13 @@ public final class MagicGameTests {
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                // The strongest missile within 10 a tick is the weakest: 3 damage for 8 mana
-                int[] sweetSpot = WandShapes.of(
-                    mage.entity(),
-                    mage.entity()
-                        .getHeldItem(),
-                    SpellIds.MAGIC_MISSILE);
-                t.check(java.util.Arrays.equals(new int[] { 0, 0 }, sweetSpot), "the sweet spot");
+                // The weakest missile: 3 damage for 8 mana
+                t.check(
+                    WandShapes.of(
+                        mage.entity()
+                            .getHeldItem(),
+                        SpellIds.MAGIC_MISSILE) == 0,
+                    "an untuned wand is at its weakest form");
                 tap(t, mage);
                 t.checkNear(100 - 8, stats.getReserve(), "reserve after a tap");
                 t.checkNear(100 - 20 * 8 / 10.0, stats.getStamina(), "stamina after a tap");
@@ -121,7 +121,7 @@ public final class MagicGameTests {
                     mage.entity(),
                     CastingHand.MAIN_HAND,
                     SpellIds.THUNDERBOLT,
-                    new int[] { 0, 0 },
+                    0,
                     ChanneledCasting.Action.TAP);
                 t.check(
                     result == SpellCastResult.INSUFFICIENT_OUTFLUX,
@@ -133,7 +133,7 @@ public final class MagicGameTests {
                             mage.entity(),
                             CastingHand.MAIN_HAND,
                             SpellIds.THUNDERBOLT,
-                            new int[] { 0, 0 },
+                            0,
                             ChanneledCasting.Action.TAP)
                         .isSuccess(),
                     "at 12 it is cast");
@@ -149,17 +149,17 @@ public final class MagicGameTests {
             .waitTicks(2)
             .then(() -> {
                 ChanneledSpells.get(SpellIds.THUNDERBOLT)
-                    .backfire(mage.entity(), new int[] { 0, 0 });
+                    .backfire(mage.entity(), 0);
                 t.check(mage.health() < 20, "a Thunderbolt's backfire shocks its caster, health " + mage.health());
                 ChanneledSpells.get(SpellIds.FREEZE)
-                    .backfire(mage.entity(), new int[] { 0, 2 });
+                    .backfire(mage.entity(), 0);
                 net.minecraft.potion.PotionEffect frost = mage.entity()
                     .getActivePotionEffect(org.fentanylsolutions.uraltezauber.common.effect.ModPotions.frost);
                 t.check(
-                    frost != null && frost.getDuration() == 400,
-                    "a Freeze's backfire frosts its caster for its 20 seconds");
+                    frost != null && frost.getDuration() == 200,
+                    "a Freeze's backfire frosts its caster for its 10 seconds");
                 ChanneledSpells.get(SpellIds.DART)
-                    .backfire(mage.entity(), new int[] { 0, 0 });
+                    .backfire(mage.entity(), 0);
                 t.check(
                     mage.entity()
                         .isPotionActive(net.minecraft.potion.Potion.weakness),
@@ -263,20 +263,20 @@ public final class MagicGameTests {
             .then(() -> {
                 mage.lookAt(zombie);
                 t.check(
-                    TelekinesisChannel.aimedTarget(mage.entity(), new int[] { 0 }) == null,
+                    TelekinesisChannel.aimedTarget(mage.entity(), 0) == null,
                     "an empty-handed zombie has nothing to lose");
                 zombie.setCurrentItemOrArmor(0, new ItemStack(net.minecraft.init.Items.iron_sword));
                 t.check(
-                    TelekinesisChannel.aimedTarget(mage.entity(), new int[] { 0 }) == zombie,
+                    TelekinesisChannel.aimedTarget(mage.entity(), 0) == zombie,
                     "a zombie with a sword, 4 blocks off, is in the shortest reach of 8");
                 zombie.setPosition(t.x(12), t.y(0), t.z(0));
                 mage.lookAt(zombie);
                 t.check(
-                    TelekinesisChannel.aimedTarget(mage.entity(), new int[] { 0 }) == null,
+                    TelekinesisChannel.aimedTarget(mage.entity(), 0) == null,
                     "at 12 blocks it is beyond the shortest reach");
                 t.check(
-                    TelekinesisChannel.aimedTarget(mage.entity(), new int[] { 2 }) == zombie,
-                    "and within a reach of 16");
+                    TelekinesisChannel.aimedTarget(mage.entity(), 4) == zombie,
+                    "and within the reach of 17 four notches up");
             })
             .succeed();
     }
@@ -309,7 +309,7 @@ public final class MagicGameTests {
                     mage.entity(),
                     CastingHand.MAIN_HAND,
                     SpellIds.TELEKINESIS,
-                    new int[] { 0 },
+                    0,
                     ChanneledCasting.Action.TAP);
                 t.check(result.isSuccess(), "the cast itself goes off, got " + result);
                 t.check(spawned[0].getHeldItem() != null, "the target keeps its sword");
@@ -324,7 +324,7 @@ public final class MagicGameTests {
             .succeed();
     }
 
-    @GameTest(description = "A new player heals from their reserve: 4 health for 8 mana at the sweet spot")
+    @GameTest(description = "A new player heals from their reserve: 4 health for 8 mana at the weakest form")
     public static void aNewPlayerHeals(TestContext t) {
         TestPlayer mage = mage(t, "Healer", 0, 0, SpellIds.HEAL, ModItems.NOVICE_WAND);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
@@ -356,6 +356,9 @@ public final class MagicGameTests {
         t.sequence()
             .waitTicks(2)
             .then(() -> {
+                // Not yet alight, though the sun may have set them burning
+                plain.extinguish();
+                affine.extinguish();
                 mage.lookAt(plain);
                 tap(t, mage);
                 mage.lookAt(affine);
@@ -377,7 +380,7 @@ public final class MagicGameTests {
             .waitTicks(2)
             .then(() -> {
                 ChanneledSpells.get(SpellIds.TELEKINESIS)
-                    .backfire(mage.entity(), new int[] { 0 });
+                    .backfire(mage.entity(), 0);
                 t.check(
                     mage.entity()
                         .getHeldItem() == null,
@@ -393,9 +396,9 @@ public final class MagicGameTests {
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                launch(t, mage, SpellIds.FIREBALL, 6, 0);
-                launch(t, mage, SpellIds.FIREBALL, 6, 0);
-                t.checkNear(100 - 2 * 16 * Math.exp(0.6), stats.getReserve(), "both casts draw");
+                launch(t, mage, SpellIds.FIREBALL, 2);
+                launch(t, mage, SpellIds.FIREBALL, 2);
+                t.checkNear(100 - 2 * 25, stats.getReserve(), "both casts draw");
             })
             .succeed();
     }
@@ -407,8 +410,8 @@ public final class MagicGameTests {
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                // 88 mana in one tick against an outflux of 30
-                SpellCastResult result = request(mage, 17, 0);
+                // 76 mana in one tick against an outflux of 30
+                SpellCastResult result = request(mage, 7);
                 t.check(result == SpellCastResult.INSUFFICIENT_OUTFLUX, "the cast should be refused, got " + result);
                 t.checkNear(100, stats.getReserve(), "nothing is drawn");
                 t.checkNear(100, stats.getStamina(), "nothing tires");
@@ -424,11 +427,11 @@ public final class MagicGameTests {
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                // 29.15 of an outflux of 30 costs 20 x 29.15 / 30 = 19.43 stamina; 5 are left, 14.43 are owed
+                // 25 of an outflux of 30 costs 20 x 25 / 30 = 16.67 stamina; 5 are left, 11.67 are owed
                 stats.setStamina(5);
-                launch(t, mage, SpellIds.FIREBALL, 6, 0);
+                launch(t, mage, SpellIds.FIREBALL, 2);
                 t.checkNear(0, stats.getStamina(), "stamina is spent");
-                t.checkNear(20 - 14.43 / 5, mage.health(), "health pays 1 for every 5 stamina owed");
+                t.checkNear(20 - (20 * 25 / 30.0 - 5) / 5, mage.health(), "health pays 1 for every 5 stamina owed");
             })
             .succeed();
     }
@@ -446,7 +449,6 @@ public final class MagicGameTests {
                     CastingHand.MAIN_HAND,
                     SpellIds.FIREBALL,
                     WandShapes.of(
-                        mage.entity(),
                         mage.entity()
                             .getHeldItem(),
                         SpellIds.FIREBALL),
@@ -470,9 +472,9 @@ public final class MagicGameTests {
             .waitTicks(2)
             .then(() -> {
                 stats.setOutflux(1000);
-                // 43 mana in one tick; an apprentice wand conducts 40
-                t.check(request(mage, 10, 0) == SpellCastResult.CONDUCTIVITY_EXCEEDED, "the wand should choke");
-                t.checkNear(100 - 43.49, stats.getReserve(), "the mana pushed into the wand is lost");
+                // 49 mana in one tick; an apprentice wand conducts 40, and bursts at 60
+                t.check(request(mage, 5) == SpellCastResult.CONDUCTIVITY_EXCEEDED, "the wand should choke");
+                t.checkNear(100 - 16 * Math.pow(1.25, 5), stats.getReserve(), "the mana pushed into the wand is lost");
                 t.check(fireballs(t, mage).isEmpty(), "nothing should be cast");
                 t.check(
                     !mage.entity()
@@ -490,9 +492,9 @@ public final class MagicGameTests {
             .waitTicks(2)
             .then(() -> {
                 stats.setOutflux(1000);
-                // 65 mana in one tick, more than half again an apprentice wand's 40
-                t.check(request(mage, 14, 0) == SpellCastResult.CONDUCTIVITY_EXCEEDED, "the wand should give way");
-                t.checkNear(100 - 64.88, stats.getReserve(), "the mana pushed into the wand is lost");
+                // 76 mana in one tick, more than half again an apprentice wand's 40
+                t.check(request(mage, 7) == SpellCastResult.CONDUCTIVITY_EXCEEDED, "the wand should give way");
+                t.checkNear(100 - 16 * Math.pow(1.25, 7), stats.getReserve(), "the mana pushed into the wand is lost");
                 t.check(fireballs(t, mage).isEmpty(), "nothing should be cast");
                 t.check(
                     mage.entity()
@@ -520,7 +522,6 @@ public final class MagicGameTests {
                     CastingHand.MAIN_HAND,
                     SpellIds.FIREBALL,
                     WandShapes.of(
-                        mage.entity(),
                         mage.entity()
                             .getHeldItem(),
                         SpellIds.FIREBALL),
@@ -565,7 +566,6 @@ public final class MagicGameTests {
                     CastingHand.MAIN_HAND,
                     SpellIds.FIREBALL,
                     WandShapes.of(
-                        mage.entity(),
                         mage.entity()
                             .getHeldItem(),
                         SpellIds.FIREBALL),
@@ -573,12 +573,10 @@ public final class MagicGameTests {
                 t.check(result == SpellCastResult.INSUFFICIENT_OUTFLUX, "the fireball should not form, got " + result);
                 t.checkNear(100, stats.getReserve(), "nothing is drawn");
                 t.checkNear(100, stats.getStamina(), "nothing tires");
-                // Twice the affinity doubles a novice's Eldorn outflux to 20: enough for the weakest Fireball's 16, and
-                // a
-                // sweet spot of 19.5
+                // Twice the affinity doubles a novice's Eldorn outflux to 20: enough for the weakest Fireball's 16
                 stats.setAffinity(MagicElement.ELDORN, 2);
                 tap(t, mage);
-                t.checkNear(100 - 19.54, stats.getReserve(), "an affine novice casts it");
+                t.checkNear(100 - 16, stats.getReserve(), "an affine novice casts its weakest form");
             })
             .succeed();
     }
@@ -590,85 +588,82 @@ public final class MagicGameTests {
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                // A novice's Eldorn outflux of 30 forms the Fireball, and channels 26 mana of it without overdrawing
+                // A novice's Eldorn outflux of 30 forms the Fireball, and channels 25 mana of it without overdrawing
                 stats.setAffinity(MagicElement.ELDORN, 3);
-                launch(t, mage, SpellIds.FIREBALL, 5, 0);
-                t.checkNear(100 - 26.38, stats.getReserve(), "the mana is drawn");
-                t.checkNear(100 - 20 * 26.38 / 30, stats.getStamina(), "stamina in proportion to the outflux taken");
+                launch(t, mage, SpellIds.FIREBALL, 2);
+                t.checkNear(100 - 25, stats.getReserve(), "the mana is drawn");
+                t.checkNear(100 - 20 * 25 / 30.0, stats.getStamina(), "stamina in proportion to the outflux taken");
                 t.checkNear(20, mage.health(), "health is untouched");
             })
             .succeed();
     }
 
-    @GameTest(timeout = 100, description = "A charged Fireball flies as charged, and a tap then casts the same shape")
+    @GameTest(
+        timeout = 100,
+        description = "A charged Fireball flies as charged, and a tap then casts at the same notch")
     public static void aTapCastsTheLastShape(TestContext t) {
         TestPlayer mage = apprentice(t, "Shape", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        ChannelProfile fireball = ChanneledSpells.get(SpellIds.FIREBALL);
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                // Plenty to draw on, so the casts are only about the shape
+                // Plenty to draw on, so the casts are only about the notch
                 stats.setOutflux(1000);
                 stats.setCapacity(1000);
                 stats.setReserve(1000);
-                // Tuning leaves its shape on the wand step by step, then casts it
+                // Turning the dial leaves its notch on the wand at once, then casts it
                 ChanneledCasting.request(
                     mage.entity(),
                     CastingHand.MAIN_HAND,
                     SpellIds.FIREBALL,
-                    new int[] { 5, 4 },
+                    4,
                     ChanneledCasting.Action.REMEMBER);
-                launch(t, mage, SpellIds.FIREBALL, 5, 4);
-                t.checkNear(1000 - 34.38, stats.getReserve(), "10 damage over 60 blocks costs 34");
+                launch(t, mage, SpellIds.FIREBALL, 4);
+                t.checkNear(1000 - 16 * Math.pow(1.25, 4), stats.getReserve(), "four notches up costs 39");
                 List<EntityMagicFireball> fireballs = fireballs(t, mage);
                 t.check(fireballs.size() == 1, "one fireball should fly, found " + fireballs.size());
                 if (!fireballs.isEmpty()) t.checkNear(
-                    10,
+                    fireball.value(FireballChannel.DAMAGE, 4),
                     fireballs.get(0)
                         .getSpellDamage(),
-                    "the fireball's damage");
+                    "the fireball's damage, 5 and 7 for each of its doublings");
                 t.check(
-                    java.util.Arrays.equals(
-                        new int[] { 5, 4 },
-                        WandShapes.of(
-                            mage.entity(),
-                            mage.entity()
-                                .getHeldItem(),
-                            SpellIds.FIREBALL)),
-                    "the shape should be remembered");
+                    WandShapes.of(
+                        mage.entity()
+                            .getHeldItem(),
+                        SpellIds.FIREBALL) == 4,
+                    "the notch should be remembered");
                 clearCooldown(mage);
                 tap(t, mage);
-                t.checkNear(1000 - 2 * 34.38, stats.getReserve(), "a tap casts the remembered shape again");
+                t.checkNear(1000 - 2 * 16 * Math.pow(1.25, 4), stats.getReserve(), "a tap casts at that notch again");
             })
             .succeed();
     }
 
-    @GameTest(description = "Resetting a wand's tuning returns it to its wielder's sweet spot, which grows with them")
-    public static void resettingFollowsTheSweetSpot(TestContext t) {
+    @GameTest(description = "Resetting a wand's dial returns it to the spell's weakest form")
+    public static void resettingReturnsToTheWeakestForm(TestContext t) {
         TestPlayer mage = apprentice(t, "Reset", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
-        MagicStats stats = MagicStats.getOrCreate(mage.entity());
         t.sequence()
             .waitTicks(2)
             .then(() -> {
                 ItemStack wand = mage.entity()
                     .getHeldItem();
-                for (ChanneledCasting.Action action : new ChanneledCasting.Action[] { ChanneledCasting.Action.REMEMBER,
-                    ChanneledCasting.Action.RESET })
-                    ChanneledCasting
-                        .request(mage.entity(), CastingHand.MAIN_HAND, SpellIds.FIREBALL, new int[] { 3, 1 }, action);
-                t.check(
-                    java.util.Arrays.equals(new int[] { 6, 0 }, WandShapes.of(mage.entity(), wand, SpellIds.FIREBALL)),
-                    "back at an apprentice's sweet spot");
-                // A stronger mage, but an apprentice wand: the wand's 40 a tick now limits the sweet spot
-                stats.setOutflux(80);
-                t.check(
-                    java.util.Arrays.equals(new int[] { 9, 0 }, WandShapes.of(mage.entity(), wand, SpellIds.FIREBALL)),
-                    "the sweet spot grows, up to what the wand carries");
+                ChanneledCasting.request(
+                    mage.entity(),
+                    CastingHand.MAIN_HAND,
+                    SpellIds.FIREBALL,
+                    3,
+                    ChanneledCasting.Action.REMEMBER);
+                t.check(WandShapes.of(wand, SpellIds.FIREBALL) == 3, "the dial is turned three notches");
+                ChanneledCasting
+                    .request(mage.entity(), CastingHand.MAIN_HAND, SpellIds.FIREBALL, 3, ChanneledCasting.Action.RESET);
+                t.check(WandShapes.of(wand, SpellIds.FIREBALL) == 0, "back at the weakest form");
             })
             .succeed();
     }
 
-    @GameTest(description = "Each wand keeps its own tuning of a spell")
+    @GameTest(description = "Each wand keeps its own dial for a spell")
     public static void eachWandKeepsItsOwnTuning(TestContext t) {
         TestPlayer mage = apprentice(t, "Two", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
         t.sequence()
@@ -680,25 +675,20 @@ public final class MagicGameTests {
                     mage.entity(),
                     CastingHand.MAIN_HAND,
                     SpellIds.FIREBALL,
-                    new int[] { 3, 1 },
+                    3,
                     ChanneledCasting.Action.REMEMBER);
-                t.check(
-                    java.util.Arrays.equals(new int[] { 3, 1 }, WandShapes.of(mage.entity(), first, SpellIds.FIREBALL)),
-                    "the tuned wand keeps its tuning");
+                t.check(WandShapes.of(first, SpellIds.FIREBALL) == 3, "the turned wand keeps its notch");
                 mage.entity().inventory.setInventorySlotContents(mage.entity().inventory.currentItem, second);
                 ChanneledCasting.request(
                     mage.entity(),
                     CastingHand.MAIN_HAND,
                     SpellIds.FIREBALL,
-                    new int[] { 0, 2 },
+                    1,
                     ChanneledCasting.Action.REMEMBER);
                 t.check(
-                    java.util.Arrays.equals(new int[] { 3, 1 }, WandShapes.of(mage.entity(), first, SpellIds.FIREBALL)),
-                    "tuning another wand leaves the first as it was");
-                t.check(
-                    java.util.Arrays
-                        .equals(new int[] { 0, 2 }, WandShapes.of(mage.entity(), second, SpellIds.FIREBALL)),
-                    "the other wand has its own tuning");
+                    WandShapes.of(first, SpellIds.FIREBALL) == 3,
+                    "turning another wand leaves the first as it was");
+                t.check(WandShapes.of(second, SpellIds.FIREBALL) == 1, "the other wand has its own notch");
             })
             .succeed();
     }
@@ -714,19 +704,16 @@ public final class MagicGameTests {
                     mage.entity(),
                     CastingHand.MAIN_HAND,
                     SpellIds.FIREBALL,
-                    new int[] { 4, 2 },
+                    4,
                     ChanneledCasting.Action.REMEMBER);
                 t.check(result.isSuccess(), "remembering should succeed, got " + result);
                 t.checkNear(100, stats.getReserve(), "remembering costs nothing");
                 t.check(
-                    java.util.Arrays.equals(
-                        new int[] { 4, 2 },
-                        WandShapes.of(
-                            mage.entity(),
-                            mage.entity()
-                                .getHeldItem(),
-                            SpellIds.FIREBALL)),
-                    "the tuning is kept");
+                    WandShapes.of(
+                        mage.entity()
+                            .getHeldItem(),
+                        SpellIds.FIREBALL) == 4,
+                    "the notch is kept");
                 t.check(fireballs(t, mage).isEmpty(), "nothing should be cast");
             })
             .succeed();
@@ -737,7 +724,7 @@ public final class MagicGameTests {
         TestPlayer mage = apprentice(t, "Remember", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
         ChannelProfile fireball = ChanneledSpells.get(SpellIds.FIREBALL);
-        double cost = fireball.cost(new int[] { 2, 1 });
+        double cost = fireball.cost(2);
         t.sequence()
             .waitTicks(2)
             .then(() -> {
@@ -745,7 +732,7 @@ public final class MagicGameTests {
                     mage.entity(),
                     CastingHand.MAIN_HAND,
                     SpellIds.FIREBALL,
-                    new int[] { 2, 1 },
+                    2,
                     ChanneledCasting.Action.REMEMBER);
                 SpellCastResult tapped = SpellCasting.beginHeldWandCast(
                     mage.entity(),
@@ -770,14 +757,16 @@ public final class MagicGameTests {
                 field[0] = t.track(EntityForcefield.sustainedBy(mage.entity()));
                 t.check(field[0] != null, "a tap should raise a sustained field");
                 afterRaising[0] = stats.getReserve();
-                t.checkNear(300 - 55, afterRaising[0], "raising a radius 3 field costs 55");
+                t.checkNear(300 - 45, afterRaising[0], "raising the smallest field, radius 2, costs 45");
                 shoot(t, mage, 8);
             })
             .waitUntil("the arrow meets the field", () -> "forcefield hit".equals(stats.getLastDrawLabel()), 60)
             .then(() -> {
                 t.check(!field[0].isDead, "the field should hold");
                 double paid = afterRaising[0] - stats.getReserve();
-                t.check(paid > 7.5 && paid < 10.5, "stopping a 3 damage arrow should cost about 9, cost " + paid);
+                t.check(
+                    paid > 5 && paid < 7,
+                    "stopping a 3 damage arrow should cost about 6 at radius 2, cost " + paid);
                 t.check(mage.health() == 20, "the arrow should not get through, health " + mage.health());
             })
             .succeed();
@@ -797,13 +786,16 @@ public final class MagicGameTests {
                     mage.entity(),
                     CastingHand.MAIN_HAND,
                     SpellIds.FORCEFIELD,
-                    new int[] { 4 },
+                    3,
                     ChanneledCasting.Action.REMEMBER);
                 tap(t, mage);
                 field[0] = t.track(EntityForcefield.sustainedBy(mage.entity()));
                 t.check(field[0] != null, "a tap should raise a radius 6 field");
                 afterRaising[0] = stats.getReserve();
-                t.checkNear(300 - 85, afterRaising[0], "raising a radius 6 field costs 85");
+                t.checkNear(
+                    300 - 45 * Math.pow(1.25, 3),
+                    afterRaising[0],
+                    "raising a radius 6 field, three notches up, costs 88");
                 shoot(t, mage, 10);
             })
             .waitUntil("the arrow meets the field", () -> "forcefield hit".equals(stats.getLastDrawLabel()), 60)
@@ -841,7 +833,7 @@ public final class MagicGameTests {
             .waitUntil("the charge meets the field", () -> "forcefield hit".equals(stats.getLastDrawLabel()), 80)
             .then(() -> {
                 double paid = afterRaising[0] - stats.getReserve();
-                t.check(paid > 13 && paid < 17, "a fire charge should cost about 15 at radius 3, cost " + paid);
+                t.check(paid > 8.5 && paid < 11.5, "a fire charge should cost about 10 at radius 2, cost " + paid);
                 t.check(mage.health() == 20, "the charge should not get through, health " + mage.health());
             })
             .succeed();
@@ -892,7 +884,11 @@ public final class MagicGameTests {
                         .getReserve(),
                     "letting go costs nothing");
             })
-            .waitUntil("the released field fades", () -> field[0].isDead, 30)
+            // It fades over half a second, always: never at once, never lingering
+            .waitTicks(5)
+            .then(() -> t.check(!field[0].isDead, "the released field fades rather than vanishing at once"))
+            .waitTicks(7)
+            .then(() -> t.check(field[0].isDead, "the released field is gone after its half second"))
             .succeed();
     }
 
@@ -967,14 +963,14 @@ public final class MagicGameTests {
             .then(() -> {
                 stats.setCapacity(1000);
                 stats.setReserve(1000);
-                // Five casts at the sweet spot, each at load 0.97: 0.22 of training above the training load
+                // Five casts two notches up, each at load 0.83: 0.08 of training above the training load
                 for (int i = 0; i < 5; i++) {
                     clearCooldown(mage);
-                    launch(t, mage, SpellIds.FIREBALL, 6, 0);
+                    launch(t, mage, SpellIds.FIREBALL, 2);
                     stats.setStamina(100);
                 }
                 double trained = stats.getChannelTraining(), practice = trained / 5;
-                t.checkNear(5 * (16 * Math.exp(0.6) / 30 - 0.75), trained, "the day's channel training");
+                t.checkNear(5 * (25 / 30.0 - 0.75), trained, "the day's channel training");
                 stats.dawn();
                 t.checkNear(MagicGrowth.grow(30, 10, 300, practice), stats.getOutflux(), "outflux after a night");
                 t.check(stats.getOutflux() > 30, "outflux grew, has " + stats.getOutflux());
@@ -996,7 +992,7 @@ public final class MagicGameTests {
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                launch(t, mage, SpellIds.FIREBALL, 6, 0);
+                launch(t, mage, SpellIds.FIREBALL, 2);
                 t.check(stats.getChannelTraining() > 0, "the cast practises the channel");
                 t.world()
                     .setWorldTime((time / 24000 + 1) * 24000);
@@ -1054,9 +1050,9 @@ public final class MagicGameTests {
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                // An outflux of 60 through a wand conducting 40: its strongest Fireball, 39 mana, is a load of 0.66
+                // An outflux of 60 through a wand conducting 40: its strongest Fireball, 39 mana, is a load of 0.65
                 stats.setOutflux(60);
-                launch(t, mage, SpellIds.FIREBALL, 9, 0);
+                launch(t, mage, SpellIds.FIREBALL, 4);
                 t.checkNear(0, stats.getChannelTraining(), "nothing trains below the training load");
                 stats.dawn();
                 t.checkNear(60, stats.getOutflux(), "and the outflux stays");
@@ -1073,9 +1069,9 @@ public final class MagicGameTests {
             .waitTicks(2)
             .then(() -> {
                 stats.setOutflux(30);
-                launch(t, mage, SpellIds.FIREBALL, 6, 0);
-                // 29.15 of a reserve of 100 drawn: 0.29 of a full day's practice of both
-                double drawn = 16 * Math.exp(0.6) / 100;
+                launch(t, mage, SpellIds.FIREBALL, 2);
+                // 25 of a reserve of 100 drawn: a quarter of a full day's practice of both
+                double drawn = 25 / 100.0;
                 stats.dawn();
                 t.checkNear(
                     MagicGrowth.valueAt(1, 2, drawn),
@@ -1171,16 +1167,10 @@ public final class MagicGameTests {
                         mage.entity()
                             .getHeldItem()),
                     "the wand conductivity knob doubles an apprentice wand's 40");
-                t.checkNear(32, fireball.cost(fireball.weakest()), "the spell cost knob doubles every spell's mana");
-                // Twice the cost through twice the outflux: the same sweet spot of 29.15 mana, now 58.3
-                int[] sweetSpot = WandShapes.of(
-                    mage.entity(),
-                    mage.entity()
-                        .getHeldItem(),
-                    SpellIds.FIREBALL);
-                t.check(java.util.Arrays.equals(new int[] { 6, 0 }, sweetSpot), "the sweet spot holds");
-                double cost = 2 * 16 * Math.exp(0.6);
-                launch(t, mage, SpellIds.FIREBALL, 6, 0);
+                t.checkNear(32, fireball.cost(0), "the spell cost knob doubles every spell's mana");
+                // Twice the cost through twice the outflux: two notches up, 25 mana, now 50
+                double cost = 2 * 25;
+                launch(t, mage, SpellIds.FIREBALL, 2);
                 t.checkNear(200 - cost, stats.getReserve(), "the cast draws twice the mana");
                 t.checkNear(100 - 2 * 20 * cost / 60, stats.getStamina(), "and the stamina knob doubles its drain");
                 for (MagicKnob knob : turned) knob.set(1);
@@ -1198,10 +1188,10 @@ public final class MagicGameTests {
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                // 20 x 29.15 / 30 = 19.43 stamina; 5 are left, 14.43 are owed, and each 5 now take 2 health
+                // 20 x 25 / 30 = 16.67 stamina; 5 are left, 11.67 are owed, and each 5 now take 2 health
                 stats.setStamina(5);
-                launch(t, mage, SpellIds.FIREBALL, 6, 0);
-                double owed = 20 * 16 * Math.exp(0.6) / 30 - 5;
+                launch(t, mage, SpellIds.FIREBALL, 2);
+                double owed = 20 * 25 / 30.0 - 5;
                 t.checkNear(20 - 2 * owed / 5, mage.health(), "health pays twice as much for the stamina owed");
             })
             .succeed();
@@ -1217,8 +1207,9 @@ public final class MagicGameTests {
             .then(() -> {
                 t.checkNear(3, MagicChanneling.wandBurstsAt(), "twice the 1.5 times its conductivity");
                 stats.setOutflux(1000);
-                // 65 mana in one tick, 1.6 times an apprentice wand's 40: it would combust at 1.5, but only chokes at 3
-                t.check(request(mage, 14, 0) == SpellCastResult.CONDUCTIVITY_EXCEEDED, "the wand should choke");
+                // 61 mana in one tick, 1.53 times an apprentice wand's 40: it would combust at 1.5, but only chokes at
+                // 3
+                t.check(request(mage, 6) == SpellCastResult.CONDUCTIVITY_EXCEEDED, "the wand should choke");
                 t.check(
                     mage.entity()
                         .getHeldItem() != null,
@@ -1287,16 +1278,12 @@ public final class MagicGameTests {
     }
 
     /** Casts the Fireball shaped so from charge mode, returning how it went. */
-    private static SpellCastResult request(TestPlayer mage, int power, int reach) {
-        return ChanneledCasting.request(
-            mage.entity(),
-            CastingHand.MAIN_HAND,
-            SpellIds.FIREBALL,
-            new int[] { power, reach },
-            ChanneledCasting.Action.LAUNCH);
+    private static SpellCastResult request(TestPlayer mage, int notch) {
+        return ChanneledCasting
+            .request(mage.entity(), CastingHand.MAIN_HAND, SpellIds.FIREBALL, notch, ChanneledCasting.Action.LAUNCH);
     }
 
-    /** A tap: the shape last used, cast at once. */
+    /** A tap: the wand's notch, cast at once. */
     private static void tap(TestContext t, TestPlayer mage) {
         ResourceLocation spell = selected(mage);
         SpellCastResult result = ChanneledCasting.request(
@@ -1304,7 +1291,6 @@ public final class MagicGameTests {
             CastingHand.MAIN_HAND,
             spell,
             WandShapes.of(
-                mage.entity(),
                 mage.entity()
                     .getHeldItem(),
                 spell),
@@ -1312,10 +1298,10 @@ public final class MagicGameTests {
         t.check(result.isSuccess(), "a tap should cast, got " + result);
     }
 
-    /** Cast from charge mode with these steps. */
-    private static void launch(TestContext t, TestPlayer mage, ResourceLocation spell, int... steps) {
+    /** Cast from charge mode at this notch. */
+    private static void launch(TestContext t, TestPlayer mage, ResourceLocation spell, int notch) {
         SpellCastResult result = ChanneledCasting
-            .request(mage.entity(), CastingHand.MAIN_HAND, spell, steps, ChanneledCasting.Action.LAUNCH);
+            .request(mage.entity(), CastingHand.MAIN_HAND, spell, notch, ChanneledCasting.Action.LAUNCH);
         t.check(result.isSuccess(), "a launch should cast, got " + result);
     }
 

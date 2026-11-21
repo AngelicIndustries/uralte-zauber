@@ -25,7 +25,7 @@ import com.github.bsideup.jabel.Desugar;
 
 /**
  * Telekinesis, a novice spell of Raum: its reach, as {@link MagicConfig.Telekinesis} sets it. The shortest reaches 8
- * blocks for 8 mana; each step adds 4 blocks and costs 1.5 times the last, up to 32 blocks for 91 mana. Disarming a
+ * blocks for 8 mana; each doubling of the mana adds 7 blocks, up to 32 for about 85 mana. Disarming a
  * target costs what the spell finds it needs: half a mana for each point of the target's current health, times their
  * Raum affinity, halved by full exhaustion and halved again by no composure. The cast costs the larger of that and its
  * reach; a caster who cannot push that much disarms nothing and pays nothing more. A backfire loosens the caster's own
@@ -33,44 +33,22 @@ import com.github.bsideup.jabel.Desugar;
  */
 public final class TelekinesisChannel extends ChannelProfile {
 
-    public static final int REACH = 0;
     /** The spell data's own range, which the range modifier scales. */
     private static final double SPELL_RANGE = 8;
     /** The channelled cast going on now on this thread, which a disarm pays from; empty for other casts. */
     private static final ThreadLocal<Casting> CASTING = new ThreadLocal<>();
 
     TelekinesisChannel() {
-        super(new Stat("reach", TelekinesisChannel::reachSteps, () -> 0) {
-
-            @Override
-            public String value(int step) {
-                return number(range(step));
-            }
-        });
+        super(Property.of("reach", () -> config().baseRange, () -> config().rangePerDoubling, () -> config().maxRange));
     }
 
     private static MagicConfig.Telekinesis config() {
         return MagicConfig.telekinesis;
     }
 
-    /** Reach steps from the shortest to the longest. */
-    static int reachSteps() {
-        return Math.max(1, (int) Math.floor((config().maxRange - config().baseRange) / config().rangePerStep) + 1);
-    }
-
-    static double range(int step) {
-        return config().baseRange + config().rangePerStep * step;
-    }
-
     @Override
-    protected double mana(int[] steps) {
-        return config().weakestMana * Math.pow(config().rangeStepFactor, steps[REACH]);
-    }
-
-    /** Reach buys no power, so an untuned wand keeps the shortest. */
-    @Override
-    public int sweetSpotStat() {
-        return -1;
+    protected double weakestMana() {
+        return config().weakestMana;
     }
 
     @Override
@@ -84,25 +62,25 @@ public final class TelekinesisChannel extends ChannelProfile {
     }
 
     @Override
-    public SpellModifiers modifiers(int[] steps) {
+    public SpellModifiers modifiers(int notch) {
         return SpellModifiers.builder()
-            .multiply(BuiltInSpellModifiers.RANGE, range(steps[REACH]) / SPELL_RANGE)
+            .multiply(BuiltInSpellModifiers.RANGE, reach(notch) / SPELL_RANGE)
             .build();
     }
 
     @Override
-    public double reach(int[] steps) {
-        return range(steps[REACH]);
+    public double reach(int notch) {
+        return value(0, notch);
     }
 
     @Override
-    public boolean cast(EntityPlayerMP caster, SpellBehavior behavior, SpellCastContext context, int[] steps) {
+    public boolean cast(EntityPlayerMP caster, SpellBehavior behavior, SpellCastContext context, int notch) {
         return casting(
             caster,
             context.getProfile()
                 .getDefinition()
                 .getElement(),
-            cost(steps),
+            cost(notch),
             () -> behavior.cast(context));
     }
 
@@ -142,30 +120,31 @@ public final class TelekinesisChannel extends ChannelProfile {
     public record AimedDisarm(EntityLivingBase target, double cost, boolean within) {}
 
     /**
-     * The disarm this caster's Telekinesis in this shape would make, as they aim now, or null when they aim at no one
+     * The disarm this caster's Telekinesis at this notch would make, as they aim now, or null when they aim at no one
      * to disarm. It is within them when the cast's own cost already covers it, or when their outflux, the wand and the
      * reserve can meet it.
      */
-    public static AimedDisarm aimedDisarm(EntityPlayer caster, MagicStats stats, int[] steps, SpellElement element,
+    public static AimedDisarm aimedDisarm(EntityPlayer caster, MagicStats stats, int notch, SpellElement element,
         ItemStack wand) {
-        EntityLivingBase target = aimedTarget(caster, steps);
+        EntityLivingBase target = aimedTarget(caster, notch);
         if (target == null) return null;
         double cost = disarmCost(target), needed = Math.max(
             cost,
             ChanneledSpells.get(SpellIds.TELEKINESIS)
-                .cost(steps));
+                .cost(notch));
         boolean within = needed <= stats.outflux(element) * (1 + 1.0E-9)
             && needed <= MagicChanneling.wandConductivity(wand) * (1 + 1.0E-9)
             && needed <= stats.getReserve() + 1.0E-9;
         return new AimedDisarm(target, cost, within);
     }
 
-    /** The living target this caster's Telekinesis in this shape would disarm, as they aim now, or null. */
-    public static EntityLivingBase aimedTarget(EntityPlayer caster, int[] steps) {
+    /** The living target this caster's Telekinesis at this notch would disarm, as they aim now, or null. */
+    public static EntityLivingBase aimedTarget(EntityPlayer caster, int notch) {
         net.minecraft.util.MovingObjectPosition hit = org.fentanylsolutions.uraltezauber.common.casting.RayCasting
             .traceView(
                 caster,
-                range(steps[REACH]),
+                ChanneledSpells.get(SpellIds.TELEKINESIS)
+                    .reach(notch),
                 false,
                 true,
                 org.fentanylsolutions.uraltezauber.common.spell.behavior.TelekinesisBehavior.AIM_ASSIST,
@@ -210,7 +189,7 @@ public final class TelekinesisChannel extends ChannelProfile {
     }
 
     @Override
-    public void backfire(EntityPlayerMP caster, int[] steps) {
+    public void backfire(EntityPlayerMP caster, int notch) {
         // The caster's own grip slips: one of their hands drops what it holds
         List<CastingHand> holding = new ArrayList<>();
         for (CastingHand hand : CastingHand.values())

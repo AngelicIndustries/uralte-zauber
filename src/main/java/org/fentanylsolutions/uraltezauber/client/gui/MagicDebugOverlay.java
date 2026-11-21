@@ -135,11 +135,11 @@ public final class MagicDebugOverlay {
             writer.add(
                 String.format(
                     Locale.ROOT,
-                    "shown %s %s: cost %.1f need %.1f of %.1f",
+                    "shown %s notch %d: cost %.1f need %.1f of %.1f",
                     preview.definition.getId()
                         .getResourcePath(),
-                    java.util.Arrays.toString(preview.shape),
-                    preview.profile.cost(preview.shape),
+                    preview.notch,
+                    preview.profile.cost(preview.notch),
                     preview.draw.need(),
                     preview.limit),
                 null);
@@ -147,7 +147,7 @@ public final class MagicDebugOverlay {
                 String.format(
                     Locale.ROOT,
                     "flow %.2f/t of %.2f/t, wand %.1f/t, load %.2f",
-                    stats.flowOf(preview.profile, preview.shape, element),
+                    stats.flowOf(preview.profile, preview.notch, element),
                     stats.outflux(element),
                     preview.conductivity / preview.profile.formationTicks(),
                     preview.draw.load()),

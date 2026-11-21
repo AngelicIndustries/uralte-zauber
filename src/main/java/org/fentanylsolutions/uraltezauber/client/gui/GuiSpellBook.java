@@ -131,11 +131,10 @@ public final class GuiSpellBook extends GuiScreen {
         int y = top + 45;
         if (profile == null) y = drawWandManaLines(discovered, x, y);
         else if (discovered) {
-            int[] weakest = profile.weakest();
             fontRendererObj.drawString(
                 StatCollector.translateToLocalFormatted(
                     "gui.uraltezauber.spell_book.base_cost",
-                    ChannelProfile.number(profile.cost(weakest))),
+                    ChannelProfile.number(profile.cost(0))),
                 x,
                 y,
                 0);
@@ -144,16 +143,16 @@ public final class GuiSpellBook extends GuiScreen {
                 fontRendererObj.drawString(
                     StatCollector.translateToLocalFormatted(
                         "gui.uraltezauber.spell_book.base_upkeep",
-                        ChannelProfile.number(profile.upkeep(weakest))),
+                        ChannelProfile.number(profile.upkeep(0))),
                     x,
                     y,
                     0);
                 y += 11;
             }
             y += 3;
-            for (int i = 0; i < profile.statCount(); i++) {
-                if (profile.stat(i)
-                    .steps() <= 1) continue;
+            for (int i = 0; i < profile.propertyCount(); i++) {
+                if (!profile.property(i)
+                    .grows()) continue;
                 drawPropertyRow(profile, i, x, y);
                 y += PROPERTY_ROW;
             }
@@ -204,26 +203,29 @@ public final class GuiSpellBook extends GuiScreen {
     }
 
     /**
-     * A property: its weakest value, its icon and its strongest value, the icons in a column. Pointed at, it names the
-     * property and shows how its mana grows.
+     * A property: its weakest value, its icon and its cap, or "∞" for one that grows without, the icons in a column.
+     * Pointed at, it names the property and charts it against the mana.
      */
-    private void drawPropertyRow(ChannelProfile profile, int stat, int x, int y) {
-        ChannelProfile.Stat property = profile.stat(stat);
-        String min = property.brief(0), max = property.brief(property.steps() - 1);
+    private void drawPropertyRow(ChannelProfile profile, int index, int x, int y) {
+        ChannelProfile.Property property = profile.property(index);
+        String min = property.brief(property.base()), max = property.capped() ? property.brief(property.cap()) : "∞";
         int iconX = x + MIN_COLUMN;
         fontRendererObj.drawString(min, iconX - 3 - fontRendererObj.getStringWidth(min), y + 2, 0);
-        ChannelIndicator.drawStatIcon(mc, property, property.defaultStep(), iconX, y, PROPERTY_ICON, INK);
+        ChannelIndicator.drawStatIcon(mc, property, property.base(), iconX, y, PROPERTY_ICON, INK);
         fontRendererObj.drawString(max, iconX + PROPERTY_ICON + 3, y + 2, 0);
-        double[] mana = new double[property.steps()];
-        int[] steps = profile.weakest();
-        for (int step = 0; step < mana.length; step++) {
-            steps[stat] = step;
-            mana[step] = profile.cost(steps);
+        // A point at each notch: past the cap for a little, or over four doublings for a property without one
+        double perNotch = ChannelProfile.doublings(1);
+        int last = property.capped()
+            ? (int) Math.ceil((property.cap() - property.base()) / property.perDoubling() / perNotch) + 2
+            : (int) Math.ceil(4 / perNotch);
+        last = Math.max(1, Math.min(ChannelProfile.MAX_NOTCH, last));
+        double[] mana = new double[last + 1], values = new double[last + 1];
+        for (int notch = 0; notch <= last; notch++) {
+            mana[notch] = profile.cost(notch);
+            values[notch] = profile.value(index, notch);
         }
-        String[] values = new String[property.steps()];
-        for (int step = 0; step < values.length; step++) values[step] = property.brief(step);
         String name = StatCollector.translateToLocal("uraltezauber.channel." + property.key() + ".name");
-        hovers.add(new Hover(x, y - 1, 118, PROPERTY_ROW, propertyTooltip(name, mana, values)));
+        hovers.add(new Hover(x, y - 1, 118, PROPERTY_ROW, propertyTooltip(name, property, mana, values)));
     }
 
     @Override
@@ -244,23 +246,29 @@ public final class GuiSpellBook extends GuiScreen {
     }
 
     /**
-     * The property's name, and a chart of the mana each of its steps takes: mana along the bottom from nothing, the
-     * property's values up the left.
+     * The property's name, and a chart of it against the mana: mana along the bottom from nothing, the property up the
+     * left from nothing, a point at each notch of the dial.
      */
-    private Tooltip propertyTooltip(String name, double[] mana, String[] values) {
-        return (mouseX, mouseY) -> drawChartTooltip(name, mana, values, mouseX, mouseY);
+    private Tooltip propertyTooltip(String name, ChannelProfile.Property property, double[] mana, double[] values) {
+        return (mouseX, mouseY) -> drawChartTooltip(name, property, mana, values, mouseX, mouseY);
     }
 
-    private void drawChartTooltip(String name, double[] mana, String[] values, int mouseX, int mouseY) {
-        double top = niceCeiling(mana[mana.length - 1]), tick = top / niceTicks(top);
+    private void drawChartTooltip(String name, ChannelProfile.Property property, double[] mana, double[] values,
+        int mouseX, int mouseY) {
         int last = mana.length - 1;
+        double right = niceCeiling(mana[last]), across = right / niceTicks(right);
+        // A count or a level is marked at each whole number; anything else at round amounts
+        double highest = values[last];
+        double top = property.isWhole() ? Math.max(1, highest) : niceCeiling(highest);
+        double up = property.isWhole() ? 1 : top / niceTicks(top);
         int labels = 0;
-        for (int step = 0; step <= last; step++)
-            if (labelled(step, last)) labels = Math.max(labels, small(values[step]));
+        for (double value = 0; value <= top + 1.0E-9; value += up)
+            labels = Math.max(labels, small(property.brief(value)));
         String axisTitle = StatCollector.translateToLocal("gui.uraltezauber.spell_book.mana_axis");
-        String topLabel = ChannelProfile.number(top);
         int axisX = labels + 3;
-        int width = Math.max(axisX + CHART_WIDTH + small(topLabel) / 2 + 1, fontRendererObj.getStringWidth(name));
+        int width = Math.max(
+            axisX + CHART_WIDTH + small(ChannelProfile.number(right)) / 2 + 1,
+            fontRendererObj.getStringWidth(name));
         int height = 10 + 4 + CHART_HEIGHT + 4 + 7 + 7;
         int x = mouseX + 12, y = mouseY - 12;
         if (x + width + 4 > this.width) x = mouseX - 16 - width;
@@ -272,9 +280,9 @@ public final class GuiSpellBook extends GuiScreen {
 
         int plotLeft = x + axisX, plotTop = y + 14, plotBottom = plotTop + CHART_HEIGHT,
             plotRight = plotLeft + CHART_WIDTH;
-        // Mana along the bottom: a gridline and a label at each round amount, from nothing to past the dearest step
-        for (double value = 0; value <= top + 1.0E-9; value += tick) {
-            int lineX = plotLeft + (int) Math.round(CHART_WIDTH * value / top);
+        // Mana along the bottom: a gridline and a label at each round amount, from nothing to past the dearest notch
+        for (double value = 0; value <= right + 1.0E-9; value += across) {
+            int lineX = (int) Math.round(chartX(plotLeft, value, right));
             drawRect(lineX, plotTop, lineX + 1, plotBottom, value == 0 ? AXIS : GRID);
             drawRect(lineX, plotBottom, lineX + 1, plotBottom + 2, AXIS);
             String label = ChannelProfile.number(value);
@@ -282,14 +290,15 @@ public final class GuiSpellBook extends GuiScreen {
         }
         drawRect(plotLeft, plotBottom, plotRight + 1, plotBottom + 1, AXIS);
         drawSmall(axisTitle, plotLeft + (CHART_WIDTH - small(axisTitle)) / 2, plotBottom + 10, 0xAAAAAA);
-        // The property's values up the left, marked at the ends and the middle: a tick at every step runs together
-        for (int step = 0; step <= last; step++) {
-            if (!labelled(step, last)) continue;
-            int tickY = (int) Math.round(chartY(plotBottom, step, last));
+        // The property up the left, labelled as the player reads it
+        for (double value = up; value <= top + 1.0E-9; value += up) {
+            int tickY = (int) Math.round(chartY(plotBottom, value, top));
             drawRect(plotLeft - 2, tickY, plotLeft, tickY + 1, AXIS);
-            drawSmall(values[step], plotLeft - 3 - small(values[step]), tickY - 2, 0xAAAAAA);
+            drawRect(plotLeft, tickY, plotRight, tickY + 1, GRID);
+            String label = property.brief(value);
+            drawSmall(label, plotLeft - 3 - small(label), tickY - 2, 0xAAAAAA);
         }
-        // Each step at the mana it takes, joined, in the element's colour
+        // Each notch at its mana, joined, in the element's colour
         float[] colour = SpellColours.element(MagicElement.of(definition.getElement()));
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         GL11.glEnable(GL11.GL_BLEND);
@@ -298,15 +307,15 @@ public final class GuiSpellBook extends GuiScreen {
         Tessellator t = Tessellator.instance;
         t.startDrawing(GL11.GL_LINE_STRIP);
         t.setColorRGBA_F(colour[0], colour[1], colour[2], 1);
-        for (int step = 0; step <= last; step++)
-            t.addVertex(chartX(plotLeft, mana[step], top), chartY(plotBottom, step, last), zLevel);
+        for (int notch = 0; notch <= last; notch++)
+            t.addVertex(chartX(plotLeft, mana[notch], right), chartY(plotBottom, values[notch], top), zLevel);
         t.draw();
         GL11.glLineWidth(1);
-        // A dot at each step, whichever way round a fan winds
+        // A dot at each notch, whichever way round a fan winds
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT);
         GL11.glDisable(GL11.GL_CULL_FACE);
-        for (int step = 0; step <= last; step++) {
-            double px = chartX(plotLeft, mana[step], top), py = chartY(plotBottom, step, last);
+        for (int notch = 0; notch <= last; notch++) {
+            double px = chartX(plotLeft, mana[notch], right), py = chartY(plotBottom, values[notch], top);
             t.startDrawing(GL11.GL_TRIANGLE_FAN);
             t.setColorRGBA_F(colour[0], colour[1], colour[2], 1);
             t.addVertex(px, py, zLevel);
@@ -322,17 +331,12 @@ public final class GuiSpellBook extends GuiScreen {
         GL11.glEnable(GL11.GL_DEPTH_TEST);
     }
 
-    /** Whether a step's value is written beside the chart: the first, the last, and the middle of five or more. */
-    private static boolean labelled(int step, int last) {
-        return step == 0 || step == last || (last >= 4 && step == last / 2);
+    private static double chartX(int plotLeft, double mana, double right) {
+        return plotLeft + CHART_WIDTH * mana / right;
     }
 
-    private static double chartX(int plotLeft, double mana, double top) {
-        return plotLeft + CHART_WIDTH * mana / top;
-    }
-
-    private static double chartY(int plotBottom, int step, int last) {
-        return plotBottom - (last == 0 ? 0 : (double) CHART_HEIGHT * step / last);
+    private static double chartY(int plotBottom, double value, double top) {
+        return plotBottom - CHART_HEIGHT * value / top;
     }
 
     /** A round amount at or above {@code value}: 1, 2, 2.5 or 5 times a power of ten. */

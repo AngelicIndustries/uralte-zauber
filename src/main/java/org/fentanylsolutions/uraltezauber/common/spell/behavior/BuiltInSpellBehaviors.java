@@ -41,13 +41,6 @@ public final class BuiltInSpellBehaviors {
                 org.fentanylsolutions.uraltezauber.common.entity.EntityVexMinion::new,
                 true));
         UralteZauberAPI.registerSpellBehavior(SpellIds.SATIETY, new SatietyBehavior());
-        UralteZauberAPI.registerSpellBehavior(
-            SpellIds.GREATER_WARD,
-            new ConfiguredBuffBehavior(
-                new ConfiguredBuffBehavior.Effect(
-                    () -> ModPotions.ward,
-                    BuiltInSpellProperties.WARD_DURATION,
-                    BuiltInSpellProperties.WARD_STRENGTH)));
         UralteZauberAPI.registerSpellBehavior(SpellIds.GREATER_TELEKINESIS, new GreaterTelekinesisBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.DRAGON_FIREBALL, new DragonFireballBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.FANGS, new FangsBehavior());

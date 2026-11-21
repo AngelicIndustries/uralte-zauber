@@ -49,7 +49,6 @@ public class RemainingSpellBatchTest {
                 { "arcane_lock", 50, 0, 100, "advanced", "sorcery" },
                 { "containment", 40, 5, 60, "advanced", "sorcery" },
                 { "vex_swarm", 50, 10, 200, "advanced", "sorcery" }, { "satiety", 40, 15, 50, "advanced", "healing" },
-                { "greater_ward", 20, 10, 65, "advanced", "healing" },
                 { "greater_telekinesis", 10, 0, 0, "advanced", "sorcery" },
                 { "dragon_fireball", 30, 0, 40, "advanced", "necromancy" }, { "fangs", 40, 5, 60, "advanced", "earth" },
                 { "withering_totem", 50, 20, 200, "advanced", "necromancy" },

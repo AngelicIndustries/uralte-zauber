@@ -19,6 +19,11 @@ public final class ElementSymbols {
 
     /** An element's symbol in its colour, {@code size} across. */
     public static void draw(MagicElement element, double x, double y, double size) {
+        draw(element, x, y, size, 1, 1);
+    }
+
+    /** An element's symbol in its colour darkened to {@code brightness}, at this opacity. */
+    public static void draw(MagicElement element, double x, double y, double size, float brightness, float alpha) {
         Minecraft.getMinecraft()
             .getTextureManager()
             .bindTexture(ATLAS);
@@ -26,7 +31,7 @@ public final class ElementSymbols {
         float[] colour = SpellColours.element(element);
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        GL11.glColor4f(colour[0], colour[1], colour[2], 1);
+        GL11.glColor4f(colour[0] * brightness, colour[1] * brightness, colour[2] * brightness, alpha);
         double count = MagicElement.values().length, u = element.ordinal() / count, width = 1 / count;
         Tessellator t = Tessellator.instance;
         t.startDrawingQuads();

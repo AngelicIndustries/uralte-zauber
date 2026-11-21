@@ -27,11 +27,11 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 
 /**
- * Casting a channelled spell from the wand. A right click casts the wand's tuning of it, or, untuned, the player's
- * sweet spot. Holding Ctrl fades tuning mode in, and letting go fades it out: there scrolling tunes the first stat and
- * Shift and scrolling the second, each step kept on the wand at once, and a right click casts and leaves the mode
- * until Ctrl is let go. Shift and scrolling without Ctrl changes the wand's spell. A middle click with shift held
- * resets the wand's tuning to the sweet spot, in either mode. The spell's overlays show
+ * Casting a channelled spell from the wand. A right click casts it at the wand's notch, the weakest form until the dial
+ * is turned. Holding Ctrl fades tuning mode in, and letting go fades it out: there scrolling turns the dial, a notch
+ * more or less mana, kept on the wand at once, and a right click casts and leaves the mode until Ctrl is let go. Shift
+ * and scrolling without Ctrl changes the wand's spell. A middle click with shift held turns the dial back to the
+ * weakest form, in either mode. The spell's overlays show
  * whenever it is selected. A click at something in reach
  * that does something when right-clicked (a button, a door, a chest, a villager) is left to vanilla and casts nothing;
  * any other right click is the controls' alone.
@@ -59,7 +59,7 @@ public final class ChannelControls {
     private static ChannelProfile profile;
     private static CastingHand hand;
     private static int selectedSlot = -1, heldSlot = -1;
-    private static int[] shape = new int[0];
+    private static int notch;
     /** Whether a use press was a cast, so that its release is the controls' too. */
     private static boolean castPress;
     /** Block classes known to do something, or nothing, when right-clicked. */
@@ -95,20 +95,15 @@ public final class ChannelControls {
         return profile;
     }
 
-    /** The shape shown: the one being tuned, or the one a right click would cast. */
-    public static int[] shape() {
-        return shape;
+    /** The notch shown: the one being tuned, or the one a right click would cast. */
+    public static int notch() {
+        return notch;
     }
 
     /** The wand the shown spell is selected on. */
     public static ItemStack wand() {
         EntityPlayer player = Minecraft.getMinecraft().thePlayer;
         return hand == null || player == null ? null : PlayerHandCompat.getItem(player, hand);
-    }
-
-    /** Which stat scrolling tunes now: the second with Shift held, the first otherwise. */
-    public static int tunedStat() {
-        return isShiftDown() ? 1 : 0;
     }
 
     @SubscribeEvent
@@ -138,10 +133,7 @@ public final class ChannelControls {
 
     /** Whether the shown spell has anything to tune: a spell like Snowball has nothing, and no tuning mode. */
     private static boolean tunable() {
-        if (profile == null) return false;
-        for (int i = 0; i < profile.statCount(); i++) if (profile.stat(i)
-            .steps() > 1) return true;
-        return false;
+        return profile != null && profile.tunable();
     }
 
     /** Keeps track of the channelled spell selected on the wand in hand, and of the wand's tuning of it. */
@@ -164,7 +156,7 @@ public final class ChannelControls {
         hand = wandHand;
         selectedSlot = slot;
         heldSlot = held;
-        if (spell != null && !tuning) shape = WandShapes.of(player, stack, spell);
+        if (spell != null && !tuning) notch = WandShapes.of(stack, spell);
     }
 
     @SubscribeEvent
@@ -202,31 +194,28 @@ public final class ChannelControls {
     }
 
     private static void tune(Minecraft minecraft, int direction) {
-        int stat = tunedStat();
-        if (stat >= profile.statCount()) return;
-        int[] tuned = shape.clone();
-        tuned[stat] += direction;
-        tuned = profile.clamp(tuned);
-        if (tuned[stat] == shape[stat]) return;
-        if (tuned[stat] > shape[stat] && !withinOutflux(minecraft, tuned)) {
-            // Outflux is a hard limit: tuning stops where the shape would need more each tick. A wand's conductivity
-            // can be pushed past, and smokes to warn of what that would do
-            long now = System.currentTimeMillis();
-            if (now - limitSoundAt >= LIMIT_SOUND_COOLDOWN_MS) {
-                limitSoundAt = now;
-                minecraft.getSoundHandler()
-                    .playSound(PositionedSoundRecord.func_147674_a(STEP_SOUND, LIMIT_PITCH));
+        int turned = Math.max(0, Math.min(profile.topNotch(), notch + direction));
+        // Outflux is a hard limit: the dial stops where the cast would need more each tick, and where nothing grows
+        // any more. A wand's conductivity can be pushed past, and smokes to warn of what that would do
+        if (turned == notch || turned > notch && !withinOutflux(minecraft, turned)) {
+            if (direction > 0) {
+                long now = System.currentTimeMillis();
+                if (now - limitSoundAt >= LIMIT_SOUND_COOLDOWN_MS) {
+                    limitSoundAt = now;
+                    minecraft.getSoundHandler()
+                        .playSound(PositionedSoundRecord.func_147674_a(STEP_SOUND, LIMIT_PITCH));
+                }
             }
             return;
         }
-        shape = tuned;
+        notch = turned;
         send(ChanneledCasting.Action.REMEMBER);
-        // Higher the dearer the shape, up to the whole outflux: the mage hears how hard they push
+        // Higher the dearer the cast, up to the whole outflux: the mage hears how hard they push
         minecraft.getSoundHandler()
             .playSound(PositionedSoundRecord.func_147674_a(STEP_SOUND, 0.9F + 0.9F * (float) outfluxShare(minecraft)));
     }
 
-    /** The share of the player's outflux for the spell's element that each tick of the shape takes. */
+    /** The share of the player's outflux for the spell's element that each tick of the cast takes. */
     private static double outfluxShare(Minecraft minecraft) {
         org.fentanylsolutions.uraltezauber.common.magic.MagicStats stats = org.fentanylsolutions.uraltezauber.common.magic.MagicStats
             .get(minecraft.thePlayer);
@@ -235,23 +224,23 @@ public final class ChannelControls {
             .get(spell);
         if (stats == null || definition == null) return 0.5;
         double outflux = stats.outflux(definition.getElement());
-        return outflux <= 0 ? 1 : Math.min(1, stats.flowOf(profile, shape, definition.getElement()) / outflux);
+        return outflux <= 0 ? 1 : Math.min(1, stats.flowOf(profile, notch, definition.getElement()) / outflux);
     }
 
-    /** Whether each tick of this shape fits within the player's outflux for the spell's element. */
-    private static boolean withinOutflux(Minecraft minecraft, int[] steps) {
+    /** Whether each tick of a cast at this notch fits within the player's outflux for the spell's element. */
+    private static boolean withinOutflux(Minecraft minecraft, int notch) {
         org.fentanylsolutions.uraltezauber.common.magic.MagicStats stats = org.fentanylsolutions.uraltezauber.common.magic.MagicStats
             .get(minecraft.thePlayer);
         org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition definition = org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager
             .current()
             .get(spell);
-        return stats == null || definition == null || stats.canChannel(profile, steps, definition.getElement());
+        return stats == null || definition == null || stats.canChannel(profile, notch, definition.getElement());
     }
 
-    /** Back to the sweet spot: the wand forgets its tuning of the spell. */
+    /** Back to the weakest form: the wand's dial for the spell turns back. */
     private static void reset(Minecraft minecraft) {
         send(ChanneledCasting.Action.RESET);
-        shape = WandShapes.of(minecraft.thePlayer, wand(), spell);
+        notch = 0;
         minecraft.getSoundHandler()
             .playSound(PositionedSoundRecord.func_147674_a(STEP_SOUND, 0.5F));
     }
@@ -273,9 +262,9 @@ public final class ChannelControls {
     private static void send(ChanneledCasting.Action action) {
         if (spell == null || hand == null) return;
         // Kept on this copy of the wand at once, so the overlays do not snap back before the server's copy arrives
-        if (action == ChanneledCasting.Action.REMEMBER) WandShapes.remember(wand(), spell, shape);
+        if (action == ChanneledCasting.Action.REMEMBER) WandShapes.remember(wand(), spell, notch);
         else if (action == ChanneledCasting.Action.RESET) WandShapes.clear(wand(), spell);
-        UralteZauberNetwork.requestChannelCast(hand, spell, shape, action);
+        UralteZauberNetwork.requestChannelCast(hand, spell, notch, action);
     }
 
     /** Whether the wand is in the off-hand and the main hand holds something a right click would use instead. */

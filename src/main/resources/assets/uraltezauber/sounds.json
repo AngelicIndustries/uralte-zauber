@@ -30,7 +30,6 @@
   "spell.containment": { "category": "player", "sounds": ["uraltezauber:force"] },
   "spell.vex_swarm": { "category": "player", "sounds": ["uraltezauber:conjure_large"] },
   "spell.satiety": { "category": "player", "sounds": ["uraltezauber:buff_large"] },
-  "spell.greater_ward": { "category": "player", "sounds": ["uraltezauber:buff_large"] },
   "spell.greater_telekinesis.start": { "category": "player", "sounds": ["uraltezauber:aura_start"] },
   "spell.greater_telekinesis.loop": { "category": "player", "sounds": ["uraltezauber:aura_loop"] },
   "spell.greater_telekinesis.end": { "category": "player", "sounds": ["uraltezauber:aura_end"] },

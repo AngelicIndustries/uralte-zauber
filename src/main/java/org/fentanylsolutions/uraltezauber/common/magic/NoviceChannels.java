@@ -2,6 +2,7 @@ package org.fentanylsolutions.uraltezauber.common.magic;
 
 import static org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers.BLAST_RADIUS;
 import static org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers.DURATION;
+import static org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers.KNOCKBACK;
 import static org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers.MINION_COUNT;
 import static org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers.MINION_LIFETIME;
 import static org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers.POTENCY;
@@ -31,17 +32,58 @@ import org.fentanylsolutions.uraltezauber.config.MagicConfig;
  */
 final class NoviceChannels {
 
-    private static final TunedChannel.Shown DAMAGE = new TunedChannel.Shown("damage", ChannelProfile::number),
-        REACH = new TunedChannel.Shown("reach", ChannelProfile::number),
-        DURATION_SHOWN = new TunedChannel.Shown("duration", ChannelProfile::number),
-        STRENGTH = new TunedChannel.Shown("strength", ChannelProfile::number);
+    private static final TunedChannel.Shown DAMAGE = new TunedChannel.Shown("damage"),
+        REACH = new TunedChannel.Shown("reach"), DURATION_SHOWN = new TunedChannel.Shown("duration"),
+        STRENGTH = new TunedChannel.Shown("strength");
 
     static void register(Map<ResourceLocation, ChannelProfile> profiles) {
+        profiles.put(
+            SpellIds.MAGIC_MISSILE,
+            new TunedChannel(
+                () -> MagicConfig.magicMissile,
+                DAMAGE,
+                REACH,
+                (b, damage, range) -> b.multiply(POTENCY, damage / 3)
+                    .multiply(RANGE, range / 18),
+                (damage, range) -> range,
+                (caster, t, damage, range) -> caster
+                    .attackEntityFrom(DamageSource.magic, (float) (damage * t.backfireShare))));
+        profiles.put(
+            SpellIds.THUNDERBOLT,
+            new TunedChannel(
+                () -> MagicConfig.thunderbolt,
+                DAMAGE,
+                new TunedChannel.Shown("knockback"),
+                (b, damage, knockback) -> b.multiply(POTENCY, damage / 3)
+                    .multiply(KNOCKBACK, knockback / 0.2),
+                (damage, knockback) -> 12,
+                // The bolt shocks its caster
+                (caster, t, damage, knockback) -> caster
+                    .attackEntityFrom(DamageSource.magic, (float) (damage * t.backfireShare))));
+        profiles.put(
+            SpellIds.FREEZE,
+            new TunedChannel(
+                () -> MagicConfig.freeze,
+                DAMAGE,
+                DURATION_SHOWN,
+                (b, damage, seconds) -> b.multiply(POTENCY, damage / 3)
+                    .multiply(DURATION, seconds * 20 / 200),
+                (damage, seconds) -> 10,
+                (caster, t, damage, seconds) -> effect(caster, ModPotions.frost, seconds, 0)));
+        profiles.put(
+            SpellIds.DART,
+            new TunedChannel(
+                () -> MagicConfig.dart,
+                DAMAGE,
+                DURATION_SHOWN,
+                (b, damage, seconds) -> b.multiply(POTENCY, damage / 4)
+                    .multiply(DURATION, seconds * 20 / 200),
+                (damage, seconds) -> 15,
+                (caster, t, damage, seconds) -> effect(caster, Potion.weakness, seconds, 0)));
         profiles.put(
             SpellIds.ARC,
             new TunedChannel(
                 () -> MagicConfig.arc,
-                true,
                 DAMAGE,
                 REACH,
                 (b, damage, range) -> b.multiply(POTENCY, damage / 3)
@@ -53,8 +95,7 @@ final class NoviceChannels {
             SpellIds.IGNITE,
             new TunedChannel(
                 () -> MagicConfig.ignite,
-                false,
-                new TunedChannel.Shown("burn", ChannelProfile::number),
+                new TunedChannel.Shown("burn"),
                 REACH,
                 (b, burn, range) -> b.multiply(DURATION, burn / 10)
                     .multiply(RANGE, range / 10),
@@ -64,9 +105,8 @@ final class NoviceChannels {
             SpellIds.SMOKE_BOMB,
             new TunedChannel(
                 () -> MagicConfig.smokeBomb,
-                false,
-                new TunedChannel.Shown("radius", ChannelProfile::number),
-                new TunedChannel.Shown("blindness", ChannelProfile::number, () -> Potion.blindness, null),
+                new TunedChannel.Shown("radius"),
+                new TunedChannel.Shown("blindness"),
                 (b, radius, blind) -> b.multiply(BLAST_RADIUS, radius / 3)
                     .multiply(DURATION, blind * 20 / 120),
                 (radius, blind) -> 10,
@@ -75,9 +115,8 @@ final class NoviceChannels {
             SpellIds.SNARE,
             new TunedChannel(
                 () -> MagicConfig.snare,
-                true,
                 DAMAGE,
-                new TunedChannel.Shown("root", ChannelProfile::number),
+                new TunedChannel.Shown("root"),
                 (b, damage, root) -> b.multiply(POTENCY, damage / 6)
                     .multiply(DURATION, root * 20 / 100),
                 (damage, root) -> 10,
@@ -87,9 +126,10 @@ final class NoviceChannels {
             SpellIds.MINE,
             new TunedChannel(
                 () -> MagicConfig.mine,
-                false,
-                new TunedChannel.Shown("area", area -> number(0.5 + 0.73 * area)),
-                new TunedChannel.Shown("tool", NoviceChannels::toolLevel, null, NoviceChannels::pickaxe),
+                new TunedChannel.Shown("area").format(area -> number(0.5 + 0.73 * area)),
+                new TunedChannel.Shown("tool").format(NoviceChannels::toolLevel)
+                    .item(NoviceChannels::pickaxe)
+                    .whole(),
                 (b, area, tool) -> b.multiply(BLAST_RADIUS, 1 + area * GameplayConfig.blastIncreasePerLevel)
                     .multiply(
                         POTENCY,
@@ -100,7 +140,6 @@ final class NoviceChannels {
             SpellIds.LEAP,
             new TunedChannel(
                 () -> MagicConfig.leap,
-                false,
                 STRENGTH,
                 null,
                 (b, strength, unused) -> b.multiply(POTENCY, strength),
@@ -111,7 +150,6 @@ final class NoviceChannels {
             SpellIds.SNOWBALL,
             new TunedChannel(
                 () -> MagicConfig.snowball,
-                false,
                 STRENGTH,
                 null,
                 (b, strength, unused) -> {},
@@ -121,8 +159,7 @@ final class NoviceChannels {
             SpellIds.CONJURE_BLOCK,
             new TunedChannel(
                 () -> MagicConfig.conjureBlock,
-                false,
-                new TunedChannel.Shown("lifetime", ChannelProfile::number),
+                new TunedChannel.Shown("lifetime"),
                 REACH,
                 (b, lifetime, range) -> b.multiply(DURATION, lifetime * 20 / 900)
                     .multiply(RANGE, range / 10),
@@ -133,7 +170,6 @@ final class NoviceChannels {
             SpellIds.LIGHT,
             new TunedChannel(
                 () -> MagicConfig.light,
-                false,
                 DURATION_SHOWN,
                 REACH,
                 (b, seconds, range) -> b.multiply(DURATION, seconds * 20 / 600)
@@ -144,8 +180,7 @@ final class NoviceChannels {
             SpellIds.MUFFLE,
             new TunedChannel(
                 () -> MagicConfig.muffle,
-                false,
-                lasting(() -> ModPotions.muffle),
+                DURATION_SHOWN,
                 null,
                 (b, seconds, unused) -> b.multiply(DURATION, seconds * 20 / 600),
                 (seconds, unused) -> 0,
@@ -154,8 +189,7 @@ final class NoviceChannels {
             SpellIds.HEAL,
             new TunedChannel(
                 () -> MagicConfig.heal,
-                true,
-                new TunedChannel.Shown("healing", ChannelProfile::number),
+                new TunedChannel.Shown("healing"),
                 null,
                 (b, health, unused) -> b.multiply(POTENCY, health / 4),
                 (health, unused) -> 0,
@@ -165,18 +199,20 @@ final class NoviceChannels {
             SpellIds.WARD,
             new TunedChannel(
                 () -> MagicConfig.ward,
-                false,
-                lasting(() -> ModPotions.ward),
-                null,
-                (b, seconds, unused) -> b.multiply(DURATION, seconds * 20 / 600),
-                (seconds, unused) -> 0,
+                // How long by the hourglass; how strong by the Ward's own symbol
+                DURATION_SHOWN,
+                new TunedChannel.Shown("level").format(NoviceChannels::roman)
+                    .status(() -> ModPotions.ward)
+                    .whole(),
+                (b, seconds, level) -> b.multiply(DURATION, seconds * 20 / 600)
+                    .multiply(POTENCY, levelPotency(level)),
+                (seconds, level) -> 0,
                 // The ward cracks inwards
                 (caster, t, seconds, unused) -> effect(caster, Potion.weakness, 10, 0)));
         profiles.put(
             SpellIds.EVADE,
             new TunedChannel(
                 () -> MagicConfig.evade,
-                false,
                 STRENGTH,
                 null,
                 (b, strength, unused) -> b.multiply(POTENCY, strength),
@@ -186,8 +222,7 @@ final class NoviceChannels {
             SpellIds.MIND_TRICK,
             new TunedChannel(
                 () -> MagicConfig.mindTrick,
-                false,
-                lasting(() -> ModPotions.mindTrick),
+                DURATION_SHOWN,
                 REACH,
                 (b, seconds, range) -> b.multiply(DURATION, seconds * 20 / 300)
                     .multiply(RANGE, range / 8),
@@ -197,9 +232,8 @@ final class NoviceChannels {
             SpellIds.SUMMON_ZOMBIE,
             new TunedChannel(
                 () -> MagicConfig.summonZombie,
-                false,
-                new TunedChannel.Shown("lifetime", ChannelProfile::number),
-                new TunedChannel.Shown("zombies", ChannelProfile::number),
+                new TunedChannel.Shown("lifetime"),
+                new TunedChannel.Shown("zombies").whole(),
                 (b, lifetime, count) -> b.multiply(MINION_LIFETIME, lifetime * 20 / 600)
                     .multiply(MINION_COUNT, count),
                 (lifetime, count) -> 0,
@@ -207,9 +241,16 @@ final class NoviceChannels {
     }
 
     /** A Mine's tool level, by name. */
-    /** A duration that is how long a status lasts, shown by the status's own icon. */
-    private static TunedChannel.Shown lasting(java.util.function.Supplier<Potion> status) {
-        return new TunedChannel.Shown("duration", ChannelProfile::number, status, null);
+    /** The potency that raises a status cast at level I to this level, by the standard potency bonus. */
+    private static double levelPotency(double level) {
+        return 1 + 0.4 * Math.max(0, level - 1) + 1.0E-6;
+    }
+
+    /** A level as a status names it: I, II, III. */
+    private static String roman(double level) {
+        String[] numerals = { "I", "II", "III", "IV", "V", "VI" };
+        int index = (int) Math.round(level) - 1;
+        return index >= 0 && index < numerals.length ? numerals[index] : number(level);
     }
 
     /** The pickaxe of a tool level. */

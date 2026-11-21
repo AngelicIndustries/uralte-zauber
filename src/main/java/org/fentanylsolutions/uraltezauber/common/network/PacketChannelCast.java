@@ -6,6 +6,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.ResourceLocation;
 
 import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
+import org.fentanylsolutions.uraltezauber.common.magic.ChannelProfile;
 import org.fentanylsolutions.uraltezauber.common.magic.ChanneledCasting;
 
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
@@ -16,21 +17,21 @@ import io.netty.buffer.ByteBuf;
 /** A channelled spell's shape, from the client that charged it, and whether to cast it. */
 public final class PacketChannelCast implements IMessage {
 
-    private static final int MAX_STATS = 3, MAX_ID = 128;
+    private static final int MAX_ID = 128;
 
     private int version = NetworkProtocol.VERSION;
     private CastingHand hand;
     private String spell = "";
-    private int[] steps = new int[0];
+    private int notch;
     private ChanneledCasting.Action action;
 
     @SuppressWarnings("unused")
     public PacketChannelCast() {}
 
-    PacketChannelCast(CastingHand hand, ResourceLocation spell, int[] steps, ChanneledCasting.Action action) {
+    PacketChannelCast(CastingHand hand, ResourceLocation spell, int notch, ChanneledCasting.Action action) {
         this.hand = hand;
         this.spell = spell.toString();
-        this.steps = steps;
+        this.notch = notch;
         this.action = action;
     }
 
@@ -41,8 +42,7 @@ public final class PacketChannelCast implements IMessage {
         byte[] id = spell.getBytes(StandardCharsets.UTF_8);
         buffer.writeByte(id.length);
         buffer.writeBytes(id);
-        buffer.writeByte(steps.length);
-        for (int step : steps) buffer.writeByte(step);
+        buffer.writeByte(ChannelProfile.clamp(notch));
         buffer.writeByte(action.ordinal());
     }
 
@@ -59,9 +59,7 @@ public final class PacketChannelCast implements IMessage {
         byte[] id = new byte[length];
         buffer.readBytes(id);
         spell = new String(id, StandardCharsets.UTF_8);
-        int count = Math.min(buffer.readUnsignedByte(), MAX_STATS);
-        steps = new int[count];
-        for (int i = 0; i < count; i++) steps[i] = buffer.readUnsignedByte();
+        notch = ChannelProfile.clamp(buffer.readUnsignedByte());
         int ordinal = buffer.readUnsignedByte();
         ChanneledCasting.Action[] actions = ChanneledCasting.Action.values();
         action = ordinal < actions.length ? actions[ordinal] : null;
@@ -77,7 +75,7 @@ public final class PacketChannelCast implements IMessage {
             EntityPlayerMP player = context.getServerHandler().playerEntity;
             ResourceLocation spell = new ResourceLocation(message.spell);
             UralteZauberNetwork.enqueueServerTask(
-                () -> ChanneledCasting.requestAndReport(player, message.hand, spell, message.steps, message.action));
+                () -> ChanneledCasting.requestAndReport(player, message.hand, spell, message.notch, message.action));
             return null;
         }
     }

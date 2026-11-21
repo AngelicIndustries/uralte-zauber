@@ -110,8 +110,7 @@ public final class UtilitySpellEffects {
         }
         if (id.equals(SpellIds.MUFFLE) || id.equals(SpellIds.FROST_STEP))
             BuffSpellEffects.spawn(living, 10, 0.3F, 0.4F, 0.8F);
-        else if (id.equals(SpellIds.WARD) || id.equals(SpellIds.GREATER_WARD))
-            BuffSpellEffects.spawn(living, 10, 0.75F, 0.6F, 0.8F);
+        else if (id.equals(SpellIds.WARD)) BuffSpellEffects.spawn(living, 10, 0.75F, 0.6F, 0.8F);
         else if (id.equals(SpellIds.SATIETY)) BuffSpellEffects.spawn(living, 10, 1, .7F, .3F);
         else if (id.equals(SpellIds.SLOW_TIME)) BuffSpellEffects.spawn(living, 10, .2F, .8F, .8F);
         else if (id.equals(SpellIds.MIRAGE)) BuffSpellEffects.spawn(living, 10, .64F, .47F, .9F);

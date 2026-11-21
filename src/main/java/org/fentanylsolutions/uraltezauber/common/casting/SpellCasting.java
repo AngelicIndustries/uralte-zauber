@@ -343,7 +343,7 @@ public final class SpellCasting {
                 caster,
                 hand,
                 spellId,
-                org.fentanylsolutions.uraltezauber.common.magic.WandShapes.of(caster, stack, spellId),
+                org.fentanylsolutions.uraltezauber.common.magic.WandShapes.of(stack, spellId),
                 ChanneledCasting.Action.TAP);
         }
         SpellCastEvent.Pre pre = new SpellCastEvent.Pre(

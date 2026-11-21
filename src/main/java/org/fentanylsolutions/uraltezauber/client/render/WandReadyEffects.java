@@ -466,7 +466,7 @@ public final class WandReadyEffects {
         return new ResourceLocation(domain, "textures/items/" + name.substring(separator + 1) + ".png");
     }
 
-    /** How far the shown channelled spell's shape is pushed past its defaults on this wand, 0 for any other spell. */
+    /** How far the wand's dial is turned for the shown channelled spell, 0 for any other spell. */
     private static double tuning(EntityPlayer player, ItemStack wand, ReadySpellState state) {
         if (state == null) return 0;
         ResourceLocation spell = state.spell.getId();
@@ -474,8 +474,8 @@ public final class WandReadyEffects {
             .get(spell);
         if (profile == null) return 0;
         if (spell.equals(org.fentanylsolutions.uraltezauber.client.input.ChannelControls.spell()))
-            return profile.shaping(org.fentanylsolutions.uraltezauber.client.input.ChannelControls.shape());
-        return profile.shaping(org.fentanylsolutions.uraltezauber.common.magic.WandShapes.of(player, wand, spell));
+            return profile.shaping(org.fentanylsolutions.uraltezauber.client.input.ChannelControls.notch());
+        return profile.shaping(org.fentanylsolutions.uraltezauber.common.magic.WandShapes.of(wand, spell));
     }
 
     /** A neutral wand's crystal, and how far its spell is tuned. */
