@@ -19,4 +19,16 @@ public class SpellBookChartTest {
         assertEquals(5, 20 / GuiSpellBook.niceTicks(20), 0);
         assertEquals(5, 25 / GuiSpellBook.niceTicks(25), 0);
     }
+
+    @Test
+    public void wholeNumbersAreMarkedOneByOneOnlyWhileFew() {
+        // Three minions: a mark at 1, 2 and 3
+        assertEquals(3, GuiSpellBook.wholeTop(3), 1.0E-9);
+        assertEquals(1, GuiSpellBook.wholeStep(GuiSpellBook.wholeTop(3)), 1.0E-9);
+        // Nineteen items smelted: up to 20, a mark every 5, never at a fraction
+        assertEquals(20, GuiSpellBook.wholeTop(19), 1.0E-9);
+        assertEquals(5, GuiSpellBook.wholeStep(20), 1.0E-9);
+        assertEquals(2, GuiSpellBook.wholeStep(GuiSpellBook.wholeTop(7)), 1.0E-9);
+        assertEquals(10, GuiSpellBook.wholeStep(50), 1.0E-9);
+    }
 }

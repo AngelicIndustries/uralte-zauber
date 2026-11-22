@@ -1224,7 +1224,8 @@ public class ClientProxy extends CommonProxy {
                         entity instanceof net.minecraft.entity.EntityLivingBase living ? living : null,
                         x,
                         y,
-                        z);
+                        z,
+                        effectId);
                     return;
                 }
                 if (SpellIds.FLAMECATCHER.equals(effectId)) {

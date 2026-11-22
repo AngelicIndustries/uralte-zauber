@@ -74,6 +74,8 @@ enum GrowthKind {
     /** The icon that shows a property of this name. */
     static String icon(String name) {
         GrowthKind kind = of(name);
+        // How many an arc leaps to, and how far
+        if (name.startsWith("secondary_")) return "chain";
         if (name.equals("range") || name.endsWith("_range")) return "reach";
         if (name.endsWith("radius")) return "radius";
         if (name.equals("knockback_strength")) return "knockback";

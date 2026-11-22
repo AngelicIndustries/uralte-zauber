@@ -2,21 +2,22 @@ package org.fentanylsolutions.uraltezauber.client.particle;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
+
+import org.fentanylsolutions.uraltezauber.client.render.SpellColours;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
-/** Wizardry's generic ten-sparkle conjuration burst. */
+/** Wizardry's generic ten-sparkle conjuration burst, in the conjuring spell's colour fading to its glow. */
 @SideOnly(Side.CLIENT)
 public final class ConjurationEffects {
 
-    public static void spawn(EntityLivingBase caster) {
-        spawn(caster.worldObj, caster, caster.posX, caster.posY, caster.posZ);
-    }
-
     /** Uses packet coordinates when the caster is not yet tracked by the receiving client. */
-    public static void spawn(World world, EntityLivingBase caster, double x, double y, double z) {
+    public static void spawn(World world, EntityLivingBase caster, double x, double y, double z,
+        ResourceLocation spell) {
+        float[] colour = SpellColours.colour(spell), glow = SpellColours.glow(spell);
         if (MagicMissileEffects.sparkleIcons()[0] == null) {
             return;
         }
@@ -39,12 +40,12 @@ public final class ConjurationEffects {
                     0,
                     48 + world.rand.nextInt(12),
                     MagicMissileEffects.sparkleIcons(),
-                    0.7F,
-                    0.9F,
-                    1,
-                    0.7F,
-                    0.9F,
-                    1));
+                    colour[0],
+                    colour[1],
+                    colour[2],
+                    glow[0],
+                    glow[1],
+                    glow[2]));
         }
     }
 

@@ -22,6 +22,19 @@
   "cooldown": 20,
   "base_properties": {
     "minion_lifetime": 600,
-    "summon_radius": 2
+    "summon_radius": 2,
+    "minion_count": 1
+  },
+  "channel": {
+    "weakest_mana": 24,
+    "grows": {
+      "minion_lifetime": {},
+      "minion_count": {}
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "frost",
+      "seconds": 5
+    }
   }
 }

@@ -56,6 +56,18 @@ public final class GameplayConfig {
     public static String[] telekinesisDisarmWhitelist = { "Player", "Zombie", "PigZombie", "Skeleton", "VillagerGolem",
         "Enderman" };
 
+    @Config.Comment({
+        "Blocks that refuse a right click from a player holding a conjured item, so it can't be put on display.",
+        "Entries are block registry names, such as BiblioCraft:BiblioSwordPedestal; one ending in * matches every name",
+        "it begins. A display block missing here still hands a conjured item straight back." })
+    @Config.DefaultStringList({ "BiblioCraft:BiblioSwordPedestal", "BiblioCraft:BiblioRack", "BiblioCraft:BiblioCase",
+        "BiblioCraft:BiblioShelf", "BiblioCraft:BiblioLabel", "BiblioCraft:BiblioTable", "antiquities:pedestal",
+        "antiquities:rack*", "antiquities:shelf*", "antiquities:table*", "antiquities:pile", "antiquities:jar*" })
+    public static String[] conjuredItemDisplayBlocks = { "BiblioCraft:BiblioSwordPedestal", "BiblioCraft:BiblioRack",
+        "BiblioCraft:BiblioCase", "BiblioCraft:BiblioShelf", "BiblioCraft:BiblioLabel", "BiblioCraft:BiblioTable",
+        "antiquities:pedestal", "antiquities:rack*", "antiquities:shelf*", "antiquities:table*", "antiquities:pile",
+        "antiquities:jar*" };
+
     @Config.Comment({ "Additional living entities immune to withering magic.",
         "Entries may be 1.7 entity names or fully qualified Java class names. Class names include subclasses.",
         "Vanilla withers and wither skeletons are always immune." })

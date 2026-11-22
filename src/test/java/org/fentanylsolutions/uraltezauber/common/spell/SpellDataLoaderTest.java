@@ -848,7 +848,7 @@ public class SpellDataLoaderTest {
 
         SpellDefinition conjureSword = snapshot.require(id("conjure_sword"));
         Assert.assertEquals(SpellTier.APPRENTICE, conjureSword.getTier());
-        Assert.assertEquals(SpellElement.SORCERY, conjureSword.getElement());
+        Assert.assertEquals(SpellElement.MAGIC, conjureSword.getElement());
         Assert.assertEquals(SpellCastingAction.IMBUE, conjureSword.getCastingAction());
         Assert.assertEquals(25, conjureSword.getManaCost());
         Assert.assertEquals(10, conjureSword.getChargeUpTicks());
@@ -878,7 +878,7 @@ public class SpellDataLoaderTest {
 
         SpellDefinition conjureBow = snapshot.require(id("conjure_bow"));
         Assert.assertEquals(SpellTier.APPRENTICE, conjureBow.getTier());
-        Assert.assertEquals(SpellElement.SORCERY, conjureBow.getElement());
+        Assert.assertEquals(SpellElement.MAGIC, conjureBow.getElement());
         Assert.assertEquals(SpellCastingAction.IMBUE, conjureBow.getCastingAction());
         Assert.assertEquals(40, conjureBow.getManaCost());
         Assert.assertEquals(10, conjureBow.getChargeUpTicks());
@@ -912,7 +912,7 @@ public class SpellDataLoaderTest {
 
         SpellDefinition clairvoyance = snapshot.require(id("clairvoyance"));
         Assert.assertEquals(SpellTier.APPRENTICE, clairvoyance.getTier());
-        Assert.assertEquals(SpellElement.SORCERY, clairvoyance.getElement());
+        Assert.assertEquals(SpellElement.MAGIC, clairvoyance.getElement());
         Assert.assertEquals(SpellCastingAction.POINT_UP, clairvoyance.getCastingAction());
         Assert.assertEquals(20, clairvoyance.getManaCost());
         Assert.assertEquals(10, clairvoyance.getChargeUpTicks());
@@ -2083,7 +2083,7 @@ public class SpellDataLoaderTest {
         Assert.assertEquals(first.getHash(), second.getHash());
         // Reviewed defaults including the placed slow/speed time bubbles, Light moved to the magic element, and
         // Greater Ward merged into Ward.
-        Assert.assertEquals("6cb7de3362c65848e6e9ad5c9666fa21105c28dae06b6e9621447e4a4d6dcbea", first.getHash());
+        Assert.assertEquals("e2aa535e5848aada1d53dfbdee27c7b3225396b3bf97fe6575c820b775827c48", first.getHash());
     }
 
     @Test

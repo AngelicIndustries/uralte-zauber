@@ -22,5 +22,13 @@
   "cooldown": 40,
   "base_properties": {
     "range": 10
+  },
+  "channel": {
+    "weakest_mana": 30,
+    "backfire": {
+      "kind": "status",
+      "potion": "confusion",
+      "seconds": 5
+    }
   }
 }

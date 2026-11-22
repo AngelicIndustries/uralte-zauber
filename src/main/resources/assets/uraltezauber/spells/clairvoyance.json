@@ -15,7 +15,7 @@
     "looting": true
   },
   "tier": "apprentice",
-  "element": "sorcery",
+  "element": "magic",
   "type": "utility",
   "cost": 20,
   "chargeup": 10,
@@ -23,5 +23,17 @@
   "base_properties": {
     "range": 256,
     "duration": 1800
+  },
+  "channel": {
+    "weakest_mana": 30,
+    "grows": {
+      "range": {},
+      "duration": {}
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "blindness",
+      "seconds": 5
+    }
   }
 }

@@ -132,8 +132,7 @@ public final class GuiSpellBook extends GuiScreen {
         // Below the page's rule
         ChannelProfile profile = ChanneledSpells.get(spellId);
         int y = top + 45;
-        if (profile == null) y = drawWandManaLines(discovered, x, y);
-        else if (discovered) {
+        if (profile != null && discovered) {
             fontRendererObj.drawString(
                 StatCollector.translateToLocalFormatted(
                     "gui.uraltezauber.spell_book.base_cost",
@@ -152,13 +151,18 @@ public final class GuiSpellBook extends GuiScreen {
                     0);
                 y += 11;
             }
-            y = drawGrowthIcons(profile, x, y + 3);
+            // The icons, then the description, each the same gap below what is above it
+            y = drawGrowthIcons(profile, x, y - 11 + TEXT_HEIGHT + BLOCK_GAP);
+        } else {
+            if (profile == null) y = drawWandManaLines(discovered, x, y);
+            // The description where it always stood
+            y = Math.max(top + 83, y + 4);
         }
 
         String description = discovered ? SpellTranslations.description(spellId)
             : SpellGlyphData.getClientDescription(spellId);
         FontRenderer descriptionFont = discovered ? fontRendererObj : mc.standardGalacticFontRenderer;
-        descriptionFont.drawSplitString(description, x, Math.max(top + 83, y + 4), 118, 0);
+        descriptionFont.drawSplitString(description, x, y, 118, 0);
     }
 
     /** Text in a colour over a grey shadow, so a bright colour reads on the page. */
@@ -200,24 +204,51 @@ public final class GuiSpellBook extends GuiScreen {
     }
 
     /**
-     * A line of icons, one for each thing the spell grows, wrapping when the page is full. Pointed at, each names what
-     * grows, from its weakest to its cap, and charts it against the mana. Returns where the text below may start.
+     * A line of icons, one for each thing the spell grows, centred, wrapping when the page is full. Pointed at, each
+     * names what grows, from its weakest to its cap, and charts it against the mana. Returns where the text below
+     * starts, the same gap below the icons as they stand below the text above them.
      */
     private int drawGrowthIcons(ChannelProfile profile, int x, int y) {
         List<ChannelProfile.Row> rows = profile.rows();
-        int at = x;
-        for (ChannelProfile.Row row : rows) {
-            ChannelProfile.Property main = profile.property(row.main());
-            int width = (int) Math.ceil(ChannelIndicator.rowIconsWidth(profile, row, main.base(), GROWTH_ICON, null));
-            if (at > x && at + width > x + PAGE_WIDTH) {
-                at = x;
-                y += GROWTH_ROW;
+        if (rows.isEmpty()) return y;
+        int[] widths = new int[rows.size()];
+        for (int r = 0; r < rows.size(); r++) widths[r] = (int) Math.ceil(
+            ChannelIndicator.rowIconsWidth(
+                profile,
+                rows.get(r),
+                profile.property(
+                    rows.get(r)
+                        .main())
+                    .base(),
+                GROWTH_ICON,
+                null));
+        // Each line as many icons as fit, centred on the page
+        for (int first = 0; first < rows.size();) {
+            int last = first, width = widths[first];
+            while (last + 1 < rows.size() && width + GROWTH_GAP + widths[last + 1] <= PAGE_WIDTH)
+                width += GROWTH_GAP + widths[++last];
+            int at = x + (PAGE_WIDTH - width) / 2;
+            for (int r = first; r <= last; r++) {
+                ChannelProfile.Row row = rows.get(r);
+                ChannelIndicator.drawRowIcons(
+                    mc,
+                    profile,
+                    row,
+                    profile.property(row.main())
+                        .base(),
+                    at,
+                    y,
+                    GROWTH_ICON,
+                    1,
+                    INK,
+                    null);
+                hovers.add(new Hover(at - 2, y - 2, widths[r] + 4, GROWTH_ICON + 4, rowTooltip(profile, row)));
+                at += widths[r] + GROWTH_GAP;
             }
-            ChannelIndicator.drawRowIcons(mc, profile, row, main.base(), at, y, GROWTH_ICON, 1, INK, null);
-            hovers.add(new Hover(at - 2, y - 2, width + 4, GROWTH_ICON + 4, rowTooltip(profile, row)));
-            at += width + GROWTH_GAP;
+            first = last + 1;
+            y += GROWTH_ROW;
         }
-        return rows.isEmpty() ? y : y + GROWTH_ROW;
+        return y - GROWTH_ROW + GROWTH_ICON + BLOCK_GAP;
     }
 
     /** The tooltip of a line: each property in it, from its weakest to its cap, and those read alike charted. */
@@ -300,8 +331,8 @@ public final class GuiSpellBook extends GuiScreen {
         for (Series one : series) if (one.values != null) highest = Math.max(highest, one.values[last]);
         List<Series> listed = new ArrayList<>();
         for (Series one : series) if (one.text != null) listed.add(one);
-        double top = property.isWhole() ? Math.max(1, highest) : niceCeiling(highest);
-        double up = property.isWhole() ? 1 : top / niceTicks(top);
+        double top = property.isWhole() ? wholeTop(highest) : niceCeiling(highest);
+        double up = property.isWhole() ? wholeStep(top) : top / niceTicks(top);
         int labels = 0;
         for (double value = 0; value <= top + 1.0E-9; value += up)
             labels = Math.max(labels, small(property.brief(value)));
@@ -420,6 +451,16 @@ public final class GuiSpellBook extends GuiScreen {
         return 10 * power;
     }
 
+    /** The top of a chart of whole numbers: each one up to five, then a round amount. */
+    static double wholeTop(double highest) {
+        return highest <= 5 ? Math.max(1, Math.ceil(highest - 1.0E-9)) : niceCeiling(highest);
+    }
+
+    /** The marks of a chart of whole numbers: at each one up to five, then at round whole amounts. */
+    static double wholeStep(double top) {
+        return top <= 5 ? 1 : Math.max(1, Math.round(top / niceTicks(top)));
+    }
+
     /** How many even parts to mark a round amount in, so that each mark falls on a round number. */
     static int niceTicks(double top) {
         double lead = top / Math.pow(10, Math.floor(Math.log10(top)));
@@ -489,9 +530,11 @@ public final class GuiSpellBook extends GuiScreen {
 
     /**
      * The element symbol after the name; the icons of what grows, the gap between them, the height of their line, and
-     * the page's width; how small the spell type is; and the ink the icons are drawn in.
+     * the page's width; how tall a line of text stands and the gap between the blocks of a page; how small the spell
+     * type is; and the ink the icons are drawn in.
      */
-    private static final int SYMBOL = 12, GROWTH_ICON = 13, GROWTH_GAP = 6, GROWTH_ROW = 17, PAGE_WIDTH = 118;
+    private static final int SYMBOL = 12, GROWTH_ICON = 13, GROWTH_GAP = 6, GROWTH_ROW = 17, PAGE_WIDTH = 118,
+        TEXT_HEIGHT = 8, BLOCK_GAP = 6;
     private static final float TYPE_SCALE = 0.75F, SMALL = 0.75F;
     /** The shadow under the spell's name. */
     private static final int NAME_SHADOW = 0x555555;

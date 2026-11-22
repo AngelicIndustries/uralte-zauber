@@ -26,5 +26,16 @@
     "items_smelted": 5,
     "duration": 600,
     "cook_time": 60
+  },
+  "channel": {
+    "weakest_mana": 30,
+    "grows": {
+      "items_smelted": {},
+      "duration": {}
+    },
+    "backfire": {
+      "kind": "burn",
+      "seconds": 3
+    }
   }
 }

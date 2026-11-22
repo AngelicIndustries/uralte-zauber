@@ -20,6 +20,7 @@ import org.fentanylsolutions.uraltezauber.common.magic.ChanneledSpells;
 import org.fentanylsolutions.uraltezauber.common.magic.WandShapes;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.spell.Possession;
+import org.fentanylsolutions.uraltezauber.common.spell.behavior.ConjuringSpells;
 import org.lwjgl.input.Keyboard;
 
 import cpw.mods.fml.common.FMLCommonHandler;
@@ -279,8 +280,9 @@ public final class ChannelControls {
         if (target == null || minecraft.theWorld == null) return false;
         switch (target.typeOfHit) {
             case BLOCK -> {
-                // Sneaking at a block is the wand's own business: dispelling a construct, marking a place
-                if (minecraft.thePlayer.isSneaking()) return true;
+                // Sneaking at a block is the wand's own business: dispelling a construct, marking a place. A conjuring
+                // spell's sneaking cast dismisses what it conjured, wherever the caster looks.
+                if (minecraft.thePlayer.isSneaking()) return !ConjuringSpells.dismissedBySneaking(spell);
                 return activates(minecraft.theWorld, target.blockX, target.blockY, target.blockZ);
             }
             case ENTITY -> {

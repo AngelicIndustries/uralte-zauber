@@ -264,6 +264,7 @@ public class CommonProxy {
             .register(ArtefactEventHandler.INSTANCE);
         GameTests.register(AmuletGameTests.class);
         GameTests.register(CharmGameTests.class);
+        GameTests.register(org.fentanylsolutions.uraltezauber.gametest.ConjuredItemGameTests.class);
         GameTests.register(org.fentanylsolutions.uraltezauber.gametest.MagicGameTests.class);
         if (cpw.mods.fml.common.Loader.isModLoaded("dimdoors")) {
             GameTests.register(DimDoorsGameTests.class);

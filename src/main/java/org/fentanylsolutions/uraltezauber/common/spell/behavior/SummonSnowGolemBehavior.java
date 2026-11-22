@@ -24,6 +24,8 @@ import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
  */
 public final class SummonSnowGolemBehavior implements SpellBehavior {
 
+    /** Far more snow golems than any cast would ask for. */
+    private static final int MAX_GOLEMS = 32;
     private static final String CAST_SOUND = UralteZauber.MODID + ":spell.summon_snow_golem";
     private static final int MAX_SEARCH_RADIUS = 32;
 
@@ -41,33 +43,44 @@ public final class SummonSnowGolemBehavior implements SpellBehavior {
     public boolean cast(SpellCastContext context) {
         int lifetime = context.getProfile()
             .scale(BuiltInSpellProperties.MINION_LIFETIME, BuiltInSpellModifiers.MINION_LIFETIME, SpellRounding.FLOOR);
+        int count = context.getProfile()
+            .scale(BuiltInSpellProperties.MINION_COUNT, BuiltInSpellModifiers.MINION_COUNT, SpellRounding.FLOOR);
         double radius = context.getProfile()
             .scale(BuiltInSpellProperties.SUMMON_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS);
-        if (lifetime <= 0 || radius < 0 || radius > MAX_SEARCH_RADIUS) {
+        if (lifetime <= 0 || count <= 0 || count > MAX_GOLEMS || radius < 0 || radius > MAX_SEARCH_RADIUS) {
             return false;
         }
 
         List<SpawnPosition> positions = context.hasCaster()
-            ? MinionSpawnFinder.find(context.requireCaster(), (int) Math.ceil(radius), 1)
-            : MinionSpawnFinder
-                .find(context.getWorld(), context.getX(), context.getY(), context.getZ(), (int) Math.ceil(radius), 1);
+            ? MinionSpawnFinder.find(context.requireCaster(), (int) Math.ceil(radius), count)
+            : MinionSpawnFinder.find(
+                context.getWorld(),
+                context.getX(),
+                context.getY(),
+                context.getZ(),
+                (int) Math.ceil(radius),
+                count);
         if (positions.isEmpty()) {
             return false;
         }
 
-        SpawnPosition position = positions.get(0);
         World world = context.getWorld();
-        EntitySnowGolemMinion minion = new EntitySnowGolemMinion(world, context.getOwner(), lifetime);
         Vec3 direction = context.getDirection();
-        minion.setLocationAndAngles(
-            position.x() + 0.5,
-            position.y(),
-            position.z() + 0.5,
-            context.hasCaster() ? context.requireCaster().rotationYaw
-                : MathHelper
-                    .wrapAngleTo180_float((float) Math.toDegrees(Math.atan2(direction.zCoord, direction.xCoord)) - 90),
-            0);
-        if (!world.spawnEntityInWorld(minion)) {
+        boolean spawned = false;
+        // As many as there is room for, up to the count
+        for (SpawnPosition position : positions.subList(0, Math.min(count, positions.size()))) {
+            EntitySnowGolemMinion minion = new EntitySnowGolemMinion(world, context.getOwner(), lifetime);
+            minion.setLocationAndAngles(
+                position.x() + 0.5,
+                position.y(),
+                position.z() + 0.5,
+                context.hasCaster() ? context.requireCaster().rotationYaw
+                    : MathHelper.wrapAngleTo180_float(
+                        (float) Math.toDegrees(Math.atan2(direction.zCoord, direction.xCoord)) - 90),
+                0);
+            spawned |= world.spawnEntityInWorld(minion);
+        }
+        if (!spawned) {
             return false;
         }
 

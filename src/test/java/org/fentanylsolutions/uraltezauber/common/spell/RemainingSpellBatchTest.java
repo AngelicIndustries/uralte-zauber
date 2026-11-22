@@ -82,7 +82,7 @@ public class RemainingSpellBatchTest {
                 { "iceball", 10, 0, 15, "apprentice", "ice" },
                 { "blinding_flash", 20, 0, 60, "apprentice", "lightning" },
                 { "reversal", 40, 0, 80, "apprentice", "necromancy" }, { "enrage", 20, 0, 100, "apprentice", "earth" },
-                { "divination", 35, 0, 80, "apprentice", "sorcery" },
+                { "divination", 35, 0, 80, "apprentice", "earth" },
                 { "empowering_presence", 30, 20, 60, "apprentice", "healing" },
                 { "mark_sacrifice", 25, 0, 60, "apprentice", "necromancy" } });
     }

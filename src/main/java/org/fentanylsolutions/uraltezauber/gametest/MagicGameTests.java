@@ -181,6 +181,9 @@ public final class MagicGameTests {
         t.sequence()
             .waitTicks(2)
             .then(() -> {
+                // A daylight test world burns a zombie a little before it is weighed
+                zombie.extinguish();
+                zombie.setHealth(20);
                 t.checkNear(10, TelekinesisChannel.disarmCost(zombie), "a zombie at 20 health");
                 zombie.setHealth(10);
                 t.checkNear(5, TelekinesisChannel.disarmCost(zombie), "a wounded one");
@@ -447,6 +450,33 @@ public final class MagicGameTests {
                     "the caster's own minion should stand by them");
             })
             .succeed();
+    }
+
+    @GameTest(description = "Summon Snow Golem calls one golem at its weakest, and one more a doubling on")
+    public static void snowGolemsComeOneMoreADoubling(TestContext t) {
+        TestPlayer mage = apprentice(t, "Frosty", SpellIds.SUMMON_SNOW_GOLEM, ModItems.ADVANCED_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                stats.setOutflux(1000);
+                stats.setCapacity(1000);
+                stats.setReserve(1000);
+                launch(t, mage, SpellIds.SUMMON_SNOW_GOLEM, 0);
+                t.check(golems(t).size() == 1, "one golem at the weakest, found " + golems(t).size());
+                launch(t, mage, SpellIds.SUMMON_SNOW_GOLEM, 4);
+                t.check(golems(t).size() == 3, "two more four notches up, found " + golems(t).size());
+            })
+            .succeed();
+    }
+
+    private static List<org.fentanylsolutions.uraltezauber.common.entity.EntitySnowGolemMinion> golems(TestContext t) {
+        List<org.fentanylsolutions.uraltezauber.common.entity.EntitySnowGolemMinion> golems = new java.util.ArrayList<>();
+        for (Object entity : t.world().loadedEntityList)
+            if (entity instanceof org.fentanylsolutions.uraltezauber.common.entity.EntitySnowGolemMinion golem
+                && !golem.isDead
+                && golem.getDistanceSq(t.x(0), t.y(0), t.z(0)) < 400) golems.add(golem);
+        return golems;
     }
 
     @GameTest(description = "Ignite burns a target at home in Eldorn for less: half as long at Eldorn 2")

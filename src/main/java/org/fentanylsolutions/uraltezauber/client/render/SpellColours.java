@@ -61,6 +61,11 @@ public final class SpellColours implements IResourceManagerReloadListener {
         return of(spell)[0];
     }
 
+    /** The spell's glow, its colour towards white. Do not change the array. */
+    public static float[] glow(ResourceLocation spell) {
+        return of(spell)[1];
+    }
+
     /** The colour of a spell, as the font draws it: 0xRRGGBB. */
     public static int rgb(ResourceLocation spell) {
         float[] colour = colour(spell);

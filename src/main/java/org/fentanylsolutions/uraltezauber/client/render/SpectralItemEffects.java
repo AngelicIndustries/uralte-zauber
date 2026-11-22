@@ -44,12 +44,21 @@ public final class SpectralItemEffects {
     private static final SpectralItemEffects INSTANCE = new SpectralItemEffects();
     private static final float ITEM_THICKNESS = 0.0625F;
     private static final double ITEM_MID_DEPTH = -ITEM_THICKNESS * 0.5;
+    /** The Light Sword's and Light Bow's glow: Lys gold, then the same towards white. */
+    private static final float LIGHT_RED = 1, LIGHT_GREEN = 0.9F, LIGHT_BLUE = 0.03F, LIGHT_GLOW_RED = 1,
+        LIGHT_GLOW_GREEN = 0.95F, LIGHT_GLOW_BLUE = 0.56F;
     private static final RenderProfile SWORD_PROFILE = new RenderProfile(
         new String[] { ".............###", "............####", "...........#####", "..........#####.",
             ".........#####..", "........#####...", "..##...#####....", "..###.#####.....", "...#######......",
             "...######.......", "....####........", "...######.......", "..###.####......", "####....##......",
             "###.............", "###............." },
-        true);
+        true,
+        LIGHT_RED,
+        LIGHT_GREEN,
+        LIGHT_BLUE,
+        LIGHT_GLOW_RED,
+        LIGHT_GLOW_GREEN,
+        LIGHT_GLOW_BLUE);
     private static final RenderProfile PICKAXE_PROFILE = new RenderProfile(
         new String[] { "................", "................", "......#####.....", ".....#########..",
             "......########..", "..........####..", ".........######.", "........###.###.", ".......###..###.",
@@ -98,25 +107,49 @@ public final class SpectralItemEffects {
             ".....#..###..#..", "....#..#....#...", "...#..#....#....", "...#.#....#.....", "..#.#....#......",
             "..#.#...#.......", "..#.#..#........", ".#.#..#.........", ".#.#.#..........", ".#.##...........",
             ".#.#............", "..#............." },
-        false);
+        false,
+        LIGHT_RED,
+        LIGHT_GREEN,
+        LIGHT_BLUE,
+        LIGHT_GLOW_RED,
+        LIGHT_GLOW_GREEN,
+        LIGHT_GLOW_BLUE);
     private static final RenderProfile BOW_PULLING_0_PROFILE = new RenderProfile(
         new String[] { ".#..............", ".##........####.", "..##....###....#", "...##.##...####.",
             "....##..###...#.", "....####.....#..", "...#..##.....#..", "...#.#.##...#...", "..#.#...##.#....",
             "..#.#....###....", "..#.#.....#.....", ".#.#....##......", ".#.#...#........", ".#.#.##.........",
             ".#.##...........", "..#............." },
-        false);
+        false,
+        LIGHT_RED,
+        LIGHT_GREEN,
+        LIGHT_BLUE,
+        LIGHT_GLOW_RED,
+        LIGHT_GLOW_GREEN,
+        LIGHT_GLOW_BLUE);
     private static final RenderProfile BOW_PULLING_1_PROFILE = new RenderProfile(
         new String[] { "................", "..#.........###.", "..##....####...#", "...##.##....###.",
             "....##..####..#.", "....####......#.", "...#..##.....#..", "...#.#.##....#..", "..#.#...##..#...",
             "..#.#....##.#...", "..#.#.....##....", "..#.#.....#.....", ".#.#....##......", ".#.#..##........",
             ".#.###..........", "..#............." },
-        false);
+        false,
+        LIGHT_RED,
+        LIGHT_GREEN,
+        LIGHT_BLUE,
+        LIGHT_GLOW_RED,
+        LIGHT_GLOW_GREEN,
+        LIGHT_GLOW_BLUE);
     private static final RenderProfile BOW_PULLING_2_PROFILE = new RenderProfile(
         new String[] { "................", "................", "...#....#######.", "...##.##.......#",
             "....##..#######.", "....####......#.", "...#..##......#.", "...#.#.##....#..", "..#.#...##...#..",
             "..#.#....##..#..", "..#.#.....##.#..", "..#.#......##...", "..#.#......#....", "..#.#..####.....",
             "..#.###.........", "...#............" },
-        false);
+        false,
+        LIGHT_RED,
+        LIGHT_GREEN,
+        LIGHT_BLUE,
+        LIGHT_GLOW_RED,
+        LIGHT_GLOW_GREEN,
+        LIGHT_GLOW_BLUE);
     private static final RenderProfile FLAME_STANDBY_PROFILE = new RenderProfile(
         new String[] { "..............#.", "...........####.", ".....##########.", "......######.#..",
             ".....#####..#...", "..#.####...#....", "..#####...#.....", "..####...#......", "..###...#.......",

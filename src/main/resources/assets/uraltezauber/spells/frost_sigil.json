@@ -26,5 +26,20 @@
     "damage": 8,
     "effect_duration": 200,
     "effect_strength": 1
+  },
+  "channel": {
+    "weakest_mana": 16,
+    "grows": {
+      "effect_radius": {},
+      "damage": {},
+      "effect_duration": {
+        "status": "frost"
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "frost",
+      "seconds_from": "effect_duration"
+    }
   }
 }

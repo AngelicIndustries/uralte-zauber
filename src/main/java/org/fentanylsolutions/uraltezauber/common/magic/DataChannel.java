@@ -36,7 +36,7 @@ final class DataChannel extends ChannelProfile {
         ITEMS.put("hunger_points", Items.bread);
         ITEMS.put("saturation_modifier", Items.golden_carrot);
         ITEMS.put("reversed_effects", Items.fermented_spider_eye);
-        ITEMS.put("secondary_max_targets", Items.lead);
+        ITEMS.put("items_smelted", Items.iron_ingot);
     }
 
     private final SpellDefinition definition;
@@ -186,7 +186,7 @@ final class DataChannel extends ChannelProfile {
         return rows;
     }
 
-    /** Which line a property shares: its status's, the damage's, the reach's, the area's, or its own. */
+    /** Which line a property shares: its status's, the damage's, the reach's, the area's, a chain's, or its own. */
     private String group(int index) {
         String status = channel.getGrows()
             .get(index)
@@ -195,8 +195,11 @@ final class DataChannel extends ChannelProfile {
                 .getResourcePath();
         if (status != null) return "status:" + status;
         if (kinds[index] == GrowthKind.DAMAGE && !name.equals("health")) return "damage";
-        String icon = GrowthKind.icon(name);
-        if (icon.equals("reach") || icon.equals("radius")) return icon;
+        if (name.equals("range")) return "reach";
+        if (GrowthKind.icon(name)
+            .equals("radius")) return "radius";
+        // How far an arc leaps and how many it reaches
+        if (name.startsWith("secondary_")) return "chain";
         if (name.endsWith("teleport_distance")) return "teleport";
         return name;
     }
