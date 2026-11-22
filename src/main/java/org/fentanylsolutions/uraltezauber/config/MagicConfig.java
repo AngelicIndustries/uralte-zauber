@@ -585,12 +585,7 @@ public final class MagicConfig {
         @Config.RangeDouble(min = 0, max = 1000)
         public double tetherBlocks = 16;
 
-        @Config.Comment("Ticks an unstable field flickers for, letting things through.")
-        @Config.DefaultInt(10)
-        @Config.RangeInt(min = 0, max = 200)
-        public int flickerTicks = 10;
-
-        @Config.Comment("Base chance, each second, a field flickers, and a raising misfires, before strain and affinity.")
+        @Config.Comment("Base chance a raising misfires, before strain and affinity.")
         @Config.DefaultDouble(0.03)
         @Config.RangeDouble(min = 0, max = 1)
         public double instability = 0.03;

@@ -14,11 +14,9 @@ import net.minecraft.world.World;
 
 import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
-import org.fentanylsolutions.uraltezauber.common.magic.ChanneledSpells;
 import org.fentanylsolutions.uraltezauber.common.magic.ForcefieldChannel;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicChanneling;
 import org.fentanylsolutions.uraltezauber.common.magic.MagicForce;
-import org.fentanylsolutions.uraltezauber.common.magic.MagicStats;
 import org.fentanylsolutions.uraltezauber.common.ownership.SpellOwnership;
 import org.fentanylsolutions.uraltezauber.common.ownership.SpellRelations;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellMovement;
@@ -29,22 +27,21 @@ import org.fentanylsolutions.uraltezauber.config.MagicConfig;
 
 /**
  * Spherical barrier with server-owned repulsion and exact ray intersections. A sustained field, raised by a channelled
- * cast, has no lifetime of its own: its caster pays for it each second and for each blow it stops, it flickers when
- * their magic is unstable, and it shatters when a blow asks more than they can give.
+ * cast, has no lifetime of its own: its caster pays for it each second and for each blow it stops, and it shatters
+ * when a blow asks more than they can give.
  */
 public final class EntityForcefield extends EntityTimedArea {
 
     private static final int SUSTAINED_LIFETIME = 20 * 60 * 60 * 24 * 365;
     private static final int UPKEEP_INTERVAL = 20;
     private static final int FADE_TICKS = 10;
-    private static final byte IMPACT_STATE = 21, FLICKER_STATE = 22, FADE_STATE = 24;
+    private static final byte IMPACT_STATE = 21, FADE_STATE = 24;
 
     private int wear;
     private int lastImpactTick = -1000;
     private boolean sustained;
     /** Let go and fading: it no longer stands in a new field's way. */
     private boolean released;
-    private int flickerTicks;
     /** Projectiles already met, so one that bounces along the shell is only paid for once. */
     private final Map<Integer, Integer> met = new HashMap<>();
 
@@ -106,9 +103,9 @@ public final class EntityForcefield extends EntityTimedArea {
         return sustained;
     }
 
-    /** Whether the field stops things this tick; a flickering one lets them through. */
+    /** Whether the field stops things: while it stands. */
     public boolean isHolding() {
-        return !isDead && flickerTicks <= 0;
+        return !isDead;
     }
 
     /**
@@ -196,7 +193,7 @@ public final class EntityForcefield extends EntityTimedArea {
         return definition == null ? SpellElement.HEALING : definition.getElement();
     }
 
-    /** Pays the upkeep and rolls for a flicker. Returns false when the field could not be kept up. */
+    /** Pays the upkeep. Returns false when the field could not be kept up. */
     private boolean keepUp() {
         Entity owner = getSpellOwnerEntity();
         if (!(owner instanceof net.minecraft.entity.player.EntityPlayer caster) || !caster.isEntityAlive()
@@ -214,18 +211,6 @@ public final class EntityForcefield extends EntityTimedArea {
             "forcefield upkeep")) {
             release("message.uraltezauber.forcefield.no_mana");
             return false;
-        }
-        MagicStats stats = MagicStats.getOrCreate(caster);
-        double chance = stats.instability(
-            ChanneledSpells.get(SpellIds.FORCEFIELD)
-                .instability(),
-            ForcefieldChannel.shapingFor(radius),
-            element());
-        if (rand.nextDouble() < chance) {
-            flickerTicks = MagicConfig.forcefield.flickerTicks;
-            worldObj.setEntityState(this, FLICKER_STATE);
-            playSound("uraltezauber:entity.shield.deflect", 0.4F, 1.8F);
-            stats.noteRoll(String.format(java.util.Locale.ROOT, "forcefield flickered (%.3f)", chance));
         }
         met.values()
             .removeIf(tick -> ticksExisted - tick > 40);
@@ -259,10 +244,8 @@ public final class EntityForcefield extends EntityTimedArea {
         super.onUpdate();
         if (worldObj.isRemote && ticksExisted == 1)
             org.fentanylsolutions.uraltezauber.UralteZauber.proxy.playForcefieldAmbient(this);
-        if (flickerTicks > 0) flickerTicks--;
         if (isDead || worldObj.isRemote) return;
         if (sustained && ticksExisted % UPKEEP_INTERVAL == 0 && !keepUp()) return;
-        if (flickerTicks > 0) return;
         List<Entity> nearby = worldObj.getEntitiesWithinAABBExcludingEntity(this, boundingBox.expand(4, 4, 4));
         for (Entity entity : nearby) {
             if (entity.isDead || entity instanceof EntityXPOrb || entity instanceof EntityMagicConstruct) continue;
@@ -378,8 +361,7 @@ public final class EntityForcefield extends EntityTimedArea {
         if (state == IMPACT_STATE) {
             if (!sustained) wearDown();
             lastImpactTick = ticksExisted;
-        } else if (state == FLICKER_STATE) flickerTicks = MagicConfig.forcefield.flickerTicks;
-        else if (state == FADE_STATE) {
+        } else if (state == FADE_STATE) {
             sustained = false;
             fadeOut();
         } else super.handleHealthUpdate(state);
@@ -387,12 +369,6 @@ public final class EntityForcefield extends EntityTimedArea {
 
     public float impactFlash(float partial) {
         return Math.max(0, 1 - (ticksExisted - lastImpactTick + partial) / 12F);
-    }
-
-    /** Visibility while flickering, 1 otherwise. */
-    public float flicker(float partial) {
-        if (flickerTicks <= 0) return 1;
-        return (ticksExisted & 2) == 0 ? 0.15F : 0.55F;
     }
 
     @Override

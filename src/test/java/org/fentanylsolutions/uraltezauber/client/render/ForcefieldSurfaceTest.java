@@ -10,6 +10,16 @@ public class ForcefieldSurfaceTest {
     public void cachedMaterialResourcesExist() {
         assertNotNull(getClass().getResource("/assets/uraltezauber/shaders/forcefield.vert"));
         assertNotNull(getClass().getResource("/assets/uraltezauber/shaders/forcefield.frag"));
+        assertNotNull(getClass().getResource("/assets/uraltezauber/shaders/forcefield_refract.frag"));
+    }
+
+    @Test
+    public void theEyeIsInsideWhenTheScaledCentreIsNearerThanTheRadius() {
+        // Scaled by 3, centred 2 blocks ahead: inside. Then 4 blocks ahead: outside.
+        float[] modelView = { 3, 0, 0, 0, 0, 3, 0, 0, 0, 0, 3, 0, 0, 0, -2, 1 };
+        assertTrue(ForcefieldSurface.eyeInside(modelView));
+        modelView[14] = -4;
+        assertFalse(ForcefieldSurface.eyeInside(modelView));
     }
 
     @Test

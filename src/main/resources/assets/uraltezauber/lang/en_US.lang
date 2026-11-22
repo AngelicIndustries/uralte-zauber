@@ -572,7 +572,6 @@ uraltezauber.config.forcefield.otherfireballdamage=Other fireball damage
 uraltezauber.config.forcefield.throwndamage=Thrown thing damage
 uraltezauber.config.forcefield.unknownprojectiledamage=Unknown projectile damage
 uraltezauber.config.forcefield.tetherblocks=Tether (blocks)
-uraltezauber.config.forcefield.flickerticks=Flicker (ticks)
 uraltezauber.config.forcefield.instability=Flicker and misfire chance
 uraltezauber.config.forcefield.fizzleweight=Fizzle weight
 uraltezauber.config.forcefield.surgeweight=Surge weight
