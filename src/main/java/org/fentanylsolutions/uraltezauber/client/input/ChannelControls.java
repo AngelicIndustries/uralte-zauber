@@ -177,6 +177,15 @@ public final class ChannelControls {
             return;
         }
         if (event.button != use) return;
+        if (profile != null && profile.continuous()) {
+            // A held spell is held as any is: vanilla's use of the wand carries it, at the notch the dial left on the
+            // wand. Turning the dial and clicking ends the turning, as a cast from it would
+            if (event.buttonstate && tuning) {
+                tuning = false;
+                castLock = true;
+            }
+            return;
+        }
         if (event.buttonstate) {
             // A click meant for a button, a door or a villager is theirs, as is one with something in the main hand
             // while the wand is in the other; any other is a cast that vanilla and Backhand never see

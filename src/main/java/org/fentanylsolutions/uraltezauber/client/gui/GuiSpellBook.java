@@ -135,7 +135,9 @@ public final class GuiSpellBook extends GuiScreen {
         if (profile != null && discovered) {
             fontRendererObj.drawString(
                 StatCollector.translateToLocalFormatted(
-                    "gui.uraltezauber.spell_book.base_cost",
+                    // A held spell's mana is so much a second
+                    profile.continuous() ? "gui.uraltezauber.spell_book.base_rate"
+                        : "gui.uraltezauber.spell_book.base_cost",
                     ChannelProfile.number(profile.cost(0))),
                 x,
                 y,

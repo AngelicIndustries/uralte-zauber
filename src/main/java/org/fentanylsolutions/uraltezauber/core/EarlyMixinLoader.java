@@ -48,6 +48,7 @@ public class EarlyMixinLoader extends AngelEarlyMixinLoader {
         mixins.add("MixinAmuletPotionImmunity");
         mixins.add("MixinFoodStatsEnfeeblement");
         mixins.add("MixinFoodStatsAccessor");
+        mixins.add("MixinEntityPlayerItemInUseAccessor");
         mixins.add("MixinTileEntityArcaneLock");
         mixins.add("MixinBlockArcaneLock");
         mixins.add("MixinBlockSilkDrop");

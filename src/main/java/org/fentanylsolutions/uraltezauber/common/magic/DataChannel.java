@@ -12,8 +12,10 @@ import net.minecraft.util.ResourceLocation;
 
 import org.fentanylsolutions.uraltezauber.api.spell.ChannelDefinition;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.ContinuousSpellBehavior;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellModifiers;
 import org.fentanylsolutions.uraltezauber.api.spell.property.SpellPropertyKey;
+import org.fentanylsolutions.uraltezauber.common.casting.SpellCasting;
 import org.fentanylsolutions.uraltezauber.common.spell.behavior.CureEffectsBehavior;
 import org.fentanylsolutions.uraltezauber.config.MagicConfig;
 
@@ -45,6 +47,8 @@ final class DataChannel extends ChannelProfile {
     /** For each property that grows, how many of the units a player reads one of its own makes. */
     private final double[] scales;
     private final GrowthKind[] kinds;
+    /** Held and paid for as it goes, its mana so much a second. */
+    private final boolean continuous;
 
     DataChannel(SpellDefinition definition) {
         this(definition, new Layout(definition));
@@ -57,6 +61,19 @@ final class DataChannel extends ChannelProfile {
         this.keys = layout.keys;
         this.scales = layout.scales;
         this.kinds = layout.kinds;
+        this.continuous = SpellCasting.behaviors()
+            .get(definition.getBehaviorId()) instanceof ContinuousSpellBehavior;
+    }
+
+    @Override
+    public boolean continuous() {
+        return continuous;
+    }
+
+    /** A held spell draws a second's mana over a second. */
+    @Override
+    public int formationTicks() {
+        return continuous ? 20 : 1;
     }
 
     /** The properties that grow, as a player reads them, with the defaults of their kind where the spell names none. */

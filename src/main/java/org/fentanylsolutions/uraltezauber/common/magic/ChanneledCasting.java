@@ -104,6 +104,87 @@ public final class ChanneledCasting {
         return cast(caster, stack, hand, wand, definition, behavior, profile, shape);
     }
 
+    /**
+     * Whether a held spell may begin at this notch: what a cast must pass, its first second paid and rolled for once,
+     * as a cast is. A misfire spends that second: a fizzle comes to nothing, a backfire turns on the caster, and a
+     * surge goes ahead, straining harder. Returns {@link SpellCastResult#SUCCESS} when the hold goes ahead; the
+     * caller then draws each tick with {@link #holdTick}.
+     */
+    public static SpellCastResult beginHold(EntityPlayerMP caster, CastingHand hand, ItemStack stack,
+        SpellDefinition definition, ChannelProfile profile, int notch) {
+        if (!caster.isEntityAlive() || FrozenEntityState.isFrozen(caster)
+            || caster.openContainer != caster.inventoryContainer
+            || Possession.active(caster)) return SpellCastResult.CANCELED;
+        if (!SpellCastSource.WAND.isEnabledFor(definition)) return SpellCastResult.SOURCE_DISABLED;
+        SpellBehavior behavior = SpellCasting.behaviors()
+            .get(definition.getBehaviorId());
+        if (behavior == null) return SpellCastResult.UNREGISTERED_BEHAVIOR;
+        if (!behavior.supportsCast(origin(caster), SpellCastSource.WAND)) return SpellCastResult.UNSUPPORTED_ORIGIN;
+        MagicStats stats = MagicStats.getOrCreate(caster);
+        SpellElement element = definition.getElement();
+        if (!stats.canChannel(profile, notch, element)) return SpellCastResult.INSUFFICIENT_OUTFLUX;
+        if (!stats.preview(element, profile.cost(notch) / profile.formationTicks(), 1)
+            .covers()) return SpellCastResult.INSUFFICIENT_RESERVE;
+        if (!conducts(stack, stats, profile, notch, element)) {
+            overload(caster, hand, stack, definition, profile, notch);
+            return SpellCastResult.CONDUCTIVITY_EXCEEDED;
+        }
+        double chance = stats.castInstability(profile, element, stats.preview(profile, notch, element));
+        ChannelProfile.Misfire misfire = caster.getRNG()
+            .nextDouble() < chance ? profile.misfire(
+                caster.getRNG()
+                    .nextDouble())
+                : null;
+        if (misfire == null) return SpellCastResult.SUCCESS;
+        String label = definition.getId()
+            .getResourcePath() + " (misfire)";
+        MagicDraw.Result draw = MagicChanneling
+            .cast(caster, element, profile.cost(notch), profile.formationTicks(), label);
+        stats.syncNow();
+        if (misfire == ChannelProfile.Misfire.SURGE) {
+            UralteZauberNetwork.sendStatusMessage(caster, "message.uraltezauber.misfire.surge");
+            MagicChanneling.strain(caster, draw.staminaDrain() * (MagicConfig.surgeStaminaMultiplier - 1));
+            return SpellCastResult.SUCCESS;
+        }
+        fizzle(caster);
+        if (misfire == ChannelProfile.Misfire.FIZZLE) UralteZauberNetwork.sendCastCue(caster, PacketCastCue.Cue.FIZZLE);
+        else {
+            UralteZauberNetwork.sendStatusMessage(caster, "message.uraltezauber.misfire.backfire");
+            profile.backfire(caster, notch);
+        }
+        syncInventory(caster);
+        return SpellCastResult.CANCELED;
+    }
+
+    /**
+     * One tick of a held spell: its share of a second's mana, from the reserve, within the outflux. Returns the cue for
+     * why it stops, or null while it goes on.
+     */
+    public static PacketCastCue.Cue holdTick(EntityPlayerMP caster, SpellDefinition definition, ChannelProfile profile,
+        int notch) {
+        MagicStats stats = MagicStats.getOrCreate(caster);
+        SpellElement element = definition.getElement();
+        if (!stats.canChannel(profile, notch, element)) return PacketCastCue.Cue.OUTFLUX;
+        if (!MagicChanneling.channel(
+            caster,
+            element,
+            profile.cost(notch) / profile.formationTicks(),
+            definition.getId()
+                .getResourcePath()))
+            return PacketCastCue.Cue.RESERVE;
+        return null;
+    }
+
+    /** Tells the caster why a held spell could not begin, as a cast's failure is told. */
+    public static void reportHold(EntityPlayerMP caster, SpellCastResult result) {
+        if (!result.shouldNotifyPlayer()) return;
+        if (result == SpellCastResult.INSUFFICIENT_OUTFLUX)
+            UralteZauberNetwork.sendCastCue(caster, PacketCastCue.Cue.OUTFLUX);
+        else if (result == SpellCastResult.INSUFFICIENT_RESERVE)
+            UralteZauberNetwork.sendCastCue(caster, PacketCastCue.Cue.RESERVE);
+        else UralteZauberNetwork.sendStatusMessage(caster, "message.uraltezauber.cast." + result.getSerializedName());
+    }
+
     /** Whether the wand's conductivity lets through the mana a tick a cast at this notch needs. */
     public static boolean conducts(ItemStack wand, MagicStats stats, ChannelProfile profile, int notch,
         SpellElement element) {

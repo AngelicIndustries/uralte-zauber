@@ -29,6 +29,18 @@ public final class MagicChanneling {
         return draw;
     }
 
+    /**
+     * One tick of a spell held and paid for as it goes, drawn like a cast: it tires the body, and pauses its recovery.
+     * A tick the reserve cannot cover returns false, taking nothing.
+     */
+    public static boolean channel(EntityPlayer player, SpellElement element, double cost, String label) {
+        MagicStats stats = MagicStats.getOrCreate(player);
+        MagicDraw.Result draw = stats.preview(element, cost, 1);
+        if (!draw.covers()) return false;
+        hurt(player, stats.take(draw, element, label, true));
+        return true;
+    }
+
     /** Keeps a sustained spell up for another while. Upkeep the reserve cannot cover returns false, taking nothing. */
     public static boolean upkeep(EntityPlayer player, SpellElement element, double cost, int ticks, String label) {
         MagicStats stats = MagicStats.getOrCreate(player);

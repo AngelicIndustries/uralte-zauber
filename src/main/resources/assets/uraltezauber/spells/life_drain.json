@@ -24,5 +24,15 @@
     "range": 10,
     "damage": 2,
     "heal_factor": 0.35
+  },
+  "channel": {
+    "weakest_mana": 16,
+    "grows": {
+      "range": {},
+      "damage": {}
+    },
+    "backfire": {
+      "kind": "hurt"
+    }
   }
 }

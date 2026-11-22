@@ -24,5 +24,16 @@
     "reel_speed": 1
   },
   "behavior": "uraltezauber:grapple",
-  "action": "point"
+  "action": "point",
+  "channel": {
+    "weakest_mana": 8,
+    "grows": {
+      "range": {}
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "confusion",
+      "seconds": 5
+    }
+  }
 }

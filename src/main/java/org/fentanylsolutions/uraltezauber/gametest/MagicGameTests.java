@@ -479,6 +479,86 @@ public final class MagicGameTests {
         return golems;
     }
 
+    @GameTest(
+        timeout = 120,
+        description = "A held Lightning Ray draws 8 mana a second from the reserve, hurts what it holds on, and stops when let go")
+    public static void aHeldRayDrawsAsItGoes(TestContext t) {
+        TestPlayer mage = apprentice(t, "Ray", SpellIds.LIGHTNING_RAY, ModItems.APPRENTICE_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        net.minecraft.entity.monster.EntityZombie zombie = new net.minecraft.entity.monster.EntityZombie(t.world());
+        zombie.setPosition(t.x(0), t.y(0), t.z(3));
+        t.world()
+            .spawnEntityInWorld(zombie);
+        t.cleanup(zombie::setDead);
+        double[] before = new double[1];
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                // The daylight would burn it too; only the ray should hurt it
+                zombie.addPotionEffect(
+                    new net.minecraft.potion.PotionEffect(net.minecraft.potion.Potion.fireResistance.id, 600));
+                zombie.extinguish();
+                zombie.setHealth(zombie.getMaxHealth());
+                stats.setInflux(0);
+                stats.setReserve(100);
+                stats.setStamina(MagicConfig.maxStamina);
+                mage.lookAt(zombie);
+                SpellCastResult held = SpellCasting.beginHeldWandCast(
+                    mage.entity(),
+                    mage.entity()
+                        .getHeldItem());
+                t.check(held.isSuccess(), "the ray should begin, got " + held);
+            })
+            .waitTicks(20)
+            .then(() -> {
+                t.check(
+                    stats.getReserve() <= 100 - 7.5 && stats.getReserve() >= 100 - 8.5,
+                    "a second of the ray draws about 8, reserve " + stats.getReserve());
+                t.check(zombie.getHealth() < zombie.getMaxHealth(), "the ray should hurt the zombie");
+                mage.entity()
+                    .stopUsingItem();
+                before[0] = stats.getReserve();
+            })
+            .waitTicks(10)
+            // The land still trickles a little in, so only check that nothing more is drawn
+            .then(
+                () -> t.check(
+                    stats.getReserve() >= before[0] - 1.0E-6,
+                    "let go, it draws nothing more: " + before[0] + " then " + stats.getReserve()))
+            .succeed();
+    }
+
+    @GameTest(description = "A held spell beyond the reserve does not begin, and one that runs dry stops")
+    public static void aHeldRayStopsWhenTheReserveRunsDry(TestContext t) {
+        TestPlayer mage = apprentice(t, "Dry", SpellIds.LIGHTNING_RAY, ModItems.APPRENTICE_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                stats.setInflux(0);
+                stats.setReserve(0);
+                SpellCastResult empty = SpellCasting.beginHeldWandCast(
+                    mage.entity(),
+                    mage.entity()
+                        .getHeldItem());
+                t.check(empty == SpellCastResult.INSUFFICIENT_RESERVE, "an empty reserve holds nothing, got " + empty);
+                // Two ticks' worth: it begins, then runs dry
+                stats.setReserve(0.8);
+                SpellCastResult held = SpellCasting.beginHeldWandCast(
+                    mage.entity(),
+                    mage.entity()
+                        .getHeldItem());
+                t.check(held.isSuccess(), "a little reserve begins it, got " + held);
+            })
+            .waitTicks(10)
+            .then(
+                () -> t.check(
+                    !mage.entity()
+                        .isUsingItem(),
+                    "a ray that runs dry should stop"))
+            .succeed();
+    }
+
     @GameTest(description = "Ignite burns a target at home in Eldorn for less: half as long at Eldorn 2")
     public static void igniteBurnsTheEldornAffineLess(TestContext t) {
         TestPlayer mage = mage(t, "Igniter", 0, 0, SpellIds.IGNITE, ModItems.NOVICE_WAND);

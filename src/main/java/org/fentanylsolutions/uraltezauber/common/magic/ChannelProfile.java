@@ -135,6 +135,14 @@ public abstract class ChannelProfile {
         return 0;
     }
 
+    /**
+     * Whether the spell is held and paid for as it goes, a second at a time: its mana is then so much a second, drawn
+     * over its {@link #formationTicks() twenty ticks}.
+     */
+    public boolean continuous() {
+        return false;
+    }
+
     /** Whether the spell stays up and is paid for while it lasts, so that a tap lets it go. */
     public boolean sustained() {
         return false;

@@ -33,6 +33,7 @@ import org.fentanylsolutions.uraltezauber.api.wand.WandData;
 import org.fentanylsolutions.uraltezauber.api.wand.WandItem;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand;
 import org.fentanylsolutions.uraltezauber.common.compat.hand.PlayerHandCompat;
+import org.fentanylsolutions.uraltezauber.common.magic.ChannelProfile;
 import org.fentanylsolutions.uraltezauber.common.magic.ChanneledCasting;
 import org.fentanylsolutions.uraltezauber.common.magic.ChanneledSpells;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
@@ -339,6 +340,8 @@ public final class SpellCasting {
             if (existing != null) {
                 finishWandCast(caster, existing);
             }
+            ChannelProfile channel = ChanneledSpells.get(spellId);
+            if (channel.continuous()) return beginChannelledHold(caster, stack, hand, wand, definition, channel);
             return ChanneledCasting.request(
                 caster,
                 hand,
@@ -453,6 +456,47 @@ public final class SpellCasting {
     }
 
     /**
+     * A held channelled spell, at the notch the wand keeps for it: it begins as a channelled cast would, then each
+     * tick of the held wand draws its share of a second's mana from the reserve until the wand is let go, the reserve
+     * runs dry, or the spell itself stops.
+     */
+    private static SpellCastResult beginChannelledHold(EntityPlayerMP caster, ItemStack stack, CastingHand hand,
+        WandItem wand, SpellDefinition definition, ChannelProfile channel) {
+        int notch = org.fentanylsolutions.uraltezauber.common.magic.WandShapes.of(stack, definition.getId());
+        SpellCastResult result = ChanneledCasting.beginHold(caster, hand, stack, definition, channel, notch);
+        if (!result.isSuccess()) {
+            ChanneledCasting.reportHold(caster, result);
+            return result;
+        }
+        SpellCastEvent.Pre pre = new SpellCastEvent.Pre(
+            SpellCastSource.WAND,
+            definition,
+            caster,
+            channel.modifiers(notch));
+        if (MinecraftForge.EVENT_BUS.post(pre)) {
+            return SpellCastResult.CANCELED;
+        }
+        int capacity = wand.getManaCapacity(stack), slotCount = wand.getSpellSlotCount(stack);
+        WandCastSession session = new WandCastSession(
+            stack,
+            hand,
+            wand,
+            capacity,
+            slotCount,
+            WandData.getSelectedSlot(stack, slotCount),
+            definition.getId(),
+            pre.getProfile(),
+            BEHAVIORS.get(definition.getBehaviorId()),
+            0);
+        session.channel = channel;
+        session.notch = notch;
+        ACTIVE_WAND_CASTS.put(caster.getUniqueID(), session);
+        caster.setItemInUse(stack, 72_000);
+        UralteZauberNetwork.sendWandUseState(caster, definition.getId(), 0, true);
+        return SpellCastResult.SUCCESS;
+    }
+
+    /**
      * Performs one server-authoritative tick for the player's active held-wand
      * cast.
      */
@@ -526,13 +570,25 @@ public final class SpellCasting {
             tickProfile = event.getProfile();
         }
 
-        int payment = distributedManaCost(tickProfile.getManaCost(), session.castingTick);
-        int originalMana = WandData.getMana(session.stack, session.capacity);
-        if (!consumeWandMana(caster, session.stack, session.capacity, session.slotCount, payment)) {
-            finishWandCast(caster, session);
-            caster.clearItemInUse();
-            sendFailure(caster, SpellCastResult.INSUFFICIENT_MANA);
-            return;
+        int payment = 0, originalMana = WandData.getMana(session.stack, session.capacity);
+        if (session.channel != null) {
+            // A held channelled spell is paid from the reserve, a share of its second each tick
+            org.fentanylsolutions.uraltezauber.common.network.PacketCastCue.Cue stop = ChanneledCasting
+                .holdTick(caster, session.profile.getDefinition(), session.channel, session.notch);
+            if (stop != null) {
+                finishWandCast(caster, session);
+                caster.clearItemInUse();
+                UralteZauberNetwork.sendCastCue(caster, stop);
+                return;
+            }
+        } else {
+            payment = distributedManaCost(tickProfile.getManaCost(), session.castingTick);
+            if (!consumeWandMana(caster, session.stack, session.capacity, session.slotCount, payment)) {
+                finishWandCast(caster, session);
+                caster.clearItemInUse();
+                sendFailure(caster, SpellCastResult.INSUFFICIENT_MANA);
+                return;
+            }
         }
 
         boolean succeeded = false;
@@ -543,7 +599,7 @@ public final class SpellCasting {
                 session.hand,
                 () -> session.continuousBehavior.castTick(session.context(caster, resolvedTickProfile)));
         } finally {
-            if (!succeeded) {
+            if (!succeeded && session.channel == null) {
                 WandData.setMana(session.stack, session.capacity, session.slotCount, originalMana);
             }
         }
@@ -751,13 +807,13 @@ public final class SpellCasting {
             return;
         }
         WandCastSession session = ACTIVE_WAND_CASTS.get(caster.getUniqueID());
-        if (session != null && (!caster.isUsingItem() || caster.getItemInUse() != session.stack
-            || !isSessionValid(caster, session, caster.getItemInUse()))) {
+        if (session != null && (!caster.isUsingItem() || ItemsInUse.of(caster) != session.stack
+            || !isSessionValid(caster, session, ItemsInUse.of(caster)))) {
             finishWandCast(caster, session);
         }
         ContinuousScrollSession scrollSession = ACTIVE_CONTINUOUS_SCROLL_CASTS.get(caster.getUniqueID());
-        if (scrollSession != null && (!caster.isUsingItem() || caster.getItemInUse() != scrollSession.stack
-            || !isScrollSessionValid(caster, scrollSession, caster.getItemInUse()))) {
+        if (scrollSession != null && (!caster.isUsingItem() || ItemsInUse.of(caster) != scrollSession.stack
+            || !isScrollSessionValid(caster, scrollSession, ItemsInUse.of(caster)))) {
             finishContinuousScrollCast(caster, scrollSession);
         }
     }
@@ -1004,7 +1060,8 @@ public final class SpellCasting {
             return null;
         });
         PlayerSpellData data = PlayerSpellData.getOrCreate(caster);
-        if (!caster.capabilities.isCreativeMode) {
+        // Channelled spells have no cooldown: stamina is what limits them
+        if (!caster.capabilities.isCreativeMode && session.channel == null) {
             WandData.setCooldown(
                 session.stack,
                 session.capacity,
@@ -1091,6 +1148,9 @@ public final class SpellCasting {
         private int castingTick;
         private boolean started;
         private boolean completed;
+        /** For a held channelled spell, its profile and notch; null for a spell of wand mana. */
+        private ChannelProfile channel;
+        private int notch;
 
         private WandCastSession(ItemStack stack, CastingHand hand, WandItem wand, int capacity, int slotCount,
             int selectedSlot, ResourceLocation spellId, ResolvedSpellProfile profile, SpellBehavior behavior,

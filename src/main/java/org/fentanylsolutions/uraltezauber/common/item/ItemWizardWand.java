@@ -57,11 +57,13 @@ abstract class ItemWizardWand extends Item implements WandItem {
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
         int slots = getSpellSlotCount(stack);
-        if (slots > 0 && org.fentanylsolutions.uraltezauber.common.magic.ChanneledSpells
-            .isChanneled(WandData.getSelectedSpell(stack, slots))) {
+        if (slots > 0
+            && org.fentanylsolutions.uraltezauber.common.magic.ChanneledSpells
+                .isChanneled(WandData.getSelectedSpell(stack, slots))
+            && !SpellCasting.isContinuousSpell(WandData.getSelectedSpell(stack, slots))) {
             // Channelled spells are tapped and charged by the client's own controls, which send the shape, and which
             // keep clicks at the air from reaching here at all. Nothing is used: being in use, or a copy, would make
-            // Backhand replay the wand's equip animation
+            // Backhand replay the wand's equip animation. A held one is used, as any held spell is, while held
             return stack;
         }
         boolean usesLifecycle = SpellCasting.usesHeldWandLifecycle(stack);

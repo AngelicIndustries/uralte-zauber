@@ -59,8 +59,8 @@ public final class AmuletCasting {
             states.put(player, state);
         }
         var data = PlayerSpellData.get(player);
-        boolean busy = data != null && data.getActiveSpell() != null
-            || player.isUsingItem() && SpellCasting.usesHeldWandLifecycle(player.getItemInUse());
+        boolean busy = data != null && data.getActiveSpell() != null || player.isUsingItem() && SpellCasting
+            .usesHeldWandLifecycle(org.fentanylsolutions.uraltezauber.common.casting.ItemsInUse.of(player));
         boolean unable = !player.isEntityAlive() || FrozenEntityState.isFrozen(player) || Possession.active(player);
         if (unable || busy) {
             stopGlide(player, state);

@@ -1309,6 +1309,7 @@ gui.uraltezauber.spell_book.element=Element: %1$s
 gui.uraltezauber.spell_book.mana=Mana cost: %1$s
 gui.uraltezauber.spell_book.mana_per_second=Mana cost: %1$s/s
 gui.uraltezauber.spell_book.base_cost=Base mana cost: %1$s
+gui.uraltezauber.spell_book.base_rate=Base mana a second: %s
 gui.uraltezauber.spell_book.base_upkeep=Base upkeep cost: %1$s/s
 gui.uraltezauber.spell_book.mana_axis=mana
 gui.uraltezauber.spell_book.unknown=???
