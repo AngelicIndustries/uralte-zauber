@@ -31,16 +31,12 @@ public final class ParalysisBehavior extends RaySpellBehavior {
             .scale(BuiltInSpellProperties.DAMAGE, BuiltInSpellModifiers.POTENCY);
         SpellDamage.attackDirect(SpellIds.PARALYSIS, context.getOwner(), target, damage, SpellDamageType.SHOCK);
         double duration = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.EFFECT_DURATION)
+            .base(BuiltInSpellProperties.EFFECT_DURATION)
             * context.getProfile()
                 .getModifiers()
                 .get(BuiltInSpellModifiers.DURATION);
         double playerFactor = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.PLAYER_EFFECT_DURATION_MULTIPLIER);
+            .base(BuiltInSpellProperties.PLAYER_EFFECT_DURATION_MULTIPLIER);
         int ticks = duration(duration, playerFactor, target instanceof EntityPlayer);
         if (target.isEntityAlive() && ticks > 0)
             target.addPotionEffect(new PotionEffect(ModPotions.paralysis.id, ticks, 0));

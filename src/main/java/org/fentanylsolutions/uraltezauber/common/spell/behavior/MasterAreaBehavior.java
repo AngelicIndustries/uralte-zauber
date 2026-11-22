@@ -77,11 +77,8 @@ public final class MasterAreaBehavior implements SpellBehavior {
                     0,
                     Math.min(
                         255,
-                        (int) (profile.getDefinition()
-                            .getBaseProperties()
-                            .require(BuiltInSpellProperties.EFFECT_STRENGTH)
-                            + (profile.getModifiers()
-                                .get(BuiltInSpellModifiers.POTENCY) - 1) * 2)));
+                        (int) (profile.base(BuiltInSpellProperties.EFFECT_STRENGTH) + (profile.getModifiers()
+                            .get(BuiltInSpellModifiers.POTENCY) - 1) * 2)));
                 target.addPotionEffect(new PotionEffect(ModPotions.fontOfMana.id, duration, amplifier));
                 continue;
             }
@@ -94,9 +91,7 @@ public final class MasterAreaBehavior implements SpellBehavior {
                 if (!SpellMovement.canMove(context.getOwner(), target)) continue;
                 double proximity = proximity(Math.sqrt(target.getDistanceSq(x, y, z)), radius);
                 SpellDamage.attackDirect(id, context.getOwner(), target, (float) (damage * proximity), type);
-                double velocity = profile.getDefinition()
-                    .getBaseProperties()
-                    .require(BuiltInSpellProperties.MAX_REPULSION_VELOCITY) * proximity;
+                double velocity = profile.base(BuiltInSpellProperties.MAX_REPULSION_VELOCITY) * proximity;
                 // Preserve the original position-weighted impulse, capped at
                 // the network's finite velocity range for extreme JSON upgrades.
                 target.motionX = Math.max(-3.9, Math.min(3.9, (target.posX - x) * velocity));
@@ -110,9 +105,7 @@ public final class MasterAreaBehavior implements SpellBehavior {
                 int duration = profile
                     .scale(BuiltInSpellProperties.EFFECT_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
                 int strength = SpellEffectStrength.applyStandardBonus(
-                    profile.getDefinition()
-                        .getBaseProperties()
-                        .require(BuiltInSpellProperties.EFFECT_STRENGTH),
+                    profile.base(BuiltInSpellProperties.EFFECT_STRENGTH),
                     profile.getModifiers()
                         .get(BuiltInSpellModifiers.POTENCY));
                 target.addPotionEffect(

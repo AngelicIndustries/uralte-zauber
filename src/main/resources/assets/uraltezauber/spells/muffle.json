@@ -23,5 +23,19 @@
   "base_properties": {
     "muffle_duration": 600,
     "muffle_strength": 0
+  },
+  "channel": {
+    "weakest_mana": 8,
+    "grows": {
+      "muffle_duration": {
+        "cap": 1800,
+        "status": "muffle"
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "confusion",
+      "seconds": 5
+    }
   }
 }

@@ -25,9 +25,7 @@ public final class FrostSigilStats {
             profile.scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS),
             profile.scale(BuiltInSpellProperties.DAMAGE, BuiltInSpellModifiers.POTENCY),
             profile.scale(BuiltInSpellProperties.EFFECT_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.EFFECT_STRENGTH));
+            profile.base(BuiltInSpellProperties.EFFECT_STRENGTH));
     }
 
     FrostSigilStats(double range, double effectRadius, double damage, int effectDuration, int effectStrength) {

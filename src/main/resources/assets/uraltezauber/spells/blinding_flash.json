@@ -23,5 +23,20 @@
   "base_properties": {
     "effect_radius": 5,
     "effect_duration": 300
+  },
+  "channel": {
+    "weakest_mana": 30,
+    "grows": {
+      "effect_radius": {},
+      "effect_duration": {
+        "status": "blindness"
+      }
+    },
+    "area": "effect_radius",
+    "backfire": {
+      "kind": "status",
+      "potion": "blindness",
+      "seconds_from": "effect_duration"
+    }
   }
 }

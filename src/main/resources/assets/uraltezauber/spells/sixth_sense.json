@@ -15,7 +15,7 @@
     "looting": true
   },
   "tier": "apprentice",
-  "element": "earth",
+  "element": "sorcery",
   "type": "buff",
   "cost": 20,
   "chargeup": 0,
@@ -23,5 +23,20 @@
   "base_properties": {
     "effect_duration": 400,
     "effect_radius": 20
+  },
+  "channel": {
+    "weakest_mana": 30,
+    "grows": {
+      "effect_duration": {
+        "status": "sixth_sense"
+      },
+      "effect_radius": {}
+    },
+    "area": "effect_radius",
+    "backfire": {
+      "kind": "status",
+      "potion": "blindness",
+      "seconds": 5
+    }
   }
 }

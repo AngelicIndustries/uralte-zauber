@@ -374,25 +374,26 @@ public final class CharmGameTests {
             .succeed();
     }
 
-    @GameTest(description = "The Demonic Seal pays for a spell with hunger when the wand has no mana")
+    @GameTest(description = "The Demonic Seal pays for a spell of wand mana with hunger when the wand has none")
     public static void demonicSealCastsWithHunger(TestContext t) {
         TestPlayer wearer = t.player("Seal", -3, 0)
             .list()
             .equip(ModItems.CHARM_HUNGER_CASTING);
         TestPlayer plain = t.player("Plain", 3, 0)
             .list();
-        ItemStack sealWand = emptyWand(SpellIds.AGILITY), plainWand = emptyWand(SpellIds.AGILITY);
+        // Fireskin is still cast from wand mana, not channelled from the reserve
+        ItemStack sealWand = emptyWand(SpellIds.FIRESKIN), plainWand = emptyWand(SpellIds.FIRESKIN);
         wearer.hold(0, sealWand);
         plain.hold(0, plainWand);
         int cost = SpellDataManager.current()
-            .require(SpellIds.AGILITY)
+            .require(SpellIds.FIRESKIN)
             .getManaCost();
         t.sequence()
             .waitTicks(2)
             .then(() -> {
                 for (TestPlayer player : new TestPlayer[] { wearer, plain }) {
                     PlayerSpellData.getOrCreate(player.entity())
-                        .discover(SpellIds.AGILITY);
+                        .discover(SpellIds.FIRESKIN);
                     food(player, 20);
                 }
                 SpellCastResult sealed = SpellCasting.beginHeldWandCast(wearer.entity(), sealWand);
@@ -546,9 +547,12 @@ public final class CharmGameTests {
         return false;
     }
 
-    /** A wand with the spell selected and no mana at all. */
+    /** A wand that can hold the spell, with it selected and no mana at all. */
     private static ItemStack emptyWand(ResourceLocation spell) {
-        ItemStack stack = new ItemStack(ModItems.APPRENTICE_WAND);
+        boolean advanced = SpellDataManager.current()
+            .require(spell)
+            .getTier() == org.fentanylsolutions.uraltezauber.api.spell.SpellTier.ADVANCED;
+        ItemStack stack = new ItemStack(advanced ? ModItems.ADVANCED_WAND : ModItems.APPRENTICE_WAND);
         WandItem wand = (WandItem) stack.getItem();
         WandData.setSpell(stack, wand.getManaCapacity(stack), wand.getSpellSlotCount(stack), 0, spell);
         wand.setMana(stack, 0);

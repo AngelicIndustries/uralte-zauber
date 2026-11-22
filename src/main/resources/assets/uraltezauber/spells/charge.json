@@ -25,5 +25,17 @@
     "knockback_strength": 1
   },
   "behavior": "uraltezauber:charge",
-  "action": "point"
+  "action": "point",
+  "channel": {
+    "weakest_mana": 30,
+    "grows": {
+      "charge_speed": {},
+      "duration": {},
+      "damage": {},
+      "knockback_strength": {}
+    },
+    "backfire": {
+      "kind": "hurt"
+    }
+  }
 }

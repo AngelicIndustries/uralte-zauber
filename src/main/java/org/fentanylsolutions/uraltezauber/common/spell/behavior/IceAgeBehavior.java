@@ -40,9 +40,7 @@ public final class IceAgeBehavior implements SpellBehavior {
         int duration = context.getProfile()
             .scale(BuiltInSpellProperties.EFFECT_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
         int strength = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.EFFECT_STRENGTH);
+            .base(BuiltInSpellProperties.EFFECT_STRENGTH);
         double x = context.hasCaster() ? context.requireCaster().posX : context.getX();
         double y = context.hasCaster() ? context.requireCaster().boundingBox.minY : context.getY();
         double z = context.hasCaster() ? context.requireCaster().posZ : context.getZ();

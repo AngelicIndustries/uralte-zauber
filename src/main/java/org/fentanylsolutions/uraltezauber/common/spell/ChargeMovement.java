@@ -49,9 +49,7 @@ public final class ChargeMovement {
             .scale(BuiltInSpellProperties.DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
         double speed = profile.scale(BuiltInSpellProperties.CHARGE_SPEED, BuiltInSpellModifiers.RANGE);
         double damage = profile.scale(BuiltInSpellProperties.DAMAGE, BuiltInSpellModifiers.POTENCY);
-        double knockback = profile.getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.KNOCKBACK_STRENGTH);
+        double knockback = profile.base(BuiltInSpellProperties.KNOCKBACK_STRENGTH);
         if (!supported(duration, speed, damage, knockback)) return false;
         states(player).put(player, new State(player, duration, speed, (float) damage, knockback));
         UralteZauberNetwork.sendChargeState(player, duration, speed);

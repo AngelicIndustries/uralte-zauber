@@ -240,10 +240,8 @@ public final class MagicGameTests {
                 t.check(
                     !ChanneledSpells.canForm(mage.entity(), SpellIds.THUNDERBOLT),
                     "Thunderbolt's weakest shape, 12 mana, is past an outflux of 10");
-                t.check(
-                    ChanneledSpells.canForm(mage.entity(), SpellIds.MAGIC_MISSILE),
-                    "Magic Missile's 8 is within it");
-                t.check(ChanneledSpells.canForm(mage.entity(), SpellIds.HEAL_ALLY), "a spell of wand mana always can");
+                t.check(ChanneledSpells.canForm(mage.entity(), SpellIds.MAGIC_MISSILE), "Light Bolt's 8 is within it");
+                t.check(ChanneledSpells.canForm(mage.entity(), SpellIds.FIRESKIN), "a spell of wand mana always can");
                 stats.setOutflux(12);
                 t.check(ChanneledSpells.canForm(mage.entity(), SpellIds.THUNDERBOLT), "an outflux of 12 forms it");
             })
@@ -335,6 +333,118 @@ public final class MagicGameTests {
                 tap(t, mage);
                 t.checkNear(100 - 8, stats.getReserve(), "a Heal draws 8 mana");
                 t.checkNear(14, mage.health(), "and heals 4");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Every status the spell data names, to grow or to backfire with, is a real potion")
+    public static void spellDataNamesRealStatuses(TestContext t) {
+        t.sequence()
+            .then(() -> {
+                List<String> unknown = ChanneledSpells.unknownStatuses();
+                t.check(unknown.isEmpty(), "unknown statuses: " + unknown);
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Agility from its data: Speed I for 30 seconds at its weakest, Speed II a doubling on")
+    public static void agilityRisesALevelWithEachDoubling(TestContext t) {
+        TestPlayer mage = apprentice(t, "Agile", SpellIds.AGILITY, ModItems.ADVANCED_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        ChannelProfile agility = ChanneledSpells.get(SpellIds.AGILITY);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                stats.setOutflux(1000);
+                stats.setCapacity(1000);
+                stats.setReserve(1000);
+                launch(t, mage, SpellIds.AGILITY, 0);
+                t.checkNear(1000 - 30, stats.getReserve(), "the weakest Agility takes 30");
+                net.minecraft.potion.PotionEffect speed = mage.entity()
+                    .getActivePotionEffect(net.minecraft.potion.Potion.moveSpeed),
+                    jump = mage.entity()
+                        .getActivePotionEffect(net.minecraft.potion.Potion.jump);
+                t.check(speed != null && speed.getAmplifier() == 0, "Speed I at the weakest, got " + speed);
+                t.check(speed != null && speed.getDuration() == 600, "for 30 seconds, got " + speed);
+                t.check(jump != null && jump.getAmplifier() == 1, "Jump Boost stays II, got " + jump);
+                mage.entity()
+                    .clearActivePotions();
+                launch(t, mage, SpellIds.AGILITY, 4);
+                speed = mage.entity()
+                    .getActivePotionEffect(net.minecraft.potion.Potion.moveSpeed);
+                t.check(speed != null && speed.getAmplifier() == 1, "Speed II four notches up, got " + speed);
+                t.check(
+                    speed != null && speed.getDuration() == (int) Math.floor(agility.value(0, 4) * 20 + 1.0E-6),
+                    "lasting as its dial says, got " + speed);
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Cure Effects lifts one effect at its weakest, the harmful first, and more with more mana")
+    public static void cureEffectsLiftsMoreWithMoreMana(TestContext t) {
+        TestPlayer mage = apprentice(t, "Cured", SpellIds.CURE_EFFECTS, ModItems.ADVANCED_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                stats.setOutflux(1000);
+                stats.setCapacity(1000);
+                stats.setReserve(1000);
+                net.minecraft.entity.player.EntityPlayerMP player = mage.entity();
+                player.addPotionEffect(
+                    new net.minecraft.potion.PotionEffect(net.minecraft.potion.Potion.moveSpeed.id, 600, 3));
+                player.addPotionEffect(
+                    new net.minecraft.potion.PotionEffect(net.minecraft.potion.Potion.weakness.id, 600, 0));
+                player.addPotionEffect(
+                    new net.minecraft.potion.PotionEffect(net.minecraft.potion.Potion.poison.id, 600, 1));
+                player.addPotionEffect(
+                    new net.minecraft.potion.PotionEffect(net.minecraft.potion.Potion.digSlowdown.id, 300, 1));
+                launch(t, mage, SpellIds.CURE_EFFECTS, 0);
+                t.check(
+                    !player.isPotionActive(net.minecraft.potion.Potion.poison),
+                    "the strongest, longest harmful effect goes first: Poison II");
+                t.check(
+                    player.isPotionActive(net.minecraft.potion.Potion.digSlowdown)
+                        && player.isPotionActive(net.minecraft.potion.Potion.weakness),
+                    "and only it");
+                launch(t, mage, SpellIds.CURE_EFFECTS, 4);
+                t.check(
+                    !player.isPotionActive(net.minecraft.potion.Potion.digSlowdown)
+                        && !player.isPotionActive(net.minecraft.potion.Potion.weakness),
+                    "a doubling on, it lifts two");
+                t.check(player.isPotionActive(net.minecraft.potion.Potion.moveSpeed), "leaving the kind one, Speed IV");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Intimidate frightens a wild zombie in its radius, never the caster's own minion")
+    public static void intimidateSparesTheCastersMinions(TestContext t) {
+        TestPlayer mage = apprentice(t, "Growl", SpellIds.INTIMIDATE, ModItems.ADVANCED_WAND);
+        net.minecraft.entity.monster.EntityZombie wild = new net.minecraft.entity.monster.EntityZombie(t.world());
+        wild.setPosition(t.x(3), t.y(0), t.z(0));
+        t.world()
+            .spawnEntityInWorld(wild);
+        org.fentanylsolutions.uraltezauber.common.entity.EntityZombieMinion minion = new org.fentanylsolutions.uraltezauber.common.entity.EntityZombieMinion(
+            t.world(),
+            mage.entity(),
+            600,
+            1,
+            1);
+        minion.setPosition(t.x(-3), t.y(0), t.z(0));
+        t.world()
+            .spawnEntityInWorld(minion);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                MagicStats.getOrCreate(mage.entity())
+                    .setReserve(100);
+                launch(t, mage, SpellIds.INTIMIDATE, 0);
+                t.check(
+                    wild.isPotionActive(org.fentanylsolutions.uraltezauber.common.effect.ModPotions.fear),
+                    "the wild zombie should flee");
+                t.check(
+                    !minion.isPotionActive(org.fentanylsolutions.uraltezauber.common.effect.ModPotions.fear),
+                    "the caster's own minion should stand by them");
             })
             .succeed();
     }

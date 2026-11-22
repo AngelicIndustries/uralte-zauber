@@ -29,9 +29,7 @@ public final class DecoyBehavior implements SpellBehavior {
         EntityLivingBase caster = context.requireCaster();
         EntityDecoy decoy = new EntityDecoy(context.getWorld());
         int lifetime = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.DECOY_LIFETIME);
+            .base(BuiltInSpellProperties.DECOY_LIFETIME);
         double chance = Math.min(
             1,
             context.getProfile()

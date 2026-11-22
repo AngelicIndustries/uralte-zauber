@@ -12,6 +12,7 @@ import org.fentanylsolutions.uraltezauber.common.casting.RayCasting;
 import org.fentanylsolutions.uraltezauber.common.item.ModItems;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellBlockBreaking;
+import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 import org.fentanylsolutions.uraltezauber.config.GameplayConfig;
 
@@ -32,7 +33,9 @@ public final class MineBehavior extends RaySpellBehavior {
         double potency = context.getProfile()
             .getModifiers()
             .get(BuiltInSpellModifiers.POTENCY);
-        int level = harvestLevel(potency);
+        // Its own tool level, which mana raises, then any a potent wand of old adds
+        int level = context.getProfile()
+            .base(BuiltInSpellProperties.HARVEST_LEVEL) + harvestLevel(potency);
         double blast = context.getProfile()
             .getModifiers()
             .get(BuiltInSpellModifiers.BLAST_RADIUS);

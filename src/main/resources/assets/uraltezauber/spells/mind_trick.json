@@ -23,5 +23,22 @@
   "base_properties": {
     "range": 8,
     "effect_duration": 300
+  },
+  "channel": {
+    "weakest_mana": 12,
+    "grows": {
+      "effect_duration": {
+        "cap": 900,
+        "status": "mind_trick"
+      },
+      "range": {
+        "cap": 16
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "confusion",
+      "seconds_from": "effect_duration"
+    }
   }
 }

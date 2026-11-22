@@ -138,6 +138,55 @@ public final class SpellSnapshot {
                 encode(entry.getKey(), entry.getValue()));
         }
         root.add("base_properties", properties);
+        if (definition.getChannel() != null) root.add("channel", toCanonicalJson(definition.getChannel()));
+        return root;
+    }
+
+    private static JsonObject toCanonicalJson(ChannelDefinition channel) {
+        JsonObject root = new JsonObject();
+        root.addProperty("weakest_mana", channel.getWeakestMana());
+        JsonObject grows = new JsonObject();
+        for (ChannelDefinition.Growth growth : channel.getGrows()) {
+            JsonObject entry = new JsonObject();
+            if (growth.getPerDoubling() != null) entry.addProperty("per_doubling", growth.getPerDoubling());
+            if (growth.getCap() != null) entry.addProperty("cap", growth.getCap());
+            if (growth.getStatus() != null) entry.addProperty("status", growth.getStatus());
+            grows.add(
+                growth.getProperty()
+                    .toString(),
+                entry);
+        }
+        root.add("grows", grows);
+        if (channel.getReach() != null) root.addProperty("reach", channel.getReach());
+        if (channel.getReachProperty() != null) root.addProperty(
+            "reach",
+            channel.getReachProperty()
+                .toString());
+        if (channel.getAreaProperty() != null) root.addProperty(
+            "area",
+            channel.getAreaProperty()
+                .toString());
+        if (channel.getBackfire() != null) {
+            JsonObject backfire = new JsonObject();
+            backfire.addProperty(
+                "kind",
+                channel.getBackfire()
+                    .getKind());
+            new java.util.TreeMap<>(
+                channel.getBackfire()
+                    .getParameters()).forEach((key, value) -> {
+                        if (value instanceof Double number) backfire.addProperty(key, number);
+                        else backfire.addProperty(key, (String) value);
+                    });
+            root.add("backfire", backfire);
+        }
+        JsonObject misfires = new JsonObject();
+        if (channel.getInstability() != null) misfires.addProperty("instability", channel.getInstability());
+        if (channel.getFizzleWeight() != null) misfires.addProperty("fizzle", channel.getFizzleWeight());
+        if (channel.getBackfireWeight() != null) misfires.addProperty("backfire", channel.getBackfireWeight());
+        if (channel.getSurgeWeight() != null) misfires.addProperty("surge", channel.getSurgeWeight());
+        if (channel.getBackfireShare() != null) misfires.addProperty("share", channel.getBackfireShare());
+        root.add("misfires", misfires);
         return root;
     }
 

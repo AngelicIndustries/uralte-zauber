@@ -20,9 +20,7 @@ public final class GlideStats {
         Objects.requireNonNull(profile, "profile");
         return new GlideStats(
             profile.scale(BuiltInSpellProperties.SPEED, BuiltInSpellModifiers.POTENCY),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.FALL_SPEED),
+            profile.base(BuiltInSpellProperties.FALL_SPEED),
             profile.scale(BuiltInSpellProperties.ACCELERATION, BuiltInSpellModifiers.POTENCY));
     }
 

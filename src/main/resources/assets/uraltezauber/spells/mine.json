@@ -21,6 +21,20 @@
   "chargeup": 0,
   "cooldown": 5,
   "base_properties": {
-    "range": 8
+    "range": 8,
+    "harvest_level": 0
+  },
+  "channel": {
+    "weakest_mana": 8,
+    "grows": {
+      "harvest_level": {
+        "cap": 3
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "digSlowDown",
+      "seconds": 10
+    }
   }
 }

@@ -31,18 +31,10 @@ public final class PoisonBombStats {
             profile.scale(BuiltInSpellProperties.DIRECT_DAMAGE, BuiltInSpellModifiers.POTENCY),
             profile.scale(BuiltInSpellProperties.SPLASH_DAMAGE, BuiltInSpellModifiers.POTENCY),
             profile.scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.DIRECT_EFFECT_DURATION),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.DIRECT_EFFECT_STRENGTH),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.SPLASH_EFFECT_DURATION),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.SPLASH_EFFECT_STRENGTH),
+            profile.base(BuiltInSpellProperties.DIRECT_EFFECT_DURATION),
+            profile.base(BuiltInSpellProperties.DIRECT_EFFECT_STRENGTH),
+            profile.base(BuiltInSpellProperties.SPLASH_EFFECT_DURATION),
+            profile.base(BuiltInSpellProperties.SPLASH_EFFECT_STRENGTH),
             profile.getModifiers()
                 .get(BuiltInSpellModifiers.BLAST_RADIUS));
     }

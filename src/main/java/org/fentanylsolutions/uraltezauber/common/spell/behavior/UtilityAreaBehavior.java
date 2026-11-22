@@ -62,12 +62,12 @@ public final class UtilityAreaBehavior implements SpellBehavior {
         int duration = kind == Kind.ENRAGE ? 0
             : profile
                 .scale(BuiltInSpellProperties.EFFECT_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
-        int amplifier = kind == Kind.EMPOWERING_PRESENCE ? SpellEffectStrength.applyStandardBonus(
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.EFFECT_STRENGTH),
-            profile.getModifiers()
-                .get(BuiltInSpellModifiers.POTENCY))
+        int amplifier = kind == Kind.EMPOWERING_PRESENCE
+            ? SpellEffectStrength
+                .applyStandardBonus(
+                    profile.base(BuiltInSpellProperties.EFFECT_STRENGTH),
+                    profile.getModifiers()
+                        .get(BuiltInSpellModifiers.POTENCY))
             : 0;
         for (EntityLivingBase target : targets) {
             if (!target.isEntityAlive() || target.getDistanceSq(x, y, z) > radius * radius) continue;

@@ -64,9 +64,7 @@ public final class CelestialSmiteBehavior extends RaySpellBehavior {
             damage,
             SpellDamageType.RADIANT);
         int seconds = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.BURN_DURATION);
+            .base(BuiltInSpellProperties.BURN_DURATION);
         if (seconds > 0) target.setFire(seconds);
         return hit;
     }

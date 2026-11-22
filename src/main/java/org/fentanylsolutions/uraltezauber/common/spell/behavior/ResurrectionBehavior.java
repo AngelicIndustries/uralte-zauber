@@ -31,9 +31,7 @@ public final class ResurrectionBehavior implements SpellBehavior {
             player,
             profile.scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.RANGE),
             Resurrection.waitTicks(
-                profile.getDefinition()
-                    .getBaseProperties()
-                    .require(BuiltInSpellProperties.WAIT_TIME),
+                profile.base(BuiltInSpellProperties.WAIT_TIME),
                 profile.getModifiers()
                     .get(BuiltInSpellModifiers.POTENCY)));
     }

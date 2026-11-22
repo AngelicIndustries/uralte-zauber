@@ -26,8 +26,33 @@
     "splash_damage": 3,
     "effect_radius": 3,
     "direct_effect_duration": 120,
-    "direct_effect_strength": 1,
+    "direct_effect_strength": 0,
     "splash_effect_duration": 100,
-    "splash_effect_strength": 1
+    "splash_effect_strength": 0
+  },
+  "channel": {
+    "weakest_mana": 24,
+    "grows": {
+      "range": {},
+      "direct_damage": {},
+      "splash_damage": {},
+      "effect_radius": {
+        "cap": 6
+      },
+      "direct_effect_duration": {
+        "status": "poison"
+      },
+      "direct_effect_strength": {
+        "status": "poison"
+      },
+      "splash_effect_duration": {
+        "status": "poison"
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "poison",
+      "seconds_from": "direct_effect_duration"
+    }
   }
 }

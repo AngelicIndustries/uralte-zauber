@@ -106,6 +106,10 @@ public final class BuiltInSpellProperties {
     public static final SpellPropertyKey<Integer> DURATION = nonNegativeInteger("duration");
     public static final SpellPropertyKey<Integer> DAMAGE_INTERVAL = positiveInteger("damage_interval");
     public static final SpellPropertyKey<Integer> EFFECT_STRENGTH = nonNegativeInteger("effect_strength");
+    /** The hardest blocks it breaks, as a pickaxe's tier: 0 wood, 1 stone, 2 iron, 3 diamond. */
+    public static final SpellPropertyKey<Integer> HARVEST_LEVEL = nonNegativeInteger("harvest_level");
+    /** How many statuses a cure lifts, the harmful first. */
+    public static final SpellPropertyKey<Integer> EFFECTS_CURED = nonNegativeInteger("effects_cured");
     public static final SpellPropertyKey<Integer> ICE_SHROUD_DURATION = nonNegativeInteger("ice_shroud_duration");
     public static final SpellPropertyKey<Integer> ICE_SHROUD_STRENGTH = nonNegativeInteger("ice_shroud_strength");
     public static final SpellPropertyKey<Integer> STATIC_AURA_DURATION = nonNegativeInteger("static_aura_duration");
@@ -219,6 +223,8 @@ public final class BuiltInSpellProperties {
         registry.register(DURATION);
         registry.register(DAMAGE_INTERVAL);
         registry.register(EFFECT_STRENGTH);
+        registry.register(HARVEST_LEVEL);
+        registry.register(EFFECTS_CURED);
         registry.register(ICE_SHROUD_DURATION);
         registry.register(ICE_SHROUD_STRENGTH);
         registry.register(STATIC_AURA_DURATION);

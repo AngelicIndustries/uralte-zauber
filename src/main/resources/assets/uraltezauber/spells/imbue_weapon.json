@@ -15,12 +15,23 @@
     "looting": true
   },
   "tier": "apprentice",
-  "element": "sorcery",
+  "element": "magic",
   "type": "utility",
   "cost": 20,
   "chargeup": 0,
   "cooldown": 50,
   "base_properties": {
     "effect_duration": 900
+  },
+  "channel": {
+    "weakest_mana": 30,
+    "grows": {
+      "effect_duration": {}
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "weakness",
+      "seconds": 10
+    }
   }
 }

@@ -23,5 +23,20 @@
   "base_properties": {
     "range": 10,
     "block_lifetime": 900
+  },
+  "channel": {
+    "weakest_mana": 12,
+    "grows": {
+      "block_lifetime": {
+        "cap": 2700
+      },
+      "range": {
+        "cap": 22
+      }
+    },
+    "backfire": {
+      "kind": "crush",
+      "amount": 2
+    }
   }
 }

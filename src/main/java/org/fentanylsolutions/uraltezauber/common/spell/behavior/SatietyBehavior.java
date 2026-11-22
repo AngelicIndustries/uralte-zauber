@@ -31,9 +31,7 @@ public final class SatietyBehavior implements SpellBehavior {
         int hunger = context.getProfile()
             .scale(BuiltInSpellProperties.HUNGER_POINTS, BuiltInSpellModifiers.POTENCY, SpellRounding.FLOOR);
         double saturation = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.SATURATION_MODIFIER);
+            .base(BuiltInSpellProperties.SATURATION_MODIFIER);
         if (hunger <= 0 || !Double.isFinite(saturation) || saturation < 0) return false;
         player.getFoodStats()
             .addStats(Math.min(20, hunger), (float) Math.min(20, saturation));

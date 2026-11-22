@@ -37,16 +37,12 @@ public final class EntityForceArrow extends EntityMagicArrow {
         super.onUpdate();
     }
 
+    /**
+     * The Ring of the Perfectionist refunded a miss to the caster's wand. Light Arrow is channelled from the caster's
+     * reserve now, so there is no wand mana to refund, and the ring rests until it has a new purpose.
+     */
     private void refundMiss() {
-        if (worldObj.isRemote || refundableMana <= 0) return;
-        int amount = refundableMana;
         refundableMana = 0; // At most once, including a later expiry or save/reload.
-        if (getSpellOwnerEntity() instanceof net.minecraft.entity.player.EntityPlayer player
-            && !player.capabilities.isCreativeMode
-            && org.fentanylsolutions.uraltezauber.api.artefact.ArtefactAccess
-                .isActive(player, org.fentanylsolutions.uraltezauber.common.item.ModItems.RING_MANA_RETURN))
-            org.fentanylsolutions.uraltezauber.common.item.RingEffects
-                .rechargeFirst(player, amount, SpellIds.FORCE_ARROW);
     }
 
     public EntityForceArrow(World world) {

@@ -22,5 +22,16 @@
     "duration": 400
   },
   "behavior": "uraltezauber:frost_barrier",
-  "action": "summon"
+  "action": "summon",
+  "channel": {
+    "weakest_mana": 30,
+    "grows": {
+      "duration": {}
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "frost",
+      "seconds": 5
+    }
+  }
 }

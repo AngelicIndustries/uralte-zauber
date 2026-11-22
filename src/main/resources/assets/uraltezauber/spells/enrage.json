@@ -15,12 +15,24 @@
     "looting": true
   },
   "tier": "apprentice",
-  "element": "necromancy",
+  "element": "earth",
   "type": "alteration",
   "cost": 20,
   "chargeup": 0,
   "cooldown": 100,
   "base_properties": {
     "effect_radius": 8
+  },
+  "channel": {
+    "weakest_mana": 30,
+    "grows": {
+      "effect_radius": {}
+    },
+    "area": "effect_radius",
+    "backfire": {
+      "kind": "status",
+      "potion": "confusion",
+      "seconds": 10
+    }
   }
 }

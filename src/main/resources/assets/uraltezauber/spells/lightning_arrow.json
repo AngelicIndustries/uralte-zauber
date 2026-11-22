@@ -21,7 +21,17 @@
   "chargeup": 0,
   "cooldown": 20,
   "base_properties": {
-    "range": 25,
+    "range": 15,
     "damage": 7
+  },
+  "channel": {
+    "weakest_mana": 24,
+    "grows": {
+      "range": {},
+      "damage": {}
+    },
+    "backfire": {
+      "kind": "hurt"
+    }
   }
 }

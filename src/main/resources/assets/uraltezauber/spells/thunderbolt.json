@@ -24,5 +24,19 @@
     "range": 12,
     "damage": 3,
     "knockback_strength": 0.2
+  },
+  "channel": {
+    "weakest_mana": 12,
+    "grows": {
+      "damage": {
+        "cap": 20
+      },
+      "knockback_strength": {
+        "cap": 1
+      }
+    },
+    "backfire": {
+      "kind": "hurt"
+    }
   }
 }

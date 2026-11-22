@@ -24,5 +24,17 @@
     "range": 15,
     "damage": 5,
     "burn_duration": 5
+  },
+  "channel": {
+    "weakest_mana": 16,
+    "grows": {
+      "range": {},
+      "damage": {},
+      "burn_duration": {}
+    },
+    "backfire": {
+      "kind": "burn",
+      "from": "burn_duration"
+    }
   }
 }

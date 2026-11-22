@@ -29,9 +29,7 @@ public final class EarthquakeBehavior implements SpellBehavior {
     public boolean cast(SpellCastContext context) {
         var profile = context.getProfile();
         double radius = profile.scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS);
-        double speed = profile.getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.SPREAD_SPEED);
+        double speed = profile.base(BuiltInSpellProperties.SPREAD_SPEED);
         if (!Double.isFinite(radius) || radius <= 0 || radius > 64 || speed <= 0 || speed > 4 || radius / speed > 1200)
             return false;
         int duration = Math.max(1, (int) (radius / speed));

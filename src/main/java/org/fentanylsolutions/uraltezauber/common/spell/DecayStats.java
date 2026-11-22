@@ -23,16 +23,12 @@ public final class DecayStats {
 
     public static DecayStats resolve(ResolvedSpellProfile profile) {
         Objects.requireNonNull(profile, "profile");
-        int basePatchCount = profile.getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.DECAY_PATCHES_SPAWNED);
+        int basePatchCount = profile.base(BuiltInSpellProperties.DECAY_PATCHES_SPAWNED);
         double blastMultiplier = profile.getModifiers()
             .get(BuiltInSpellModifiers.BLAST_RADIUS);
         return new DecayStats(
             profile.scale(BuiltInSpellProperties.DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.EFFECT_DURATION),
+            profile.base(BuiltInSpellProperties.EFFECT_DURATION),
             floor(basePatchCount * blastMultiplier),
             floor(0.4 * basePatchCount * blastMultiplier),
             floor(6 * blastMultiplier));

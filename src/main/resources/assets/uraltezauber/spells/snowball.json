@@ -22,5 +22,14 @@
   "cooldown": 1,
   "base_properties": {
     "range": 15
+  },
+  "channel": {
+    "weakest_mana": 1.6,
+    "reach": 0,
+    "backfire": {
+      "kind": "status",
+      "potion": "moveSlowdown",
+      "seconds": 2
+    }
   }
 }

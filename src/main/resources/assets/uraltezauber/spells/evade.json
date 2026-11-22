@@ -22,5 +22,13 @@
   "cooldown": 5,
   "base_properties": {
     "evade_velocity": 1
+  },
+  "channel": {
+    "weakest_mana": 8,
+    "backfire": {
+      "kind": "push",
+      "forward": -1,
+      "up": 0.1
+    }
   }
 }

@@ -22,5 +22,17 @@
   "cooldown": 50,
   "base_properties": {
     "effect_radius": 2
+  },
+  "channel": {
+    "weakest_mana": 30,
+    "grows": {
+      "effect_radius": {}
+    },
+    "area": "effect_radius",
+    "backfire": {
+      "kind": "status",
+      "potion": "hunger",
+      "seconds": 10
+    }
   }
 }

@@ -188,83 +188,55 @@ public final class MagicConfig {
     @Config.RangeDouble(min = 1.05, max = 3)
     public static double manaNotch = 1.25;
 
-    @Config.Comment("Light Bolt as a channelled spell: its damage, then its reach, and how it misfires.")
-    @Config.LangKey("uraltezauber.config.magic.magicmissile")
-    public static final SpellTuning magicMissile = new SpellTuning(8, 3, 2, 20, 18, 12.6, 42).misfires(0.01, 1, 0, 0);
+    @Config.Comment("What damage and healing gain for each doubling of a channelled spell's mana, where the spell names no other amount.")
+    @Config.DefaultDouble(2)
+    @Config.RangeDouble(min = 0, max = 1000)
+    public static double damagePerDoubling = 2;
 
-    @Config.Comment("Thunderbolt as a channelled spell: its damage, then its knockback, and how it misfires.")
-    @Config.LangKey("uraltezauber.config.magic.thunderbolt")
-    public static final SpellTuning thunderbolt = new SpellTuning(12, 3, 2, 20, 0.2, 0.14, 1);
+    @Config.Comment("Levels a status gains for each doubling of the mana, where the spell names no other amount.")
+    @Config.DefaultDouble(1)
+    @Config.RangeDouble(min = 0, max = 10)
+    public static double levelsPerDoubling = 1;
 
-    @Config.Comment("Freeze as a channelled spell: its damage, then the seconds of Frost it inflicts, and how it misfires.")
-    @Config.LangKey("uraltezauber.config.magic.freeze")
-    public static final SpellTuning freeze = new SpellTuning(8, 3, 2, 20, 10, 7, 30);
+    @Config.Comment("Levels a status may gain past the weakest form, where the spell gives no cap of its own.")
+    @Config.DefaultInt(2)
+    @Config.RangeInt(min = 0, max = 10)
+    public static int levelsGained = 2;
 
-    @Config.Comment("Dart as a channelled spell: its damage, then the seconds of Weakness it inflicts, and how it misfires.")
-    @Config.LangKey("uraltezauber.config.magic.dart")
-    public static final SpellTuning dart = new SpellTuning(8, 4, 2, 20, 10, 7, 30);
+    @Config.Comment("What a count, such as minions or targets, gains for each doubling of the mana, where the spell names no other amount.")
+    @Config.DefaultDouble(1)
+    @Config.RangeDouble(min = 0, max = 100)
+    public static double countPerDoubling = 1;
 
-    @Config.Comment("Arc as a channelled spell: its damage, then its reach, and how it misfires.")
-    @Config.LangKey("uraltezauber.config.magic.arc")
-    public static final SpellTuning arc = new SpellTuning(8, 3, 2, 20, 8, 5.6, 16);
+    @Config.Comment("Share of its weakest value every other property gains for each doubling of the mana, where the spell names no other amount.")
+    @Config.DefaultDouble(0.7)
+    @Config.RangeDouble(min = 0, max = 100)
+    public static double growthShare = 0.7;
 
-    @Config.Comment("Ignite as a channelled spell: its burning seconds, then its reach, and how it misfires.")
-    @Config.LangKey("uraltezauber.config.magic.ignite")
-    public static final SpellTuning ignite = new SpellTuning(8, 10, 7, 30, 10, 7, 22);
+    @Config.Comment("Base chance a channelled spell misfires, before strain, composure and affinity, where the spell names no other.")
+    @Config.DefaultDouble(0.02)
+    @Config.RangeDouble(min = 0, max = 1)
+    public static double spellInstability = 0.02;
 
-    @Config.Comment("Smoke Bomb as a channelled spell: its cloud's radius, then the seconds of Blindness, and how it misfires.")
-    @Config.LangKey("uraltezauber.config.magic.smokebomb")
-    public static final SpellTuning smokeBomb = new SpellTuning(12, 3, 2, 6, 6, 4.2, 14);
+    @Config.Comment("Relative odds that a misfire fizzles: the mana is spent and nothing is cast.")
+    @Config.DefaultDouble(0.4)
+    @Config.RangeDouble(min = 0, max = 100)
+    public static double fizzleWeight = 0.4;
 
-    @Config.Comment("Snare as a channelled spell: its damage, then the seconds it roots, and how it misfires.")
-    @Config.LangKey("uraltezauber.config.magic.snare")
-    public static final SpellTuning snare = new SpellTuning(12, 6, 2, 20, 5, 3.5, 10);
+    @Config.Comment("Relative odds that a misfire backfires, turning the spell on its caster.")
+    @Config.DefaultDouble(0.3)
+    @Config.RangeDouble(min = 0, max = 100)
+    public static double backfireWeight = 0.3;
 
-    @Config.Comment({
-        "Mine as a channelled spell: its blast, one block, which mana does not widen, then its tool level",
-        "(whole levels: wood, stone, iron, diamond), and how it misfires." })
-    @Config.LangKey("uraltezauber.config.magic.mine")
-    public static final SpellTuning mine = new SpellTuning(8, 0, 0, 0, 0, 1, 3);
+    @Config.Comment("Relative odds that a misfire surges: the spell is cast, but strains its caster harder.")
+    @Config.DefaultDouble(0.3)
+    @Config.RangeDouble(min = 0, max = 100)
+    public static double surgeWeight = 0.3;
 
-    @Config.Comment("Leap as a channelled spell: its strength, a multiple of the plain leap, and how it misfires.")
-    @Config.LangKey("uraltezauber.config.magic.leap")
-    public static final SpellTuning leap = new SpellTuning(12, 1, 0.7, 2);
-
-    @Config.Comment("Snowball as a channelled spell: nothing grows, and how it misfires.")
-    @Config.LangKey("uraltezauber.config.magic.snowball")
-    public static final SpellTuning snowball = new SpellTuning(1.6, 1, 0, 0);
-
-    @Config.Comment("Conjure Block as a channelled spell: its block's lifetime in seconds, then its reach, and how it misfires.")
-    @Config.LangKey("uraltezauber.config.magic.conjureblock")
-    public static final SpellTuning conjureBlock = new SpellTuning(12, 45, 31, 135, 10, 7, 22);
-
-    @Config.Comment("Light as a channelled spell: its seconds, then its reach, and how it misfires.")
-    @Config.LangKey("uraltezauber.config.magic.light")
-    public static final SpellTuning light = new SpellTuning(8, 30, 21, 90, 4, 2.8, 12);
-
-    @Config.Comment("Muffle as a channelled spell: its seconds, and how it misfires.")
-    @Config.LangKey("uraltezauber.config.magic.muffle")
-    public static final SpellTuning muffle = new SpellTuning(8, 30, 21, 90);
-
-    @Config.Comment("Heal as a channelled spell: the health it restores, and how it misfires.")
-    @Config.LangKey("uraltezauber.config.magic.heal")
-    public static final SpellTuning heal = new SpellTuning(8, 4, 2, 20);
-
-    @Config.Comment("Ward as a channelled spell: its seconds, then its level (whole levels: Ward I to III), and how it misfires.")
-    @Config.LangKey("uraltezauber.config.magic.ward")
-    public static final SpellTuning ward = new SpellTuning(8, 30, 21, 90, 1, 1, 3);
-
-    @Config.Comment("Evade as a channelled spell: nothing grows, and how it misfires.")
-    @Config.LangKey("uraltezauber.config.magic.evade")
-    public static final SpellTuning evade = new SpellTuning(8, 1, 0, 0);
-
-    @Config.Comment("Mind Trick as a channelled spell: its seconds, then its reach, and how it misfires.")
-    @Config.LangKey("uraltezauber.config.magic.mindtrick")
-    public static final SpellTuning mindTrick = new SpellTuning(12, 15, 10, 45, 8, 5.6, 16);
-
-    @Config.Comment("Summon Zombie as a channelled spell: its zombies' lifetime in seconds, then how many (whole zombies), and how it misfires.")
-    @Config.LangKey("uraltezauber.config.magic.summonzombie")
-    public static final SpellTuning summonZombie = new SpellTuning(12, 30, 21, 90, 1, 1, 3);
+    @Config.Comment("Share of a spell's damage, healing or burning that a backfire turns on its caster.")
+    @Config.DefaultDouble(0.3)
+    @Config.RangeDouble(min = 0, max = 10)
+    public static double backfireShare = 0.3;
 
     @Config.Comment("Telekinesis as a channelled spell: what reach and disarming cost, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.telekinesis")
@@ -277,86 +249,6 @@ public final class MagicConfig {
     @Config.Comment("Forcefield as a channelled spell: raising and keeping it, what blows cost it, and how it misfires.")
     @Config.LangKey("uraltezauber.config.magic.forcefield")
     public static final Forcefield forcefield = new Forcefield();
-
-    /**
-     * A channelled spell's numbers, a subcategory of the magic category: the mana of its weakest form, and for each of
-     * its one or two properties its value there, what it gains for each doubling of the mana, and its cap; then how it
-     * misfires. Each field's default is what the spell sets it to.
-     */
-    public static final class SpellTuning {
-
-        @Config.Comment("Mana the weakest form takes in its one tick.")
-        @Config.RangeDouble(min = 0.01, max = 100000)
-        public double weakestMana;
-
-        @Config.Comment("The first property at the weakest form.")
-        @Config.RangeDouble(min = 0, max = 100000)
-        public double mainBase;
-
-        @Config.Comment("What the first property gains for each doubling of the mana; 0 for a property that stays.")
-        @Config.RangeDouble(min = 0, max = 100000)
-        public double mainPerDoubling;
-
-        @Config.Comment("The most the first property reaches; 0 for no cap.")
-        @Config.RangeDouble(min = 0, max = 100000)
-        public double mainCap;
-
-        @Config.Comment("The second property at the weakest form, for a spell that has one.")
-        @Config.RangeDouble(min = 0, max = 100000)
-        public double secondBase;
-
-        @Config.Comment("What the second property gains for each doubling of the mana.")
-        @Config.RangeDouble(min = 0, max = 100000)
-        public double secondPerDoubling;
-
-        @Config.Comment("The most the second property reaches; 0 for no cap.")
-        @Config.RangeDouble(min = 0, max = 100000)
-        public double secondCap;
-
-        @Config.Comment("Base chance it misfires, before strain, composure and affinity.")
-        @Config.RangeDouble(min = 0, max = 1)
-        public double instability = 0.02;
-
-        @Config.Comment("Relative odds that a misfire fizzles: the mana is spent and nothing is cast.")
-        @Config.RangeDouble(min = 0, max = 100)
-        public double fizzleWeight = 0.4;
-
-        @Config.Comment("Relative odds that a misfire backfires, turning the spell on its caster.")
-        @Config.RangeDouble(min = 0, max = 100)
-        public double backfireWeight = 0.3;
-
-        @Config.Comment("Relative odds that a misfire surges: the spell is cast, but strains its caster harder.")
-        @Config.RangeDouble(min = 0, max = 100)
-        public double surgeWeight = 0.3;
-
-        @Config.Comment("Share of a damaging or healing spell's first property a backfire turns on its caster.")
-        @Config.RangeDouble(min = 0, max = 10)
-        public double backfireShare = 0.3;
-
-        SpellTuning(double weakestMana, double mainBase, double mainPerDoubling, double mainCap, double secondBase,
-            double secondPerDoubling, double secondCap) {
-            this.weakestMana = weakestMana;
-            this.mainBase = mainBase;
-            this.mainPerDoubling = mainPerDoubling;
-            this.mainCap = mainCap;
-            this.secondBase = secondBase;
-            this.secondPerDoubling = secondPerDoubling;
-            this.secondCap = secondCap;
-        }
-
-        SpellTuning(double weakestMana, double mainBase, double mainPerDoubling, double mainCap) {
-            this(weakestMana, mainBase, mainPerDoubling, mainCap, 0, 0, 0);
-        }
-
-        /** Misfires other than the shared ones. */
-        SpellTuning misfires(double instability, double fizzleWeight, double backfireWeight, double surgeWeight) {
-            this.instability = instability;
-            this.fizzleWeight = fizzleWeight;
-            this.backfireWeight = backfireWeight;
-            this.surgeWeight = surgeWeight;
-            return this;
-        }
-    }
 
     /** Telekinesis's tuning, a subcategory of the magic category: {@code MagicConfig.telekinesis}. */
     public static final class Telekinesis {

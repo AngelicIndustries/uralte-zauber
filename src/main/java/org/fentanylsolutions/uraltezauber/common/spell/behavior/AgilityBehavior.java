@@ -42,15 +42,11 @@ public final class AgilityBehavior implements SpellBehavior {
             .get(BuiltInSpellModifiers.POTENCY);
         int speedAmplifier = SpellEffectStrength.applyStandardBonus(
             context.getProfile()
-                .getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.SPEED_STRENGTH),
+                .base(BuiltInSpellProperties.SPEED_STRENGTH),
             potency);
         int jumpAmplifier = SpellEffectStrength.applyStandardBonus(
             context.getProfile()
-                .getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.JUMP_BOOST_STRENGTH),
+                .base(BuiltInSpellProperties.JUMP_BOOST_STRENGTH),
             potency);
 
         applyEffects(target, speedDuration, speedAmplifier, jumpDuration, jumpAmplifier);

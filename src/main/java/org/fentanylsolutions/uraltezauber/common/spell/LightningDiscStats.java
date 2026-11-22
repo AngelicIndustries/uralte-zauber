@@ -20,9 +20,7 @@ public final class LightningDiscStats {
         return new LightningDiscStats(
             profile.scale(BuiltInSpellProperties.RANGE, BuiltInSpellModifiers.RANGE),
             profile.scale(BuiltInSpellProperties.DAMAGE, BuiltInSpellModifiers.POTENCY),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.SEEKING_STRENGTH));
+            profile.base(BuiltInSpellProperties.SEEKING_STRENGTH));
     }
 
     private LightningDiscStats(double range, double damage, double seekingStrength) {

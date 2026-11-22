@@ -23,5 +23,19 @@
   "base_properties": {
     "horizontal_speed": 0.3,
     "vertical_speed": 0.65
+  },
+  "channel": {
+    "weakest_mana": 12,
+    "grows": {
+      "vertical_speed": {
+        "cap": 1.3
+      }
+    },
+    "backfire": {
+      "kind": "push",
+      "forward": -0.15,
+      "up": 0.325,
+      "scale_from": "vertical_speed"
+    }
   }
 }

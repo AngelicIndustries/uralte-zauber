@@ -48,9 +48,7 @@ public final class PhaseStepBehavior implements SpellBehavior {
             int side = hit.sideHit;
             int thickness = maximumThickness(
                 context.getProfile()
-                    .getDefinition()
-                    .getBaseProperties()
-                    .require(BuiltInSpellProperties.WALL_THICKNESS),
+                    .base(BuiltInSpellProperties.WALL_THICKNESS),
                 context.getProfile()
                     .getModifiers()
                     .get(BuiltInSpellModifiers.RANGE),

@@ -20,9 +20,7 @@ public final class LightningPulseStats {
         return new LightningPulseStats(
             profile.scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS),
             profile.scale(BuiltInSpellProperties.DAMAGE, BuiltInSpellModifiers.POTENCY),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.REPULSION_VELOCITY));
+            profile.base(BuiltInSpellProperties.REPULSION_VELOCITY));
     }
 
     LightningPulseStats(double effectRadius, double damage, double repulsionVelocity) {

@@ -170,17 +170,30 @@ public class MagicDrawTest {
         assertEquals(0.5, TelekinesisChannel.resolve(0, 0.5), EPSILON);
     }
 
+    /** The spells their data channels, as a game loads them. */
+    private static java.util.Map<net.minecraft.util.ResourceLocation, DataChannel> dataChannels() {
+        java.io.File none = new java.io.File("build/no-spell-overrides");
+        org.fentanylsolutions.uraltezauber.api.spell.SpellSnapshot snapshot = new org.fentanylsolutions.uraltezauber.common.spell.SpellDataLoader(
+            MagicDrawTest.class.getClassLoader(),
+            org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties.createRegistry()).load(none);
+        java.util.Map<net.minecraft.util.ResourceLocation, DataChannel> channels = new java.util.HashMap<>();
+        for (org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition definition : snapshot.values())
+            if (definition.getChannel() != null) channels.put(definition.getId(), new DataChannel(definition));
+        return channels;
+    }
+
     @Test
     public void theNoviceSpellsStartWithinANoviceWand() {
-        java.util.Map<net.minecraft.util.ResourceLocation, ChannelProfile> profiles = new java.util.HashMap<>();
-        NoviceChannels.register(profiles);
-        assertEquals(19, profiles.size());
-        for (java.util.Map.Entry<net.minecraft.util.ResourceLocation, ChannelProfile> entry : profiles.entrySet()) {
-            double weakest = entry.getValue()
-                .cost(0);
-            org.junit.Assert.assertTrue(entry.getKey() + " costs " + weakest, weakest <= 12 + EPSILON);
+        java.util.Map<net.minecraft.util.ResourceLocation, DataChannel> profiles = dataChannels();
+        int novice = 0;
+        for (DataChannel channel : profiles.values()) {
+            if (channel.definition()
+                .getTier() != org.fentanylsolutions.uraltezauber.api.spell.SpellTier.NOVICE) continue;
+            novice++;
+            assertTrue(channel + " costs " + channel.cost(0), channel.cost(0) <= 12 + EPSILON);
         }
-        ChannelProfile missile = profiles.get(org.fentanylsolutions.uraltezauber.common.spell.SpellIds.MAGIC_MISSILE),
+        assertEquals(19, novice);
+        DataChannel missile = profiles.get(org.fentanylsolutions.uraltezauber.common.spell.SpellIds.MAGIC_MISSILE),
             bolt = profiles.get(org.fentanylsolutions.uraltezauber.common.spell.SpellIds.THUNDERBOLT),
             freeze = profiles.get(org.fentanylsolutions.uraltezauber.common.spell.SpellIds.FREEZE),
             dart = profiles.get(org.fentanylsolutions.uraltezauber.common.spell.SpellIds.DART),
@@ -189,48 +202,118 @@ public class MagicDrawTest {
             ward = profiles.get(org.fentanylsolutions.uraltezauber.common.spell.SpellIds.WARD),
             light = profiles.get(org.fentanylsolutions.uraltezauber.common.spell.SpellIds.LIGHT),
             snowball = profiles.get(org.fentanylsolutions.uraltezauber.common.spell.SpellIds.SNOWBALL);
-        // Magic Missile: 3 damage over 18 blocks for 8 mana, then 2 damage and 12.6 blocks a doubling
+        // Light Bolt: 3 damage over 18 blocks for 8 mana, then 2 damage and 12.6 blocks a doubling
         assertEquals(8, missile.cost(0), EPSILON);
         assertEquals(3 + 2 * doublings(4), missile.value(0, 4), 1.0E-9);
         assertEquals(42, missile.reach(30), EPSILON);
-        // Thunderbolt's old 16 is held to a novice wand's 12; its knockback stops at 1, five times its weakest
+        // The cast sets the damage itself, which the bolt reads as its base
+        assertEquals(
+            3 + 2 * doublings(4),
+            org.fentanylsolutions.uraltezauber.api.spell.ResolvedSpellProfile
+                .resolve(missile.definition(), missile.modifiers(4))
+                .scale(
+                    org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties.DAMAGE,
+                    org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers.POTENCY),
+            1.0E-9);
+        // Thunderbolt's knockback stops at 1, five times its weakest, shown as a multiple
         assertEquals(12, bolt.cost(0), EPSILON);
         assertEquals(
-            5,
+            1,
             bolt.modifiers(30)
-                .get(org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers.KNOCKBACK),
+                .value(org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties.KNOCKBACK_STRENGTH),
             EPSILON);
+        assertEquals(5, bolt.value(1, 30), EPSILON);
         // Dart hits a point harder than Freeze for the same mana; both inflict 10 seconds at their weakest
         assertEquals(3, freeze.value(0, 0), EPSILON);
         assertEquals(4, dart.value(0, 0), EPSILON);
+        assertEquals(10, freeze.value(1, 0), EPSILON);
         assertEquals(
-            1,
+            200,
             freeze.modifiers(0)
-                .get(org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers.DURATION),
+                .value(org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties.EFFECT_DURATION),
             EPSILON);
-        // Whole steps: a tool level and a zombie for each doubling, up to diamond and three; Mine's blast stays one
-        // block
-        assertEquals(
-            false,
-            mine.property(0)
-                .grows());
-        assertEquals(0, mine.value(1, 3), EPSILON);
-        assertEquals(1, mine.value(1, 4), EPSILON);
-        assertEquals(3, mine.value(1, 30), EPSILON);
+        // Whole steps: a tool level and a zombie for each doubling, up to diamond and three
+        assertEquals(0, mine.value(0, 3), EPSILON);
+        assertEquals(1, mine.value(0, 4), EPSILON);
+        assertEquals(3, mine.value(0, 30), EPSILON);
         assertEquals(3, summon.value(1, 7), EPSILON);
-        // The merged Ward: level I at its weakest, II after a doubling, by the standard potency bonus
-        assertEquals(1, ward.value(1, 0), EPSILON);
-        assertEquals(2, ward.value(1, 4), EPSILON);
+        // The merged Ward: level I at its weakest, II after a doubling, as the status itself reads it
+        assertEquals(0, ward.value(1, 0), EPSILON);
+        assertEquals(1, ward.value(1, 4), EPSILON);
         assertEquals(
-            1,
-            org.fentanylsolutions.uraltezauber.common.spell.SpellEffectStrength.standardBonusAmplifier(
-                ward.modifiers(4)
-                    .get(org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers.POTENCY)));
+            "II",
+            ward.property(1)
+                .value(ward.value(1, 4)));
+        assertEquals(
+            Integer.valueOf(1),
+            org.fentanylsolutions.uraltezauber.api.spell.ResolvedSpellProfile
+                .resolve(ward.definition(), ward.modifiers(4))
+                .base(org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties.WARD_STRENGTH));
         // The shared law: a 30 second Light, 21 more a doubling, to 90
         assertEquals(30 + 21 * doublings(2), light.value(0, 2), 1.0E-9);
         assertEquals(90, light.value(0, 30), EPSILON);
         // Nothing to turn the dial for
         assertEquals(false, snowball.tunable());
         assertEquals(0, snowball.topNotch());
+        assertEquals(0, snowball.reach(0), EPSILON);
+    }
+
+    @Test
+    public void aSpellShowsALineForEachThingItGrows() {
+        java.util.Map<net.minecraft.util.ResourceLocation, DataChannel> profiles = dataChannels();
+        DataChannel bomb = profiles.get(org.fentanylsolutions.uraltezauber.common.spell.SpellIds.POISON_BOMB),
+            ward = profiles.get(org.fentanylsolutions.uraltezauber.common.spell.SpellIds.WARD),
+            shard = profiles.get(org.fentanylsolutions.uraltezauber.common.spell.SpellIds.ICE_SHARD);
+        // Reach, damage (direct and splash), radius, and the poison (its two durations and level)
+        java.util.List<ChannelProfile.Row> rows = bomb.rows();
+        assertEquals(4, rows.size());
+        assertEquals(
+            "range",
+            bomb.property(
+                rows.get(0)
+                    .main())
+                .key());
+        assertEquals(
+            "direct_damage",
+            bomb.property(
+                rows.get(1)
+                    .main())
+                .key());
+        assertEquals(
+            2,
+            rows.get(1)
+                .members().length);
+        assertEquals(
+            "effect_radius",
+            bomb.property(
+                rows.get(2)
+                    .main())
+                .key());
+        ChannelProfile.Row poison = rows.get(3);
+        assertEquals(
+            "direct_effect_duration",
+            bomb.property(poison.main())
+                .key());
+        assertEquals(
+            "direct_effect_strength",
+            bomb.property(poison.level())
+                .key());
+        assertEquals(3, poison.members().length);
+        // Ward's duration and level make one line; Ice Shard's frost too
+        assertEquals(
+            1,
+            ward.rows()
+                .size());
+        assertEquals(
+            "ward_strength",
+            ward.property(
+                ward.rows()
+                    .get(0)
+                    .level())
+                .key());
+        assertEquals(
+            3,
+            shard.rows()
+                .size());
     }
 }

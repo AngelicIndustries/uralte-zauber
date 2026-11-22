@@ -58,9 +58,33 @@ public final class ResolvedSpellProfile {
         return saturatingFloor(definition.getManaCost() * modifiers.get(BuiltInSpellModifiers.PROGRESSION));
     }
 
+    /**
+     * A property's value for this cast before any multiplier: what the cast sets it to, else the spell's base. A set
+     * whole-number property rounds down.
+     */
+    public <T> T base(SpellPropertyKey<T> property) {
+        Double value = modifiers.value(Objects.requireNonNull(property, "property"));
+        T baseValue = definition.getBaseProperties()
+            .require(property);
+        if (value == null) return baseValue;
+        if (property.getValueType() == Integer.class) {
+            return property.getValueType()
+                .cast(saturatingFloor(value + 1.0E-9));
+        }
+        return property.getValueType()
+            .cast(value);
+    }
+
+    private double unscaled(SpellPropertyKey<? extends Number> property) {
+        Double value = modifiers.value(property);
+        return value != null ? value
+            : definition.getBaseProperties()
+                .require(property)
+                .doubleValue();
+    }
+
     public double scale(SpellPropertyKey<Double> property, SpellModifierKey modifier) {
-        double baseValue = definition.getBaseProperties()
-            .require(Objects.requireNonNull(property, "property"));
+        double baseValue = unscaled(Objects.requireNonNull(property, "property"));
         double result = baseValue * modifiers.get(Objects.requireNonNull(modifier, "modifier"));
         if (!Double.isFinite(result) || result < 0) {
             throw new ArithmeticException(
@@ -70,8 +94,7 @@ public final class ResolvedSpellProfile {
     }
 
     public int scale(SpellPropertyKey<Integer> property, SpellModifierKey modifier, SpellRounding rounding) {
-        int baseValue = definition.getBaseProperties()
-            .require(Objects.requireNonNull(property, "property"));
+        double baseValue = unscaled(Objects.requireNonNull(property, "property"));
         double result = baseValue * modifiers.get(Objects.requireNonNull(modifier, "modifier"));
         return saturatingRound(result, Objects.requireNonNull(rounding, "rounding"));
     }

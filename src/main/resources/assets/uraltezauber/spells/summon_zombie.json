@@ -24,5 +24,19 @@
     "minion_lifetime": 600,
     "minion_count": 1,
     "summon_radius": 2
+  },
+  "channel": {
+    "weakest_mana": 12,
+    "grows": {
+      "minion_lifetime": {
+        "cap": 1800
+      },
+      "minion_count": {
+        "cap": 3
+      }
+    },
+    "backfire": {
+      "kind": "hostile_zombie"
+    }
   }
 }

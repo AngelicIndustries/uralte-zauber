@@ -20,9 +20,7 @@ public final class HomingSparkStats {
         return new HomingSparkStats(
             profile.scale(BuiltInSpellProperties.RANGE, BuiltInSpellModifiers.RANGE),
             profile.scale(BuiltInSpellProperties.DAMAGE, BuiltInSpellModifiers.POTENCY),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.SEEKING_STRENGTH));
+            profile.base(BuiltInSpellProperties.SEEKING_STRENGTH));
     }
 
     private HomingSparkStats(double range, double damage, double seekingStrength) {

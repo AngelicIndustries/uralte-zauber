@@ -8,6 +8,7 @@ import java.util.Set;
 
 import net.minecraft.util.ResourceLocation;
 
+import org.fentanylsolutions.uraltezauber.api.spell.ChannelDefinition;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellAvailability;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellCastingAction;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
@@ -38,6 +39,8 @@ public final class SpellDefinitionParser {
             "chargeup",
             "cooldown",
             "base_properties",
+            // How it is channelled from its caster's reserve; without it, it is cast from wand mana
+            "channel",
             // Mods the spell needs; the loader leaves the spell out without them
             "requires"));
 
@@ -65,6 +68,8 @@ public final class SpellDefinitionParser {
             int chargeUpTicks = requireNonNegativeInteger(root, "chargeup");
             int cooldownTicks = requireNonNegativeInteger(root, "cooldown");
             SpellProperties properties = parseProperties(requireObject(root, "base_properties"));
+            ChannelDefinition channel = root.has("channel") ? parseChannel(requireObject(root, "channel"), properties)
+                : null;
             return new SpellDefinition(
                 id,
                 behaviorId,
@@ -76,7 +81,8 @@ public final class SpellDefinitionParser {
                 manaCost,
                 chargeUpTicks,
                 cooldownTicks,
-                properties);
+                properties,
+                channel);
         } catch (RuntimeException exception) {
             throw new IllegalArgumentException(
                 "Invalid spell definition " + source + ": " + exception.getMessage(),
@@ -110,6 +116,99 @@ public final class SpellDefinitionParser {
             putDecoded(builder, propertyRegistry.require(id), entry.getValue(), entry.getKey());
         }
         return builder.build();
+    }
+
+    private static final Set<String> CHANNEL_KEYS = new HashSet<>(
+        Arrays.asList("weakest_mana", "grows", "reach", "area", "backfire", "misfires")),
+        GROWTH_KEYS = new HashSet<>(Arrays.asList("per_doubling", "cap", "status")),
+        MISFIRE_KEYS = new HashSet<>(Arrays.asList("instability", "fizzle", "backfire", "surge", "share"));
+
+    private static ChannelDefinition parseChannel(JsonObject object, SpellProperties properties) {
+        try {
+            rejectUnknownKeys(object, CHANNEL_KEYS, "channel");
+            ChannelDefinition.Builder builder = ChannelDefinition.builder(requireNumber(object, "weakest_mana"));
+            if (object.has("grows")) {
+                for (Map.Entry<String, JsonElement> entry : requireObject(object, "grows").entrySet()) {
+                    ResourceLocation id = SpellIds.parse(entry.getKey());
+                    SpellPropertyKey<?> key = properties.key(id);
+                    if (key == null)
+                        throw new IllegalArgumentException("grows " + entry.getKey() + ", not a base property");
+                    if (key.getValueType() != Double.class && key.getValueType() != Integer.class) {
+                        throw new IllegalArgumentException("grows " + entry.getKey() + ", which is not a number");
+                    }
+                    if (!entry.getValue()
+                        .isJsonObject())
+                        throw new IllegalArgumentException("grows." + entry.getKey() + " must be an object");
+                    JsonObject growth = entry.getValue()
+                        .getAsJsonObject();
+                    rejectUnknownKeys(growth, GROWTH_KEYS, "grows." + entry.getKey());
+                    builder.grow(
+                        new ChannelDefinition.Growth(
+                            id,
+                            optionalNumber(growth, "per_doubling"),
+                            optionalNumber(growth, "cap"),
+                            growth.has("status") ? requireString(growth, "status") : null));
+                }
+            }
+            if (object.has("reach")) {
+                JsonElement reach = object.get("reach");
+                if (reach.isJsonPrimitive() && reach.getAsJsonPrimitive()
+                    .isNumber()) builder.reach(reach.getAsDouble());
+                else {
+                    ResourceLocation id = SpellIds.parse(requireString(object, "reach"));
+                    if (!properties.containsId(id)) throw new IllegalArgumentException("reach names no base property");
+                    builder.reach(id);
+                }
+            }
+            if (object.has("area")) {
+                ResourceLocation id = SpellIds.parse(requireString(object, "area"));
+                if (!properties.containsId(id)) throw new IllegalArgumentException("area names no base property");
+                builder.area(id);
+            }
+            if (object.has("backfire")) builder.backfire(parseBackfire(requireObject(object, "backfire")));
+            if (object.has("misfires")) {
+                JsonObject misfires = requireObject(object, "misfires");
+                rejectUnknownKeys(misfires, MISFIRE_KEYS, "channel.misfires");
+                builder.misfires(
+                    optionalNumber(misfires, "instability"),
+                    optionalNumber(misfires, "fizzle"),
+                    optionalNumber(misfires, "backfire"),
+                    optionalNumber(misfires, "surge"),
+                    optionalNumber(misfires, "share"));
+            }
+            return builder.build();
+        } catch (RuntimeException exception) {
+            throw new IllegalArgumentException("Invalid channel: " + exception.getMessage(), exception);
+        }
+    }
+
+    private static ChannelDefinition.Backfire parseBackfire(JsonObject object) {
+        String kind = requireString(object, "kind");
+        Map<String, Object> parameters = new java.util.LinkedHashMap<>();
+        for (Map.Entry<String, JsonElement> entry : object.entrySet()) {
+            if ("kind".equals(entry.getKey())) continue;
+            JsonElement value = entry.getValue();
+            if (!value.isJsonPrimitive())
+                throw new IllegalArgumentException("backfire." + entry.getKey() + " must be a number or a string");
+            parameters.put(
+                entry.getKey(),
+                value.getAsJsonPrimitive()
+                    .isNumber() ? (Object) value.getAsDouble() : value.getAsString());
+        }
+        return new ChannelDefinition.Backfire(kind, parameters);
+    }
+
+    private static double requireNumber(JsonObject object, String key) {
+        JsonElement value = require(object, key);
+        if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive()
+            .isNumber()) {
+            throw new IllegalArgumentException(key + " must be a number");
+        }
+        return value.getAsDouble();
+    }
+
+    private static Double optionalNumber(JsonObject object, String key) {
+        return object.has(key) ? requireNumber(object, key) : null;
     }
 
     private static <T> void putDecoded(SpellProperties.Builder builder, SpellPropertyKey<T> key, JsonElement element,

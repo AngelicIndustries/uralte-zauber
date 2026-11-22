@@ -52,9 +52,7 @@ public final class AdvancedBeamBehavior extends ContinuousRaySpellBehavior {
         float damage = (float) context.getProfile()
             .scale(BuiltInSpellProperties.DAMAGE, BuiltInSpellModifiers.POTENCY);
         if (!guardian && target.isEntityUndead()) damage *= context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.UNDEAD_DAMAGE_MULTIPLIER);
+            .base(BuiltInSpellProperties.UNDEAD_DAMAGE_MULTIPLIER);
         SpellDamage.attackDirectWithoutKnockback(
             guardian ? SpellIds.GUARDIAN_BEAM : SpellIds.RAY_OF_PURIFICATION,
             context.getOwner(),
@@ -68,9 +66,7 @@ public final class AdvancedBeamBehavior extends ContinuousRaySpellBehavior {
                     target.getAir() - Math.min(
                         320,
                         context.getProfile()
-                            .getDefinition()
-                            .getBaseProperties()
-                            .require(BuiltInSpellProperties.AIR_DEPLETION))));
+                            .base(BuiltInSpellProperties.AIR_DEPLETION))));
         } else if (target.isEntityAlive()) {
             int duration = context.getProfile()
                 .scale(BuiltInSpellProperties.EFFECT_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);

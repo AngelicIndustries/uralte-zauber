@@ -92,9 +92,7 @@ public final class TransportationBehavior implements SpellBehavior {
             data.markTransportationDestinationUsed(destination);
         }
         int countdown = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.TELEPORT_COUNTDOWN);
+            .base(BuiltInSpellProperties.TELEPORT_COUNTDOWN);
         data.startTransportationCountdown(countdown);
         player.addPotionEffect(new PotionEffect(Potion.confusion.id, NAUSEA_DURATION, 0));
         context.getWorld()

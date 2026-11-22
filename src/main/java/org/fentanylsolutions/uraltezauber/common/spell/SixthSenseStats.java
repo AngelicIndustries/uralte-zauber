@@ -21,9 +21,7 @@ public final class SixthSenseStats {
         Objects.requireNonNull(profile, "profile");
         int duration = profile
             .scale(BuiltInSpellProperties.EFFECT_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
-        double baseRadius = profile.getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.EFFECT_RADIUS);
+        double baseRadius = profile.base(BuiltInSpellProperties.EFFECT_RADIUS);
         double rangeMultiplier = profile.getModifiers()
             .get(BuiltInSpellModifiers.RANGE);
         int amplifier = amplifierForMultiplier(rangeMultiplier, GameplayConfig.rangeIncreasePerLevel);

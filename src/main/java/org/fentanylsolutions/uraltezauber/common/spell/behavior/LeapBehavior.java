@@ -32,9 +32,7 @@ public final class LeapBehavior implements SpellBehavior {
         }
 
         double horizontalSpeed = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.HORIZONTAL_SPEED);
+            .base(BuiltInSpellProperties.HORIZONTAL_SPEED);
         double verticalSpeed = context.getProfile()
             .scale(BuiltInSpellProperties.VERTICAL_SPEED, BuiltInSpellModifiers.POTENCY);
         if (horizontalSpeed > Float.MAX_VALUE || verticalSpeed > Float.MAX_VALUE) {

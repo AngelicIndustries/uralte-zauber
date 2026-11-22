@@ -25,5 +25,23 @@
     "damage": 6,
     "effect_duration": 100,
     "effect_strength": 2
+  },
+  "channel": {
+    "weakest_mana": 12,
+    "grows": {
+      "damage": {
+        "cap": 20
+      },
+      "effect_duration": {
+        "cap": 200,
+        "status": "moveSlowdown"
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "moveSlowdown",
+      "seconds_from": "effect_duration",
+      "amplifier": 2
+    }
   }
 }

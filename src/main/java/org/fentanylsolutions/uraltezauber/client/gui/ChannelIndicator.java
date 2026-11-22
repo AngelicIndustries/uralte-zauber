@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.TextureMap;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
@@ -62,11 +63,10 @@ public final class ChannelIndicator {
         "zombies",
         "level");
     /**
-     * The rows of stats below the crosshair: how far down they start, the gaps between a row's number, icon and bar,
-     * and
-     * the size of each.
+     * The stats below the crosshair: how far down they start, the size of an icon, the gaps between lines and between
+     * a number and its icon, and how many share a line, how far apart.
      */
-    private static final int ROWS_Y = 30, ICON = 16, ROW_GAP = 3, NUMBER_GAP = 3;
+    private static final int ROWS_Y = 30, ICON = 16, ROW_GAP = 3, NUMBER_GAP = 3, COLUMNS = 2, COLUMN_GAP = 12;
 
     public static void init() {
         MinecraftForge.EVENT_BUS.register(INSTANCE);
@@ -178,38 +178,108 @@ public final class ChannelIndicator {
     }
 
     /**
-     * Below the arc, a row for each property that grows: its value at the shown notch, then its icon. The rows are
-     * centred under the crosshair as one block, their icons in a column.
+     * Below the arc, an entry for each thing the spell grows: its value at the shown notch, then its icons. Two
+     * entries to a line, each line centred under the crosshair, a lone last entry too.
      */
     private static void drawRows(Minecraft minecraft, double cx, double cy, ChannelPreview preview, float alpha) {
         ChannelProfile profile = preview.profile;
         FontRenderer font = minecraft.fontRenderer;
-        String[] values = new String[profile.propertyCount()];
-        int numbers = 0;
-        for (int i = 0; i < profile.propertyCount(); i++) {
-            ChannelProfile.Property property = profile.property(i);
-            double value = profile.value(i, preview.notch);
-            // A pickaxe shows its tool level itself
-            if (!property.grows() || property.item(value) != null) continue;
-            values[i] = property.brief(value);
-            numbers = Math.max(numbers, font.getStringWidth(values[i]));
+        EntityPlayer player = minecraft.thePlayer;
+        List<ChannelProfile.Row> rows = profile.rows();
+        String[] values = new String[rows.size()];
+        int[] widths = new int[rows.size()], icons = new int[rows.size()];
+        for (int r = 0; r < rows.size(); r++) {
+            ChannelProfile.Row row = rows.get(r);
+            values[r] = rowValue(profile, row, preview.notch);
+            icons[r] = (int) Math
+                .ceil(rowIconsWidth(profile, row, profile.value(row.main(), preview.notch), ICON, player));
+            widths[r] = (values[r] == null ? 0 : font.getStringWidth(values[r]) + NUMBER_GAP) + icons[r];
         }
-        int numberColumn = numbers > 0 ? numbers + NUMBER_GAP : 0;
-        int iconX = (int) Math.round(cx - (numberColumn + ICON) / 2.0) + numberColumn,
-            y = (int) Math.round(cy + ROWS_Y);
         int colour = Math.max(4, Math.round(alpha * 255)) << 24 | 0xFFFFFF;
-        for (int i = 0; i < profile.propertyCount(); i++) {
-            ChannelProfile.Property property = profile.property(i);
-            if (!property.grows()) continue;
-            if (values[i] != null) font.drawStringWithShadow(
-                values[i],
-                iconX - NUMBER_GAP - font.getStringWidth(values[i]),
-                y + (ICON - font.FONT_HEIGHT) / 2 + 1,
-                colour);
-            GL11.glEnable(GL11.GL_BLEND);
-            drawIcon(minecraft, property, profile.value(i, preview.notch), iconX, y, alpha);
+        int y = (int) Math.round(cy + ROWS_Y);
+        for (int first = 0; first < rows.size(); first += COLUMNS) {
+            int last = Math.min(rows.size(), first + COLUMNS), width = 0;
+            for (int r = first; r < last; r++) width += widths[r] + (r > first ? COLUMN_GAP : 0);
+            int x = (int) Math.round(cx - width / 2.0);
+            for (int r = first; r < last; r++) {
+                ChannelProfile.Row row = rows.get(r);
+                if (values[r] != null) {
+                    font.drawStringWithShadow(values[r], x, y + (ICON - font.FONT_HEIGHT) / 2 + 1, colour);
+                    x += font.getStringWidth(values[r]) + NUMBER_GAP;
+                }
+                GL11.glEnable(GL11.GL_BLEND);
+                drawRowIcons(
+                    minecraft,
+                    profile,
+                    row,
+                    profile.value(row.main(), preview.notch),
+                    x,
+                    y,
+                    ICON,
+                    alpha,
+                    WHITE,
+                    player);
+                x += icons[r] + COLUMN_GAP;
+            }
             y += ICON + ROW_GAP;
         }
+        GL11.glColor4f(1, 1, 1, 1);
+    }
+
+    /** A line's value at a notch, its level after it, as "6s II"; null where its item shows the value. */
+    private static String rowValue(ChannelProfile profile, ChannelProfile.Row row, int notch) {
+        ChannelProfile.Property main = profile.property(row.main());
+        if (main.itemShowsValue()) return null;
+        String value = main.brief(profile.value(row.main(), notch));
+        if (row.level() < 0) return value;
+        return value + " "
+            + profile.property(row.level())
+                .brief(profile.value(row.level(), notch));
+    }
+
+    /** Gap between two icons of a line, in icons sixteen across. */
+    private static final int ICON_GAP = 1;
+    /** The most statuses a line shows that a spell would touch. */
+    private static final int MOST_TOUCHED = 6;
+
+    /**
+     * How wide a line's icons are, each {@code size} across: the statuses its main property would touch on the player,
+     * or its one icon.
+     */
+    static double rowIconsWidth(ChannelProfile profile, ChannelProfile.Row row, double value, double size,
+        EntityPlayer player) {
+        ChannelProfile.Property main = profile.property(row.main());
+        List<PotionEffect> touched = main.touched(player, value);
+        int count = touched == null || touched.isEmpty() ? 1 : Math.min(MOST_TOUCHED, touched.size());
+        return (count * ICON + (count - 1) * ICON_GAP) * size / ICON;
+    }
+
+    /**
+     * A line's icons from ({@code x}, {@code y}), each {@code size} across: the statuses its main property would touch
+     * on the player, those this value reaches bright and the rest faint; else the status it is about; else its own
+     * icon.
+     */
+    static void drawRowIcons(Minecraft minecraft, ChannelProfile profile, ChannelProfile.Row row, double value,
+        double x, double y, double size, float alpha, float[] tint, EntityPlayer player) {
+        ChannelProfile.Property main = profile.property(row.main());
+        GL11.glPushMatrix();
+        GL11.glTranslated(x, y, 0);
+        GL11.glScaled(size / ICON, size / ICON, 1);
+        int at = 0;
+        List<PotionEffect> touched = main.touched(player, value);
+        if (touched != null && !touched.isEmpty()) {
+            int reached = (int) Math.floor(value + 1.0E-9);
+            for (int i = 0; i < Math.min(MOST_TOUCHED, touched.size()); i++) {
+                Potion potion = Potion.potionTypes[touched.get(i)
+                    .getPotionID()];
+                if (potion != null) drawStatus(minecraft, potion, at, 0, i < reached ? alpha : alpha * 0.35F);
+                at += ICON + ICON_GAP;
+            }
+        } else if (row.status() != null) {
+            // A status is its own symbol, however long it lasts and whatever its level
+            drawStatus(minecraft, row.status(), 0, 0, alpha);
+        } else drawIcon(minecraft, main, value, 0, 0, alpha, tint);
+        GL11.glPopMatrix();
         GL11.glColor4f(1, 1, 1, 1);
     }
 
@@ -248,18 +318,11 @@ public final class ChannelIndicator {
                 .bindTexture(TextureMap.locationItemsTexture);
             quad(x, y, ICON, ICON, icon.getMinU(), icon.getMinV(), icon.getMaxU(), icon.getMaxV());
         } else if (status != null) {
-            // A status's symbol marks its level, drawn 18 across as in the inventory
-            if (status.hasStatusIcon()) {
-                int index = status.getStatusIconIndex();
-                minecraft.getTextureManager()
-                    .bindTexture(INVENTORY);
-                double u = index % 8 * 18 / 256.0, v = (198 + index / 8 * 18) / 256.0;
-                quad(x - 1, y - 1, 18, 18, u, v, u + 18 / 256.0, v + 18 / 256.0);
-            }
-            status.renderInventoryEffect(x - 7, y - 8, new PotionEffect(status.id, 0), minecraft);
+            // A status's symbol marks its level
+            drawStatus(minecraft, status, x, y, alpha);
         } else {
-            // How long a status lasts is a duration like any other: the hourglass
-            int index = ICON_KEYS.indexOf("blindness".equals(property.key()) ? "duration" : property.key());
+            // Its icon from the sheet; durations of all kinds share the hourglass
+            int index = ICON_KEYS.indexOf(property.icon());
             if (index < 0) return;
             minecraft.getTextureManager()
                 .bindTexture(STAT_ICONS);
@@ -268,6 +331,19 @@ public final class ChannelIndicator {
             double u = index % 8 / 8.0, v = index / 8 / 2.0;
             quad(x, y, ICON, ICON, u, v, u + 1 / 8.0, v + 1 / 2.0);
         }
+    }
+
+    /** A status's symbol, drawn 18 across as in the inventory, over the 16 of an icon. */
+    private static void drawStatus(Minecraft minecraft, Potion status, int x, int y, float alpha) {
+        GL11.glColor4f(1, 1, 1, alpha);
+        if (status.hasStatusIcon()) {
+            int index = status.getStatusIconIndex();
+            minecraft.getTextureManager()
+                .bindTexture(INVENTORY);
+            double u = index % 8 * 18 / 256.0, v = (198 + index / 8 * 18) / 256.0;
+            quad(x - 1, y - 1, 18, 18, u, v, u + 18 / 256.0, v + 18 / 256.0);
+        }
+        status.renderInventoryEffect(x - 7, y - 8, new PotionEffect(status.id, 0), minecraft);
     }
 
     /** The bound texture filtered smoothly: the icons are drawn finer than their pixels, as vector art. */

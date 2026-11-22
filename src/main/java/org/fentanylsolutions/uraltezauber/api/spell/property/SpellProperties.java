@@ -27,6 +27,17 @@ public final class SpellProperties {
         return values.containsKey(key);
     }
 
+    /** The key of the property with this ID, or {@code null} when the spell has none. */
+    public SpellPropertyKey<?> key(net.minecraft.util.ResourceLocation id) {
+        for (SpellPropertyKey<?> key : values.keySet()) if (key.getId()
+            .equals(id)) return key;
+        return null;
+    }
+
+    public boolean containsId(net.minecraft.util.ResourceLocation id) {
+        return key(id) != null;
+    }
+
     public <T> T require(SpellPropertyKey<T> key) {
         T value = get(key);
         if (value == null) {

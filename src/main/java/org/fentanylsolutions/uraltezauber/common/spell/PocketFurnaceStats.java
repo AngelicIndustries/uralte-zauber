@@ -28,9 +28,7 @@ public final class PocketFurnaceStats {
             profile.scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS),
             profile.scale(BuiltInSpellProperties.ITEMS_SMELTED, BuiltInSpellModifiers.POTENCY, SpellRounding.FLOOR),
             profile.scale(BuiltInSpellProperties.DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.COOK_TIME));
+            profile.base(BuiltInSpellProperties.COOK_TIME));
     }
 
     PocketFurnaceStats(double range, double effectRadius, int capacity, int lifetime, int cookTime) {

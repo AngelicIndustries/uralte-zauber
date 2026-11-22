@@ -15,7 +15,7 @@
     "looting": true
   },
   "tier": "apprentice",
-  "element": "earth",
+  "element": "magic",
   "type": "buff",
   "cost": 20,
   "chargeup": 0,
@@ -23,5 +23,18 @@
   "base_properties": {
     "effect_duration": 900,
     "effect_strength": 0
+  },
+  "channel": {
+    "weakest_mana": 30,
+    "grows": {
+      "effect_duration": {
+        "status": "nightVision"
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "blindness",
+      "seconds": 5
+    }
   }
 }

@@ -36,9 +36,7 @@ public final class FireballBehavior implements SpellBehavior {
         double range = context.getProfile()
             .scale(BuiltInSpellProperties.RANGE, BuiltInSpellModifiers.RANGE);
         int burnDuration = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.BURN_DURATION);
+            .base(BuiltInSpellProperties.BURN_DURATION);
         if (damage > Float.MAX_VALUE || range <= 0 || range > MAX_RANGE || !Double.isFinite(range)) {
             return false;
         }

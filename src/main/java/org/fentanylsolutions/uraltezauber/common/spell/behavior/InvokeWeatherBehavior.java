@@ -40,9 +40,7 @@ public final class InvokeWeatherBehavior implements SpellBehavior {
             return false;
         }
         double thunderstormChance = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.THUNDERSTORM_CHANCE);
+            .base(BuiltInSpellProperties.THUNDERSTORM_CHANCE);
         if (!Double.isFinite(thunderstormChance) || thunderstormChance < 0 || thunderstormChance > 1) {
             return false;
         }

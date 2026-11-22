@@ -15,7 +15,7 @@
     "looting": true
   },
   "tier": "apprentice",
-  "element": "sorcery",
+  "element": "magic",
   "type": "projectile",
   "cost": 15,
   "chargeup": 0,
@@ -23,5 +23,15 @@
   "base_properties": {
     "range": 20,
     "damage": 7
+  },
+  "channel": {
+    "weakest_mana": 24,
+    "grows": {
+      "range": {},
+      "damage": {}
+    },
+    "backfire": {
+      "kind": "hurt"
+    }
   }
 }

@@ -22,9 +22,7 @@ public final class FireSigilStats {
             profile.scale(BuiltInSpellProperties.RANGE, BuiltInSpellModifiers.RANGE),
             profile.scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS),
             profile.scale(BuiltInSpellProperties.DAMAGE, BuiltInSpellModifiers.POTENCY),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.BURN_DURATION));
+            profile.base(BuiltInSpellProperties.BURN_DURATION));
     }
 
     private FireSigilStats(double range, double effectRadius, double damage, int burnDuration) {

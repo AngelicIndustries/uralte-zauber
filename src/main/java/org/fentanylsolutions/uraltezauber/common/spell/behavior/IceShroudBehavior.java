@@ -38,9 +38,7 @@ public final class IceShroudBehavior implements SpellBehavior {
             .scale(BuiltInSpellProperties.ICE_SHROUD_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
         int amplifier = SpellEffectStrength.applyStandardBonus(
             context.getProfile()
-                .getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.ICE_SHROUD_STRENGTH),
+                .base(BuiltInSpellProperties.ICE_SHROUD_STRENGTH),
             context.getProfile()
                 .getModifiers()
                 .get(BuiltInSpellModifiers.POTENCY));

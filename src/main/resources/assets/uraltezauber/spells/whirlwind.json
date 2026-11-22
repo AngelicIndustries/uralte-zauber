@@ -23,5 +23,17 @@
   "base_properties": {
     "range": 10,
     "repulsion_velocity": 1.5
+  },
+  "channel": {
+    "weakest_mana": 16,
+    "grows": {
+      "range": {},
+      "repulsion_velocity": {}
+    },
+    "backfire": {
+      "kind": "push",
+      "forward": -1.5,
+      "up": 0.3
+    }
   }
 }

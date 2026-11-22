@@ -24,5 +24,20 @@
     "effect_radius": 8,
     "effect_duration": 600,
     "effect_strength": 0
+  },
+  "channel": {
+    "weakest_mana": 30,
+    "grows": {
+      "effect_radius": {},
+      "effect_duration": {
+        "status": "fear"
+      }
+    },
+    "area": "effect_radius",
+    "backfire": {
+      "kind": "status",
+      "potion": "weakness",
+      "seconds": 10
+    }
   }
 }

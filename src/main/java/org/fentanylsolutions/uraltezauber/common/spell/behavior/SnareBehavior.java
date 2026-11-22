@@ -60,9 +60,7 @@ public final class SnareBehavior extends RaySpellBehavior {
             context.getProfile()
                 .scale(BuiltInSpellProperties.EFFECT_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR),
             context.getProfile()
-                .getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.EFFECT_STRENGTH));
+                .base(BuiltInSpellProperties.EFFECT_STRENGTH));
         context.getWorld()
             .markBlockForUpdate(x, y, z);
         return true;

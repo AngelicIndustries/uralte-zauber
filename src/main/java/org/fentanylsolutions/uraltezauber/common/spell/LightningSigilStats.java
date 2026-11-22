@@ -26,12 +26,8 @@ public final class LightningSigilStats {
             profile.scale(BuiltInSpellProperties.RANGE, BuiltInSpellModifiers.RANGE),
             profile.scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS),
             profile.scale(BuiltInSpellProperties.DIRECT_DAMAGE, BuiltInSpellModifiers.POTENCY),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.SECONDARY_RANGE),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.SECONDARY_MAX_TARGETS),
+            profile.base(BuiltInSpellProperties.SECONDARY_RANGE),
+            profile.base(BuiltInSpellProperties.SECONDARY_MAX_TARGETS),
             profile.scale(BuiltInSpellProperties.SPLASH_DAMAGE, BuiltInSpellModifiers.POTENCY));
     }
 

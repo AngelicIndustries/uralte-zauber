@@ -29,13 +29,9 @@ public final class BanishBehavior extends RaySpellBehavior {
         }
 
         double minimumDistance = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.MINIMUM_TELEPORT_DISTANCE);
+            .base(BuiltInSpellProperties.MINIMUM_TELEPORT_DISTANCE);
         double maximumDistance = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.MAXIMUM_TELEPORT_DISTANCE);
+            .base(BuiltInSpellProperties.MAXIMUM_TELEPORT_DISTANCE);
         double multiplier = context.getProfile()
             .getModifiers()
             .get(BuiltInSpellModifiers.BLAST_RADIUS);

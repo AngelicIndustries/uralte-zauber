@@ -26,5 +26,20 @@
     "effect_radius": 5,
     "secondary_max_targets": 4,
     "splash_damage": 5
+  },
+  "channel": {
+    "weakest_mana": 24,
+    "grows": {
+      "range": {},
+      "direct_damage": {},
+      "effect_radius": {
+        "cap": 10
+      },
+      "secondary_max_targets": {},
+      "splash_damage": {}
+    },
+    "backfire": {
+      "kind": "hurt"
+    }
   }
 }

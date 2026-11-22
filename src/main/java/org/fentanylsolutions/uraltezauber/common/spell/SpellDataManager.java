@@ -46,6 +46,11 @@ public final class SpellDataManager {
         return snapshot;
     }
 
+    /** Whether spell data has been loaded, as it is in a running game. */
+    public static boolean loaded() {
+        return current != null;
+    }
+
     public static SpellPropertyRegistry properties() {
         return PROPERTY_REGISTRY;
     }

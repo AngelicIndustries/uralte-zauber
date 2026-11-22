@@ -22,6 +22,7 @@ public final class SpellDefinition {
     private final int chargeUpTicks;
     private final int cooldownTicks;
     private final SpellProperties baseProperties;
+    private final ChannelDefinition channel;
 
     public SpellDefinition(ResourceLocation id, ResourceLocation behaviorId,
         Map<SpellAvailability, Boolean> availability, SpellTier tier, SpellElement element, SpellType type,
@@ -43,6 +44,25 @@ public final class SpellDefinition {
     public SpellDefinition(ResourceLocation id, ResourceLocation behaviorId, SpellCastingAction castingAction,
         Map<SpellAvailability, Boolean> availability, SpellTier tier, SpellElement element, SpellType type,
         int manaCost, int chargeUpTicks, int cooldownTicks, SpellProperties baseProperties) {
+        this(
+            id,
+            behaviorId,
+            castingAction,
+            availability,
+            tier,
+            element,
+            type,
+            manaCost,
+            chargeUpTicks,
+            cooldownTicks,
+            baseProperties,
+            null);
+    }
+
+    /** A spell channelled from its caster's reserve as {@code channel} says, or cast from wand mana without one. */
+    public SpellDefinition(ResourceLocation id, ResourceLocation behaviorId, SpellCastingAction castingAction,
+        Map<SpellAvailability, Boolean> availability, SpellTier tier, SpellElement element, SpellType type,
+        int manaCost, int chargeUpTicks, int cooldownTicks, SpellProperties baseProperties, ChannelDefinition channel) {
         this.id = Objects.requireNonNull(id, "id");
         this.behaviorId = Objects.requireNonNull(behaviorId, "behaviorId");
         this.castingAction = Objects.requireNonNull(castingAction, "castingAction");
@@ -54,6 +74,12 @@ public final class SpellDefinition {
         this.chargeUpTicks = requireNonNegative(chargeUpTicks, "chargeUpTicks");
         this.cooldownTicks = requireNonNegative(cooldownTicks, "cooldownTicks");
         this.baseProperties = Objects.requireNonNull(baseProperties, "baseProperties");
+        this.channel = channel;
+        if (channel != null) for (ChannelDefinition.Growth growth : channel.getGrows()) {
+            if (!baseProperties.containsId(growth.getProperty())) {
+                throw new IllegalArgumentException("channel grows " + growth.getProperty() + ", not a base property");
+            }
+        }
     }
 
     public ResourceLocation getId() {
@@ -102,6 +128,11 @@ public final class SpellDefinition {
 
     public SpellProperties getBaseProperties() {
         return baseProperties;
+    }
+
+    /** How the spell is channelled from its caster's reserve, or {@code null} when it is cast from wand mana. */
+    public ChannelDefinition getChannel() {
+        return channel;
     }
 
     private static Map<SpellAvailability, Boolean> immutableAvailability(Map<SpellAvailability, Boolean> availability) {

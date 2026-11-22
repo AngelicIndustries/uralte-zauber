@@ -23,5 +23,22 @@
   "base_properties": {
     "ward_duration": 600,
     "ward_strength": 0
+  },
+  "channel": {
+    "weakest_mana": 8,
+    "grows": {
+      "ward_duration": {
+        "cap": 1800,
+        "status": "ward"
+      },
+      "ward_strength": {
+        "status": "ward"
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "weakness",
+      "seconds": 10
+    }
   }
 }

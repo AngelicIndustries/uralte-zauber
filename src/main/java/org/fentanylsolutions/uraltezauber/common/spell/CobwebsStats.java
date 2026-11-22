@@ -18,9 +18,7 @@ public final class CobwebsStats {
 
     public static CobwebsStats resolve(ResolvedSpellProfile profile) {
         Objects.requireNonNull(profile, "profile");
-        double baseRadius = profile.getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.EFFECT_RADIUS);
+        double baseRadius = profile.base(BuiltInSpellProperties.EFFECT_RADIUS);
         double blastMultiplier = profile.getModifiers()
             .get(BuiltInSpellModifiers.BLAST_RADIUS);
         return new CobwebsStats(

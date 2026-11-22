@@ -23,12 +23,8 @@ public final class GreaterFireballStats {
         return new GreaterFireballStats(
             profile.scale(BuiltInSpellProperties.RANGE, BuiltInSpellModifiers.RANGE),
             profile.scale(BuiltInSpellProperties.DAMAGE, BuiltInSpellModifiers.POTENCY),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.BURN_DURATION),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.EXPLOSION_POWER),
+            profile.base(BuiltInSpellProperties.BURN_DURATION),
+            profile.base(BuiltInSpellProperties.EXPLOSION_POWER),
             profile.getModifiers()
                 .get(BuiltInSpellModifiers.BLAST_RADIUS));
     }

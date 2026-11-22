@@ -32,13 +32,11 @@ public final class IceballBehavior implements SpellBehavior {
             || damage > Float.MAX_VALUE) return false;
         EntityIceball ball = context.hasCaster() ? new EntityIceball(context.getWorld(), context.requireCaster())
             : new EntityIceball(context.getWorld(), context.getOwner(), context.getX(), context.getY(), context.getZ());
-        var properties = context.getProfile()
-            .getDefinition()
-            .getBaseProperties();
+        var profile = context.getProfile();
         ball.configure(
             (float) damage,
-            properties.require(BuiltInSpellProperties.EFFECT_DURATION),
-            properties.require(BuiltInSpellProperties.EFFECT_STRENGTH),
+            profile.base(BuiltInSpellProperties.EFFECT_DURATION),
+            profile.base(BuiltInSpellProperties.EFFECT_STRENGTH),
             context.getDirection(),
             range);
         if (!context.getWorld()

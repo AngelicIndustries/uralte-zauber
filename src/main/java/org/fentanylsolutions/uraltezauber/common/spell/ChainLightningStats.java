@@ -29,18 +29,10 @@ public final class ChainLightningStats {
             profile.scale(BuiltInSpellProperties.SECONDARY_DAMAGE, BuiltInSpellModifiers.POTENCY),
             profile.scale(BuiltInSpellProperties.TERTIARY_DAMAGE, BuiltInSpellModifiers.POTENCY),
             profile.scale(BuiltInSpellProperties.RANGE, BuiltInSpellModifiers.RANGE),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.SECONDARY_RANGE),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.TERTIARY_RANGE),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.SECONDARY_MAX_TARGETS),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.TERTIARY_MAX_TARGETS));
+            profile.base(BuiltInSpellProperties.SECONDARY_RANGE),
+            profile.base(BuiltInSpellProperties.TERTIARY_RANGE),
+            profile.base(BuiltInSpellProperties.SECONDARY_MAX_TARGETS),
+            profile.base(BuiltInSpellProperties.TERTIARY_MAX_TARGETS));
     }
 
     ChainLightningStats(double primaryDamage, double secondaryDamage, double tertiaryDamage, double range,

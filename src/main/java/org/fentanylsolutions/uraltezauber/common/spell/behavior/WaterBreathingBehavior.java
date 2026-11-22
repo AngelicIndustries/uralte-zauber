@@ -37,9 +37,7 @@ public final class WaterBreathingBehavior implements SpellBehavior {
             .scale(BuiltInSpellProperties.EFFECT_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
         int amplifier = SpellEffectStrength.applyStandardBonus(
             context.getProfile()
-                .getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.EFFECT_STRENGTH),
+                .base(BuiltInSpellProperties.EFFECT_STRENGTH),
             context.getProfile()
                 .getModifiers()
                 .get(BuiltInSpellModifiers.POTENCY));

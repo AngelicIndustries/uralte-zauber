@@ -41,13 +41,9 @@ public final class IceLanceBehavior implements SpellBehavior {
         int duration = context.getProfile()
             .scale(BuiltInSpellProperties.EFFECT_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
         int strength = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.EFFECT_STRENGTH);
+            .base(BuiltInSpellProperties.EFFECT_STRENGTH);
         double knockback = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.KNOCKBACK_STRENGTH);
+            .base(BuiltInSpellProperties.KNOCKBACK_STRENGTH);
         if (range <= 0 || range > MAX_RANGE
             || !Double.isFinite(range)
             || !Double.isFinite(damage)

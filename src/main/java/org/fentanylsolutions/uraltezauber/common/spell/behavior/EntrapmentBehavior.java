@@ -44,9 +44,7 @@ public final class EntrapmentBehavior extends RaySpellBehavior {
             return false;
         }
         int damageInterval = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.DAMAGE_INTERVAL);
+            .base(BuiltInSpellProperties.DAMAGE_INTERVAL);
         float damageMultiplier = (float) context.getProfile()
             .getModifiers()
             .get(BuiltInSpellModifiers.POTENCY);

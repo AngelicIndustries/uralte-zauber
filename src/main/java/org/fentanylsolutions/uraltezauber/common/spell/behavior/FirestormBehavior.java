@@ -42,9 +42,7 @@ public final class FirestormBehavior implements SpellBehavior {
         double z = context.hasCaster() ? context.requireCaster().posZ : context.getZ();
         // The original deliberately does not scale burn duration with duration/potency upgrades.
         int burn = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.BURN_DURATION);
+            .base(BuiltInSpellProperties.BURN_DURATION);
         for (Object object : world.getEntitiesWithinAABB(
             EntityLivingBase.class,
             AxisAlignedBB.getBoundingBox(x - radius, y - radius, z - radius, x + radius, y + radius, z + radius))) {

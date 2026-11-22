@@ -5,6 +5,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
+import net.minecraft.util.ResourceLocation;
+
+import org.fentanylsolutions.uraltezauber.api.spell.property.SpellPropertyKey;
+
 /**
  * Immutable collection of multiplicative spell modifiers.
  *
@@ -13,15 +17,23 @@ import java.util.Objects;
  * are composed by multiplication, which prevents equipment, effects, commands,
  * and add-ons from silently replacing one another.
  * </p>
+ *
+ * <p>
+ * It may also set numeric properties outright for one cast, as a channelled
+ * spell sets what its mana grows. A set value stands in for the property's
+ * base, and the multipliers still apply to it.
+ * </p>
  */
 public final class SpellModifiers {
 
-    private static final SpellModifiers EMPTY = new SpellModifiers(Collections.emptyMap());
+    private static final SpellModifiers EMPTY = new SpellModifiers(Collections.emptyMap(), Collections.emptyMap());
 
     private final Map<SpellModifierKey, Double> multipliers;
+    private final Map<ResourceLocation, Double> values;
 
-    private SpellModifiers(Map<SpellModifierKey, Double> multipliers) {
+    private SpellModifiers(Map<SpellModifierKey, Double> multipliers, Map<ResourceLocation, Double> values) {
         this.multipliers = Collections.unmodifiableMap(new LinkedHashMap<>(multipliers));
+        this.values = Collections.unmodifiableMap(new LinkedHashMap<>(values));
     }
 
     public static SpellModifiers empty() {
@@ -35,6 +47,18 @@ public final class SpellModifiers {
     public double get(SpellModifierKey key) {
         Double multiplier = multipliers.get(Objects.requireNonNull(key, "key"));
         return multiplier == null ? 1 : multiplier;
+    }
+
+    /** The value this cast sets the property to in place of its base, or {@code null} to keep the base. */
+    public Double value(SpellPropertyKey<?> property) {
+        return values.get(
+            Objects.requireNonNull(property, "property")
+                .getId());
+    }
+
+    /** The properties this cast sets, by ID. */
+    public Map<ResourceLocation, Double> values() {
+        return values;
     }
 
     /**
@@ -52,18 +76,21 @@ public final class SpellModifiers {
         return requireFiniteNonNegative(result, "amplified modifier");
     }
 
+    /** Both sets of multipliers multiplied together; where both set a property, {@code other}'s value stands. */
     public SpellModifiers combine(SpellModifiers other) {
         Objects.requireNonNull(other, "other");
-        if (multipliers.isEmpty()) {
+        if (multipliers.isEmpty() && values.isEmpty()) {
             return other;
         }
-        if (other.multipliers.isEmpty()) {
+        if (other.multipliers.isEmpty() && other.values.isEmpty()) {
             return this;
         }
 
         Builder builder = builder();
         multipliers.forEach(builder::multiply);
         other.multipliers.forEach(builder::multiply);
+        builder.values.putAll(values);
+        builder.values.putAll(other.values);
         return builder.build();
     }
 
@@ -81,6 +108,7 @@ public final class SpellModifiers {
     public static final class Builder {
 
         private final Map<SpellModifierKey, Double> multipliers = new LinkedHashMap<>();
+        private final Map<ResourceLocation, Double> values = new LinkedHashMap<>();
 
         /**
          * Multiplies a contribution into the selected modifier channel.
@@ -98,8 +126,19 @@ public final class SpellModifiers {
             return this;
         }
 
+        /** Sets a numeric property for the cast, in place of its base; the multipliers still apply to it. */
+        public Builder set(SpellPropertyKey<?> property, double value) {
+            Objects.requireNonNull(property, "property");
+            if (property.getValueType() != Double.class && property.getValueType() != Integer.class) {
+                throw new IllegalArgumentException("Only numeric spell properties can be set: " + property.getId());
+            }
+            values.put(property.getId(), requireFiniteNonNegative(value, "value of " + property.getId()));
+            return this;
+        }
+
         public SpellModifiers build() {
-            return multipliers.isEmpty() ? SpellModifiers.empty() : new SpellModifiers(multipliers);
+            return multipliers.isEmpty() && values.isEmpty() ? SpellModifiers.empty()
+                : new SpellModifiers(multipliers, values);
         }
 
         private double getCurrent(SpellModifierKey key) {

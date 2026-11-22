@@ -24,5 +24,23 @@
     "range": 10,
     "blast_radius": 3,
     "effect_duration": 120
+  },
+  "channel": {
+    "weakest_mana": 12,
+    "grows": {
+      "blast_radius": {
+        "per_doubling": 2,
+        "cap": 6
+      },
+      "effect_duration": {
+        "cap": 280,
+        "status": "blindness"
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "blindness",
+      "seconds_from": "effect_duration"
+    }
   }
 }

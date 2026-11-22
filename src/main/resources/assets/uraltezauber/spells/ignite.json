@@ -23,5 +23,20 @@
   "base_properties": {
     "range": 10,
     "burn_duration": 10
+  },
+  "channel": {
+    "weakest_mana": 8,
+    "grows": {
+      "burn_duration": {
+        "cap": 30
+      },
+      "range": {
+        "cap": 22
+      }
+    },
+    "backfire": {
+      "kind": "burn",
+      "from": "burn_duration"
+    }
   }
 }

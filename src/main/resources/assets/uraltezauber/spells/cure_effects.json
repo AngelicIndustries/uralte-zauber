@@ -20,5 +20,18 @@
   "cost": 25,
   "chargeup": 10,
   "cooldown": 40,
-  "base_properties": {}
+  "base_properties": {
+    "effects_cured": 1
+  },
+  "channel": {
+    "weakest_mana": 30,
+    "grows": {
+      "effects_cured": {}
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "poison",
+      "seconds": 5
+    }
+  }
 }

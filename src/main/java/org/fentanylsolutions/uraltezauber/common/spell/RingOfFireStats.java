@@ -23,9 +23,7 @@ public final class RingOfFireStats {
             profile.scale(BuiltInSpellProperties.DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR),
             profile.scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS),
             profile.scale(BuiltInSpellProperties.DAMAGE, BuiltInSpellModifiers.POTENCY),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.BURN_DURATION));
+            profile.base(BuiltInSpellProperties.BURN_DURATION));
     }
 
     RingOfFireStats(int duration, double effectRadius, double damage, int burnDuration) {

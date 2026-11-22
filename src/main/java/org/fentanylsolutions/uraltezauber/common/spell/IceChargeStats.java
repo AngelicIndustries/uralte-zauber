@@ -36,21 +36,11 @@ public final class IceChargeStats {
             profile.scale(BuiltInSpellProperties.RANGE, BuiltInSpellModifiers.RANGE),
             profile.scale(BuiltInSpellProperties.DAMAGE, BuiltInSpellModifiers.POTENCY),
             profile.scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.DIRECT_EFFECT_DURATION),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.DIRECT_EFFECT_STRENGTH),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.SPLASH_EFFECT_DURATION),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.SPLASH_EFFECT_STRENGTH),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.ICE_SHARDS),
+            profile.base(BuiltInSpellProperties.DIRECT_EFFECT_DURATION),
+            profile.base(BuiltInSpellProperties.DIRECT_EFFECT_STRENGTH),
+            profile.base(BuiltInSpellProperties.SPLASH_EFFECT_DURATION),
+            profile.base(BuiltInSpellProperties.SPLASH_EFFECT_STRENGTH),
+            profile.base(BuiltInSpellProperties.ICE_SHARDS),
             profile.getModifiers()
                 .get(BuiltInSpellModifiers.BLAST_RADIUS),
             iceShardDefinition.getBaseProperties()

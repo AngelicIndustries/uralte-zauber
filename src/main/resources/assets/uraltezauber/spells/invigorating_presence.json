@@ -15,7 +15,7 @@
     "looting": true
   },
   "tier": "apprentice",
-  "element": "healing",
+  "element": "earth",
   "type": "buff",
   "cost": 30,
   "chargeup": 0,
@@ -24,5 +24,20 @@
     "effect_radius": 5,
     "effect_duration": 900,
     "effect_strength": 1
+  },
+  "channel": {
+    "weakest_mana": 30,
+    "grows": {
+      "effect_radius": {},
+      "effect_duration": {
+        "status": "damageBoost"
+      }
+    },
+    "area": "effect_radius",
+    "backfire": {
+      "kind": "status",
+      "potion": "weakness",
+      "seconds": 10
+    }
   }
 }

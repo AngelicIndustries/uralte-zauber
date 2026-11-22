@@ -30,9 +30,7 @@ public final class ShieldBehavior implements ContinuousSpellBehavior {
             return false;
         }
         int strength = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.EFFECT_STRENGTH);
+            .base(BuiltInSpellProperties.EFFECT_STRENGTH);
         return maintainShield(player, strength, 0);
     }
 

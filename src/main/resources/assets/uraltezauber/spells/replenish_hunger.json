@@ -15,7 +15,7 @@
     "looting": true
   },
   "tier": "apprentice",
-  "element": "healing",
+  "element": "earth",
   "type": "buff",
   "cost": 10,
   "chargeup": 0,
@@ -23,5 +23,17 @@
   "base_properties": {
     "hunger_points": 6,
     "saturation_modifier": 0.1
+  },
+  "channel": {
+    "weakest_mana": 16,
+    "grows": {
+      "hunger_points": {},
+      "saturation_modifier": {}
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "hunger",
+      "seconds": 15
+    }
   }
 }

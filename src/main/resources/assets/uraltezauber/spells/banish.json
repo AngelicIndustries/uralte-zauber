@@ -15,7 +15,7 @@
     "looting": true
   },
   "tier": "apprentice",
-  "element": "necromancy",
+  "element": "sorcery",
   "type": "attack",
   "cost": 15,
   "chargeup": 0,
@@ -24,5 +24,18 @@
     "range": 10,
     "minimum_teleport_distance": 8,
     "maximum_teleport_distance": 16
+  },
+  "channel": {
+    "weakest_mana": 24,
+    "grows": {
+      "range": {},
+      "minimum_teleport_distance": {},
+      "maximum_teleport_distance": {}
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "confusion",
+      "seconds": 5
+    }
   }
 }

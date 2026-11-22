@@ -67,9 +67,7 @@ public final class ConfiguredBuffBehavior implements SpellBehavior {
                 .scale(effect.duration(), BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
             int amplifier = SpellEffectStrength.applyStandardBonus(
                 context.getProfile()
-                    .getDefinition()
-                    .getBaseProperties()
-                    .require(effect.strength()),
+                    .base(effect.strength()),
                 context.getProfile()
                     .getModifiers()
                     .get(BuiltInSpellModifiers.POTENCY));

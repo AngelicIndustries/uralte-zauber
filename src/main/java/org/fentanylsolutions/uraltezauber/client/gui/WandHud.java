@@ -278,9 +278,8 @@ public final class WandHud extends Gui {
         String nextName = formattedSpellName(player, nextSpell, !canForm(player, nextSpell));
         SpellDefinition selected = SpellDataManager.current()
             .get(selectedSpell);
-        MagicElement element = selected != null && isDiscovered(player, selectedSpell)
-            ? MagicElement.of(selected.getElement())
-            : null;
+        MagicElement element = selected != null && !WandData.EMPTY_SPELL.equals(selectedSpell)
+            && isDiscovered(player, selectedSpell) ? MagicElement.of(selected.getElement()) : null;
         renderSpellNames(
             minecraft.fontRenderer,
             x,
@@ -288,9 +287,9 @@ public final class WandHud extends Gui {
             previousName,
             selectedName,
             nextName,
-            SpellColours.rgb(previousSpell),
-            SpellColours.rgb(selectedSpell),
-            SpellColours.rgb(nextSpell),
+            nameRgb(previousSpell),
+            nameRgb(selectedSpell),
+            nameRgb(nextSpell),
             element,
             partialTicks);
     }
@@ -459,6 +458,11 @@ public final class WandHud extends Gui {
 
     private static ResourceLocation adjacentSpell(List<ResourceLocation> spells, int selectedSlot, int direction) {
         return spells.get(Math.floorMod(selectedSlot + direction, spells.size()));
+    }
+
+    /** A spell's name in its own colour; an empty slot's in plain white. */
+    private static int nameRgb(ResourceLocation spell) {
+        return WandData.EMPTY_SPELL.equals(spell) ? 0xFFFFFF : SpellColours.rgb(spell);
     }
 
     private static boolean isDiscovered(EntityPlayer player, ResourceLocation spell) {

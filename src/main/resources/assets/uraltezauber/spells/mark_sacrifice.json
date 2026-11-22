@@ -15,7 +15,7 @@
     "looting": true
   },
   "tier": "apprentice",
-  "element": "healing",
+  "element": "necromancy",
   "type": "alteration",
   "cost": 25,
   "chargeup": 0,
@@ -24,5 +24,19 @@
     "range": 8,
     "effect_duration": 200,
     "effect_strength": 0
+  },
+  "channel": {
+    "weakest_mana": 30,
+    "grows": {
+      "range": {},
+      "effect_duration": {
+        "status": "mark_of_sacrifice"
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "wither",
+      "seconds": 3
+    }
   }
 }

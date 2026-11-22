@@ -24,14 +24,10 @@ public final class TornadoStats {
         Objects.requireNonNull(profile, "profile");
         return new TornadoStats(
             profile.scale(BuiltInSpellProperties.DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.SPEED),
+            profile.base(BuiltInSpellProperties.SPEED),
             profile.scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS),
             profile.scale(BuiltInSpellProperties.DAMAGE, BuiltInSpellModifiers.POTENCY),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.UPWARD_ACCELERATION));
+            profile.base(BuiltInSpellProperties.UPWARD_ACCELERATION));
     }
 
     TornadoStats(int duration, double speed, double effectRadius, double damage, double upwardAcceleration) {

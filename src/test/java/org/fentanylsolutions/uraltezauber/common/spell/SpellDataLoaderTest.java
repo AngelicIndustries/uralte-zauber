@@ -454,7 +454,7 @@ public class SpellDataLoaderTest {
         Assert.assertEquals(10, homingSpark.getManaCost());
         Assert.assertEquals(20, homingSpark.getCooldownTicks());
         Assert.assertEquals(
-            Double.valueOf(25),
+            Double.valueOf(15),
             homingSpark.getBaseProperties()
                 .require(BuiltInSpellProperties.RANGE));
         Assert.assertEquals(
@@ -506,7 +506,7 @@ public class SpellDataLoaderTest {
         Assert.assertEquals(15, lightningArrow.getManaCost());
         Assert.assertEquals(20, lightningArrow.getCooldownTicks());
         Assert.assertEquals(
-            Double.valueOf(25),
+            Double.valueOf(15),
             lightningArrow.getBaseProperties()
                 .require(BuiltInSpellProperties.RANGE));
         Assert.assertEquals(
@@ -618,7 +618,7 @@ public class SpellDataLoaderTest {
 
         SpellDefinition banish = snapshot.require(id("banish"));
         Assert.assertEquals(SpellTier.APPRENTICE, banish.getTier());
-        Assert.assertEquals(SpellElement.NECROMANCY, banish.getElement());
+        Assert.assertEquals(SpellElement.SORCERY, banish.getElement());
         Assert.assertEquals(15, banish.getManaCost());
         Assert.assertEquals(0, banish.getChargeUpTicks());
         Assert.assertEquals(40, banish.getCooldownTicks());
@@ -680,7 +680,7 @@ public class SpellDataLoaderTest {
 
         SpellDefinition bubble = snapshot.require(id("bubble"));
         Assert.assertEquals(SpellTier.APPRENTICE, bubble.getTier());
-        Assert.assertEquals(SpellElement.EARTH, bubble.getElement());
+        Assert.assertEquals(SpellElement.ICE, bubble.getElement());
         Assert.assertEquals(15, bubble.getManaCost());
         Assert.assertEquals(0, bubble.getChargeUpTicks());
         Assert.assertEquals(20, bubble.getCooldownTicks());
@@ -741,7 +741,7 @@ public class SpellDataLoaderTest {
             poisonBomb.getBaseProperties()
                 .require(BuiltInSpellProperties.DIRECT_EFFECT_DURATION));
         Assert.assertEquals(
-            Integer.valueOf(1),
+            Integer.valueOf(0),
             poisonBomb.getBaseProperties()
                 .require(BuiltInSpellProperties.DIRECT_EFFECT_STRENGTH));
         Assert.assertEquals(
@@ -749,7 +749,7 @@ public class SpellDataLoaderTest {
             poisonBomb.getBaseProperties()
                 .require(BuiltInSpellProperties.SPLASH_EFFECT_DURATION));
         Assert.assertEquals(
-            Integer.valueOf(1),
+            Integer.valueOf(0),
             poisonBomb.getBaseProperties()
                 .require(BuiltInSpellProperties.SPLASH_EFFECT_STRENGTH));
         Assert.assertTrue(poisonBomb.isAvailableFrom(SpellAvailability.NPCS));
@@ -772,7 +772,7 @@ public class SpellDataLoaderTest {
 
         SpellDefinition sixthSense = snapshot.require(id("sixth_sense"));
         Assert.assertEquals(SpellTier.APPRENTICE, sixthSense.getTier());
-        Assert.assertEquals(SpellElement.EARTH, sixthSense.getElement());
+        Assert.assertEquals(SpellElement.SORCERY, sixthSense.getElement());
         Assert.assertEquals(20, sixthSense.getManaCost());
         Assert.assertEquals(0, sixthSense.getChargeUpTicks());
         Assert.assertEquals(100, sixthSense.getCooldownTicks());
@@ -790,7 +790,7 @@ public class SpellDataLoaderTest {
 
         SpellDefinition darkvision = snapshot.require(id("darkvision"));
         Assert.assertEquals(SpellTier.APPRENTICE, darkvision.getTier());
-        Assert.assertEquals(SpellElement.EARTH, darkvision.getElement());
+        Assert.assertEquals(SpellElement.MAGIC, darkvision.getElement());
         Assert.assertEquals(20, darkvision.getManaCost());
         Assert.assertEquals(0, darkvision.getChargeUpTicks());
         Assert.assertEquals(40, darkvision.getCooldownTicks());
@@ -831,7 +831,7 @@ public class SpellDataLoaderTest {
             agility.getBaseProperties()
                 .require(BuiltInSpellProperties.SPEED_DURATION));
         Assert.assertEquals(
-            Integer.valueOf(1),
+            Integer.valueOf(0),
             agility.getBaseProperties()
                 .require(BuiltInSpellProperties.SPEED_STRENGTH));
         Assert.assertEquals(
@@ -893,7 +893,7 @@ public class SpellDataLoaderTest {
 
         SpellDefinition forceArrow = snapshot.require(id("force_arrow"));
         Assert.assertEquals(SpellTier.APPRENTICE, forceArrow.getTier());
-        Assert.assertEquals(SpellElement.SORCERY, forceArrow.getElement());
+        Assert.assertEquals(SpellElement.MAGIC, forceArrow.getElement());
         Assert.assertEquals(SpellCastingAction.POINT, forceArrow.getCastingAction());
         Assert.assertEquals(15, forceArrow.getManaCost());
         Assert.assertEquals(0, forceArrow.getChargeUpTicks());
@@ -946,7 +946,7 @@ public class SpellDataLoaderTest {
 
         SpellDefinition imbueWeapon = snapshot.require(id("imbue_weapon"));
         Assert.assertEquals(SpellTier.APPRENTICE, imbueWeapon.getTier());
-        Assert.assertEquals(SpellElement.SORCERY, imbueWeapon.getElement());
+        Assert.assertEquals(SpellElement.MAGIC, imbueWeapon.getElement());
         Assert.assertEquals(SpellCastingAction.IMBUE, imbueWeapon.getCastingAction());
         Assert.assertEquals(20, imbueWeapon.getManaCost());
         Assert.assertEquals(0, imbueWeapon.getChargeUpTicks());
@@ -977,7 +977,7 @@ public class SpellDataLoaderTest {
 
         SpellDefinition replenishHunger = snapshot.require(id("replenish_hunger"));
         Assert.assertEquals(SpellTier.APPRENTICE, replenishHunger.getTier());
-        Assert.assertEquals(SpellElement.HEALING, replenishHunger.getElement());
+        Assert.assertEquals(SpellElement.EARTH, replenishHunger.getElement());
         Assert.assertEquals(SpellType.BUFF, replenishHunger.getType());
         Assert.assertEquals(SpellCastingAction.POINT_UP, replenishHunger.getCastingAction());
         Assert.assertEquals(10, replenishHunger.getManaCost());
@@ -1017,7 +1017,7 @@ public class SpellDataLoaderTest {
 
         SpellDefinition invigoratingPresence = snapshot.require(id("invigorating_presence"));
         Assert.assertEquals(SpellTier.APPRENTICE, invigoratingPresence.getTier());
-        Assert.assertEquals(SpellElement.HEALING, invigoratingPresence.getElement());
+        Assert.assertEquals(SpellElement.EARTH, invigoratingPresence.getElement());
         Assert.assertEquals(SpellType.BUFF, invigoratingPresence.getType());
         Assert.assertEquals(SpellCastingAction.POINT_UP, invigoratingPresence.getCastingAction());
         Assert.assertEquals(30, invigoratingPresence.getManaCost());
@@ -1041,7 +1041,7 @@ public class SpellDataLoaderTest {
 
         SpellDefinition oakflesh = snapshot.require(id("oakflesh"));
         Assert.assertEquals(SpellTier.APPRENTICE, oakflesh.getTier());
-        Assert.assertEquals(SpellElement.HEALING, oakflesh.getElement());
+        Assert.assertEquals(SpellElement.EARTH, oakflesh.getElement());
         Assert.assertEquals(SpellType.DEFENCE, oakflesh.getType());
         Assert.assertEquals(SpellCastingAction.POINT_UP, oakflesh.getCastingAction());
         Assert.assertEquals(20, oakflesh.getManaCost());
@@ -2083,7 +2083,7 @@ public class SpellDataLoaderTest {
         Assert.assertEquals(first.getHash(), second.getHash());
         // Reviewed defaults including the placed slow/speed time bubbles, Light moved to the magic element, and
         // Greater Ward merged into Ward.
-        Assert.assertEquals("cbff9b2e8170f991e5fbe7bb45a56d2d155f6114287a6946e73ecbd279868a4b", first.getHash());
+        Assert.assertEquals("6cb7de3362c65848e6e9ad5c9666fa21105c28dae06b6e9621447e4a4d6dcbea", first.getHash());
     }
 
     @Test

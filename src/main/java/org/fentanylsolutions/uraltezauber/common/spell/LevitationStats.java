@@ -16,12 +16,8 @@ public final class LevitationStats {
     public static LevitationStats resolve(ResolvedSpellProfile profile) {
         Objects.requireNonNull(profile, "profile");
         return new LevitationStats(
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.SPEED),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.ACCELERATION));
+            profile.base(BuiltInSpellProperties.SPEED),
+            profile.base(BuiltInSpellProperties.ACCELERATION));
     }
 
     LevitationStats(double speed, double acceleration) {

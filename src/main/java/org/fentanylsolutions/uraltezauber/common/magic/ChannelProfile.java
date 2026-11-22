@@ -1,12 +1,17 @@
 package org.fentanylsolutions.uraltezauber.common.magic;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiFunction;
 import java.util.function.DoubleFunction;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.Item;
 import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.StatCollector;
 
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
@@ -71,6 +76,14 @@ public abstract class ChannelProfile {
     /** A property's value at this notch. */
     public final double value(int property, int notch) {
         return properties[property].at(doublings(notch));
+    }
+
+    /** What the HUD and the book show of the spell, a line each; by default, each property that grows on its own. */
+    public List<Row> rows() {
+        List<Row> rows = new ArrayList<>();
+        for (int i = 0; i < properties.length; i++)
+            if (properties[i].grows()) rows.add(new Row(new int[] { i }, i, -1, null, properties[i].key()));
+        return rows;
     }
 
     /** Whether turning the dial changes anything: whether any property grows. */
@@ -169,6 +182,9 @@ public abstract class ChannelProfile {
         private DoubleFunction<String> format = ChannelProfile::number;
         private Supplier<Potion> status;
         private DoubleFunction<Item> item;
+        private Item iconItem;
+        private String icon;
+        private BiFunction<EntityPlayer, Double, List<PotionEffect>> touches;
 
         private Property(String key, DoubleSupplier base, DoubleSupplier perDoubling, DoubleSupplier cap) {
             this.key = key;
@@ -204,15 +220,51 @@ public abstract class ChannelProfile {
             return this;
         }
 
-        /** An item whose icon shows each value, such as the pickaxe of a tool level. */
+        /** An item whose icon shows each value, such as the pickaxe of a tool level, in place of a number. */
         public Property item(DoubleFunction<Item> item) {
             this.item = item;
             return this;
         }
 
-        /** Names the property's label and its icon. */
+        /** An item whose icon shows the property beside its number, where no icon of the sheet does. */
+        public Property icon(Item item) {
+            this.iconItem = item;
+            return this;
+        }
+
+        /** Whether its item shows the value itself, so that no number is written beside it. */
+        public boolean itemShowsValue() {
+            return item != null;
+        }
+
+        /**
+         * The statuses on this player it could touch, in the order it reaches them, such as the effects a cure would
+         * lift: a value of n touches the first n. Shown instead of its icon where there is a player to ask.
+         */
+        public Property touches(BiFunction<EntityPlayer, Double, List<PotionEffect>> touches) {
+            this.touches = touches;
+            return this;
+        }
+
+        /** The statuses on this player it could touch, or null for a property that shows none. */
+        public List<PotionEffect> touched(EntityPlayer player, double value) {
+            return touches == null || player == null ? null : touches.apply(player, value);
+        }
+
+        /** The icon that shows it, when not the one its key names. */
+        public Property icon(String icon) {
+            this.icon = icon;
+            return this;
+        }
+
+        /** Names the property's label. */
         public String key() {
             return key;
+        }
+
+        /** Names the icon that shows it, unless its status or an item does. */
+        public String icon() {
+            return icon != null ? icon : key;
         }
 
         public double base() {
@@ -258,8 +310,9 @@ public abstract class ChannelProfile {
             return status == null ? null : status.get();
         }
 
+        /** The item that shows it at this value, or null for an icon of the sheet or a status. */
         public Item item(double value) {
-            return item == null ? null : item.apply(value);
+            return item != null ? item.apply(value) : iconItem;
         }
 
         /** A value alone, with its unit, such as "30s", for beside the property's icon. */
@@ -270,6 +323,53 @@ public abstract class ChannelProfile {
         /** "Damage: 15", localised. */
         public String describe(double value) {
             return StatCollector.translateToLocalFormatted("uraltezauber.channel." + key, value(value));
+        }
+    }
+
+    /**
+     * One line of the HUD and the book: the property whose value it shows, a status level shown beside it, and the
+     * others that grow with it, shown when it is pointed at in the book. A line about a status shows its symbol.
+     */
+    public static final class Row {
+
+        private final int[] members;
+        private final int main, level;
+        private final Supplier<Potion> status;
+        private final String key;
+
+        /** {@code key} names the line in the lang file, unless it is about a status, which names it. */
+        public Row(int[] members, int main, int level, Supplier<Potion> status, String key) {
+            this.members = members;
+            this.main = main;
+            this.level = level;
+            this.status = status;
+            this.key = key;
+        }
+
+        /** Every property in the line, the one it shows first. */
+        public int[] members() {
+            return members;
+        }
+
+        public int main() {
+            return main;
+        }
+
+        /** The status level shown beside the main value, or -1. */
+        public int level() {
+            return level;
+        }
+
+        /** The status the line is about, or null. */
+        public Potion status() {
+            return status == null ? null : status.get();
+        }
+
+        /** The line's name, as a player reads it. */
+        public String name() {
+            Potion potion = status();
+            if (potion != null) return StatCollector.translateToLocal(potion.getName());
+            return StatCollector.translateToLocal("uraltezauber.channel." + key + ".name");
         }
     }
 

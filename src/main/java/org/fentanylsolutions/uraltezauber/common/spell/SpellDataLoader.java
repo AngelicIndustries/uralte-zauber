@@ -36,7 +36,7 @@ public final class SpellDataLoader {
 
     private static final Set<String> INDEX_KEYS = new HashSet<>(Arrays.asList("schema", "spells"));
     private static final Set<String> OVERRIDE_KEYS = new HashSet<>(
-        Arrays.asList("enabled", "cost", "chargeup", "cooldown", "base_properties"));
+        Arrays.asList("enabled", "cost", "chargeup", "cooldown", "base_properties", "channel"));
 
     private final ClassLoader classLoader;
     private final SpellDefinitionParser parser;

@@ -28,9 +28,7 @@ public final class SparkBombStats {
             profile.scale(BuiltInSpellProperties.RANGE, BuiltInSpellModifiers.RANGE),
             profile.scale(BuiltInSpellProperties.DIRECT_DAMAGE, BuiltInSpellModifiers.POTENCY),
             profile.scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.SECONDARY_MAX_TARGETS),
+            profile.base(BuiltInSpellProperties.SECONDARY_MAX_TARGETS),
             profile.scale(BuiltInSpellProperties.SPLASH_DAMAGE, BuiltInSpellModifiers.POTENCY),
             profile.getModifiers()
                 .get(BuiltInSpellModifiers.BLAST_RADIUS));

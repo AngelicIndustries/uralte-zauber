@@ -34,9 +34,7 @@ public final class PermanentCurseBehavior extends RaySpellBehavior {
                     potion,
                     SpellEffectStrength.applyStandardBonus(
                         context.getProfile()
-                            .getDefinition()
-                            .getBaseProperties()
-                            .require(BuiltInSpellProperties.EFFECT_STRENGTH),
+                            .base(BuiltInSpellProperties.EFFECT_STRENGTH),
                         context.getProfile()
                             .getModifiers()
                             .get(BuiltInSpellModifiers.POTENCY))));

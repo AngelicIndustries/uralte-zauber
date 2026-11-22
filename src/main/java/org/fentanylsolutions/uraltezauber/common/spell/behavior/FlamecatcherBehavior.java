@@ -25,18 +25,12 @@ public final class FlamecatcherBehavior extends ConjureItemBehavior {
             stack,
             shots,
             context.getProfile()
-                .getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.DAMAGE)
+                .base(BuiltInSpellProperties.DAMAGE)
                 .floatValue(),
             context.getProfile()
-                .getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.BURN_DURATION),
+                .base(BuiltInSpellProperties.BURN_DURATION),
             context.getProfile()
-                .getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.RANGE));
+                .base(BuiltInSpellProperties.RANGE));
         return true;
     }
 }

@@ -23,5 +23,15 @@
   "base_properties": {
     "range": 10,
     "health": 5
+  },
+  "channel": {
+    "weakest_mana": 16,
+    "grows": {
+      "range": {},
+      "health": {}
+    },
+    "backfire": {
+      "kind": "hurt"
+    }
   }
 }

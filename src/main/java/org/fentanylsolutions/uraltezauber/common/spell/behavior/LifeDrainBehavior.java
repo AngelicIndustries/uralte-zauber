@@ -34,9 +34,7 @@ public final class LifeDrainBehavior extends ContinuousRaySpellBehavior {
                 SpellDamageType.MAGIC);
             if (damaged && context.hasCaster()) {
                 float healFactor = context.getProfile()
-                    .getDefinition()
-                    .getBaseProperties()
-                    .require(BuiltInSpellProperties.HEAL_FACTOR)
+                    .base(BuiltInSpellProperties.HEAL_FACTOR)
                     .floatValue();
                 context.requireCaster()
                     .heal(healingAmount(damage, healFactor));

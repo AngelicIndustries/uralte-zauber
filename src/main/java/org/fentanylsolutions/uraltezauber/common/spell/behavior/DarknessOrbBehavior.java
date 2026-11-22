@@ -36,13 +36,9 @@ public final class DarknessOrbBehavior implements SpellBehavior {
         double range = context.getProfile()
             .scale(BuiltInSpellProperties.RANGE, BuiltInSpellModifiers.RANGE);
         int effectDuration = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.EFFECT_DURATION);
+            .base(BuiltInSpellProperties.EFFECT_DURATION);
         int effectStrength = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.EFFECT_STRENGTH);
+            .base(BuiltInSpellProperties.EFFECT_STRENGTH);
         if (damage < 0 || damage > Float.MAX_VALUE
             || !Double.isFinite(damage)
             || range <= 0

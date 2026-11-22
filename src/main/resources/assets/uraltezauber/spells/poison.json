@@ -25,5 +25,20 @@
     "damage": 1,
     "effect_duration": 200,
     "effect_strength": 1
+  },
+  "channel": {
+    "weakest_mana": 16,
+    "grows": {
+      "range": {},
+      "damage": {},
+      "effect_duration": {
+        "status": "poison"
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "poison",
+      "seconds_from": "effect_duration"
+    }
   }
 }

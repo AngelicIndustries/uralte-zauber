@@ -49,9 +49,7 @@ public final class FrostRayBehavior extends ContinuousRaySpellBehavior {
         int duration = context.getProfile()
             .scale(BuiltInSpellProperties.EFFECT_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
         int amplifier = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.EFFECT_STRENGTH);
+            .base(BuiltInSpellProperties.EFFECT_STRENGTH);
         living.addPotionEffect(new PotionEffect(ModPotions.frost.id, duration, amplifier));
 
         if (isDamageTick(context.getCastingTick())) {

@@ -29,9 +29,7 @@ public final class PossessionBehavior extends RaySpellBehavior {
                 context.getProfile()
                     .scale(BuiltInSpellProperties.EFFECT_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR),
                 context.getProfile()
-                    .getDefinition()
-                    .getBaseProperties()
-                    .require(BuiltInSpellProperties.CRITICAL_HEALTH)
+                    .base(BuiltInSpellProperties.CRITICAL_HEALTH)
                     .floatValue());
     }
 

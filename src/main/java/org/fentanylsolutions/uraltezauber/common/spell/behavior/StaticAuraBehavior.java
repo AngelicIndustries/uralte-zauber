@@ -38,9 +38,7 @@ public final class StaticAuraBehavior implements SpellBehavior {
             .scale(BuiltInSpellProperties.STATIC_AURA_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
         int amplifier = SpellEffectStrength.applyStandardBonus(
             context.getProfile()
-                .getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.STATIC_AURA_STRENGTH),
+                .base(BuiltInSpellProperties.STATIC_AURA_STRENGTH),
             context.getProfile()
                 .getModifiers()
                 .get(BuiltInSpellModifiers.POTENCY));

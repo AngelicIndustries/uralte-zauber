@@ -16,6 +16,7 @@ import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifie
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellRounding;
 import org.fentanylsolutions.uraltezauber.common.casting.RayCasting;
 import org.fentanylsolutions.uraltezauber.common.damage.SpellDamage;
+import org.fentanylsolutions.uraltezauber.common.effect.HarmfulEffects;
 import org.fentanylsolutions.uraltezauber.common.effect.ModPotions;
 import org.fentanylsolutions.uraltezauber.common.effect.PotionEffectNetworkSync;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
@@ -70,11 +71,8 @@ public final class UtilityRayBehavior extends RaySpellBehavior {
             if (ModPotions.markOfSacrifice == null) return false;
             int duration = profile
                 .scale(BuiltInSpellProperties.EFFECT_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
-            int strength = SpellEffectStrength.applyStandardBonus(
-                profile.getDefinition()
-                    .getBaseProperties()
-                    .require(BuiltInSpellProperties.EFFECT_STRENGTH),
-                potency);
+            int strength = SpellEffectStrength
+                .applyStandardBonus(profile.base(BuiltInSpellProperties.EFFECT_STRENGTH), potency);
             target.addPotionEffect(new PotionEffect(ModPotions.markOfSacrifice.id, duration, strength));
         }
         return true;
@@ -88,17 +86,10 @@ public final class UtilityRayBehavior extends RaySpellBehavior {
         if (!context.hasCaster()) return false;
         EntityLivingBase caster = context.requireCaster();
         List<PotionEffect> effects = new ArrayList<PotionEffect>(caster.getActivePotionEffects());
-        effects.removeIf(
-            effect -> Potion.potionTypes[effect.getPotionID()] == null
-                || !Potion.potionTypes[effect.getPotionID()].isBadEffect()
-                || !target.isPotionApplicable(effect));
+        effects.removeIf(effect -> !HarmfulEffects.harmful(effect.getPotionID()) || !target.isPotionApplicable(effect));
         if (effects.isEmpty()) return false;
         Collections.shuffle(effects, context.getWorld().rand);
-        int count = transferCount(
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.REVERSED_EFFECTS),
-            potency);
+        int count = transferCount(profile.base(BuiltInSpellProperties.REVERSED_EFFECTS), potency);
         for (PotionEffect effect : effects.subList(0, Math.min(effects.size(), count))) {
             PotionEffect copy = new PotionEffect(effect);
             caster.removePotionEffect(effect.getPotionID());

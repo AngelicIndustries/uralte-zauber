@@ -28,9 +28,7 @@ public final class FirebombStats {
             profile.scale(BuiltInSpellProperties.DIRECT_DAMAGE, BuiltInSpellModifiers.POTENCY),
             profile.scale(BuiltInSpellProperties.SPLASH_DAMAGE, BuiltInSpellModifiers.POTENCY),
             profile.scale(BuiltInSpellProperties.BLAST_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.BURN_DURATION),
+            profile.base(BuiltInSpellProperties.BURN_DURATION),
             profile.getModifiers()
                 .get(BuiltInSpellModifiers.BLAST_RADIUS));
     }

@@ -1,5 +1,8 @@
 package org.fentanylsolutions.uraltezauber.client.gui;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.GuiScreen;
@@ -149,13 +152,7 @@ public final class GuiSpellBook extends GuiScreen {
                     0);
                 y += 11;
             }
-            y += 3;
-            for (int i = 0; i < profile.propertyCount(); i++) {
-                if (!profile.property(i)
-                    .grows()) continue;
-                drawPropertyRow(profile, i, x, y);
-                y += PROPERTY_ROW;
-            }
+            y = drawGrowthIcons(profile, x, y + 3);
         }
 
         String description = discovered ? SpellTranslations.description(spellId)
@@ -203,29 +200,74 @@ public final class GuiSpellBook extends GuiScreen {
     }
 
     /**
-     * A property: its weakest value, its icon and its cap, or "∞" for one that grows without, the icons in a column.
-     * Pointed at, it names the property and charts it against the mana.
+     * A line of icons, one for each thing the spell grows, wrapping when the page is full. Pointed at, each names what
+     * grows, from its weakest to its cap, and charts it against the mana. Returns where the text below may start.
      */
-    private void drawPropertyRow(ChannelProfile profile, int index, int x, int y) {
-        ChannelProfile.Property property = profile.property(index);
-        String min = property.brief(property.base()), max = property.capped() ? property.brief(property.cap()) : "∞";
-        int iconX = x + MIN_COLUMN;
-        fontRendererObj.drawString(min, iconX - 3 - fontRendererObj.getStringWidth(min), y + 2, 0);
-        ChannelIndicator.drawStatIcon(mc, property, property.base(), iconX, y, PROPERTY_ICON, INK);
-        fontRendererObj.drawString(max, iconX + PROPERTY_ICON + 3, y + 2, 0);
+    private int drawGrowthIcons(ChannelProfile profile, int x, int y) {
+        List<ChannelProfile.Row> rows = profile.rows();
+        int at = x;
+        for (ChannelProfile.Row row : rows) {
+            ChannelProfile.Property main = profile.property(row.main());
+            int width = (int) Math.ceil(ChannelIndicator.rowIconsWidth(profile, row, main.base(), GROWTH_ICON, null));
+            if (at > x && at + width > x + PAGE_WIDTH) {
+                at = x;
+                y += GROWTH_ROW;
+            }
+            ChannelIndicator.drawRowIcons(mc, profile, row, main.base(), at, y, GROWTH_ICON, 1, INK, null);
+            hovers.add(new Hover(at - 2, y - 2, width + 4, GROWTH_ICON + 4, rowTooltip(profile, row)));
+            at += width + GROWTH_GAP;
+        }
+        return rows.isEmpty() ? y : y + GROWTH_ROW;
+    }
+
+    /** The tooltip of a line: each property in it, from its weakest to its cap, and those read alike charted. */
+    private Tooltip rowTooltip(ChannelProfile profile, ChannelProfile.Row row) {
+        ChannelProfile.Property main = profile.property(row.main());
         // A point at each notch: past the cap for a little, or over four doublings for a property without one
         double perNotch = ChannelProfile.doublings(1);
-        int last = property.capped()
-            ? (int) Math.ceil((property.cap() - property.base()) / property.perDoubling() / perNotch) + 2
+        int last = main.capped() ? (int) Math.ceil((main.cap() - main.base()) / main.perDoubling() / perNotch) + 2
             : (int) Math.ceil(4 / perNotch);
         last = Math.max(1, Math.min(ChannelProfile.MAX_NOTCH, last));
-        double[] mana = new double[last + 1], values = new double[last + 1];
-        for (int notch = 0; notch <= last; notch++) {
-            mana[notch] = profile.cost(notch);
-            values[notch] = profile.value(index, notch);
+        double[] mana = new double[last + 1];
+        for (int notch = 0; notch <= last; notch++) mana[notch] = profile.cost(notch);
+        List<Series> series = new ArrayList<>();
+        for (int index : row.members()) {
+            ChannelProfile.Property property = profile.property(index);
+            double[] values = null;
+            if (property.icon()
+                .equals(main.icon())) {
+                values = new double[last + 1];
+                for (int notch = 0; notch <= last; notch++) values[notch] = profile.value(index, notch);
+            }
+            String name = StatCollector.translateToLocal("uraltezauber.channel." + property.key() + ".name"),
+                range = property.brief(property.base()) + " → "
+                    + (property.capped() ? property.brief(property.cap()) : "∞");
+            series.add(new Series(name, name + ": " + range, values));
         }
-        String name = StatCollector.translateToLocal("uraltezauber.channel." + property.key() + ".name");
-        hovers.add(new Hover(x, y - 1, 118, PROPERTY_ROW, propertyTooltip(name, property, mana, values)));
+        // A line of one property named as the line is needs no list beneath its name
+        String title = row.name();
+        if (series.size() == 1 && series.get(0).name.equals(title)) {
+            title = series.get(0).text;
+            series.set(0, new Series(series.get(0).name, null, series.get(0).values));
+        }
+        String heading = title;
+        return (mouseX, mouseY) -> drawChartTooltip(heading, main, mana, series, mouseX, mouseY);
+    }
+
+    /**
+     * One property in a line's tooltip: its name, its line of text (none when the heading says it), and its value at
+     * each notch when it is charted.
+     */
+    private static final class Series {
+
+        private final String name, text;
+        private final double[] values;
+
+        private Series(String name, String text, double[] values) {
+            this.name = name;
+            this.text = text;
+            this.values = values;
+        }
     }
 
     @Override
@@ -246,19 +288,18 @@ public final class GuiSpellBook extends GuiScreen {
     }
 
     /**
-     * The property's name, and a chart of it against the mana: mana along the bottom from nothing, the property up the
-     * left from nothing, a point at each notch of the dial.
+     * A heading, each property of a line that it doesn't name, and a chart of them against the mana: mana along the
+     * bottom from nothing, the property up the left from nothing, a point at each notch of the dial.
      */
-    private Tooltip propertyTooltip(String name, ChannelProfile.Property property, double[] mana, double[] values) {
-        return (mouseX, mouseY) -> drawChartTooltip(name, property, mana, values, mouseX, mouseY);
-    }
-
-    private void drawChartTooltip(String name, ChannelProfile.Property property, double[] mana, double[] values,
+    private void drawChartTooltip(String name, ChannelProfile.Property property, double[] mana, List<Series> series,
         int mouseX, int mouseY) {
         int last = mana.length - 1;
         double right = niceCeiling(mana[last]), across = right / niceTicks(right);
         // A count or a level is marked at each whole number; anything else at round amounts
-        double highest = values[last];
+        double highest = 0;
+        for (Series one : series) if (one.values != null) highest = Math.max(highest, one.values[last]);
+        List<Series> listed = new ArrayList<>();
+        for (Series one : series) if (one.text != null) listed.add(one);
         double top = property.isWhole() ? Math.max(1, highest) : niceCeiling(highest);
         double up = property.isWhole() ? 1 : top / niceTicks(top);
         int labels = 0;
@@ -269,7 +310,9 @@ public final class GuiSpellBook extends GuiScreen {
         int width = Math.max(
             axisX + CHART_WIDTH + small(ChannelProfile.number(right)) / 2 + 1,
             fontRendererObj.getStringWidth(name));
-        int height = 10 + 4 + CHART_HEIGHT + 4 + 7 + 7;
+        for (Series one : listed) width = Math.max(width, small(one.text));
+        int listHeight = listed.size() * 8;
+        int height = 10 + listHeight + 4 + CHART_HEIGHT + 4 + 7 + 7;
         int x = mouseX + 12, y = mouseY - 12;
         if (x + width + 4 > this.width) x = mouseX - 16 - width;
         if (y + height + 6 > this.height) y = this.height - height - 6;
@@ -277,8 +320,17 @@ public final class GuiSpellBook extends GuiScreen {
         zLevel = 300;
         drawTooltipBox(x, y, width, height);
         fontRendererObj.drawStringWithShadow(name, x, y, 0xFFFFFF);
+        float[] colour = SpellColours.element(MagicElement.of(definition.getElement()));
+        // Each property in the line, in the colour of its points; one not charted in grey
+        for (int i = 0; i < listed.size(); i++) {
+            Series one = listed.get(i);
+            float[] shade = shade(colour, chartedIndex(series, one));
+            int rgb = one.values == null ? 0xAAAAAA
+                : Math.round(shade[0] * 255) << 16 | Math.round(shade[1] * 255) << 8 | Math.round(shade[2] * 255);
+            drawSmall(one.text, x, y + 11 + i * 8, rgb);
+        }
 
-        int plotLeft = x + axisX, plotTop = y + 14, plotBottom = plotTop + CHART_HEIGHT,
+        int plotLeft = x + axisX, plotTop = y + 14 + listHeight, plotBottom = plotTop + CHART_HEIGHT,
             plotRight = plotLeft + CHART_WIDTH;
         // Mana along the bottom: a gridline and a label at each round amount, from nothing to past the dearest notch
         for (double value = 0; value <= right + 1.0E-9; value += across) {
@@ -298,37 +350,58 @@ public final class GuiSpellBook extends GuiScreen {
             String label = property.brief(value);
             drawSmall(label, plotLeft - 3 - small(label), tickY - 2, 0xAAAAAA);
         }
-        // Each notch at its mana, joined, in the element's colour
-        float[] colour = SpellColours.element(MagicElement.of(definition.getElement()));
+        // Each notch at its mana, joined, the main property in the element's colour and the rest paler
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        GL11.glLineWidth(2);
         Tessellator t = Tessellator.instance;
-        t.startDrawing(GL11.GL_LINE_STRIP);
-        t.setColorRGBA_F(colour[0], colour[1], colour[2], 1);
-        for (int notch = 0; notch <= last; notch++)
-            t.addVertex(chartX(plotLeft, mana[notch], right), chartY(plotBottom, values[notch], top), zLevel);
-        t.draw();
-        GL11.glLineWidth(1);
-        // A dot at each notch, whichever way round a fan winds
-        GL11.glPushAttrib(GL11.GL_ENABLE_BIT);
-        GL11.glDisable(GL11.GL_CULL_FACE);
-        for (int notch = 0; notch <= last; notch++) {
-            double px = chartX(plotLeft, mana[notch], right), py = chartY(plotBottom, values[notch], top);
-            t.startDrawing(GL11.GL_TRIANGLE_FAN);
-            t.setColorRGBA_F(colour[0], colour[1], colour[2], 1);
-            t.addVertex(px, py, zLevel);
-            for (int i = 0; i <= POINT_SEGMENTS; i++) {
-                double angle = -Math.PI * 2 * i / POINT_SEGMENTS;
-                t.addVertex(px + Math.cos(angle) * POINT_RADIUS, py + Math.sin(angle) * POINT_RADIUS, zLevel);
-            }
+        for (int s = series.size() - 1; s >= 0; s--) {
+            double[] values = series.get(s).values;
+            if (values == null) continue;
+            float[] shade = shade(colour, chartedIndex(series, series.get(s)));
+            GL11.glLineWidth(2);
+            t.startDrawing(GL11.GL_LINE_STRIP);
+            t.setColorRGBA_F(shade[0], shade[1], shade[2], 1);
+            for (int notch = 0; notch <= last; notch++)
+                t.addVertex(chartX(plotLeft, mana[notch], right), chartY(plotBottom, values[notch], top), zLevel);
             t.draw();
+            GL11.glLineWidth(1);
+            // A dot at each notch, whichever way round a fan winds
+            GL11.glPushAttrib(GL11.GL_ENABLE_BIT);
+            GL11.glDisable(GL11.GL_CULL_FACE);
+            for (int notch = 0; notch <= last; notch++) {
+                double px = chartX(plotLeft, mana[notch], right), py = chartY(plotBottom, values[notch], top);
+                t.startDrawing(GL11.GL_TRIANGLE_FAN);
+                t.setColorRGBA_F(shade[0], shade[1], shade[2], 1);
+                t.addVertex(px, py, zLevel);
+                for (int i = 0; i <= POINT_SEGMENTS; i++) {
+                    double angle = -Math.PI * 2 * i / POINT_SEGMENTS;
+                    t.addVertex(px + Math.cos(angle) * POINT_RADIUS, py + Math.sin(angle) * POINT_RADIUS, zLevel);
+                }
+                t.draw();
+            }
+            GL11.glPopAttrib();
         }
-        GL11.glPopAttrib();
         GL11.glEnable(GL11.GL_TEXTURE_2D);
         zLevel = 0;
         GL11.glEnable(GL11.GL_DEPTH_TEST);
+    }
+
+    /** Which of the charted series this is, from 0 for the main one. */
+    private static int chartedIndex(List<Series> series, Series one) {
+        int index = 0;
+        for (Series other : series) {
+            if (other == one) return index;
+            if (other.values != null) index++;
+        }
+        return index;
+    }
+
+    /** The colour of the {@code index}th charted series: the element's for the first, then paler towards white. */
+    private static float[] shade(float[] colour, int index) {
+        float mix = Math.min(0.75F, index * 0.45F);
+        return new float[] { colour[0] + (1 - colour[0]) * mix, colour[1] + (1 - colour[1]) * mix,
+            colour[2] + (1 - colour[2]) * mix };
     }
 
     private static double chartX(int plotLeft, double mana, double right) {
@@ -415,10 +488,10 @@ public final class GuiSpellBook extends GuiScreen {
     }
 
     /**
-     * The element symbol after the name; a property row's height, its icon, and the column its weakest value ends in;
-     * how small the spell type is; and the ink the icons are drawn in.
+     * The element symbol after the name; the icons of what grows, the gap between them, the height of their line, and
+     * the page's width; how small the spell type is; and the ink the icons are drawn in.
      */
-    private static final int SYMBOL = 12, PROPERTY_ROW = 13, PROPERTY_ICON = 11, MIN_COLUMN = 30;
+    private static final int SYMBOL = 12, GROWTH_ICON = 13, GROWTH_GAP = 6, GROWTH_ROW = 17, PAGE_WIDTH = 118;
     private static final float TYPE_SCALE = 0.75F, SMALL = 0.75F;
     /** The shadow under the spell's name. */
     private static final int NAME_SHADOW = 0x555555;

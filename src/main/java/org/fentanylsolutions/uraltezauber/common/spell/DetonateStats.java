@@ -16,9 +16,7 @@ public final class DetonateStats {
     public static DetonateStats resolve(ResolvedSpellProfile profile) {
         Objects.requireNonNull(profile, "profile");
         return new DetonateStats(
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.MAX_DAMAGE),
+            profile.base(BuiltInSpellProperties.MAX_DAMAGE),
             profile.scale(BuiltInSpellProperties.BLAST_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS),
             profile.getModifiers()
                 .get(BuiltInSpellModifiers.POTENCY));

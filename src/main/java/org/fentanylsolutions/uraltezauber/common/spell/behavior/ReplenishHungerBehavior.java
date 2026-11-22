@@ -35,9 +35,7 @@ public final class ReplenishHungerBehavior implements SpellBehavior {
         int hungerPoints = context.getProfile()
             .scale(BuiltInSpellProperties.HUNGER_POINTS, BuiltInSpellModifiers.POTENCY, SpellRounding.FLOOR);
         float saturationModifier = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.SATURATION_MODIFIER)
+            .base(BuiltInSpellProperties.SATURATION_MODIFIER)
             .floatValue();
         if (!replenish(player.getFoodStats(), hungerPoints, saturationModifier)) {
             return false;

@@ -36,9 +36,7 @@ public final class WitherSkullBehavior implements SpellBehavior {
     @Override
     public boolean cast(SpellCastContext context) {
         double baseAcceleration = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.ACCELERATION);
+            .base(BuiltInSpellProperties.ACCELERATION);
         double acceleration = context.getSource() == SpellCastSource.NPC ? baseAcceleration
             : context.getProfile()
                 .scale(BuiltInSpellProperties.ACCELERATION, BuiltInSpellModifiers.RANGE);

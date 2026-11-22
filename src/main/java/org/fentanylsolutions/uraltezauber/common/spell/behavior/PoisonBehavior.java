@@ -55,9 +55,7 @@ public final class PoisonBehavior extends RaySpellBehavior {
         int duration = context.getProfile()
             .scale(BuiltInSpellProperties.EFFECT_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
         int baseAmplifier = context.getProfile()
-            .getDefinition()
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.EFFECT_STRENGTH);
+            .base(BuiltInSpellProperties.EFFECT_STRENGTH);
         int amplifier = SpellEffectStrength.applyStandardBonus(
             baseAmplifier,
             context.getProfile()

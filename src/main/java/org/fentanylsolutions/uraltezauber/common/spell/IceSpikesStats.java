@@ -28,12 +28,8 @@ public final class IceSpikesStats {
             profile
                 .scale(BuiltInSpellProperties.ICE_SPIKE_COUNT, BuiltInSpellModifiers.BLAST_RADIUS, SpellRounding.FLOOR),
             profile.scale(BuiltInSpellProperties.DAMAGE, BuiltInSpellModifiers.POTENCY),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.EFFECT_DURATION),
-            profile.getDefinition()
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.EFFECT_STRENGTH));
+            profile.base(BuiltInSpellProperties.EFFECT_DURATION),
+            profile.base(BuiltInSpellProperties.EFFECT_STRENGTH));
     }
 
     IceSpikesStats(double range, double effectRadius, int spikeCount, double damage, int effectDuration,

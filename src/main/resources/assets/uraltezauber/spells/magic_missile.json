@@ -23,5 +23,25 @@
   "base_properties": {
     "damage": 3,
     "range": 18
+  },
+  "channel": {
+    "weakest_mana": 8,
+    "grows": {
+      "damage": {
+        "cap": 20
+      },
+      "range": {
+        "cap": 42
+      }
+    },
+    "backfire": {
+      "kind": "hurt"
+    },
+    "misfires": {
+      "instability": 0.01,
+      "fizzle": 1,
+      "backfire": 0,
+      "surge": 0
+    }
   }
 }
