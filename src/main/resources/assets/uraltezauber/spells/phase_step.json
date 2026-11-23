@@ -23,5 +23,17 @@
   "base_properties": {
     "range": 8,
     "wall_thickness": 1
+  },
+  "channel": {
+    "weakest_mana": 56.0,
+    "grows": {
+      "range": {},
+      "wall_thickness": {}
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "confusion",
+      "seconds": 5
+    }
   }
 }

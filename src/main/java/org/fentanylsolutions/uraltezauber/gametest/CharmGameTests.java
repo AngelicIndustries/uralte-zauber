@@ -381,32 +381,43 @@ public final class CharmGameTests {
             .equip(ModItems.CHARM_HUNGER_CASTING);
         TestPlayer plain = t.player("Plain", 3, 0)
             .list();
-        // Fireskin is still cast from wand mana, not channelled from the reserve
-        ItemStack sealWand = emptyWand(SpellIds.FIRESKIN), plainWand = emptyWand(SpellIds.FIRESKIN);
+        // Conjure Armour is still cast from wand mana, after a charge, not channelled from the reserve
+        ResourceLocation spell = SpellIds.CONJURE_ARMOUR;
+        ItemStack sealWand = emptyWand(spell), plainWand = emptyWand(spell);
         wearer.hold(0, sealWand);
         plain.hold(0, plainWand);
         int cost = SpellDataManager.current()
-            .require(SpellIds.FIRESKIN)
+            .require(spell)
             .getManaCost();
+        int charge = SpellDataManager.current()
+            .require(spell)
+            .getChargeUpTicks();
         t.sequence()
             .waitTicks(2)
             .then(() -> {
                 for (TestPlayer player : new TestPlayer[] { wearer, plain }) {
                     PlayerSpellData.getOrCreate(player.entity())
-                        .discover(SpellIds.FIRESKIN);
+                        .discover(spell);
                     food(player, 20);
                 }
                 SpellCastResult sealed = SpellCasting.beginHeldWandCast(wearer.entity(), sealWand);
-                t.check(sealed.isSuccess(), "the seal should pay for the spell, got " + sealed);
-                t.check(
-                    wearer.entity()
-                        .getFoodStats()
-                        .getFoodLevel() == 20 - HungerCasting.foodCost(cost),
-                    "the seal should take " + HungerCasting.foodCost(cost) + " food");
+                t.check(sealed.isSuccess(), "the seal should let the spell begin, got " + sealed);
                 SpellCastResult unsealed = SpellCasting.beginHeldWandCast(plain.entity(), plainWand);
                 t.check(
                     unsealed == SpellCastResult.INSUFFICIENT_MANA,
                     "without the seal it needs mana, got " + unsealed);
+            })
+            .waitTicks(charge + 3)
+            .then(() -> {
+                t.check(
+                    wearer.entity()
+                        .getFoodStats()
+                        .getFoodLevel() == 20 - HungerCasting.foodCost(cost),
+                    "the seal should take " + HungerCasting.foodCost(cost)
+                        + " food, left "
+                        + wearer.entity()
+                            .getFoodStats()
+                            .getFoodLevel());
                 t.check(
                     plain.entity()
                         .getFoodStats()

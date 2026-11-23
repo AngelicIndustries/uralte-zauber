@@ -40,7 +40,7 @@ Optional [Backhand 1.7.0+](https://github.com/GTNewHorizons/Backhand) [![curse](
 * Thunderbolt sound: Plasma Core/PMSFX via [ZapSplat](https://www.zapsplat.com)
   ([Standard License](https://www.zapsplat.com/license-type/standard-license/))
 * Spirit wolf texture: [anatevka](https://anatevka-xd.github.io/art/)
-* HUD stat icons and element symbols: icons by Lorc, Skoll, Delapouite and Zeromancer from
+* HUD stat icons and element symbols: icons by Lorc, Skoll, Delapouite, Zeromancer, Willdabeast and Heavenly Dog from
   [game-icons.net](https://game-icons.net)
   ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)); each is listed in
   `src/main/resources/assets/uraltezauber/textures/gui/icon_credits.txt`

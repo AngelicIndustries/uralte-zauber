@@ -22,5 +22,16 @@
   "cooldown": 100,
   "base_properties": {
     "range": 10
+  },
+  "channel": {
+    "weakest_mana": 56.0,
+    "grows": {
+      "range": {}
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "weakness",
+      "seconds": 10
+    }
   }
 }

@@ -23,5 +23,18 @@
   "base_properties": {
     "effect_duration": 600,
     "effect_strength": 0
+  },
+  "channel": {
+    "weakest_mana": 56.0,
+    "grows": {
+      "effect_duration": {
+        "status": "invisibility"
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "blindness",
+      "seconds": 5
+    }
   }
 }

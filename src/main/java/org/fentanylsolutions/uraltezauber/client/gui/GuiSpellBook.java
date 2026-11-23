@@ -164,7 +164,15 @@ public final class GuiSpellBook extends GuiScreen {
         String description = discovered ? SpellTranslations.description(spellId)
             : SpellGlyphData.getClientDescription(spellId);
         FontRenderer descriptionFont = discovered ? fontRendererObj : mc.standardGalacticFontRenderer;
-        descriptionFont.drawSplitString(description, x, y, 118, 0);
+        // A description too long for the page is written smaller rather than run off it
+        int bottom = top + HEIGHT - PAGE_MARGIN;
+        float scale = descriptionFont.listFormattedStringToWidth(description, PAGE_WIDTH)
+            .size() * descriptionFont.FONT_HEIGHT <= bottom - y ? 1 : SMALL;
+        GL11.glPushMatrix();
+        GL11.glTranslatef(x, y, 0);
+        GL11.glScalef(scale, scale, 1);
+        descriptionFont.drawSplitString(description, 0, 0, Math.round(PAGE_WIDTH / scale), 0);
+        GL11.glPopMatrix();
     }
 
     /** Text in a colour over a grey shadow, so a bright colour reads on the page. */
@@ -532,11 +540,11 @@ public final class GuiSpellBook extends GuiScreen {
 
     /**
      * The element symbol after the name; the icons of what grows, the gap between them, the height of their line, and
-     * the page's width; how tall a line of text stands and the gap between the blocks of a page; how small the spell
-     * type is; and the ink the icons are drawn in.
+     * the page's width; how tall a line of text stands, the gap between the blocks of a page, and the margin below
+     * them; how small the spell type and a long description are; and the ink the icons are drawn in.
      */
     private static final int SYMBOL = 12, GROWTH_ICON = 13, GROWTH_GAP = 6, GROWTH_ROW = 17, PAGE_WIDTH = 118,
-        TEXT_HEIGHT = 8, BLOCK_GAP = 6;
+        TEXT_HEIGHT = 8, BLOCK_GAP = 6, PAGE_MARGIN = 14;
     private static final float TYPE_SCALE = 0.75F, SMALL = 0.75F;
     /** The shadow under the spell's name. */
     private static final int NAME_SHADOW = 0x555555;

@@ -10,10 +10,12 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.world.BlockEvent;
 
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SneakCastUndoes;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellRayTrace;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import org.fentanylsolutions.uraltezauber.api.spell.modifier.SpellRounding;
+import org.fentanylsolutions.uraltezauber.common.casting.RayCasting;
 import org.fentanylsolutions.uraltezauber.common.protection.BlockInteractions;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellBlockDamage;
 import org.fentanylsolutions.uraltezauber.common.protection.SpellBlockPlacement;
@@ -27,7 +29,7 @@ import com.github.bsideup.jabel.Desugar;
  * Conjures a {@link SpectralDoor} on the block pointed at, facing the caster and hinged like a door placed by hand,
  * for the spell's duration. Sneak-casting at one of the spell's doors dispels it.
  */
-abstract class SpectralDoorBehavior extends RaySpellBehavior {
+abstract class SpectralDoorBehavior extends RaySpellBehavior implements SneakCastUndoes {
 
     /** Where a door's lower half goes, and whether its upper half takes the place of a rift whose link it borrows. */
     @Desugar
@@ -127,6 +129,20 @@ abstract class SpectralDoorBehavior extends RaySpellBehavior {
         return world.blockExists(x, y, z) && world.getTileEntity(x, y, z) == null
             && world.getBlock(x, y, z)
                 .isReplaceable(world, x, y, z);
+    }
+
+    /** Ends the door the caster is looking at, if it is one of the spell's. */
+    @Override
+    public boolean undo(SpellCastContext context) {
+        if (!(context.getCaster() instanceof EntityPlayer player)) return false;
+        double range = context.getProfile()
+            .scale(BuiltInSpellProperties.RANGE, BuiltInSpellModifiers.RANGE);
+        MovingObjectPosition hit = RayCasting.traceBlocks(context.getOrigin(), range, false, true)
+            .getHit();
+        if (hit == null || hit.typeOfHit != MovingObjectPosition.MovingObjectType.BLOCK) return false;
+        World world = context.getWorld();
+        if (world.getBlock(hit.blockX, hit.blockY, hit.blockZ) != door()) return false;
+        return dispel(context, player, world, hit.blockX, hit.blockY, hit.blockZ, hit);
     }
 
     /** Sneak-casting at either half ends the door, and the far end of a safe exit, as breaking it would. */

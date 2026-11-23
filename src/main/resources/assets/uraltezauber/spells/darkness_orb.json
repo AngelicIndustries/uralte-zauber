@@ -25,5 +25,18 @@
     "damage": 8,
     "effect_duration": 150,
     "effect_strength": 1
+  },
+  "channel": {
+    "weakest_mana": 32.0,
+    "grows": {
+      "range": {},
+      "damage": {},
+      "effect_duration": {
+        "status": "wither"
+      }
+    },
+    "backfire": {
+      "kind": "hurt"
+    }
   }
 }

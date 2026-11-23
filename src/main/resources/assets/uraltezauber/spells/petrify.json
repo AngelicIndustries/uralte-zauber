@@ -15,7 +15,7 @@
     "looting": true
   },
   "tier": "advanced",
-  "element": "sorcery",
+  "element": "earth",
   "type": "attack",
   "cost": 40,
   "chargeup": 20,
@@ -23,5 +23,17 @@
   "base_properties": {
     "range": 10,
     "minimum_effect_duration": 900
+  },
+  "channel": {
+    "weakest_mana": 64.0,
+    "grows": {
+      "range": {}
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "moveSlowdown",
+      "seconds": 10,
+      "amplifier": 3
+    }
   }
 }

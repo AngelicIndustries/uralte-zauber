@@ -25,5 +25,20 @@
     "effect_strength": 0
   },
   "behavior": "uraltezauber:shulker_bullet",
-  "action": "point_down"
+  "action": "point_down",
+  "channel": {
+    "weakest_mana": 40.0,
+    "grows": {
+      "range": {},
+      "damage": {},
+      "effect_duration": {
+        "status": "bullet_levitation"
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "bullet_levitation",
+      "seconds": 3
+    }
+  }
 }

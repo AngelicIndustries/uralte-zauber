@@ -27,5 +27,28 @@
     "damage": 5,
     "effect_duration": 100,
     "effect_strength": 0
+  },
+  "channel": {
+    "weakest_mana": 48.0,
+    "grows": {
+      "range": {},
+      "effect_radius": {
+        "cap": 5.0
+      },
+      "ice_spike_count": {
+        "per_doubling": 12.6,
+        "cap": 36
+      },
+      "damage": {},
+      "effect_duration": {
+        "status": "frost"
+      },
+      "effect_strength": {
+        "status": "frost"
+      }
+    },
+    "backfire": {
+      "kind": "hurt"
+    }
   }
 }

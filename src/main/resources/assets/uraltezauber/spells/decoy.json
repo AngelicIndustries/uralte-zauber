@@ -23,5 +23,16 @@
   "base_properties": {
     "decoy_lifetime": 600,
     "mob_trick_chance": 0.5
+  },
+  "channel": {
+    "weakest_mana": 64.0,
+    "grows": {
+      "decoy_lifetime": {}
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "confusion",
+      "seconds": 5
+    }
   }
 }

@@ -26,5 +26,23 @@
     "ember_count": 12
   },
   "behavior": "uraltezauber:disintegration",
-  "action": "point"
+  "action": "point",
+  "channel": {
+    "weakest_mana": 56.0,
+    "grows": {
+      "range": {},
+      "damage": {},
+      "burn_duration": {},
+      "ember_lifetime": {},
+      "ember_count": {
+        "per_doubling": 8.4,
+        "cap": 24,
+        "shown": false
+      }
+    },
+    "backfire": {
+      "kind": "burn",
+      "from": "burn_duration"
+    }
+  }
 }

@@ -20,5 +20,13 @@
   "cost": 45,
   "chargeup": 10,
   "cooldown": 70,
-  "base_properties": {}
+  "base_properties": {},
+  "channel": {
+    "weakest_mana": 72.0,
+    "backfire": {
+      "kind": "status",
+      "potion": "confusion",
+      "seconds": 5
+    }
+  }
 }

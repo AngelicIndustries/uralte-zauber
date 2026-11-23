@@ -23,5 +23,18 @@
     "mirage_strength": 0
   },
   "behavior": "uraltezauber:mirage",
-  "action": "point_up"
+  "action": "point_up",
+  "channel": {
+    "weakest_mana": 64.0,
+    "grows": {
+      "mirage_duration": {
+        "status": "mirage"
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "confusion",
+      "seconds": 5
+    }
+  }
 }

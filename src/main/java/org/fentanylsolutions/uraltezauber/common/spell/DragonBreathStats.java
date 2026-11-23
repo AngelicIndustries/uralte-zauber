@@ -32,17 +32,15 @@ public record DragonBreathStats(int duration, int waitTicks, int reapplicationDe
     }
 
     public static DragonBreathStats resolve(ResolvedSpellProfile profile) {
-        var p = profile.getDefinition()
-            .getBaseProperties();
         return new DragonBreathStats(
-            p.require(BuiltInSpellProperties.DURATION),
-            p.require(BuiltInSpellProperties.WAIT_TICKS),
-            p.require(BuiltInSpellProperties.REAPPLICATION_DELAY),
-            p.require(BuiltInSpellProperties.EFFECT_RADIUS),
-            p.require(BuiltInSpellProperties.FINAL_RADIUS),
-            p.require(BuiltInSpellProperties.DAMAGE)
+            profile.base(BuiltInSpellProperties.DURATION),
+            profile.base(BuiltInSpellProperties.WAIT_TICKS),
+            profile.base(BuiltInSpellProperties.REAPPLICATION_DELAY),
+            profile.base(BuiltInSpellProperties.EFFECT_RADIUS),
+            profile.base(BuiltInSpellProperties.FINAL_RADIUS),
+            profile.base(BuiltInSpellProperties.DAMAGE)
                 .floatValue(),
-            p.require(BuiltInSpellProperties.HEALTH)
+            profile.base(BuiltInSpellProperties.HEALTH)
                 .floatValue());
     }
 

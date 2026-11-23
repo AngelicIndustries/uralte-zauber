@@ -316,4 +316,20 @@ public class MagicDrawTest {
             shard.rows()
                 .size());
     }
+
+    @Test
+    public void aCountThatGrowsOutOfSightHasNoLine() {
+        DataChannel charge = dataChannels().get(org.fentanylsolutions.uraltezauber.common.spell.SpellIds.ICE_CHARGE);
+        for (ChannelProfile.Row row : charge.rows()) for (int member : row.members()) assertFalse(
+            "ice_shards".equals(
+                charge.property(member)
+                    .key()));
+        // Yet more shards come with more mana
+        int shards = -1;
+        for (int i = 0; i < charge.propertyCount(); i++) if ("ice_shards".equals(
+            charge.property(i)
+                .key()))
+            shards = i;
+        assertTrue(charge.value(shards, 8) > charge.value(shards, 0));
+    }
 }

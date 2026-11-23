@@ -22,5 +22,18 @@
   "cooldown": 100,
   "base_properties": {
     "effect_duration": 400
+  },
+  "channel": {
+    "weakest_mana": 80.0,
+    "grows": {
+      "effect_duration": {
+        "status": "transience"
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "weakness",
+      "seconds": 10
+    }
   }
 }

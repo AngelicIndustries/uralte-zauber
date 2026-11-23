@@ -62,9 +62,6 @@ public final class ShulkerBulletBehavior implements SpellBehavior {
             z = MathHelper.floor_double(z) + .5;
         }
         bullet.initialize(context.getOwner(), x, y, z, 600, .15625, (float) damage, 0);
-        var properties = context.getProfile()
-            .getDefinition()
-            .getBaseProperties();
         var look = context.getDirection();
         ForgeDirection direction = context.hasCaster() ? ForgeDirection.UP
             : Math.abs(look.yCoord) > .5 ? ForgeDirection.UP
@@ -72,8 +69,10 @@ public final class ShulkerBulletBehavior implements SpellBehavior {
         bullet.aim(
             target,
             direction,
-            properties.require(BuiltInSpellProperties.EFFECT_DURATION),
-            properties.require(BuiltInSpellProperties.EFFECT_STRENGTH));
+            context.getProfile()
+                .base(BuiltInSpellProperties.EFFECT_DURATION),
+            context.getProfile()
+                .base(BuiltInSpellProperties.EFFECT_STRENGTH));
         if (!context.getWorld()
             .spawnEntityInWorld(bullet)) return false;
         SpellBehaviorEffects.playSound(

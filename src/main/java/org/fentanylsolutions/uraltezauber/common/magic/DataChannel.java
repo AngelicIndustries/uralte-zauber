@@ -39,6 +39,11 @@ final class DataChannel extends ChannelProfile {
         ITEMS.put("saturation_modifier", Items.golden_carrot);
         ITEMS.put("reversed_effects", Items.fermented_spider_eye);
         ITEMS.put("items_smelted", Items.iron_ingot);
+        ITEMS.put("explosion_power", Items.gunpowder);
+        ITEMS.put("ice_shards", Items.snowball);
+        ITEMS.put("ice_spike_count", Items.snowball);
+        ITEMS.put("ember_count", Items.blaze_powder);
+        ITEMS.put("decay_patches_spawned", Items.rotten_flesh);
     }
 
     private final SpellDefinition definition;
@@ -171,8 +176,12 @@ final class DataChannel extends ChannelProfile {
     public List<Row> rows() {
         Map<String, List<Integer>> groups = new LinkedHashMap<>();
         for (int i = 0; i < keys.length; i++) {
-            if (property(i).grows()) groups.computeIfAbsent(group(i), unused -> new ArrayList<>())
-                .add(i);
+            // Some grow out of sight, too small a thing to show
+            if (property(i).grows() && channel.getGrows()
+                .get(i)
+                .isShown())
+                groups.computeIfAbsent(group(i), unused -> new ArrayList<>())
+                    .add(i);
         }
         List<Row> rows = new ArrayList<>();
         for (Map.Entry<String, List<Integer>> group : groups.entrySet()) {
@@ -216,7 +225,7 @@ final class DataChannel extends ChannelProfile {
         if (GrowthKind.icon(name)
             .equals("radius")) return "radius";
         // How far an arc leaps and how many it reaches
-        if (name.startsWith("secondary_")) return "chain";
+        if (name.startsWith("secondary_") || name.startsWith("tertiary_")) return "chain";
         if (name.endsWith("teleport_distance")) return "teleport";
         return name;
     }

@@ -64,7 +64,10 @@ public final class ChannelWorldOverlay {
             return;
         int notch = ChannelControls.notch();
         double reach = profile.reach(notch), area = profile.area(notch);
-        if (reach <= 0 && area <= 0) return;
+        // A Spectral Pathway shows where it will run
+        int pathway = org.fentanylsolutions.uraltezauber.common.spell.SpellIds.SPECTRAL_PATHWAY
+            .equals(ChannelControls.spell()) ? pathwayLength(profile, notch) : 0;
+        if (reach <= 0 && area <= 0 && pathway <= 0) return;
         float partial = event.partialTicks;
         float time = SoftProjectileRenderPass.INSTANCE.animationSeconds();
 
@@ -114,6 +117,7 @@ public final class ChannelWorldOverlay {
                 double ground = ground(minecraft.theWorld, feetX, feetY + 0.5, feetZ);
                 if (!Double.isNaN(ground)) groundRing(feetX, ground + LIFT, feetZ, area, 0.08, time, 0.55F);
             }
+            if (pathway > 0) drawPathway(player, pathway);
         } finally {
             GL11.glPopMatrix();
             GL11.glPopAttrib();
@@ -293,6 +297,80 @@ public final class ChannelWorldOverlay {
             if (top <= fromY + 1.0E-3) return top;
         }
         return Double.NaN;
+    }
+
+    /** How many blocks a Spectral Pathway cast at this notch runs. */
+    private static int pathwayLength(org.fentanylsolutions.uraltezauber.common.magic.ChannelProfile profile,
+        int notch) {
+        for (int i = 0; i < profile.propertyCount(); i++) if ("length".equals(
+            profile.property(i)
+                .key()))
+            return (int) Math.floor(profile.value(i, notch) + 1.0E-9);
+        org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition definition = org.fentanylsolutions.uraltezauber.common.spell.SpellDataManager
+            .current()
+            .get(org.fentanylsolutions.uraltezauber.common.spell.SpellIds.SPECTRAL_PATHWAY);
+        return definition == null ? 0
+            : definition.getBaseProperties()
+                .require(org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties.LENGTH);
+    }
+
+    /**
+     * The strip a Spectral Pathway would lay, as the spell lays it: two blocks wide, along the floor the caster stands
+     * on, the way they face. A still outline and a faint fill, and a bright bar across where it ends.
+     */
+    private static void drawPathway(EntityPlayer player, int length) {
+        int direction = net.minecraft.util.MathHelper.floor_double(player.rotationYaw * 4 / 360 + 0.5) & 3;
+        int dx = direction == 1 ? -1 : direction == 3 ? 1 : 0, dz = direction == 0 ? 1 : direction == 2 ? -1 : 0;
+        int x = (int) Math.round(player.posX), z = (int) Math.round(player.posZ);
+        double y = net.minecraft.util.MathHelper.floor_double(player.boundingBox.minY - 0.01) + 1 + LIFT;
+        int start = dx > 0 || dz > 0 ? -1 : 0;
+        // The strip's corners: from the first block's near edge to the last block's far edge, two blocks across
+        double along0 = start, along1 = start + length;
+        double minX, maxX, minZ, maxZ;
+        if (dz == 0) {
+            double a = x + dx * along0, b = x + dx * along1;
+            minX = Math.min(a, b) + (dx < 0 ? 1 : 0);
+            maxX = Math.max(a, b) + (dx < 0 ? 1 : 0);
+            minZ = z - 1;
+            maxZ = z + 1;
+        } else {
+            double a = z + dz * along0, b = z + dz * along1;
+            minZ = Math.min(a, b) + (dz < 0 ? 1 : 0);
+            maxZ = Math.max(a, b) + (dz < 0 ? 1 : 0);
+            minX = x - 1;
+            maxX = x + 1;
+        }
+        Tessellator t = Tessellator.instance;
+        t.startDrawingQuads();
+        t.setColorRGBA_F(mark[0], mark[1], mark[2], 0.12F);
+        t.addVertex(minX, y, minZ);
+        t.addVertex(minX, y, maxZ);
+        t.addVertex(maxX, y, maxZ);
+        t.addVertex(maxX, y, minZ);
+        t.draw();
+        GL11.glLineWidth(2);
+        t.startDrawing(GL11.GL_LINE_LOOP);
+        t.setColorRGBA_F(mark[0], mark[1], mark[2], 0.6F);
+        t.addVertex(minX, y, minZ);
+        t.addVertex(minX, y, maxZ);
+        t.addVertex(maxX, y, maxZ);
+        t.addVertex(maxX, y, minZ);
+        t.draw();
+        // Where it ends
+        GL11.glLineWidth(4);
+        t.startDrawing(GL11.GL_LINES);
+        t.setColorRGBA_F(mark[0], mark[1], mark[2], 0.95F);
+        if (dz == 0) {
+            double end = dx > 0 ? maxX : minX;
+            t.addVertex(end, y, minZ);
+            t.addVertex(end, y, maxZ);
+        } else {
+            double end = dz > 0 ? maxZ : minZ;
+            t.addVertex(minX, y, end);
+            t.addVertex(maxX, y, end);
+        }
+        t.draw();
+        GL11.glLineWidth(1);
     }
 
     private static double lerp(double from, double to, float partial) {

@@ -22,5 +22,13 @@
   "cooldown": 30,
   "base_properties": {
     "acceleration": 0.1
+  },
+  "channel": {
+    "weakest_mana": 32.0,
+    "backfire": {
+      "kind": "status",
+      "potion": "wither",
+      "seconds": 5
+    }
   }
 }

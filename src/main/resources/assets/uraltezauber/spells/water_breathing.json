@@ -15,7 +15,7 @@
     "looting": true
   },
   "tier": "advanced",
-  "element": "earth",
+  "element": "ice",
   "type": "buff",
   "cost": 30,
   "chargeup": 15,
@@ -23,5 +23,18 @@
   "base_properties": {
     "effect_duration": 1200,
     "effect_strength": 0
+  },
+  "channel": {
+    "weakest_mana": 48.0,
+    "grows": {
+      "effect_duration": {
+        "status": "waterBreathing"
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "weakness",
+      "seconds": 10
+    }
   }
 }

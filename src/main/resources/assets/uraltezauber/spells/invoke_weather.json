@@ -15,12 +15,20 @@
     "looting": true
   },
   "tier": "advanced",
-  "element": "lightning",
+  "element": "ice",
   "type": "utility",
   "cost": 30,
   "chargeup": 15,
   "cooldown": 100,
   "base_properties": {
     "thunderstorm_chance": 0.2
+  },
+  "channel": {
+    "weakest_mana": 48.0,
+    "backfire": {
+      "kind": "status",
+      "potion": "confusion",
+      "seconds": 5
+    }
   }
 }

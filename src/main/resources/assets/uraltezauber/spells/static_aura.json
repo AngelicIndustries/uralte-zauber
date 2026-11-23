@@ -24,5 +24,17 @@
     "static_aura_duration": 600,
     "static_aura_strength": 0,
     "damage": 4
+  },
+  "channel": {
+    "weakest_mana": 64.0,
+    "grows": {
+      "static_aura_duration": {
+        "status": "static_aura"
+      },
+      "damage": {}
+    },
+    "backfire": {
+      "kind": "hurt"
+    }
   }
 }

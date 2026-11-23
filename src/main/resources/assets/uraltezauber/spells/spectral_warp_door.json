@@ -3,7 +3,9 @@
   "id": "uraltezauber:spectral_warp_door",
   "behavior": "uraltezauber:spectral_warp_door",
   "action": "point",
-  "requires": ["dimdoors"],
+  "requires": [
+    "dimdoors"
+  ],
   "enabled": {
     "book": true,
     "scroll": true,
@@ -24,5 +26,16 @@
   "base_properties": {
     "range": 8,
     "duration": 1200
+  },
+  "channel": {
+    "weakest_mana": 120.0,
+    "grows": {
+      "duration": {}
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "confusion",
+      "seconds": 5
+    }
   }
 }

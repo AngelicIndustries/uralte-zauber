@@ -3,7 +3,9 @@
   "id": "uraltezauber:cleanse_rift",
   "behavior": "uraltezauber:cleanse_rift",
   "action": "point",
-  "requires": ["dimdoors"],
+  "requires": [
+    "dimdoors"
+  ],
   "enabled": {
     "book": true,
     "scroll": true,
@@ -23,5 +25,13 @@
   "cooldown": 300,
   "base_properties": {
     "range": 8
+  },
+  "channel": {
+    "weakest_mana": 96.0,
+    "backfire": {
+      "kind": "status",
+      "potion": "confusion",
+      "seconds": 5
+    }
   }
 }

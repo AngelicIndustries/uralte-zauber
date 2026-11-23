@@ -25,5 +25,24 @@
     "ice_shroud_strength": 0,
     "effect_duration": 100,
     "effect_strength": 0
+  },
+  "channel": {
+    "weakest_mana": 64.0,
+    "grows": {
+      "ice_shroud_duration": {
+        "status": "ice_shroud"
+      },
+      "effect_duration": {
+        "status": "frost"
+      },
+      "effect_strength": {
+        "status": "frost"
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "frost",
+      "seconds_from": "effect_duration"
+    }
   }
 }

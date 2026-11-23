@@ -11,6 +11,7 @@ import net.minecraftforge.common.MinecraftForge;
 import org.fentanylsolutions.uraltezauber.api.spell.ResolvedSpellProfile;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellDefinition;
 import org.fentanylsolutions.uraltezauber.api.spell.SpellElement;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SneakCastUndoes;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
@@ -87,6 +88,19 @@ public final class ChanneledCasting {
         if (!behavior.supportsCast(origin(caster), SpellCastSource.WAND)) return SpellCastResult.UNSUPPORTED_ORIGIN;
         if (profile.sustained() && profile.dispel(caster, action != Action.TAP) && action == Action.TAP)
             return SpellCastResult.SUCCESS;
+        // Undoing what the spell made costs nothing: a conjured sword, a spectral door
+        if (caster.isSneaking() && behavior instanceof SneakCastUndoes undoing) {
+            SpellCastContext undo = new SpellCastContext(
+                origin(caster),
+                ResolvedSpellProfile.resolve(definition, profile.modifiers(shape)),
+                SpellCastSource.WAND);
+            if (PlayerHandCompat.withHand(caster, hand, () -> undoing.undo(undo))) {
+                caster.swingItem();
+                syncInventory(caster);
+                return SpellCastResult.SUCCESS;
+            }
+            if (!undoing.castsWhenNothingIsUndone()) return SpellCastResult.FAILED;
+        }
         int selectedSlot = WandData.getSelectedSlot(stack, slotCount);
         if (!caster.capabilities.isCreativeMode && WandData.getCooldown(stack, slotCount, selectedSlot) > 0)
             return SpellCastResult.ON_COOLDOWN;

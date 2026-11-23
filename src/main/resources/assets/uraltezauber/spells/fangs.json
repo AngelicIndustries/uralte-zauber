@@ -23,5 +23,15 @@
     "damage": 6
   },
   "behavior": "uraltezauber:fangs",
-  "action": "summon"
+  "action": "summon",
+  "channel": {
+    "weakest_mana": 64.0,
+    "grows": {
+      "range": {},
+      "damage": {}
+    },
+    "backfire": {
+      "kind": "hurt"
+    }
+  }
 }

@@ -63,10 +63,8 @@ public final class DisintegrationBehavior extends RaySpellBehavior {
         target.extinguish();
         UralteZauberNetwork.sendSpellEntityEffect(SpellIds.DISINTEGRATION, target);
         var world = target.worldObj;
-        var properties = profile.getDefinition()
-            .getBaseProperties();
-        int count = Math.min(128, properties.require(BuiltInSpellProperties.EMBER_COUNT)) * Math.min(2, copies);
-        int lifetime = Math.min(71970, properties.require(BuiltInSpellProperties.EMBER_LIFETIME));
+        int count = Math.min(128, profile.base(BuiltInSpellProperties.EMBER_COUNT)) * Math.min(2, copies);
+        int lifetime = Math.min(71970, profile.base(BuiltInSpellProperties.EMBER_LIFETIME));
         if (lifetime <= 0) return;
         for (int i = 0; i < count; i++) {
             double x = (world.rand.nextDouble() - .5) * target.width, y = world.rand.nextDouble() * target.height,

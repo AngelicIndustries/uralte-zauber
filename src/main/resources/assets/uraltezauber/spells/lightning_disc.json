@@ -24,5 +24,16 @@
     "range": 30,
     "damage": 12,
     "seeking_strength": 5
+  },
+  "channel": {
+    "weakest_mana": 40.0,
+    "grows": {
+      "range": {},
+      "damage": {},
+      "seeking_strength": {}
+    },
+    "backfire": {
+      "kind": "hurt"
+    }
   }
 }

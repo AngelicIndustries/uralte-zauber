@@ -25,5 +25,23 @@
     "duration": 400,
     "effect_duration": 400,
     "decay_patches_spawned": 5
+  },
+  "channel": {
+    "weakest_mana": 80.0,
+    "grows": {
+      "range": {},
+      "duration": {},
+      "effect_duration": {
+        "status": "decay"
+      },
+      "decay_patches_spawned": {
+        "cap": 10
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "wither",
+      "seconds": 5
+    }
   }
 }

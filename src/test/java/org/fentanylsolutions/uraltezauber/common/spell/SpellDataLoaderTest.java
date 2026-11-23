@@ -1372,7 +1372,7 @@ public class SpellDataLoaderTest {
             frostAxe.getBaseProperties()
                 .require(BuiltInSpellProperties.EFFECT_DURATION));
         Assert.assertEquals(
-            Integer.valueOf(1),
+            Integer.valueOf(0),
             frostAxe.getBaseProperties()
                 .require(BuiltInSpellProperties.EFFECT_STRENGTH));
         Assert.assertFalse(frostAxe.isAvailableFrom(SpellAvailability.NPCS));
@@ -1465,7 +1465,7 @@ public class SpellDataLoaderTest {
 
         SpellDefinition invokeWeather = snapshot.require(id("invoke_weather"));
         Assert.assertEquals(SpellTier.ADVANCED, invokeWeather.getTier());
-        Assert.assertEquals(SpellElement.LIGHTNING, invokeWeather.getElement());
+        Assert.assertEquals(SpellElement.ICE, invokeWeather.getElement());
         Assert.assertEquals(SpellType.UTILITY, invokeWeather.getType());
         Assert.assertEquals(SpellCastingAction.POINT_UP, invokeWeather.getCastingAction());
         Assert.assertEquals(30, invokeWeather.getManaCost());
@@ -1813,7 +1813,7 @@ public class SpellDataLoaderTest {
 
         SpellDefinition waterBreathing = snapshot.require(id("water_breathing"));
         Assert.assertEquals(SpellTier.ADVANCED, waterBreathing.getTier());
-        Assert.assertEquals(SpellElement.EARTH, waterBreathing.getElement());
+        Assert.assertEquals(SpellElement.ICE, waterBreathing.getElement());
         Assert.assertEquals(SpellType.BUFF, waterBreathing.getType());
         Assert.assertEquals(SpellCastingAction.POINT_UP, waterBreathing.getCastingAction());
         Assert.assertEquals(30, waterBreathing.getManaCost());
@@ -1973,7 +1973,7 @@ public class SpellDataLoaderTest {
 
         SpellDefinition petrify = snapshot.require(id("petrify"));
         Assert.assertEquals(SpellTier.ADVANCED, petrify.getTier());
-        Assert.assertEquals(SpellElement.SORCERY, petrify.getElement());
+        Assert.assertEquals(SpellElement.EARTH, petrify.getElement());
         Assert.assertEquals(SpellType.ATTACK, petrify.getType());
         Assert.assertEquals(SpellCastingAction.POINT, petrify.getCastingAction());
         Assert.assertEquals(40, petrify.getManaCost());
@@ -2083,7 +2083,7 @@ public class SpellDataLoaderTest {
         Assert.assertEquals(first.getHash(), second.getHash());
         // Reviewed defaults including the placed slow/speed time bubbles, Light moved to the magic element, and
         // Greater Ward merged into Ward.
-        Assert.assertEquals("2a6a98504ec6e526aa0188d2e8b1704deea31d4d4c94fc0ff8483513eaccf627", first.getHash());
+        Assert.assertEquals("40a60f30958840a18e803f8f091bd83324aa3ebe6fe2a69362f4a2c6ec9349f5", first.getHash());
     }
 
     @Test

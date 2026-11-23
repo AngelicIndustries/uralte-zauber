@@ -15,7 +15,7 @@
     "looting": true
   },
   "tier": "advanced",
-  "element": "healing",
+  "element": "earth",
   "type": "defence",
   "cost": 30,
   "chargeup": 15,
@@ -23,5 +23,18 @@
   "base_properties": {
     "effect_duration": 600,
     "effect_strength": 0
+  },
+  "channel": {
+    "weakest_mana": 48.0,
+    "grows": {
+      "effect_duration": {
+        "status": "ironflesh"
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "moveSlowdown",
+      "seconds": 10
+    }
   }
 }

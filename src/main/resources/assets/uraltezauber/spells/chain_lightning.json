@@ -29,5 +29,25 @@
     "tertiary_range": 5,
     "secondary_max_targets": 5,
     "tertiary_max_targets": 2
+  },
+  "channel": {
+    "weakest_mana": 40.0,
+    "grows": {
+      "primary_damage": {},
+      "secondary_damage": {},
+      "tertiary_damage": {},
+      "range": {},
+      "secondary_range": {},
+      "tertiary_range": {},
+      "secondary_max_targets": {
+        "cap": 10
+      },
+      "tertiary_max_targets": {
+        "cap": 4
+      }
+    },
+    "backfire": {
+      "kind": "hurt"
+    }
   }
 }

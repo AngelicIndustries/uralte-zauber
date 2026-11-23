@@ -25,5 +25,20 @@
     "damage": 6,
     "burn_duration": 5,
     "explosion_power": 1
+  },
+  "channel": {
+    "weakest_mana": 32.0,
+    "grows": {
+      "range": {},
+      "damage": {},
+      "burn_duration": {},
+      "explosion_power": {
+        "cap": 2
+      }
+    },
+    "backfire": {
+      "kind": "burn",
+      "from": "burn_duration"
+    }
   }
 }

@@ -24,5 +24,21 @@
     "range": 12,
     "effect_radius": 1.23,
     "duration": 400
+  },
+  "channel": {
+    "weakest_mana": 48.0,
+    "grows": {
+      "range": {},
+      "effect_radius": {
+        "cap": 2.46
+      },
+      "duration": {}
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "moveSlowdown",
+      "seconds": 10,
+      "amplifier": 2
+    }
   }
 }

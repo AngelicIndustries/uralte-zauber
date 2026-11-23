@@ -360,6 +360,53 @@ public final class RiftSpellGameTests {
         return PlayerSpellData.getOrCreate(player.entity());
     }
 
+    @GameTest(description = "A sneaking cast of Spectral Pocket Door at one of its doors dispels it, for no mana")
+    public static void sneakCastingDispelsASpectralDoorForNothing(TestContext t) {
+        TestPlayer caster = t.player("Dispeller", -1, -2)
+            .list();
+        int x = floor(t.x(0)), y = floor(t.y(-1)), z = floor(t.z(0));
+        int upper = y + 2;
+        org.fentanylsolutions.uraltezauber.common.magic.MagicStats stats = org.fentanylsolutions.uraltezauber.common.magic.MagicStats
+            .getOrCreate(caster.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                SpellCastResult placed = cast(caster.lookAt(x + .5, y + 1, z + .5), SpellIds.SPECTRAL_POCKET_DOOR);
+                t.check(placed.isSuccess(), "the door should be placed, got " + placed);
+                net.minecraft.item.ItemStack stack = new net.minecraft.item.ItemStack(
+                    org.fentanylsolutions.uraltezauber.common.item.ModItems.ADVANCED_WAND);
+                org.fentanylsolutions.uraltezauber.api.wand.WandItem wand = (org.fentanylsolutions.uraltezauber.api.wand.WandItem) stack
+                    .getItem();
+                org.fentanylsolutions.uraltezauber.api.wand.WandData.setSpell(
+                    stack,
+                    wand.getManaCapacity(stack),
+                    wand.getSpellSlotCount(stack),
+                    0,
+                    SpellIds.SPECTRAL_POCKET_DOOR);
+                caster.hold(0, stack);
+                stats.setInflux(0);
+                stats.setReserve(50);
+                caster.lookAt(x + .5, upper - .5, z + .5);
+                caster.entity()
+                    .setSneaking(true);
+                SpellCastResult dispelled = org.fentanylsolutions.uraltezauber.common.magic.ChanneledCasting.request(
+                    caster.entity(),
+                    org.fentanylsolutions.uraltezauber.common.compat.hand.CastingHand.MAIN_HAND,
+                    SpellIds.SPECTRAL_POCKET_DOOR,
+                    0,
+                    org.fentanylsolutions.uraltezauber.common.magic.ChanneledCasting.Action.TAP);
+                caster.entity()
+                    .setSneaking(false);
+                t.check(dispelled.isSuccess(), "the sneaking cast should dispel it, got " + dispelled);
+                t.check(
+                    t.world()
+                        .getBlock(x, upper, z) != DimDoorsContent.SPECTRAL_POCKET_DOOR,
+                    "the door should be gone");
+                t.checkNear(50, stats.getReserve(), "dispelling costs nothing");
+            })
+            .succeed();
+    }
+
     private static SpellCastResult cast(TestPlayer caster, ResourceLocation spell) {
         return SpellCasting.castCommand(caster.entity(), spell);
     }

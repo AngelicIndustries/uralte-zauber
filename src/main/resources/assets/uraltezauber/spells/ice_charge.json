@@ -29,5 +29,36 @@
     "splash_effect_duration": 100,
     "splash_effect_strength": 0,
     "ice_shards": 10
+  },
+  "channel": {
+    "weakest_mana": 32.0,
+    "grows": {
+      "range": {},
+      "damage": {},
+      "effect_radius": {
+        "cap": 6
+      },
+      "direct_effect_duration": {
+        "status": "frost"
+      },
+      "direct_effect_strength": {
+        "status": "frost"
+      },
+      "splash_effect_duration": {
+        "status": "frost"
+      },
+      "splash_effect_strength": {
+        "status": "frost"
+      },
+      "ice_shards": {
+        "cap": 20,
+        "shown": false
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "frost",
+      "seconds_from": "direct_effect_duration"
+    }
   }
 }

@@ -7,6 +7,7 @@ import net.minecraft.util.ResourceLocation;
 
 import org.fentanylsolutions.uraltezauber.UralteZauber;
 import org.fentanylsolutions.uraltezauber.api.item.ConjuredItemData;
+import org.fentanylsolutions.uraltezauber.api.spell.casting.SneakCastUndoes;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellBehavior;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastContext;
 import org.fentanylsolutions.uraltezauber.api.spell.casting.SpellCastOrigin;
@@ -19,7 +20,7 @@ import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
 
 /** Shared exact 1.12 player-only conjuration flow, with UZ's animated shift-dismiss extension. */
-abstract class ConjureItemBehavior implements SpellBehavior {
+abstract class ConjureItemBehavior implements SpellBehavior, SneakCastUndoes {
 
     private final ResourceLocation spellId;
     private final Item item;
@@ -80,6 +81,19 @@ abstract class ConjureItemBehavior implements SpellBehavior {
         }
         finishCast(context, caster, 1);
         return true;
+    }
+
+    @Override
+    public boolean undo(SpellCastContext context) {
+        if (!(context.getCaster() instanceof EntityPlayer caster) || !dismissConjuredItems(caster)) return false;
+        finishCast(context, caster, 0.8F);
+        return true;
+    }
+
+    /** A sneaking cast only ever dismisses. */
+    @Override
+    public boolean castsWhenNothingIsUndone() {
+        return false;
     }
 
     protected boolean initializeExtras(SpellCastContext context, ItemStack stack) {

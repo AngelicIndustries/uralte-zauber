@@ -22,5 +22,13 @@
     "range": 8
   },
   "behavior": "uraltezauber:arcane_lock",
-  "action": "point"
+  "action": "point",
+  "channel": {
+    "weakest_mana": 80.0,
+    "backfire": {
+      "kind": "status",
+      "potion": "confusion",
+      "seconds": 5
+    }
+  }
 }

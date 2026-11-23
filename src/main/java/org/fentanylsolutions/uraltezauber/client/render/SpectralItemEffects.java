@@ -635,7 +635,8 @@ public final class SpectralItemEffects {
         private final float glowTwoBlue;
 
         private RenderProfile(String[] silhouette, boolean hasMovementTrail) {
-            this(silhouette, hasMovementTrail, 0.33F, 1, 0.52F, 0.78F, 1, 0.84F, false, false);
+            // Raum's violet, then the same towards white: the spectral items are Raum's
+            this(silhouette, hasMovementTrail, 0.53F, 0.39F, 0.78F, 0.79F, 0.73F, 0.9F, false, false);
         }
 
         private RenderProfile(String[] silhouette, boolean hasMovementTrail, float glowOneRed, float glowOneGreen,

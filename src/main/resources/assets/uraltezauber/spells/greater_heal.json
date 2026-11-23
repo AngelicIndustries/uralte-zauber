@@ -22,5 +22,14 @@
   "cooldown": 40,
   "base_properties": {
     "health": 8
+  },
+  "channel": {
+    "weakest_mana": 24.0,
+    "grows": {
+      "health": {}
+    },
+    "backfire": {
+      "kind": "hurt"
+    }
   }
 }

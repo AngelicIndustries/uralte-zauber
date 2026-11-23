@@ -23,5 +23,17 @@
   "base_properties": {
     "length": 25,
     "duration": 1200
+  },
+  "channel": {
+    "weakest_mana": 64.0,
+    "grows": {
+      "length": {},
+      "duration": {}
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "confusion",
+      "seconds": 5
+    }
   }
 }

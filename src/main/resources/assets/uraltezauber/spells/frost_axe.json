@@ -24,6 +24,24 @@
     "item_lifetime": 1200,
     "damage": 8,
     "effect_duration": 160,
-    "effect_strength": 1
+    "effect_strength": 0
+  },
+  "channel": {
+    "weakest_mana": 72.0,
+    "grows": {
+      "item_lifetime": {},
+      "damage": {},
+      "effect_duration": {
+        "status": "frost"
+      },
+      "effect_strength": {
+        "status": "frost"
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "frost",
+      "seconds_from": "effect_duration"
+    }
   }
 }

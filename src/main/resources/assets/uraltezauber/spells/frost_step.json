@@ -23,5 +23,18 @@
     "frost_step_strength": 0
   },
   "behavior": "uraltezauber:frost_step",
-  "action": "imbue"
+  "action": "imbue",
+  "channel": {
+    "weakest_mana": 80.0,
+    "grows": {
+      "frost_step_duration": {
+        "status": "frost_step"
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "frost",
+      "seconds": 5
+    }
+  }
 }

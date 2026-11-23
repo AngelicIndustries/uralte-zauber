@@ -120,7 +120,7 @@ public final class SpellDefinitionParser {
 
     private static final Set<String> CHANNEL_KEYS = new HashSet<>(
         Arrays.asList("weakest_mana", "grows", "reach", "area", "backfire", "misfires")),
-        GROWTH_KEYS = new HashSet<>(Arrays.asList("per_doubling", "cap", "status")),
+        GROWTH_KEYS = new HashSet<>(Arrays.asList("per_doubling", "cap", "status", "shown")),
         MISFIRE_KEYS = new HashSet<>(Arrays.asList("instability", "fizzle", "backfire", "surge", "share"));
 
     private static ChannelDefinition parseChannel(JsonObject object, SpellProperties properties) {
@@ -147,7 +147,8 @@ public final class SpellDefinitionParser {
                             id,
                             optionalNumber(growth, "per_doubling"),
                             optionalNumber(growth, "cap"),
-                            growth.has("status") ? requireString(growth, "status") : null));
+                            growth.has("status") ? requireString(growth, "status") : null,
+                            !growth.has("shown") || requireBoolean(growth, "shown")));
                 }
             }
             if (object.has("reach")) {
@@ -196,6 +197,15 @@ public final class SpellDefinitionParser {
                     .isNumber() ? (Object) value.getAsDouble() : value.getAsString());
         }
         return new ChannelDefinition.Backfire(kind, parameters);
+    }
+
+    private static boolean requireBoolean(JsonObject object, String key) {
+        JsonElement value = require(object, key);
+        if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive()
+            .isBoolean()) {
+            throw new IllegalArgumentException(key + " must be true or false");
+        }
+        return value.getAsBoolean();
     }
 
     private static double requireNumber(JsonObject object, String key) {

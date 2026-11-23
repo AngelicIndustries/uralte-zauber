@@ -26,5 +26,20 @@
     "player_effect_duration_multiplier": 0.5
   },
   "behavior": "uraltezauber:paralysis",
-  "action": "point"
+  "action": "point",
+  "channel": {
+    "weakest_mana": 32.0,
+    "grows": {
+      "range": {},
+      "damage": {},
+      "effect_duration": {
+        "status": "paralysis"
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "paralysis",
+      "seconds": 2
+    }
+  }
 }

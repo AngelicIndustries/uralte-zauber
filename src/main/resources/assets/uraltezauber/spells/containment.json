@@ -24,5 +24,19 @@
     "effect_strength": 2
   },
   "behavior": "uraltezauber:containment",
-  "action": "point"
+  "action": "point",
+  "channel": {
+    "weakest_mana": 64.0,
+    "grows": {
+      "range": {},
+      "effect_duration": {
+        "status": "containment"
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "containment",
+      "seconds": 5
+    }
+  }
 }

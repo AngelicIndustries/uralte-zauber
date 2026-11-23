@@ -26,5 +26,20 @@
     "effect_radius": 4,
     "damage": 1,
     "upward_acceleration": 0.2
+  },
+  "channel": {
+    "weakest_mana": 56.0,
+    "grows": {
+      "duration": {},
+      "effect_radius": {
+        "cap": 8
+      },
+      "damage": {}
+    },
+    "backfire": {
+      "kind": "push",
+      "forward": -1,
+      "up": 0.8
+    }
   }
 }

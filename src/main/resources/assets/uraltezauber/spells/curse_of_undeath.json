@@ -23,5 +23,16 @@
     "effect_strength": 0
   },
   "behavior": "uraltezauber:curse_of_undeath",
-  "action": "point"
+  "action": "point",
+  "channel": {
+    "weakest_mana": 64.0,
+    "grows": {
+      "range": {}
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "weakness",
+      "seconds": 10
+    }
+  }
 }

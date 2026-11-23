@@ -97,19 +97,27 @@ public final class ChannelDefinition {
 
     /**
      * One property that grows: by {@code perDoubling} for each doubling of the mana, up to {@code cap}, each
-     * {@code null} for the default of its kind; and the status it is the level of, for one that is a level.
+     * {@code null} for the default of its kind; the status it belongs to, for a status's duration or level; and
+     * whether it is shown.
      */
     public static final class Growth {
 
         private final ResourceLocation property;
         private final Double perDoubling, cap;
         private final String status;
+        private final boolean shown;
 
         public Growth(ResourceLocation property, Double perDoubling, Double cap, String status) {
+            this(property, perDoubling, cap, status, true);
+        }
+
+        /** {@code shown} false for a property that grows out of sight, too small a thing for the dial or the book. */
+        public Growth(ResourceLocation property, Double perDoubling, Double cap, String status, boolean shown) {
             this.property = Objects.requireNonNull(property, "property");
             this.perDoubling = requireOptionalNonNegative(perDoubling, "per_doubling");
             this.cap = requireOptionalNonNegative(cap, "cap");
             this.status = status;
+            this.shown = shown;
         }
 
         public ResourceLocation getProperty() {
@@ -126,6 +134,11 @@ public final class ChannelDefinition {
 
         public String getStatus() {
             return status;
+        }
+
+        /** Whether the dial and the book show it. */
+        public boolean isShown() {
+            return shown;
         }
     }
 

@@ -29,5 +29,22 @@
     "health": 4
   },
   "behavior": "uraltezauber:dragon_fireball",
-  "action": "none"
+  "action": "none",
+  "channel": {
+    "weakest_mana": 48.0,
+    "grows": {
+      "duration": {},
+      "effect_radius": {
+        "cap": 6
+      },
+      "final_radius": {
+        "cap": 14
+      },
+      "damage": {},
+      "health": {}
+    },
+    "backfire": {
+      "kind": "hurt"
+    }
+  }
 }

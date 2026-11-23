@@ -23,5 +23,17 @@
   "base_properties": {
     "effect_radius": 5,
     "health": 6
+  },
+  "channel": {
+    "weakest_mana": 56.0,
+    "grows": {
+      "effect_radius": {
+        "cap": 10
+      },
+      "health": {}
+    },
+    "backfire": {
+      "kind": "hurt"
+    }
   }
 }

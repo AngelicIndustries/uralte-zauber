@@ -244,7 +244,9 @@ public final class MagicGameTests {
                     !ChanneledSpells.canForm(mage.entity(), SpellIds.THUNDERBOLT),
                     "Thunderbolt's weakest shape, 12 mana, is past an outflux of 10");
                 t.check(ChanneledSpells.canForm(mage.entity(), SpellIds.MAGIC_MISSILE), "Light Bolt's 8 is within it");
-                t.check(ChanneledSpells.canForm(mage.entity(), SpellIds.FIRESKIN), "a spell of wand mana always can");
+                t.check(
+                    ChanneledSpells.canForm(mage.entity(), SpellIds.CONJURE_ARMOUR),
+                    "a spell of wand mana always can");
                 stats.setOutflux(12);
                 t.check(ChanneledSpells.canForm(mage.entity(), SpellIds.THUNDERBOLT), "an outflux of 12 forms it");
             })

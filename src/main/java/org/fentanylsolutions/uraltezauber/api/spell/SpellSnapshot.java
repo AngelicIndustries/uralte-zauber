@@ -151,6 +151,7 @@ public final class SpellSnapshot {
             if (growth.getPerDoubling() != null) entry.addProperty("per_doubling", growth.getPerDoubling());
             if (growth.getCap() != null) entry.addProperty("cap", growth.getCap());
             if (growth.getStatus() != null) entry.addProperty("status", growth.getStatus());
+            if (!growth.isShown()) entry.addProperty("shown", false);
             grows.add(
                 growth.getProperty()
                     .toString(),

@@ -24,5 +24,17 @@
     "item_lifetime": 1200,
     "damage": 8,
     "burn_duration": 8
+  },
+  "channel": {
+    "weakest_mana": 72.0,
+    "grows": {
+      "item_lifetime": {},
+      "damage": {},
+      "burn_duration": {}
+    },
+    "backfire": {
+      "kind": "burn",
+      "from": "burn_duration"
+    }
   }
 }
