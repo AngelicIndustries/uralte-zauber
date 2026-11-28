@@ -25,5 +25,20 @@
     "undead_damage_multiplier": 2
   },
   "behavior": "uraltezauber:ray_of_purification",
-  "action": "point"
+  "action": "point",
+  "channel": {
+    "weakest_mana": 16,
+    "grows": {
+      "range": {},
+      "damage": {},
+      "effect_duration": {
+        "status": "blindness"
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "blindness",
+      "seconds_from": "effect_duration"
+    }
+  }
 }

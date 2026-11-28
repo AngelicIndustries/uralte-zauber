@@ -31,4 +31,12 @@ public class SpellBookChartTest {
         assertEquals(2, GuiSpellBook.wholeStep(GuiSpellBook.wholeTop(7)), 1.0E-9);
         assertEquals(10, GuiSpellBook.wholeStep(50), 1.0E-9);
     }
+
+    @Test
+    public void aTicksUpkeepReadsToTwoPlaces() {
+        assertEquals("0.8", GuiSpellBook.perTick(0.8));
+        assertEquals("0.23", GuiSpellBook.perTick(0.225));
+        assertEquals("2", GuiSpellBook.perTick(2));
+        assertEquals("12.5", GuiSpellBook.perTick(12.5));
+    }
 }

@@ -142,12 +142,15 @@ public final class ChannelWorldOverlay {
         private final Vec3 from, point;
         private final Entity entity;
         private final boolean hit;
+        /** The face of the block it strikes, as Minecraft numbers sides; -1 when it strikes no block. */
+        private final int side;
 
-        private Strike(Vec3 from, Vec3 point, Entity entity, boolean hit) {
+        private Strike(Vec3 from, Vec3 point, Entity entity, boolean hit, int side) {
             this.from = from;
             this.point = point;
             this.entity = entity;
             this.hit = hit;
+            this.side = side;
         }
     }
 
@@ -179,16 +182,26 @@ public final class ChannelWorldOverlay {
                 point = intercept.hitVec;
             }
         }
-        return new Strike(eye, point, struck, block != null || struck != null);
+        return new Strike(
+            eye,
+            point,
+            struck,
+            block != null || struck != null,
+            struck == null && block != null ? block.sideHit : -1);
     }
 
-    /** The strike and its mark on the ground, both sized by the spell: a stronger fireball marks a larger patch. */
     /**
-     * The marks of a projectile's strike, the same size however much mana it takes, and never wider than a block: a
-     * ring on the ground under it, at a creature's feet when it strikes one, and the strike itself.
+     * The marks of a projectile's strike, the same size however much mana it takes, and never wider than a block: on a
+     * block, rings on the face it strikes; in the air, a ring on the ground under it, a thread up to it and the strike
+     * itself; on a creature, a ring at its feet and the strike.
      */
     private static void drawProjectile(World world, Strike strike, float time) {
         Vec3 point = strike.point;
+        if (strike.side >= 0) {
+            // On a block it lies on the face it strikes, as the ground mark lies on the ground
+            faceRings(point, strike.side, time);
+            return;
+        }
         double markX, markZ, groundAtStrike;
         if (strike.entity != null) {
             // Under the creature itself, not on a fence or a ledge beside it
@@ -211,6 +224,24 @@ public final class ChannelWorldOverlay {
             if (point.yCoord - markY > 0.3) thread(markX, markY, markZ, point.yCoord, time);
         }
         strikeMark(point, strike.hit, time);
+    }
+
+    /** The ground mark's two rings laid on a block's face, turned from the ground to fit it. */
+    private static void faceRings(Vec3 point, int side, float time) {
+        GL11.glPushMatrix();
+        GL11.glTranslated(point.xCoord, point.yCoord, point.zCoord);
+        // Turn the rings' up, in which they lie flat, to the face's outward side
+        switch (side) {
+            case 0 -> GL11.glRotatef(180, 1, 0, 0);
+            case 2 -> GL11.glRotatef(-90, 1, 0, 0);
+            case 3 -> GL11.glRotatef(90, 1, 0, 0);
+            case 4 -> GL11.glRotatef(90, 0, 0, 1);
+            case 5 -> GL11.glRotatef(-90, 0, 0, 1);
+            default -> {}
+        }
+        groundRing(0, LIFT, 0, 0.45, 0.07, time, 0.85F);
+        groundRing(0, LIFT, 0, 0.12, 0.12, time, 0.7F);
+        GL11.glPopMatrix();
     }
 
     /** A flat ring on the ground, its dashes slowly turning. */

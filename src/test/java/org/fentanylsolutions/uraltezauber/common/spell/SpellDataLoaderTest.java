@@ -2083,7 +2083,7 @@ public class SpellDataLoaderTest {
         Assert.assertEquals(first.getHash(), second.getHash());
         // Reviewed defaults including the placed slow/speed time bubbles, Light moved to the magic element, and
         // Greater Ward merged into Ward.
-        Assert.assertEquals("40a60f30958840a18e803f8f091bd83324aa3ebe6fe2a69362f4a2c6ec9349f5", first.getHash());
+        Assert.assertEquals("07518858d7b9337744d69a93726ecb7c9ee777d4a17fd02cdc8129cfa1f80f86", first.getHash());
     }
 
     @Test

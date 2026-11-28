@@ -133,26 +133,21 @@ public final class GuiSpellBook extends GuiScreen {
         ChannelProfile profile = ChanneledSpells.get(spellId);
         int y = top + 45;
         if (profile != null && discovered) {
-            fontRendererObj.drawString(
-                StatCollector.translateToLocalFormatted(
-                    // A held spell's mana is so much a second
-                    profile.continuous() ? "gui.uraltezauber.spell_book.base_rate"
-                        : "gui.uraltezauber.spell_book.base_cost",
-                    ChannelProfile.number(profile.cost(0))),
-                x,
-                y,
-                0);
-            y += 11;
-            if (profile.sustained()) {
-                fontRendererObj.drawString(
-                    StatCollector.translateToLocalFormatted(
-                        "gui.uraltezauber.spell_book.base_upkeep",
-                        ChannelProfile.number(profile.upkeep(0))),
-                    x,
-                    y,
-                    0);
-                y += 11;
+            // One line: what a cast costs at once, then what keeping it up costs each second. A held spell pays only as
+            // it goes, so it has an upkeep and no cost
+            int at = x;
+            if (!profile.continuous()) at = costEntry(at, y, "cost", profile.cost(0), 0) + COST_GAP;
+            double upkeep = profile.continuous() ? profile.cost(0) : profile.sustained() ? profile.upkeep(0) : 0;
+            if (upkeep > 0) {
+                String kind = profile.continuous() ? "held" : "standing";
+                // Onto the next line when both do not fit on one
+                if (at > x && at + entryWidth("upkeep", upkeep) > x + PAGE_WIDTH) {
+                    at = x;
+                    y += 11;
+                }
+                costEntry(at, y, kind, upkeep, upkeep / 20);
             }
+            y += 11;
             // The icons, then the description, each the same gap below what is above it
             y = drawGrowthIcons(profile, x, y - 11 + TEXT_HEIGHT + BLOCK_GAP);
         } else {
@@ -173,6 +168,82 @@ public final class GuiSpellBook extends GuiScreen {
         GL11.glScalef(scale, scale, 1);
         descriptionFont.drawSplitString(description, 0, 0, Math.round(PAGE_WIDTH / scale), 0);
         GL11.glPopMatrix();
+    }
+
+    /**
+     * A cost on the page: its icon and its value, the cost of a cast or of keeping one up. Pointed at, it tells what
+     * the mana pays for, and an upkeep what it comes to each tick. Returns where the entry ends.
+     */
+    private int costEntry(int x, int y, String kind, double mana, double perTick) {
+        boolean once = kind.equals("cost");
+        ChannelIndicator.drawSheetIcon(mc, once ? "cost" : "upkeep", x, y - 1, COST_ICON, INK);
+        String label = StatCollector.translateToLocalFormatted(
+            once ? "gui.uraltezauber.spell_book.cost" : "gui.uraltezauber.spell_book.upkeep",
+            ChannelProfile.number(mana));
+        fontRendererObj.drawString(label, x + COST_ICON + 2, y, 0);
+        int end = x + COST_ICON + 2 + fontRendererObj.getStringWidth(label);
+        String text = StatCollector.translateToLocalFormatted(
+            "gui.uraltezauber.spell_book." + (once ? "cost_tooltip" : "upkeep_" + kind),
+            ChannelProfile.number(mana),
+            perTick(perTick));
+        List<String> lines = fontRendererObj.listFormattedStringToWidth(text, 160);
+        Tooltip tooltip = (mouseX, mouseY) -> func_146283_a(lines, mouseX, mouseY);
+        // An upkeep charts what it comes to at each notch of the dial
+        if (!once) tooltip = upkeepChart(kind.equals("held"));
+        hovers.add(new Hover(x - 1, y - 2, end - x + 2, COST_ICON + 2, tooltip));
+        return end;
+    }
+
+    /**
+     * The upkeep a second, notch by notch: for a spell that stands, against the mana that raised it; for a held one,
+     * whose upkeep the dial alone sets, against the notch.
+     */
+    private Tooltip upkeepChart(boolean held) {
+        ChannelProfile profile = ChanneledSpells.get(spellId);
+        int top = profile.topNotch();
+        // Past the last notch that buys anything, or over four doublings of a spell that grows without end
+        int last = top < ChannelProfile.MAX_NOTCH ? top + 2 : (int) Math.ceil(4 / ChannelProfile.doublings(1));
+        last = Math.max(1, Math.min(ChannelProfile.MAX_NOTCH, last));
+        double[] across = new double[last + 1], upkeep = new double[last + 1];
+        for (int notch = 0; notch <= last; notch++) {
+            across[notch] = held ? notch : profile.cost(notch);
+            upkeep[notch] = held ? profile.cost(notch) : profile.upkeep(notch);
+        }
+        // The heading says it all; the line needs no list beneath it
+        List<Series> series = new ArrayList<>();
+        series.add(new Series("", null, upkeep));
+        String perSecond = StatCollector.translateToLocal("gui.uraltezauber.spell_book.per_second");
+        String heading = StatCollector.translateToLocalFormatted(
+            "gui.uraltezauber.spell_book.upkeep_chart",
+            ChannelProfile.number(upkeep[0]),
+            perTick(upkeep[0] / 20));
+        String axis = StatCollector.translateToLocal(
+            held ? "gui.uraltezauber.spell_book.notch_axis" : "gui.uraltezauber.spell_book.mana_axis");
+        return (mouseX, mouseY) -> drawChartTooltip(
+            heading,
+            value -> String.format(perSecond, ChannelProfile.number(value)),
+            false,
+            axis,
+            across,
+            series,
+            mouseX,
+            mouseY);
+    }
+
+    /** How wide a cost entry is, its icon and its words. */
+    private int entryWidth(String key, double mana) {
+        return COST_ICON + 2
+            + fontRendererObj.getStringWidth(
+                StatCollector
+                    .translateToLocalFormatted("gui.uraltezauber.spell_book." + key, ChannelProfile.number(mana)));
+    }
+
+    /** A tick's mana, to two places when it is small. */
+    static String perTick(double mana) {
+        return mana >= 10 ? ChannelProfile.number(mana)
+            : String.format(java.util.Locale.ROOT, "%.2f", mana)
+                .replaceAll("0+$", "")
+                .replaceAll("\\.$", "");
     }
 
     /** Text in a colour over a grey shadow, so a bright colour reads on the page. */
@@ -334,6 +405,20 @@ public final class GuiSpellBook extends GuiScreen {
      */
     private void drawChartTooltip(String name, ChannelProfile.Property property, double[] mana, List<Series> series,
         int mouseX, int mouseY) {
+        drawChartTooltip(
+            name,
+            property::brief,
+            property.isWhole(),
+            StatCollector.translateToLocal("gui.uraltezauber.spell_book.mana_axis"),
+            mana,
+            series,
+            mouseX,
+            mouseY);
+    }
+
+    /** As above, its values written by {@code label}, marked at each whole number when {@code whole}. */
+    private void drawChartTooltip(String name, java.util.function.DoubleFunction<String> label, boolean whole,
+        String axisTitle, double[] mana, List<Series> series, int mouseX, int mouseY) {
         int last = mana.length - 1;
         double right = niceCeiling(mana[last]), across = right / niceTicks(right);
         // A count or a level is marked at each whole number; anything else at round amounts
@@ -341,12 +426,10 @@ public final class GuiSpellBook extends GuiScreen {
         for (Series one : series) if (one.values != null) highest = Math.max(highest, one.values[last]);
         List<Series> listed = new ArrayList<>();
         for (Series one : series) if (one.text != null) listed.add(one);
-        double top = property.isWhole() ? wholeTop(highest) : niceCeiling(highest);
-        double up = property.isWhole() ? wholeStep(top) : top / niceTicks(top);
+        double top = whole ? wholeTop(highest) : niceCeiling(highest);
+        double up = whole ? wholeStep(top) : top / niceTicks(top);
         int labels = 0;
-        for (double value = 0; value <= top + 1.0E-9; value += up)
-            labels = Math.max(labels, small(property.brief(value)));
-        String axisTitle = StatCollector.translateToLocal("gui.uraltezauber.spell_book.mana_axis");
+        for (double value = 0; value <= top + 1.0E-9; value += up) labels = Math.max(labels, small(label.apply(value)));
         int axisX = labels + 3;
         int width = Math.max(
             axisX + CHART_WIDTH + small(ChannelProfile.number(right)) / 2 + 1,
@@ -378,8 +461,8 @@ public final class GuiSpellBook extends GuiScreen {
             int lineX = (int) Math.round(chartX(plotLeft, value, right));
             drawRect(lineX, plotTop, lineX + 1, plotBottom, value == 0 ? AXIS : GRID);
             drawRect(lineX, plotBottom, lineX + 1, plotBottom + 2, AXIS);
-            String label = ChannelProfile.number(value);
-            drawSmall(label, lineX - small(label) / 2, plotBottom + 3, 0xAAAAAA);
+            String amount = ChannelProfile.number(value);
+            drawSmall(amount, lineX - small(amount) / 2, plotBottom + 3, 0xAAAAAA);
         }
         drawRect(plotLeft, plotBottom, plotRight + 1, plotBottom + 1, AXIS);
         drawSmall(axisTitle, plotLeft + (CHART_WIDTH - small(axisTitle)) / 2, plotBottom + 10, 0xAAAAAA);
@@ -388,8 +471,8 @@ public final class GuiSpellBook extends GuiScreen {
             int tickY = (int) Math.round(chartY(plotBottom, value, top));
             drawRect(plotLeft - 2, tickY, plotLeft, tickY + 1, AXIS);
             drawRect(plotLeft, tickY, plotRight, tickY + 1, GRID);
-            String label = property.brief(value);
-            drawSmall(label, plotLeft - 3 - small(label), tickY - 2, 0xAAAAAA);
+            String tick = label.apply(value);
+            drawSmall(tick, plotLeft - 3 - small(tick), tickY - 2, 0xAAAAAA);
         }
         // Each notch at its mana, joined, the main property in the element's colour and the rest paler
         GL11.glDisable(GL11.GL_TEXTURE_2D);
@@ -544,7 +627,7 @@ public final class GuiSpellBook extends GuiScreen {
      * them; how small the spell type and a long description are; and the ink the icons are drawn in.
      */
     private static final int SYMBOL = 12, GROWTH_ICON = 13, GROWTH_GAP = 6, GROWTH_ROW = 17, PAGE_WIDTH = 118,
-        TEXT_HEIGHT = 8, BLOCK_GAP = 6, PAGE_MARGIN = 14;
+        TEXT_HEIGHT = 8, BLOCK_GAP = 6, PAGE_MARGIN = 14, COST_ICON = 9, COST_GAP = 8;
     private static final float TYPE_SCALE = 0.75F, SMALL = 0.75F;
     /** The shadow under the spell's name. */
     private static final int NAME_SHADOW = 0x555555;

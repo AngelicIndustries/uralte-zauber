@@ -1114,6 +1114,12 @@ public class ClientProxy extends CommonProxy {
                         org.fentanylsolutions.uraltezauber.client.render.DisintegrationVisual.begin(living);
                     return;
                 }
+                if (org.fentanylsolutions.uraltezauber.common.spell.SpellEffectIds.PURIFIED.equals(effectId)) {
+                    Entity target = Minecraft.getMinecraft().theWorld.getEntityByID(entityId);
+                    if (target instanceof net.minecraft.entity.EntityLivingBase living)
+                        org.fentanylsolutions.uraltezauber.client.render.DisintegrationVisual.begin(living, true);
+                    return;
+                }
                 if (org.fentanylsolutions.uraltezauber.common.spell.SpellEffectIds.STATUE_SHATTERED.equals(effectId)) {
                     Entity target = Minecraft.getMinecraft().theWorld.getEntityByID(entityId);
                     if (target instanceof net.minecraft.entity.EntityLivingBase living)

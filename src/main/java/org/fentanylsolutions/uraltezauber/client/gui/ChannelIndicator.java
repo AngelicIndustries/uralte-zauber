@@ -63,11 +63,16 @@ public final class ChannelIndicator {
         "zombies",
         "level",
         "chain",
-        "wall");
+        "wall",
+        "air",
+        "upkeep",
+        "cost");
     /**
      * The stats below the crosshair: how far down they start, the size of an icon, the gaps between lines and between
      * a number and its icon, and how many share a line, how far apart.
      */
+    /** The icon sheet's rows of eight. */
+    private static final int SHEET_ROWS = 3;
     private static final int ROWS_Y = 30, ICON = 16, ROW_GAP = 3, NUMBER_GAP = 3, COLUMNS = 2, COLUMN_GAP = 12;
 
     public static void init() {
@@ -330,9 +335,22 @@ public final class ChannelIndicator {
                 .bindTexture(STAT_ICONS);
             smooth();
             GL11.glColor4f(tint[0], tint[1], tint[2], alpha);
-            double u = index % 8 / 8.0, v = index / 8 / 2.0;
-            quad(x, y, ICON, ICON, u, v, u + 1 / 8.0, v + 1 / 2.0);
+            double u = index % 8 / 8.0, v = index / 8 / (double) SHEET_ROWS;
+            quad(x, y, ICON, ICON, u, v, u + 1 / 8.0, v + 1.0 / SHEET_ROWS);
         }
+    }
+
+    /** An icon of the sheet by its name, {@code size} across, tinted so. */
+    static void drawSheetIcon(Minecraft minecraft, String name, double x, double y, double size, float[] tint) {
+        int index = ICON_KEYS.indexOf(name);
+        if (index < 0) return;
+        minecraft.getTextureManager()
+            .bindTexture(STAT_ICONS);
+        smooth();
+        GL11.glColor4f(tint[0], tint[1], tint[2], 1);
+        double u = index % 8 / 8.0, v = index / 8 / (double) SHEET_ROWS;
+        quad(x, y, size, size, u, v, u + 1 / 8.0, v + 1.0 / SHEET_ROWS);
+        GL11.glColor4f(1, 1, 1, 1);
     }
 
     /** A status's symbol, drawn 18 across as in the inventory, over the 16 of an icon. */

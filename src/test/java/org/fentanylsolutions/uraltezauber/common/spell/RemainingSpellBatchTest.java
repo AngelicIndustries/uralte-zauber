@@ -44,7 +44,7 @@ public class RemainingSpellBatchTest {
         return Arrays.asList(
             // Each row independently pins the original balance tuple.
             new Object[][] { { "firestorm", 80, 20, 250, "master", "fire" },
-                { "mirage", 40, 10, 200, "advanced", "sorcery" }, { "guardian_beam", 10, 0, 50, "advanced", "sorcery" },
+                { "mirage", 40, 10, 200, "advanced", "sorcery" }, { "guardian_beam", 10, 0, 50, "advanced", "earth" },
                 { "ray_of_purification", 10, 10, 40, "advanced", "healing" },
                 { "arcane_lock", 50, 0, 100, "advanced", "sorcery" },
                 { "containment", 40, 5, 60, "advanced", "sorcery" },

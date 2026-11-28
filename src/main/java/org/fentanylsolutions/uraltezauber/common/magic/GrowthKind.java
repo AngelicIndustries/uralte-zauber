@@ -80,6 +80,7 @@ enum GrowthKind {
         if (name.endsWith("radius")) return "radius";
         if (name.equals("knockback_strength")) return "knockback";
         if (name.equals("wall_thickness")) return "wall";
+        if (name.equals("air_depletion")) return "air";
         if (name.equals("burn_duration")) return "burn";
         if (name.equals("health")) return "healing";
         if (name.equals("minion_count")) return "zombies";

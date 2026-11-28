@@ -11,6 +11,9 @@ public final class SpellEffectIds {
         UralteZauber.MODID,
         "statue_shattered");
 
+    /** A creature the Ray of Purification killed turning to light, as Disintegration turns one to ash. */
+    public static final ResourceLocation PURIFIED = new ResourceLocation(UralteZauber.MODID, "purified");
+
     public static final ResourceLocation RESURRECTION_WAIT = new ResourceLocation(
         UralteZauber.MODID,
         "resurrection_wait");

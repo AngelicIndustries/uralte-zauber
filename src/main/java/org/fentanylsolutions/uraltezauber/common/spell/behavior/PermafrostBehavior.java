@@ -37,9 +37,6 @@ public final class PermafrostBehavior extends ContinuousRaySpellBehavior {
             .scale(BuiltInSpellProperties.DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
         if (duration <= 0) return false;
         var world = context.getWorld();
-        var properties = context.getProfile()
-            .getDefinition()
-            .getBaseProperties();
         int cy = hit.blockY + (world.getBlock(hit.blockX, hit.blockY, hit.blockZ) == ModBlocks.PERMAFROST ? 0 : 1);
         for (int dx = -bound; dx <= bound; dx++)
             for (int dy = -bound; dy <= bound; dy++) for (int dz = -bound; dz <= bound; dz++) {
@@ -57,10 +54,13 @@ public final class PermafrostBehavior extends ContinuousRaySpellBehavior {
                     ice.configure(
                         context.getOwner(),
                         Math.min(72000, duration),
-                        properties.require(BuiltInSpellProperties.DAMAGE)
+                        context.getProfile()
+                            .base(BuiltInSpellProperties.DAMAGE)
                             .floatValue(),
-                        properties.require(BuiltInSpellProperties.EFFECT_DURATION),
-                        properties.require(BuiltInSpellProperties.EFFECT_STRENGTH));
+                        context.getProfile()
+                            .base(BuiltInSpellProperties.EFFECT_DURATION),
+                        context.getProfile()
+                            .base(BuiltInSpellProperties.EFFECT_STRENGTH));
             }
         return true;
     }

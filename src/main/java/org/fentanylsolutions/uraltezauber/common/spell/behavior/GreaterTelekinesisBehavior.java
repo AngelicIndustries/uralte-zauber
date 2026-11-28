@@ -97,11 +97,10 @@ public final class GreaterTelekinesisBehavior implements ContinuousSpellBehavior
             || target instanceof EntityTNTPrimed)) return false;
         if (target instanceof EntityLivingBase living ? !SpellMovement.canMove(context.getOwner(), living)
             : !SpellProtections.canMove(context.getOwner(), target)) return false;
-        var p = context.getProfile()
-            .getDefinition()
-            .getBaseProperties();
-        double hold = p.require(BuiltInSpellProperties.HOLD_RANGE), throwSpeed = context.getProfile()
-            .scale(BuiltInSpellProperties.THROW_VELOCITY, BuiltInSpellModifiers.RANGE);
+        double hold = context.getProfile()
+            .base(BuiltInSpellProperties.HOLD_RANGE),
+            throwSpeed = context.getProfile()
+                .scale(BuiltInSpellProperties.THROW_VELOCITY, BuiltInSpellModifiers.RANGE);
         if (!Double.isFinite(hold) || hold <= 0
             || hold > 32
             || !Double.isFinite(throwSpeed)

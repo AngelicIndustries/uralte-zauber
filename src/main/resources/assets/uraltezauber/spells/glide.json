@@ -24,5 +24,13 @@
     "speed": 0.4,
     "fall_speed": 0.1,
     "acceleration": 0.1
+  },
+  "channel": {
+    "weakest_mana": 8,
+    "backfire": {
+      "kind": "status",
+      "potion": "confusion",
+      "seconds": 5
+    }
   }
 }

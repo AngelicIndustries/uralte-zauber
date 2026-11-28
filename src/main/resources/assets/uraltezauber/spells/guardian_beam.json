@@ -13,7 +13,7 @@
     "looting": true
   },
   "tier": "advanced",
-  "element": "sorcery",
+  "element": "earth",
   "type": "attack",
   "cost": 10,
   "chargeup": 0,
@@ -24,5 +24,16 @@
     "air_depletion": 70
   },
   "behavior": "uraltezauber:guardian_beam",
-  "action": "point"
+  "action": "point",
+  "channel": {
+    "weakest_mana": 16,
+    "grows": {
+      "range": {},
+      "damage": {},
+      "air_depletion": {}
+    },
+    "backfire": {
+      "kind": "hurt"
+    }
+  }
 }

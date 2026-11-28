@@ -26,5 +26,24 @@
     "effect_strength": 0
   },
   "behavior": "uraltezauber:permafrost",
-  "action": "point"
+  "action": "point",
+  "channel": {
+    "weakest_mana": 16,
+    "grows": {
+      "range": {},
+      "duration": {},
+      "damage": {},
+      "effect_duration": {
+        "status": "frost"
+      },
+      "effect_strength": {
+        "status": "frost"
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "frost",
+      "seconds_from": "effect_duration"
+    }
+  }
 }

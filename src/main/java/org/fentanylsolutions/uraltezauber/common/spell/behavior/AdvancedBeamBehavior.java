@@ -22,6 +22,7 @@ import org.fentanylsolutions.uraltezauber.common.damage.SpellDamage;
 import org.fentanylsolutions.uraltezauber.common.effect.PotionEffectNetworkSync;
 import org.fentanylsolutions.uraltezauber.common.network.UralteZauberNetwork;
 import org.fentanylsolutions.uraltezauber.common.spell.BuiltInSpellProperties;
+import org.fentanylsolutions.uraltezauber.common.spell.SpellEffectIds;
 import org.fentanylsolutions.uraltezauber.common.spell.SpellIds;
 
 /** Guardian's slow pulse/air drain and Purification's fast radiant damage share only lifecycle and targeting. */
@@ -59,6 +60,12 @@ public final class AdvancedBeamBehavior extends ContinuousRaySpellBehavior {
             target,
             damage,
             type);
+        // What the Ray of Purification kills turns to light, without Disintegration's embers
+        if (!guardian && target.getHealth() <= 0) {
+            target.extinguish();
+            UralteZauberNetwork.sendSpellEntityEffect(SpellEffectIds.PURIFIED, target);
+            return;
+        }
         if (guardian) {
             if (!target.canBreatheUnderwater() && !target.isPotionActive(Potion.waterBreathing)) target.setAir(
                 Math.max(

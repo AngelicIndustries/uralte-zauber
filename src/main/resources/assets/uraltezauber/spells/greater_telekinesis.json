@@ -25,5 +25,17 @@
     "damage": 4
   },
   "behavior": "uraltezauber:greater_telekinesis",
-  "action": "point"
+  "action": "point",
+  "channel": {
+    "weakest_mana": 16,
+    "grows": {
+      "range": {},
+      "hold_range": {},
+      "throw_velocity": {},
+      "damage": {}
+    },
+    "backfire": {
+      "kind": "hurt"
+    }
+  }
 }

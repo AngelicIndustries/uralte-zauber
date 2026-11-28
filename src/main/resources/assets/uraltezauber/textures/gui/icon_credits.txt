@@ -17,6 +17,9 @@ Stat icons (channel_stats.png)
   level         "Upgrade" by Delapouite     https://game-icons.net/1x1/delapouite/upgrade.html
   chain         "Chain lightning" by Willdabeast  https://game-icons.net/1x1/willdabeast/chain-lightning.html
   wall          "Defensive wall" by Heavenly Dog  https://game-icons.net/1x1/heavenly-dog/defensive-wall.html
+  air           "Bubbles" by Lorc           https://game-icons.net/1x1/lorc/bubbles.html
+  upkeep        "Clockwise rotation" by Delapouite  https://game-icons.net/1x1/delapouite/clockwise-rotation.html
+  cost          "Potion ball" by Lorc       https://game-icons.net/1x1/lorc/potion-ball.html
 
 Element symbols (element_symbols.png)
   eldorn        "Lightning flame" by Delapouite  https://game-icons.net/1x1/delapouite/lightning-flame.html
