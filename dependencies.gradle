@@ -64,7 +64,7 @@ dependencies {
     compileOnly("industries.angelic.pastfootsteps:PastFootsteps:656b492-snapshot:dev") { transitive = false }
     // OpenBlocks graves give a revived player their contents back where the grave stood (compat/openblocks).
     devOnlyNonPublishable("com.github.GTNewHorizons:OpenBlocks:1.13.0-GTNH:dev") { transitive = false }
-    devOnlyNonPublishable("com.github.GTNewHorizons:OpenModsLib:0.11.0:dev") { transitive = false }
+    devOnlyNonPublishable("com.github.GTNewHorizons:OpenModsLib:0.10.15:dev") { transitive = false }
     compileOnly("com.github.GTNewHorizons:AppleCore:3.4.0:dev") { transitive = false }
     runtimeOnlyNonPublishable(rfg.deobf("maven.modrinth:euphoria-patches:1.10.5-r5.9.3-forge1.7.10"))
 
