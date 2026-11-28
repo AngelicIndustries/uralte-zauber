@@ -42,9 +42,11 @@ dependencies {
     compileOnly("com.github.GTNewHorizons:Angelica:2.2.45:dev")
     runtimeOnlyNonPublishable(rfg.deobf("maven.modrinth:bugtorch:1.3.1"))
     runtimeOnlyNonPublishable(rfg.deobf("curse.maven:catalogue-vintage-1465746:8384975")) // 1.0.8-1.7.10
-    runtimeOnlyNonPublishable("org.fentanylsolutions.wawelauth:WawelAuth:1.0.5:dev")
-    runtimeOnlyNonPublishable("dev.dediamondpro.resourcify:VintageResourcify:1.0.5:dev")
-    runtimeOnlyNonPublishable("org.fentanylsolutions.vrap:vrap:1.0.1:dev")
+    runtimeOnlyNonPublishable("industries.angelic.wawelauth:WawelAuth:1.0.6:dev")
+    runtimeOnlyNonPublishable("industries.angelic.vintageresourcify:VintageResourcify:1.0.6:dev") {
+        exclude group: "industries.angelic.angellib", module: "AngelLib"
+    }
+    runtimeOnlyNonPublishable("industries.angelic.vrap:vrap:1.0.2:dev")
     runtimeOnlyNonPublishable(
         "org.fentanylsolutions.vintagedamageindicators:VintageDamageIndicators:0.9.4:dev")
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:WAILAPlugins:0.8.0:dev")

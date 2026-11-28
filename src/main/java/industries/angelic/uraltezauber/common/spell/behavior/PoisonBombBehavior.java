@@ -1,0 +1,54 @@
+package industries.angelic.uraltezauber.common.spell.behavior;
+
+import industries.angelic.uraltezauber.UralteZauber;
+import industries.angelic.uraltezauber.api.spell.casting.SpellBehavior;
+import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
+import industries.angelic.uraltezauber.api.spell.casting.SpellCastOrigin;
+import industries.angelic.uraltezauber.api.spell.casting.SpellCastSource;
+import industries.angelic.uraltezauber.common.entity.EntityPoisonBomb;
+import industries.angelic.uraltezauber.common.spell.PoisonBombStats;
+
+/** Official 1.12 Poison Bomb spell launch behavior. */
+public final class PoisonBombBehavior implements SpellBehavior {
+
+    private static final String CAST_SOUND = UralteZauber.MODID + ":spell.poison_bomb";
+    private static final float CAST_SOUND_VOLUME = 0.5F;
+    private static final float CAST_SOUND_PITCH = 0.4F;
+    private static final float CAST_SOUND_PITCH_VARIATION = 0.2F;
+
+    @Override
+    public boolean supportsOrigin(SpellCastOrigin origin) {
+        return true;
+    }
+
+    @Override
+    public boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
+        return SpellBehaviorEffects.supportsDirectedCast(origin, source);
+    }
+
+    @Override
+    public boolean cast(SpellCastContext context) {
+        PoisonBombStats stats = PoisonBombStats.resolve(context.getProfile());
+        if (!stats.isSupported()) {
+            return false;
+        }
+
+        EntityPoisonBomb bomb = context.hasCaster()
+            ? new EntityPoisonBomb(context.getWorld(), context.requireCaster(), stats)
+            : new EntityPoisonBomb(
+                context.getWorld(),
+                context.getOwner(),
+                context.getX(),
+                context.getY(),
+                context.getZ(),
+                context.getDirection(),
+                stats);
+        boolean spawned = context.getWorld()
+            .spawnEntityInWorld(bomb);
+        if (spawned) {
+            float pitch = CAST_SOUND_PITCH + CAST_SOUND_PITCH_VARIATION * (context.getWorld().rand.nextFloat() - 0.5F);
+            SpellBehaviorEffects.playSound(context, CAST_SOUND, CAST_SOUND_VOLUME, pitch);
+        }
+        return spawned;
+    }
+}

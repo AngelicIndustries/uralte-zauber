@@ -1,7 +1,7 @@
 {
   "required": true,
   "minVersion": "0.8.7-GTNH",
-  "package": "org.fentanylsolutions.uraltezauber.mixins.mid",
+  "package": "industries.angelic.uraltezauber.mixins.mid",
   "refmap": "mixins.uraltezauber.refmap.json",
   "target": "@env(DEFAULT)",
   "compatibilityLevel": "JAVA_8",

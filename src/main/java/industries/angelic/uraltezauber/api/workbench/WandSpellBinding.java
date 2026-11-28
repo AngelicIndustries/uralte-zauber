@@ -1,0 +1,115 @@
+package industries.angelic.uraltezauber.api.workbench;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
+
+import industries.angelic.uraltezauber.api.spell.SpellAvailability;
+import industries.angelic.uraltezauber.api.spell.SpellDefinition;
+import industries.angelic.uraltezauber.api.spell.SpellSnapshot;
+import industries.angelic.uraltezauber.api.spellbook.SpellBookItem;
+import industries.angelic.uraltezauber.api.wand.WandData;
+import industries.angelic.uraltezauber.api.wand.WandItem;
+import industries.angelic.uraltezauber.api.workbench.WandBindingResult.Status;
+
+/**
+ * Authoritative spell-binding rules shared by workbench implementations.
+ *
+ * <p>
+ * Callers must invoke mutation methods on the logical server. Like Wizardry
+ * 1.12, Apply processes each occupied book socket independently: compatible
+ * books update their matching wand slots, while malformed, unknown, disabled,
+ * or over-tier books are ignored. Empty sockets preserve the spell already
+ * bound to that slot.
+ * </p>
+ */
+public final class WandSpellBinding {
+
+    public static WandBindingResult apply(ItemStack wandStack, List<ItemStack> bookSlots, SpellSnapshot spellSnapshot) {
+        Objects.requireNonNull(spellSnapshot, "spellSnapshot");
+        if (wandStack == null || !(wandStack.getItem() instanceof WandItem wand)) {
+            return WandBindingResult.failure(Status.INVALID_WAND, -1, null);
+        }
+
+        int capacity = wand.getManaCapacity(wandStack);
+        int slotCount = wand.getSpellSlotCount(wandStack);
+        if (capacity <= 0 || slotCount <= 0) {
+            return WandBindingResult.failure(Status.INVALID_WAND, -1, null);
+        }
+        if (bookSlots == null || bookSlots.size() != slotCount) {
+            return WandBindingResult.failure(Status.SLOT_COUNT_MISMATCH, -1, null);
+        }
+
+        List<ResourceLocation> original = WandData.getSpells(wandStack, slotCount);
+        List<ResourceLocation> replacement = new ArrayList<>(original);
+        for (int slot = 0; slot < slotCount; slot++) {
+            ItemStack bookStack = bookSlots.get(slot);
+            if (bookStack == null || bookStack.stackSize <= 0) {
+                continue;
+            }
+            if (!(bookStack.getItem() instanceof SpellBookItem spellBook)) {
+                continue;
+            }
+
+            ResourceLocation spellId = spellBook.getSpellId(bookStack);
+            if (spellId == null || WandData.EMPTY_SPELL.equals(spellId)) {
+                continue;
+            }
+            SpellDefinition definition = spellSnapshot.get(spellId);
+            if (definition == null) {
+                continue;
+            }
+            // Any spell binds to any wand; how much a wand can carry is found out by casting through it
+            if (!definition.isAvailableFrom(SpellAvailability.WANDS)) {
+                continue;
+            }
+            replacement.set(slot, spellId);
+        }
+
+        int changedSlots = countChanges(original, replacement);
+        if (changedSlots == 0) {
+            return WandBindingResult.noChanges();
+        }
+        WandData.setSpells(wandStack, capacity, slotCount, replacement);
+        return WandBindingResult.success(changedSlots);
+    }
+
+    public static WandBindingResult clear(ItemStack wandStack) {
+        if (wandStack == null || !(wandStack.getItem() instanceof WandItem wand)) {
+            return WandBindingResult.failure(Status.INVALID_WAND, -1, null);
+        }
+        int capacity = wand.getManaCapacity(wandStack);
+        int slotCount = wand.getSpellSlotCount(wandStack);
+        if (capacity <= 0 || slotCount <= 0) {
+            return WandBindingResult.failure(Status.INVALID_WAND, -1, null);
+        }
+
+        List<ResourceLocation> original = WandData.getSpells(wandStack, slotCount);
+        List<ResourceLocation> replacement = new ArrayList<>(slotCount);
+        for (int slot = 0; slot < slotCount; slot++) {
+            replacement.add(WandData.EMPTY_SPELL);
+        }
+        int changedSlots = countChanges(original, replacement);
+        if (changedSlots == 0) {
+            return WandBindingResult.noChanges();
+        }
+        WandData.setSpells(wandStack, capacity, slotCount, replacement);
+        return WandBindingResult.success(changedSlots);
+    }
+
+    private static int countChanges(List<ResourceLocation> original, List<ResourceLocation> replacement) {
+        int changes = 0;
+        for (int slot = 0; slot < original.size(); slot++) {
+            if (!original.get(slot)
+                .equals(replacement.get(slot))) {
+                changes++;
+            }
+        }
+        return changes;
+    }
+
+    private WandSpellBinding() {}
+}

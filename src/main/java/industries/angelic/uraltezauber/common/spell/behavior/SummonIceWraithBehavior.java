@@ -1,0 +1,109 @@
+package industries.angelic.uraltezauber.common.spell.behavior;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import net.minecraft.util.MathHelper;
+import net.minecraft.util.Vec3;
+import net.minecraft.world.EnumDifficulty;
+import net.minecraft.world.World;
+
+import industries.angelic.uraltezauber.UralteZauber;
+import industries.angelic.uraltezauber.api.spell.casting.SpellBehavior;
+import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
+import industries.angelic.uraltezauber.api.spell.casting.SpellCastOrigin;
+import industries.angelic.uraltezauber.api.spell.casting.SpellCastSource;
+import industries.angelic.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
+import industries.angelic.uraltezauber.api.spell.modifier.SpellRounding;
+import industries.angelic.uraltezauber.common.entity.EntityIceWraith;
+import industries.angelic.uraltezauber.common.minion.MinionSpawnFinder;
+import industries.angelic.uraltezauber.common.minion.MinionSpawnFinder.SpawnPosition;
+import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
+
+/** Official generic minion behavior configured for Summon Ice Wraith. */
+public final class SummonIceWraithBehavior implements SpellBehavior {
+
+    private static final String CAST_SOUND = UralteZauber.MODID + ":spell.summon_ice_wraith";
+    private static final int MAX_MINIONS_PER_CAST = 64;
+    private static final int MAX_SEARCH_RADIUS = 32;
+
+    @Override
+    public boolean supportsOrigin(SpellCastOrigin origin) {
+        return true;
+    }
+
+    @Override
+    public boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
+        return SpellBehaviorEffects.supportsDirectedCast(origin, source);
+    }
+
+    @Override
+    public boolean cast(SpellCastContext context) {
+        World world = context.getWorld();
+        if (world.difficultySetting == EnumDifficulty.PEACEFUL) {
+            return false;
+        }
+
+        int count = context.getProfile()
+            .scale(BuiltInSpellProperties.MINION_COUNT, BuiltInSpellModifiers.MINION_COUNT, SpellRounding.FLOOR);
+        int lifetime = context.getProfile()
+            .scale(BuiltInSpellProperties.MINION_LIFETIME, BuiltInSpellModifiers.MINION_LIFETIME, SpellRounding.FLOOR);
+        double radius = context.getProfile()
+            .scale(BuiltInSpellProperties.SUMMON_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS);
+        double potency = context.getProfile()
+            .getModifiers()
+            .get(BuiltInSpellModifiers.POTENCY);
+        double healthMultiplier = context.getProfile()
+            .getModifiers()
+            .get(BuiltInSpellModifiers.MINION_HEALTH);
+        if (count <= 0 || count > MAX_MINIONS_PER_CAST
+            || lifetime <= 0
+            || radius < 0
+            || radius > MAX_SEARCH_RADIUS
+            || !Double.isFinite(radius)
+            || potency < 0
+            || !Double.isFinite(potency)
+            || healthMultiplier <= 0
+            || !Double.isFinite(healthMultiplier)) {
+            return false;
+        }
+
+        List<SpawnPosition> floors = context.hasCaster()
+            ? MinionSpawnFinder.find(context.requireCaster(), (int) Math.ceil(radius), count)
+            : null;
+        if (floors != null && floors.size() < count) {
+            return false;
+        }
+        List<EntityIceWraith> spawned = new ArrayList<>(count);
+        for (int index = 0; index < count; index++) {
+            EntityIceWraith minion = new EntityIceWraith(
+                world,
+                context.getOwner(),
+                lifetime,
+                potency,
+                healthMultiplier);
+            if (floors == null) {
+                minion.setPosition(
+                    MathHelper.floor_double(context.getX()) + 0.5,
+                    MathHelper.floor_double(context.getY()),
+                    MathHelper.floor_double(context.getZ()) + 0.5);
+            } else {
+                SpawnPosition floor = floors.get(index);
+                minion.setPosition(floor.x() + 0.5, floor.y(), floor.z() + 0.5);
+            }
+            Vec3 direction = context.getDirection();
+            minion.rotationYaw = context.hasCaster() ? context.requireCaster().rotationYaw
+                : MathHelper
+                    .wrapAngleTo180_float((float) Math.toDegrees(Math.atan2(direction.zCoord, direction.xCoord)) - 90);
+            if (!world.spawnEntityInWorld(minion)) {
+                spawned.forEach(EntityIceWraith::setDead);
+                return false;
+            }
+            spawned.add(minion);
+        }
+
+        float pitch = 1.1F + 0.2F * (world.rand.nextFloat() - 0.5F);
+        SpellBehaviorEffects.playSound(context, CAST_SOUND, 1, pitch);
+        return true;
+    }
+}

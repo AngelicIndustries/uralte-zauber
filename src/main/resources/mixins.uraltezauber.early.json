@@ -4,7 +4,7 @@
   "mixinextras": {
     "minVersion": "0.5.0"
   },
-  "package": "org.fentanylsolutions.uraltezauber.mixins.early",
+  "package": "industries.angelic.uraltezauber.mixins.early",
   "refmap": "mixins.uraltezauber.refmap.json",
   "target": "@env(DEFAULT)",
   "compatibilityLevel": "JAVA_8",

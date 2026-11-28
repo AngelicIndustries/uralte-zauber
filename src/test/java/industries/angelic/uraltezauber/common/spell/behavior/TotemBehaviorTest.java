@@ -1,0 +1,26 @@
+package industries.angelic.uraltezauber.common.spell.behavior;
+
+import static org.junit.Assert.*;
+
+import org.junit.Test;
+
+import industries.angelic.uraltezauber.config.GameplayConfig;
+
+public class TotemBehaviorTest {
+
+    @Test
+    public void everyConfiguredPotencyTierAddsATargetWithoutRoundingLossOrOverflow() {
+        double saved = GameplayConfig.elementalWandPotencyIncreasePerTier;
+        try {
+            GameplayConfig.elementalWandPotencyIncreasePerTier = .15;
+            assertEquals(1, TotemBehavior.targetCount(1, 1));
+            assertEquals(2, TotemBehavior.targetCount(1, 1.15));
+            assertEquals(4, TotemBehavior.targetCount(1, 1.45));
+            assertEquals(64, TotemBehavior.targetCount(Integer.MAX_VALUE, 100));
+            GameplayConfig.elementalWandPotencyIncreasePerTier = 0;
+            assertEquals(1, TotemBehavior.targetCount(1, 2));
+        } finally {
+            GameplayConfig.elementalWandPotencyIncreasePerTier = saved;
+        }
+    }
+}

@@ -621,7 +621,7 @@ License: [ZapSplat Standard License](https://www.zapsplat.com/license-type/stand
 
 | Uralte Zauber path | Original asset | Changes |
 | --- | --- | --- |
-| `sounds/thunderbolt.ogg` | `PM_DSGNMisc_Electrick_Arc_Energy_Impact_Zap_Arc_Light_Saber_Force_25_PMSFX_PLASMCO_4175.mp3`, Plasma Core/PMSFX, © 2025 | Downmixed from stereo 48 kHz MP3 to mono 44.1 kHz Ogg Vorbis; original SHA-256 `4463193349630f6868c651ddb9bf1cfa7619f4306db0403399cddd6bbbf2bbd6`; converted SHA-256 `d055545011bc3271eebe2e2e26dc4cbf155938598d851dd7a7e5f8fafb8ce8db` |
+| `sounds/thunderbolt.ogg` | `PM_DSGNMisc_Electrick_Arc_Energy_Impact_Zap_Arc_Light_Saber_Force_25_PMSFX_PLASMCO_4175.mp3`, Plasma Core/PMSFX, (c) 2025 | Downmixed from stereo 48 kHz MP3 to mono 44.1 kHz Ogg Vorbis; original SHA-256 `4463193349630f6868c651ddb9bf1cfa7619f4306db0403399cddd6bbbf2bbd6`; converted SHA-256 `d055545011bc3271eebe2e2e26dc4cbf155938598d851dd7a7e5f8fafb8ce8db` |
 
 ## Luxbound
 
