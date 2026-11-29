@@ -58,6 +58,19 @@ public final class LivingMaterialRenderContext {
         return substitution.frost ? FrostSkinTextureCache.resolve(source) : source;
     }
 
+    /**
+     * Substitutes a texture bound straight through the texture manager, as GeckoLib models do, so a material skin
+     * covers them too. Frost is left to {@link #substitute}: it derives a texture from each source it is given.
+     */
+    public static ResourceLocation substituteDirect(ResourceLocation original) {
+        Deque<Substitution> textures = TEXTURES.get();
+        if (textures == null) {
+            return original;
+        }
+        Substitution substitution = textures.peek();
+        return substitution.texture == null || substitution.frost ? original : substitution.texture;
+    }
+
     @Desugar
     private record Substitution(ResourceLocation texture, boolean frost) {}
 
