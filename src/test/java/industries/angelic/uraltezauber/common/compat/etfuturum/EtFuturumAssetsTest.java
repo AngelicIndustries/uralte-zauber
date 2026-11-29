@@ -57,6 +57,16 @@ public class EtFuturumAssetsTest {
     }
 
     @Test
+    public void sharesEtFuturumsCategoriesForTheEventsItRequestsToo() {
+        assertEquals("block", EtFuturumAssetDirectorCompat.category(EtFuturumAssets.FURNACE_FIRE_CRACKLE));
+        assertEquals("block", EtFuturumAssetDirectorCompat.category(EtFuturumAssets.ENDER_CHEST_OPEN));
+        assertEquals("hostile", EtFuturumAssetDirectorCompat.category(EtFuturumAssets.SHULKER_SHOOT));
+        assertEquals("neutral", EtFuturumAssetDirectorCompat.category(EtFuturumAssets.ENDER_EYE_DEATH));
+        assertEquals("player", EtFuturumAssetDirectorCompat.category(EtFuturumAssets.ELYTRA_FLYING));
+        assertEquals("player", EtFuturumAssetDirectorCompat.category(EtFuturumAssets.EVOKER_CAST_SPELL));
+    }
+
+    @Test
     public void rejectsMissingSoundNames() {
         assertThrows(
             IllegalArgumentException.class,

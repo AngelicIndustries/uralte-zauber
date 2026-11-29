@@ -12,9 +12,22 @@ public final class EtFuturumAssetDirectorCompat {
     public static void registerSpellSounds() {
         ADConfig config = new ADConfig();
         for (String soundEvent : EtFuturumAssets.spellSoundEvents()) {
-            config.addSoundEvent(ASSET_VERSION, soundEvent, SPELL_SOUND_CATEGORY);
+            config.addSoundEvent(ASSET_VERSION, soundEvent, category(soundEvent));
         }
         AssetDirectorAPI.register(config);
+    }
+
+    /**
+     * Et Futurum requests these events too, in their vanilla categories. AssetDirector keeps the first category it is
+     * given for an event and warns about the rest, so ask for the same one.
+     */
+    static String category(String soundEvent) {
+        return switch (soundEvent) {
+            case EtFuturumAssets.FURNACE_FIRE_CRACKLE, EtFuturumAssets.ENDER_CHEST_OPEN -> "block";
+            case EtFuturumAssets.SHULKER_SHOOT -> "hostile";
+            case EtFuturumAssets.ENDER_EYE_DEATH -> "neutral";
+            default -> SPELL_SOUND_CATEGORY;
+        };
     }
 
     private EtFuturumAssetDirectorCompat() {}
