@@ -91,6 +91,8 @@ public class UralteZauber {
     @Mod.EventHandler
     public void serverStopped(FMLServerStoppedEvent event) {
         int code = GameTestRunner.headlessExitCode();
+        // A headless run that stops before it reports has crashed the server: fail it, not the build's luck
+        if (code < 0 && System.getProperty(GAME_TEST_PROPERTY) != null) code = 1;
         if (code >= 0) {
             // FML refuses a mod's System.exit; this is its sanctioned way out.
             FMLCommonHandler.instance()

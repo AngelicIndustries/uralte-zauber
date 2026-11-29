@@ -35,6 +35,7 @@ import industries.angelic.uraltezauber.common.magic.TelekinesisChannel;
 import industries.angelic.uraltezauber.common.magic.WandShapes;
 import industries.angelic.uraltezauber.common.player.PlayerSpellData;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
+import industries.angelic.uraltezauber.common.statue.FrozenEntityState;
 import industries.angelic.uraltezauber.config.MagicConfig;
 import industries.angelic.uraltezauber.config.MagicKnobsConfig;
 
@@ -178,6 +179,38 @@ public final class MagicGameTests {
             new net.minecraft.potion.PotionEffect(1180, 20, 0).getPotionID() == 1180,
             "an ID past 255 is left whole");
         t.sequence()
+            .succeed();
+    }
+
+    @GameTest(timeout = 200, description = "A frozen mob keeps still and unhurt under blows, then thaws after its hits")
+    public static void frozenMobsShrugOffBlowsUntilTheyThaw(TestContext t) {
+        TestPlayer striker = t.player("Striker", -2, 0);
+        striker.hold(0, new ItemStack(net.minecraft.init.Items.iron_sword));
+        net.minecraft.entity.monster.EntityZombie zombie = t
+            .spawn(net.minecraft.entity.monster.EntityZombie::new, 0, 0);
+        int hits = Math.max(1, industries.angelic.uraltezauber.config.GameplayConfig.iceStatueThawHits);
+        double[] held = new double[4];
+        t.sequence()
+            .waitTicks(5)
+            .then(() -> {
+                t.check(FrozenEntityState.freeze(zombie, 400), "the zombie freezes");
+                held[0] = zombie.posX;
+                held[1] = zombie.posY;
+                held[2] = zombie.posZ;
+                held[3] = zombie.getHealth();
+            })
+            // A frozen mob is locked in place every tick
+            .waitTicks(10)
+            .then(() -> { for (int hit = 1; hit < hits; hit++) striker.attack(zombie); })
+            .waitTicks(5)
+            .then(() -> {
+                t.check(FrozenEntityState.isFrozen(zombie), "still frozen before the last blow");
+                t.checkNear(held[3], zombie.getHealth(), "health while frozen");
+                t.check(zombie.getDistance(held[0], held[1], held[2]) < 0.01, "blows don't move a frozen mob");
+                striker.attack(zombie);
+                t.check(!FrozenEntityState.isFrozen(zombie), "the last blow shatters the ice");
+                t.checkNear(held[3], zombie.getHealth(), "health after the shattering blow");
+            })
             .succeed();
     }
 

@@ -39,6 +39,9 @@ public final class MultipartEntitySupport {
     private static final String ANIMATION_TICKS_TAG = "animationTicks";
     private static final String[] KNOWN_OWNER_FIELDS = { "hydraObj", "naga" };
     private static final String TWILIGHT_FOREST_HYDRA = "twilightforest.entity.boss.EntityTFHydra";
+    // The Hydra compatibility class links against Twilight Forest, so it is only touched where its classes are
+    private static final boolean TWILIGHT_FOREST_PRESENT = MultipartEntitySupport.class.getClassLoader()
+        .getResource(TWILIGHT_FOREST_HYDRA.replace('.', '/') + ".class") != null;
     private static final Map<Class<?>, Optional<Field>> OWNER_FIELDS = new ConcurrentHashMap<>();
     private static final Set<Class<?>> WARNED_FIELDS = Collections.newSetFromMap(new ConcurrentHashMap<>());
     private static final Map<EntityLivingBase, List<PartSnapshot>> CLIENT_PENDING_SNAPSHOTS = Collections
@@ -153,7 +156,7 @@ public final class MultipartEntitySupport {
     }
 
     public static boolean preservesClientVisualPose(EntityLivingBase owner) {
-        return TwilightForestHydraCompatibility.isHydra(owner);
+        return TWILIGHT_FOREST_PRESENT && TwilightForestHydraCompatibility.isHydra(owner);
     }
 
     public static void applyClientSnapshots(EntityLivingBase owner, List<PartSnapshot> snapshots) {
@@ -324,8 +327,10 @@ public final class MultipartEntitySupport {
                 }
             }
         }
-        for (Entity part : TwilightForestHydraCompatibility.derivedParts(owner)) {
-            addOwnedPart(parts, seen, part);
+        if (TWILIGHT_FOREST_PRESENT) {
+            for (Entity part : TwilightForestHydraCompatibility.derivedParts(owner)) {
+                addOwnedPart(parts, seen, part);
+            }
         }
         for (Object candidate : new ArrayList<>(owner.worldObj.loadedEntityList)) {
             if (candidate instanceof Entity part && part != owner && directOwner(part) == owner) {
