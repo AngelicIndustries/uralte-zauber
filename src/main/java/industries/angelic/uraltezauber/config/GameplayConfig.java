@@ -21,7 +21,7 @@ public final class GameplayConfig {
     public static int timeAccelerationTickBudget = 4096;
     @Config.Comment("Numeric potion ID reserved for Slow Time.")
     @Config.DefaultInt(207)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int slowTimePotionId = 207;
 
@@ -461,97 +461,97 @@ public final class GameplayConfig {
 
     @Config.Comment("Numeric potion ID reserved for the Frostbite effect.")
     @Config.DefaultInt(180)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int frostPotionId = 180;
 
     @Config.Comment("Numeric potion ID reserved for the Mind Trick effect.")
     @Config.DefaultInt(181)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int mindTrickPotionId = 181;
 
     @Config.Comment("Numeric potion ID reserved for the Fear effect.")
     @Config.DefaultInt(182)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int fearPotionId = 182;
 
     @Config.Comment("Numeric potion ID reserved for the Sixth Sense effect.")
     @Config.DefaultInt(183)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int sixthSensePotionId = 183;
 
     @Config.Comment("Numeric potion ID reserved for the Oakflesh effect.")
     @Config.DefaultInt(184)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int oakfleshPotionId = 184;
 
     @Config.Comment("Numeric potion ID reserved for the Fireskin effect.")
     @Config.DefaultInt(185)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int fireskinPotionId = 185;
 
     @Config.Comment("Numeric potion ID reserved for the Ice Shroud effect.")
     @Config.DefaultInt(186)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int iceShroudPotionId = 186;
 
     @Config.Comment("Numeric potion ID reserved for the Static Aura effect.")
     @Config.DefaultInt(187)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int staticAuraPotionId = 187;
 
     @Config.Comment("Numeric potion ID reserved for the Mind Control effect.")
     @Config.DefaultInt(188)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int mindControlPotionId = 188;
 
     @Config.Comment("Numeric potion ID reserved for the Decay effect.")
     @Config.DefaultInt(189)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int decayPotionId = 189;
 
     @Config.Comment("Numeric potion ID reserved for the Curse of Soulbinding effect.")
     @Config.DefaultInt(190)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int soulbindingPotionId = 190;
 
     @Config.Comment("Numeric potion ID reserved for Ironflesh.")
     @Config.DefaultInt(191)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int ironfleshPotionId = 191;
 
     @Config.Comment("Numeric potion ID reserved for Transience.")
     @Config.DefaultInt(192)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int transiencePotionId = 192;
 
     @Config.Comment("Numeric potion ID reserved for Arcane Jammer.")
     @Config.DefaultInt(193)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int arcaneJammerPotionId = 193;
 
     @Config.Comment("Numeric potion ID reserved for Diamondflesh.")
     @Config.DefaultInt(194)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int diamondfleshPotionId = 194;
 
     @Config.Comment("Numeric potion ID reserved for Font of Mana.")
     @Config.DefaultInt(195)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int fontOfManaPotionId = 195;
 
@@ -561,67 +561,67 @@ public final class GameplayConfig {
 
     @Config.Comment("Numeric potion ID reserved for Muffle.")
     @Config.DefaultInt(196)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int mufflePotionId = 196;
 
     @Config.Comment("Numeric potion ID reserved for Ward.")
     @Config.DefaultInt(197)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int wardPotionId = 197;
 
     @Config.Comment("Numeric potion ID reserved for Empowerment.")
     @Config.DefaultInt(198)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int empowermentPotionId = 198;
 
     @Config.Comment("Numeric potion ID reserved for Mark of Sacrifice.")
     @Config.DefaultInt(199)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int markOfSacrificePotionId = 199;
 
     @Config.Comment("Numeric potion ID reserved for Frost Step.")
     @Config.DefaultInt(200)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int frostStepPotionId = 200;
 
     @Config.Comment("Numeric potion ID reserved for Paralysis.")
     @Config.DefaultInt(201)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int paralysisPotionId = 201;
 
     @Config.Comment("Numeric potion ID reserved for Shulker Bullet's Levitation status.")
     @Config.DefaultInt(202)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int bulletLevitationPotionId = 202;
 
     @Config.Comment("Numeric potion ID reserved for Curse of Undeath.")
     @Config.DefaultInt(203)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int undeathPotionId = 203;
 
     @Config.Comment("Numeric potion ID reserved for Curse of Enfeeblement.")
     @Config.DefaultInt(204)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int enfeeblementPotionId = 204;
 
     @Config.Comment("Numeric potion ID reserved for Containment.")
     @Config.DefaultInt(205)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int containmentPotionId = 205;
 
     @Config.Comment("Numeric potion ID reserved for Mirage.")
     @Config.DefaultInt(206)
-    @Config.RangeInt(min = 24, max = 255)
+    @Config.RangeInt(min = 24, max = 65535)
     @Config.RequiresMcRestart
     public static int miragePotionId = 206;
 

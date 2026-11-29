@@ -154,7 +154,9 @@ public final class ModPotions {
                     + id
                     + " is outside the available 0-"
                     + (Potion.potionTypes.length - 1)
-                    + " range");
+                    + " range; change "
+                    + configField
+                    + " in the Uralte Zauber gameplay config, or install a potion ID extender such as EndlessIDs");
         }
         Potion occupant = Potion.potionTypes[id];
         if (occupant != null) {

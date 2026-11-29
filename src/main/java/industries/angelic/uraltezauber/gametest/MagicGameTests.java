@@ -168,6 +168,19 @@ public final class MagicGameTests {
             .succeed();
     }
 
+    @GameTest(description = "Effect IDs 128-255 survive vanilla's signed-byte packets; IDs past 255 stay whole")
+    public static void effectIdsKeepTheirFullRange(TestContext t) {
+        t.check(
+            new net.minecraft.potion.PotionEffect((byte) 180, 20, 0).getPotionID() == 180,
+            "an ID a packet decoded as a negative byte is read back unsigned");
+        // EndlessIDs allows IDs up to 65535
+        t.check(
+            new net.minecraft.potion.PotionEffect(1180, 20, 0).getPotionID() == 1180,
+            "an ID past 255 is left whole");
+        t.sequence()
+            .succeed();
+    }
+
     @GameTest(
         description = "Disarming costs half a mana per point of health, times Raum affinity, less for the worn down")
     public static void disarmingReadsHealthAffinityAndResolve(TestContext t) {

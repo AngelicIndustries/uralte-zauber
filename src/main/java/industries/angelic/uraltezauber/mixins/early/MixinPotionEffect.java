@@ -8,7 +8,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Preserves custom potion IDs 128-255 when vanilla's signed-byte packets are decoded. */
+/**
+ * Preserves custom potion IDs 128-255 when vanilla's signed-byte packets are decoded. Only negative IDs are remapped,
+ * so
+ * the larger IDs a potion ID extender such as EndlessIDs allows pass through.
+ */
 @Mixin(PotionEffect.class)
 public abstract class MixinPotionEffect {
 
@@ -18,6 +22,6 @@ public abstract class MixinPotionEffect {
     @Inject(method = "<init>(IIIZ)V", at = @At("RETURN"))
     private void uraltezauber$decodeUnsignedPotionId(int id, int duration, int amplifier, boolean ambient,
         CallbackInfo callback) {
-        potionID = id & 0xff;
+        if (id < 0) potionID = id & 0xff;
     }
 }
