@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
+import net.minecraftforge.client.GuiIngameForge;
 import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent.ElementType;
@@ -24,6 +25,7 @@ import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
 import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import industries.angelic.uraltezauber.UralteZauber;
@@ -172,8 +174,12 @@ public final class MagicHud extends Gui {
         t.addVertex(u * width, v * height, -90);
     }
 
-    @SubscribeEvent
-    public void onRenderBars(RenderGameOverlayEvent.Post event) {
+    /**
+     * Drawn as the air row begins, after everyone else's handlers: GeoStrata cancels it to draw its own bubbles, and
+     * then no {@code Post(AIR)} comes.
+     */
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+    public void onRenderBars(RenderGameOverlayEvent.Pre event) {
         if (event.type != ElementType.AIR) return;
         Minecraft minecraft = Minecraft.getMinecraft();
         numbers.clear();
@@ -183,8 +189,9 @@ public final class MagicHud extends Gui {
         if (stats == null) return;
         int centre = event.resolution.getScaledWidth() / 2, height = event.resolution.getScaledHeight();
         int x = centre + BARS_X;
-        int staminaRow = height - 49;
-        if (minecraft.thePlayer.isInsideOfMaterial(Material.water)) staminaRow -= 10;
+        // Above the rows drawn so far; vanilla's bubbles, in water, come after this and take the next one
+        int staminaRow = height - GuiIngameForge.right_height;
+        if (!event.isCanceled() && minecraft.thePlayer.isInsideOfMaterial(Material.water)) staminaRow -= 10;
         if (Luxbound.PRESENT) staminaRow -= 2 * (BAR_HEIGHT + ROW_GAP) + ROW_GAP;
         int reserveRow = staminaRow - ROW_HEIGHT - ROW_GAP;
         float barsAlpha = barsAlpha(minecraft, stats);
