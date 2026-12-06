@@ -823,8 +823,6 @@ public final class ArcaneWorkbenchGui {
 
     private static final class UpgradeIconDrawable implements IDrawable {
 
-        private static final RenderItem ITEM_RENDERER = new RenderItem();
-
         private final ArcaneWorkbenchItemHandler itemHandler;
         private final ResourceLocation upgradeId;
 
@@ -846,9 +844,9 @@ public final class ArcaneWorkbenchGui {
             try {
                 GL11.glEnable(GL11.GL_DEPTH_TEST);
                 RenderHelper.enableGUIStandardItemLighting();
-                ITEM_RENDERER
+                ItemIcons.RENDERER
                     .renderItemAndEffectIntoGUI(minecraft.fontRenderer, minecraft.getTextureManager(), upgrade, x, y);
-                ITEM_RENDERER
+                ItemIcons.RENDERER
                     .renderItemOverlayIntoGUI(minecraft.fontRenderer, minecraft.getTextureManager(), upgrade, x, y);
             } finally {
                 RenderHelper.disableStandardItemLighting();
@@ -857,6 +855,16 @@ public final class ArcaneWorkbenchGui {
                 GL11.glColor4f(1, 1, 1, 1);
             }
         }
+    }
+
+    /**
+     * The item renderer, held apart so that a dedicated server, which builds the panels too but never draws them, never
+     * loads it.
+     */
+    @SideOnly(Side.CLIENT)
+    private static final class ItemIcons {
+
+        private static final RenderItem RENDERER = new RenderItem();
     }
 
     private static final class BoundSpellSlotDrawable implements IDrawable {
