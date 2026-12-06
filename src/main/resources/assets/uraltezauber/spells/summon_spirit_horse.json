@@ -22,5 +22,13 @@
   "cooldown": 150,
   "base_properties": {
     "summon_radius": 2
+  },
+  "channel": {
+    "weakest_mana": 80.0,
+    "backfire": {
+      "kind": "status",
+      "potion": "weakness",
+      "seconds": 10
+    }
   }
 }

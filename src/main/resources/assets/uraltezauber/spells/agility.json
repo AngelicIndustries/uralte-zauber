@@ -29,15 +29,15 @@
   "channel": {
     "weakest_mana": 30,
     "grows": {
-      "speed_duration": {
-        "status": "moveSpeed"
-      },
       "speed_strength": {
         "status": "moveSpeed"
-      },
-      "jump_boost_duration": {
-        "status": "jump"
       }
+    },
+    "sustained": {
+      "lasts": [
+        "speed_duration",
+        "jump_boost_duration"
+      ]
     },
     "backfire": {
       "kind": "status",

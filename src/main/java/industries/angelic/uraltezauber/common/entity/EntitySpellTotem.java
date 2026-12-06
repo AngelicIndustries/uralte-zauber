@@ -51,6 +51,10 @@ public final class EntitySpellTotem extends EntityTimedArea {
         return radiant;
     }
 
+    public int getMaxTargets() {
+        return maxTargets;
+    }
+
     public float getDrained() {
         return dataWatcher.getWatchableObjectFloat(20);
     }

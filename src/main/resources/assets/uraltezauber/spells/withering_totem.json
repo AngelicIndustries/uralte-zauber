@@ -29,5 +29,25 @@
     "effect_strength": 0
   },
   "behavior": "uraltezauber:withering_totem",
-  "action": "point"
+  "action": "point",
+  "channel": {
+    "weakest_mana": 80.0,
+    "grows": {
+      "duration": {},
+      "max_targets": {},
+      "damage": {},
+      "max_explosion_damage": {},
+      "effect_duration": {
+        "status": "wither"
+      },
+      "effect_strength": {
+        "status": "wither"
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "wither",
+      "seconds": 5
+    }
+  }
 }

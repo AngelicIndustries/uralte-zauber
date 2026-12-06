@@ -107,14 +107,6 @@ public final class ForcefieldChannel extends ChannelProfile {
     }
 
     @Override
-    public boolean dispel(EntityPlayerMP caster, boolean replacing) {
-        EntityForcefield field = EntityForcefield.sustainedBy(caster);
-        if (field == null) return false;
-        field.release(replacing ? null : "message.uraltezauber.forcefield.released");
-        return true;
-    }
-
-    @Override
     public boolean cast(EntityPlayerMP caster, SpellBehavior behavior, SpellCastContext context, int notch) {
         return EntityForcefield.raiseSustained(
             context,

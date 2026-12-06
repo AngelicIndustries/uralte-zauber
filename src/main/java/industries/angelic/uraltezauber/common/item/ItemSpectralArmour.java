@@ -16,6 +16,8 @@ public final class ItemSpectralArmour extends ItemArmor
     implements ConjuredItem, net.minecraftforge.common.ISpecialArmor {
 
     public static final int DEFAULT_LIFETIME = 1800;
+    /** The most a piece's protection grows with potency: a full set then stops 88% of a blow. */
+    public static final double MAX_POTENCY = 22.0 / 15;
 
     ItemSpectralArmour(int type, String name) {
         super(ArmorMaterial.IRON, 0, type);
@@ -43,12 +45,17 @@ public final class ItemSpectralArmour extends ItemArmor
     @Override
     public ArmorProperties getProperties(net.minecraft.entity.EntityLivingBase entity, ItemStack stack,
         net.minecraft.util.DamageSource source, double damage, int slot) {
-        return new ArmorProperties(0, source.isUnblockable() ? 0 : damageReduceAmount / 25.0, Integer.MAX_VALUE);
+        return new ArmorProperties(0, source.isUnblockable() ? 0 : protection(stack) / 25, Integer.MAX_VALUE);
     }
 
     @Override
     public int getArmorDisplay(EntityPlayer player, ItemStack stack, int slot) {
-        return damageReduceAmount;
+        return (int) Math.round(protection(stack));
+    }
+
+    /** Armour points this piece gives: an iron piece's, grown with the potency it was conjured with. */
+    public double protection(ItemStack stack) {
+        return damageReduceAmount * Math.max(0, Math.min(MAX_POTENCY, ConjuredItemData.getPotency(stack)));
     }
 
     @Override

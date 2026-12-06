@@ -48,6 +48,10 @@ public final class CommandCastSpell extends CommandBase {
 
     @Override
     public void processCommand(ICommandSender sender, String[] arguments) {
+        if (arguments.length >= 1 && arguments.length <= 3 && "channel".equals(arguments[0])) {
+            channelHeld(sender, arguments);
+            return;
+        }
         if (arguments.length != 1 && arguments.length < 5) {
             throw new CommandException(getCommandUsage(sender));
         }
@@ -107,6 +111,30 @@ public final class CommandCastSpell extends CommandBase {
                 z,
                 seconds,
                 start.getSessionId()));
+    }
+
+    /**
+     * Channels the held wand's spell as a launch at the given notch would, or as a tap: {@code channel [notch|tap]}.
+     */
+    private void channelHeld(ICommandSender sender, String[] arguments) {
+        EntityPlayerMP player = getCommandSenderAsPlayer(sender);
+        net.minecraft.item.ItemStack stack = player.getHeldItem();
+        if (stack == null || !(stack.getItem() instanceof industries.angelic.uraltezauber.api.wand.WandItem wand))
+            throw new CommandException("commands.uraltezauber.cast.channel.no_wand");
+        ResourceLocation spellId = industries.angelic.uraltezauber.api.wand.WandData
+            .getSelectedSpell(stack, wand.getSpellSlotCount(stack));
+        boolean tap = arguments.length > 1 && "tap".equals(arguments[1]);
+        int notch = arguments.length > 1 && !tap ? parseIntBounded(sender, arguments[1], 0, 64) : 0;
+        SpellCastResult result = industries.angelic.uraltezauber.common.magic.ChanneledCasting.request(
+            player,
+            industries.angelic.uraltezauber.common.compat.hand.CastingHand.MAIN_HAND,
+            spellId,
+            notch,
+            tap ? industries.angelic.uraltezauber.common.magic.ChanneledCasting.Action.TAP
+                : industries.angelic.uraltezauber.common.magic.ChanneledCasting.Action.LAUNCH);
+        if (!result.isSuccess())
+            throw new CommandException("commands.uraltezauber.cast." + result.getSerializedName(), spellId);
+        sender.addChatMessage(new ChatComponentTranslation("commands.uraltezauber.cast.success", spellId));
     }
 
     private static void castFromPlayer(ICommandSender sender, EntityPlayerMP player, ResourceLocation spellId) {

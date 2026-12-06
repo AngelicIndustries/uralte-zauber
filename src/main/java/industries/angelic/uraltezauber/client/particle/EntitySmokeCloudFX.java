@@ -18,10 +18,18 @@ import industries.angelic.uraltezauber.client.render.SoftProjectileRenderPass;
 @SideOnly(Side.CLIENT)
 final class EntitySmokeCloudFX extends EntityFX implements SoftProjectileRenderPass.Renderer {
 
+    /**
+     * How much more see-through a cloud turns at full grey, as one a sneaking click would let go: dim already, its grey
+     * shows little.
+     */
+    private static final float CLOUD_FADE = 0.9F;
+
     private final Cloud[] clouds;
     private final boolean orbitingFrost;
     private float viewRotationX;
     private float viewRotationZ;
+    /** The construct that keeps raising this cloud, if any, whose look it shares. */
+    private final Entity source;
     private float viewRotationYZ;
     private float viewRotationXY;
     private float viewRotationXZ;
@@ -37,7 +45,13 @@ final class EntitySmokeCloudFX extends EntityFX implements SoftProjectileRenderP
 
     EntitySmokeCloudFX(World world, double x, double y, double z, IIcon[] textures, int count, double spread,
         boolean frost, boolean storm) {
+        this(world, x, y, z, textures, count, spread, frost, storm, null);
+    }
+
+    EntitySmokeCloudFX(World world, double x, double y, double z, IIcon[] textures, int count, double spread,
+        boolean frost, boolean storm, Entity source) {
         super(world, x, y, z);
+        this.source = source;
         orbitingFrost = frost;
         clouds = new Cloud[count];
         particleMaxAge = 0;
@@ -100,6 +114,11 @@ final class EntitySmokeCloudFX extends EntityFX implements SoftProjectileRenderP
             viewRotationX * viewRotationZ);
         Minecraft.getMinecraft().renderEngine.bindTexture(TextureMap.locationBlocksTexture);
         Tessellator tessellator = Tessellator.instance;
+        float pulse = source == null ? 0 : industries.angelic.uraltezauber.client.render.DispelPreview.pulse(source);
+        if (pulse > 0) {
+            industries.angelic.uraltezauber.client.render.GreyPulse.begin(pulse, CLOUD_FADE);
+            Minecraft.getMinecraft().renderEngine.bindTexture(TextureMap.locationBlocksTexture);
+        }
         tessellator.startDrawingQuads();
         for (Cloud cloud : clouds) {
             float alpha = cloud.getAlpha(particleAge + partialTicks);
@@ -120,6 +139,7 @@ final class EntitySmokeCloudFX extends EntityFX implements SoftProjectileRenderP
                 viewRotationXZ);
         }
         tessellator.draw();
+        if (pulse > 0) industries.angelic.uraltezauber.client.render.GreyPulse.end();
     }
 
     @Override

@@ -236,21 +236,21 @@ public class MagicDrawTest {
         assertEquals(0, mine.value(0, 3), EPSILON);
         assertEquals(1, mine.value(0, 4), EPSILON);
         assertEquals(3, mine.value(0, 30), EPSILON);
-        assertEquals(3, summon.value(1, 7), EPSILON);
+        assertEquals(3, summon.value(0, 7), EPSILON);
         // The merged Ward: level I at its weakest, II after a doubling, as the status itself reads it
-        assertEquals(0, ward.value(1, 0), EPSILON);
-        assertEquals(1, ward.value(1, 4), EPSILON);
+        assertEquals(0, ward.value(0, 0), EPSILON);
+        assertEquals(1, ward.value(0, 4), EPSILON);
         assertEquals(
             "II",
-            ward.property(1)
-                .value(ward.value(1, 4)));
+            ward.property(0)
+                .value(ward.value(0, 4)));
         assertEquals(
             Integer.valueOf(1),
             industries.angelic.uraltezauber.api.spell.ResolvedSpellProfile.resolve(ward.definition(), ward.modifiers(4))
                 .base(industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties.WARD_STRENGTH));
-        // The shared law: a 30 second Light, 21 more a doubling, to 90
-        assertEquals(30 + 21 * doublings(2), light.value(0, 2), 1.0E-9);
-        assertEquals(90, light.value(0, 30), EPSILON);
+        // The shared law: Light, sustained, reaches 4 blocks, 2.8 more a doubling, to 12
+        assertEquals(4 + 2.8 * doublings(2), light.value(0, 2), 1.0E-9);
+        assertEquals(12, light.value(0, 30), EPSILON);
         // Nothing to turn the dial for
         assertEquals(false, snowball.tunable());
         assertEquals(0, snowball.topNotch());
@@ -298,7 +298,7 @@ public class MagicDrawTest {
             bomb.property(poison.level())
                 .key());
         assertEquals(3, poison.members().length);
-        // Ward's duration and level make one line; Ice Shard's frost too
+        // Sustained, Ward's level is its one line; Ice Shard's frost makes one too
         assertEquals(
             1,
             ward.rows()

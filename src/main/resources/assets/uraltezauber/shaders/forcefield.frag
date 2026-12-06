@@ -5,6 +5,8 @@ uniform float fade;
 uniform float impact;
 uniform float surfaceOpacity;
 uniform float formationGlow;
+// How grey it turns, as one a sneaking click would let go
+uniform float grey;
 varying vec3 spherePosition;
 varying vec3 eyePosition;
 varying vec3 eyeNormal;
@@ -21,5 +23,6 @@ void main() {
     float alpha = rim * 0.48 + surge * 0.3;
     colour = mix(colour, vec3(0.7, 0.96, 1.0), formationGlow * 0.65);
     alpha += formationGlow * (0.18 + rim * 0.16);
-    gl_FragColor = vec4(colour, min(alpha, 0.8) * fade * surfaceOpacity);
+    colour = mix(colour, vec3(dot(colour, vec3(0.299, 0.587, 0.114))), grey);
+    gl_FragColor = vec4(colour, min(alpha, 0.8) * fade * surfaceOpacity * (1.0 - 0.5 * grey));
 }

@@ -1,7 +1,5 @@
 package industries.angelic.uraltezauber.common.item;
 
-import java.util.UUID;
-
 import net.minecraft.block.Block;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.Entity;
@@ -21,6 +19,9 @@ import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.uraltezauber.api.item.ConjuredItem;
 import industries.angelic.uraltezauber.api.item.ConjuredItemData;
 import industries.angelic.uraltezauber.client.render.SpectralItemEffects;
+import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
+import industries.angelic.uraltezauber.common.spell.SpellDataManager;
+import industries.angelic.uraltezauber.common.spell.SpellIds;
 
 /** Wizardry's temporary iron-strength sword, backed by absolute world time. */
 public final class ItemSpectralSword extends ItemSword implements ConjuredItem {
@@ -28,7 +29,8 @@ public final class ItemSpectralSword extends ItemSword implements ConjuredItem {
     public static final int DEFAULT_LIFETIME = 1200;
     public static final int TRANSITION_TICKS = 8;
 
-    private static final UUID POTENCY_MODIFIER = UUID.fromString("da067ea6-0b35-4140-8436-5476224de9dd");
+    /** An iron sword's damage, where the spell data gives none. */
+    public static final double DEFAULT_DAMAGE = 6;
 
     @SideOnly(Side.CLIENT)
     private IIcon[] transitionIcons;
@@ -84,13 +86,16 @@ public final class ItemSpectralSword extends ItemSword implements ConjuredItem {
     @Override
     public Multimap<String, AttributeModifier> getAttributeModifiers(ItemStack stack) {
         Multimap<String, AttributeModifier> modifiers = super.getAttributeModifiers(stack);
+        String attribute = SharedMonsterAttributes.attackDamage.getAttributeUnlocalizedName();
+        // The spell's damage, grown with the mana the sword was conjured with
+        modifiers.removeAll(attribute);
         modifiers.put(
-            SharedMonsterAttributes.attackDamage.getAttributeUnlocalizedName(),
+            attribute,
             new AttributeModifier(
-                POTENCY_MODIFIER,
-                "Conjured item potency",
-                ConjuredItemData.getPotency(stack) - 1,
-                2));
+                field_111210_e,
+                "Weapon modifier",
+                configuredDamage() * ConjuredItemData.getPotency(stack),
+                0));
         return modifiers;
     }
 
@@ -146,6 +151,17 @@ public final class ItemSpectralSword extends ItemSword implements ConjuredItem {
     private IIcon getAnimatedIcon(ItemStack stack) {
         int frame = ConjuredItemData.getAnimationFrame(stack.getItemDamage(), getMaxDamage(stack), TRANSITION_TICKS);
         return frame < 0 || transitionIcons == null ? itemIcon : transitionIcons[frame];
+    }
+
+    private static double configuredDamage() {
+        try {
+            return SpellDataManager.current()
+                .require(SpellIds.CONJURE_SWORD)
+                .getBaseProperties()
+                .require(BuiltInSpellProperties.DAMAGE);
+        } catch (IllegalStateException ignored) {
+            return DEFAULT_DAMAGE;
+        }
     }
 
     private static void expire(ItemStack stack, Entity entity, int slot) {

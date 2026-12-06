@@ -61,7 +61,7 @@ public final class RenderIceBarrier extends Render implements SoftProjectileRend
     }
 
     private void renderModels() {
-        GL11.glColor4f(1, 1, 1, 1);
+        GreyPulse.color(1, 1, 1, 1);
         outer.render(1 / 16F);
         inner.render(1 / 16F);
     }

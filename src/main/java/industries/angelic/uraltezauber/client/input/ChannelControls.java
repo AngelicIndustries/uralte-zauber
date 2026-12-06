@@ -290,12 +290,24 @@ public final class ChannelControls {
         switch (target.typeOfHit) {
             case BLOCK -> {
                 // Sneaking at a block is the wand's own business: dispelling a construct, marking a place. A conjuring
-                // spell's sneaking cast dismisses what it conjured, wherever the caster looks.
-                if (minecraft.thePlayer.isSneaking()) return !ConjuringSpells.dismissedBySneaking(spell);
+                // spell's sneaking cast dismisses what it conjured, wherever the caster looks, and one of a spell
+                // kept standing lets it go.
+                if (minecraft.thePlayer.isSneaking()) return !ConjuringSpells.dismissedBySneaking(spell)
+                    && industries.angelic.uraltezauber.client.render.DispelPreview.armed() == null;
+                // A magic light takes a wand's click only from one wearing the Charm of Light, who it lets put it out
+                if (minecraft.theWorld.getBlock(
+                    target.blockX,
+                    target.blockY,
+                    target.blockZ) instanceof industries.angelic.uraltezauber.common.block.BlockMagicLight)
+                    return industries.angelic.uraltezauber.api.artefact.ArtefactAccess.isActive(
+                        minecraft.thePlayer,
+                        industries.angelic.uraltezauber.common.item.ModItems.CHARM_LIGHT);
                 return activates(minecraft.theWorld, target.blockX, target.blockY, target.blockZ);
             }
             case ENTITY -> {
                 net.minecraft.entity.Entity entity = target.entityHit;
+                // A wall of ice stands in the way of a look, not of a cast
+                if (entity instanceof industries.angelic.uraltezauber.common.entity.EntityIceBarrier) return false;
                 if (entity instanceof net.minecraft.entity.INpc
                     || entity instanceof net.minecraft.entity.passive.EntityHorse) return true;
                 if (entity instanceof net.minecraft.entity.passive.EntityTameable pet && pet.isTamed()) return true;

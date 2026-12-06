@@ -136,7 +136,7 @@ public final class GuiSpellBook extends GuiScreen {
             // One line: what a cast costs at once, then what keeping it up costs each second. A held spell pays only as
             // it goes, so it has an upkeep and no cost
             int at = x;
-            if (!profile.continuous()) at = costEntry(at, y, "cost", profile.cost(0), 0) + COST_GAP;
+            if (!profile.continuous()) at = costEntry(at, y, "cost", profile.cost(0)) + COST_GAP;
             double upkeep = profile.continuous() ? profile.cost(0) : profile.sustained() ? profile.upkeep(0) : 0;
             if (upkeep > 0) {
                 String kind = profile.continuous() ? "held" : "standing";
@@ -145,7 +145,7 @@ public final class GuiSpellBook extends GuiScreen {
                     at = x;
                     y += 11;
                 }
-                costEntry(at, y, kind, upkeep, upkeep / 20);
+                costEntry(at, y, kind, upkeep);
             }
             y += 11;
             // The icons, then the description, each the same gap below what is above it
@@ -172,9 +172,9 @@ public final class GuiSpellBook extends GuiScreen {
 
     /**
      * A cost on the page: its icon and its value, the cost of a cast or of keeping one up. Pointed at, it tells what
-     * the mana pays for, and an upkeep what it comes to each tick. Returns where the entry ends.
+     * the mana pays for. Returns where the entry ends.
      */
-    private int costEntry(int x, int y, String kind, double mana, double perTick) {
+    private int costEntry(int x, int y, String kind, double mana) {
         boolean once = kind.equals("cost");
         ChannelIndicator.drawSheetIcon(mc, once ? "cost" : "upkeep", x, y - 1, COST_ICON, INK);
         String label = StatCollector.translateToLocalFormatted(
@@ -184,8 +184,7 @@ public final class GuiSpellBook extends GuiScreen {
         int end = x + COST_ICON + 2 + fontRendererObj.getStringWidth(label);
         String text = StatCollector.translateToLocalFormatted(
             "gui.uraltezauber.spell_book." + (once ? "cost_tooltip" : "upkeep_" + kind),
-            ChannelProfile.number(mana),
-            perTick(perTick));
+            ChannelProfile.number(mana));
         List<String> lines = fontRendererObj.listFormattedStringToWidth(text, 160);
         Tooltip tooltip = (mouseX, mouseY) -> func_146283_a(lines, mouseX, mouseY);
         // An upkeep charts what it comes to at each notch of the dial
@@ -212,18 +211,18 @@ public final class GuiSpellBook extends GuiScreen {
         // The heading says it all; the line needs no list beneath it
         List<Series> series = new ArrayList<>();
         series.add(new Series("", null, upkeep));
-        String perSecond = StatCollector.translateToLocal("gui.uraltezauber.spell_book.per_second");
-        String heading = StatCollector.translateToLocalFormatted(
-            "gui.uraltezauber.spell_book.upkeep_chart",
-            ChannelProfile.number(upkeep[0]),
-            perTick(upkeep[0] / 20));
+        String heading = StatCollector
+            .translateToLocalFormatted("gui.uraltezauber.spell_book.upkeep_chart", ChannelProfile.number(upkeep[0]));
+        // Two kinds of mana meet here: what the cast takes along the bottom, what it costs a second up the side
         String axis = StatCollector.translateToLocal(
-            held ? "gui.uraltezauber.spell_book.notch_axis" : "gui.uraltezauber.spell_book.mana_axis");
+            held ? "gui.uraltezauber.spell_book.notch_axis" : "gui.uraltezauber.spell_book.base_mana_axis");
+        String valueAxis = StatCollector.translateToLocal("gui.uraltezauber.spell_book.per_second_axis");
         return (mouseX, mouseY) -> drawChartTooltip(
             heading,
-            value -> String.format(perSecond, ChannelProfile.number(value)),
+            ChannelProfile::number,
             false,
             axis,
+            valueAxis,
             across,
             series,
             mouseX,
@@ -236,14 +235,6 @@ public final class GuiSpellBook extends GuiScreen {
             + fontRendererObj.getStringWidth(
                 StatCollector
                     .translateToLocalFormatted("gui.uraltezauber.spell_book." + key, ChannelProfile.number(mana)));
-    }
-
-    /** A tick's mana, to two places when it is small. */
-    static String perTick(double mana) {
-        return mana >= 10 ? ChannelProfile.number(mana)
-            : String.format(java.util.Locale.ROOT, "%.2f", mana)
-                .replaceAll("0+$", "")
-                .replaceAll("\\.$", "");
     }
 
     /** Text in a colour over a grey shadow, so a bright colour reads on the page. */
@@ -410,15 +401,19 @@ public final class GuiSpellBook extends GuiScreen {
             property::brief,
             property.isWhole(),
             StatCollector.translateToLocal("gui.uraltezauber.spell_book.mana_axis"),
+            null,
             mana,
             series,
             mouseX,
             mouseY);
     }
 
-    /** As above, its values written by {@code label}, marked at each whole number when {@code whole}. */
+    /**
+     * As above, its values written by {@code label}, marked at each whole number when {@code whole}, and titled up the
+     * side by {@code valueTitle} when it is given.
+     */
     private void drawChartTooltip(String name, java.util.function.DoubleFunction<String> label, boolean whole,
-        String axisTitle, double[] mana, List<Series> series, int mouseX, int mouseY) {
+        String axisTitle, String valueTitle, double[] mana, List<Series> series, int mouseX, int mouseY) {
         int last = mana.length - 1;
         double right = niceCeiling(mana[last]), across = right / niceTicks(right);
         // A count or a level is marked at each whole number; anything else at round amounts
@@ -435,7 +430,8 @@ public final class GuiSpellBook extends GuiScreen {
             axisX + CHART_WIDTH + small(ChannelProfile.number(right)) / 2 + 1,
             fontRendererObj.getStringWidth(name));
         for (Series one : listed) width = Math.max(width, small(one.text));
-        int listHeight = listed.size() * 8;
+        int listHeight = listed.size() * 8 + (valueTitle == null ? 0 : 7);
+        if (valueTitle != null) width = Math.max(width, small(valueTitle));
         int height = 10 + listHeight + 4 + CHART_HEIGHT + 4 + 7 + 7;
         int x = mouseX + 12, y = mouseY - 12;
         if (x + width + 4 > this.width) x = mouseX - 16 - width;
@@ -466,6 +462,8 @@ public final class GuiSpellBook extends GuiScreen {
         }
         drawRect(plotLeft, plotBottom, plotRight + 1, plotBottom + 1, AXIS);
         drawSmall(axisTitle, plotLeft + (CHART_WIDTH - small(axisTitle)) / 2, plotBottom + 10, 0xAAAAAA);
+        // The side's title, over its numbers
+        if (valueTitle != null) drawSmall(valueTitle, x, plotTop - 9, 0xAAAAAA);
         // The property up the left, labelled as the player reads it
         for (double value = up; value <= top + 1.0E-9; value += up) {
             int tickY = (int) Math.round(chartY(plotBottom, value, top));

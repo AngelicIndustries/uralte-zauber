@@ -5,7 +5,6 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 
 import java.util.Collection;
-import java.util.UUID;
 
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
@@ -20,10 +19,8 @@ import industries.angelic.uraltezauber.api.item.ConjuredItemData;
 
 public class ItemSpectralSwordTest {
 
-    private static final UUID POTENCY_MODIFIER = UUID.fromString("da067ea6-0b35-4140-8436-5476224de9dd");
-
     @Test
-    public void usesResolvedLifetimeAndOfficialPotencyModifier() {
+    public void usesResolvedLifetimeAndDamageGrownWithPotency() {
         ItemSpectralSword sword = new ItemSpectralSword();
         ItemStack stack = new ItemStack(sword);
         ConjuredItemData.initialize(stack, 100, 2400, 1.5);
@@ -32,13 +29,13 @@ public class ItemSpectralSwordTest {
         Multimap<String, AttributeModifier> modifiers = sword.getAttributeModifiers(stack);
         Collection<AttributeModifier> attack = modifiers
             .get(SharedMonsterAttributes.attackDamage.getAttributeUnlocalizedName());
-        AttributeModifier potency = attack.stream()
-            .filter(modifier -> POTENCY_MODIFIER.equals(modifier.getID()))
-            .findFirst()
-            .orElse(null);
-        assertNotNull(potency);
-        assertEquals(0.5, potency.getAmount(), 0);
-        assertEquals(2, potency.getOperation());
+        // One plain modifier: an iron sword's 6, grown half again
+        assertEquals(1, attack.size());
+        AttributeModifier damage = attack.iterator()
+            .next();
+        assertNotNull(damage);
+        assertEquals(ItemSpectralSword.DEFAULT_DAMAGE * 1.5, damage.getAmount(), 1.0E-9);
+        assertEquals(0, damage.getOperation());
     }
 
     @Test

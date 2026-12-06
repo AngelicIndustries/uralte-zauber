@@ -119,7 +119,14 @@ public final class SoftProjectileRenderPass {
             GL11.glShadeModel(GL11.GL_SMOOTH);
             for (Submission entry : active) {
                 if (!entry.entity.isDead && entry.entity.worldObj == minecraft.theWorld) {
-                    entry.renderer.renderDeferred(entry.entity, event.partialTicks);
+                    // Drawn here rather than in its entity pass, so what a sneaking click would let go pulses here
+                    float pulse = DispelPreview.pulse(entry.entity);
+                    if (pulse > 0) GreyPulse.begin(pulse);
+                    try {
+                        entry.renderer.renderDeferred(entry.entity, event.partialTicks);
+                    } finally {
+                        if (pulse > 0) GreyPulse.end();
+                    }
                 }
             }
         } finally {

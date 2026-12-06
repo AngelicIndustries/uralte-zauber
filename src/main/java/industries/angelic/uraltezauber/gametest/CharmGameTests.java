@@ -380,8 +380,8 @@ public final class CharmGameTests {
             .equip(ModItems.CHARM_HUNGER_CASTING);
         TestPlayer plain = t.player("Plain", 3, 0)
             .list();
-        // Conjure Armour is still cast from wand mana, after a charge, not channelled from the reserve
-        ResourceLocation spell = SpellIds.CONJURE_ARMOUR;
+        // Font of Vitality is still cast from wand mana, after a charge, not channelled from the reserve
+        ResourceLocation spell = SpellIds.FONT_OF_VITALITY;
         ItemStack sealWand = emptyWand(spell), plainWand = emptyWand(spell);
         wearer.hold(0, sealWand);
         plain.hold(0, plainWand);
@@ -559,10 +559,14 @@ public final class CharmGameTests {
 
     /** A wand that can hold the spell, with it selected and no mana at all. */
     private static ItemStack emptyWand(ResourceLocation spell) {
-        boolean advanced = SpellDataManager.current()
+        industries.angelic.uraltezauber.api.spell.SpellTier tier = SpellDataManager.current()
             .require(spell)
-            .getTier() == industries.angelic.uraltezauber.api.spell.SpellTier.ADVANCED;
-        ItemStack stack = new ItemStack(advanced ? ModItems.ADVANCED_WAND : ModItems.APPRENTICE_WAND);
+            .getTier();
+        ItemStack stack = new ItemStack(switch (tier) {
+            case MASTER -> ModItems.MASTER_WAND;
+            case ADVANCED -> ModItems.ADVANCED_WAND;
+            default -> ModItems.APPRENTICE_WAND;
+        });
         WandItem wand = (WandItem) stack.getItem();
         WandData.setSpell(stack, wand.getManaCapacity(stack), wand.getSpellSlotCount(stack), 0, spell);
         wand.setMana(stack, 0);

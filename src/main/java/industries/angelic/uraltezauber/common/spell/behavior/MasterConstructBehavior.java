@@ -63,8 +63,6 @@ public final class MasterConstructBehavior extends RaySpellBehavior {
 
     private boolean spawn(SpellCastContext context, double x, double y, double z) {
         var profile = context.getProfile();
-        var properties = profile.getDefinition()
-            .getBaseProperties();
         double radius = profile.scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS);
         int duration = profile
             .scale(BuiltInSpellProperties.DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
@@ -74,16 +72,16 @@ public final class MasterConstructBehavior extends RaySpellBehavior {
         var world = context.getWorld();
         float power = (float) (potency * (kind == Kind.BLACK_HOLE ? 2
             : kind == Kind.ARROW_RAIN ? 7
-                : kind == Kind.STORMCLOUD ? properties.require(BuiltInSpellProperties.DAMAGE)
-                    : properties.require(BuiltInSpellProperties.SPLASH_DAMAGE)));
+                : kind == Kind.STORMCLOUD ? profile.base(BuiltInSpellProperties.DAMAGE)
+                    : profile.base(BuiltInSpellProperties.SPLASH_DAMAGE)));
         float direct = kind == Kind.HAMMER
             ? (float) profile.scale(BuiltInSpellProperties.DIRECT_DAMAGE, BuiltInSpellModifiers.POTENCY)
             : 0;
         if (!Float.isFinite(power) || !Float.isFinite(direct)) return false;
         EntityTimedArea construct;
         if (kind == Kind.HAMMER) {
-            int interval = properties.require(BuiltInSpellProperties.ATTACK_INTERVAL);
-            int targets = properties.require(BuiltInSpellProperties.SECONDARY_MAX_TARGETS);
+            int interval = profile.base(BuiltInSpellProperties.ATTACK_INTERVAL);
+            int targets = profile.base(BuiltInSpellProperties.SECONDARY_MAX_TARGETS);
             if (interval <= 0 || targets < 0
                 || targets > 128
                 || !world.canBlockSeeTheSky(
@@ -126,8 +124,8 @@ public final class MasterConstructBehavior extends RaySpellBehavior {
             && ArtefactAccess.isActive(player, ModItems.CHARM_BLACK_HOLE)) hole.devourBlocks();
         construct.rotationYaw = context.hasCaster() ? context.requireCaster().rotationYawHead
             : (float) Math.toDegrees(Math.atan2(-context.getDirection().xCoord, context.getDirection().zCoord));
-        if (kind != Kind.HAMMER && !world.getEntitiesWithinAABB(construct.getClass(), construct.boundingBox)
-            .isEmpty()) return false;
+        if (kind != Kind.HAMMER && industries.angelic.uraltezauber.common.entity.EntityMagicConstruct
+            .anyStanding(world.getEntitiesWithinAABB(construct.getClass(), construct.boundingBox))) return false;
         return world.spawnEntityInWorld(construct);
     }
 

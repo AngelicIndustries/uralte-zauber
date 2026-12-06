@@ -26,18 +26,22 @@ import industries.angelic.uraltezauber.client.input.ChannelControls;
 import industries.angelic.uraltezauber.common.magic.ChannelProfile;
 import industries.angelic.uraltezauber.common.magic.MagicStats;
 import industries.angelic.uraltezauber.common.magic.TelekinesisChannel;
+import industries.angelic.uraltezauber.common.spell.behavior.FrostBarrierBehavior;
 
 /**
  * A magical overlay in the world for the shown channelled spell. For a projectile: where it would strike, lit up; that
  * point dropped to the ground and marked there, with a thread between the two; and a creature it would hit, outlined
  * in a magical rim.
- * For a spell covering an area around its caster: that circle on the ground.
+ * For a spell covering an area around its caster: that circle on the ground. None while a sneaking click would let
+ * a sustained spell go instead.
  */
 public final class ChannelWorldOverlay {
 
     private static final ChannelWorldOverlay INSTANCE = new ChannelWorldOverlay();
     private static final double LIFT = 0.04;
     private static final int GROUND_SEARCH = 24;
+    /** Blocks over which the end of a ground arc fades out. */
+    private static final double ARC_FADE_BLOCKS = 1.5;
     /** Projectiles collide with entities through a margin around their boxes, as thrown ones do. */
     private static final double ENTITY_MARGIN = 0.3;
     /**
@@ -59,15 +63,24 @@ public final class ChannelWorldOverlay {
         EntityPlayer player = minecraft.thePlayer;
         ChannelProfile profile = ChannelControls.profile();
         if (player == null || profile == null || minecraft.theWorld == null) return;
+        // A sneaking click lets a sustained spell go rather than cast: the spell's own marks would mislead
+        if (DispelPreview.dispelling()) return;
         // A spell beyond the mage's outflux would strike nowhere
         if (!industries.angelic.uraltezauber.common.magic.ChanneledSpells.canForm(player, ChannelControls.spell()))
             return;
         int notch = ChannelControls.notch();
-        double reach = profile.reach(notch), area = profile.area(notch);
+        double reach = profile.reach(notch), area = profile.area(notch), impact = profile.impactArea(notch);
         // A Spectral Pathway shows where it will run
         int pathway = industries.angelic.uraltezauber.common.spell.SpellIds.SPECTRAL_PATHWAY
             .equals(ChannelControls.spell()) ? pathwayLength(profile, notch) : 0;
-        if (reach <= 0 && area <= 0 && pathway <= 0) return;
+        // Only where it would lay a block: not from flat ground with nothing to bridge, nor from a pathway
+        if (pathway > 0 && !industries.angelic.uraltezauber.common.spell.behavior.SpectralPathwayBehavior
+            .wouldLay(minecraft.theWorld, player, pathway)) pathway = 0;
+        // A Frost Barrier shows where its wall will rise
+        int wall = industries.angelic.uraltezauber.common.spell.SpellIds.FROST_BARRIER.equals(ChannelControls.spell())
+            ? barrierHalfCount(profile, notch)
+            : 0;
+        if (reach <= 0 && area <= 0 && pathway <= 0 && wall <= 0) return;
         float partial = event.partialTicks;
         float time = SoftProjectileRenderPass.INSTANCE.animationSeconds();
 
@@ -110,14 +123,19 @@ public final class ChannelWorldOverlay {
                 feetY = lerp(player.prevPosY, player.posY, partial) - player.yOffset,
                 feetZ = lerp(player.prevPosZ, player.posZ, partial);
             if (strike != null) drawProjectile(minecraft.theWorld, strike, time);
-            // A field already up is let go by a tap; its size only matters for a new one, charged to replace it
-            boolean fieldUp = profile.sustained() && !ChannelControls.charging()
-                && industries.angelic.uraltezauber.common.entity.EntityForcefield.sustainedBy(player) != null;
-            if (area > 0 && !fieldUp) {
+            // What a cloud or a blizzard will cover where it lands
+            if (strike != null && impact > 0) {
+                double ground = strike.side == 1 ? strike.point.yCoord
+                    : ground(minecraft.theWorld, strike.point.xCoord, strike.point.yCoord + 0.1, strike.point.zCoord);
+                if (!Double.isNaN(ground))
+                    groundRing(strike.point.xCoord, ground + LIFT, strike.point.zCoord, impact, 0.08, time, 0.55F);
+            }
+            if (area > 0) {
                 double ground = ground(minecraft.theWorld, feetX, feetY + 0.5, feetZ);
                 if (!Double.isNaN(ground)) groundRing(feetX, ground + LIFT, feetZ, area, 0.08, time, 0.55F);
             }
             if (pathway > 0) drawPathway(player, pathway);
+            if (wall > 0) drawBarrier(minecraft.theWorld, player, wall, partial, time);
         } finally {
             GL11.glPopMatrix();
             GL11.glPopAttrib();
@@ -246,31 +264,43 @@ public final class ChannelWorldOverlay {
 
     /** A flat ring on the ground, its dashes slowly turning. */
     static void groundRing(double x, double y, double z, double radius, double width, float time, float alpha) {
+        groundArc(x, y, z, radius, width, time, alpha, time * 0.8, Math.PI * 2);
+    }
+
+    /**
+     * As a ground ring, only the part of it {@code sweep} radians long from {@code from}; short of a whole ring, it
+     * fades
+     * out over its last block and a half at either end.
+     */
+    static void groundArc(double x, double y, double z, double radius, double width, float time, float alpha,
+        double from, double sweep) {
         Tessellator t = Tessellator.instance;
-        int segments = Math.max(24, (int) (radius * 24));
-        double spin = time * 0.8;
-        t.startDrawing(GL11.GL_TRIANGLE_STRIP);
-        for (int i = 0; i <= segments; i++) {
-            double angle = spin + Math.PI * 2 * i / segments;
-            float dash = radius > 0.3 ? 0.55F + 0.45F * (float) Math.cos(angle * 6 - spin * 3) : 1;
-            double cos = Math.cos(angle), sin = Math.sin(angle);
-            t.setColorRGBA_F(mark[0], mark[1], mark[2], alpha * dash);
-            t.addVertex(x + cos * radius, y, z + sin * radius);
-            t.setColorRGBA_F(mark[0], mark[1], mark[2], 0);
-            t.addVertex(x + cos * (radius + width), y, z + sin * (radius + width));
+        boolean whole = sweep >= Math.PI * 2 - 1.0E-6;
+        int segments = Math
+            .max(8, (int) Math.ceil(Math.max(24, radius * 24) * sweep / (Math.PI * 2)) * (whole ? 1 : 2));
+        double spin = time * 0.8, fade = whole ? 0 : Math.min(sweep / 3, ARC_FADE_BLOCKS / Math.max(0.1, radius));
+        for (int side = -1; side <= 1; side += 2) {
+            // A soft edge fading out on either side of the line
+            double edge = side > 0 ? radius + width : Math.max(0, radius - width);
+            t.startDrawing(GL11.GL_TRIANGLE_STRIP);
+            for (int i = 0; i <= segments; i++) {
+                double along = sweep * i / segments, angle = from + along;
+                float dash = radius > 0.3 ? 0.55F + 0.45F * (float) Math.cos(angle * 6 - spin * 3) : 1;
+                if (fade > 0) dash *= smooth(Math.min(along, sweep - along) / fade);
+                double cos = Math.cos(angle), sin = Math.sin(angle);
+                t.setColorRGBA_F(mark[0], mark[1], mark[2], alpha * dash);
+                t.addVertex(x + cos * radius, y, z + sin * radius);
+                t.setColorRGBA_F(mark[0], mark[1], mark[2], 0);
+                t.addVertex(x + cos * edge, y, z + sin * edge);
+            }
+            t.draw();
         }
-        t.draw();
-        t.startDrawing(GL11.GL_TRIANGLE_STRIP);
-        for (int i = 0; i <= segments; i++) {
-            double angle = spin + Math.PI * 2 * i / segments;
-            float dash = radius > 0.3 ? 0.55F + 0.45F * (float) Math.cos(angle * 6 - spin * 3) : 1;
-            double cos = Math.cos(angle), sin = Math.sin(angle);
-            t.setColorRGBA_F(mark[0], mark[1], mark[2], alpha * dash);
-            t.addVertex(x + cos * radius, y, z + sin * radius);
-            t.setColorRGBA_F(mark[0], mark[1], mark[2], 0);
-            t.addVertex(x + cos * Math.max(0, radius - width), y, z + sin * Math.max(0, radius - width));
-        }
-        t.draw();
+    }
+
+    /** Eases from 0 to 1 over the first whole unit, and stays at 1 beyond. */
+    private static float smooth(double value) {
+        double clamped = Math.max(0, Math.min(1, value));
+        return (float) (clamped * clamped * (3 - 2 * clamped));
     }
 
     private static void thread(double x, double from, double z, double to, float time) {
@@ -401,6 +431,34 @@ public final class ChannelWorldOverlay {
         }
         t.draw();
         GL11.glLineWidth(1);
+    }
+
+    /** How many pieces either side of the middle, the middle counted, a Frost Barrier cast at this notch raises. */
+    private static int barrierHalfCount(industries.angelic.uraltezauber.common.magic.ChannelProfile profile,
+        int notch) {
+        for (int i = 0; i < profile.propertyCount(); i++) if ("barrier_width".equals(
+            profile.property(i)
+                .key()))
+            return ((int) Math.floor(profile.value(i, notch) + 1.0E-9) + 1) / 2;
+        return 0;
+    }
+
+    /**
+     * Where a Frost Barrier would rise: the part of a ground ring its pieces stand along, around a point behind the
+     * caster, the way they face.
+     */
+    private static void drawBarrier(World world, EntityPlayer player, int halfCount, float partial, float time) {
+        double yaw = Math.toRadians(lerp(player.prevRotationYaw, player.rotationYaw, partial));
+        double dx = -Math.sin(yaw), dz = Math.cos(yaw);
+        double feetY = lerp(player.prevPosY, player.posY, partial) - player.yOffset;
+        double centerX = lerp(player.prevPosX, player.posX, partial) - dx * FrostBarrierBehavior.ARC_BEHIND,
+            centerZ = lerp(player.prevPosZ, player.posZ, partial) - dz * FrostBarrierBehavior.ARC_BEHIND;
+        double radius = FrostBarrierBehavior.ARC_RADIUS;
+        // From the outer edge of the last piece on one side to that of the last on the other, and on through the fade
+        double span = (halfCount - 1 + 0.6) * FrostBarrierBehavior.PIECE_ANGLE + ARC_FADE_BLOCKS / 2 / radius;
+        double ground = ground(world, centerX + dx * radius, feetY + 1.5, centerZ + dz * radius);
+        double y = (Double.isNaN(ground) ? feetY : ground) + LIFT;
+        groundArc(centerX, y, centerZ, radius, 0.08, time, 0.55F, Math.atan2(dz, dx) - span, span * 2);
     }
 
     private static double lerp(double from, double to, float partial) {

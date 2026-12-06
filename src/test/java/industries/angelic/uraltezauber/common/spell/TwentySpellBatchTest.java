@@ -46,7 +46,7 @@ public class TwentySpellBatchTest {
             new Object[][] { { "spectral_pathway", 40, 15, 300, "advanced", "sorcery" },
                 { "phase_step", 35, 0, 40, "advanced", "sorcery" },
                 { "vanishing_box", 45, 10, 70, "advanced", "sorcery" }, { "decoy", 40, 10, 200, "advanced", "sorcery" },
-                { "conjure_armour", 45, 10, 50, "advanced", "sorcery" },
+                { "conjure_armour", 45, 10, 50, "advanced", "magic" },
                 { "greater_heal", 15, 10, 40, "advanced", "healing" },
                 { "healing_aura", 35, 15, 150, "advanced", "healing" },
                 { "forcefield", 45, 15, 200, "advanced", "healing" }, { "ironflesh", 30, 15, 100, "advanced", "earth" },

@@ -13,6 +13,8 @@ import net.minecraft.util.ResourceLocation;
 import industries.angelic.uraltezauber.api.spell.ChannelDefinition;
 import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.casting.ContinuousSpellBehavior;
+import industries.angelic.uraltezauber.api.spell.casting.SpellBehavior;
+import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.api.spell.modifier.SpellModifiers;
 import industries.angelic.uraltezauber.api.spell.property.SpellPropertyKey;
 import industries.angelic.uraltezauber.common.casting.SpellCasting;
@@ -195,6 +197,11 @@ final class DataChannel extends ChannelProfile {
                 level = i;
                 break;
             }
+            // A status whose duration lasts while it is sustained shows only its level
+            if (level < 0 && kinds[main] == GrowthKind.LEVEL
+                && group.getKey()
+                    .startsWith("status:"))
+                level = main;
             // The line shows the main property first, then the rest in their order
             int[] order = new int[members.size()];
             order[0] = main;
@@ -234,6 +241,12 @@ final class DataChannel extends ChannelProfile {
     public SpellModifiers modifiers(int notch) {
         SpellModifiers.Builder builder = SpellModifiers.builder();
         for (int i = 0; i < keys.length; i++) builder.set(keys[i], value(i, notch) / scales[i]);
+        // What a sustained spell gives lasts while it is paid for, topped up as it is
+        if (channel.isSustained()) for (ResourceLocation id : channel.getLasts()) {
+            SpellPropertyKey<?> key = definition.getBaseProperties()
+                .key(id);
+            if (key != null) builder.set(key, SustainedCasts.SUSTAINED_TICKS);
+        }
         return builder.build();
     }
 
@@ -246,6 +259,31 @@ final class DataChannel extends ChannelProfile {
     @Override
     public double area(int notch) {
         return channel.getAreaProperty() == null ? 0 : own(channel.getAreaProperty(), notch);
+    }
+
+    @Override
+    public double impactArea(int notch) {
+        return channel.getImpactAreaProperty() == null ? 0 : own(channel.getImpactAreaProperty(), notch);
+    }
+
+    @Override
+    public boolean sustained() {
+        return channel.isSustained();
+    }
+
+    /** A sustained spell costs a share of the mana that raised it each second it stands. */
+    @Override
+    public double upkeep(int notch) {
+        if (!channel.isSustained()) return 0;
+        double share = channel.getUpkeepShare() != null ? channel.getUpkeepShare() : MagicConfig.sustainedUpkeepShare;
+        return share * cost(channel.isUpkeepFlat() ? 0 : notch);
+    }
+
+    @Override
+    public boolean cast(EntityPlayerMP caster, SpellBehavior behavior, SpellCastContext context, int notch) {
+        if (!channel.isSustained()) return behavior.cast(context);
+        return SustainedCasts
+            .raise(caster, definition.getId(), upkeep(notch), definition.getElement(), () -> behavior.cast(context));
     }
 
     @Override

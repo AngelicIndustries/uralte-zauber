@@ -20,6 +20,9 @@ Stat icons (channel_stats.png)
   air           "Bubbles" by Lorc           https://game-icons.net/1x1/lorc/bubbles.html
   upkeep        "Clockwise rotation" by Delapouite  https://game-icons.net/1x1/delapouite/clockwise-rotation.html
   cost          "Potion ball" by Lorc       https://game-icons.net/1x1/lorc/potion-ball.html
+  targets       "Human target" by Delapouite  https://game-icons.net/1x1/delapouite/human-target.html
+  width         "Resize" by Delapouite        https://game-icons.net/1x1/delapouite/resize.html
+  protection    "Breastplate" by Lorc         https://game-icons.net/1x1/lorc/breastplate.html
 
 Element symbols (element_symbols.png)
   eldorn        "Lightning flame" by Delapouite  https://game-icons.net/1x1/delapouite/lightning-flame.html

@@ -17,6 +17,7 @@ import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.common.magic.ForcefieldChannel;
 import industries.angelic.uraltezauber.common.magic.MagicChanneling;
 import industries.angelic.uraltezauber.common.magic.MagicForce;
+import industries.angelic.uraltezauber.common.magic.SustainedCasts;
 import industries.angelic.uraltezauber.common.ownership.SpellOwnership;
 import industries.angelic.uraltezauber.common.ownership.SpellRelations;
 import industries.angelic.uraltezauber.common.protection.SpellMovement;
@@ -81,10 +82,46 @@ public final class EntityForcefield extends EntityTimedArea {
             0,
             0);
         field.sustained = true;
+        // The caster's own field gives way, once the new one stands
         for (Object other : world.getEntitiesWithinAABB(EntityForcefield.class, field.boundingBox))
-            if (!((EntityForcefield) other).released) return false;
+            if (other instanceof EntityForcefield existing && !existing.released
+                && !(existing.sustained && caster.getUniqueID()
+                    .equals(existing.getSpellOwnerId())))
+                return false;
         if (!world.spawnEntityInWorld(field)) return false;
         world.playSoundAtEntity(caster, "uraltezauber:spell.forcefield", 1, 1);
+        if (caster instanceof net.minecraft.entity.player.EntityPlayerMP player) SustainedCasts.holdSelfPaying(
+            player,
+            SpellIds.FORCEFIELD,
+            ForcefieldChannel.upkeepFor(radius),
+            element(),
+            new SustainedCasts.Part() {
+
+                @Override
+                public boolean stands() {
+                    return field.sustained && !field.isDead;
+                }
+
+                @Override
+                public void release() {
+                    field.release(null);
+                }
+
+                @Override
+                public Object subject() {
+                    return field;
+                }
+
+                @Override
+                public boolean placed() {
+                    return true;
+                }
+
+                @Override
+                public Object shown() {
+                    return field;
+                }
+            });
         return true;
     }
 

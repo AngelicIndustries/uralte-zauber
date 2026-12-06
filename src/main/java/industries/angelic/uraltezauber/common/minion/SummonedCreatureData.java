@@ -10,6 +10,7 @@ import net.minecraft.world.World;
 
 import cpw.mods.fml.common.network.ByteBufUtils;
 import industries.angelic.uraltezauber.api.ownership.OwnerIdentity;
+import industries.angelic.uraltezauber.common.magic.SustainedCasts;
 import io.netty.buffer.ByteBuf;
 
 /**
@@ -22,6 +23,9 @@ public final class SummonedCreatureData {
     private static final String OWNER_LEAST_KEY = "uralteZauberOwnerLeast";
     private static final String OWNER_NAME_KEY = "uralteZauberOwnerName";
     private static final String REMAINING_LIFETIME_KEY = "uralteZauberRemainingLifetime";
+    /** A sustained creature's lifetime: it stays until let go, not this long. */
+    private static final int SUSTAINED_LIFETIME = Integer.MAX_VALUE / 4;
+    private static final int RELEASE_TICKS = 20;
 
     private final Entity host;
     private UUID ownerId;
@@ -91,7 +95,42 @@ public final class SummonedCreatureData {
         if (remainingLifetimeTicks < 0) {
             throw new IllegalArgumentException("remainingLifetimeTicks must be non-negative");
         }
+        // Summoned by a sustained cast, it stays while its caster pays for it
+        if (remainingLifetimeTicks > 0 && ownerId != null
+            && !NO_OWNER.equals(ownerId)
+            && SustainedCasts.claim(ownerId, new SustainedPart())) remainingLifetimeTicks = SUSTAINED_LIFETIME;
         this.remainingLifetimeTicks = remainingLifetimeTicks;
+    }
+
+    /** This creature, as a part of the sustained cast that summoned it. */
+    private final class SustainedPart implements SustainedCasts.Part {
+
+        @Override
+        public boolean stands() {
+            return !host.isDead && host.addedToChunk;
+        }
+
+        /** A creature left in another world is out of reach. */
+        @Override
+        public boolean inReach(net.minecraft.entity.player.EntityPlayer caster) {
+            return caster.worldObj == host.worldObj;
+        }
+
+        /** Its lifetime runs out at once, so it goes the way it would have at the end of it. */
+        @Override
+        public void release() {
+            if (remainingLifetimeTicks > RELEASE_TICKS) remainingLifetimeTicks = RELEASE_TICKS;
+        }
+
+        @Override
+        public Object subject() {
+            return host;
+        }
+
+        @Override
+        public Object shown() {
+            return host;
+        }
     }
 
     /**
@@ -101,6 +140,11 @@ public final class SummonedCreatureData {
         if (remainingLifetimeTicks == 0) {
             return false;
         }
+        // Left by a sustained cast its caster no longer pays for, as after a restart
+        if (remainingLifetimeTicks > SUSTAINED_LIFETIME / 2 && host.worldObj != null
+            && !host.worldObj.isRemote
+            && host.ticksExisted % SustainedCasts.INTERVAL == 0
+            && !SustainedCasts.holds(ownerId, host)) remainingLifetimeTicks = RELEASE_TICKS;
         remainingLifetimeTicks--;
         return remainingLifetimeTicks == 0;
     }

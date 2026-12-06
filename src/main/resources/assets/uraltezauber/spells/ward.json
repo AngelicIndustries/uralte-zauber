@@ -27,13 +27,14 @@
   "channel": {
     "weakest_mana": 8,
     "grows": {
-      "ward_duration": {
-        "cap": 1800,
-        "status": "ward"
-      },
       "ward_strength": {
         "status": "ward"
       }
+    },
+    "sustained": {
+      "lasts": [
+        "ward_duration"
+      ]
     },
     "backfire": {
       "kind": "status",

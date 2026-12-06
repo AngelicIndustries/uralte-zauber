@@ -25,5 +25,21 @@
     "effect_radius": 2.5,
     "damage": 1,
     "burn_duration": 10
+  },
+  "channel": {
+    "weakest_mana": 48.0,
+    "grows": {
+      "effect_radius": {
+        "cap": 5
+      },
+      "damage": {},
+      "burn_duration": {}
+    },
+    "area": "effect_radius",
+    "sustained": {},
+    "backfire": {
+      "kind": "burn",
+      "from": "burn_duration"
+    }
   }
 }

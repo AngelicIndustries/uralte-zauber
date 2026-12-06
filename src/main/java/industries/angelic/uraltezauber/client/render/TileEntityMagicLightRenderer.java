@@ -52,8 +52,14 @@ public final class TileEntityMagicLightRenderer extends TileEntitySpecialRendere
             GL11.glDepthMask(false);
             GL11.glEnable(GL11.GL_BLEND);
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240, 240);
-            renderFlare();
-            renderRays(light, partialTicks);
+            float pulse = DispelPreview.pulse(light.xCoord, light.yCoord, light.zCoord);
+            if (pulse > 0) GreyPulse.begin(pulse);
+            try {
+                renderFlare();
+                renderRays(light, partialTicks);
+            } finally {
+                if (pulse > 0) GreyPulse.end();
+            }
         } finally {
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, previousLightX, previousLightY);
             GL11.glColor4f(1, 1, 1, 1);
@@ -69,7 +75,7 @@ public final class TileEntityMagicLightRenderer extends TileEntitySpecialRendere
             GL11.glRotatef(-RenderManager.instance.playerViewY, 0, 1, 0);
             GL11.glRotatef(RenderManager.instance.playerViewX, 1, 0, 0);
             bindTexture(FLARE_TEXTURE);
-            GL11.glColor4f(1, 1, 1, 0.9F);
+            GreyPulse.color(1, 1, 1, 0.9F);
 
             Tessellator tessellator = Tessellator.instance;
             tessellator.startDrawingQuads();

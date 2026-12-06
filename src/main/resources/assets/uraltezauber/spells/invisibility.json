@@ -26,10 +26,10 @@
   },
   "channel": {
     "weakest_mana": 56.0,
-    "grows": {
-      "effect_duration": {
-        "status": "invisibility"
-      }
+    "sustained": {
+      "lasts": [
+        "effect_duration"
+      ]
     },
     "backfire": {
       "kind": "status",

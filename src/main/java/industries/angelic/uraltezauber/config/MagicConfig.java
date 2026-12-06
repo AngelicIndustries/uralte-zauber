@@ -218,6 +218,16 @@ public final class MagicConfig {
     @Config.RangeDouble(min = 0, max = 1)
     public static double spellInstability = 0.02;
 
+    @Config.Comment("Share of its raising mana a sustained spell costs each second it stands, where the spell names no other.")
+    @Config.DefaultDouble(0.1)
+    @Config.RangeDouble(min = 0, max = 10)
+    public static double sustainedUpkeepShare = 0.1;
+
+    @Config.Comment("Blocks a sustained spell's caster may go from what it made before it fades.")
+    @Config.DefaultDouble(32)
+    @Config.RangeDouble(min = 1, max = 256)
+    public static double sustainedTetherBlocks = 32;
+
     @Config.Comment("Relative odds that a misfire fizzles: the mana is spent and nothing is cast.")
     @Config.DefaultDouble(0.4)
     @Config.RangeDouble(min = 0, max = 100)

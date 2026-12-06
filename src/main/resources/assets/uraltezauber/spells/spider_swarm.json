@@ -24,5 +24,19 @@
     "minion_lifetime": 600,
     "minion_count": 5,
     "summon_radius": 3
+  },
+  "channel": {
+    "weakest_mana": 72.0,
+    "grows": {
+      "minion_count": {
+        "cap": 10
+      }
+    },
+    "sustained": {},
+    "backfire": {
+      "kind": "status",
+      "potion": "poison",
+      "seconds": 5
+    }
   }
 }

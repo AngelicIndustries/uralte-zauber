@@ -28,8 +28,6 @@ import industries.angelic.uraltezauber.UralteZauber;
 final class ForcefieldSurface {
 
     private static final float[] SPHERE = createSphere();
-    /** Screen heights the view through the wall shifts where the wall slants fully away. */
-    private static final float BEND = 0.025F;
     private static final int SCENE_UNIT = 4, DEPTH_UNIT = 5;
     private static final IntBuffer VIEWPORT = BufferUtils.createIntBuffer(16);
     private static final FloatBuffer MODELVIEW = BufferUtils.createFloatBuffer(16);
@@ -38,6 +36,7 @@ final class ForcefieldSurface {
     private static int program, refraction;
     private static int timeUniform, fadeUniform, impactUniform, backUniform, formationUniform;
     private static int viewportUniform, bendUniform, useDepthUniform, refractionFadeUniform;
+    private static int greyUniform, refractionGreyUniform, splitUniform;
     private static final Capture SCENE = new Capture(GL11.GL_RGBA8, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE),
         DEPTH = new Capture(GL14.GL_DEPTH_COMPONENT24, GL11.GL_DEPTH_COMPONENT, GL11.GL_UNSIGNED_INT);
 
@@ -54,6 +53,7 @@ final class ForcefieldSurface {
                 GL20.glUniform1f(fadeUniform, fade);
                 GL20.glUniform1f(impactUniform, impact);
                 GL20.glUniform1f(formationUniform, formationGlow);
+                GL20.glUniform1f(greyUniform, GreyPulse.amount());
             }
             // Far surface first, then near surface; both visible from inside.
             GL11.glCullFace(GL11.GL_FRONT);
@@ -92,9 +92,17 @@ final class ForcefieldSurface {
             }
             GL20.glUseProgram(refraction);
             GL20.glUniform4f(viewportUniform, x, y, width, height);
-            GL20.glUniform1f(bendUniform, BEND);
+            // Screen heights the view through the wall shifts where the wall slants fully away, and how far the colours
+            // part about it
+            GL20.glUniform1f(
+                bendUniform,
+                (float) industries.angelic.uraltezauber.config.ClientConfig.forcefieldRefraction);
+            GL20.glUniform1f(
+                splitUniform,
+                (float) industries.angelic.uraltezauber.config.ClientConfig.forcefieldColourSplit);
             GL20.glUniform1f(useDepthUniform, depth ? 1 : 0);
             GL20.glUniform1f(refractionFadeUniform, fade);
+            GL20.glUniform1f(refractionGreyUniform, GreyPulse.amount());
             GL11.glCullFace(eyeInside(MODELVIEW_VALUES) ? GL11.GL_FRONT : GL11.GL_BACK);
             Tessellator t = Tessellator.instance;
             t.startDrawingQuads();
@@ -146,6 +154,7 @@ final class ForcefieldSurface {
         impactUniform = GL20.glGetUniformLocation(program, "impact");
         backUniform = GL20.glGetUniformLocation(program, "surfaceOpacity");
         formationUniform = GL20.glGetUniformLocation(program, "formationGlow");
+        greyUniform = GL20.glGetUniformLocation(program, "grey");
         refraction = link("forcefield_refract.frag");
         if (refraction == 0) return;
         int previous = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
@@ -157,6 +166,8 @@ final class ForcefieldSurface {
         bendUniform = GL20.glGetUniformLocation(refraction, "bend");
         useDepthUniform = GL20.glGetUniformLocation(refraction, "useDepth");
         refractionFadeUniform = GL20.glGetUniformLocation(refraction, "fade");
+        refractionGreyUniform = GL20.glGetUniformLocation(refraction, "grey");
+        splitUniform = GL20.glGetUniformLocation(refraction, "split");
     }
 
     /** The program of the shared vertex shader and one fragment shader, or 0 when the driver refuses it. */

@@ -140,6 +140,9 @@ public abstract class MixinRendererLivingEntity {
             }
             return;
         }
+        // A minion a sneaking click would let go pulses grey; a model takes the GL colour
+        if (industries.angelic.uraltezauber.client.render.GreyPulse.amount() > 0)
+            industries.angelic.uraltezauber.client.render.GreyPulse.color(1, 1, 1, 1);
         StatueMaterial statueMaterial = uraltezauber$statueMaterial(entity);
         if (statueMaterial == StatueMaterial.ICE) {
             uraltezauber$renderReplacement(

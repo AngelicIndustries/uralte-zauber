@@ -27,5 +27,17 @@
     "damage": 1
   },
   "behavior": "uraltezauber:radiant_totem",
-  "action": "point"
+  "action": "point",
+  "channel": {
+    "weakest_mana": 64.0,
+    "grows": {
+      "duration": {},
+      "max_targets": {},
+      "health": {},
+      "damage": {}
+    },
+    "backfire": {
+      "kind": "hurt"
+    }
+  }
 }

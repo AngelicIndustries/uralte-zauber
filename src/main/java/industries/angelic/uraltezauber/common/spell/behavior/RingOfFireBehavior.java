@@ -66,7 +66,8 @@ public final class RingOfFireBehavior implements SpellBehavior {
 
         EntityRingOfFire ring = new EntityRingOfFire(world, context.getOwner(), x, y, z, stats);
         List<EntityRingOfFire> overlaps = world.getEntitiesWithinAABB(EntityRingOfFire.class, ring.boundingBox);
-        if (!overlaps.isEmpty() || !world.spawnEntityInWorld(ring)) {
+        if (industries.angelic.uraltezauber.common.entity.EntityMagicConstruct.anyStanding(overlaps)
+            || !world.spawnEntityInWorld(ring)) {
             return false;
         }
         SpellBehaviorEffects.playSound(context, CAST_SOUND, 1, 1);

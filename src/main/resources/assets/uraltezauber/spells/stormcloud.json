@@ -25,5 +25,19 @@
     "effect_radius": 3
   },
   "behavior": "uraltezauber:stormcloud",
-  "action": "point"
+  "action": "point",
+  "channel": {
+    "weakest_mana": 96.0,
+    "grows": {
+      "effect_radius": {
+        "cap": 6
+      },
+      "damage": {}
+    },
+    "impact_area": "effect_radius",
+    "sustained": {},
+    "backfire": {
+      "kind": "hurt"
+    }
+  }
 }

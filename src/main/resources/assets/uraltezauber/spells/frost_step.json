@@ -26,10 +26,10 @@
   "action": "imbue",
   "channel": {
     "weakest_mana": 80.0,
-    "grows": {
-      "frost_step_duration": {
-        "status": "frost_step"
-      }
+    "sustained": {
+      "lasts": [
+        "frost_step_duration"
+      ]
     },
     "backfire": {
       "kind": "status",

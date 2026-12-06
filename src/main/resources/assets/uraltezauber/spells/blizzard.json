@@ -23,6 +23,23 @@
   "base_properties": {
     "duration": 600,
     "range": 20,
-    "effect_radius": 3
+    "effect_radius": 3,
+    "damage": 1
+  },
+  "channel": {
+    "weakest_mana": 64.0,
+    "grows": {
+      "effect_radius": {
+        "cap": 6
+      },
+      "damage": {}
+    },
+    "impact_area": "effect_radius",
+    "sustained": {},
+    "backfire": {
+      "kind": "status",
+      "potion": "frost",
+      "seconds": 5
+    }
   }
 }

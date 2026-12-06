@@ -41,7 +41,8 @@ public abstract class EntityTimedArea extends EntityMagicConstruct {
         this.radius = radius;
         this.power = power;
         this.healing = healing;
-        expiresAt = worldObj.getTotalWorldTime() + duration;
+        // A sustained area stands while its caster pays, not for the duration it was cast with
+        expiresAt = worldObj.getTotalWorldTime() + (isSustainedCast() ? getLifetime() : duration);
         presentationStartAge = Float.NaN;
         resize();
         setPosition(x, y, z);
@@ -63,6 +64,10 @@ public abstract class EntityTimedArea extends EntityMagicConstruct {
         return radius;
     }
 
+    public final float getPower() {
+        return power;
+    }
+
     protected final void shortenLifetime(int ticks) {
         expiresAt -= Math.max(0, ticks);
     }
@@ -75,14 +80,33 @@ public abstract class EntityTimedArea extends EntityMagicConstruct {
         if (worldObj != null) expiresAt = Math.min(expiresAt, worldObj.getTotalWorldTime() + Math.max(0, ticks));
     }
 
+    @Override
+    protected void endIn(int ticks) {
+        super.endIn(ticks);
+        expireIn(ticks);
+    }
+
     protected final void prolongLifetime(int ticks) {
         if (ticks <= 0) return;
+        // A sustained area has no end to put off: the time is taken off its upkeep instead
+        if (isSustainedCast()) {
+            creditUpkeep(ticks);
+            return;
+        }
         extendConstructLifetime(ticks);
         expiresAt += ticks;
     }
 
     public final float remaining(float partial) {
         return worldObj == null ? 0 : Math.max(0, expiresAt - worldObj.getTotalWorldTime() - partial);
+    }
+
+    /**
+     * Ticks since it was raised, worked out in double: a sustained area's lifetime is too long for a float to count.
+     */
+    public final double age(float partial) {
+        if (worldObj == null) return 0;
+        return getLifetime() - Math.max(0, expiresAt - worldObj.getTotalWorldTime() - (double) partial);
     }
 
     public final float appearance(float partial) {
@@ -99,7 +123,7 @@ public abstract class EntityTimedArea extends EntityMagicConstruct {
     }
 
     protected float initialFormationAge() {
-        return getLifetime() - remaining(0);
+        return (float) age(0);
     }
 
     @Override

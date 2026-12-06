@@ -130,6 +130,11 @@ public abstract class ChannelProfile {
         return 0;
     }
 
+    /** The radius it will cover where it lands, for one placed at range, such as a cloud; 0 otherwise. */
+    public double impactArea(int notch) {
+        return 0;
+    }
+
     /** Mana a sustained cast at this notch costs each second it stands; nothing for a spell cast and done. */
     public double upkeep(int notch) {
         return 0;
@@ -145,11 +150,6 @@ public abstract class ChannelProfile {
 
     /** Whether the spell stays up and is paid for while it lasts, so that a tap lets it go. */
     public boolean sustained() {
-        return false;
-    }
-
-    /** Ends the caster's sustained spell, returning whether there was one; quietly when a new one replaces it. */
-    public boolean dispel(EntityPlayerMP caster, boolean replacing) {
         return false;
     }
 

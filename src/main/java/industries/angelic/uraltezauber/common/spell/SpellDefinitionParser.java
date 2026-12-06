@@ -1,8 +1,10 @@
 package industries.angelic.uraltezauber.common.spell;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -119,9 +121,10 @@ public final class SpellDefinitionParser {
     }
 
     private static final Set<String> CHANNEL_KEYS = new HashSet<>(
-        Arrays.asList("weakest_mana", "grows", "reach", "area", "backfire", "misfires")),
+        Arrays.asList("weakest_mana", "grows", "reach", "area", "impact_area", "sustained", "backfire", "misfires")),
         GROWTH_KEYS = new HashSet<>(Arrays.asList("per_doubling", "cap", "status", "shown")),
-        MISFIRE_KEYS = new HashSet<>(Arrays.asList("instability", "fizzle", "backfire", "surge", "share"));
+        MISFIRE_KEYS = new HashSet<>(Arrays.asList("instability", "fizzle", "backfire", "surge", "share")),
+        SUSTAINED_KEYS = new HashSet<>(Arrays.asList("upkeep_share", "flat_upkeep", "lasts"));
 
     private static ChannelDefinition parseChannel(JsonObject object, SpellProperties properties) {
         try {
@@ -165,6 +168,39 @@ public final class SpellDefinitionParser {
                 ResourceLocation id = SpellIds.parse(requireString(object, "area"));
                 if (!properties.containsId(id)) throw new IllegalArgumentException("area names no base property");
                 builder.area(id);
+            }
+            if (object.has("impact_area")) {
+                ResourceLocation id = SpellIds.parse(requireString(object, "impact_area"));
+                if (!properties.containsId(id))
+                    throw new IllegalArgumentException("impact_area names no base property");
+                builder.impactArea(id);
+            }
+            if (object.has("sustained")) {
+                JsonObject sustained = requireObject(object, "sustained");
+                rejectUnknownKeys(sustained, SUSTAINED_KEYS, "channel.sustained");
+                List<ResourceLocation> lasts = new ArrayList<>();
+                if (sustained.has("lasts")) {
+                    if (!sustained.get("lasts")
+                        .isJsonArray()) throw new IllegalArgumentException("sustained.lasts must be an array");
+                    for (JsonElement entry : sustained.getAsJsonArray("lasts")) {
+                        ResourceLocation id = SpellIds.parse(entry.getAsString());
+                        SpellPropertyKey<?> key = properties.key(id);
+                        if (key == null || key.getValueType() != Integer.class)
+                            throw new IllegalArgumentException("sustained.lasts " + id + ", not a whole base property");
+                        lasts.add(id);
+                    }
+                }
+                builder.sustained(optionalNumber(sustained, "upkeep_share"), lasts);
+                if (sustained.has("flat_upkeep")) {
+                    if (!sustained.get("flat_upkeep")
+                        .isJsonPrimitive()
+                        || !sustained.getAsJsonPrimitive("flat_upkeep")
+                            .isBoolean())
+                        throw new IllegalArgumentException("sustained.flat_upkeep must be true or false");
+                    builder.flatUpkeep(
+                        sustained.get("flat_upkeep")
+                            .getAsBoolean());
+                }
             }
             if (object.has("backfire")) builder.backfire(parseBackfire(requireObject(object, "backfire")));
             if (object.has("misfires")) {

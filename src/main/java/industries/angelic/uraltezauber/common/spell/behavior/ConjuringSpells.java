@@ -19,7 +19,7 @@ public final class ConjuringSpells {
         if (definition == null) return false;
         SpellBehavior behavior = SpellCasting.behaviors()
             .get(definition.getBehaviorId());
-        return behavior instanceof SneakCastUndoes || behavior instanceof ConjureArmourBehavior;
+        return behavior instanceof SneakCastUndoes;
     }
 
     private ConjuringSpells() {}

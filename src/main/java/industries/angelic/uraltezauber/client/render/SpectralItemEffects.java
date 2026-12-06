@@ -421,7 +421,10 @@ public final class SpectralItemEffects {
     private static void prepareTranslucentRender() {
         GL11.glColorMask(true, true, true, true);
         GL11.glDisable(GL11.GL_LIGHTING);
-        GL11.glDisable(GL11.GL_ALPHA_TEST);
+        // Only the empty texels go: under a shader pack they would still write the slab's surface, and the pack
+        // shades the whole square as glass
+        GL11.glEnable(GL11.GL_ALPHA_TEST);
+        GL11.glAlphaFunc(GL11.GL_GREATER, 0.004F);
         GL11.glDisable(GL11.GL_CULL_FACE);
         GL11.glEnable(GL11.GL_DEPTH_TEST);
         GL11.glDepthFunc(GL11.GL_LEQUAL);

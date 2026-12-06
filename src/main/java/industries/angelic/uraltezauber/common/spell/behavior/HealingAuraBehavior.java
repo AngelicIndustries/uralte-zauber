@@ -41,9 +41,10 @@ public final class HealingAuraBehavior implements SpellBehavior {
             radius,
             damage,
             health);
-        if (!context.getWorld()
-            .getEntitiesWithinAABB(EntityHealingAura.class, aura.boundingBox)
-            .isEmpty()) return false;
+        if (industries.angelic.uraltezauber.common.entity.EntityMagicConstruct.anyStanding(
+            context.getWorld()
+                .getEntitiesWithinAABB(EntityHealingAura.class, aura.boundingBox)))
+            return false;
         if (!context.getWorld()
             .spawnEntityInWorld(aura)) return false;
         SpellBehaviorEffects.playSound(context, "uraltezauber:spell.healing_aura", 1, 1);

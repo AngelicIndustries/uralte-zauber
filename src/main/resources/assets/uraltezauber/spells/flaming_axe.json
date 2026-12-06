@@ -28,10 +28,10 @@
   "channel": {
     "weakest_mana": 72.0,
     "grows": {
-      "item_lifetime": {},
       "damage": {},
       "burn_duration": {}
     },
+    "sustained": {},
     "backfire": {
       "kind": "burn",
       "from": "burn_duration"

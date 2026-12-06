@@ -66,7 +66,10 @@ public final class ChannelIndicator {
         "wall",
         "air",
         "upkeep",
-        "cost");
+        "cost",
+        "targets",
+        "width",
+        "protection");
     /**
      * The stats below the crosshair: how far down they start, the size of an icon, the gaps between lines and between
      * a number and its icon, and how many share a line, how far apart.

@@ -19,9 +19,12 @@ public final class ChannelDefinition {
     private final double weakestMana;
     private final List<Growth> grows;
     private final Double reach;
-    private final ResourceLocation reachProperty, areaProperty;
+    private final ResourceLocation reachProperty, areaProperty, impactAreaProperty;
     private final Backfire backfire;
     private final Double instability, fizzleWeight, backfireWeight, surgeWeight, backfireShare;
+    private final boolean sustained, flatUpkeep;
+    private final Double upkeepShare;
+    private final List<ResourceLocation> lasts;
 
     private ChannelDefinition(Builder builder) {
         if (!(builder.weakestMana > 0) || Double.isInfinite(builder.weakestMana)) {
@@ -32,12 +35,17 @@ public final class ChannelDefinition {
         reach = builder.reach;
         reachProperty = builder.reachProperty;
         areaProperty = builder.areaProperty;
+        impactAreaProperty = builder.impactAreaProperty;
         backfire = builder.backfire;
         instability = builder.instability;
         fizzleWeight = builder.fizzleWeight;
         backfireWeight = builder.backfireWeight;
         surgeWeight = builder.surgeWeight;
         backfireShare = builder.backfireShare;
+        sustained = builder.sustained;
+        upkeepShare = builder.upkeepShare;
+        flatUpkeep = builder.flatUpkeep;
+        lasts = Collections.unmodifiableList(new ArrayList<>(builder.lasts));
     }
 
     public static Builder builder(double weakestMana) {
@@ -62,6 +70,34 @@ public final class ChannelDefinition {
     /** The property whose value is the reach, when no fixed reach is given; {@code null} for the default. */
     public ResourceLocation getReachProperty() {
         return reachProperty;
+    }
+
+    /** The property whose value is the radius it covers where it lands, or {@code null} for none. */
+    public ResourceLocation getImpactAreaProperty() {
+        return impactAreaProperty;
+    }
+
+    /** Whether what the spell makes stands while its caster pays an upkeep, and goes when they tap. */
+    public boolean isSustained() {
+        return sustained;
+    }
+
+    /** The share of its raising mana a sustained spell costs each second, or {@code null} for the default. */
+    public Double getUpkeepShare() {
+        return upkeepShare;
+    }
+
+    /**
+     * Whether a sustained spell's upkeep stays that of its weakest cast however far the dial is turned, as for a light,
+     * whose dial buys only reach: the reach costs at the cast, not while it stands.
+     */
+    public boolean isUpkeepFlat() {
+        return flatUpkeep;
+    }
+
+    /** The durations a sustained spell gives for as long as it is paid for, such as a buff's. */
+    public List<ResourceLocation> getLasts() {
+        return lasts;
     }
 
     /** The property whose value is the radius it covers around its caster, or {@code null} for none. */
@@ -182,9 +218,12 @@ public final class ChannelDefinition {
         private final double weakestMana;
         private final List<Growth> grows = new ArrayList<>();
         private Double reach;
-        private ResourceLocation reachProperty, areaProperty;
+        private ResourceLocation reachProperty, areaProperty, impactAreaProperty;
         private Backfire backfire;
         private Double instability, fizzleWeight, backfireWeight, surgeWeight, backfireShare;
+        private boolean sustained, flatUpkeep;
+        private Double upkeepShare;
+        private final List<ResourceLocation> lasts = new ArrayList<>();
 
         private Builder(double weakestMana) {
             this.weakestMana = weakestMana;
@@ -211,6 +250,29 @@ public final class ChannelDefinition {
 
         public Builder area(ResourceLocation property) {
             areaProperty = property;
+            return this;
+        }
+
+        public Builder impactArea(ResourceLocation property) {
+            impactAreaProperty = property;
+            return this;
+        }
+
+        /**
+         * Makes the spell sustained, paying {@code upkeepShare} of its raising mana a second, or the default; the
+         * durations in {@code lasts} then last for as long as it is paid for.
+         */
+        public Builder sustained(Double upkeepShare, List<ResourceLocation> lasts) {
+            sustained = true;
+            this.upkeepShare = requireOptionalNonNegative(upkeepShare, "upkeep_share");
+            this.lasts.clear();
+            this.lasts.addAll(lasts);
+            return this;
+        }
+
+        /** Keeps a sustained spell's upkeep at that of its weakest cast, whatever the dial buys. */
+        public Builder flatUpkeep(boolean flat) {
+            flatUpkeep = flat;
             return this;
         }
 

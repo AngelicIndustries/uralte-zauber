@@ -140,6 +140,9 @@ public final class BuiltInSpellProperties {
     public static final SpellPropertyKey<Integer> ICE_SHARDS = nonNegativeInteger("ice_shards");
     public static final SpellPropertyKey<Integer> ICE_SPIKE_COUNT = nonNegativeInteger("ice_spike_count");
     public static final SpellPropertyKey<Integer> DECAY_PATCHES_SPAWNED = nonNegativeInteger("decay_patches_spawned");
+    public static final SpellPropertyKey<Integer> BARRIER_WIDTH = positiveInteger("barrier_width");
+    /** Armour points a full set of conjured armour gives. */
+    public static final SpellPropertyKey<Integer> PROTECTION = positiveInteger("protection");
     public static final SpellPropertyKey<Double> THUNDERSTORM_CHANCE = probability("thunderstorm_chance");
     public static final SpellPropertyKey<Double> REFLECTED_FRACTION = probability("reflected_fraction");
 
@@ -255,6 +258,8 @@ public final class BuiltInSpellProperties {
         registry.register(ICE_SHARDS);
         registry.register(ICE_SPIKE_COUNT);
         registry.register(DECAY_PATCHES_SPAWNED);
+        registry.register(BARRIER_WIDTH);
+        registry.register(PROTECTION);
         registry.register(THUNDERSTORM_CHANCE);
         registry.register(REFLECTED_FRACTION);
         return registry;

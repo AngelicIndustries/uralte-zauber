@@ -245,6 +245,8 @@ public final class MagicHud extends Gui {
             func_146110_a(x + BAR_WIDTH + 1, reserveRow, 0, 0, ICON_SIZE, ICON_SIZE, 32, 16);
             func_146110_a(x + BAR_WIDTH + 1, staminaRow, ICON_SIZE, 0, ICON_SIZE, ICON_SIZE, 32, 16);
             GL11.glColor4f(1, 1, 1, 1);
+            // What the mage keeps standing, and what each costs a second
+            if (SustainedIndicator.any()) SustainedIndicator.draw(minecraft, x + 1, reserveRow - 10, barsAlpha);
         }
         if (stats.isWatching()) {
             int numbersX = x + BAR_WIDTH + ICON_SIZE + 3;
@@ -316,7 +318,8 @@ public final class MagicHud extends Gui {
         seenStamina = stats.getStamina();
         if (linger < 0) return 1;
         boolean refused = CastCue.fading(reserveFlashedAt) > 0;
-        if (holdsWand(minecraft) || fell || refused) barsUntil = now + (long) (linger * 1000);
+        if (holdsWand(minecraft) || fell || refused || SustainedIndicator.any())
+            barsUntil = now + (long) (linger * 1000);
         // A moment's sight of the full reserve, and a chime: the mage knows they are ready
         else if (fullAgain) {
             barsUntil = Math.max(barsUntil, now + FULL_AGAIN);

@@ -51,7 +51,8 @@ public final class BlizzardBehavior implements SpellBehavior {
             position.zCoord,
             stats);
         List<EntityBlizzard> overlaps = world.getEntitiesWithinAABB(EntityBlizzard.class, blizzard.boundingBox);
-        if (!overlaps.isEmpty() || !world.spawnEntityInWorld(blizzard)) {
+        if (industries.angelic.uraltezauber.common.entity.EntityMagicConstruct.anyStanding(overlaps)
+            || !world.spawnEntityInWorld(blizzard)) {
             return false;
         }
         SpellBehaviorEffects.playSound(context, CAST_SOUND, 1, 1);

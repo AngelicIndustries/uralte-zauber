@@ -29,10 +29,12 @@
   "channel": {
     "weakest_mana": 30,
     "grows": {
-      "effect_radius": {},
-      "effect_duration": {
-        "status": "empowerment"
-      }
+      "effect_radius": {}
+    },
+    "sustained": {
+      "lasts": [
+        "effect_duration"
+      ]
     },
     "area": "effect_radius",
     "backfire": {

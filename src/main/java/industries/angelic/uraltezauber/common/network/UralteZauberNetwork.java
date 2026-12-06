@@ -214,6 +214,22 @@ public final class UralteZauberNetwork {
             PacketCastCue.class,
             NetworkProtocol.CAST_CUE_PACKET_ID,
             Side.CLIENT);
+        CHANNEL.registerMessage(
+            PacketSustainedCasts.Handler.class,
+            PacketSustainedCasts.class,
+            NetworkProtocol.SUSTAINED_CASTS_PACKET_ID,
+            Side.CLIENT);
+        CHANNEL.registerMessage(
+            PacketDispelLooked.Handler.class,
+            PacketDispelLooked.class,
+            NetworkProtocol.DISPEL_LOOKED_PACKET_ID,
+            Side.SERVER);
+    }
+
+    /** Tells a player what they keep standing and what each costs a second. */
+    public static void sendSustainedCasts(EntityPlayerMP player,
+        java.util.List<industries.angelic.uraltezauber.common.magic.SustainedCasts.Entry> entries) {
+        CHANNEL.sendTo(new PacketSustainedCasts(entries), player);
     }
 
     /** Asks the server to carry out {@code /uzmagic} with these arguments for the player, from the magic editor. */
@@ -258,6 +274,16 @@ public final class UralteZauberNetwork {
                 creature.getEntityId(),
                 industries.angelic.uraltezauber.common.magic.MobMagic.affinities(creature)),
             viewer);
+    }
+
+    /** Asks the server to let go the player's sustained spell that the entity with this id shows. */
+    public static void requestDispelEntity(int entityId) {
+        CHANNEL.sendToServer(PacketDispelLooked.entity(entityId));
+    }
+
+    /** Asks the server to let go the player's sustained spell that the block here shows. */
+    public static void requestDispelBlock(int x, int y, int z) {
+        CHANNEL.sendToServer(PacketDispelLooked.block(x, y, z));
     }
 
     public static void requestChannelCast(CastingHand hand, ResourceLocation spell, int notch,

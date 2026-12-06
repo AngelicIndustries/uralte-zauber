@@ -27,6 +27,14 @@ import industries.angelic.uraltezauber.UralteZauber;
  */
 public final class BlockSpectralPocketDoor extends PersonalDimDoor implements SpectralDoor {
 
+    @Override
+    @cpw.mods.fml.relauncher.SideOnly(cpw.mods.fml.relauncher.Side.CLIENT)
+    public boolean shouldSideBeRendered(net.minecraft.world.IBlockAccess world, int x, int y, int z, int side) {
+        // One a sneaking click would let go is drawn by the dispel preview instead, grey and see-through
+        if (industries.angelic.uraltezauber.client.render.DispelPreview.hidesFace(x, y, z, side)) return false;
+        return super.shouldSideBeRendered(world, x, y, z, side);
+    }
+
     @SideOnly(Side.CLIENT)
     private IIcon clear;
 

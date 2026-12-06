@@ -7,6 +7,7 @@ import net.minecraft.util.ResourceLocation;
 
 import industries.angelic.uraltezauber.UralteZauber;
 import industries.angelic.uraltezauber.api.item.ConjuredItemData;
+import industries.angelic.uraltezauber.api.spell.ResolvedSpellProfile;
 import industries.angelic.uraltezauber.api.spell.casting.SneakCastUndoes;
 import industries.angelic.uraltezauber.api.spell.casting.SpellBehavior;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
@@ -14,8 +15,11 @@ import industries.angelic.uraltezauber.api.spell.casting.SpellCastOrigin;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastSource;
 import industries.angelic.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import industries.angelic.uraltezauber.api.spell.modifier.SpellRounding;
+import industries.angelic.uraltezauber.api.spell.property.SpellProperties;
 import industries.angelic.uraltezauber.common.compat.hand.CastingHand;
 import industries.angelic.uraltezauber.common.compat.hand.PlayerHandCompat;
+import industries.angelic.uraltezauber.common.item.ItemSpectralPickaxe;
+import industries.angelic.uraltezauber.common.magic.SustainedParts;
 import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 
@@ -63,7 +67,7 @@ abstract class ConjureItemBehavior implements SpellBehavior, SneakCastUndoes {
         }
         double potency = context.getProfile()
             .getModifiers()
-            .get(BuiltInSpellModifiers.POTENCY);
+            .get(BuiltInSpellModifiers.POTENCY) * growth(context.getProfile());
         ItemStack conjured = new ItemStack(item);
         ConjuredItemData.initialize(
             conjured,
@@ -72,6 +76,7 @@ abstract class ConjureItemBehavior implements SpellBehavior, SneakCastUndoes {
             lifetime,
             potency);
         if (!initializeExtras(context, conjured)) return false;
+        SustainedParts.claimItem(caster, conjured);
 
         int mainHandSlot = PlayerHandCompat.getSlot(caster, CastingHand.MAIN_HAND);
         if (PlayerHandCompat.getItem(caster, CastingHand.MAIN_HAND) == null && mainHandSlot >= 0) {
@@ -94,6 +99,30 @@ abstract class ConjureItemBehavior implements SpellBehavior, SneakCastUndoes {
     @Override
     public boolean castsWhenNothingIsUndone() {
         return false;
+    }
+
+    /**
+     * How much stronger the mana poured into the cast makes what it conjures, as the potency it carries: its damage or
+     * protection against its weakest, or the tool levels it gained.
+     */
+    static double growth(ResolvedSpellProfile profile) {
+        SpellProperties base = profile.getDefinition()
+            .getBaseProperties();
+        if (base.contains(BuiltInSpellProperties.DAMAGE))
+            return ratio(profile.base(BuiltInSpellProperties.DAMAGE), base.require(BuiltInSpellProperties.DAMAGE));
+        if (base.contains(BuiltInSpellProperties.PROTECTION)) return ratio(
+            profile.base(BuiltInSpellProperties.PROTECTION),
+            base.require(BuiltInSpellProperties.PROTECTION));
+        if (base.contains(BuiltInSpellProperties.HARVEST_LEVEL))
+            return 1 + ItemSpectralPickaxe.POTENCY_PER_LEVEL * Math.max(
+                0,
+                profile.base(BuiltInSpellProperties.HARVEST_LEVEL)
+                    - base.require(BuiltInSpellProperties.HARVEST_LEVEL));
+        return 1;
+    }
+
+    private static double ratio(double grown, double weakest) {
+        return weakest > 0 ? Math.max(0, grown / weakest) : 1;
     }
 
     protected boolean initializeExtras(SpellCastContext context, ItemStack stack) {

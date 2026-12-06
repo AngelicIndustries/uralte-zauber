@@ -26,11 +26,10 @@
   },
   "channel": {
     "weakest_mana": 8,
-    "grows": {
-      "muffle_duration": {
-        "cap": 1800,
-        "status": "muffle"
-      }
+    "sustained": {
+      "lasts": [
+        "muffle_duration"
+      ]
     },
     "backfire": {
       "kind": "status",

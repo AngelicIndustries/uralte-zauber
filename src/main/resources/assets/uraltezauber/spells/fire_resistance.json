@@ -26,10 +26,10 @@
   },
   "channel": {
     "weakest_mana": 32.0,
-    "grows": {
-      "effect_duration": {
-        "status": "fireResistance"
-      }
+    "sustained": {
+      "lasts": [
+        "effect_duration"
+      ]
     },
     "backfire": {
       "kind": "status",

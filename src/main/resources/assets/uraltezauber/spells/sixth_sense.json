@@ -27,10 +27,12 @@
   "channel": {
     "weakest_mana": 30,
     "grows": {
-      "effect_duration": {
-        "status": "sixth_sense"
-      },
       "effect_radius": {}
+    },
+    "sustained": {
+      "lasts": [
+        "effect_duration"
+      ]
     },
     "area": "effect_radius",
     "backfire": {

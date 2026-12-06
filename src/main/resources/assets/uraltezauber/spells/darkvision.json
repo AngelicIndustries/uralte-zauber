@@ -26,10 +26,10 @@
   },
   "channel": {
     "weakest_mana": 30,
-    "grows": {
-      "effect_duration": {
-        "status": "nightVision"
-      }
+    "sustained": {
+      "lasts": [
+        "effect_duration"
+      ]
     },
     "backfire": {
       "kind": "status",

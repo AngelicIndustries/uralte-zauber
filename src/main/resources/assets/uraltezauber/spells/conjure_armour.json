@@ -15,12 +15,28 @@
     "looting": true
   },
   "tier": "advanced",
-  "element": "sorcery",
+  "element": "magic",
   "type": "defence",
   "cost": 45,
   "chargeup": 10,
   "cooldown": 50,
   "base_properties": {
-    "item_lifetime": 1800
+    "item_lifetime": 1800,
+    "protection": 15
+  },
+  "channel": {
+    "weakest_mana": 72.0,
+    "grows": {
+      "protection": {
+        "per_doubling": 3,
+        "cap": 22
+      }
+    },
+    "sustained": {},
+    "backfire": {
+      "kind": "status",
+      "potion": "moveSlowdown",
+      "seconds": 10
+    }
   }
 }

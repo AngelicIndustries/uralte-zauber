@@ -51,9 +51,9 @@ public final class ChanneledCasting {
         REMEMBER,
         /** Turn the wand's dial for the spell back to its weakest form. */
         RESET,
-        /** A tap: casts at the wand's notch, or lets a sustained spell that is up go. */
+        /** A tap: casts at the wand's notch. */
         TAP,
-        /** Cast from charge mode: casts at the notch, replacing a sustained spell that is up. */
+        /** Cast from charge mode: casts at the notch. */
         LAUNCH
     }
 
@@ -86,8 +86,6 @@ public final class ChanneledCasting {
             .get(definition.getBehaviorId());
         if (behavior == null) return SpellCastResult.UNREGISTERED_BEHAVIOR;
         if (!behavior.supportsCast(origin(caster), SpellCastSource.WAND)) return SpellCastResult.UNSUPPORTED_ORIGIN;
-        if (profile.sustained() && profile.dispel(caster, action != Action.TAP) && action == Action.TAP)
-            return SpellCastResult.SUCCESS;
         // Undoing what the spell made costs nothing: a conjured sword, a spectral door
         if (caster.isSneaking() && behavior instanceof SneakCastUndoes undoing) {
             SpellCastContext undo = new SpellCastContext(
@@ -100,6 +98,16 @@ public final class ChanneledCasting {
                 return SpellCastResult.SUCCESS;
             }
             if (!undoing.castsWhenNothingIsUndone()) return SpellCastResult.FAILED;
+        }
+        // Sneaking lets a sustained spell that is up go rather than cast anew; what it placed in the world goes when
+        // the caster looks at it, with any spell selected
+        if (caster.isSneaking() && profile.sustained()) {
+            SustainedCasts.Dispel dispel = SustainedCasts.dispel(caster, spellId);
+            if (dispel == SustainedCasts.Dispel.DONE) {
+                caster.swingItem();
+                return SpellCastResult.SUCCESS;
+            }
+            if (dispel == SustainedCasts.Dispel.PLACED) return SpellCastResult.FAILED;
         }
         int selectedSlot = WandData.getSelectedSlot(stack, slotCount);
         if (!caster.capabilities.isCreativeMode && WandData.getCooldown(stack, slotCount, selectedSlot) > 0)

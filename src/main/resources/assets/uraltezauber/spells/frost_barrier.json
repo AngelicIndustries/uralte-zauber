@@ -19,15 +19,20 @@
   "chargeup": 0,
   "cooldown": 50,
   "base_properties": {
-    "duration": 400
+    "duration": 400,
+    "barrier_width": 3
   },
   "behavior": "uraltezauber:frost_barrier",
   "action": "summon",
   "channel": {
     "weakest_mana": 30,
     "grows": {
-      "duration": {}
+      "barrier_width": {
+        "per_doubling": 2,
+        "cap": 9
+      }
     },
+    "sustained": {},
     "backfire": {
       "kind": "status",
       "potion": "frost",

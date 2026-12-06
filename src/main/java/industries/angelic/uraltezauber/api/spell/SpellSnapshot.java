@@ -167,6 +167,23 @@ public final class SpellSnapshot {
             "area",
             channel.getAreaProperty()
                 .toString());
+        if (channel.getImpactAreaProperty() != null) root.addProperty(
+            "impact_area",
+            channel.getImpactAreaProperty()
+                .toString());
+        if (channel.isSustained()) {
+            JsonObject sustained = new JsonObject();
+            if (channel.getUpkeepShare() != null) sustained.addProperty("upkeep_share", channel.getUpkeepShare());
+            if (channel.isUpkeepFlat()) sustained.addProperty("flat_upkeep", true);
+            if (!channel.getLasts()
+                .isEmpty()) {
+                JsonArray lasts = new JsonArray();
+                for (ResourceLocation id : channel.getLasts())
+                    lasts.add(new com.google.gson.JsonPrimitive(id.toString()));
+                sustained.add("lasts", lasts);
+            }
+            root.add("sustained", sustained);
+        }
         if (channel.getBackfire() != null) {
             JsonObject backfire = new JsonObject();
             backfire.addProperty(

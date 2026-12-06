@@ -43,7 +43,7 @@ public final class EntityEarthquake extends EntityTimedArea {
     }
 
     public double waveRadius() {
-        return Math.max(0, getLifetime() - remaining(0)) * spreadSpeed + 1.5;
+        return Math.max(0, age(0)) * spreadSpeed + 1.5;
     }
 
     @Override

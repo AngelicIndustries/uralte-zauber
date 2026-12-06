@@ -28,9 +28,9 @@
   "channel": {
     "weakest_mana": 24,
     "grows": {
-      "minion_lifetime": {},
       "minion_count": {}
     },
+    "sustained": {},
     "backfire": {
       "kind": "status",
       "potion": "frost",

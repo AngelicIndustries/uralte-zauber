@@ -76,7 +76,8 @@ public final class SmokeBombEffects {
                 count,
                 cloud.getRadius(),
                 false,
-                true));
+                true,
+                cloud));
     }
 
     private static double[] randomPointInSphere(Random random, double x, double y, double z, double radius) {

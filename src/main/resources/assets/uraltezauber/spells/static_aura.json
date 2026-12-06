@@ -28,10 +28,12 @@
   "channel": {
     "weakest_mana": 64.0,
     "grows": {
-      "static_aura_duration": {
-        "status": "static_aura"
-      },
       "damage": {}
+    },
+    "sustained": {
+      "lasts": [
+        "static_aura_duration"
+      ]
     },
     "backfire": {
       "kind": "hurt"

@@ -24,14 +24,43 @@ public final class SpectralPathwayBehavior implements SpellBehavior {
             && source != SpellCastSource.DISPENSER;
     }
 
+    /**
+     * Whether a pathway this long cast now would lay any block, as the overlay asks: from firm ground that isn't a
+     * pathway, into room ahead.
+     */
+    public static boolean wouldLay(World world, EntityPlayer player, int length) {
+        if (!standsFirm(world, player)) return false;
+        int floorY = MathHelper.floor_double(player.boundingBox.minY - 0.01);
+        int direction = MathHelper.floor_double(player.rotationYaw * 4 / 360 + 0.5) & 3;
+        int dx = direction == 1 ? -1 : direction == 3 ? 1 : 0;
+        int dz = direction == 0 ? 1 : direction == 2 ? -1 : 0;
+        int x = (int) Math.round(player.posX), z = (int) Math.round(player.posZ);
+        int start = dx > 0 || dz > 0 ? -1 : 0;
+        for (int i = 0; i < length; i++) for (int width = 0; width < 2; width++) {
+            int bx = x + dx * (start + i) - (dz == 0 ? 0 : width);
+            int bz = z + dz * (start + i) - (dx == 0 ? 0 : width);
+            if (world.blockExists(bx, floorY, bz) && world.getTileEntity(bx, floorY, bz) == null
+                && world.getBlock(bx, floorY, bz)
+                    .isReplaceable(world, bx, floorY, bz))
+                return true;
+        }
+        return false;
+    }
+
+    /** Whether the caster stands on firm ground a pathway can start from: not air, and not a pathway. */
+    private static boolean standsFirm(World world, EntityPlayer player) {
+        int floorY = MathHelper.floor_double(player.boundingBox.minY - 0.01);
+        int floorX = MathHelper.floor_double(player.posX), floorZ = MathHelper.floor_double(player.posZ);
+        return player.onGround && !world.isAirBlock(floorX, floorY, floorZ)
+            && world.getBlock(floorX, floorY, floorZ) != ModBlocks.SPECTRAL_BLOCK;
+    }
+
     @Override
     public boolean cast(SpellCastContext context) {
         if (!(context.getCaster() instanceof EntityPlayer player)) return false;
         World world = context.getWorld();
         int floorY = MathHelper.floor_double(player.boundingBox.minY - 0.01);
-        int floorX = MathHelper.floor_double(player.posX), floorZ = MathHelper.floor_double(player.posZ);
-        if (!player.onGround || world.isAirBlock(floorX, floorY, floorZ)
-            || world.getBlock(floorX, floorY, floorZ) == ModBlocks.SPECTRAL_BLOCK) return false;
+        if (!standsFirm(world, player)) return false;
         int length = context.getProfile()
             .scale(BuiltInSpellProperties.LENGTH, BuiltInSpellModifiers.RANGE, SpellRounding.FLOOR);
         int duration = context.getProfile()

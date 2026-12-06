@@ -55,6 +55,17 @@ public final class ClientConfig {
     @Config.DefaultBoolean(true)
     public static boolean enableWandReadyEffects = true;
 
+    @Config.Comment("How far the view through a Forcefield bends where its wall slants away, in screen heights.")
+    @Config.DefaultDouble(0.045)
+    @Config.RangeDouble(min = 0, max = 0.2)
+    public static double forcefieldRefraction = 0.045;
+
+    @Config.Comment({ "How far apart a Forcefield splits the colours of what is seen through it.",
+        "Red bends this share of the way less than green, blue this share more." })
+    @Config.DefaultDouble(0.5)
+    @Config.RangeDouble(min = 0, max = 2)
+    public static double forcefieldColourSplit = 0.5;
+
     @Config.Comment("Select the lightning effect shown around a wand whose selected spell is ready to cast.")
     @Config.DefaultEnum("ANIMATED_SPARKS")
     public static LightningReadyEffectMode lightningReadyEffectMode = LightningReadyEffectMode.ANIMATED_SPARKS;

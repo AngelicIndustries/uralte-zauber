@@ -25,6 +25,16 @@ import industries.angelic.uraltezauber.common.entity.EntityBlizzard;
 @SideOnly(Side.CLIENT)
 final class EntityBlizzardVortexFX extends EntityFX {
 
+    /**
+     * How much more see-through the vortex turns at full grey, as one a sneaking click would let go, and how much
+     * deeper
+     * its pulse runs: its many sprites overlap, so each must fade far for the whole to show it.
+     */
+    private static final float VORTEX_FADE = 1, VORTEX_DEPTH = 1.15F;
+
+    /** Ticks the vortex takes to fade once its blizzard has gone. */
+    private static final int DISSOLVE_TICKS = 20;
+
     private static final int SNOW_PER_TICK = 6;
     private static final int CLOUDS_PER_TICK = 3;
     private static final float COLOR_ALPHA_THRESHOLD = 1F / 255F;
@@ -32,6 +42,8 @@ final class EntityBlizzardVortexFX extends EntityFX {
     private static final float MAXIMUM_CLOUD_RADIUS = 1.2F;
 
     private final EntityBlizzard blizzard;
+    /** Ticks since its blizzard went, while the vortex fades as it gathered; -1 while it stands. */
+    private int dissolving = -1;
     private final List<Sprite> sprites = new ArrayList<>();
 
     EntityBlizzardVortexFX(EntityBlizzard blizzard) {
@@ -52,11 +64,14 @@ final class EntityBlizzardVortexFX extends EntityFX {
         prevPosX = posX;
         prevPosY = posY;
         prevPosZ = posZ;
-        if (blizzard.isDead || blizzard.worldObj != worldObj) {
+        // Its blizzard gone, the vortex gathers no more snow and fades out over a second, as its clouds came in
+        boolean gone = blizzard.isDead || blizzard.worldObj != worldObj;
+        if (gone && dissolving < 0) dissolving = 0;
+        if (dissolving >= 0 && ++dissolving > DISSOLVE_TICKS) {
             setDead();
             return;
         }
-        setPosition(blizzard.posX, blizzard.posY, blizzard.posZ);
+        if (!gone) setPosition(blizzard.posX, blizzard.posY, blizzard.posZ);
         Iterator<Sprite> iterator = sprites.iterator();
         while (iterator.hasNext()) {
             Sprite sprite = iterator.next();
@@ -65,6 +80,7 @@ final class EntityBlizzardVortexFX extends EntityFX {
                 iterator.remove();
             }
         }
+        if (dissolving >= 0) return;
         spawnSnow();
         spawnClouds();
     }
@@ -103,7 +119,17 @@ final class EntityBlizzardVortexFX extends EntityFX {
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
             GL11.glAlphaFunc(GL11.GL_GREATER, COLOR_ALPHA_THRESHOLD);
-            draw(tessellator, partialTicks, rotationX, rotationZ, rotationYZ, rotationXY, rotationXZ, false);
+            float pulse = industries.angelic.uraltezauber.client.render.DispelPreview.pulse(blizzard);
+            if (pulse > 0) {
+                industries.angelic.uraltezauber.client.render.GreyPulse
+                    .begin(Math.min(1, pulse * VORTEX_DEPTH), VORTEX_FADE);
+                minecraft.renderEngine.bindTexture(TextureMap.locationBlocksTexture);
+            }
+            try {
+                draw(tessellator, partialTicks, rotationX, rotationZ, rotationYZ, rotationXY, rotationXZ, false);
+            } finally {
+                if (pulse > 0) industries.angelic.uraltezauber.client.render.GreyPulse.end();
+            }
 
             // Water renders after particles in 1.7. Write only the completed
             // vortex's visible texels so water cannot shine through it.
@@ -191,6 +217,7 @@ final class EntityBlizzardVortexFX extends EntityFX {
 
     private void draw(Tessellator tessellator, float partialTicks, float rotationX, float rotationZ, float rotationYZ,
         float rotationXY, float rotationXZ, boolean depthOnly) {
+        float vanish = dissolving < 0 ? 1 : Math.max(0, 1 - (dissolving + partialTicks) / DISSOLVE_TICKS);
         tessellator.startDrawingQuads();
         for (Sprite sprite : sprites) {
             sprite.append(
@@ -202,7 +229,8 @@ final class EntityBlizzardVortexFX extends EntityFX {
                 rotationYZ,
                 rotationXY,
                 rotationXZ,
-                depthOnly);
+                depthOnly,
+                vanish);
         }
         tessellator.draw();
     }
@@ -276,8 +304,8 @@ final class EntityBlizzardVortexFX extends EntityFX {
         }
 
         private void append(Tessellator tessellator, World world, float partialTicks, float rotationX, float rotationZ,
-            float rotationYZ, float rotationXY, float rotationXZ, boolean depthOnly) {
-            float alpha = alpha();
+            float rotationYZ, float rotationXY, float rotationXZ, boolean depthOnly, float vanish) {
+            float alpha = alpha() * vanish;
             if (alpha <= 0) {
                 return;
             }

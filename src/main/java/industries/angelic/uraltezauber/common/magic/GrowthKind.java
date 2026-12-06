@@ -84,6 +84,8 @@ enum GrowthKind {
         if (name.equals("burn_duration")) return "burn";
         if (name.equals("health")) return "healing";
         if (name.equals("minion_count")) return "zombies";
+        if (name.equals("max_targets")) return "targets";
+        if (name.equals("barrier_width")) return "width";
         if (name.endsWith("lifetime")) return "lifetime";
         return switch (kind) {
             case LEVEL -> "level";

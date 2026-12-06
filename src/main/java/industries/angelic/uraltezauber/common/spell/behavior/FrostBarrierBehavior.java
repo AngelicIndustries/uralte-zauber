@@ -21,6 +21,12 @@ import industries.angelic.uraltezauber.config.GameplayConfig;
 
 public final class FrostBarrierBehavior implements SpellBehavior {
 
+    /**
+     * The wall's arc: its pieces stand this far around a point this far behind the caster, so that the middle one
+     * rises two blocks ahead, each the given angle in radians from the next.
+     */
+    public static final double ARC_BEHIND = 8, ARC_RADIUS = 10, PIECE_ANGLE = 0.14;
+
     @Override
     public boolean supportsOrigin(SpellCastOrigin origin) {
         return true;
@@ -43,18 +49,21 @@ public final class FrostBarrierBehavior implements SpellBehavior {
         int duration = context.getProfile()
             .scale(BuiltInSpellProperties.DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
         if (duration <= 0 || duration > 72000) return false;
-        int count = barrierHalfCount(
-            context.getProfile()
-                .getModifiers()
-                .get(BuiltInSpellModifiers.POTENCY));
-        double centerX = context.getX() - dx * 8, centerZ = context.getZ() - dz * 8;
+        // As many pieces either side of the middle as its width gives, and a wand's potency adds
+        int count = (context.getProfile()
+            .base(BuiltInSpellProperties.BARRIER_WIDTH) + 1) / 2 + barrierHalfCount(
+                context.getProfile()
+                    .getModifiers()
+                    .get(BuiltInSpellModifiers.POTENCY))
+            - barrierHalfCount(1);
+        double centerX = context.getX() - dx * ARC_BEHIND, centerZ = context.getZ() - dz * ARC_BEHIND;
         var world = context.getWorld();
         List<EntityIceBarrier> pending = new ArrayList<>();
         for (int index = 0; index < count; index++) for (int side = -1; side <= 1; side += 2) {
             if (index == 0 && side == 1) continue;
-            double angle = index * side * 0.14, vx = dx * Math.cos(angle) - dz * Math.sin(angle),
+            double angle = index * side * PIECE_ANGLE, vx = dx * Math.cos(angle) - dz * Math.sin(angle),
                 vz = dx * Math.sin(angle) + dz * Math.cos(angle);
-            double x = centerX + vx * 10, z = centerZ + vz * 10;
+            double x = centerX + vx * ARC_RADIUS, z = centerZ + vz * ARC_RADIUS;
             Double floor = findFloor(world, x, y, z);
             if (floor == null || !SpellProtections.canEditBlock(
                 context.getOwner(),
@@ -65,8 +74,11 @@ public final class FrostBarrierBehavior implements SpellBehavior {
             float scale = 1.5F - (float) index / count * 0.5F;
             var full = AxisAlignedBB
                 .getBoundingBox(x - scale, floor, z - scale, x + scale, floor + 1.05 * scale, z + scale);
-            if (!world.getEntitiesWithinAABB(EntityIceBarrier.class, full)
-                .isEmpty()) continue;
+            // One sinking away, as one let go for this cast does, no longer holds its place
+            boolean taken = false;
+            for (Object other : world.getEntitiesWithinAABB(EntityIceBarrier.class, full))
+                taken |= !((EntityIceBarrier) other).isEnding();
+            if (taken) continue;
             var barrier = new EntityIceBarrier(world);
             barrier.initializeBarrier(
                 context.getOwner(),
@@ -77,6 +89,7 @@ public final class FrostBarrierBehavior implements SpellBehavior {
                 scale,
                 1 + index * 3,
                 (float) Math.toDegrees(Math.atan2(-vx, vz)));
+            barrier.setThinness((float) (count * 2 - 1) / EntityIceBarrier.REFERENCE_PIECES);
             pending.add(barrier);
         }
         int spawned = 0;

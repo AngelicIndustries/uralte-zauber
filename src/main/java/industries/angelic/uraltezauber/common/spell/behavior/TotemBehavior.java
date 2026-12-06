@@ -46,18 +46,16 @@ public final class TotemBehavior extends RaySpellBehavior {
 
     private boolean spawn(SpellCastContext context, double x, double y, double z) {
         var profile = context.getProfile();
-        var properties = profile.getDefinition()
-            .getBaseProperties();
         double radius = profile.scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS);
         int duration = profile
             .scale(BuiltInSpellProperties.DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
         int targets = targetCount(
-            properties.require(BuiltInSpellProperties.MAX_TARGETS),
+            profile.base(BuiltInSpellProperties.MAX_TARGETS),
             profile.getModifiers()
                 .get(BuiltInSpellModifiers.POTENCY));
-        float damage = properties.require(BuiltInSpellProperties.DAMAGE)
+        float damage = profile.base(BuiltInSpellProperties.DAMAGE)
             .floatValue();
-        float healing = radiant ? properties.require(BuiltInSpellProperties.HEALTH)
+        float healing = radiant ? profile.base(BuiltInSpellProperties.HEALTH)
             .floatValue() : 0;
         if (!Double.isFinite(radius) || radius <= 0
             || radius > 64
@@ -75,10 +73,10 @@ public final class TotemBehavior extends RaySpellBehavior {
             radiant,
             targets,
             radiant ? 0
-                : properties.require(BuiltInSpellProperties.MAX_EXPLOSION_DAMAGE)
+                : profile.base(BuiltInSpellProperties.MAX_EXPLOSION_DAMAGE)
                     .floatValue(),
-            radiant ? 0 : properties.require(BuiltInSpellProperties.EFFECT_DURATION),
-            radiant ? 0 : properties.require(BuiltInSpellProperties.EFFECT_STRENGTH));
+            radiant ? 0 : profile.base(BuiltInSpellProperties.EFFECT_DURATION),
+            radiant ? 0 : profile.base(BuiltInSpellProperties.EFFECT_STRENGTH));
         if (!world.getEntitiesWithinAABB(EntitySpellTotem.class, totem.boundingBox)
             .isEmpty()) return false;
         return world.spawnEntityInWorld(totem);

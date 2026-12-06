@@ -1,10 +1,17 @@
 package industries.angelic.uraltezauber.common.tile;
 
+import java.util.UUID;
+
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.network.Packet;
 import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
+
+import industries.angelic.uraltezauber.common.magic.SustainedCasts;
+import industries.angelic.uraltezauber.config.MagicConfig;
 
 /**
  * Minimal save/load-safe lifetime state for temporary spell blocks.
@@ -23,14 +30,25 @@ public class TileEntityExpiringSpellBlock extends TileEntity {
     private static final String VERSION_TAG = "v";
     private static final String CREATED_AT_TAG = "createdAt";
     private static final String EXPIRES_AT_TAG = "expiresAt";
+    private static final String SUSTAINED_BY_TAG = "sustainedBy";
 
     private long createdAt;
     private long expiresAt;
     private boolean initialized;
+    /** The caster of the sustained cast that keeps this block, or {@code null} for one that lasts its lifetime. */
+    private UUID sustainedBy;
 
     public final void initialize(int lifetimeTicks) {
         if (worldObj == null) {
             throw new IllegalStateException("Spell block must belong to a world before it is initialized");
+        }
+        // Made by a sustained cast, it stays while its caster pays for it
+        EntityPlayerMP raiser = SustainedCasts.raisingPlayer();
+        if (raiser != null && lifetimeTicks != PERMANENT
+            && !worldObj.isRemote
+            && SustainedCasts.claimAny(new SustainedPart())) {
+            sustainedBy = raiser.getUniqueID();
+            lifetimeTicks = PERMANENT;
         }
         initializeAt(worldObj.getTotalWorldTime(), lifetimeTicks);
         markDirty();
@@ -95,8 +113,55 @@ public class TileEntityExpiringSpellBlock extends TileEntity {
         if (worldObj == null || worldObj.isRemote) {
             return;
         }
+        // Left by a sustained cast its caster no longer pays for, as after a restart
+        if (sustainedBy != null && worldObj.getTotalWorldTime() % SustainedCasts.INTERVAL == 0
+            && !SustainedCasts.holds(sustainedBy, this)) expireNow();
         if (!initialized || isExpiredAt(worldObj.getTotalWorldTime())) {
             removeExpiredBlock();
+        }
+    }
+
+    /** Ends a sustained block now, as its lifetime would have. */
+    private void expireNow() {
+        sustainedBy = null;
+        expiresAt = worldObj.getTotalWorldTime();
+        markDirty();
+        worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+    }
+
+    /** This block, as a part of the sustained cast that made it. */
+    private final class SustainedPart implements SustainedCasts.Part {
+
+        @Override
+        public boolean stands() {
+            return !isInvalid() && worldObj.getTileEntity(xCoord, yCoord, zCoord) == TileEntityExpiringSpellBlock.this;
+        }
+
+        @Override
+        public void release() {
+            if (stands()) expireNow();
+        }
+
+        @Override
+        public boolean inReach(EntityPlayer caster) {
+            double tether = MagicConfig.sustainedTetherBlocks;
+            return caster.worldObj == worldObj
+                && caster.getDistanceSq(xCoord + .5, yCoord + .5, zCoord + .5) <= tether * tether;
+        }
+
+        @Override
+        public Object subject() {
+            return TileEntityExpiringSpellBlock.this;
+        }
+
+        @Override
+        public boolean placed() {
+            return true;
+        }
+
+        @Override
+        public Object shown() {
+            return TileEntityExpiringSpellBlock.this;
         }
     }
 
@@ -112,6 +177,7 @@ public class TileEntityExpiringSpellBlock extends TileEntity {
             compound.setInteger(VERSION_TAG, DATA_VERSION);
             compound.setLong(CREATED_AT_TAG, createdAt);
             compound.setLong(EXPIRES_AT_TAG, expiresAt);
+            if (sustainedBy != null) compound.setString(SUSTAINED_BY_TAG, sustainedBy.toString());
         }
     }
 
@@ -127,6 +193,8 @@ public class TileEntityExpiringSpellBlock extends TileEntity {
         }
         createdAt = Math.max(0, compound.getLong(CREATED_AT_TAG));
         expiresAt = compound.getLong(EXPIRES_AT_TAG);
+        sustainedBy = compound.hasKey(SUSTAINED_BY_TAG, 8) ? UUID.fromString(compound.getString(SUSTAINED_BY_TAG))
+            : null;
         if (expiresAt != PERMANENT && expiresAt <= createdAt) {
             initialized = false;
             createdAt = 0;

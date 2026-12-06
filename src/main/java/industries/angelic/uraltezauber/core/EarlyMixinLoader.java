@@ -31,6 +31,7 @@ public class EarlyMixinLoader extends AngelEarlyMixinLoader {
         mixins.add("MixinPossessionWorld");
         mixins.add("MixinEntityLivingBasePossession");
         mixins.add("MixinEntityLivingBaseBulletLevitation");
+        mixins.add("MixinEntityLivingBaseSustainedEffects");
         mixins.add("MixinEndermanPossession");
         mixins.add("MixinNetHandlerPossession");
         mixins.add("MixinWorldTimeDilation");
@@ -66,6 +67,9 @@ public class EarlyMixinLoader extends AngelEarlyMixinLoader {
             mixins.add("MixinTileEntityChestArcaneSeal");
             mixins.add("MixinRenderMinecartArcaneSeal");
             mixins.add("MixinRenderManagerTimeDilation");
+            mixins.add("MixinRenderManagerDispelPreview");
+            mixins.add("MixinTessellatorGreyPulse");
+            mixins.add("MixinTextureManagerGreyPulse");
             mixins.add("MixinPossessionCamera");
             mixins.add("MixinHammerImpactCamera");
             mixins.add("MixinPossessionPlayerInput");

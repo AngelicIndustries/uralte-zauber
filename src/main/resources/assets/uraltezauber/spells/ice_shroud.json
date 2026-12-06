@@ -29,15 +29,17 @@
   "channel": {
     "weakest_mana": 64.0,
     "grows": {
-      "ice_shroud_duration": {
-        "status": "ice_shroud"
-      },
       "effect_duration": {
         "status": "frost"
       },
       "effect_strength": {
         "status": "frost"
       }
+    },
+    "sustained": {
+      "lasts": [
+        "ice_shroud_duration"
+      ]
     },
     "backfire": {
       "kind": "status",

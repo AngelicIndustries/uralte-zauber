@@ -443,6 +443,8 @@ public class ClientProxy extends CommonProxy {
         industries.angelic.uraltezauber.client.gui.WandStrain.init();
         industries.angelic.uraltezauber.client.gui.MagicDebugOverlay.init();
         industries.angelic.uraltezauber.client.render.ChannelWorldOverlay.init();
+        industries.angelic.uraltezauber.client.render.DispelPreview.init();
+        industries.angelic.uraltezauber.client.render.GreyTextures.init();
         if (Loader.isModLoaded("pastfootsteps"))
             industries.angelic.uraltezauber.compat.pastfootsteps.PastFootstepsMuffle.init();
         WandHud.init();
@@ -457,6 +459,7 @@ public class ClientProxy extends CommonProxy {
         industries.angelic.uraltezauber.client.render.SpellColours.init();
         LightningWandTipCad.init();
         SpectralItemEffects.init();
+        industries.angelic.uraltezauber.client.particle.LightArmourTrailEffects.init();
         WandHelixPreview.init();
         TransportationMarkers.init();
         MagicLightHighlights.init();
@@ -1316,6 +1319,13 @@ public class ClientProxy extends CommonProxy {
                 EntityPlayer player = Minecraft.getMinecraft().thePlayer;
                 if (player != null) message.apply(player);
             });
+    }
+
+    @Override
+    public void handleSustainedCasts(industries.angelic.uraltezauber.common.network.PacketSustainedCasts message) {
+        Minecraft.getMinecraft()
+            .func_152344_a(
+                () -> { industries.angelic.uraltezauber.client.gui.SustainedIndicator.set(message.getEntries()); });
     }
 
     @Override

@@ -15,6 +15,7 @@ public final class ConjuredItemData {
     private static final String USAGE_KEY = "usage";
     private static final String POTENCY_KEY = "potency";
     private static final String DISMISSING_KEY = "dismissing";
+    private static final String SUSTAINED_KEY = "sustained";
 
     private static final int TIMER_START_COLOR = 0x8bffe0;
     private static final int TIMER_END_COLOR = 0x2ed1e4;
@@ -143,6 +144,29 @@ public final class ConjuredItemData {
     public static int getConsumedLifetime(ItemStack stack, long currentWorldTime, int fallbackDuration) {
         int duration = getDuration(stack, fallbackDuration);
         return duration - getRemainingLifetime(stack, currentWorldTime, fallbackDuration);
+    }
+
+    /** Marks an item as lasting while its caster pays for it, under an id that finds it again. */
+    public static void markSustained(ItemStack stack, long id) {
+        NBTTagCompound data = data(stack);
+        if (data != null) data.setLong(SUSTAINED_KEY, id);
+    }
+
+    /** Whether an item shows the time it has left: not one lasting while its caster pays, until it is let go. */
+    public static boolean showsTimer(ItemStack stack) {
+        return !isSustained(stack) || isDismissing(stack);
+    }
+
+    /** Whether an item lasts while its caster pays for it. */
+    public static boolean isSustained(ItemStack stack) {
+        NBTTagCompound data = data(stack);
+        return data != null && data.hasKey(SUSTAINED_KEY);
+    }
+
+    /** The id a sustained item was marked with, or 0. */
+    public static long getSustainedId(ItemStack stack) {
+        NBTTagCompound data = data(stack);
+        return data == null ? 0 : data.getLong(SUSTAINED_KEY);
     }
 
     public static boolean hasExpired(ItemStack stack, long currentWorldTime, int fallbackDuration) {

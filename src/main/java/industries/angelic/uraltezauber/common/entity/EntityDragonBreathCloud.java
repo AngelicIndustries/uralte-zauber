@@ -29,10 +29,6 @@ public final class EntityDragonBreathCloud extends EntityTimedArea {
         this.stats = stats;
     }
 
-    public double age(float partial) {
-        return getLifetime() - remaining(partial);
-    }
-
     public boolean active() {
         return age(0) >= stats.waitTicks();
     }

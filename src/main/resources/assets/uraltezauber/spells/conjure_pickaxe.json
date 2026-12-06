@@ -21,13 +21,17 @@
   "chargeup": 10,
   "cooldown": 50,
   "base_properties": {
-    "item_lifetime": 1200
+    "item_lifetime": 1200,
+    "harvest_level": 2
   },
   "channel": {
     "weakest_mana": 30,
     "grows": {
-      "item_lifetime": {}
+      "harvest_level": {
+        "cap": 3
+      }
     },
+    "sustained": {},
     "backfire": {
       "kind": "status",
       "potion": "digSlowDown",

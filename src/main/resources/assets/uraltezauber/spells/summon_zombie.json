@@ -28,13 +28,11 @@
   "channel": {
     "weakest_mana": 12,
     "grows": {
-      "minion_lifetime": {
-        "cap": 1800
-      },
       "minion_count": {
         "cap": 3
       }
     },
+    "sustained": {},
     "backfire": {
       "kind": "hostile_zombie"
     }

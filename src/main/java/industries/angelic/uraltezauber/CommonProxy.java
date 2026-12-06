@@ -282,6 +282,10 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(ConjuredItemEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(ImbuementEventHandler.INSTANCE);
         MinecraftForge.EVENT_BUS.register(SummonedCreatureEventHandler.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(industries.angelic.uraltezauber.common.magic.SustainedCasts.INSTANCE);
+        cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(industries.angelic.uraltezauber.common.magic.SustainedCasts.INSTANCE);
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(PlayerSpellEventHandler.INSTANCE);
@@ -307,6 +311,7 @@ public class CommonProxy {
         event.registerServerCommand(new CommandSpellBook());
         event.registerServerCommand(new CommandSpellScroll());
         event.registerServerCommand(new CommandWand());
+        event.registerServerCommand(new industries.angelic.uraltezauber.common.command.CommandRunAs());
         event.registerServerCommand(new industries.angelic.uraltezauber.common.command.CommandMagic());
         if (UralteZauber.isDebugMode()) event.registerServerCommand(new CommandDebugHurt());
         if (UralteZauber.areGameTestsEnabled()) event.registerServerCommand(new CommandGameTest());
@@ -451,6 +456,8 @@ public class CommonProxy {
     public void handleMagicStats(industries.angelic.uraltezauber.common.network.PacketMagicStats message) {}
 
     public void handleMagicPresence(industries.angelic.uraltezauber.common.network.PacketMagicPresence message) {}
+
+    public void handleSustainedCasts(industries.angelic.uraltezauber.common.network.PacketSustainedCasts message) {}
 
     public void openMagicEditor() {}
 

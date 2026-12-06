@@ -9,8 +9,6 @@ import industries.angelic.uraltezauber.api.spell.modifier.SpellRounding;
 /** Resolved and bounded values stored by one Blizzard construct. */
 public final class BlizzardStats {
 
-    public static final double BASE_DAMAGE = 1;
-
     private static final int MAX_DURATION = 20 * 60 * 60;
     private static final double MAX_RANGE = 1024;
     private static final double MAX_EFFECT_RADIUS = 64;
@@ -26,8 +24,7 @@ public final class BlizzardStats {
             profile.scale(BuiltInSpellProperties.DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR),
             profile.scale(BuiltInSpellProperties.RANGE, BuiltInSpellModifiers.RANGE),
             profile.scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS),
-            BASE_DAMAGE * profile.getModifiers()
-                .get(BuiltInSpellModifiers.POTENCY));
+            profile.scale(BuiltInSpellProperties.DAMAGE, BuiltInSpellModifiers.POTENCY));
     }
 
     BlizzardStats(int duration, double range, double effectRadius, double damage) {

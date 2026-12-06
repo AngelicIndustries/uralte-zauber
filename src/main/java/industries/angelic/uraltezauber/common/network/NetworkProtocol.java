@@ -7,7 +7,7 @@ import industries.angelic.uraltezauber.UralteZauber;
 
 public final class NetworkProtocol {
 
-    public static final int VERSION = 50;
+    public static final int VERSION = 53;
 
     static final int SERVER_HELLO_PACKET_ID = 0;
     static final int CLIENT_HELLO_PACKET_ID = 1;
@@ -43,6 +43,8 @@ public final class NetworkProtocol {
     static final int OPEN_MAGIC_EDITOR_PACKET_ID = 89;
     static final int MAGIC_PRESENCE_PACKET_ID = 90;
     static final int CAST_CUE_PACKET_ID = 91;
+    static final int SUSTAINED_CASTS_PACKET_ID = 92;
+    static final int DISPEL_LOOKED_PACKET_ID = 93;
 
     private static final int SHA_256_HEX_LENGTH = 64;
 

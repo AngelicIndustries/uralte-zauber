@@ -162,6 +162,12 @@ public final class EntityVexMinion extends EntityArcaneMinion {
         motionX *= .91;
         motionY *= .91;
         motionZ *= .91;
+        // The legs swing with its flight as vanilla's do; left alone, the swing a hurt gives them never settles
+        prevLimbSwingAmount = limbSwingAmount;
+        double dx = posX - prevPosX, dz = posZ - prevPosZ;
+        float swing = Math.min(1, (float) Math.sqrt(dx * dx + dz * dz) * 4);
+        limbSwingAmount += (swing - limbSwingAmount) * .4F;
+        limbSwing += limbSwingAmount;
     }
 
     @Override

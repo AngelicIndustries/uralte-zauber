@@ -28,10 +28,12 @@
   "channel": {
     "weakest_mana": 64.0,
     "grows": {
-      "effect_duration": {
-        "status": "fireskin"
-      },
       "burn_duration": {}
+    },
+    "sustained": {
+      "lasts": [
+        "effect_duration"
+      ]
     },
     "backfire": {
       "kind": "burn",

@@ -291,7 +291,7 @@ public final class MagicGameTests {
                     "Thunderbolt's weakest shape, 12 mana, is past an outflux of 10");
                 t.check(ChanneledSpells.canForm(mage.entity(), SpellIds.MAGIC_MISSILE), "Light Bolt's 8 is within it");
                 t.check(
-                    ChanneledSpells.canForm(mage.entity(), SpellIds.CONJURE_ARMOUR),
+                    ChanneledSpells.canForm(mage.entity(), SpellIds.FONT_OF_VITALITY),
                     "a spell of wand mana always can");
                 stats.setOutflux(12);
                 t.check(ChanneledSpells.canForm(mage.entity(), SpellIds.THUNDERBOLT), "an outflux of 12 forms it");
@@ -398,11 +398,11 @@ public final class MagicGameTests {
             .succeed();
     }
 
-    @GameTest(description = "Agility from its data: Speed I for 30 seconds at its weakest, Speed II a doubling on")
+    @GameTest(
+        description = "Agility from its data: Speed I at its weakest, Speed II a doubling on, kept while paid for")
     public static void agilityRisesALevelWithEachDoubling(TestContext t) {
         TestPlayer mage = apprentice(t, "Agile", SpellIds.AGILITY, ModItems.ADVANCED_WAND);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
-        ChannelProfile agility = ChanneledSpells.get(SpellIds.AGILITY);
         t.sequence()
             .waitTicks(2)
             .then(() -> {
@@ -416,7 +416,7 @@ public final class MagicGameTests {
                     jump = mage.entity()
                         .getActivePotionEffect(net.minecraft.potion.Potion.jump);
                 t.check(speed != null && speed.getAmplifier() == 0, "Speed I at the weakest, got " + speed);
-                t.check(speed != null && speed.getDuration() == 600, "for 30 seconds, got " + speed);
+                t.check(speed != null && speed.getDuration() > 600, "sustained, it lasts while paid for, got " + speed);
                 t.check(jump != null && jump.getAmplifier() == 1, "Jump Boost stays II, got " + jump);
                 mage.entity()
                     .clearActivePotions();
@@ -424,9 +424,7 @@ public final class MagicGameTests {
                 speed = mage.entity()
                     .getActivePotionEffect(net.minecraft.potion.Potion.moveSpeed);
                 t.check(speed != null && speed.getAmplifier() == 1, "Speed II four notches up, got " + speed);
-                t.check(
-                    speed != null && speed.getDuration() == (int) Math.floor(agility.value(0, 4) * 20 + 1.0E-6),
-                    "lasting as its dial says, got " + speed);
+                t.check(speed != null && speed.getDuration() > 600, "sustained, however far the dial, got " + speed);
             })
             .succeed();
     }
@@ -516,6 +514,758 @@ public final class MagicGameTests {
                 t.check(golems(t).size() == 3, "two more four notches up, found " + golems(t).size());
             })
             .succeed();
+    }
+
+    @GameTest(description = "Summon Blaze calls one blaze at its weakest, two four notches up, kept while paid for")
+    public static void blazesComeOneMoreADoubling(TestContext t) {
+        TestPlayer mage = mage(t, "Blazer", 0, 0, SpellIds.SUMMON_BLAZE, ModItems.MASTER_WAND);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                launch(t, mage, SpellIds.SUMMON_BLAZE, 0);
+                var blazes = near(t, industries.angelic.uraltezauber.common.entity.EntityBlazeMinion.class);
+                t.check(blazes.size() == 1, "one blaze at the weakest, found " + blazes.size());
+                t.check(
+                    industries.angelic.uraltezauber.common.magic.SustainedCasts.holds(
+                        mage.entity()
+                            .getUniqueID(),
+                        blazes.get(0)),
+                    "the blaze is kept by its sustained cast");
+                // Turning the dial casts a new group in place of the old
+                launch(t, mage, SpellIds.SUMMON_BLAZE, 4);
+            })
+            .waitTicks(25)
+            .then(() -> {
+                var blazes = near(t, industries.angelic.uraltezauber.common.entity.EntityBlazeMinion.class);
+                t.check(blazes.size() == 2, "two four notches up, in place of the one, found " + blazes.size());
+                dispel(t, mage);
+            })
+            .waitTicks(25)
+            .then(
+                () -> t.check(
+                    near(t, industries.angelic.uraltezauber.common.entity.EntityBlazeMinion.class).isEmpty(),
+                    "a sneaking cast sends them away"))
+            .succeed();
+    }
+
+    @GameTest(description = "A channelled Withering Totem drains more targets, and harder, four notches up")
+    public static void witheringTotemGrowsItsTargetsAndDamage(TestContext t) {
+        TestPlayer mage = mage(t, "Totem", 0, 0, SpellIds.WITHERING_TOTEM, ModItems.MASTER_WAND);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                launch(t, mage, SpellIds.WITHERING_TOTEM, 0);
+                var totems = near(t, industries.angelic.uraltezauber.common.entity.EntitySpellTotem.class);
+                t.check(totems.size() == 1, "one totem, found " + totems.size());
+                t.check(
+                    totems.get(0)
+                        .getMaxTargets() == 1,
+                    "one target at the weakest");
+                t.checkNear(
+                    1,
+                    totems.get(0)
+                        .getPower(),
+                    "damage at the weakest");
+                totems.get(0)
+                    .setDead();
+            })
+            .waitTicks(2)
+            .then(() -> {
+                launch(t, mage, SpellIds.WITHERING_TOTEM, 4);
+                var totems = near(t, industries.angelic.uraltezauber.common.entity.EntitySpellTotem.class);
+                t.check(totems.size() == 1, "one totem, found " + totems.size());
+                t.check(
+                    totems.get(0)
+                        .getMaxTargets() == 2,
+                    "two targets four notches up, got " + totems.get(0)
+                        .getMaxTargets());
+                // 2 damage for each of the 1.29 doublings
+                t.check(
+                    totems.get(0)
+                        .getPower() > 3.5F,
+                    "harder four notches up, got " + totems.get(0)
+                        .getPower());
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "A channelled Blizzard hurts more, and wider, four notches up")
+    public static void blizzardGrowsItsDamageAndRadius(TestContext t) {
+        TestPlayer mage = mage(t, "Blizzard", 0, 0, SpellIds.BLIZZARD, ModItems.MASTER_WAND);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                launch(t, mage, SpellIds.BLIZZARD, 0);
+                var blizzards = near(t, industries.angelic.uraltezauber.common.entity.EntityBlizzard.class);
+                t.check(blizzards.size() == 1, "one blizzard, found " + blizzards.size());
+                t.checkNear(
+                    1,
+                    blizzards.get(0)
+                        .getDamage(),
+                    "damage at the weakest");
+                t.checkNear(
+                    3,
+                    blizzards.get(0)
+                        .getEffectRadius(),
+                    "radius at the weakest");
+                blizzards.get(0)
+                    .setDead();
+            })
+            .waitTicks(2)
+            .then(() -> {
+                launch(t, mage, SpellIds.BLIZZARD, 4);
+                var blizzards = near(t, industries.angelic.uraltezauber.common.entity.EntityBlizzard.class);
+                t.check(blizzards.size() == 1, "one blizzard, found " + blizzards.size());
+                t.check(
+                    blizzards.get(0)
+                        .getDamage() > 3.5F,
+                    "harder four notches up, got " + blizzards.get(0)
+                        .getDamage());
+                t.check(
+                    blizzards.get(0)
+                        .getEffectRadius() > 5,
+                    "wider four notches up, got " + blizzards.get(0)
+                        .getEffectRadius());
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Conjure Armour clothes its caster, and a sneaking cast dismisses it for nothing")
+    public static void conjuredArmourIsDismissedForNothing(TestContext t) {
+        TestPlayer mage = mage(t, "Armoured", 0, 0, SpellIds.CONJURE_ARMOUR, ModItems.MASTER_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        ItemStack[] armour = mage.entity().inventory.armorInventory;
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                launch(t, mage, SpellIds.CONJURE_ARMOUR, 0);
+                t.check(
+                    armour[2] != null && armour[2].getItem() == ModItems.SPECTRAL_CHESTPLATE,
+                    "a conjured chestplate, got " + armour[2]);
+                double reserve = stats.getReserve();
+                mage.entity()
+                    .setSneaking(true);
+                launch(t, mage, SpellIds.CONJURE_ARMOUR, 0);
+                mage.entity()
+                    .setSneaking(false);
+                t.checkNear(reserve, stats.getReserve(), "the reserve after dismissing");
+            })
+            .waitTicks(12)
+            .then(() -> t.check(armour[2] == null, "the chestplate fades, got " + armour[2]))
+            .succeed();
+    }
+
+    @GameTest(
+        timeout = 200,
+        description = "A channelled Ring of Fire stands while its caster pays a tenth of its mana a second, until let go")
+    public static void ringOfFireStandsWhileItsUpkeepIsPaid(TestContext t) {
+        TestPlayer mage = mage(t, "Ring", 0, 0, SpellIds.RING_OF_FIRE, ModItems.MASTER_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        double[] reserve = new double[1];
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                stats.setInflux(0);
+                launch(t, mage, SpellIds.RING_OF_FIRE, 0);
+                var rings = near(t, industries.angelic.uraltezauber.common.entity.EntityRingOfFire.class);
+                t.check(rings.size() == 1, "one ring, found " + rings.size());
+                t.check(
+                    rings.get(0)
+                        .isSustainedCast()
+                        && rings.get(0)
+                            .getLifetime() > 600,
+                    "it stands past the 30 seconds it would last uncast, lifetime " + rings.get(0)
+                        .getLifetime());
+                reserve[0] = stats.getReserve();
+            })
+            // Two upkeeps: a tenth of its 48 mana each second
+            .waitTicks(45)
+            .then(() -> {
+                double drawn = reserve[0] - stats.getReserve();
+                t.check(Math.abs(drawn - 2 * 4.8) < 0.2, "two seconds draw 9.6 mana, drew " + drawn);
+                dispelLooked(
+                    t,
+                    mage,
+                    near(t, industries.angelic.uraltezauber.common.entity.EntityRingOfFire.class).get(0));
+            })
+            .waitTicks(15)
+            .then(
+                () -> t.check(
+                    near(t, industries.angelic.uraltezauber.common.entity.EntityRingOfFire.class).isEmpty(),
+                    "looking at it lets it go"))
+            .succeed();
+    }
+
+    @GameTest(timeout = 200, description = "A sustained Healing Aura fades once its caster has no mana left for it")
+    public static void healingAuraFadesWhenTheReserveRunsDry(TestContext t) {
+        TestPlayer mage = mage(t, "Aura", 0, 0, SpellIds.HEALING_AURA, ModItems.MASTER_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                stats.setInflux(0);
+                launch(t, mage, SpellIds.HEALING_AURA, 0);
+                t.check(
+                    near(t, industries.angelic.uraltezauber.common.entity.EntityHealingAura.class).size() == 1,
+                    "an aura stands");
+                stats.setReserve(0);
+            })
+            .waitTicks(40)
+            .then(
+                () -> t.check(
+                    near(t, industries.angelic.uraltezauber.common.entity.EntityHealingAura.class).isEmpty(),
+                    "with nothing to pay its upkeep, it fades"))
+            .succeed();
+    }
+
+    @GameTest(
+        timeout = 200,
+        description = "A channelled Frost Barrier's whole wall is one sustained cast, with one upkeep")
+    public static void frostBarrierIsOneSustainedCast(TestContext t) {
+        TestPlayer mage = mage(t, "Wall", 0, 0, SpellIds.FROST_BARRIER, ModItems.MASTER_WAND);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                launch(t, mage, SpellIds.FROST_BARRIER, 0);
+                var pieces = near(t, industries.angelic.uraltezauber.common.entity.EntityIceBarrier.class);
+                t.check(pieces.size() == 3, "three pieces at the weakest, found " + pieces.size());
+                for (var piece : pieces) {
+                    t.check(piece.isSustainedCast(), "every piece is sustained");
+                    // A float can't count half a tick against a sustained lifetime, and the wall then never rises
+                    t.checkNear(0.5, piece.age(0.5F) - piece.age(0), "its age counts the partial tick");
+                    t.check(piece.age(0) < 2, "it has only just been raised, at " + piece.age(0));
+                }
+                var active = industries.angelic.uraltezauber.common.magic.SustainedCasts.active(
+                    mage.entity()
+                        .getUniqueID());
+                t.check(active.size() == 1, "one sustained cast, found " + active.size());
+                t.checkNear(3, active.get(0).upkeep, "a tenth of its 30 mana a second");
+                dispelLooked(t, mage, pieces.get(1));
+                t.check(
+                    industries.angelic.uraltezauber.common.magic.SustainedCasts.active(
+                        mage.entity()
+                            .getUniqueID())
+                        .isEmpty(),
+                    "looking at one piece lets the whole wall go");
+            })
+            // It sinks as it rose, the middle first, each piece over a second
+            .waitTicks(35)
+            .then(
+                () -> t.check(
+                    near(t, industries.angelic.uraltezauber.common.entity.EntityIceBarrier.class).isEmpty(),
+                    "every piece fades"))
+            .succeed();
+    }
+
+    @GameTest(timeout = 200, description = "A recast that fails leaves the spell standing; one that works replaces it")
+    public static void aFailedRecastLeavesTheSpellStanding(TestContext t) {
+        TestPlayer mage = mage(t, "Recast", 0, 0, SpellIds.FROST_BARRIER, ModItems.MASTER_WAND);
+        var old = new java.util.ArrayList<industries.angelic.uraltezauber.common.entity.EntityIceBarrier>();
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                launch(t, mage, SpellIds.FROST_BARRIER, 0);
+                old.addAll(near(t, industries.angelic.uraltezauber.common.entity.EntityIceBarrier.class));
+                t.check(!old.isEmpty(), "a wall rises");
+                // Off the ground, a Frost Barrier can't be cast
+                mage.entity().onGround = false;
+                clearCooldown(mage);
+                SpellCastResult airborne = ChanneledCasting.request(
+                    mage.entity(),
+                    CastingHand.MAIN_HAND,
+                    SpellIds.FROST_BARRIER,
+                    0,
+                    ChanneledCasting.Action.TAP);
+                t.check(!airborne.isSuccess(), "in the air it fails, got " + airborne);
+                for (var piece : old) t.check(piece.isSustainedCast(), "and the old wall stands");
+                mage.entity().onGround = true;
+                clearCooldown(mage);
+                tap(t, mage);
+                for (var piece : old) t.check(!piece.isSustainedCast(), "a recast that works lets the old wall go");
+                var fresh = near(t, industries.angelic.uraltezauber.common.entity.EntityIceBarrier.class);
+                fresh.removeIf(piece -> !piece.isSustainedCast());
+                t.check(!fresh.isEmpty(), "and raises a new one in its place, found " + fresh.size());
+            })
+            .succeed();
+    }
+
+    @GameTest(timeout = 200, description = "An arrow breaks on a sustained wall, costing one blow, not one a tick")
+    public static void anArrowBreaksOnTheFrostBarrier(TestContext t) {
+        TestPlayer mage = mage(t, "Archery", 0, 0, SpellIds.FROST_BARRIER, ModItems.MASTER_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        net.minecraft.entity.projectile.EntityArrow[] arrow = new net.minecraft.entity.projectile.EntityArrow[1];
+        double[] before = new double[1];
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                stats.setInflux(0);
+                launch(t, mage, SpellIds.FROST_BARRIER, 0);
+            })
+            .waitTicks(15)
+            .then(() -> {
+                var middle = near(t, industries.angelic.uraltezauber.common.entity.EntityIceBarrier.class).stream()
+                    .min(java.util.Comparator.comparingDouble(piece -> piece.getDistanceSqToEntity(mage.entity())))
+                    .orElse(null);
+                t.check(middle != null, "the wall stands");
+                double dx = middle.posX - mage.entity().posX, dz = middle.posZ - mage.entity().posZ,
+                    length = Math.sqrt(dx * dx + dz * dz);
+                // From four blocks beyond the wall, flying back at it, shot by a stranger
+                net.minecraft.entity.monster.EntityZombie archer = new net.minecraft.entity.monster.EntityZombie(
+                    t.world());
+                archer.setPosition(middle.posX + dx / length * 6, middle.posY, middle.posZ + dz / length * 6);
+                arrow[0] = new net.minecraft.entity.projectile.EntityArrow(
+                    t.world(),
+                    middle.posX + dx / length * 4,
+                    middle.posY + 0.8,
+                    middle.posZ + dz / length * 4);
+                arrow[0].shootingEntity = archer;
+                arrow[0].motionX = -dx / length * 1.5;
+                arrow[0].motionZ = -dz / length * 1.5;
+                arrow[0].setDamage(2);
+                t.track(arrow[0]);
+                t.world()
+                    .spawnEntityInWorld(arrow[0]);
+            })
+            .waitUntil("the arrow strikes the wall", () -> "frost barrier hit".equals(stats.getLastDrawLabel()), 60)
+            .then(() -> before[0] = stats.getReserve())
+            // Striking again each tick, it would cost a blow a tick; at most an upkeep may come in between
+            .waitTicks(10)
+            .then(() -> {
+                double paid = before[0] - stats.getReserve();
+                t.check(arrow[0].isDead, "the arrow breaks on the wall");
+                t.check(paid < 4, "after its one blow it strikes no more, paid " + paid + " since");
+            })
+            .succeed();
+    }
+
+    @GameTest(timeout = 300, description = "A zombie after the caster, pressed against a sustained wall, strikes it")
+    public static void aZombieStrikesTheFrostBarrier(TestContext t) {
+        TestPlayer mage = mage(t, "Behind", 0, 0, SpellIds.FROST_BARRIER, ModItems.MASTER_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        net.minecraft.entity.monster.EntityZombie[] zombie = new net.minecraft.entity.monster.EntityZombie[1];
+        double[] before = new double[1];
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                stats.setInflux(0);
+                launch(t, mage, SpellIds.FROST_BARRIER, 0);
+            })
+            // Risen, so that it stands in the way
+            .waitTicks(15)
+            .then(() -> {
+                var middle = near(t, industries.angelic.uraltezauber.common.entity.EntityIceBarrier.class).stream()
+                    .min(java.util.Comparator.comparingDouble(piece -> piece.getDistanceSqToEntity(mage.entity())))
+                    .orElse(null);
+                t.check(middle != null, "the wall stands");
+                // Just beyond the middle piece, coming for the mage through it
+                double dx = middle.posX - mage.entity().posX, dz = middle.posZ - mage.entity().posZ,
+                    length = Math.sqrt(dx * dx + dz * dz);
+                zombie[0] = new net.minecraft.entity.monster.EntityZombie(t.world());
+                zombie[0].setPosition(middle.posX + dx / length * 0.8, middle.posY, middle.posZ + dz / length * 0.8);
+                t.world()
+                    .spawnEntityInWorld(zombie[0]);
+                t.cleanup(zombie[0]::setDead);
+                zombie[0].setAttackTarget(mage.entity());
+                before[0] = stats.getReserve();
+            })
+            .waitUntil("the zombie strikes the wall", () -> {
+                zombie[0].extinguish();
+                return "frost barrier hit".equals(stats.getLastDrawLabel());
+            }, 200)
+            .then(() -> {
+                t.check(stats.getReserve() < before[0], "its strike costs the caster mana");
+                t.check(mage.health() == 20, "and never reaches the mage, health " + mage.health());
+            })
+            .succeed();
+    }
+
+    @GameTest(
+        timeout = 200,
+        description = "A channelled Light Sword stays while paid for, and a sneaking cast dismisses it")
+    public static void lightSwordStaysWhilePaidFor(TestContext t) {
+        TestPlayer mage = mage(t, "Sword", 0, 0, SpellIds.CONJURE_SWORD, ModItems.MASTER_WAND);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                mage.entity().inventory.setInventorySlotContents(1, null);
+                launch(t, mage, SpellIds.CONJURE_SWORD, 0);
+                t.check(sword(mage) != null, "a Light Sword is conjured");
+                t.check(
+                    industries.angelic.uraltezauber.common.magic.SustainedParts.isSustainedItem(sword(mage)),
+                    "it lasts while paid for");
+            })
+            .waitTicks(12)
+            .then(() -> {
+                ItemStack stack = sword(mage);
+                int duration = industries.angelic.uraltezauber.api.item.ConjuredItemData
+                    .getDuration(stack, industries.angelic.uraltezauber.common.item.ItemSpectralSword.DEFAULT_LIFETIME);
+                int consumed = industries.angelic.uraltezauber.api.item.ConjuredItemData.getConsumedLifetime(
+                    stack,
+                    t.world()
+                        .getTotalWorldTime(),
+                    industries.angelic.uraltezauber.common.item.ItemSpectralSword.DEFAULT_LIFETIME);
+                // Stuck at none consumed, it would show its first conjuring frame, a sliver, for good
+                t.check(
+                    industries.angelic.uraltezauber.api.item.ConjuredItemData.getAnimationFrame(
+                        consumed,
+                        duration,
+                        industries.angelic.uraltezauber.common.item.ItemSpectralSword.TRANSITION_TICKS) < 0,
+                    "it has finished forming, " + consumed + " ticks in");
+                t.check(
+                    !industries.angelic.uraltezauber.api.item.ConjuredItemData.showsTimer(stack),
+                    "and shows no timer");
+                dispel(t, mage);
+            })
+            .waitTicks(15)
+            .then(() -> t.check(sword(mage) == null, "a sneaking cast dismisses it"))
+            .succeed();
+    }
+
+    @GameTest(timeout = 200, description = "A Light Sword cast with more mana is more potent")
+    public static void lightSwordGrowsWithTheMana(TestContext t) {
+        TestPlayer mage = mage(t, "Blade", 0, 0, SpellIds.CONJURE_SWORD, ModItems.MASTER_WAND);
+        double[] weakest = new double[1];
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                mage.entity().inventory.setInventorySlotContents(1, null);
+                launch(t, mage, SpellIds.CONJURE_SWORD, 0);
+                weakest[0] = industries.angelic.uraltezauber.api.item.ConjuredItemData.getPotency(sword(mage));
+                dispel(t, mage);
+            })
+            .waitTicks(15)
+            .then(() -> {
+                t.check(sword(mage) == null, "the first sword is gone");
+                clearCooldown(mage);
+                launch(t, mage, SpellIds.CONJURE_SWORD, 8);
+                double grown = industries.angelic.uraltezauber.api.item.ConjuredItemData.getPotency(sword(mage));
+                t.check(grown > weakest[0] * 1.3, "eight notches up, " + grown + " against " + weakest[0]);
+                t.check(grown <= weakest[0] * 2 + 1.0E-6, "never past twice the weakest, " + grown);
+            })
+            .succeed();
+    }
+
+    @GameTest(timeout = 200, description = "Light Armour cast with more mana protects more, up to its cap")
+    public static void lightArmourGrowsWithTheMana(TestContext t) {
+        TestPlayer mage = mage(t, "Plate", 0, 0, SpellIds.CONJURE_ARMOUR, ModItems.MASTER_WAND);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                launch(t, mage, SpellIds.CONJURE_ARMOUR, 4);
+                ItemStack helmet = mage.entity().inventory.armorInventory[3];
+                t.check(
+                    helmet != null
+                        && helmet.getItem() instanceof industries.angelic.uraltezauber.common.item.ItemSpectralArmour,
+                    "a Light Helmet is worn");
+                var item = (industries.angelic.uraltezauber.common.item.ItemSpectralArmour) helmet.getItem();
+                double protection = item.protection(helmet);
+                t.check(protection > item.damageReduceAmount, "more than iron's, " + protection);
+                t.check(
+                    protection <= item.damageReduceAmount
+                        * industries.angelic.uraltezauber.common.item.ItemSpectralArmour.MAX_POTENCY + 1.0E-6,
+                    "within the cap, " + protection);
+            })
+            .succeed();
+    }
+
+    private static ItemStack sword(TestPlayer mage) {
+        for (ItemStack stack : mage.entity().inventory.mainInventory)
+            if (stack != null && stack.getItem() == ModItems.SPECTRAL_SWORD) return stack;
+        return null;
+    }
+
+    @GameTest(timeout = 200, description = "A channelled Ward stays up while paid for, past its old minute")
+    public static void wardStaysWhilePaidFor(TestContext t) {
+        TestPlayer mage = mage(t, "Warded", 0, 0, SpellIds.WARD, ModItems.MASTER_WAND);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                launch(t, mage, SpellIds.WARD, 0);
+                var ward = mage.entity()
+                    .getActivePotionEffect(industries.angelic.uraltezauber.common.effect.ModPotions.ward);
+                t.check(ward != null && ward.getDuration() > 60 * 20, "warded for as long as it is paid, got " + ward);
+            })
+            .waitTicks(25)
+            .then(() -> {
+                t.check(
+                    mage.entity()
+                        .isPotionActive(industries.angelic.uraltezauber.common.effect.ModPotions.ward),
+                    "still warded after an upkeep");
+                dispel(t, mage);
+                t.check(
+                    !mage.entity()
+                        .isPotionActive(industries.angelic.uraltezauber.common.effect.ModPotions.ward),
+                    "a sneaking cast ends it");
+            })
+            .succeed();
+    }
+
+    @GameTest(timeout = 200, description = "When the reserve can't pay every sustained cast, all of them fade at once")
+    public static void sustainedCastsAllFadeWhenTheReserveRunsShort(TestContext t) {
+        TestPlayer mage = mage(t, "Short", 0, 0, SpellIds.WARD, ModItems.MASTER_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                stats.setInflux(0);
+                launch(t, mage, SpellIds.WARD, 0);
+                PlayerSpellData.getOrCreate(mage.entity())
+                    .discover(SpellIds.SUMMON_SKELETON);
+                ItemStack wand = mage.entity()
+                    .getHeldItem();
+                WandItem item = (WandItem) wand.getItem();
+                WandData.setSpell(
+                    wand,
+                    item.getManaCapacity(wand),
+                    item.getSpellSlotCount(wand),
+                    0,
+                    SpellIds.SUMMON_SKELETON);
+                launch(t, mage, SpellIds.SUMMON_SKELETON, 0);
+                t.check(
+                    industries.angelic.uraltezauber.common.magic.SustainedCasts.active(
+                        mage.entity()
+                            .getUniqueID())
+                        .size() == 2,
+                    "two sustained casts");
+                // Enough for one upkeep, not for both
+                stats.setReserve(2);
+            })
+            .waitTicks(25)
+            .then(() -> {
+                t.check(
+                    industries.angelic.uraltezauber.common.magic.SustainedCasts.active(
+                        mage.entity()
+                            .getUniqueID())
+                        .isEmpty(),
+                    "both fade together");
+                t.check(
+                    !mage.entity()
+                        .isPotionActive(industries.angelic.uraltezauber.common.effect.ModPotions.ward),
+                    "the ward is gone");
+            })
+            .waitTicks(25)
+            .then(
+                () -> t.check(
+                    near(t, industries.angelic.uraltezauber.common.entity.EntitySkeletonMinion.class).isEmpty(),
+                    "and so is the skeleton"))
+            .succeed();
+    }
+
+    @GameTest(
+        timeout = 200,
+        description = "A channelled Spectral Pathway stands while paid for, and looking at one block takes it away")
+    public static void spectralPathwayStandsWhilePaidFor(TestContext t) {
+        TestPlayer mage = mage(t, "Path", 0, 0, SpellIds.SPECTRAL_PATHWAY, ModItems.MASTER_WAND);
+        // A trench ahead, for the pathway to bridge
+        t.fill(2, -1, -1, 6, -1, 0, net.minecraft.init.Blocks.air);
+        t.sequence()
+            .waitTicks(5)
+            .then(() -> {
+                plenty(mage);
+                mage.face(270, 0);
+                launch(t, mage, SpellIds.SPECTRAL_PATHWAY, 0);
+                var blocks = spellBlocks(t);
+                t.check(!blocks.isEmpty(), "a pathway is laid");
+                for (var block : blocks) t.check(block.isPermanent(), "every block stays while paid for");
+                dispelLooked(t, mage, blocks.get(0));
+            })
+            .waitTicks(5)
+            .then(() -> t.check(spellBlocks(t).isEmpty(), "looking at one block takes the whole pathway away"))
+            .succeed();
+    }
+
+    @GameTest(
+        timeout = 200,
+        description = "A placed spell goes when its caster looks at it, with any spell; not by selection, nor for another")
+    public static void aPlacedSpellGoesWhenLookedAt(TestContext t) {
+        TestPlayer mage = mage(t, "Looker", 0, 0, SpellIds.HEALING_AURA, ModItems.MASTER_WAND);
+        TestPlayer other = mage(t, "Other", 3, 0, SpellIds.WARD, ModItems.MASTER_WAND);
+        var auras = new java.util.ArrayList<industries.angelic.uraltezauber.common.entity.EntityHealingAura>();
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                launch(t, mage, SpellIds.HEALING_AURA, 0);
+                auras.addAll(near(t, industries.angelic.uraltezauber.common.entity.EntityHealingAura.class));
+                t.check(auras.size() == 1, "one aura, found " + auras.size());
+                // A plain tap casts it anew, in place of the one standing
+                tap(t, mage);
+                var now = near(t, industries.angelic.uraltezauber.common.entity.EntityHealingAura.class);
+                now.removeIf(aura -> !aura.isSustainedCast());
+                t.check(now.size() == 1 && now.get(0) != auras.get(0), "a tap raises a new aura");
+                t.check(
+                    !auras.get(0)
+                        .isSustainedCast(),
+                    "and lets the old one go");
+                var aura = now.get(0);
+                mage.entity()
+                    .setSneaking(true);
+                SpellCastResult selected = ChanneledCasting.request(
+                    mage.entity(),
+                    CastingHand.MAIN_HAND,
+                    SpellIds.HEALING_AURA,
+                    0,
+                    ChanneledCasting.Action.TAP);
+                mage.entity()
+                    .setSneaking(false);
+                t.check(
+                    !selected.isSuccess(),
+                    "with the spell selected, a sneaking cast does nothing, got " + selected);
+                t.check(aura.isSustainedCast(), "and the aura stands");
+                t.check(
+                    !industries.angelic.uraltezauber.common.magic.SustainedCasts.dispelLooked(other.entity(), aura),
+                    "another player's look leaves it");
+                // Any spell selected will do
+                ItemStack wand = mage.entity()
+                    .getHeldItem();
+                WandItem item = (WandItem) wand.getItem();
+                WandData.setSpell(wand, item.getManaCapacity(wand), item.getSpellSlotCount(wand), 0, SpellIds.WARD);
+                dispelLooked(t, mage, aura);
+                t.check(!aura.isSustainedCast(), "looked at, the aura goes");
+            })
+            .succeed();
+    }
+
+    @GameTest(
+        timeout = 200,
+        description = "Blows a sustained Frost Barrier stops cost its caster mana; one they can't pay shatters it")
+    public static void frostBarrierBlowsCostManaAndShatterIt(TestContext t) {
+        TestPlayer mage = mage(t, "Ice", 0, 0, SpellIds.FROST_BARRIER, ModItems.MASTER_WAND);
+        TestPlayer stranger = t.player("Stranger", -3, 0);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        var pieces = new java.util.ArrayList<industries.angelic.uraltezauber.common.entity.EntityIceBarrier>();
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                stats.setInflux(0);
+                launch(t, mage, SpellIds.FROST_BARRIER, 0);
+                pieces.addAll(near(t, industries.angelic.uraltezauber.common.entity.EntityIceBarrier.class));
+                t.check(pieces.size() == 3, "three pieces, found " + pieces.size());
+            })
+            // Risen, so that it stands in the way
+            .waitTicks(15)
+            .then(() -> {
+                double before = stats.getReserve();
+                pieces.get(0)
+                    .attackEntityFrom(net.minecraft.util.DamageSource.causePlayerDamage(mage.entity()), 5);
+                t.checkNear(before, stats.getReserve(), "the caster's own blow costs nothing");
+                pieces.get(0)
+                    .attackEntityFrom(net.minecraft.util.DamageSource.causePlayerDamage(stranger.entity()), 5);
+                double paid = before - stats.getReserve();
+                double expected = 5 * MagicConfig.forcefield.manaPerDamage * MagicKnobsConfig.spellCost;
+                t.check(
+                    Math.abs(paid - expected) < expected * 0.05,
+                    "a blow of 5 on a three-piece wall costs " + expected + ", cost " + paid);
+                for (var piece : pieces) t.check(!piece.isDead, "a paid blow leaves the wall standing");
+                stats.setReserve(1);
+                pieces.get(1)
+                    .attackEntityFrom(net.minecraft.util.DamageSource.causePlayerDamage(stranger.entity()), 5);
+                for (var piece : pieces) t.check(piece.isDead, "a blow beyond the reserve shatters every piece");
+                t.check(
+                    industries.angelic.uraltezauber.common.magic.SustainedCasts.active(
+                        mage.entity()
+                            .getUniqueID())
+                        .isEmpty(),
+                    "and the cast is over");
+            })
+            .succeed();
+    }
+
+    private static List<industries.angelic.uraltezauber.common.tile.TileEntityExpiringSpellBlock> spellBlocks(
+        TestContext t) {
+        List<industries.angelic.uraltezauber.common.tile.TileEntityExpiringSpellBlock> found = new java.util.ArrayList<>();
+        for (Object tile : t.world().loadedTileEntityList)
+            if (tile instanceof industries.angelic.uraltezauber.common.tile.TileEntityExpiringSpellBlock block
+                && !block.isInvalid()
+                && block.getDistanceFrom(t.x(0), t.y(0), t.z(0)) < 64 * 64) found.add(block);
+        return found;
+    }
+
+    @GameTest(
+        description = "The Arcane Workbench's panel parts load on a dedicated server, which builds but never draws")
+    public static void workbenchPanelPartsLoadOnTheServer(TestContext t) {
+        t.sequence()
+            .then(() -> {
+                String outer = industries.angelic.uraltezauber.common.gui.ArcaneWorkbenchGui.class.getName();
+                // Those a panel holds; the client-only ItemIcons is left out, as only drawing touches it
+                for (String part : new String[] { "AnimatedWorkbenchBackground", "FadingTexture",
+                    "ProgressionBarDrawable", "ElementIconDrawable", "SpellTextDrawable", "UpgradeIconDrawable",
+                    "BoundSpellSlotDrawable" }) {
+                    try {
+                        Class.forName(
+                            outer + "$" + part,
+                            true,
+                            industries.angelic.uraltezauber.common.gui.ArcaneWorkbenchGui.class.getClassLoader());
+                    } catch (Throwable failure) {
+                        t.check(false, part + " can't load on the server: " + failure);
+                    }
+                }
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "The console runs a player's command for them with /uzas")
+    public static void theConsoleRunsCommandsAsAPlayer(TestContext t) {
+        TestPlayer mage = t.player("Puppet", 0, 0)
+            .list();
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                net.minecraft.server.MinecraftServer server = net.minecraft.server.MinecraftServer.getServer();
+                // The command runs with the player's own permissions, as an operator's would
+                var profile = mage.entity()
+                    .getGameProfile();
+                server.getConfigurationManager()
+                    .func_152605_a(profile);
+                t.cleanup(
+                    () -> server.getConfigurationManager()
+                        .func_152610_b(profile));
+                server.getCommandManager()
+                    .executeCommand(
+                        server,
+                        "uzas " + mage.entity()
+                            .getCommandSenderName() + " uzmagic set reserve 50");
+                t.checkNear(
+                    50,
+                    MagicStats.getOrCreate(mage.entity())
+                        .getReserve(),
+                    "the reserve /uzmagic set for the player");
+            })
+            .succeed();
+    }
+
+    /** Mana to spare, so a test is only about the notch. */
+    private static void plenty(TestPlayer mage) {
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        stats.setOutflux(1000);
+        stats.setCapacity(1000);
+        stats.setReserve(1000);
+    }
+
+    /** Live entities of a kind within 32 blocks of the arena's centre. */
+    private static <E extends net.minecraft.entity.Entity> List<E> near(TestContext t, Class<E> type) {
+        List<E> found = new java.util.ArrayList<>();
+        for (Object entity : t.world().loadedEntityList)
+            if (type.isInstance(entity) && !((net.minecraft.entity.Entity) entity).isDead
+                && ((net.minecraft.entity.Entity) entity).getDistanceSq(t.x(0), t.y(0), t.z(0)) < 1024)
+                found.add(type.cast(entity));
+        return found;
     }
 
     private static List<industries.angelic.uraltezauber.common.entity.EntitySnowGolemMinion> golems(TestContext t) {
@@ -1132,8 +1882,8 @@ public final class MagicGameTests {
             .succeed();
     }
 
-    @GameTest(timeout = 60, description = "Casting Forcefield again lets the raised field go")
-    public static void castingAgainLetsTheFieldGo(TestContext t) {
+    @GameTest(timeout = 60, description = "Looking at the raised field and clicking while sneaking lets it go")
+    public static void lookingAtTheFieldLetsItGo(TestContext t) {
         TestPlayer mage = adept(t, "Dispel");
         EntityForcefield[] field = new EntityForcefield[1];
         t.sequence()
@@ -1144,8 +1894,8 @@ public final class MagicGameTests {
                 t.check(field[0] != null, "a tap should raise a sustained field");
                 double reserve = MagicStats.getOrCreate(mage.entity())
                     .getReserve();
-                tap(t, mage);
-                t.check(!field[0].isSustained(), "a second tap should release the field");
+                dispelLooked(t, mage, field[0]);
+                t.check(!field[0].isSustained(), "a sneaking click at the field should release it");
                 t.checkNear(
                     reserve,
                     MagicStats.getOrCreate(mage.entity())
@@ -1160,10 +1910,10 @@ public final class MagicGameTests {
             .succeed();
     }
 
-    @GameTest(timeout = 60, description = "Casting from tuning mode replaces the field, even standing inside it")
-    public static void tuningModeReplacesTheField(TestContext t) {
+    @GameTest(timeout = 60, description = "Casting again replaces the field, even standing inside it")
+    public static void castingAgainReplacesTheField(TestContext t) {
         TestPlayer mage = adept(t, "Replace");
-        EntityForcefield[] fields = new EntityForcefield[2];
+        EntityForcefield[] fields = new EntityForcefield[3];
         t.sequence()
             .waitTicks(2)
             .then(() -> {
@@ -1176,6 +1926,10 @@ public final class MagicGameTests {
                     fields[1] != null && fields[1] != fields[0],
                     "a new field should stand where the old one fades");
                 t.check(!fields[0].isSustained(), "the old field should be let go");
+                tap(t, mage);
+                fields[2] = t.track(EntityForcefield.sustainedBy(mage.entity()));
+                t.check(fields[2] != null && fields[2] != fields[1], "a plain tap replaces it too");
+                t.check(!fields[1].isSustained(), "and lets the field before go");
             })
             .succeed();
     }
@@ -1564,6 +2318,25 @@ public final class MagicGameTests {
                 spell),
             ChanneledCasting.Action.TAP);
         t.check(result.isSuccess(), "a tap should cast, got " + result);
+    }
+
+    /** A sneaking tap, which lets the selected spell's sustained cast go. */
+    private static void dispel(TestContext t, TestPlayer mage) {
+        mage.entity()
+            .setSneaking(true);
+        try {
+            tap(t, mage);
+        } finally {
+            mage.entity()
+                .setSneaking(false);
+        }
+    }
+
+    /** A sneaking click at {@code target}, part of one of the mage's sustained spells, with a wand in hand. */
+    private static void dispelLooked(TestContext t, TestPlayer mage, Object target) {
+        t.check(
+            industries.angelic.uraltezauber.common.magic.SustainedCasts.dispelLooked(mage.entity(), target),
+            "looking at it, a sneaking click lets it go");
     }
 
     /** Cast from charge mode at this notch. */

@@ -21,13 +21,17 @@
   "chargeup": 10,
   "cooldown": 50,
   "base_properties": {
-    "item_lifetime": 1200
+    "item_lifetime": 1200,
+    "damage": 6
   },
   "channel": {
     "weakest_mana": 30,
     "grows": {
-      "item_lifetime": {}
+      "damage": {
+        "cap": 12
+      }
     },
+    "sustained": {},
     "backfire": {
       "kind": "status",
       "potion": "weakness",

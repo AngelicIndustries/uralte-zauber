@@ -27,12 +27,12 @@
   "channel": {
     "weakest_mana": 8,
     "grows": {
-      "duration": {
-        "cap": 1800
-      },
       "range": {
         "cap": 12
       }
+    },
+    "sustained": {
+      "flat_upkeep": true
     },
     "backfire": {
       "kind": "status",

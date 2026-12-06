@@ -20,6 +20,9 @@ import industries.angelic.uraltezauber.client.render.SpectralItemEffects;
 /** Wizardry's temporary iron-strength pickaxe, including potency-scaled mining and harvest tiers. */
 public final class ItemSpectralPickaxe extends ItemPickaxe implements ConjuredItem {
 
+    /** Potency that buys one more tool level, as the mana poured into the pickaxe grows it. */
+    public static final double POTENCY_PER_LEVEL = 0.4;
+
     public static final int DEFAULT_LIFETIME = 1200;
     public static final int TRANSITION_TICKS = 8;
 
@@ -87,7 +90,8 @@ public final class ItemSpectralPickaxe extends ItemPickaxe implements ConjuredIt
 
     @Override
     public int getHarvestLevel(ItemStack stack, String toolClass) {
-        return super.getHarvestLevel(stack, toolClass) + (int) ((ConjuredItemData.getPotency(stack) - 1) / 0.4);
+        return super.getHarvestLevel(stack, toolClass)
+            + (int) ((ConjuredItemData.getPotency(stack) - 1) / POTENCY_PER_LEVEL + 1.0E-6);
     }
 
     @Override

@@ -27,9 +27,9 @@
   "channel": {
     "weakest_mana": 64.0,
     "grows": {
-      "length": {},
-      "duration": {}
+      "length": {}
     },
+    "sustained": {},
     "backfire": {
       "kind": "status",
       "potion": "confusion",
