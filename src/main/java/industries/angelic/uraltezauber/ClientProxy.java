@@ -443,6 +443,7 @@ public class ClientProxy extends CommonProxy {
         industries.angelic.uraltezauber.client.input.ChannelControls.init();
         industries.angelic.uraltezauber.client.gui.MagicHud.init();
         industries.angelic.uraltezauber.client.gui.ChannelIndicator.init();
+        industries.angelic.uraltezauber.client.gui.HudSlots.init();
         industries.angelic.uraltezauber.client.gui.WandStrain.init();
         industries.angelic.uraltezauber.client.gui.MagicDebugOverlay.init();
         industries.angelic.uraltezauber.client.render.ChannelWorldOverlay.init();

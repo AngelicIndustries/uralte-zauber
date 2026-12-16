@@ -107,7 +107,13 @@ public final class ChannelIndicator {
         GL11.glShadeModel(GL11.GL_FLAT);
         GL11.glEnable(GL11.GL_CULL_FACE);
         GL11.glEnable(GL11.GL_TEXTURE_2D);
-        if (tuning > 0.01F) drawRows(minecraft, cx, cy, preview, tuning);
+        if (tuning > 0.01F) {
+            int[] box = rowsBox(minecraft, cx, cy, preview.profile, preview.notch);
+            if (HudSlots.CHANNEL_STATS.begin(event.resolution, box[0], box[1], box[2], box[3])) {
+                drawRows(minecraft, cx, cy, preview.profile, preview.notch, tuning);
+                HudSlots.CHANNEL_STATS.end();
+            }
+        }
 
         GL11.glColor4f(1, 1, 1, 1);
     }
@@ -191,8 +197,8 @@ public final class ChannelIndicator {
      * Below the arc, an entry for each thing the spell grows: its value at the shown notch, then its icons. Two
      * entries to a line, each line centred under the crosshair, a lone last entry too.
      */
-    private static void drawRows(Minecraft minecraft, double cx, double cy, ChannelPreview preview, float alpha) {
-        ChannelProfile profile = preview.profile;
+    private static void drawRows(Minecraft minecraft, double cx, double cy, ChannelProfile profile, int notch,
+        float alpha) {
         FontRenderer font = minecraft.fontRenderer;
         EntityPlayer player = minecraft.thePlayer;
         List<ChannelProfile.Row> rows = profile.rows();
@@ -200,9 +206,8 @@ public final class ChannelIndicator {
         int[] widths = new int[rows.size()], icons = new int[rows.size()];
         for (int r = 0; r < rows.size(); r++) {
             ChannelProfile.Row row = rows.get(r);
-            values[r] = rowValue(profile, row, preview.notch);
-            icons[r] = (int) Math
-                .ceil(rowIconsWidth(profile, row, profile.value(row.main(), preview.notch), ICON, player));
+            values[r] = rowValue(profile, row, notch);
+            icons[r] = (int) Math.ceil(rowIconsWidth(profile, row, profile.value(row.main(), notch), ICON, player));
             widths[r] = (values[r] == null ? 0 : font.getStringWidth(values[r]) + NUMBER_GAP) + icons[r];
         }
         int colour = Math.max(4, Math.round(alpha * 255)) << 24 | 0xFFFFFF;
@@ -222,7 +227,7 @@ public final class ChannelIndicator {
                     minecraft,
                     profile,
                     row,
-                    profile.value(row.main(), preview.notch),
+                    profile.value(row.main(), notch),
                     x,
                     y,
                     ICON,
@@ -234,6 +239,44 @@ public final class ChannelIndicator {
             y += ICON + ROW_GAP;
         }
         GL11.glColor4f(1, 1, 1, 1);
+    }
+
+    /** Where the rows below the crosshair at ({@code cx}, {@code cy}) are drawn, as x, y, width and height. */
+    private static int[] rowsBox(Minecraft minecraft, double cx, double cy, ChannelProfile profile, int notch) {
+        List<ChannelProfile.Row> rows = profile.rows();
+        int widest = 0;
+        for (int first = 0; first < rows.size(); first += COLUMNS) {
+            int width = 0;
+            for (int r = first; r < Math.min(rows.size(), first + COLUMNS); r++)
+                width += entryWidth(minecraft, profile, rows.get(r), notch) + (r > first ? COLUMN_GAP : 0);
+            widest = Math.max(widest, width);
+        }
+        int lines = (rows.size() + COLUMNS - 1) / COLUMNS;
+        return new int[] { (int) Math.round(cx - widest / 2.0), (int) Math.round(cy + ROWS_Y), widest,
+            Math.max(0, lines * (ICON + ROW_GAP) - ROW_GAP) };
+    }
+
+    /** How wide an entry of the rows is: its value, then its icons. */
+    private static int entryWidth(Minecraft minecraft, ChannelProfile profile, ChannelProfile.Row row, int notch) {
+        String value = rowValue(profile, row, notch);
+        int icons = (int) Math
+            .ceil(rowIconsWidth(profile, row, profile.value(row.main(), notch), ICON, minecraft.thePlayer));
+        return (value == null ? 0 : minecraft.fontRenderer.getStringWidth(value) + NUMBER_GAP) + icons;
+    }
+
+    /** Sample rows for Dashboard's editor: a fireball's, four notches up. */
+    static void drawRowsSample(int[] bounds, int screenWidth, int screenHeight) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        ChannelProfile profile = industries.angelic.uraltezauber.common.magic.ChanneledSpells
+            .get(industries.angelic.uraltezauber.common.spell.SpellIds.FIREBALL);
+        if (profile == null || minecraft.thePlayer == null) return;
+        int[] box = rowsBox(minecraft, 0, 0, profile, 4);
+        // Centred in the box as the real rows are under the crosshair
+        double cx = bounds[0] + bounds[2] / 2.0, cy = bounds[1] - box[1];
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        drawRows(minecraft, cx, cy, profile, 4, 1);
+        GL11.glDisable(GL11.GL_BLEND);
     }
 
     /** A line's value at a notch, its level after it, as "6s II"; null where its item shows the value. */

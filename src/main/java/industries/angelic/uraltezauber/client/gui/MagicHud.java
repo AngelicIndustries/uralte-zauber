@@ -248,16 +248,14 @@ public final class MagicHud extends Gui {
         int reserveRow = staminaRow - ROW_HEIGHT - ROW_GAP;
         PlayerSpellData data = PlayerSpellData.get(minecraft.thePlayer);
         float barsAlpha = 0;
+        int rise = 0;
         if (awakening == minecraft.thePlayer) {
             float t = Math.max(0, Math.min(1, (elapsed - SWELL + event.partialTicks) / REVEAL));
             barsAlpha = t * t * (3 - 2 * t);
-            int rise = Math.round(5 * (1 - barsAlpha));
-            reserveRow += rise;
-            staminaRow += rise;
+            rise = Math.round(5 * (1 - barsAlpha));
         } else if (data != null && data.isAwakened()) {
             barsAlpha = barsAlpha(minecraft, stats);
         }
-        int barInset = (ROW_HEIGHT - BAR_HEIGHT) / 2;
         ChannelPreview preview = ChannelPreview.current();
         float pulse = 0.4F + 0.35F
             * (float) Math.sin((minecraft.ingameGUI.getUpdateCounter() + event.partialTicks) / 20F * Math.PI * 2);
@@ -267,72 +265,128 @@ public final class MagicHud extends Gui {
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         updateComposureFlash(stats.getComposure(), stats.getMaxComposure());
         int brainX = centre - BRAIN_ICON / 2, brainY = height - 36 - BRAIN_BOTTOM;
-        drawBrain(minecraft, brainX, brainY, stats.getComposure(), stats.getMaxComposure());
-        minecraft.getTextureManager()
-            .bindTexture(BARS);
-        if (barsAlpha > 0.01F) {
+        if (HudSlots.COMPOSURE.begin(event.resolution, brainX, brainY, BRAIN_ICON, BRAIN_ICON)) {
+            drawBrain(minecraft, brainX, brainY, stats.getComposure(), stats.getMaxComposure());
+            if (stats.isWatching()) {
+                String composure = String
+                    .format(java.util.Locale.ROOT, "%.0f/%.0f", stats.getComposure(), stats.getMaxComposure());
+                // Above the brain, clear of the armour row and of the bars
+                int composureX = brainX + BRAIN_ICON - minecraft.fontRenderer.getStringWidth(composure);
+                number(
+                    minecraft,
+                    HudSlots.COMPOSURE,
+                    composureX,
+                    composureX,
+                    brainY - ROW_HEIGHT + BRAIN_TOP - 1,
+                    "composure",
+                    stats.getComposure(),
+                    stats.getMaxComposure());
+            }
+            HudSlots.COMPOSURE.end();
+        }
+        int barsWidth = BAR_WIDTH + 1 + ICON_SIZE, barsHeight = 2 * ROW_HEIGHT + ROW_GAP;
+        if (barsAlpha > 0.01F && HudSlots.BARS.begin(event.resolution, x, reserveRow, barsWidth, barsHeight)) {
             // What the cast needs, even past the reserve: then the whole bar flashes red, and the cast does not go off
             double reserveAfter = preview == null ? stats.getReserve() : stats.getReserve() - preview.draw.need();
-            drawBar(
-                x,
-                reserveRow + barInset,
-                RESERVE_U,
-                stats.getReserve(),
-                reserveAfter,
-                stats.getCapacity(),
-                pulse,
-                reserveAfter < 0,
-                barsAlpha);
-            float refused = CastCue.fading(reserveFlashedAt);
-            if (refused > 0) {
-                // The whole bar red for a moment, shaking: the reserve could not pay for the cast
-                GL11.glColor4f(1, 0.25F, 0.2F, 0.85F * refused * barsAlpha);
-                drawSpan(x, reserveRow + barInset + random.nextInt(3) - 1, RESERVE_U, OVERLAY_V, 0, BAR_WIDTH);
-                GL11.glColor4f(1, 1, 1, 1);
-            }
             double staminaAfter = preview == null ? stats.getStamina() : stats.getStamina() - preview.stamina;
-            drawBar(
-                x,
-                staminaRow + barInset,
-                STAMINA_U,
-                stats.getStamina(),
-                staminaAfter,
-                stats.getMaxStamina(),
-                pulse,
-                staminaAfter < 0,
-                barsAlpha);
-            GL11.glColor4f(1, 1, 1, barsAlpha);
-            minecraft.getTextureManager()
-                .bindTexture(ICONS);
-            func_146110_a(x + BAR_WIDTH + 1, reserveRow, 0, 0, ICON_SIZE, ICON_SIZE, 32, 16);
-            func_146110_a(x + BAR_WIDTH + 1, staminaRow, ICON_SIZE, 0, ICON_SIZE, ICON_SIZE, 32, 16);
-            GL11.glColor4f(1, 1, 1, 1);
-            // What the mage keeps standing, and what each costs a second
-            if (SustainedIndicator.any()) SustainedIndicator.draw(minecraft, x + 1, reserveRow - 10, barsAlpha);
-        }
-        if (stats.isWatching()) {
-            int numbersX = x + BAR_WIDTH + ICON_SIZE + 3;
-            if (barsAlpha > 0.01F) {
-                number(minecraft, x, numbersX, reserveRow, "reserve", stats.getReserve(), stats.getCapacity());
-                number(minecraft, x, numbersX, staminaRow, "stamina", stats.getStamina(), stats.getMaxStamina());
-            }
-            String composure = String
-                .format(java.util.Locale.ROOT, "%.0f/%.0f", stats.getComposure(), stats.getMaxComposure());
-            // Above the brain, clear of the armour row and of the bars
-            int composureX = brainX + BRAIN_ICON - minecraft.fontRenderer.getStringWidth(composure);
-            number(
+            drawBars(
                 minecraft,
-                composureX,
-                composureX,
-                brainY - ROW_HEIGHT + BRAIN_TOP - 1,
-                "composure",
-                stats.getComposure(),
-                stats.getMaxComposure());
+                x,
+                reserveRow + rise,
+                staminaRow + rise,
+                new double[] { stats.getReserve(), reserveAfter, stats.getCapacity() },
+                new double[] { stats.getStamina(), staminaAfter, stats.getMaxStamina() },
+                pulse,
+                CastCue.fading(reserveFlashedAt),
+                barsAlpha);
+            if (stats.isWatching()) {
+                int numbersX = x + BAR_WIDTH + ICON_SIZE + 3;
+                number(
+                    minecraft,
+                    HudSlots.BARS,
+                    x,
+                    numbersX,
+                    reserveRow + rise,
+                    "reserve",
+                    stats.getReserve(),
+                    stats.getCapacity());
+                number(
+                    minecraft,
+                    HudSlots.BARS,
+                    x,
+                    numbersX,
+                    staminaRow + rise,
+                    "stamina",
+                    stats.getStamina(),
+                    stats.getMaxStamina());
+            }
+            HudSlots.BARS.end();
+        }
+        // What the mage keeps standing, and what each costs a second
+        if (barsAlpha > 0.01F && SustainedIndicator.any()
+            && HudSlots.SUSTAINED.begin(
+                event.resolution,
+                x + 1,
+                reserveRow - 10,
+                SustainedIndicator.width(minecraft, SustainedIndicator.entries()),
+                SustainedIndicator.HEIGHT)) {
+            SustainedIndicator.draw(minecraft, x + 1, reserveRow + rise - 10, barsAlpha);
+            HudSlots.SUSTAINED.end();
         }
         GL11.glDisable(GL11.GL_BLEND);
         GL11.glColor4f(1, 1, 1, 1);
         minecraft.getTextureManager()
             .bindTexture(Gui.icons);
+    }
+
+    /**
+     * Both bars with their icons, each from what it holds, what a cast would leave and its most; the reserve
+     * shaking red for as long as {@code refused} fades.
+     */
+    private void drawBars(Minecraft minecraft, int x, int reserveRow, int staminaRow, double[] reserve,
+        double[] stamina, float pulse, float refused, float alpha) {
+        int barInset = (ROW_HEIGHT - BAR_HEIGHT) / 2;
+        minecraft.getTextureManager()
+            .bindTexture(BARS);
+        drawBar(x, reserveRow + barInset, RESERVE_U, reserve[0], reserve[1], reserve[2], pulse, reserve[1] < 0, alpha);
+        if (refused > 0) {
+            // The whole bar red for a moment, shaking: the reserve could not pay for the cast
+            GL11.glColor4f(1, 0.25F, 0.2F, 0.85F * refused * alpha);
+            drawSpan(x, reserveRow + barInset + random.nextInt(3) - 1, RESERVE_U, OVERLAY_V, 0, BAR_WIDTH);
+            GL11.glColor4f(1, 1, 1, 1);
+        }
+        drawBar(x, staminaRow + barInset, STAMINA_U, stamina[0], stamina[1], stamina[2], pulse, stamina[1] < 0, alpha);
+        GL11.glColor4f(1, 1, 1, alpha);
+        minecraft.getTextureManager()
+            .bindTexture(ICONS);
+        func_146110_a(x + BAR_WIDTH + 1, reserveRow, 0, 0, ICON_SIZE, ICON_SIZE, 32, 16);
+        func_146110_a(x + BAR_WIDTH + 1, staminaRow, ICON_SIZE, 0, ICON_SIZE, ICON_SIZE, 32, 16);
+        GL11.glColor4f(1, 1, 1, 1);
+    }
+
+    /** Sample bars for Dashboard's editor: the reserve partly spent, stamina full. */
+    static void drawBarsSample(int[] bounds, int screenWidth, int screenHeight) {
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        INSTANCE.drawBars(
+            Minecraft.getMinecraft(),
+            bounds[0],
+            bounds[1],
+            bounds[1] + ROW_HEIGHT + ROW_GAP,
+            new double[] { 0.7, 0.7, 1 },
+            new double[] { 1, 1, 1 },
+            0,
+            0,
+            1);
+        GL11.glDisable(GL11.GL_BLEND);
+    }
+
+    /** A sample brain for Dashboard's editor, mostly full. */
+    static void drawBrainSample(int[] bounds, int screenWidth, int screenHeight) {
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        INSTANCE.drawBrain(Minecraft.getMinecraft(), bounds[0], bounds[1], 0.8, 1);
+        GL11.glDisable(GL11.GL_BLEND);
     }
 
     /**
@@ -413,12 +467,24 @@ public final class MagicHud extends Gui {
         return false;
     }
 
-    /** A row's numbers; the whole row, from its bar to the end of its numbers, takes the fill menu's right click. */
-    private void number(Minecraft minecraft, int rowX, int x, int rowY, String stat, double value, double max) {
+    /**
+     * A row's numbers; the whole row, from its bar to the end of its numbers, takes the fill menu's right click, where
+     * the row shows once its piece of the HUD is moved.
+     */
+    private void number(Minecraft minecraft, HudSlots.Slot slot, int rowX, int x, int rowY, String stat, double value,
+        double max) {
         String text = String.format(java.util.Locale.ROOT, "%.0f/%.0f", value, max);
         minecraft.fontRenderer.drawStringWithShadow(text, x, rowY + 1, 0xE0E0E0);
+        float[] at = slot.toScreen(rowX, rowY);
+        int width = x + minecraft.fontRenderer.getStringWidth(text) - rowX;
         numbers.add(
-            new Number(stat, value, rowX, rowY, x + minecraft.fontRenderer.getStringWidth(text) - rowX, ROW_HEIGHT));
+            new Number(
+                stat,
+                value,
+                Math.round(at[0]),
+                Math.round(at[1]),
+                Math.round(width * at[2]),
+                Math.round(ROW_HEIGHT * at[2])));
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glColor4f(1, 1, 1, 1);
     }

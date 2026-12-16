@@ -22,7 +22,13 @@ import industries.angelic.uraltezauber.common.magic.SustainedCasts;
 @SideOnly(Side.CLIENT)
 public final class SustainedIndicator {
 
-    private static final int ICON = 9, NUMBER_GAP = 2, ENTRY_GAP = 4;
+    /** How high the row is. */
+    static final int HEIGHT = 9;
+    private static final int ICON = HEIGHT, NUMBER_GAP = 2, ENTRY_GAP = 4;
+    /** What Dashboard's editor shows: two spells kept standing. */
+    private static final List<SustainedCasts.Entry> SAMPLE = java.util.Arrays.asList(
+        new SustainedCasts.Entry(industries.angelic.uraltezauber.common.spell.SpellIds.LIGHT, 0.2),
+        new SustainedCasts.Entry(industries.angelic.uraltezauber.common.spell.SpellIds.SHIELD, 1.5));
     private static final float NUMBER_SCALE = 0.75F;
 
     private static List<SustainedCasts.Entry> entries = new ArrayList<>();
@@ -48,8 +54,26 @@ public final class SustainedIndicator {
 
     /** Draws the row with its left edge at {@code x} and its top at {@code y}. */
     static void draw(Minecraft minecraft, int x, int y, float alpha) {
+        draw(minecraft, entries, x, y, alpha);
+    }
+
+    /** How wide the row of these casts is. */
+    static int width(Minecraft minecraft, List<SustainedCasts.Entry> shown) {
+        int width = 0;
+        for (SustainedCasts.Entry entry : shown) width += ICON + NUMBER_GAP
+            + Math.round(minecraft.fontRenderer.getStringWidth(upkeep(entry.upkeep)) * NUMBER_SCALE)
+            + ENTRY_GAP;
+        return Math.max(ICON, width - ENTRY_GAP);
+    }
+
+    /** A sample row for Dashboard's editor. */
+    static void drawSample(int[] bounds, int screenWidth, int screenHeight) {
+        draw(Minecraft.getMinecraft(), SAMPLE, bounds[0], bounds[1], 1);
+    }
+
+    private static void draw(Minecraft minecraft, List<SustainedCasts.Entry> shown, int x, int y, float alpha) {
         int at = x;
-        for (SustainedCasts.Entry entry : entries) {
+        for (SustainedCasts.Entry entry : shown) {
             int rgb = SpellColours.rgb(entry.spell);
             int rim = (Math.round(alpha * 255) << 24) | rgb;
             Gui.drawRect(at - 1, y - 1, at + ICON + 1, y + ICON + 1, rim);

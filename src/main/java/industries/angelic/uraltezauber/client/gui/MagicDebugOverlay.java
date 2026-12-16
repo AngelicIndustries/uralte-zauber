@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.GuiChat;
 import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
@@ -23,6 +24,8 @@ import industries.angelic.uraltezauber.config.MagicProgressionConfig;
  * The stats a player never sees, in the top right corner while the debug numbers are on, folded to a single heading.
  * With chat open, a click on the heading folds or unfolds them, and a click on a stat puts the command that sets it,
  * with its current value, in the chat. Reserve, stamina and composure show as numbers beside their bars instead.
+ * Drawn as Forge draws its right-hand lines, where those would be, but by itself, so Dashboard's editor can move it;
+ * blank lines in Forge's list keep its place there while it is not moved.
  */
 public final class MagicDebugOverlay {
 
@@ -50,8 +53,27 @@ public final class MagicDebugOverlay {
         Minecraft minecraft = Minecraft.getMinecraft();
         MagicStats stats = minecraft.thePlayer == null ? null : MagicStats.get(minecraft.thePlayer);
         if (stats == null || !stats.isWatching() || minecraft.gameSettings.showDebugInfo) return;
-        Writer writer = new Writer(event.right, event.resolution.getScaledWidth(), minecraft);
-        writer.add("§dUZ stats §7" + (folded ? "[+]" : "[-]"), "");
+        Writer writer = new Writer(minecraft);
+        write(writer, stats);
+        writer.draw(event);
+    }
+
+    /** Whether the stats show: while the player watches their numbers, the debug screen shut. */
+    static boolean shown() {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        MagicStats stats = minecraft.thePlayer == null ? null : MagicStats.get(minecraft.thePlayer);
+        return stats != null && stats.isWatching() && !minecraft.gameSettings.showDebugInfo;
+    }
+
+    /** The folded heading, for Dashboard's editor. */
+    static void drawSample(int[] bounds, int screenWidth, int screenHeight) {
+        Minecraft.getMinecraft().fontRenderer.drawStringWithShadow(HEADING + "[+]", bounds[0], bounds[1], 0xFFFFFF);
+    }
+
+    private static final String HEADING = "§dUZ stats §7";
+
+    private void write(Writer writer, MagicStats stats) {
+        writer.add(HEADING + (folded ? "[+]" : "[-]"), "");
         if (folded) return;
         writer.add(
             String.format(Locale.ROOT, "capacity %.1f", stats.getCapacity()),
@@ -183,7 +205,7 @@ public final class MagicDebugOverlay {
         for (Line line : lines) {
             if (event.mouseX < line.x || event.mouseX >= line.x + line.width
                 || event.mouseY < line.y
-                || event.mouseY >= line.y + LINE_HEIGHT) continue;
+                || event.mouseY >= line.y + line.height) continue;
             if (line.command.isEmpty()) folded = !folded;
             else Minecraft.getMinecraft()
                 .displayGuiScreen(new GuiChat(line.command));
@@ -191,16 +213,14 @@ public final class MagicDebugOverlay {
         }
     }
 
-    /** Adds lines to Forge's right-hand list, noting where those that take a click are drawn. */
+    /** Gathers the lines, then draws them, noting where those that take a click are drawn. */
     private final class Writer {
 
-        private final List<String> right;
-        private final int width;
         private final Minecraft minecraft;
+        private final List<String[]> rows = new ArrayList<>();
+        private final List<String[]> commands = new ArrayList<>();
 
-        private Writer(List<String> right, int width, Minecraft minecraft) {
-            this.right = right;
-            this.width = width;
+        private Writer(Minecraft minecraft) {
             this.minecraft = minecraft;
         }
 
@@ -211,26 +231,68 @@ public final class MagicDebugOverlay {
 
         /** A line in parts, each taking a click for its own command. */
         private void add(String[] parts, String[] commands) {
-            String text = String.join("", parts);
-            int x = width - minecraft.fontRenderer.getStringWidth(text) - MARGIN, y = TOP + right.size() * LINE_HEIGHT;
-            for (int i = 0; i < parts.length; i++) {
-                int partWidth = minecraft.fontRenderer.getStringWidth(parts[i]);
-                if (commands[i] != null) lines.add(new Line(x, y, partWidth, commands[i]));
-                x += partWidth;
+            rows.add(parts);
+            this.commands.add(commands);
+        }
+
+        /**
+         * Below the lines Forge has so far, right-aligned as Forge draws its own. Dashboard moves the heading alone, a
+         * box that keeps its size when the stats unfold, so unfolding never moves it; the stats hang from it
+         * towards the middle of the screen.
+         */
+        private void draw(RenderGameOverlayEvent.Text event) {
+            FontRenderer font = minecraft.fontRenderer;
+            int width = event.resolution.getScaledWidth(), height = event.resolution.getScaledHeight();
+            int top = TOP + event.right.size() * LINE_HEIGHT, right = width - MARGIN;
+            int headingWidth = font.getStringWidth(String.join("", rows.get(0))), left = right - headingWidth;
+            if (!HudSlots.MAGIC_STATS.begin(event.resolution, left, top, headingWidth, LINE_HEIGHT)) return;
+            float[] at = HudSlots.MAGIC_STATS.toScreen(left, top);
+            boolean unmoved = Math.round(at[0]) == left && Math.round(at[1]) == top && at[2] == 1;
+            // Moved to the left half, the stats line up on the heading's left; to the lower half, they stand above it
+            boolean leftAligned = at[0] + headingWidth * at[2] / 2 < width / 2F;
+            boolean upwards = at[1] + LINE_HEIGHT * at[2] / 2 > height / 2F;
+            try {
+                for (int row = 0; row < rows.size(); row++) {
+                    String[] parts = rows.get(row);
+                    String text = String.join("", parts);
+                    int x = leftAligned ? left : right - font.getStringWidth(text);
+                    int y = row == 0 ? top
+                        : upwards ? top - (rows.size() - row) * LINE_HEIGHT : top + row * LINE_HEIGHT;
+                    font.drawStringWithShadow(text, x, y, 0xFFFFFF);
+                    for (int i = 0; i < parts.length; i++) {
+                        int partWidth = font.getStringWidth(parts[i]);
+                        String command = commands.get(row)[i];
+                        if (command != null) {
+                            float[] part = HudSlots.MAGIC_STATS.toScreen(x, y);
+                            lines.add(
+                                new Line(
+                                    Math.round(part[0]),
+                                    Math.round(part[1]),
+                                    Math.round(partWidth * part[2]),
+                                    Math.round(LINE_HEIGHT * part[2]),
+                                    command));
+                        }
+                        x += partWidth;
+                    }
+                }
+            } finally {
+                HudSlots.MAGIC_STATS.end();
             }
-            right.add(text);
+            // Where it stands in Forge's list, lines others add come below it
+            if (unmoved) for (int row = 0; row < rows.size(); row++) event.right.add("");
         }
     }
 
     private static final class Line {
 
-        private final int x, y, width;
+        private final int x, y, width, height;
         private final String command;
 
-        private Line(int x, int y, int width, String command) {
+        private Line(int x, int y, int width, int height, String command) {
             this.x = x;
             this.y = y;
             this.width = width;
+            this.height = height;
             this.command = command;
         }
     }

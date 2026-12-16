@@ -139,13 +139,33 @@ public final class WandHud extends Gui {
         int selectedSlot = WandData.getSelectedSlot(stack, slotCount);
         updateSelectionAnimation(PlayerHandCompat.getSlot(player, hand), spells, selectedSlot);
 
-        int availableWidth = event.resolution.getScaledWidth() / 2 - HALF_HOTBAR_CLEARANCE;
-        if (availableWidth <= 0) {
+        int screenWidth = event.resolution.getScaledWidth(), screenHeight = event.resolution.getScaledHeight();
+        if (screenWidth / 2 - HALF_HOTBAR_CLEARANCE <= 0 || !HudSlots.WAND.begin(event.resolution)) {
             return;
         }
-        float scale = Math.min(1, (float) availableWidth / WIDTH);
-        int logicalHeight = (int) Math.ceil(event.resolution.getScaledHeight() / scale);
+        try {
+            renderScaled(
+                minecraft,
+                player,
+                stack,
+                wand,
+                spells,
+                selectedSlot,
+                screenWidth,
+                screenHeight,
+                event.partialTicks,
+                textLayer);
+        } finally {
+            HudSlots.WAND.end();
+        }
+    }
 
+    /** The HUD in the screen's lower left, shrunk to stay clear of the hotbar on a narrow screen. */
+    private void renderScaled(Minecraft minecraft, EntityPlayer player, ItemStack stack, WandItem wand,
+        List<ResourceLocation> spells, int selectedSlot, int screenWidth, int screenHeight, float partialTicks,
+        boolean textLayer) {
+        float scale = scale(screenWidth);
+        int logicalHeight = (int) Math.ceil(screenHeight / scale);
         GL11.glPushAttrib(
             GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_CURRENT_BIT);
         GL11.glPushMatrix();
@@ -166,12 +186,65 @@ public final class WandHud extends Gui {
                 selectedSlot,
                 0,
                 logicalHeight - HEIGHT,
-                event.partialTicks,
+                partialTicks,
                 textLayer);
         } finally {
             GL11.glPopMatrix();
             GL11.glPopAttrib();
         }
+    }
+
+    private static float scale(int screenWidth) {
+        return Math.max(0.01F, Math.min(1, (float) (screenWidth / 2 - HALF_HOTBAR_CLEARANCE) / WIDTH));
+    }
+
+    /** Where the HUD is drawn, as x, y, width and height. */
+    static int[] defaultBounds(int screenWidth, int screenHeight) {
+        float scale = scale(screenWidth);
+        int logicalHeight = (int) Math.ceil(screenHeight / scale);
+        return new int[] { 0, Math.round((logicalHeight - HEIGHT) * scale), Math.round(WIDTH * scale),
+            Math.round(HEIGHT * scale) };
+    }
+
+    /** A sample for Dashboard's editor: an apprentice's wand with three spells, the middle one selected. */
+    static void drawSample(int[] bounds, int screenWidth, int screenHeight) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        if (minecraft.thePlayer == null
+            || !(industries.angelic.uraltezauber.common.item.ModItems.APPRENTICE_WAND instanceof WandItem wand)) return;
+        ItemStack stack = new ItemStack(industries.angelic.uraltezauber.common.item.ModItems.APPRENTICE_WAND);
+        List<ResourceLocation> spells = java.util.Arrays.asList(
+            industries.angelic.uraltezauber.common.spell.SpellIds.LIGHT,
+            industries.angelic.uraltezauber.common.spell.SpellIds.FIREBALL,
+            industries.angelic.uraltezauber.common.spell.SpellIds.SHIELD);
+        for (boolean textLayer : new boolean[] { false, true }) INSTANCE.renderScaled(
+            minecraft,
+            minecraft.thePlayer,
+            stack,
+            wand,
+            spells,
+            1,
+            screenWidth,
+            screenHeight,
+            1,
+            textLayer);
+    }
+
+    /** Where the charge meter is drawn, over the crosshair. */
+    static int[] chargeMeterBounds(int screenWidth, int screenHeight) {
+        return new int[] { screenWidth / 2 - CHARGE_METER_WIDTH / 2, screenHeight / 2 - CHARGE_METER_HEIGHT / 2,
+            CHARGE_METER_WIDTH, CHARGE_METER_HEIGHT };
+    }
+
+    /** A sample charge meter for Dashboard's editor, half charged. */
+    static void drawChargeMeterSample(int[] bounds, int screenWidth, int screenHeight) {
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        GL11.glColor4f(1, 1, 1, 1);
+        Minecraft.getMinecraft()
+            .getTextureManager()
+            .bindTexture(CHARGE_METER);
+        drawMeter(bounds[0], bounds[1], CHARGE_METER_WIDTH / 4);
+        GL11.glDisable(GL11.GL_BLEND);
     }
 
     private void renderChargeMeter(RenderGameOverlayEvent.Post event) {
@@ -191,7 +264,8 @@ public final class WandHud extends Gui {
         int x = event.resolution.getScaledWidth() / 2 - CHARGE_METER_WIDTH / 2;
         int y = event.resolution.getScaledHeight() / 2 - CHARGE_METER_HEIGHT / 2;
         int renderedWidth = (int) (CHARGE_METER_WIDTH / 2F * progress);
-        if (renderedWidth <= 0) {
+        if (renderedWidth <= 0
+            || !HudSlots.CHARGE_METER.begin(event.resolution, x, y, CHARGE_METER_WIDTH, CHARGE_METER_HEIGHT)) {
             return;
         }
 
@@ -217,6 +291,7 @@ public final class WandHud extends Gui {
         } finally {
             GL11.glPopMatrix();
             GL11.glPopAttrib();
+            HudSlots.CHARGE_METER.end();
         }
     }
 

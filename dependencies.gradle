@@ -66,6 +66,9 @@ dependencies {
     devOnlyNonPublishable("com.github.GTNewHorizons:OpenBlocks:1.13.6-GTNH:dev") { transitive = false }
     devOnlyNonPublishable("com.github.GTNewHorizons:OpenModsLib:0.10.15:dev") { transitive = false }
     compileOnly("com.github.GTNewHorizons:AppleCore:3.4.0:dev") { transitive = false }
+    // Dashboard's HUD API: its editor moves, resizes and hides the magic HUD (compat/dashboard); 1.0.2 is its usual
+    // minimum.
+    compileOnly("com.github.GTNewHorizons:Dashboard:1.0.24:api") { transitive = false }
     runtimeOnlyNonPublishable(rfg.deobf("maven.modrinth:euphoria-patches:1.11.2-r5.10-forge1.7.10"))
 
     // Compile + runtime

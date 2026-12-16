@@ -219,7 +219,11 @@ public final class PossessionEffects {
         var body = Possession.body(mc.thePlayer);
         if (body == null) return;
         int w = event.resolution.getScaledWidth(), h = event.resolution.getScaledHeight();
-        industries.angelic.uraltezauber.client.gui.PossessionHealthHud.INSTANCE.render(body, w, h);
+        // The body's hearts stand in for the player's, where Dashboard's editor put those
+        if (industries.angelic.uraltezauber.client.gui.HudSlots.beginHealthRow(event.resolution)) {
+            industries.angelic.uraltezauber.client.gui.PossessionHealthHud.INSTANCE.render(body, w, h);
+            industries.angelic.uraltezauber.client.gui.HudSlots.endHealthRow();
+        }
         for (int i = 0; i < 16; i++) {
             int color = (16 - i) << 24 | 0x501070;
             int inset = i * 2;
