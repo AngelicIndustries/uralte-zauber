@@ -267,58 +267,59 @@ public final class MagicHud extends Gui {
         int brainX = centre - BRAIN_ICON / 2, brainY = height - 36 - BRAIN_BOTTOM;
         if (HudSlots.COMPOSURE.begin(event.resolution, brainX, brainY, BRAIN_ICON, BRAIN_ICON)) {
             drawBrain(minecraft, brainX, brainY, stats.getComposure(), stats.getMaxComposure());
-            if (stats.isWatching()) {
-                String composure = String
-                    .format(java.util.Locale.ROOT, "%.0f/%.0f", stats.getComposure(), stats.getMaxComposure());
-                // Above the brain, clear of the armour row and of the bars
-                int composureX = brainX + BRAIN_ICON - minecraft.fontRenderer.getStringWidth(composure);
-                number(
-                    minecraft,
-                    HudSlots.COMPOSURE,
-                    composureX,
-                    composureX,
-                    brainY - ROW_HEIGHT + BRAIN_TOP - 1,
-                    "composure",
-                    stats.getComposure(),
-                    stats.getMaxComposure());
-            }
             HudSlots.COMPOSURE.end();
         }
         int barsWidth = BAR_WIDTH + 1 + ICON_SIZE, barsHeight = 2 * ROW_HEIGHT + ROW_GAP;
-        if (barsAlpha > 0.01F && HudSlots.BARS.begin(event.resolution, x, reserveRow, barsWidth, barsHeight)) {
-            // What the cast needs, even past the reserve: then the whole bar flashes red, and the cast does not go off
-            double reserveAfter = preview == null ? stats.getReserve() : stats.getReserve() - preview.draw.need();
-            double staminaAfter = preview == null ? stats.getStamina() : stats.getStamina() - preview.stamina;
-            drawBars(
-                minecraft,
-                x,
-                reserveRow + rise,
-                staminaRow + rise,
-                new double[] { stats.getReserve(), reserveAfter, stats.getCapacity() },
-                new double[] { stats.getStamina(), staminaAfter, stats.getMaxStamina() },
-                pulse,
-                CastCue.fading(reserveFlashedAt),
-                barsAlpha);
+        boolean barsShown = barsAlpha > 0.01F;
+        if ((barsShown || stats.isWatching())
+            && HudSlots.BARS.begin(event.resolution, x, reserveRow, barsWidth, barsHeight)) {
+            if (barsShown) {
+                // What the cast needs, even past the reserve: then the whole bar flashes red, and no cast goes off
+                double reserveAfter = preview == null ? stats.getReserve() : stats.getReserve() - preview.draw.need();
+                double staminaAfter = preview == null ? stats.getStamina() : stats.getStamina() - preview.stamina;
+                drawBars(
+                    minecraft,
+                    x,
+                    reserveRow + rise,
+                    staminaRow + rise,
+                    new double[] { stats.getReserve(), reserveAfter, stats.getCapacity() },
+                    new double[] { stats.getStamina(), staminaAfter, stats.getMaxStamina() },
+                    pulse,
+                    CastCue.fading(reserveFlashedAt),
+                    barsAlpha);
+            }
             if (stats.isWatching()) {
                 int numbersX = x + BAR_WIDTH + ICON_SIZE + 3;
+                if (barsShown) {
+                    number(
+                        minecraft,
+                        HudSlots.BARS,
+                        x,
+                        numbersX,
+                        reserveRow + rise,
+                        "reserve",
+                        stats.getReserve(),
+                        stats.getCapacity());
+                    number(
+                        minecraft,
+                        HudSlots.BARS,
+                        x,
+                        numbersX,
+                        staminaRow + rise,
+                        "stamina",
+                        stats.getStamina(),
+                        stats.getMaxStamina());
+                }
+                // Below stamina's, right of the food row; shown while the bars are faded too, as the brain is
                 number(
                     minecraft,
                     HudSlots.BARS,
-                    x,
                     numbersX,
-                    reserveRow + rise,
-                    "reserve",
-                    stats.getReserve(),
-                    stats.getCapacity());
-                number(
-                    minecraft,
-                    HudSlots.BARS,
-                    x,
                     numbersX,
-                    staminaRow + rise,
-                    "stamina",
-                    stats.getStamina(),
-                    stats.getMaxStamina());
+                    staminaRow + rise + ROW_HEIGHT + ROW_GAP,
+                    "composure",
+                    stats.getComposure(),
+                    stats.getMaxComposure());
             }
             HudSlots.BARS.end();
         }
