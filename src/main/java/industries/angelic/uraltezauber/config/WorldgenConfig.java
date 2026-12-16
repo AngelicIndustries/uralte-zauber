@@ -14,6 +14,11 @@ public final class WorldgenConfig {
     @Config.RangeInt(min = 0, max = 1024)
     public static int wizardTowerSpacing = 16;
 
+    @Config.Comment("Percentage of villages that can roll a single neutral wizard tower in their building pool. Zero disables village towers.")
+    @Config.DefaultInt(35)
+    @Config.RangeInt(min = 0, max = 100)
+    public static int villageTowerChance = 35;
+
     @Config.Comment("Attempt a mana well in one out of this many Overworld chunks. Zero disables generation.")
     @Config.DefaultInt(96)
     @Config.RangeInt(min = 0, max = 1000000)

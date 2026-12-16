@@ -186,6 +186,7 @@ public class CommonProxy {
         GameRegistry.registerWorldGenerator(CrystalFlowerWorldGenerator.INSTANCE, 0);
         GameRegistry.registerWorldGenerator(new industries.angelic.uraltezauber.common.world.ManaWellGenerator(), 1);
         GameRegistry.registerWorldGenerator(new industries.angelic.uraltezauber.common.world.WizardTowerGenerator(), 2);
+        industries.angelic.uraltezauber.common.world.VillageWizardTower.register();
         BuiltInSpellBehaviors.register();
         CompatManager.preInit();
         SpellDataManager.prepare(event.getModConfigurationDirectory());

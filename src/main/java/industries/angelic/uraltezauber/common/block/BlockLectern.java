@@ -105,6 +105,13 @@ public final class BlockLectern extends BlockContainer {
     }
 
     @Override
+    public void onBlockHarvested(World world, int x, int y, int z, int metadata, EntityPlayer player) {
+        if (!world.isRemote && world.getTileEntity(x, y, z) instanceof TileEntityLectern lectern)
+            lectern.onBookRemoved(player);
+        super.onBlockHarvested(world, x, y, z, metadata, player);
+    }
+
+    @Override
     public void breakBlock(World world, int x, int y, int z, Block old, int metadata) {
         if (!world.isRemote && world.getTileEntity(x, y, z) instanceof TileEntityLectern lectern && lectern.hasBook()) {
             ItemStack book = lectern.getStack();

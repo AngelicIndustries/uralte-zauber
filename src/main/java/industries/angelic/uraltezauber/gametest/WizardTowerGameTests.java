@@ -1,22 +1,48 @@
 package industries.angelic.uraltezauber.gametest;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
+
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockDispenser;
+import net.minecraft.block.BlockSourceImpl;
+import net.minecraft.dispenser.IBehaviorDispenseItem;
 import net.minecraft.init.Blocks;
+import net.minecraft.inventory.ContainerMerchant;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntityChest;
+import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.village.MerchantRecipe;
+import net.minecraft.village.MerchantRecipeList;
+import net.minecraft.world.WorldSettings;
+import net.minecraft.world.gen.structure.MapGenStructureIO;
+import net.minecraft.world.gen.structure.StructureBoundingBox;
+import net.minecraft.world.gen.structure.StructureVillagePieces;
+import net.minecraft.world.gen.structure.StructureVillagePieces.PieceWeight;
 
 import cpw.mods.fml.common.registry.GameRegistry;
+import cpw.mods.fml.common.registry.VillagerRegistry;
 import industries.angelic.uraltezauber.api.spell.SpellTier;
 import industries.angelic.uraltezauber.api.wand.WandData;
+import industries.angelic.uraltezauber.api.wand.WandItem;
 import industries.angelic.uraltezauber.common.block.ModBlocks;
 import industries.angelic.uraltezauber.common.command.CommandMagic;
+import industries.angelic.uraltezauber.common.entity.EntityEvilWizard;
+import industries.angelic.uraltezauber.common.entity.EntityWizard;
 import industries.angelic.uraltezauber.common.item.ModItems;
 import industries.angelic.uraltezauber.common.spell.SpellBookPool;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
+import industries.angelic.uraltezauber.common.spell.SpellIds;
 import industries.angelic.uraltezauber.common.tile.TileEntityLectern;
+import industries.angelic.uraltezauber.common.tile.TileEntityMagicLight;
+import industries.angelic.uraltezauber.common.world.VillageWizardTower;
 import industries.angelic.uraltezauber.common.world.WizardTowerGenerator;
+import industries.angelic.uraltezauber.config.WorldgenConfig;
 
 public final class WizardTowerGameTests {
 
@@ -41,6 +67,7 @@ public final class WizardTowerGameTests {
         TestPlayer mage = t.player("Visitor", 0, -10)
             .lookAt(t.x(0), t.y(0), t.z(0));
         new CommandMagic().processCommand(mage.entity(), new String[] { "tower", "chest_1" });
+        resident(t);
         t.check(
             t.world()
                 .getBlock(x - 1, y - 1, z + 1) == Blocks.cobblestone,
@@ -107,6 +134,7 @@ public final class WizardTowerGameTests {
                     .getBlockMetadata(x + 1, y + 1 + h, z) == 3;
         }
         t.check(found, "lectern faces into the room");
+        resident(t);
         t.sequence()
             .succeed();
     }
@@ -118,6 +146,7 @@ public final class WizardTowerGameTests {
         openSky(t, x, y, z);
         t.cleanup(() -> t.fill(-6, 10, -6, 6, WizardTowerGenerator.HEIGHT - 1, 6, Blocks.air));
         int[] dx = { 0, 1, 0, -1 }, dz = { -1, 0, 1, 0 };
+        Block lantern = GameRegistry.findBlock("etfuturum", "lantern");
         Block sprouts = GameRegistry.findBlock("biomic", "ru_tinted_plants");
         if (sprouts == null) sprouts = Blocks.tallgrass;
         t.fill(-4, -1, -4, 4, -1, 4, Blocks.grass);
@@ -134,10 +163,47 @@ public final class WizardTowerGameTests {
                 t.world()
                     .getBlock(x + 2 * a, y + 1, z + 2 * b) == Blocks.wooden_door,
                 "rotated door " + name);
+            for (int side : new int[] { -1, 1 }) {
+                int bx = x + 3 * a - side * b, bz = z + 3 * b + side * a;
+                if (lantern != null && lantern != Blocks.air) {
+                    t.check(
+                        t.world()
+                            .getBlock(bx, y + 3, bz) == Blocks.fence,
+                        "oak fence " + name);
+                    t.check(
+                        t.world()
+                            .getBlock(bx, y + 2, bz) == lantern
+                            && t.world()
+                                .getBlockMetadata(bx, y + 2, bz) == 1
+                            && lantern.canBlockStay(t.world(), bx, y + 2, bz),
+                        "hanging lantern " + name);
+                } else t.check(
+                    t.world()
+                        .getTileEntity(bx, y + 2, bz) instanceof TileEntityMagicLight light && light.isPermanent(),
+                    "entrance light without EFR " + name);
+            }
+            int lights = 0;
+            for (int u = -3; u <= 3; u++) for (int v = -3; v <= 3; v++) for (int h = 3; h <= 17; h++) {
+                if (t.world()
+                    .getTileEntity(x + u, y + h, z + v) instanceof TileEntityMagicLight light) {
+                    t.check(light.isPermanent(), "lasting light " + name);
+                    lights++;
+                }
+            }
+            t.check(lights == (name.endsWith("3") ? 6 : name.endsWith("2") ? 10 : 8), "interior light count " + name);
+            EntityWizard wizard = resident(t);
+            t.check((wizard instanceof EntityEvilWizard) == name.endsWith("3"), "resident type " + name);
+            t.check(
+                wizard.hasCustomNameTag() && wizard.affinity()
+                    .playable()
+                    && wizard.getHeldItem()
+                        .getItem() instanceof WandItem,
+                "human specialist");
             t.check(
                 t.world()
-                    .getBlock(x + 3 * a - b, y + 2, z + 3 * b + a) == Blocks.torch,
-                "attached torch " + name);
+                    .getCollidingBoundingBoxes(wizard, wizard.boundingBox)
+                    .isEmpty(),
+                "clear standing space " + name);
             int chests = 0, desks = 0;
             for (int u = -3; u <= 3; u++) for (int v = -3; v <= 3; v++) for (int h = 8; h <= 18; h++) {
                 if (t.world()
@@ -153,11 +219,295 @@ public final class WizardTowerGameTests {
                 if (t.world()
                     .getTileEntity(x + u, y + h, z + v) instanceof TileEntityLectern lectern) {
                     desks++;
+                    t.checkNear(lectern.yCoord, wizard.posY, "resident on study floor");
                     t.check(lectern.hasBook(), "book present " + name);
                     lectern.setStack(null);
                 }
             }
             t.check(chests == (name.startsWith("chest") ? 1 : 0) && desks == 1, "furniture " + name);
+            wizard.setDead();
+            t.fill(-6, 0, -6, 6, WizardTowerGenerator.HEIGHT - 1, 6, Blocks.air);
+        }
+        t.sequence()
+            .succeed();
+    }
+
+    private static EntityWizard resident(TestContext t) {
+        AxisAlignedBB study = AxisAlignedBB.getBoundingBox(t.x(-3), t.y(7), t.z(-3), t.x(3), t.y(20), t.z(3));
+        EntityWizard found = null;
+        for (Object candidate : t.world()
+            .getEntitiesWithinAABB(EntityWizard.class, study)) {
+            EntityWizard wizard = (EntityWizard) candidate;
+            if (wizard.isDead) continue;
+            t.check(found == null, "only one mage per tower");
+            found = t.track(wizard);
+        }
+        t.check(found != null, "resident in study");
+        return found;
+    }
+
+    @GameTest(description = "The resident trades, permits binding and retaliates only for the original book")
+    public static void guest(TestContext t) {
+        TestPlayer visitor = t.player("Guest", 0, 2);
+        EntityWizard mage = t.spawn(EntityWizard::new, 2, 0);
+        mage.equip(new Random(24));
+        mage.setHomeArea((int) t.x(0), (int) t.y(0), (int) t.z(0), 8);
+        t.check(
+            mage.interact(visitor.entity()) && visitor.entity().openContainer instanceof ContainerMerchant,
+            "trading");
+        MerchantRecipeList offers = mage.getRecipes(visitor.entity());
+        t.check(offers.size() == 4, "three books and a buyback");
+        MerchantRecipe sell = (MerchantRecipe) offers.get(1);
+        ItemStack first = sell.getItemToSell();
+        t.check(
+            sell.getItemToBuy()
+                .getItem() == ModItems.MAGIC_CRYSTAL && first.getItem() == ModItems.SPELL_BOOK,
+            "crystals for a book");
+        t.check(offers.canRecipeBeUsed(first, null, 0) == offers.get(0), "accepts spare spellbooks");
+        ContainerMerchant counter = (ContainerMerchant) visitor.entity().openContainer;
+        counter.setCurrentRecipeIndex(1);
+        counter.getMerchantInventory()
+            .setInventorySlotContents(
+                0,
+                sell.getItemToBuy()
+                    .copy());
+        t.check(
+            ItemStack.areItemStacksEqual(
+                first,
+                counter.getSlot(2)
+                    .getStack()),
+            "the selected book is offered");
+        counter.slotClick(2, 0, 0, visitor.entity());
+        t.check(
+            ItemStack.areItemStacksEqual(first, visitor.entity().inventory.getItemStack()) && counter.getSlot(0)
+                .getStack() == null,
+            "book exchanged for the agreed price");
+        visitor.entity().inventory.setItemStack(null);
+        visitor.entity()
+            .closeScreen();
+        NBTTagCompound tag = new NBTTagCompound();
+        mage.writeToNBT(tag);
+        EntityWizard loaded = new EntityWizard(t.world());
+        loaded.readFromNBT(tag);
+        t.check(
+            loaded.skin()
+                .equals(mage.skin())
+                && loaded.getCustomNameTag()
+                    .equals(mage.getCustomNameTag())
+                && loaded.affinity() == mage.affinity()
+                && loaded.hasHome(),
+            "same named specialist after reload");
+        t.check(
+            loaded.getRecipes(visitor.entity())
+                .getRecipiesAsTags()
+                .equals(offers.getRecipiesAsTags()),
+            "stock and uses persisted");
+        t.setBlock(0, 0, 0, ModBlocks.LECTERN);
+        TileEntityLectern desk = (TileEntityLectern) t.world()
+            .getTileEntity(MathHelper.floor_double(t.x(0)), (int) t.y(0), MathHelper.floor_double(t.z(0)));
+        desk.setStack(ModItems.SPELL_BOOK.createStack(SpellIds.HEAL));
+        desk.claimBook(mage);
+        NBTTagCompound saved = new NBTTagCompound();
+        desk.writeToNBT(saved);
+        desk.setStack(null);
+        desk.readFromNBT(saved);
+        ItemStack wand = new ItemStack(ModItems.NOVICE_WAND);
+        visitor.hold(0, wand)
+            .lookAt(t.x(0), t.y(.8), t.z(0));
+        desk.beginBinding(visitor.entity(), wand);
+        t.sequence()
+            .waitTicks(TileEntityLectern.BIND_TICKS + 2)
+            .then(() -> {
+                t.check(
+                    SpellIds.HEAL
+                        .equals(WandData.getSelectedSpell(wand, ((WandItem) wand.getItem()).getSpellSlotCount(wand))),
+                    "spell bound");
+                t.check(mage.getAttackTarget() == null && desk.hasBook(), "binding is welcome");
+                desk.takeBook(visitor.entity());
+                t.check(
+                    mage.getAttackTarget() == visitor.entity() && !mage.interact(visitor.entity()),
+                    "theft ends hospitality");
+                TestPlayer other = t.player("Other", -2, 0);
+                desk.setStack(ModItems.SPELL_BOOK.createStack(SpellIds.LIGHT));
+                desk.takeBook(other.entity());
+                t.check(mage.getAttackTarget() == visitor.entity(), "a guest's book is their own");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "A neutral wizard heals, defends the study and leaves a guest alone")
+    public static void defend(TestContext t) {
+        TestPlayer visitor = t.player("Visitor", -2, 0);
+        EntityWizard mage = t.spawn(EntityWizard::new, 0, 0);
+        mage.equip(new Random(92));
+        int full = mage.reserve();
+        mage.setHealth(15);
+        t.sequence()
+            .waitUntil("self heal", () -> mage.getHealth() > 15, 40)
+            .then(() -> {
+                t.check(mage.reserve() < full && mage.getAttackTarget() == null, "heal spent mana, visitor safe");
+                t.spawn(EntityEvilWizard::new, 0, 5);
+            })
+            .waitUntil("guarding the study", () -> mage.getAttackTarget() instanceof EntityEvilWizard, 160)
+            .then(() -> t.check(visitor.health() == 20, "visitor unhurt"))
+            .succeed();
+    }
+
+    @GameTest(
+        description = "A hostile resident targets a visitor, casts with mana and keeps its reserve through saving")
+    public static void duel(TestContext t) {
+        TestPlayer visitor = t.player("Rival", 0, 4);
+        EntityEvilWizard mage = t.spawn(EntityEvilWizard::new, 0, 0);
+        mage.equip(new Random(31));
+        int full = mage.reserve();
+        t.check(!mage.interact(visitor.entity()), "hostile wizard refused trade");
+        t.sequence()
+            .waitUntil("cast at visitor", () -> mage.reserve() < full, 120)
+            .then(() -> {
+                t.check(mage.getAttackTarget() == visitor.entity(), "acquired visitor");
+                t.check(mage.reserve() < full, "fired a spell and spent mana");
+                NBTTagCompound saved = new NBTTagCompound();
+                mage.writeToNBT(saved);
+                EntityWizard loaded = new EntityEvilWizard(t.world());
+                loaded.readFromNBT(saved);
+                t.check(loaded.reserve() == mage.reserve(), "reserve saved");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Wizard eggs equip the right mage, honour a name, and work in creative and dispensers")
+    public static void eggs(TestContext t) {
+        TestPlayer player = t.player("Breeder", 0, 3);
+        int x = MathHelper.floor_double(t.x(0)), y = (int) t.y(0), z = MathHelper.floor_double(t.z(0));
+        ItemStack friendly = new ItemStack(ModItems.WIZARD_SPAWN_EGG, 2);
+        friendly.setStackDisplayName("Lotte");
+        player.hold(0, friendly);
+        t.setBlock(-2, 1, 0, Blocks.stone);
+        t.check(
+            !friendly.getItem()
+                .onItemUse(friendly, player.entity(), t.world(), x - 2, y - 1, z, 1, .5F, 1, .5F)
+                && friendly.stackSize == 2,
+            "won't spawn in a wall");
+        t.setBlock(-2, 1, 0, Blocks.air);
+        t.check(
+            friendly.getItem()
+                .onItemUse(friendly, player.entity(), t.world(), x - 2, y - 1, z, 1, .5F, 1, .5F)
+                && friendly.stackSize == 1,
+            "survival spent one egg");
+        ItemStack hostile = new ItemStack(ModItems.EVIL_WIZARD_SPAWN_EGG);
+        player.gameMode(WorldSettings.GameType.CREATIVE)
+            .hold(0, hostile);
+        t.check(
+            hostile.getItem()
+                .onItemUse(hostile, player.entity(), t.world(), x + 2, y - 1, z, 1, .5F, 1, .5F)
+                && hostile.stackSize == 1,
+            "creative kept egg");
+        t.world()
+            .setBlock(x, y, z - 3, Blocks.dispenser, 3, 2);
+        IBehaviorDispenseItem behavior = (IBehaviorDispenseItem) BlockDispenser.dispenseBehaviorRegistry
+            .getObject(friendly.getItem());
+        behavior.dispense(new BlockSourceImpl(t.world(), x, y, z - 3), friendly);
+        t.check(friendly.stackSize == 0, "dispenser consumed an egg");
+        int friends = 0, foes = 0;
+        for (Object obj : t.world()
+            .getEntitiesWithinAABB(
+                EntityWizard.class,
+                AxisAlignedBB.getBoundingBox(x - 3, y, z - 3, x + 4, y + 3, z + 2))) {
+            EntityWizard mage = t.track((EntityWizard) obj);
+            t.check(
+                mage.hasCustomNameTag() && mage.getHeldItem()
+                    .getItem() instanceof WandItem
+                    && mage.affinity()
+                        .playable(),
+                "equipped and named");
+            if (mage instanceof EntityEvilWizard) {
+                foes++;
+                t.check(
+                    mage.getPickedResult(null)
+                        .getItem() == ModItems.EVIL_WIZARD_SPAWN_EGG,
+                    "picked evil egg");
+            } else {
+                friends++;
+                t.check(
+                    "Lotte".equals(mage.getCustomNameTag()) && mage.getPickedResult(null)
+                        .getItem() == ModItems.WIZARD_SPAWN_EGG,
+                    "named and picked wizard");
+            }
+        }
+        t.check(friends == 2 && foes == 1, "correct egg types");
+        t.sequence()
+            .succeed();
+    }
+
+    private static PieceWeight towerWeight(Random random) {
+        ArrayList<PieceWeight> pool = new ArrayList<>();
+        VillagerRegistry.addExtraVillageComponents(pool, random, 0);
+        for (PieceWeight weight : pool) if (weight.villagePieceClass == VillageWizardTower.class) return weight;
+        throw new AssertionError("No wizard tower handler");
+    }
+
+    @GameTest(
+        description = "Village tower rolls once per village and reserves one road-facing plot, even over a save boundary")
+    public static void village(TestContext t) {
+        int x = MathHelper.floor_double(t.x(0)), y = (int) t.y(0), z = MathHelper.floor_double(t.z(0));
+        openSky(t, x, y, z);
+        int chance = WorldgenConfig.villageTowerChance;
+        t.cleanup(() -> WorldgenConfig.villageTowerChance = chance);
+        t.cleanup(() -> t.fill(-6, 10, -6, 6, WizardTowerGenerator.HEIGHT - 1, 6, Blocks.air));
+        Random random = new Random(192);
+        WorldgenConfig.villageTowerChance = 0;
+        t.check(towerWeight(random).villagePiecesLimit == 0, "disabled");
+        WorldgenConfig.villageTowerChance = 35;
+        int eligible = 0;
+        for (int i = 0; i < 100; i++) eligible += towerWeight(random).villagePiecesLimit;
+        t.check(eligible > 0 && eligible < 100, "some villages only");
+        WorldgenConfig.villageTowerChance = 100;
+        PieceWeight weight = towerWeight(random);
+        t.check(weight.villagePiecesLimit == 1, "one per village");
+        StructureVillagePieces.Start start = new StructureVillagePieces.Start();
+        int[] dx = { 0, 1, 0, -1 }, dz = { -1, 0, 1, 0 };
+        for (int facing = 0; facing < 4; facing++) {
+            int a = dx[facing], b = dz[facing];
+            int startX = x + (a == 1 ? 4 : -4), startZ = z + (b == 1 ? 4 : -4);
+            VillageWizardTower tower = (VillageWizardTower) VillagerRegistry
+                .getVillageComponent(weight, start, Collections.emptyList(), random, startX, 64, startZ, facing, 1);
+            t.check(
+                tower != null && VillagerRegistry.getVillageComponent(
+                    weight,
+                    start,
+                    Collections.singletonList(tower),
+                    random,
+                    startX,
+                    64,
+                    startZ,
+                    facing,
+                    1) == null,
+                "occupied plot refused");
+            List<StructureBoundingBox> clips = new ArrayList<>();
+            for (int u : new int[] { -16, 0 }) for (int v : new int[] { -16, 0 })
+                clips.add(new StructureBoundingBox(x + u, 0, z + v, x + u + 15, 255, z + v + 15));
+            Collections.shuffle(clips, random);
+            for (StructureBoundingBox clip : clips) {
+                t.check(tower.addComponentParts(t.world(), random, clip), "built slice");
+                tower = (VillageWizardTower) MapGenStructureIO.func_143032_b(tower.func_143010_b(), t.world());
+            }
+            t.check(
+                t.world()
+                    .getBlock(x + 4 * a, y - 1, z + 4 * b) == Blocks.gravel
+                    && t.world()
+                        .getBlock(x + 3 * a, y, z + 3 * b) == Blocks.stone_brick_stairs
+                    && t.world()
+                        .getBlock(x + 2 * a, y + 1, z + 2 * b) == Blocks.wooden_door,
+                "entrance meets road " + facing);
+            EntityWizard mage = resident(t);
+            t.check(!(mage instanceof EntityEvilWizard), "neutral resident");
+            TileEntityLectern desk = (TileEntityLectern) t.world()
+                .getTileEntity(x + a, (int) mage.posY, z + b);
+            t.check(desk != null && desk.hasBook(), "stocked study");
+            desk.setStack(null);
+            for (StructureBoundingBox clip : clips) tower.addComponentParts(t.world(), random, clip);
+            t.check(!desk.hasBook() && resident(t) == mage, "no refill or duplicate resident");
+            mage.setDead();
             t.fill(-6, 0, -6, 6, WizardTowerGenerator.HEIGHT - 1, 6, Blocks.air);
         }
         t.sequence()

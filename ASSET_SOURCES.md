@@ -678,4 +678,17 @@ at revision `c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c`. The upstream directory i
 
 The pinned checkout's `gradle.properties` declares MIT. See the notice in
 `assets/uraltezauber/structures/CREDITS.txt`. The 1.7 reader translates block states,
-uses UZ lecterns in place of workbenches, supplies its own loot and skips saved entities.
+uses UZ lecterns in place of workbenches and supplies its own loot. The village
+generator draws from the two plain layouts numbered 0 and 2.
+
+## Tower residents
+
+The eleven wizard skins and six evil wizard skins in `textures/entity/wizard/`
+and `textures/entity/evil_wizard/` come unchanged from the same pinned Redux
+checkout as the towers, under `common/src/main/resources/assets/ebwizardry/textures/entity/`.
+The 1.7 renderer adds UZ armour and wands. The residents use the vanilla villager
+sounds referenced by Redux. The tower reader takes only the resident type from
+the template and places a new UZ mage beside the study lectern.
+
+Both wizard spawn eggs use Minecraft's two vanilla spawn egg texture layers at
+runtime, with the colours of the corresponding spawn eggs in Redux's `EBItems.java`.

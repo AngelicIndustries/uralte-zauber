@@ -2,6 +2,7 @@ package industries.angelic.uraltezauber.common.tile;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.UUID;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
@@ -22,6 +23,7 @@ import industries.angelic.uraltezauber.api.wand.WandItem;
 import industries.angelic.uraltezauber.api.workbench.WandSpellBinding;
 import industries.angelic.uraltezauber.common.block.BlockLectern;
 import industries.angelic.uraltezauber.common.casting.ItemsInUse;
+import industries.angelic.uraltezauber.common.entity.EntityWizard;
 import industries.angelic.uraltezauber.common.item.ItemArcaneJournal;
 import industries.angelic.uraltezauber.common.item.ModItems;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
@@ -30,7 +32,8 @@ public final class TileEntityLectern extends TileEntityRitualItem {
 
     public static final int BIND_TICKS = 30;
     private int page;
-    // Only the book and the page persist. A binding belongs to one uninterrupted use of one wand.
+    private UUID bookOwner;
+    // A binding belongs to one uninterrupted use of one wand.
     private EntityPlayer reader;
     private ItemStack wand;
     private int slot;
@@ -67,11 +70,33 @@ public final class TileEntityLectern extends TileEntityRitualItem {
         if (book != null && !accepts(book)) return;
         cancelBinding();
         page = 0;
+        bookOwner = null;
         super.setStack(book);
+    }
+
+    public void claimBook(EntityWizard owner) {
+        if (!hasBook()) return;
+        bookOwner = owner.getUniqueID();
+        markDirty();
+    }
+
+    /** Only the original study book belongs to the resident. Binding never removes it. */
+    public void onBookRemoved(EntityPlayer player) {
+        if (worldObj.isRemote || bookOwner == null) return;
+        AxisAlignedBB area = AxisAlignedBB.getBoundingBox(xCoord, yCoord, zCoord, xCoord + 1, yCoord + 1, zCoord + 1)
+            .expand(16, 16, 16);
+        for (Object entity : worldObj.getEntitiesWithinAABB(EntityWizard.class, area)) {
+            EntityWizard wizard = (EntityWizard) entity;
+            if (bookOwner.equals(wizard.getUniqueID())) {
+                wizard.bookTaken(player);
+                return;
+            }
+        }
     }
 
     public void takeBook(EntityPlayer player) {
         if (!hasBook() || worldObj.isRemote) return;
+        onBookRemoved(player);
         ItemStack book = stack;
         setStack(null);
         if (!player.inventory.addItemStackToInventory(book)) player.dropPlayerItemWithRandomChoice(book, false);
@@ -251,12 +276,18 @@ public final class TileEntityLectern extends TileEntityRitualItem {
     @Override
     public void writeToNBT(NBTTagCompound tag) {
         super.writeToNBT(tag);
+        if (bookOwner != null) {
+            tag.setLong("BookOwnerMost", bookOwner.getMostSignificantBits());
+            tag.setLong("BookOwnerLeast", bookOwner.getLeastSignificantBits());
+        }
         tag.setInteger("Page", page);
     }
 
     @Override
     public void readFromNBT(NBTTagCompound tag) {
         super.readFromNBT(tag);
+        bookOwner = tag.hasKey("BookOwnerMost") ? new UUID(tag.getLong("BookOwnerMost"), tag.getLong("BookOwnerLeast"))
+            : null;
         page = Math.max(0, Math.min(tag.getInteger("Page"), pages() - 1));
     }
 

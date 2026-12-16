@@ -11,12 +11,17 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntityChest;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.IChunkProvider;
+import net.minecraft.world.gen.structure.StructureBoundingBox;
 
 import cpw.mods.fml.common.IWorldGenerator;
 import industries.angelic.uraltezauber.api.spell.SpellTier;
 import industries.angelic.uraltezauber.common.block.ModBlocks;
+import industries.angelic.uraltezauber.common.entity.EntityEvilWizard;
+import industries.angelic.uraltezauber.common.entity.EntityWizard;
 import industries.angelic.uraltezauber.common.item.ModItems;
+import industries.angelic.uraltezauber.common.tile.TileEntityExpiringSpellBlock;
 import industries.angelic.uraltezauber.common.tile.TileEntityLectern;
+import industries.angelic.uraltezauber.common.tile.TileEntityMagicLight;
 import industries.angelic.uraltezauber.config.WorldgenConfig;
 
 /** One candidate per region, inset from the edges so neighbouring towers never share a border. */
@@ -42,6 +47,7 @@ public final class WizardTowerGenerator implements IWorldGenerator {
     }
 
     public static boolean placeNaturally(World world, int x, int z, int facing) {
+        if (VillageWizardTower.overlaps(world, x, z)) return false;
         int surface = world.getTopSolidOrLiquidBlock(x, z);
         int y = surface;
         for (int i = -2; i <= 2; i++) for (int k = -2; k <= 2; k++) {
@@ -56,6 +62,11 @@ public final class WizardTowerGenerator implements IWorldGenerator {
     /** The command uses the same plan, including its clearance check, on constructed floors too. */
     public static boolean placeFromCommand(World world, int x, int y, int z, int facing, int variant) {
         return new Tower(world, x, y, z, facing).build(false, variant);
+    }
+
+    /** Village plots have their own foundation and are populated one chunk at a time. */
+    static void placeVillage(World world, int x, int y, int z, int facing, int variant, StructureBoundingBox clip) {
+        new Tower(world, x, y, z, facing).construct(WizardTowerTemplate.get(variant), clip);
     }
 
     private static final class Tower {
@@ -126,27 +137,39 @@ public final class WizardTowerGenerator implements IWorldGenerator {
                     y + piece.y(),
                     z + u * SIN[rotation] + v * COS[rotation])) return false;
             }
-            ItemStack book = SpellBookLoot.draw(rng, SpellTier.NOVICE, SpellTier.NOVICE);
-            if (book == null) book = SpellBookLoot.draw(rng, SpellTier.APPRENTICE, SpellTier.MASTER);
             for (int u = -2; u <= 2; u++) for (int v = -2; v <= 2; v++) {
                 for (int h = footing[u + 2][v + 2] + 1; h < 0; h++)
                     world.setBlock(x + u, y + h, z + v, Blocks.cobblestone, 0, 2);
             }
             if (!world.isAirBlock(x + 4 * dx, y, z + 4 * dz)) world.setBlockToAir(x + 4 * dx, y, z + 4 * dz);
             for (int h = step + 1; h < 0; h++) world.setBlock(x + 3 * dx, y + h, z + 3 * dz, Blocks.cobblestone, 0, 2);
-            world.setBlock(x + 3 * dx, y, z + 3 * dz, Blocks.stone_brick_stairs, STAIRS[facing], 2);
             if (path == -2) world.setBlock(x + 4 * dx, y - 1, z + 4 * dz, Blocks.stone_brick_stairs, STAIRS[facing], 2);
-            // The template orders supports before torches and doors, as required by vanilla placement.
+            construct(plan, null);
+            return true;
+        }
+
+        private void construct(WizardTowerTemplate plan, StructureBoundingBox clip) {
+            int rotation = (facing - plan.front) & 3;
+            int stepX = x + 3 * SIN[facing], stepZ = z - 3 * COS[facing];
+            if (clip == null || clip.isVecInside(stepX, y, stepZ))
+                world.setBlock(stepX, y, stepZ, Blocks.stone_brick_stairs, STAIRS[facing], 2);
+            ItemStack book = SpellBookLoot.draw(rng, SpellTier.NOVICE, SpellTier.NOVICE);
+            if (book == null) book = SpellBookLoot.draw(rng, SpellTier.APPRENTICE, SpellTier.MASTER);
+            TileEntityLectern desk = null;
             for (WizardTowerTemplate.Piece piece : plan.pieces) {
                 int u = piece.x() - plan.centreX, v = piece.z() - plan.centreZ;
                 int bx = x + u * COS[rotation] - v * SIN[rotation], by = y + piece.y(),
                     bz = z + u * SIN[rotation] + v * COS[rotation];
+                if (clip != null && !clip.isVecInside(bx, by, bz)) continue;
                 Block block = piece.block();
                 int meta = block == ModBlocks.LECTERN ? (facing + 2) & 3 : piece.rotated(rotation);
                 world.setBlock(bx, by, bz, block, meta, 2);
+                if (block == ModBlocks.MAGIC_LIGHT
+                    && world.getTileEntity(bx, by, bz) instanceof TileEntityMagicLight light)
+                    light.initialize(TileEntityExpiringSpellBlock.PERMANENT);
                 if (block == ModBlocks.LECTERN) {
-                    TileEntityLectern lectern = (TileEntityLectern) world.getTileEntity(bx, by, bz);
-                    lectern.setStack(book);
+                    desk = (TileEntityLectern) world.getTileEntity(bx, by, bz);
+                    desk.setStack(book);
                 } else if (block == Blocks.chest) {
                     world.setBlockMetadataWithNotify(bx, by, bz, meta, 2);
                     TileEntityChest chest = (TileEntityChest) world.getTileEntity(bx, by, bz);
@@ -155,7 +178,26 @@ public final class WizardTowerGenerator implements IWorldGenerator {
                     chest.setInventorySlotContents(20 + rng.nextInt(4), new ItemStack(Items.feather));
                 }
             }
-            return true;
+            if (desk != null) settle(desk, plan.hostile, clip);
+        }
+
+        private void settle(TileEntityLectern desk, boolean hostile, StructureBoundingBox clip) {
+            // Stand beside the desk, clear of the spiral stairwell and the visitor's path.
+            int floor = desk.yCoord;
+            for (int side : new int[] { 1, -1 }) {
+                int bx = desk.xCoord + side * COS[facing], bz = desk.zCoord + side * SIN[facing];
+                // Both sides are clear in village layouts. Use the side in the lectern's population box.
+                if (clip != null && !clip.isVecInside(bx, floor, bz)) continue;
+                if (!World.doesBlockHaveSolidTopSurface(world, bx, floor - 1, bz) || !world.isAirBlock(bx, floor, bz)
+                    || !world.isAirBlock(bx, floor + 1, bz)) continue;
+                EntityWizard mage = hostile ? new EntityEvilWizard(world) : new EntityWizard(world);
+                mage.equip(rng);
+                mage.setHomeArea(x, floor, z, 8);
+                mage.setLocationAndAngles(bx + .5, floor, bz + .5, 90 * facing, 0);
+                mage.rotationYawHead = mage.renderYawOffset = mage.rotationYaw;
+                if (world.spawnEntityInWorld(mage) && !hostile) desk.claimBook(mage);
+                return;
+            }
         }
     }
 }

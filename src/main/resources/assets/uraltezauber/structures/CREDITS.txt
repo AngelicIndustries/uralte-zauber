@@ -1,4 +1,4 @@
-Wizard tower structures from Electroblob's Wizardry Redux
+Wizard tower structures and wizard skins from Electroblob's Wizardry Redux
 https://github.com/Binaris00/ElectroblobsWizardryRedux/tree/c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c/common/src/main/resources/data/ebwizardry/structures
 Original Wizardry by Electroblob. Redux by Binaris and contributors.
 

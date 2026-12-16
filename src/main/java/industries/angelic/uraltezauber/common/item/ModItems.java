@@ -48,6 +48,8 @@ public final class ModItems {
     public static final ItemSpellScroll SPELL_SCROLL = new ItemSpellScroll();
     public static final Item BLANK_SCROLL = new ItemBlankScroll();
     public static final Item IDENTIFICATION_SCROLL = new ItemIdentificationScroll();
+    public static final ItemWizardEgg WIZARD_SPAWN_EGG = new ItemWizardEgg(false);
+    public static final ItemWizardEgg EVIL_WIZARD_SPAWN_EGG = new ItemWizardEgg(true);
     public static final Item CRYSTAL_SHARD = new ItemCrystalShard();
     public static final ItemMagicCrystal MAGIC_CRYSTAL = new ItemMagicCrystal();
     public static final Item GRAND_CRYSTAL = new ItemGrandCrystal();
@@ -493,6 +495,10 @@ public final class ModItems {
         GameRegistry.registerItem(SPELL_SCROLL, "spell_scroll");
         GameRegistry.registerItem(BLANK_SCROLL, "blank_scroll");
         GameRegistry.registerItem(IDENTIFICATION_SCROLL, "identification_scroll");
+        GameRegistry.registerItem(WIZARD_SPAWN_EGG, "wizard_spawn_egg");
+        GameRegistry.registerItem(EVIL_WIZARD_SPAWN_EGG, "evil_wizard_spawn_egg");
+        WIZARD_SPAWN_EGG.registerDispenser();
+        EVIL_WIZARD_SPAWN_EGG.registerDispenser();
         GameRegistry.registerItem(CRYSTAL_SHARD, "crystal_shard");
         GameRegistry.registerItem(MAGIC_CRYSTAL, "magic_crystal");
         GameRegistry.registerItem(GRAND_CRYSTAL, "grand_crystal");

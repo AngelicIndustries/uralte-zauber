@@ -489,6 +489,9 @@ public class ClientProxy extends CommonProxy {
         MinecraftForge.EVENT_BUS.register(LightningPulseEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FrostScreenOverlay.INSTANCE);
         RenderingRegistry.registerEntityRenderingHandler(
+            industries.angelic.uraltezauber.common.entity.EntityWizard.class,
+            new industries.angelic.uraltezauber.client.render.RenderWizard());
+        RenderingRegistry.registerEntityRenderingHandler(
             industries.angelic.uraltezauber.common.entity.EntityJournalCrow.class,
             new industries.angelic.uraltezauber.client.render.RenderJournalCrow());
         RenderingRegistry.registerEntityRenderingHandler(EntityMagicMissile.class, new RenderMagicMissile());

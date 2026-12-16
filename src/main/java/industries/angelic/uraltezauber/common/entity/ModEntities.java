@@ -55,6 +55,8 @@ public final class ModEntities {
     private static final int FORCE_ORB_ID = 45;
 
     public static void register() {
+        EntityRegistry.registerModEntity(EntityWizard.class, "wizard", 82, UralteZauber.MODID, 80, 3, true);
+        EntityRegistry.registerModEntity(EntityEvilWizard.class, "evil_wizard", 83, UralteZauber.MODID, 80, 3, true);
         EntityRegistry.registerModEntity(EntityJournalCrow.class, "journal_crow", 81, UralteZauber.MODID, 64, 2, true);
         EntityRegistry.registerModEntity(EntityTimeBubble.class, "time_bubble", 80, UralteZauber.MODID, 192, 20, false);
         EntityRegistry
