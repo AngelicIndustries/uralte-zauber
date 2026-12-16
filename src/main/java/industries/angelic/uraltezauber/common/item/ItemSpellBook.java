@@ -1,6 +1,7 @@
 package industries.angelic.uraltezauber.common.item;
 
 import java.util.List;
+import java.util.Random;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
@@ -10,7 +11,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
+import net.minecraft.util.WeightedRandomChestContent;
 import net.minecraft.world.World;
+import net.minecraftforge.common.ChestGenHooks;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -24,6 +27,7 @@ import industries.angelic.uraltezauber.common.compat.hand.PlayerHandCompat;
 import industries.angelic.uraltezauber.common.player.SpellDiscovery;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
 import industries.angelic.uraltezauber.common.spell.SpellTranslations;
+import industries.angelic.uraltezauber.common.world.SpellBookLoot;
 import industries.angelic.uraltezauber.common.world.SpellGlyphData;
 
 public final class ItemSpellBook extends Item implements SpellBookItem {
@@ -38,6 +42,13 @@ public final class ItemSpellBook extends Item implements SpellBookItem {
         setCreativeTab(CreativeTabs.tabMisc);
         setUnlocalizedName("uraltezauber.spell_book");
         setTextureName("uraltezauber:spell_book");
+    }
+
+    @Override
+    public WeightedRandomChestContent getChestGenBase(ChestGenHooks chest, Random random,
+        WeightedRandomChestContent original) {
+        return original instanceof SpellBookLoot loot ? loot.resolve(random)
+            : super.getChestGenBase(chest, random, original);
     }
 
     public ItemStack createStack(ResourceLocation spellId) {

@@ -100,6 +100,7 @@ import industries.angelic.uraltezauber.common.wand.WandUpgradeEventHandler;
 import industries.angelic.uraltezauber.common.world.CrystalFlowerBonemealHandler;
 import industries.angelic.uraltezauber.common.world.CrystalFlowerWorldGenerator;
 import industries.angelic.uraltezauber.common.world.CrystalOreWorldGenerator;
+import industries.angelic.uraltezauber.common.world.SpellBookLoot;
 import industries.angelic.uraltezauber.config.DebugConfig;
 import industries.angelic.uraltezauber.config.GameplayConfig;
 import industries.angelic.uraltezauber.config.WorldgenConfig;
@@ -191,6 +192,7 @@ public class CommonProxy {
 
     public void init(FMLInitializationEvent event) {
         SpellDataManager.loadInitialSnapshot();
+        SpellBookLoot.register();
         ContinuousSpellSessions.init();
         DispenserCasting.init();
         SpellCasting.behaviors()
@@ -266,6 +268,7 @@ public class CommonProxy {
         GameTests.register(industries.angelic.uraltezauber.gametest.MagicGameTests.class);
         GameTests.register(industries.angelic.uraltezauber.gametest.LecternGameTests.class);
         GameTests.register(industries.angelic.uraltezauber.gametest.CrowGameTests.class);
+        GameTests.register(industries.angelic.uraltezauber.gametest.LootGameTests.class);
         if (cpw.mods.fml.common.Loader.isModLoaded("dimdoors")) {
             GameTests.register(DimDoorsGameTests.class);
             GameTests.register(SpectralWarpDoorGameTests.class);

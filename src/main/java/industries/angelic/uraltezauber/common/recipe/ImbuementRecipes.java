@@ -1,7 +1,6 @@
 package industries.angelic.uraltezauber.common.recipe;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.UUID;
 
@@ -12,16 +11,15 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
 
 import industries.angelic.uraltezauber.api.imbuement.ImbuementRecipeEvent;
-import industries.angelic.uraltezauber.api.spell.SpellAvailability;
 import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.SpellElement;
 import industries.angelic.uraltezauber.api.spell.SpellTier;
-import industries.angelic.uraltezauber.api.wand.WandData;
 import industries.angelic.uraltezauber.common.block.ModBlocks;
 import industries.angelic.uraltezauber.common.item.ItemMagicCrystal;
 import industries.angelic.uraltezauber.common.item.ItemWizardArmour;
 import industries.angelic.uraltezauber.common.item.ModItems;
 import industries.angelic.uraltezauber.common.player.PlayerSpellData;
+import industries.angelic.uraltezauber.common.spell.SpellBookPool;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
 
 public final class ImbuementRecipes {
@@ -74,8 +72,7 @@ public final class ImbuementRecipes {
         List<SpellDefinition> candidates = new ArrayList<>();
         for (SpellDefinition spell : SpellDataManager.current()
             .values()) {
-            if (!spell.isAvailableFrom(SpellAvailability.BOOK) || !spell.isAvailableFrom(SpellAvailability.TREASURE)
-                || WandData.EMPTY_SPELL.equals(spell.getId())) continue;
+            if (!SpellBookPool.isTreasure(spell)) continue;
             if (matching ? spell.getElement() == element : spell.getTier() != SpellTier.MASTER) candidates.add(spell);
         }
         return candidates;
@@ -87,41 +84,9 @@ public final class ImbuementRecipes {
         List<SpellDefinition> candidates = bookCandidates(element, matching);
         if (candidates.isEmpty()) candidates = bookCandidates(element, !matching);
         if (candidates.isEmpty()) return null;
-        // Choose a nonempty tier with the original 12:5:2:1 weights, then a nonempty element
-        // uniformly. Drawing straight from all spells biases schools with more registered spells.
-        EnumSet<SpellTier> tiers = EnumSet.noneOf(SpellTier.class);
-        for (SpellDefinition spell : candidates) tiers.add(spell.getTier());
-        int[] weights = { 12, 5, 2, 1 };
-        int total = 0;
-        for (SpellTier tier : tiers) total += weights[tier.ordinal()];
-        int roll = world.rand.nextInt(total);
-        SpellTier selected = null;
-        for (SpellTier tier : tiers) {
-            roll -= weights[tier.ordinal()];
-            if (roll < 0) {
-                selected = tier;
-                break;
-            }
-        }
-        SpellTier selectedTier = selected;
-        candidates.removeIf(spell -> spell.getTier() != selectedTier);
-        EnumSet<SpellElement> schools = EnumSet.noneOf(SpellElement.class);
-        for (SpellDefinition spell : candidates) schools.add(spell.getElement());
-        SpellElement selectedElement = schools.toArray(new SpellElement[0])[world.rand.nextInt(schools.size())];
-        candidates.removeIf(spell -> spell.getElement() != selectedElement);
         EntityPlayer player = lastUser == null ? null : world.func_152378_a(lastUser);
         PlayerSpellData data = player == null ? null : PlayerSpellData.get(player);
-        if (data != null) {
-            int known = 0;
-            for (SpellDefinition spell : candidates) if (data.isDiscovered(spell.getId())) known++;
-            if (known > 0 && known < candidates.size()) {
-                boolean keepKnown = world.rand.nextFloat() > .65F; // 0.5 + 0.5 * the table's 0.3 bias.
-                candidates.removeIf(spell -> data.isDiscovered(spell.getId()) != keepKnown);
-            }
-        }
-        return ModItems.SPELL_BOOK.createStack(
-            candidates.get(world.rand.nextInt(candidates.size()))
-                .getId());
+        return SpellBookPool.draw(candidates, world.rand, data);
     }
 
     private ImbuementRecipes() {}

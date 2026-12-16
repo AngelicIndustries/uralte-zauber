@@ -77,5 +77,41 @@ public final class WorldgenConfig {
     @Config.DefaultBoolean(true)
     public static boolean bonemealGrowsCrystalFlowers = true;
 
+    @Config.Comment("Dungeon spellbooks. Relative chest loot weight. Set to zero to disable.")
+    @Config.DefaultInt(4)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int dungeonBookWeight = 4;
+
+    @Config.Comment("Mineshaft spellbooks. Relative chest loot weight. Set to zero to disable.")
+    @Config.DefaultInt(1)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int mineshaftBookWeight = 1;
+
+    @Config.Comment("Mineshaft ruined spellbooks. Relative chest loot weight. Set to zero to disable.")
+    @Config.DefaultInt(4)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int mineshaftRuinedBookWeight = 4;
+
+    @Config.Comment("Desert and jungle temple spellbooks. Relative chest loot weight. Set to zero to disable.")
+    @Config.DefaultInt(4)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int templeBookWeight = 4;
+
+    @Config.Comment("Stronghold corridor and crossing spellbooks. Relative chest loot weight. Set to zero to disable.")
+    @Config.DefaultInt(4)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int strongholdBookWeight = 4;
+
+    @Config.Comment("Stronghold library spellbooks. Relative chest loot weight. Set to zero to disable.")
+    @Config.DefaultInt(10)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int libraryBookWeight = 10;
+
     private WorldgenConfig() {}
 }
