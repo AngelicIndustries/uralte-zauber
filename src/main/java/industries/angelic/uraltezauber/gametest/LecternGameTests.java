@@ -428,6 +428,30 @@ public final class LecternGameTests {
             .succeed();
     }
 
+    @GameTest(description = "A sword or any other item but a wand in hand still opens the journal for reading")
+    public static void readWithASword(TestContext t) {
+        TileEntityLectern tile = place(t);
+        TestPlayer mage = t.player("Swordsman", 0, 2);
+        mage.hold(0, new ItemStack(ModItems.ARCANE_JOURNAL));
+        use(t, mage, tile);
+        t.check(tile.hasJournal(), "journal placed");
+        mage.hold(0, new ItemStack(Items.iron_sword));
+        use(t, mage, tile);
+        t.check(mage.entity().openContainer instanceof JournalContainer, "sword in hand opened the journal");
+        mage.entity()
+            .closeScreen();
+        t.check(tile.hasJournal(), "journal stays on the lectern");
+        t.check(
+            mage.entity()
+                .getHeldItem() != null
+                && mage.entity()
+                    .getHeldItem()
+                    .getItem() == Items.iron_sword,
+            "sword stays in hand");
+        t.sequence()
+            .succeed();
+    }
+
     @GameTest(description = "Vanilla book pages persist, pulse redstone and drive the comparator")
     public static void pages(TestContext t) {
         TileEntityLectern tile = place(t);

@@ -89,14 +89,15 @@ public final class BlockLectern extends BlockContainer {
         } else if (held == null && player.isSneaking()) {
             if (player.capabilities.allowEdit) lectern.takeBook(player);
         } else if (lectern.hasJournal()) {
+            // A wand binds the page it is open at; anything else in hand, a sword or a pickaxe, only reads
             if (held != null && held.getItem() instanceof WandItem && lectern.canBind(player, held)) {
                 lectern.beginBinding(player, held);
-            } else if (!world.isRemote && (held == null || held.getItem() instanceof WandItem)) {
+            } else if (!world.isRemote) {
                 player.openGui(UralteZauber.instance, JournalContainer.GUI_ID, world, x, y, z);
             }
         } else if (lectern.hasSpell()) {
             if (held != null && held.getItem() instanceof WandItem) lectern.beginBinding(player, held);
-            else if (world.isRemote && held == null) UralteZauber.proxy.openSpellBook(lectern.getStack());
+            else if (world.isRemote) UralteZauber.proxy.openSpellBook(lectern.getStack());
         } else if (!world.isRemote) {
             player.openGui(UralteZauber.instance, LecternContainer.GUI_ID, world, x, y, z);
         }
