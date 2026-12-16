@@ -5,10 +5,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import ganymedes01.etfuturum.entities.EntityNewBoatWithChest;
 import industries.angelic.uraltezauber.common.protection.MobileArcaneLocks;
 
 /** Optional EFR hook; register only when Et Futurum Requiem is present. */
-@Mixin(targets = "ganymedes01.etfuturum.entities.EntityNewBoatWithChest")
+@Mixin(EntityNewBoatWithChest.class)
 public abstract class MixinEntityNewBoatWithChestMobileArcaneLock {
 
     @Inject(method = "openInventory", at = @At("TAIL"))

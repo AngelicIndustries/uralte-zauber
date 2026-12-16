@@ -8,9 +8,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import industries.angelic.uraltezauber.client.render.ArcaneLockSealRenderer;
+import twilightforest.client.renderer.TileEntityTFChestRenderer;
 
 /** Adds the common Arcane Lock overlay to Twilight Forest's custom chest renderer. */
-@Mixin(targets = "twilightforest.client.renderer.TileEntityTFChestRenderer", remap = false)
+@Mixin(value = TileEntityTFChestRenderer.class, remap = false)
 public abstract class MixinTileEntityTFChestRendererArcaneSeal {
 
     @Inject(method = "renderTileEntityAt(Lnet/minecraft/tileentity/TileEntityChest;DDDF)V", at = @At("TAIL"))
