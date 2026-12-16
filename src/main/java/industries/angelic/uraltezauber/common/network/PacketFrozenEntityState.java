@@ -97,7 +97,14 @@ public final class PacketFrozenEntityState implements IMessage {
                     buffer.readFloat(),
                     buffer.readFloat(),
                     buffer.readFloat(),
-                    buffer.readInt()));
+                    buffer.readInt(),
+                    new MultipartEntitySupport.PartBox(
+                        buffer.readDouble(),
+                        buffer.readDouble(),
+                        buffer.readDouble(),
+                        buffer.readDouble(),
+                        buffer.readDouble(),
+                        buffer.readDouble())));
         }
     }
 
@@ -128,6 +135,13 @@ public final class PacketFrozenEntityState implements IMessage {
             buffer.writeFloat(part.headYaw());
             buffer.writeFloat(part.bodyYaw());
             buffer.writeInt(part.animationTicks());
+            MultipartEntitySupport.PartBox box = part.box();
+            buffer.writeDouble(box.minX());
+            buffer.writeDouble(box.minY());
+            buffer.writeDouble(box.minZ());
+            buffer.writeDouble(box.maxX());
+            buffer.writeDouble(box.maxY());
+            buffer.writeDouble(box.maxZ());
         }
     }
 
@@ -184,7 +198,10 @@ public final class PacketFrozenEntityState implements IMessage {
                 || !Float.isFinite(part.yaw())
                 || !Float.isFinite(part.pitch())
                 || !Float.isFinite(part.headYaw())
-                || !Float.isFinite(part.bodyYaw())) {
+                || !Float.isFinite(part.bodyYaw())
+                || part.box() == null
+                || !part.box()
+                    .isValid()) {
                 return false;
             }
         }

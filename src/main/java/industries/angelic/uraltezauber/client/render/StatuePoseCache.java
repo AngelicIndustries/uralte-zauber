@@ -23,6 +23,8 @@ import industries.angelic.uraltezauber.common.statue.StatuePose;
 public final class StatuePoseCache {
 
     private static final long RECENT_POSE_NANOS = 2_000_000_000L;
+    /** How long a new statue takes to settle from its last drawn place onto the server's, where it collides. */
+    static final long GLIDE_NANOS = 250_000_000L;
     private static final Map<World, WorldPoses> WORLD_POSES = new WeakHashMap<>();
 
     public static synchronized void capture(EntityLivingBase entity, double x, double y, double z, float entityYaw,
@@ -44,6 +46,7 @@ public final class StatuePoseCache {
         }
         StatuePose released = poses.heldStatues.remove(entity.getUniqueID());
         poses.heldAnimationPartial.remove(entity.getUniqueID());
+        poses.glides.remove(entity.getUniqueID());
         float visibleYaw = entityYaw;
         if (released != null) {
             UralteZauber.debug(
@@ -104,7 +107,24 @@ public final class StatuePoseCache {
         WorldPoses poses = WORLD_POSES.computeIfAbsent(entity.worldObj, ignored -> new WorldPoses());
         int entityId = entity.getEntityId();
         poses.thawRenderFrames.remove(entityId);
-        StatuePose frozen = hold(entity, snapshot.pose());
+        boolean fresh = !poses.heldStatues.containsKey(entity.getUniqueID());
+        if (fresh) poses.frames.put(entity.getUniqueID(), new double[] { entity.posX, entity.posY, entity.posZ });
+        StatuePose visual = hold(entity, snapshot.pose());
+        // The entity stands where the server has it, so client and server collide against the same box; only the
+        // drawn statue starts from its last rendered place and glides the rest of the way.
+        StatuePose frozen = new StatuePose(
+            snapshot.x(),
+            visual.y(),
+            snapshot.z(),
+            visual.yaw(),
+            visual.pitch(),
+            visual.headYaw(),
+            visual.bodyYaw());
+        if (fresh && (visual.x() != frozen.x() || visual.z() != frozen.z())) {
+            poses.glides.put(
+                entity.getUniqueID(),
+                new Glide(visual.x() - frozen.x(), visual.z() - frozen.z(), System.nanoTime()));
+        }
         UralteZauber.debug(
             "[STATUE_DEBUG] stage=CLIENT_VISUAL_FREEZE entity={} id={} server={} held={}",
             entity.getClass()
@@ -147,6 +167,45 @@ public final class StatuePoseCache {
         return resolved;
     }
 
+    /** How far from its entity a new statue is still drawn, gliding onto it, or null once it has settled. */
+    public static synchronized double[] glideOffset(EntityLivingBase entity) {
+        if (entity == null || entity.worldObj == null) return null;
+        WorldPoses poses = WORLD_POSES.get(entity.worldObj);
+        Glide glide = poses == null ? null : poses.glides.get(entity.getUniqueID());
+        if (glide == null) return null;
+        double remaining = glideRemaining(System.nanoTime() - glide.startNanos());
+        if (remaining <= 0 || !FrozenEntityState.isFrozen(entity)) {
+            poses.glides.remove(entity.getUniqueID());
+            return null;
+        }
+        return new double[] { glide.dx() * remaining, glide.dz() * remaining };
+    }
+
+    /**
+     * Where a statue last updated, which it is drawn as being at wherever it has moved since, or null for none. Some
+     * mobs keep what they draw in the world's frame, as a long fish's tail follows its path: held there while the
+     * statue floats up, it bent the drawn tail down to where the fish had been.
+     */
+    public static synchronized double[] drawnFrame(EntityLivingBase entity) {
+        if (entity == null || entity.worldObj == null) return null;
+        WorldPoses poses = WORLD_POSES.get(entity.worldObj);
+        return poses == null ? null : poses.frames.get(entity.getUniqueID());
+    }
+
+    /** Takes where a statue is now as where it last updated, as after the one update a client gives a statue. */
+    public static synchronized void updatedHere(EntityLivingBase entity) {
+        if (entity == null || entity.worldObj == null) return;
+        WORLD_POSES.computeIfAbsent(entity.worldObj, ignored -> new WorldPoses()).frames
+            .put(entity.getUniqueID(), new double[] { entity.posX, entity.posY, entity.posZ });
+    }
+
+    /** The share of the glide still ahead after {@code elapsedNanos}, easing out as a skid does. */
+    static double glideRemaining(long elapsedNanos) {
+        if (elapsedNanos >= GLIDE_NANOS) return 0;
+        double left = 1 - Math.max(0, elapsedNanos) / (double) GLIDE_NANOS;
+        return left * left;
+    }
+
     public static synchronized void release(EntityLivingBase entity) {
         if (entity == null || entity.worldObj == null) {
             return;
@@ -158,6 +217,9 @@ public final class StatuePoseCache {
         int entityId = entity.getEntityId();
         StatuePose held = poses.heldStatues.remove(entity.getUniqueID());
         poses.heldAnimationPartial.remove(entity.getUniqueID());
+        poses.glides.remove(entity.getUniqueID());
+        poses.frames.remove(entity.getUniqueID());
+        StatueModelPose.forget(entity);
         if (held == null) {
             return;
         }
@@ -239,6 +301,9 @@ public final class StatuePoseCache {
     }
 
     @Desugar
+    private record Glide(double dx, double dz, long startNanos) {}
+
+    @Desugar
     private record TimedPose(StatuePose pose, long capturedAtNanos, float partialTicks) {}
 
     private static final class WorldPoses {
@@ -246,6 +311,8 @@ public final class StatuePoseCache {
         private final Map<Integer, TimedPose> recent = new HashMap<>();
         private final Map<UUID, StatuePose> heldStatues = new HashMap<>();
         private final Map<UUID, Float> heldAnimationPartial = new HashMap<>();
+        private final Map<UUID, Glide> glides = new HashMap<>();
+        private final Map<UUID, double[]> frames = new HashMap<>();
         private final Map<Integer, Integer> thawRenderFrames = new HashMap<>();
         private int capturesSincePrune;
     }

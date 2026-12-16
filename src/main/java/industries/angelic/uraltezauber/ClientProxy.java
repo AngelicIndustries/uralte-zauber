@@ -103,7 +103,6 @@ import industries.angelic.uraltezauber.client.render.BanishBlinkEffect;
 import industries.angelic.uraltezauber.client.render.ClairvoyancePathEffects;
 import industries.angelic.uraltezauber.client.render.FirebombShockwaves;
 import industries.angelic.uraltezauber.client.render.FrostScreenOverlay;
-import industries.angelic.uraltezauber.client.render.FrostSkinTextureCache;
 import industries.angelic.uraltezauber.client.render.LightningWandTipCad;
 import industries.angelic.uraltezauber.client.render.LightningWandTipTuning;
 import industries.angelic.uraltezauber.client.render.MagicLightHighlights;
@@ -138,6 +137,7 @@ import industries.angelic.uraltezauber.client.render.RenderZombieMinion;
 import industries.angelic.uraltezauber.client.render.ShadowWardRenderHandler;
 import industries.angelic.uraltezauber.client.render.ShieldRenderHandler;
 import industries.angelic.uraltezauber.client.render.SixthSenseOverlay;
+import industries.angelic.uraltezauber.client.render.SkinTextureCache;
 import industries.angelic.uraltezauber.client.render.SoftProjectileRenderPass;
 import industries.angelic.uraltezauber.client.render.SpectralItemEffects;
 import industries.angelic.uraltezauber.client.render.StatuePoseCache;
@@ -206,6 +206,7 @@ import industries.angelic.uraltezauber.common.spell.SpellEffectIds;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 import industries.angelic.uraltezauber.common.statue.FrozenEntityState;
 import industries.angelic.uraltezauber.common.statue.MultipartEntitySupport;
+import industries.angelic.uraltezauber.common.statue.StatueRiders;
 import industries.angelic.uraltezauber.common.tile.TileEntityArcaneWorkbench;
 import industries.angelic.uraltezauber.common.tile.TileEntityLectern;
 import industries.angelic.uraltezauber.common.tile.TileEntityMagicLight;
@@ -457,7 +458,7 @@ public class ClientProxy extends CommonProxy {
         WandChargeEffects.init();
         WandCastingDiagnostics.init();
         WandCrystalMaskTexture.init();
-        FrostSkinTextureCache.init();
+        SkinTextureCache.init();
         industries.angelic.uraltezauber.client.render.SpellColours.init();
         LightningWandTipCad.init();
         SpectralItemEffects.init();
@@ -1478,6 +1479,11 @@ public class ClientProxy extends CommonProxy {
                 }
                 Entity entity = Minecraft.getMinecraft().theWorld.getEntityByID(entityId);
                 if (entity instanceof net.minecraft.entity.EntityLivingBase living) {
+                    // The player standing on a statue that floats moves with it, once its parts have moved too
+                    double previousY = living.posY;
+                    List<Entity> riders = snapshot.frozen() && FrozenEntityState.isFrozen(living)
+                        ? StatueRiders.standingOn(living)
+                        : Collections.emptyList();
                     List<MultipartEntitySupport.PartSnapshot> visualParts = snapshot.frozen()
                         && MultipartEntitySupport.preservesClientVisualPose(living)
                             ? MultipartEntitySupport.snapshotCurrentParts(living)
@@ -1496,7 +1502,8 @@ public class ClientProxy extends CommonProxy {
                                 part.pitch(),
                                 part.headYaw(),
                                 part.bodyYaw(),
-                                part.animationTicks()));
+                                part.animationTicks(),
+                                part.box()));
                         visualParts = shifted;
                     }
                     FrozenEntityState.Snapshot visualOwner = visualParts.isEmpty() ? snapshot
@@ -1516,6 +1523,7 @@ public class ClientProxy extends CommonProxy {
                     FrozenEntityState.applyClient(living, visualOwner);
                     MultipartEntitySupport
                         .applyClientSnapshots(living, visualParts.isEmpty() ? partSnapshots : visualParts);
+                    StatueRiders.carry(living, riders, living.posY - previousY);
                 }
             });
     }

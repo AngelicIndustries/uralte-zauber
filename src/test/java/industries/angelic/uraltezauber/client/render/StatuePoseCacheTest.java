@@ -1,7 +1,9 @@
 package industries.angelic.uraltezauber.client.render;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.monster.EntityZombie;
@@ -98,7 +100,7 @@ public class StatuePoseCacheTest {
     }
 
     @Test
-    public void petrifyPinsTheSameLiveEntityToItsLastRenderedFrame() {
+    public void petrifyKeepsTheRenderedFacingButStandsWhereTheServerCollides() {
         TestWorld world = new TestWorld();
         TestZombie live = new TestZombie(world);
         live.setEntityId(37);
@@ -121,9 +123,15 @@ public class StatuePoseCacheTest {
         FrozenEntityState.applyClient(live, visualSnapshot);
 
         assertEquals(StatueMaterial.STONE, visualSnapshot.material());
-        assertEquals(12.4, live.posX, 0);
+        assertEquals(12.25, live.posX, 0);
         assertEquals(64, live.posY, 0);
-        assertEquals(-8.7, live.posZ, 0);
+        assertEquals(-8.5, live.posZ, 0);
+        double[] glide = StatuePoseCache.glideOffset(live);
+        assertNotNull(glide);
+        // Drawn from the rendered frame back towards the entity, shrinking as the glide runs
+        assertTrue(glide[0] > 0 && glide[0] <= 0.15 + 1e-9);
+        assertTrue(glide[1] < 0 && glide[1] >= -0.2 - 1e-9);
+        assertEquals(glide[0] / 0.15, glide[1] / -0.2, 1e-6);
         assertEquals(42, live.rotationYaw, 0);
         assertEquals(-10, live.rotationPitch, 0);
         assertEquals(175, live.rotationYawHead, 0);
@@ -150,6 +158,13 @@ public class StatuePoseCacheTest {
         assertEquals(held.headYaw(), live.rotationYawHead, 0);
         assertEquals(held.bodyYaw(), live.renderYawOffset, 0);
         assertEquals(2, live.clearCalls);
+    }
+
+    @Test
+    public void glideEasesOutToNothing() {
+        assertEquals(1, StatuePoseCache.glideRemaining(0), 0);
+        assertEquals(0.25, StatuePoseCache.glideRemaining(StatuePoseCache.GLIDE_NANOS / 2), 1e-9);
+        assertEquals(0, StatuePoseCache.glideRemaining(StatuePoseCache.GLIDE_NANOS), 0);
     }
 
     @Test

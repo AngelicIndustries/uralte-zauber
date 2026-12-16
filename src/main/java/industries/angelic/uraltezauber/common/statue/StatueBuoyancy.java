@@ -9,7 +9,8 @@ import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
 /** Shared statue physics: ordinary gravity in air, buoyancy in water, and collision-aware landing damage. */
 public final class StatueBuoyancy {
 
-    static void tick(EntityLivingBase entity, NBTTagCompound state) {
+    /** Moves the statue for this tick; whoever stands on it is carried by {@code carries}, once every box is locked. */
+    static void tick(EntityLivingBase entity, NBTTagCompound state, java.util.List<Runnable> carries) {
         if (entity.worldObj.isRemote || state.getInteger("anchorParts") > 0) return;
         StatuePose before = StatuePose.readFrom(state);
         before.applyTo(entity);
@@ -31,6 +32,7 @@ public final class StatueBuoyancy {
         boolean wasMoving = state.getDouble("driftPreviousY") != before.y() && state.hasKey("driftPreviousY");
         state.setDouble("driftPreviousY", before.y());
         if (dy != 0) {
+            java.util.List<net.minecraft.entity.Entity> riders = StatueRiders.standingOn(entity);
             boolean noClip = entity.noClip;
             try {
                 entity.noClip = false;
@@ -51,6 +53,8 @@ public final class StatueBuoyancy {
                 after.writeTo(state);
                 MultipartEntitySupport.translateCapturedParts(entity, after.y() - before.y());
             }
+            double moved = after.y() - before.y();
+            carries.add(() -> StatueRiders.carry(entity, riders, moved));
         } else {
             state.setDouble("floatVelocity", 0);
         }

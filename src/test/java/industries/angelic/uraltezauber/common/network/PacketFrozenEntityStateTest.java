@@ -66,7 +66,8 @@ public class PacketFrozenEntityStateTest {
             -20,
             40,
             35,
-            123);
+            123,
+            new MultipartEntitySupport.PartBox(-0.5, 0, -2, 0.5, 1.25, 2));
         PacketFrozenEntityState original = new PacketFrozenEntityState(zombie, Collections.singletonList(part));
         ByteBuf buffer = Unpooled.buffer();
 
@@ -89,6 +90,7 @@ public class PacketFrozenEntityStateTest {
         assertEquals(45, decodedPart.yaw(), 0);
         assertEquals(-20, decodedPart.pitch(), 0);
         assertEquals(123, decodedPart.animationTicks());
+        assertEquals(part.box(), decodedPart.box());
     }
 
     @Test

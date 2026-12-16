@@ -9,12 +9,12 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 import industries.angelic.uraltezauber.client.render.LivingMaterialRenderContext;
 
-/** Carries a statue's material skin to models that bind their textures without going through Render. */
+/** Carries a living model's material or frost skin to every texture its render call binds, through Render or not. */
 @Mixin(TextureManager.class)
 public abstract class MixinTextureManagerLivingMaterial {
 
     @ModifyVariable(method = "bindTexture", at = @At("HEAD"), argsOnly = true)
     private ResourceLocation uraltezauber$substituteLivingMaterial(ResourceLocation texture) {
-        return LivingMaterialRenderContext.substituteDirect(texture);
+        return LivingMaterialRenderContext.substitute(texture);
     }
 }

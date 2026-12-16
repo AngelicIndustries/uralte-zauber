@@ -38,6 +38,9 @@ public class EarlyMixinLoader extends AngelEarlyMixinLoader {
         mixins.add("MixinNetHandlerTimeDilation");
         mixins.add("MixinEntityArrow");
         mixins.add("MixinEntityFrozenCollision");
+        mixins.add("MixinWorldFrozenUpdate");
+        mixins.add("MixinEntityFirstUpdateAccessor");
+        mixins.add("MixinWorldStatuePartCollision");
         mixins.add("MixinMaterialBuoyancy");
         mixins.add("MixinEntityOrientedBounds");
         mixins.add("MixinEntityLivingBaseFrozenInterpolation");
@@ -68,6 +71,8 @@ public class EarlyMixinLoader extends AngelEarlyMixinLoader {
             mixins.add("MixinRenderMinecartArcaneSeal");
             mixins.add("MixinRenderManagerTimeDilation");
             mixins.add("MixinRenderManagerDispelPreview");
+            mixins.add("MixinRenderManagerStatueMaterial");
+            mixins.add("MixinRendererLivingEntityModelAccessor");
             mixins.add("MixinTessellatorGreyPulse");
             mixins.add("MixinTextureManagerGreyPulse");
             mixins.add("MixinPossessionCamera");
@@ -86,7 +91,6 @@ public class EarlyMixinLoader extends AngelEarlyMixinLoader {
             mixins.add("MixinLecternUse");
             mixins.add("MixinGuiIngameWandHighlight");
             mixins.add("MixinModelBipedCastingPose");
-            mixins.add("MixinRenderLivingMaterialTexture");
             mixins.add("MixinTextureManagerLivingMaterial");
             mixins.add("MixinRenderItem");
             mixins.add("MixinRenderMirageShadow");

@@ -214,6 +214,227 @@ public final class MagicGameTests {
             .succeed();
     }
 
+    @GameTest(timeout = 100, description = "A statue skips its mob's whole update, what its own onUpdate adds too")
+    public static void statuesSkipTheirMobsOwnUpdate(TestContext t) {
+        int[] ownUpdates = new int[1];
+        net.minecraft.entity.monster.EntityIronGolem golem = t
+            .spawn(world -> new net.minecraft.entity.monster.EntityIronGolem(world) {
+
+                @Override
+                public void onUpdate() {
+                    super.onUpdate();
+                    // As a fiery mutant zombie spawns its flames
+                    ownUpdates[0]++;
+                }
+            }, 0, 3);
+        int[] before = new int[1];
+        t.sequence()
+            .waitTicks(3)
+            .then(() -> {
+                t.check(ownUpdates[0] > 0, "the mob updates before it freezes");
+                t.check(FrozenEntityState.freeze(golem, 400), "the golem freezes");
+                before[0] = ownUpdates[0];
+            })
+            .waitTicks(10)
+            .then(() -> {
+                t.check(FrozenEntityState.isFrozen(golem), "still frozen");
+                t.checkNear(before[0], ownUpdates[0], "updates the mob's own onUpdate ran while frozen");
+            })
+            .succeed();
+    }
+
+    @GameTest(timeout = 400, description = "A mob standing on a statue bobbing in water rides it, never sinking in")
+    public static void floatingStatuesCarryWhatStandsOnThem(TestContext t) {
+        t.fill(-2, -1, 5, 2, 4, 9, net.minecraft.init.Blocks.glass);
+        t.fill(-1, 0, 6, 1, 4, 8, net.minecraft.init.Blocks.water);
+        net.minecraft.entity.monster.EntityIronGolem golem = t
+            .spawn(net.minecraft.entity.monster.EntityIronGolem::new, 0, 7);
+        net.minecraft.entity.monster.EntityZombie rider = new net.minecraft.entity.monster.EntityZombie(t.world());
+        boolean[] riding = { false };
+        double[] lowest = { Double.MAX_VALUE }, highest = { -Double.MAX_VALUE };
+        t.always("the zombie's feet never sink into the statue", () -> {
+            if (!riding[0]) return true;
+            double top = golem.boundingBox.maxY;
+            lowest[0] = Math.min(lowest[0], top);
+            highest[0] = Math.max(highest[0], top);
+            return rider.boundingBox.minY > top - 0.02;
+        });
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> t.check(FrozenEntityState.freeze(golem, 1000), "the golem freezes"))
+            // Floats up to its waterline first
+            .waitTicks(80)
+            .then(() -> {
+                rider.setLocationAndAngles(golem.posX, golem.boundingBox.maxY, golem.posZ, 0, 0);
+                rider.addPotionEffect(
+                    new net.minecraft.potion.PotionEffect(net.minecraft.potion.Potion.moveSlowdown.id, 1000, 9));
+                t.world()
+                    .spawnEntityInWorld(rider);
+                t.track(rider);
+                riding[0] = true;
+            })
+            // A whole bob
+            .waitTicks(115)
+            .then(() -> {
+                t.check(FrozenEntityState.isFrozen(golem), "still frozen");
+                t.check(highest[0] - lowest[0] > 0.1, "the statue bobbed: " + (highest[0] - lowest[0]));
+                t.check(
+                    Math.abs(rider.boundingBox.minY - golem.boundingBox.maxY) < 0.05,
+                    "the zombie still stands on top");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "A floating multipart statue keeps its parts' shapes and carries what stands on a part")
+    public static void floatingStatuesCarryWhatStandsOnTheirParts(TestContext t) {
+        t.fill(-2, -1, 5, 7, 4, 9, net.minecraft.init.Blocks.glass);
+        t.fill(-1, 0, 6, 6, 4, 8, net.minecraft.init.Blocks.water);
+        TailedGolem golem = t.spawn(TailedGolem::new, 0, 7);
+        net.minecraft.entity.monster.EntityZombie rider = new net.minecraft.entity.monster.EntityZombie(t.world());
+        boolean[] riding = { false };
+        double[] lowest = { Double.MAX_VALUE }, highest = { -Double.MAX_VALUE };
+        t.always("the zombie's feet never sink into the tail", () -> {
+            if (!riding[0]) return true;
+            double top = golem.tail.boundingBox.maxY;
+            lowest[0] = Math.min(lowest[0], top);
+            highest[0] = Math.max(highest[0], top);
+            return rider.boundingBox.minY > top - 0.02;
+        });
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> t.check(FrozenEntityState.freeze(golem, 1000), "the golem freezes"))
+            .waitTicks(80)
+            .then(() -> {
+                AxisAlignedBB tail = golem.tail.boundingBox;
+                t.checkNear(TailedGolem.LENGTH, tail.maxX - tail.minX, "the frozen tail keeps its length");
+                t.checkNear(TailedGolem.BREADTH, tail.maxZ - tail.minZ, "and its breadth");
+                rider.setLocationAndAngles(tail.maxX - 1, tail.maxY, golem.posZ, 0, 0);
+                rider.addPotionEffect(
+                    new net.minecraft.potion.PotionEffect(net.minecraft.potion.Potion.moveSlowdown.id, 1000, 9));
+                t.world()
+                    .spawnEntityInWorld(rider);
+                t.track(rider);
+                riding[0] = true;
+            })
+            .waitTicks(115)
+            .then(() -> {
+                t.check(FrozenEntityState.isFrozen(golem), "still frozen");
+                t.check(highest[0] - lowest[0] > 0.1, "the statue bobbed: " + (highest[0] - lowest[0]));
+                t.check(
+                    Math.abs(rider.boundingBox.minY - golem.tail.boundingBox.maxY) < 0.05,
+                    "the zombie still stands on the tail");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "A multipart statue saved and loaded again takes the shape its own update gives its parts")
+    public static void reloadedStatuesTakeTheirPartsShape(TestContext t) {
+        LateTailGolem golem = t.spawn(LateTailGolem::new, 0, 7);
+        LateTailGolem[] loaded = { null };
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> t.check(FrozenEntityState.freeze(golem, 1000), "the golem freezes"))
+            .waitTicks(5)
+            .then(() -> {
+                // As a chunk saves it and loads it again: its parts are built anew and not saved
+                net.minecraft.nbt.NBTTagCompound saved = new net.minecraft.nbt.NBTTagCompound();
+                golem.writeToNBT(saved);
+                golem.setDead();
+                LateTailGolem copy = new LateTailGolem(t.world());
+                copy.readFromNBT(saved);
+                t.world()
+                    .spawnEntityInWorld(copy);
+                loaded[0] = t.track(copy);
+            })
+            .waitTicks(5)
+            .then(() -> {
+                LateTailGolem copy = loaded[0];
+                t.check(FrozenEntityState.isFrozen(copy), "the loaded golem is still a statue");
+                AxisAlignedBB tail = copy.tail.boundingBox;
+                t.checkNear(copy.posX + 0.7, tail.minX, "its tail is placed beside it");
+                t.checkNear(copy.posY + 2.0, tail.minY, "at its height");
+                t.checkNear(TailedGolem.LENGTH, tail.maxX - tail.minX, "and keeps its length");
+            })
+            .succeed();
+    }
+
+    /** A golem that places its tail only in its own update, as a fish whose tail trails its path. */
+    static final class LateTailGolem extends TailedGolem {
+
+        private boolean updating;
+
+        LateTailGolem(net.minecraft.world.World world) {
+            super(world);
+        }
+
+        @Override
+        public void onUpdate() {
+            updating = true;
+            try {
+                super.onUpdate();
+            } finally {
+                updating = false;
+            }
+        }
+
+        @Override
+        void placeTail() {
+            if (updating) super.placeTail();
+        }
+    }
+
+    /** A golem with a long, narrow tail held as a part, placed by its own box as a big fish places its parts. */
+    static class TailedGolem extends net.minecraft.entity.monster.EntityIronGolem
+        implements net.minecraft.entity.IEntityMultiPart {
+
+        static final double LENGTH = 4, BREADTH = 1;
+        final net.minecraft.entity.boss.EntityDragonPart tail;
+
+        TailedGolem(net.minecraft.world.World world) {
+            super(world);
+            tail = new net.minecraft.entity.boss.EntityDragonPart(this, "tail", 1, 1);
+            placeTail();
+        }
+
+        @Override
+        public net.minecraft.entity.Entity[] getParts() {
+            return new net.minecraft.entity.Entity[] { tail };
+        }
+
+        @Override
+        public net.minecraft.world.World func_82194_d() {
+            return worldObj;
+        }
+
+        @Override
+        public boolean attackEntityFromPart(net.minecraft.entity.boss.EntityDragonPart part, DamageSource source,
+            float amount) {
+            return attackEntityFrom(source, amount);
+        }
+
+        @Override
+        public void setPosition(double x, double y, double z) {
+            super.setPosition(x, y, z);
+            placeTail();
+        }
+
+        @Override
+        public void onUpdate() {
+            super.onUpdate();
+            placeTail();
+        }
+
+        /** Sideways from its body, its top above the waterline the golem floats at. */
+        void placeTail() {
+            if (tail == null) return;
+            double minX = posX + 0.7, minY = posY + 2.0;
+            tail.posX = minX + LENGTH / 2;
+            tail.posY = minY;
+            tail.posZ = posZ;
+            tail.boundingBox.setBounds(minX, minY, posZ - BREADTH / 2, minX + LENGTH, minY + 0.6, posZ + BREADTH / 2);
+        }
+    }
+
     @GameTest(
         description = "Disarming costs half a mana per point of health, times Raum affinity, less for the worn down")
     public static void disarmingReadsHealthAffinityAndResolve(TestContext t) {

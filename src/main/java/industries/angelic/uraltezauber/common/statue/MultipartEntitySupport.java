@@ -17,6 +17,7 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.IEntityMultiPart;
 import net.minecraft.entity.boss.EntityDragonPart;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.World;
 
 import com.github.bsideup.jabel.Desugar;
@@ -37,6 +38,7 @@ public final class MultipartEntitySupport {
     private static final String HEAD_YAW_TAG = "headYaw";
     private static final String BODY_YAW_TAG = "bodyYaw";
     private static final String ANIMATION_TICKS_TAG = "animationTicks";
+    private static final String[] BOX_TAGS = { "boxMinX", "boxMinY", "boxMinZ", "boxMaxX", "boxMaxY", "boxMaxZ" };
     private static final String[] KNOWN_OWNER_FIELDS = { "hydraObj", "naga" };
     private static final String TWILIGHT_FOREST_HYDRA = "twilightforest.entity.boss.EntityTFHydra";
     // The Hydra compatibility class links against Twilight Forest, so it is only touched where its classes are
@@ -44,6 +46,9 @@ public final class MultipartEntitySupport {
         .getResource(TWILIGHT_FOREST_HYDRA.replace('.', '/') + ".class") != null;
     private static final Map<Class<?>, Optional<Field>> OWNER_FIELDS = new ConcurrentHashMap<>();
     private static final Set<Class<?>> WARNED_FIELDS = Collections.newSetFromMap(new ConcurrentHashMap<>());
+    /** Parts locked into a statue on either side, for collision searches that would miss them. */
+    private static final Set<Entity> CAPTURED_PARTS = Collections
+        .synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
     private static final Map<EntityLivingBase, List<PartSnapshot>> CLIENT_PENDING_SNAPSHOTS = Collections
         .synchronizedMap(new WeakHashMap<>());
 
@@ -124,7 +129,8 @@ public final class MultipartEntitySupport {
                     state.getFloat(PITCH_TAG),
                     state.getFloat(HEAD_YAW_TAG),
                     state.getFloat(BODY_YAW_TAG),
-                    state.getInteger(ANIMATION_TICKS_TAG)));
+                    state.getInteger(ANIMATION_TICKS_TAG),
+                    PartBox.readFrom(state)));
         }
         return snapshots;
     }
@@ -150,7 +156,8 @@ public final class MultipartEntitySupport {
                     state.getFloat(PITCH_TAG),
                     state.getFloat(HEAD_YAW_TAG),
                     state.getFloat(BODY_YAW_TAG),
-                    state.getInteger(ANIMATION_TICKS_TAG)));
+                    state.getInteger(ANIMATION_TICKS_TAG),
+                    PartBox.readFrom(state)));
         }
         return snapshots;
     }
@@ -164,8 +171,7 @@ public final class MultipartEntitySupport {
             return;
         }
         for (Entity part : ownedParts(owner)) {
-            part.getEntityData()
-                .removeTag(PART_STATE_TAG);
+            release(part);
         }
         if (snapshots == null || snapshots.isEmpty()) {
             CLIENT_PENDING_SNAPSHOTS.remove(owner);
@@ -200,11 +206,12 @@ public final class MultipartEntitySupport {
             return;
         }
         List<?> entities = new ArrayList<>(world.loadedEntityList);
+        List<Runnable> carries = new ArrayList<>();
         for (Object candidate : entities) {
             if (candidate instanceof EntityLivingBase owner) {
                 NBTTagCompound state = FrozenEntityState.validState(owner);
                 if (state != null) {
-                    StatueBuoyancy.tick(owner, state);
+                    StatueBuoyancy.tick(owner, state, carries);
                     // A damaging landing may have released/killed the original mob during the physics step.
                     state = FrozenEntityState.validState(owner);
                     if (state != null) FrozenEntityState.lock(owner, state);
@@ -218,8 +225,7 @@ public final class MultipartEntitySupport {
             }
             EntityLivingBase owner = resolveLivingOwner(part);
             if (owner == null || !FrozenEntityState.isFrozen(owner)) {
-                part.getEntityData()
-                    .removeTag(PART_STATE_TAG);
+                release(part);
             } else {
                 lockPart(
                     part,
@@ -227,6 +233,21 @@ public final class MultipartEntitySupport {
                         .getCompoundTag(PART_STATE_TAG));
             }
         }
+        // Last, onto the boxes as locked: placing a statue again may round its top a hair above feet set on it before
+        for (Runnable carry : carries) carry.run();
+    }
+
+    /**
+     * Captures a statue's parts again as its own update has just shaped them, and shows them so: parts are not saved,
+     * and one loaded again is built before anything places its parts.
+     */
+    public static void recaptureParts(EntityLivingBase owner) {
+        NBTTagCompound state = FrozenEntityState.validState(owner);
+        List<Entity> parts = ownedParts(owner);
+        if (state == null || parts.isEmpty()) return;
+        for (Entity part : parts) release(part);
+        FrozenEntityState.lock(owner, state);
+        industries.angelic.uraltezauber.common.network.UralteZauberNetwork.syncFrozenEntity(owner);
     }
 
     public static void thawParts(EntityLivingBase owner) {
@@ -237,8 +258,7 @@ public final class MultipartEntitySupport {
         String ownerId = owner.getUniqueID()
             .toString();
         for (Entity part : ownedParts(owner)) {
-            part.getEntityData()
-                .removeTag(PART_STATE_TAG);
+            release(part);
         }
         for (Object candidate : new ArrayList<>(owner.worldObj.loadedEntityList)) {
             if (candidate instanceof Entity part && part.getEntityData()
@@ -246,8 +266,7 @@ public final class MultipartEntitySupport {
                 NBTTagCompound state = part.getEntityData()
                     .getCompoundTag(PART_STATE_TAG);
                 if (ownerId.equals(state.getString(OWNER_UUID_TAG))) {
-                    part.getEntityData()
-                        .removeTag(PART_STATE_TAG);
+                    release(part);
                 }
             }
         }
@@ -275,6 +294,11 @@ public final class MultipartEntitySupport {
             PartSnapshot snapshot = iterator.next();
             Entity part = owner.worldObj.getEntityByID(snapshot.entityId());
             if (part == null || part == owner || directOwner(part) != owner) {
+                // Parts that aren't in the world keep their server ids only if the client's spawn shifted them along,
+                // which mods' spawn data need not do: a whole fish's parts took the pose of the part before them
+                part = findDeclaredPart(owner, knownParts, snapshot.partIndex());
+            }
+            if (part == null || part == owner) {
                 part = findPartById(knownParts, snapshot.entityId());
             }
             if (part == null || part == owner) {
@@ -292,6 +316,18 @@ public final class MultipartEntitySupport {
         if (pending.isEmpty()) {
             CLIENT_PENDING_SNAPSHOTS.remove(owner);
         }
+    }
+
+    /** The part at {@code partIndex} when the owner itself lists it among its parts, whose order both sides share. */
+    private static Entity findDeclaredPart(EntityLivingBase owner, List<Entity> parts, int partIndex) {
+        if (!(owner instanceof IEntityMultiPart) || partIndex < 0 || partIndex >= parts.size()) return null;
+        Entity[] declared = owner.getParts();
+        if (declared == null) return null;
+        Entity part = parts.get(partIndex);
+        for (Entity candidate : declared) {
+            if (candidate == part) return part;
+        }
+        return null;
     }
 
     private static Entity findPartById(List<Entity> parts, int entityId) {
@@ -427,6 +463,8 @@ public final class MultipartEntitySupport {
         state.setFloat(YAW_TAG, part.rotationYaw);
         state.setFloat(PITCH_TAG, part.rotationPitch);
         state.setInteger(ANIMATION_TICKS_TAG, part.ticksExisted);
+        PartBox.around(part)
+            .writeTo(state);
         if (part instanceof EntityLivingBase living) {
             // Twilight Forest updates HydraPart#rotationYawHead before its head
             // container places and rotates the neck for the current tick. Freezing
@@ -446,11 +484,61 @@ public final class MultipartEntitySupport {
                 .getName());
     }
 
+    /**
+     * Adds to {@code boxes} the box of each frozen statue part that touches {@code box} but that the world's search
+     * left
+     * out: it finds a part only through its owner's box. A statue's own parts never obstruct it.
+     */
+    public static void addMissedPartBoxes(World world, Entity mover, AxisAlignedBB box, List<AxisAlignedBB> boxes) {
+        if (CAPTURED_PARTS.isEmpty() || boxes == null) return;
+        Entity[] parts;
+        synchronized (CAPTURED_PARTS) {
+            parts = CAPTURED_PARTS.toArray(new Entity[0]);
+        }
+        for (Entity part : parts) {
+            if (part.worldObj != world || part == mover || !part.boundingBox.intersectsWith(box)) continue;
+            EntityLivingBase owner = resolveLivingOwner(part);
+            if (part.isDead || owner == null || owner.isDead || !isCapturedFrozenPart(part)) {
+                CAPTURED_PARTS.remove(part);
+                continue;
+            }
+            if (owner == mover || mover != null && mover.getEntityData()
+                .hasKey(PART_STATE_TAG)) continue;
+            if (containsSame(boxes, part.boundingBox)) continue;
+            boxes.add(part.boundingBox);
+        }
+    }
+
+    private static boolean containsSame(List<AxisAlignedBB> boxes, AxisAlignedBB box) {
+        for (AxisAlignedBB candidate : boxes) {
+            if (candidate == box) return true;
+        }
+        return false;
+    }
+
+    /** Frees a part from its statue's pose and from collision searches. */
+    private static void release(Entity part) {
+        part.getEntityData()
+            .removeTag(PART_STATE_TAG);
+        CAPTURED_PARTS.remove(part);
+    }
+
     private static void lockPart(Entity part, NBTTagCompound state) {
+        CAPTURED_PARTS.add(part);
         double x = state.getDouble(X_TAG);
         double y = state.getDouble(Y_TAG);
         double z = state.getDouble(Z_TAG);
-        part.setPosition(x, y, z);
+        PartBox box = PartBox.readFrom(state);
+        if (box != null) {
+            // The box the server froze, which a client can't rebuild: mobs shape their parts from their own animation,
+            // and rebuilt from width and height alone a long, narrow part became a wide square
+            part.posX = x;
+            part.posY = y;
+            part.posZ = z;
+            box.placeAt(part.boundingBox, x, y, z);
+        } else {
+            part.setPosition(x, y, z);
+        }
         part.prevPosX = part.lastTickPosX = x;
         part.prevPosY = part.lastTickPosY = y;
         part.prevPosZ = part.lastTickPosZ = z;
@@ -465,9 +553,56 @@ public final class MultipartEntitySupport {
         part.velocityChanged = true;
     }
 
+    /** A part's bounding box, relative to its position. */
+    @Desugar
+    public record PartBox(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
+
+        /** The farthest a part's box may reach from its position. */
+        public static final double MAX_REACH = 64;
+
+        static PartBox around(Entity part) {
+            AxisAlignedBB box = part.boundingBox;
+            return new PartBox(
+                box.minX - part.posX,
+                box.minY - part.posY,
+                box.minZ - part.posZ,
+                box.maxX - part.posX,
+                box.maxY - part.posY,
+                box.maxZ - part.posZ);
+        }
+
+        static PartBox readFrom(NBTTagCompound state) {
+            if (!state.hasKey(BOX_TAGS[0])) return null;
+            return new PartBox(
+                state.getDouble(BOX_TAGS[0]),
+                state.getDouble(BOX_TAGS[1]),
+                state.getDouble(BOX_TAGS[2]),
+                state.getDouble(BOX_TAGS[3]),
+                state.getDouble(BOX_TAGS[4]),
+                state.getDouble(BOX_TAGS[5]));
+        }
+
+        void writeTo(NBTTagCompound state) {
+            double[] values = { minX, minY, minZ, maxX, maxY, maxZ };
+            for (int i = 0; i < BOX_TAGS.length; i++) state.setDouble(BOX_TAGS[i], values[i]);
+        }
+
+        void placeAt(AxisAlignedBB box, double x, double y, double z) {
+            box.setBounds(x + minX, y + minY, z + minZ, x + maxX, y + maxY, z + maxZ);
+        }
+
+        public boolean isValid() {
+            double[] values = { minX, minY, minZ, maxX, maxY, maxZ };
+            for (double value : values) {
+                if (!Double.isFinite(value) || Math.abs(value) > MAX_REACH) return false;
+            }
+            return minX <= maxX && minY <= maxY && minZ <= maxZ;
+        }
+    }
+
     @Desugar
     public record PartSnapshot(int entityId, int partIndex, double x, double y, double z, float yaw, float pitch,
-        float headYaw, float bodyYaw, int animationTicks) {
+        float headYaw, float bodyYaw, int animationTicks, PartBox box) {
 
         private NBTTagCompound toState(EntityLivingBase owner) {
             NBTTagCompound state = new NBTTagCompound();
@@ -483,6 +618,7 @@ public final class MultipartEntitySupport {
             state.setFloat(HEAD_YAW_TAG, headYaw);
             state.setFloat(BODY_YAW_TAG, bodyYaw);
             state.setInteger(ANIMATION_TICKS_TAG, animationTicks);
+            box.writeTo(state);
             return state;
         }
     }

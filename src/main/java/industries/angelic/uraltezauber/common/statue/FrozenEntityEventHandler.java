@@ -22,36 +22,44 @@ public final class FrozenEntityEventHandler {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onLivingUpdate(LivingUpdateEvent event) {
-        EntityLivingBase owner = MultipartEntitySupport.resolveLivingOwner(event.entityLiving);
+        if (holdStill(event.entityLiving)) event.setCanceled(true);
+    }
+
+    /**
+     * Runs a statue's tick in place of its own: locks it to its pose, keeps its frost, thaws it when its time is up.
+     * Returns whether the entity's own update must be skipped. The world calls this instead of {@code onUpdate}, so
+     * what a mob's override does after {@code super.onUpdate()} (a fiery mutant zombie's flames, an animation clock)
+     * stops too; {@link #onLivingUpdate} still catches entities updated by other means, and players.
+     */
+    public static boolean holdStill(EntityLivingBase entity) {
+        EntityLivingBase owner = MultipartEntitySupport.resolveLivingOwner(entity);
         NBTTagCompound state = FrozenEntityState.validState(owner);
         if (state == null) {
-            return;
+            return false;
         }
         if (FrozenEntityState.hasExpired(owner, state)) {
             if (!owner.worldObj.isRemote) {
                 FrozenEntityState.thaw(owner, FrozenEntityState.isBossFreeze(state));
-            } else {
-                if (owner == event.entityLiving) {
-                    FrozenEntityState.lock(owner, state);
-                } else {
-                    MultipartEntitySupport.lockCapturedPart(event.entityLiving);
-                }
-                event.setCanceled(true);
+                return false;
             }
-            return;
+            if (owner == entity) {
+                FrozenEntityState.lock(owner, state);
+            } else {
+                MultipartEntitySupport.lockCapturedPart(entity);
+            }
+            return true;
         }
-        if (owner != event.entityLiving) {
-            MultipartEntitySupport.lockCapturedPart(event.entityLiving);
-            event.setCanceled(true);
-            return;
+        if (owner != entity) {
+            MultipartEntitySupport.lockCapturedPart(entity);
+            return true;
         }
         FrozenEntityState.maintainFrozenEffects(owner, state);
         state = FrozenEntityState.validState(owner);
         if (state == null) {
-            return;
+            return false;
         }
         FrozenEntityState.lock(owner, state);
-        event.setCanceled(true);
+        return true;
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)

@@ -31,4 +31,15 @@ public class LivingMaterialRenderContextTest {
         }
         assertSame(original, LivingMaterialRenderContext.substitute(original));
     }
+
+    @Test
+    public void derivedSkinsAreNeverDerivedAgain() {
+        ResourceLocation derived = new ResourceLocation("dynamic/uraltezauber_skin_3");
+        LivingMaterialRenderContext.push(new ResourceLocation("minecraft", "textures/blocks/stone.png"));
+        try {
+            assertSame(derived, LivingMaterialRenderContext.substitute(derived));
+        } finally {
+            LivingMaterialRenderContext.pop();
+        }
+    }
 }

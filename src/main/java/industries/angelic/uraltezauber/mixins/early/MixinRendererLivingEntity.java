@@ -24,31 +24,20 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import industries.angelic.uraltezauber.client.render.DisintegrationVisual;
 import industries.angelic.uraltezauber.client.render.LivingMaterialRenderContext;
+import industries.angelic.uraltezauber.client.render.SkinTextureCache;
+import industries.angelic.uraltezauber.client.render.StatueModelPose;
 import industries.angelic.uraltezauber.client.render.StatuePoseCache;
+import industries.angelic.uraltezauber.client.render.StatueSkins;
 import industries.angelic.uraltezauber.common.effect.ModPotions;
-import industries.angelic.uraltezauber.common.statue.FrozenEntityState;
-import industries.angelic.uraltezauber.common.statue.MultipartEntitySupport;
 import industries.angelic.uraltezauber.common.statue.StatueMaterial;
 
 /** Materializes the live base skin while leaving armor and every later renderer layer untouched. */
 @Mixin(RendererLivingEntity.class)
 public abstract class MixinRendererLivingEntity {
 
-    private static final ResourceLocation URALTEZAUBER$OAK_TEXTURE = new ResourceLocation(
-        "textures/blocks/log_oak.png");
-    private static final ResourceLocation URALTEZAUBER$ICE_TEXTURE = new ResourceLocation(
-        "uraltezauber",
-        "textures/entity/ice_statue_skin.png");
-    private static final ResourceLocation URALTEZAUBER$STONE_TEXTURE = new ResourceLocation(
-        "textures/blocks/stone.png");
-    private static final ResourceLocation URALTEZAUBER$IRON_TEXTURE = new ResourceLocation(
-        "textures/blocks/iron_block.png");
     private static final ResourceLocation URALTEZAUBER$MIND_CONTROL_TEXTURE = new ResourceLocation(
         "uraltezauber",
         "textures/entity/mind_control_overlay.png");
-    private static final float URALTEZAUBER$ICE_ALPHA = 0.76F;
-    private static final ResourceLocation URALTEZAUBER$DIAMOND_TEXTURE = new ResourceLocation(
-        "minecraft:textures/blocks/diamond_block.png");
 
     @Shadow
     protected ModelBase mainModel;
@@ -71,6 +60,11 @@ public abstract class MixinRendererLivingEntity {
         float yaw, float partial, Operation<Void> original) {
         if (industries.angelic.uraltezauber.client.render.StatueShatterVisual.hidden(entity)) return;
         partial = StatuePoseCache.animationPartial(entity, partial);
+        double[] glide = StatuePoseCache.glideOffset(entity);
+        if (glide != null) {
+            x += glide[0];
+            z += glide[1];
+        }
         var mirage = industries.angelic.uraltezauber.client.render.MirageDisplacement.of(entity, partial);
         if (mirage != null) {
             x += mirage.x();
@@ -132,8 +126,7 @@ public abstract class MixinRendererLivingEntity {
                     1,
                     1,
                     1,
-                    1,
-                    false);
+                    1);
             } finally {
                 OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, lightX, lightY);
                 GL11.glPopAttrib();
@@ -143,43 +136,29 @@ public abstract class MixinRendererLivingEntity {
         // A minion a sneaking click would let go pulses grey; a model takes the GL colour
         if (industries.angelic.uraltezauber.client.render.GreyPulse.amount() > 0)
             industries.angelic.uraltezauber.client.render.GreyPulse.color(1, 1, 1, 1);
-        StatueMaterial statueMaterial = uraltezauber$statueMaterial(entity);
-        if (statueMaterial == StatueMaterial.ICE) {
-            uraltezauber$renderReplacement(
-                renderer,
-                entity,
-                limbSwing,
-                limbSwingAmount,
-                ageInTicks,
-                netHeadYaw,
-                headPitch,
-                scale,
-                original,
-                URALTEZAUBER$ICE_TEXTURE,
-                0.72F,
-                0.88F,
-                1,
-                URALTEZAUBER$ICE_ALPHA,
-                false);
-            return;
-        }
-        if (statueMaterial == StatueMaterial.STONE) {
-            uraltezauber$renderReplacement(
-                renderer,
-                entity,
-                limbSwing,
-                limbSwingAmount,
-                ageInTicks,
-                netHeadYaw,
-                headPitch,
-                scale,
-                original,
-                URALTEZAUBER$STONE_TEXTURE,
-                1,
-                1,
-                1,
-                1,
-                false);
+        StatueMaterial statueMaterial = StatueSkins.material(entity);
+        ResourceLocation statuePattern = StatueSkins.pattern(statueMaterial);
+        if (statuePattern != null) {
+            // The render manager already draws a statue's whole render call in its material; this covers renderers
+            // drawn some other way
+            StatueModelPose.restore(entity, mainModel);
+            try {
+                uraltezauber$renderMaterial(
+                    renderer,
+                    entity,
+                    limbSwing,
+                    limbSwingAmount,
+                    ageInTicks,
+                    netHeadYaw,
+                    headPitch,
+                    scale,
+                    original,
+                    statuePattern,
+                    StatueSkins.tint(statueMaterial),
+                    false);
+            } finally {
+                StatueModelPose.capture(entity, mainModel);
+            }
             return;
         }
 
@@ -189,7 +168,7 @@ public abstract class MixinRendererLivingEntity {
         boolean diamondflesh = !entity.isInvisible() && ModPotions.diamondflesh != null
             && entity.isPotionActive(ModPotions.diamondflesh);
         if (diamondflesh || ironflesh || uraltezauber$hasOakflesh(entity)) {
-            uraltezauber$renderReplacement(
+            uraltezauber$renderMaterial(
                 renderer,
                 entity,
                 limbSwing,
@@ -199,12 +178,8 @@ public abstract class MixinRendererLivingEntity {
                 headPitch,
                 scale,
                 original,
-                diamondflesh ? URALTEZAUBER$DIAMOND_TEXTURE
-                    : ironflesh ? URALTEZAUBER$IRON_TEXTURE : URALTEZAUBER$OAK_TEXTURE,
-                1,
-                1,
-                1,
-                1,
+                diamondflesh ? StatueSkins.DIAMOND : ironflesh ? StatueSkins.IRON : StatueSkins.OAK,
+                SkinTextureCache.OPAQUE_WHITE,
                 frost);
         } else if (frost) {
             uraltezauber$renderFrostedBase(
@@ -244,12 +219,6 @@ public abstract class MixinRendererLivingEntity {
     }
 
     @Unique
-    private StatueMaterial uraltezauber$statueMaterial(EntityLivingBase entity) {
-        EntityLivingBase owner = MultipartEntitySupport.resolveLivingOwner(entity);
-        return FrozenEntityState.material(owner == null ? entity : owner);
-    }
-
-    @Unique
     private static boolean uraltezauber$hasOakflesh(EntityLivingBase entity) {
         PotionEffect effect = ModPotions.oakflesh == null ? null : entity.getActivePotionEffect(ModPotions.oakflesh);
         return !entity.isInvisible() && effect != null && effect.getDuration() > 0;
@@ -268,11 +237,36 @@ public abstract class MixinRendererLivingEntity {
         return !entity.isInvisible() && effect != null && effect.getDuration() > 0;
     }
 
+    /** Draws the model with every skin it binds turned to {@code pattern}, keeping each skin's own alpha. */
+    @Unique
+    private void uraltezauber$renderMaterial(RendererLivingEntity renderer, EntityLivingBase entity, float limbSwing,
+        float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scale,
+        Operation<Void> original, ResourceLocation pattern, int tint, boolean frost) {
+        GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
+        boolean restoreInvisible = entity.isInvisible();
+        LivingMaterialRenderContext.pushMaterial(pattern, frost, StatueSkins.textureWidth(mainModel), tint);
+        try {
+            // The tint and its alpha are baked into the skin. An opaque material leaves blending to the renderer,
+            // so a translucent wing stays translucent
+            if (tint >>> 24 < 255) {
+                GL11.glEnable(GL11.GL_BLEND);
+                GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            }
+            GL11.glDepthMask(true);
+            GL11.glColor4f(1, 1, 1, 1);
+            if (restoreInvisible) entity.setInvisible(false);
+            original.call(renderer, entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
+        } finally {
+            if (restoreInvisible) entity.setInvisible(true);
+            LivingMaterialRenderContext.pop();
+            GL11.glPopAttrib();
+        }
+    }
+
     @Unique
     private void uraltezauber$renderReplacement(RendererLivingEntity renderer, EntityLivingBase entity, float limbSwing,
         float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scale,
-        Operation<Void> original, ResourceLocation texture, float red, float green, float blue, float alpha,
-        boolean frost) {
+        Operation<Void> original, ResourceLocation texture, float red, float green, float blue, float alpha) {
         int previousMatrixMode = GL11.glGetInteger(GL11.GL_MATRIX_MODE);
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
         GL11.glMatrixMode(GL11.GL_TEXTURE);
@@ -302,8 +296,7 @@ public abstract class MixinRendererLivingEntity {
                 scale,
                 original,
                 texture,
-                true,
-                frost);
+                true);
         } finally {
             GL11.glMatrixMode(GL11.GL_TEXTURE);
             GL11.glPopMatrix();
@@ -353,7 +346,6 @@ public abstract class MixinRendererLivingEntity {
                 scale,
                 original,
                 texture,
-                false,
                 false);
         } finally {
             GL11.glMatrixMode(GL11.GL_TEXTURE);
@@ -389,9 +381,9 @@ public abstract class MixinRendererLivingEntity {
     @Unique
     private static void uraltezauber$callWithTexture(RendererLivingEntity renderer, EntityLivingBase entity,
         float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scale,
-        Operation<Void> original, ResourceLocation texture, boolean forceVisible, boolean frost) {
+        Operation<Void> original, ResourceLocation texture, boolean forceVisible) {
         boolean restoreInvisible = forceVisible && entity.isInvisible();
-        LivingMaterialRenderContext.push(texture, frost);
+        LivingMaterialRenderContext.push(texture);
         try {
             if (restoreInvisible) {
                 entity.setInvisible(false);
