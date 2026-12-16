@@ -11,11 +11,13 @@ import net.minecraft.world.World;
 import industries.angelic.uraltezauber.api.ownership.OwnerIdentity;
 import industries.angelic.uraltezauber.api.wand.WandItem;
 import industries.angelic.uraltezauber.common.block.BlockCrystalSource;
+import industries.angelic.uraltezauber.common.block.BlockManaWell;
 import industries.angelic.uraltezauber.common.casting.ItemsInUse;
 import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
+import industries.angelic.uraltezauber.common.protection.BlockInteractions;
 import industries.angelic.uraltezauber.common.protection.SpellBlockBreaking;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
-import industries.angelic.uraltezauber.common.tile.TileEntityRawCrystal;
+import industries.angelic.uraltezauber.common.tile.TileEntityManaSource;
 
 /** One uninterrupted use of a wand. The source owns its mana, the mage owns the intake limit. */
 public final class CrystalTap {
@@ -26,7 +28,7 @@ public final class CrystalTap {
     private final int x, y, z;
     private final ItemStack wand;
     private final Block block;
-    private TileEntityRawCrystal source;
+    private TileEntityManaSource source;
     private MovingObjectPosition hit;
     private int flowTicks;
 
@@ -49,7 +51,14 @@ public final class CrystalTap {
             || !BlockCrystalSource.isSource(block)) return null;
 
         CrystalTap tap = new CrystalTap(mage, x, y, z, block);
-        if (!tap.aimed(mage) || !SpellBlockBreaking.canBreak(OwnerIdentity.of(mage), world, x, y, z)
+        if (!tap.aimed(mage)) return null;
+        // Drawing from a well is a use. Drawing from a crystal commits it to crumbling.
+        if (block instanceof BlockManaWell) {
+            if (!BlockInteractions.canInteract(mage, world, x, y, z)
+                || !(world.getTileEntity(x, y, z) instanceof TileEntityManaSource well)
+                || well.remaining() <= 0) return null;
+            tap.source = well;
+        } else if (!SpellBlockBreaking.canBreak(OwnerIdentity.of(mage), world, x, y, z)
             || world.getBlock(x, y, z) != block) return null;
         mage.setItemInUse(tap.wand, tap.wand.getMaxItemUseDuration());
         return ItemsInUse.of(mage) == tap.wand ? tap : null;
@@ -75,7 +84,7 @@ public final class CrystalTap {
             int meta = world.getBlockMetadata(x, y, z);
             if ((meta & BlockCrystalSource.TAPPED) == 0
                 && !world.setBlockMetadataWithNotify(x, y, z, meta | BlockCrystalSource.TAPPED, 2)) return false;
-            if (!(world.getTileEntity(x, y, z) instanceof TileEntityRawCrystal crystal)) return false;
+            if (!(world.getTileEntity(x, y, z) instanceof TileEntityManaSource crystal)) return false;
             source = crystal;
         }
         double amount = source.draw(Math.min(free, stats.getCapacity() - stats.getReserve()));

@@ -42,7 +42,7 @@ public final class BlockCrystalFlower extends BlockBush {
 
     @Override
     public TileEntity createTileEntity(World world, int metadata) {
-        return new TileEntityRawCrystal(2);
+        return new TileEntityRawCrystal();
     }
 
     @Override
@@ -53,8 +53,12 @@ public final class BlockCrystalFlower extends BlockBush {
     @Override
     @SideOnly(Side.CLIENT)
     public void randomDisplayTick(World world, int x, int y, int z, Random random) {
-        if (!random.nextBoolean()) {
-            return;
+        if (!random.nextBoolean()) return;
+        if (hasTileEntity(world.getBlockMetadata(x, y, z))
+            && world.getTileEntity(x, y, z) instanceof TileEntityRawCrystal flower) {
+            // The idle twinkle fades faster than the motes being drawn into the wand.
+            double mana = flower.fraction();
+            if (random.nextDouble() >= mana * mana) return;
         }
         UralteZauber.proxy.spawnCrystalFlowerSparkle(
             world,

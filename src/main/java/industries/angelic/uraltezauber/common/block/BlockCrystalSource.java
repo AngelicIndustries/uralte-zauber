@@ -34,7 +34,8 @@ public abstract class BlockCrystalSource extends Block {
     }
 
     public static boolean isSource(Block block) {
-        return block instanceof BlockCrystalSource || block instanceof BlockCrystalFlower;
+        return block instanceof BlockCrystalSource || block instanceof BlockCrystalFlower
+            || block instanceof BlockManaWell;
     }
 
     static boolean activate(World world, int x, int y, int z, EntityPlayer player) {
@@ -49,6 +50,10 @@ public abstract class BlockCrystalSource extends Block {
     public boolean hasTileEntity(int metadata) {
         // Leave natural ore as cheap as stone until the first transfer.
         return (metadata & TAPPED) != 0;
+    }
+
+    public int crystalCount() {
+        return crystals;
     }
 
     @Override

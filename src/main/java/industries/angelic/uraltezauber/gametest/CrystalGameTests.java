@@ -3,6 +3,7 @@ package industries.angelic.uraltezauber.gametest;
 import net.minecraft.block.Block;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.init.Blocks;
+import net.minecraft.inventory.ContainerPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -175,7 +176,21 @@ public final class CrystalGameTests {
             .succeed();
     }
 
-    @GameTest(description = "A tapped flower holds two crystals and loses its intact drop if uprooted")
+    @GameTest(description = "A flower yields one crystal in the crafting grid")
+    public static void flowerRecipe(TestContext t) {
+        ContainerPlayer inventory = (ContainerPlayer) t.player("Florist", 0, 2)
+            .entity().inventoryContainer;
+        inventory.craftMatrix.setInventorySlotContents(0, new ItemStack(ModBlocks.CRYSTAL_FLOWER));
+        t.check(
+            ItemStack.areItemStacksEqual(
+                ModItems.MAGIC_CRYSTAL.createStack(SpellElement.MAGIC),
+                inventory.craftResult.getStackInSlot(0)),
+            "one neutral crystal");
+        t.sequence()
+            .succeed();
+    }
+
+    @GameTest(description = "A tapped flower holds one crystal and loses its intact drop if uprooted")
     public static void flower(TestContext t) {
         Site site = new Site(t);
         t.setBlock(0, -1, 0, Blocks.grass);
@@ -190,8 +205,8 @@ public final class CrystalGameTests {
                     0,
                     .2,
                     stats.getReserve() + site.crystal()
-                        .remaining() - GameplayConfig.manaPerMagicCrystal * 2D,
-                    "two crystals and ambient recovery");
+                        .remaining() - GameplayConfig.manaPerMagicCrystal,
+                    "one crystal and ambient recovery");
                 site.world.setBlockToAir(site.x, site.y - 1, site.z);
                 t.check(site.world.isAirBlock(site.x, site.y, site.z) && site.shards() == 1, "uprooted once");
                 t.setBlock(0, -1, 0, Blocks.grass);
@@ -202,6 +217,37 @@ public final class CrystalGameTests {
                     !mage.entity()
                         .isUsingItem(),
                     "source lost"))
+            .succeed();
+    }
+
+    @GameTest(description = "The flower wilts as it drains and disappears without a shard at the last draw")
+    public static void wither(TestContext t) {
+        Site site = new Site(t);
+        t.setBlock(0, -1, 0, Blocks.grass);
+        t.setBlock(0, 0, 0, ModBlocks.CRYSTAL_FLOWER);
+        TestPlayer mage = t.player("Bloom", 0, 2);
+        MagicStats stats = prepare(mage, 20);
+        site.tap(t, mage);
+        t.sequence()
+            .waitUntil(
+                "flower wilting",
+                () -> site.crystal() != null && site.crystal()
+                    .stage() >= 4,
+                9)
+            .then(
+                () -> t.check(
+                    site.crystal()
+                        .fraction() <= .6,
+                    "partly drained"))
+            .waitUntil("flower gone", () -> site.world.isAirBlock(site.x, site.y, site.z), 10)
+            .then(() -> {
+                t.check(site.shards() == 0, "no shard from tapping");
+                t.checkBetween(
+                    GameplayConfig.manaPerMagicCrystal,
+                    GameplayConfig.manaPerMagicCrystal + .5,
+                    stats.getReserve(),
+                    "one crystal and ambient recovery");
+            })
             .succeed();
     }
 

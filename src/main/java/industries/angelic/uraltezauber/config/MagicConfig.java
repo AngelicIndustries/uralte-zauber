@@ -10,6 +10,11 @@ import industries.angelic.uraltezauber.UralteZauber;
 @Config.Sync
 public final class MagicConfig {
 
+    @Config.Comment("Mana held by one fully charged mana well.")
+    @Config.DefaultDouble(500)
+    @Config.RangeDouble(min = 1, max = 1000000)
+    public static double manaWellCapacity = 500;
+
     @Config.Comment("Reserve capacity a new player starts with.")
     @Config.DefaultDouble(100)
     @Config.RangeDouble(min = 1, max = 100000)

@@ -734,6 +734,7 @@ public class ClientProxy extends CommonProxy {
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityMagicLight.class, new TileEntityMagicLightRenderer());
         industries.angelic.uraltezauber.client.render.LecternRenderer.register();
         industries.angelic.uraltezauber.client.render.RawCrystalRenderer.register();
+        industries.angelic.uraltezauber.client.render.ManaWellRenderer.register();
         var ritualRenderer = new industries.angelic.uraltezauber.client.render.TileEntityRitualRenderer();
         net.minecraftforge.client.MinecraftForgeClient.registerItemRenderer(
             industries.angelic.uraltezauber.common.item.ModItems.LIGHTNING_HAMMER,
@@ -1406,6 +1407,10 @@ public class ClientProxy extends CommonProxy {
     public void handleSpellAreaEffect(ResourceLocation effectId, double x, double y, double z, double radius) {
         Minecraft.getMinecraft()
             .func_152344_a(() -> {
+                if (industries.angelic.uraltezauber.common.block.BlockManaWell.BURST.equals(effectId)) {
+                    CrystalFlowerEffects.burst(Minecraft.getMinecraft().theWorld, x, y, z, radius);
+                    return;
+                }
                 if (industries.angelic.uraltezauber.client.particle.UtilitySpellEffects.area(effectId, x, y, z, radius))
                     return;
                 if (SpellIds.ICE_AGE.equals(effectId)) {

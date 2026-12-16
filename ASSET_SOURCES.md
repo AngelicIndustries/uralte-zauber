@@ -657,3 +657,12 @@ License: GPL-3.0
 | --- | --- | --- |
 | `sounds/magic/heartbeat_in.ogg` | `src/main/resources/assets/sonicvisuals/sounds/heartbeatIn.ogg` | Path only; SHA-256 `ffb7413675c53f6ec48622e3b6a9976b770e9788e567924435a150eebec763cb` |
 | `sounds/magic/heartbeat_out.ogg` | `src/main/resources/assets/sonicvisuals/sounds/heartbeatOut.ogg` | Path only; SHA-256 `ec4ad313e6014b72379b0d6d15cb7a9024d25ea2d503a3488f0f2b76e409dc9c` |
+
+## Mana well
+
+[Malcolm Riley's Unused Textures](https://github.com/malcolmriley/unused-textures/tree/8b85ad732023174d9a9da74e6bf2272d6c0bef17)
+supplies `blocks/block_gem_sapphire_2.png` under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The original is packaged in `textures/well/` with its credit. The renderer
+uses the gem's facets with the neutral crystal palette and a moving highlight.
+Riley's `blocks/brooding_brick_empowered.png` was the animation reference.
+Minecraft supplies the stone bricks at runtime.

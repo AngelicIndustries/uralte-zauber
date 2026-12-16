@@ -46,6 +46,10 @@ public final class CompatManager {
     }
 
     public static void init() {
+        cpw.mods.fml.common.event.FMLInterModComms.sendMessage(
+            "Waila",
+            "register",
+            "industries.angelic.uraltezauber.compat.waila.ManaSourceProvider.register");
         if (Loader.isModLoaded(BACKHAND_MODID)) {
             registerBackhand();
         }

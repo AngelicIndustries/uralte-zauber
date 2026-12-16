@@ -124,6 +124,11 @@ public final class WandBlockUse {
             MovingObjectPosition hit = mc.objectMouseOver;
             MagicStats stats = MagicStats.get(reader);
             if (!down || !aimingAtCrystal(mc)
+                || mc.theWorld.getTileEntity(
+                    crystal.blockX,
+                    crystal.blockY,
+                    crystal.blockZ) instanceof industries.angelic.uraltezauber.common.tile.TileEntityManaWell well
+                    && well.remaining() <= 0
                 || hit.blockX != crystal.blockX
                 || hit.blockY != crystal.blockY
                 || hit.blockZ != crystal.blockZ

@@ -29,6 +29,7 @@ public final class RawCrystalRenderer extends TileEntitySpecialRenderer {
     @Override
     public void renderTileEntityAt(TileEntity tile, double x, double y, double z, float partialTicks) {
         Block block = tile.getBlockType();
+        if (block == ModBlocks.CRYSTAL_FLOWER) return;
         int stage = ((TileEntityRawCrystal) tile).stage();
         boolean loose = block == ModBlocks.RAW_CRYSTAL;
         if (!loose && stage < 0) return;
@@ -61,7 +62,7 @@ public final class RawCrystalRenderer extends TileEntitySpecialRenderer {
             GL11.glDepthMask(false);
             GL11.glEnable(GL11.GL_ALPHA_TEST);
             GL11.glAlphaFunc(GL11.GL_GREATER, .1F);
-            if (loose || block == ModBlocks.CRYSTAL_FLOWER) {
+            if (loose) {
                 // The cracks must stop at the edges of transparent sprites.
                 GL11.glDepthFunc(GL11.GL_EQUAL);
             } else {

@@ -64,7 +64,7 @@ public final class ModRecipes {
             new ItemStack(ModItems.CRYSTAL_SHARD, 9),
             ModItems.MAGIC_CRYSTAL.createStack(SpellElement.MAGIC));
         GameRegistry.addShapelessRecipe(
-            new ItemStack(ModItems.MAGIC_CRYSTAL, 2, ItemMagicCrystal.metadataFor(SpellElement.MAGIC)),
+            ModItems.MAGIC_CRYSTAL.createStack(SpellElement.MAGIC),
             new ItemStack(ModBlocks.CRYSTAL_FLOWER));
     }
 

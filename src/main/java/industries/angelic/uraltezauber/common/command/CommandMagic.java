@@ -13,6 +13,7 @@ import net.minecraft.network.play.server.S37PacketStatistics;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.MathHelper;
 
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
 
@@ -24,6 +25,7 @@ import industries.angelic.uraltezauber.common.magic.MobMagic;
 import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
 import industries.angelic.uraltezauber.common.player.PlayerSpellData;
 import industries.angelic.uraltezauber.common.player.SpellDiscovery;
+import industries.angelic.uraltezauber.common.world.ManaWellGenerator;
 import industries.angelic.uraltezauber.config.MagicKnobsConfig;
 
 /**
@@ -33,7 +35,7 @@ import industries.angelic.uraltezauber.config.MagicKnobsConfig;
 public final class CommandMagic extends CommandBase {
 
     private static final List<String> OPERATIONS = Arrays
-        .asList("debug", "gui", "set", "fill", "preset", "dawn", "reset", "knob", "target");
+        .asList("debug", "gui", "set", "fill", "preset", "dawn", "reset", "knob", "target", "well");
     /** What the editor may ask for on its player's behalf. */
     private static final List<String> EDITOR_OPERATIONS = Arrays.asList("set", "fill", "preset", "knob");
     private static final List<String> STATS = Arrays
@@ -91,6 +93,17 @@ public final class CommandMagic extends CommandBase {
             case "set" -> set(sender, stats, arguments);
             case "knob" -> knob(sender, arguments);
             case "target" -> target(sender, player, arguments);
+            case "well" -> {
+                if (arguments.length != 1) throw new CommandException(getCommandUsage(sender));
+                double yaw = Math.toRadians(player.rotationYaw);
+                int x = MathHelper.floor_double(player.posX - 4 * Math.sin(yaw));
+                int y = player.getPlayerCoordinates().posY;
+                int z = MathHelper.floor_double(player.posZ + 4 * Math.cos(yaw));
+                if (!ManaWellGenerator.placeFromCommand(player.worldObj, x, y, z))
+                    throw new CommandException("commands.uraltezauber.magic.well.blocked");
+                sender.addChatMessage(
+                    new ChatComponentTranslation("commands.uraltezauber.magic.well.placed", x, y + 1, z));
+            }
             case "dawn" -> {
                 stats.dawn();
                 stats.syncNow();

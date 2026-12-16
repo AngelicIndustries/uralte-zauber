@@ -9,6 +9,11 @@ import industries.angelic.uraltezauber.UralteZauber;
 @Config.Sync
 public final class WorldgenConfig {
 
+    @Config.Comment("Attempt a mana well in one out of this many Overworld chunks. Zero disables generation.")
+    @Config.DefaultInt(96)
+    @Config.RangeInt(min = 0, max = 1000000)
+    public static int manaWellChance = 96;
+
     @Config.Comment("Generate crystal ore in newly generated chunks.")
     @Config.DefaultBoolean(true)
     public static boolean generateCrystalOre = true;

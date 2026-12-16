@@ -20,6 +20,7 @@ public final class ModBlocks {
     public static final Block CRYSTAL_BLOCK = new BlockCrystal();
     public static final Block CRYSTAL_FLOWER = new BlockCrystalFlower();
     public static final Block CRYSTAL_FLOWER_POT = new BlockCrystalFlowerPot();
+    public static final Block MANA_WELL = new BlockManaWell();
     public static final Block RAW_CRYSTAL = new BlockRawCrystal();
     public static final Block CRYSTAL_ORE = new BlockCrystalOre();
     public static final Block LEGACY_ICE_STATUE = new BlockLegacyIceStatue();
@@ -59,6 +60,10 @@ public final class ModBlocks {
         GameRegistry.registerBlock(CRYSTAL_FLOWER, ItemBlockCrystalFlower.class, "crystal_flower");
         GameRegistry.registerBlock(CRYSTAL_FLOWER_POT, null, "crystal_flower_pot");
         GameRegistry.registerBlock(CRYSTAL_ORE, "crystal_ore");
+        GameRegistry.registerBlock(MANA_WELL, "mana_well");
+        GameRegistry.registerTileEntity(
+            industries.angelic.uraltezauber.common.tile.TileEntityManaWell.class,
+            "uraltezauber:mana_well");
         GameRegistry.registerBlock(RAW_CRYSTAL, null, "raw_crystal");
         GameRegistry.registerTileEntity(
             industries.angelic.uraltezauber.common.tile.TileEntityRawCrystal.class,

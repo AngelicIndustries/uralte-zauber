@@ -1,0 +1,8 @@
+Mana well gemstone
+block_gem_sapphire_2.png by Malcolm Riley, from Unused Textures
+https://github.com/malcolmriley/unused-textures/blob/8b85ad732023174d9a9da74e6bf2272d6c0bef17/blocks/block_gem_sapphire_2.png
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+The original file is included unchanged. Uralte Zauber draws the gemstone
+over stone bricks, recolours it and animates its charged facets at runtime.
