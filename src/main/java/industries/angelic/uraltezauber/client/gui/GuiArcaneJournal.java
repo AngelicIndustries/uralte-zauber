@@ -69,9 +69,10 @@ public final class GuiArcaneJournal extends GuiScreen {
     private GuideEntry article, previousArticle;
     private final ItemStack wand = new ItemStack(ModItems.NOVICE_WAND);
     private final ItemStack casting = ModItems.SPELL_BOOK.createStack(SpellIds.MAGIC_MISSILE);
+    private final ItemStack crystal = new ItemStack(ModItems.MAGIC_CRYSTAL);
     private final ItemStack slab = new ItemStack(Blocks.wooden_slab);
-    private final ItemStack[] wandRecipe = { null, null, new ItemStack(ModItems.MAGIC_CRYSTAL), null,
-        new ItemStack(Items.stick), null, new ItemStack(Items.gold_nugget), null, null };
+    private final ItemStack[] wandRecipe = { null, null, crystal, null, new ItemStack(Items.stick), null,
+        new ItemStack(Items.gold_nugget), null, null };
     private final ItemStack[] lecternRecipe = { slab, slab, slab, null, new ItemStack(Blocks.bookshelf), null, null,
         slab, null };
     private final List<Leaf> pages = new ArrayList<>();
@@ -499,6 +500,7 @@ public final class GuiArcaneJournal extends GuiScreen {
             ItemStack icon = switch (entry) {
                 case WAND -> wand;
                 case CASTING -> casting;
+                case CRYSTALS -> crystal;
                 case LECTERN -> icons[GUIDE];
                 default -> null;
             };

@@ -186,6 +186,7 @@ public final class LecternGameTests {
                     "successful healing added Heal");
                 t.check(data.isAwakened(), "first successful cast awakened the player");
                 t.check(!data.hasGuideEntry(GuideEntry.CASTING), "Heal did not unlock the Light Bolt page");
+                t.check(data.unread(GuideEntry.CRYSTALS), "any first cast reveals Drawing Mana");
                 t.check(
                     mage.entity()
                         .func_147099_x()
@@ -245,13 +246,15 @@ public final class LecternGameTests {
         int wand = JournalContainer.guideButton(GuideEntry.WAND);
         int casting = JournalContainer.guideButton(GuideEntry.CASTING);
         int lectern = JournalContainer.guideButton(GuideEntry.LECTERN);
+        int crystals = JournalContainer.guideButton(GuideEntry.CRYSTALS);
         JournalContainer held = JournalContainer.at(mage.entity(), t.world(), 0, -1, 0);
         t.check(
             held.enchantItem(mage.entity(), JournalContainer.GUIDE) && data.unread(GuideEntry.WAND),
             "opening the list leaves the wand unread");
         SpellDiscovery.discover(mage.entity(), SpellIds.MAGIC_MISSILE, SpellDiscoverEvent.Source.COMMAND);
         t.check(
-            !held.enchantItem(mage.entity(), casting) && !held.enchantItem(mage.entity(), lectern),
+            !held.enchantItem(mage.entity(), casting) && !held.enchantItem(mage.entity(), lectern)
+                && !held.enchantItem(mage.entity(), crystals),
             "identification cannot open locked pages");
         t.check(held.enchantItem(mage.entity(), wand) && !data.hasUnreadGuide(), "reading clears the star");
         use(t, mage, tile);
@@ -259,8 +262,13 @@ public final class LecternGameTests {
         t.check(placed.guide(mage.entity()) == GuideEntry.WAND, "wand bookmark survived placement");
         SpellDiscovery.discover(mage.entity(), SpellIds.MAGIC_MISSILE, SpellDiscoverEvent.Source.CASTING);
         t.check(
-            data.unread(GuideEntry.CASTING) && data.unread(GuideEntry.LECTERN) && !data.unread(GuideEntry.WAND),
-            "only the two new pages glint");
+            data.unread(GuideEntry.CASTING) && data.unread(GuideEntry.LECTERN)
+                && data.unread(GuideEntry.CRYSTALS)
+                && !data.unread(GuideEntry.WAND),
+            "only the new pages glint");
+        t.check(
+            placed.enchantItem(mage.entity(), crystals) && !data.unread(GuideEntry.CRYSTALS),
+            "reading Drawing Mana clears its star");
         t.check(
             placed.enchantItem(mage.entity(), casting) && tile.journalSpell(mage.entity()) == null,
             "a guide page cannot be bound to a wand");
@@ -285,10 +293,13 @@ public final class LecternGameTests {
             "read state survives recasting and reload");
         NBTTagCompound legacy = data.writeSyncData();
         legacy.getCompoundTag("guide")
+            .removeTag(GuideEntry.CRYSTALS.key);
+        legacy.getCompoundTag("guide")
             .removeTag(GuideEntry.LECTERN.key);
         loaded.readSyncData(legacy, SpellDataManager.current());
         t.check(
-            !loaded.unread(GuideEntry.CASTING) && loaded.unread(GuideEntry.LECTERN),
+            !loaded.unread(GuideEntry.CASTING) && loaded.unread(GuideEntry.LECTERN)
+                && loaded.unread(GuideEntry.CRYSTALS),
             "a previously read Casting page gains an unread Lectern link");
         legacy.removeTag("guide");
         loaded.readSyncData(legacy, SpellDataManager.current());
@@ -299,6 +310,7 @@ public final class LecternGameTests {
         loaded.readSyncData(data.writeSyncData(), SpellDataManager.current());
         t.check(
             !loaded.hasGuideEntry(GuideEntry.CASTING) && !loaded.hasGuideEntry(GuideEntry.LECTERN)
+                && !loaded.hasGuideEntry(GuideEntry.CRYSTALS)
                 && loaded.unread(GuideEntry.WAND),
             "intro reset restored the first page");
         SpellDiscovery.discover(mage.entity(), SpellIds.MAGIC_MISSILE, SpellDiscoverEvent.Source.CASTING);

@@ -9,6 +9,11 @@ import industries.angelic.uraltezauber.UralteZauber;
 @Config.Sync
 public final class WorldgenConfig {
 
+    @Config.Comment("Try one wizard tower per square of this many Overworld chunks on a side. Zero disables towers.")
+    @Config.DefaultInt(16)
+    @Config.RangeInt(min = 0, max = 1024)
+    public static int wizardTowerSpacing = 16;
+
     @Config.Comment("Attempt a mana well in one out of this many Overworld chunks. Zero disables generation.")
     @Config.DefaultInt(96)
     @Config.RangeInt(min = 0, max = 1000000)

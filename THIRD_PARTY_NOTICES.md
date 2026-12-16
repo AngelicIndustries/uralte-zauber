@@ -44,3 +44,9 @@ See [LICENSE-MOBREWIND](src/main/resources/LICENSE-MOBREWIND).
 The mana well uses Malcolm Riley's [block_gem_sapphire_2.png](https://github.com/malcolmriley/unused-textures/blob/8b85ad732023174d9a9da74e6bf2272d6c0bef17/blocks/block_gem_sapphire_2.png)
 from *Unused Textures* under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 The renderer isolates the gemstone, recolours it and animates it over stone bricks.
+
+## Wizard towers
+
+The seven bundled tower templates come from Electroblob's Wizardry Redux
+at revision `c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c`.
+[Source and MIT notice](src/main/resources/assets/uraltezauber/structures/CREDITS.txt).

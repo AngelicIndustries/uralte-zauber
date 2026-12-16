@@ -54,7 +54,7 @@ public final class SpellBookLoot extends WeightedRandomChestContent {
         if (weight > 0) ChestGenHooks.addItem(category, new SpellBookLoot(weight, lowest, highest));
     }
 
-    private ItemStack draw(Random random) {
+    static ItemStack draw(Random random, SpellTier lowest, SpellTier highest) {
         List<SpellDefinition> candidates = new ArrayList<>();
         for (SpellDefinition spell : SpellDataManager.current()
             .values()) {
@@ -67,7 +67,7 @@ public final class SpellBookLoot extends WeightedRandomChestContent {
 
     /** Forge's getOneItem copies the template directly. Resolve it before selection, as enchanted books do. */
     public WeightedRandomChestContent resolve(Random random) {
-        ItemStack first = draw(random);
+        ItemStack first = draw(random, lowest, highest);
         if (first == null) return null;
         return new WeightedRandomChestContent(first, 1, 1, itemWeight) {
 
@@ -80,7 +80,7 @@ public final class SpellBookLoot extends WeightedRandomChestContent {
                     used = true;
                     return new ItemStack[] { first.copy() };
                 }
-                ItemStack next = draw(rng);
+                ItemStack next = draw(rng, lowest, highest);
                 return next == null ? new ItemStack[0] : new ItemStack[] { next };
             }
         };

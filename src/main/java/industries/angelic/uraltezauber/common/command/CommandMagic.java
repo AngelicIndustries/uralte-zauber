@@ -26,6 +26,7 @@ import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
 import industries.angelic.uraltezauber.common.player.PlayerSpellData;
 import industries.angelic.uraltezauber.common.player.SpellDiscovery;
 import industries.angelic.uraltezauber.common.world.ManaWellGenerator;
+import industries.angelic.uraltezauber.common.world.WizardTowerGenerator;
 import industries.angelic.uraltezauber.config.MagicKnobsConfig;
 
 /**
@@ -35,7 +36,7 @@ import industries.angelic.uraltezauber.config.MagicKnobsConfig;
 public final class CommandMagic extends CommandBase {
 
     private static final List<String> OPERATIONS = Arrays
-        .asList("debug", "gui", "set", "fill", "preset", "dawn", "reset", "knob", "target", "well");
+        .asList("debug", "gui", "set", "fill", "preset", "dawn", "reset", "knob", "target", "well", "tower");
     /** What the editor may ask for on its player's behalf. */
     private static final List<String> EDITOR_OPERATIONS = Arrays.asList("set", "fill", "preset", "knob");
     private static final List<String> STATS = Arrays
@@ -93,6 +94,20 @@ public final class CommandMagic extends CommandBase {
             case "set" -> set(sender, stats, arguments);
             case "knob" -> knob(sender, arguments);
             case "target" -> target(sender, player, arguments);
+            case "tower" -> {
+                int variant = arguments.length == 2 ? WizardTowerGenerator.VARIANTS.indexOf(arguments[1]) : -1;
+                if (arguments.length > 1 && variant < 0)
+                    throw new CommandException("commands.uraltezauber.magic.tower.usage");
+                double yaw = Math.toRadians(player.rotationYaw);
+                int x = MathHelper.floor_double(player.posX - 10 * Math.sin(yaw));
+                int z = MathHelper.floor_double(player.posZ + 10 * Math.cos(yaw));
+                int facing = MathHelper.floor_double(player.rotationYaw / 90 + .5) & 3;
+                int y = player.getPlayerCoordinates().posY;
+                if (!WizardTowerGenerator.placeFromCommand(player.worldObj, x, y, z, facing, variant))
+                    throw new CommandException("commands.uraltezauber.magic.tower.blocked");
+                sender
+                    .addChatMessage(new ChatComponentTranslation("commands.uraltezauber.magic.tower.placed", x, y, z));
+            }
             case "well" -> {
                 if (arguments.length != 1) throw new CommandException(getCommandUsage(sender));
                 double yaw = Math.toRadians(player.rotationYaw);
@@ -226,6 +241,8 @@ public final class CommandMagic extends CommandBase {
     @Override
     public List<String> addTabCompletionOptions(ICommandSender sender, String[] arguments) {
         if (arguments.length == 1) return getListOfStringsFromIterableMatchingLastWord(arguments, OPERATIONS);
+        if (arguments.length == 2 && "tower".equals(arguments[0]))
+            return getListOfStringsFromIterableMatchingLastWord(arguments, WizardTowerGenerator.VARIANTS);
         if (arguments.length == 2 && "reset".equals(arguments[0]))
             return getListOfStringsMatchingLastWord(arguments, "intro");
         if (arguments.length == 2 && "fill".equals(arguments[0])) return getListOfStringsFromIterableMatchingLastWord(

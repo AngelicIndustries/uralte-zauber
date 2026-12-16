@@ -666,3 +666,16 @@ The original is packaged in `textures/well/` with its credit. The renderer
 uses the gem's facets with the neutral crystal palette and a moving highlight.
 Riley's `blocks/brooding_brick_empowered.png` was the animation reference.
 Minecraft supplies the stone bricks at runtime.
+
+## Wizard towers
+
+The seven NBT files in `assets/uraltezauber/structures/` are unchanged from
+[Electroblob's Wizardry Redux](https://github.com/Binaris00/ElectroblobsWizardryRedux/tree/c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c/common/src/main/resources/data/ebwizardry/structures)
+at revision `c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c`. The upstream directory is
+`common/src/main/resources/data/ebwizardry/structures/`. The files retain their names
+`wizard_tower_0.nbt`, `wizard_tower_1.nbt`, `wizard_tower_2.nbt`, `wizard_tower_3.nbt`,
+`wizard_tower_chest_1.nbt`, `wizard_tower_chest_2.nbt` and `wizard_tower_chest_3.nbt`.
+
+The pinned checkout's `gradle.properties` declares MIT. See the notice in
+`assets/uraltezauber/structures/CREDITS.txt`. The 1.7 reader translates block states,
+uses UZ lecterns in place of workbenches, supplies its own loot and skips saved entities.

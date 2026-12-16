@@ -185,6 +185,7 @@ public class CommonProxy {
         GameRegistry.registerWorldGenerator(CrystalOreWorldGenerator.INSTANCE, 0);
         GameRegistry.registerWorldGenerator(CrystalFlowerWorldGenerator.INSTANCE, 0);
         GameRegistry.registerWorldGenerator(new industries.angelic.uraltezauber.common.world.ManaWellGenerator(), 1);
+        GameRegistry.registerWorldGenerator(new industries.angelic.uraltezauber.common.world.WizardTowerGenerator(), 2);
         BuiltInSpellBehaviors.register();
         CompatManager.preInit();
         SpellDataManager.prepare(event.getModConfigurationDirectory());
@@ -272,6 +273,7 @@ public class CommonProxy {
         GameTests.register(industries.angelic.uraltezauber.gametest.LootGameTests.class);
         GameTests.register(industries.angelic.uraltezauber.gametest.CrystalGameTests.class);
         GameTests.register(industries.angelic.uraltezauber.gametest.ManaWellGameTests.class);
+        GameTests.register(industries.angelic.uraltezauber.gametest.WizardTowerGameTests.class);
         if (cpw.mods.fml.common.Loader.isModLoaded("dimdoors")) {
             GameTests.register(DimDoorsGameTests.class);
             GameTests.register(SpectralWarpDoorGameTests.class);
