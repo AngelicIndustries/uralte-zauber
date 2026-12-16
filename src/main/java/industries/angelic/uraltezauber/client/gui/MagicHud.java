@@ -12,6 +12,7 @@ import net.minecraft.client.gui.GuiChat;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -33,6 +34,7 @@ import industries.angelic.uraltezauber.api.wand.WandItem;
 import industries.angelic.uraltezauber.common.compat.hand.CastingHand;
 import industries.angelic.uraltezauber.common.compat.hand.PlayerHandCompat;
 import industries.angelic.uraltezauber.common.magic.MagicStats;
+import industries.angelic.uraltezauber.common.player.PlayerSpellData;
 import industries.angelic.uraltezauber.config.ClientConfig;
 
 /**
@@ -111,6 +113,56 @@ public final class MagicHud extends Gui {
         FMLCommonHandler.instance()
             .bus()
             .register(INSTANCE);
+    }
+
+    // The four-second portal sound at binding pitch lasts two seconds. Only the first cast sends this cue.
+    private static final int SWELL = 40, REVEAL = 18;
+    private EntityPlayer awakening;
+    private ISound awakeningSound;
+    private int elapsed;
+
+    public static void awaken(EntityPlayer player) {
+        INSTANCE.awakening = player;
+        INSTANCE.elapsed = 0;
+        INSTANCE.seenReserve = INSTANCE.seenStamina = -1;
+        INSTANCE.playAwakeningSound("portal.trigger", 2);
+    }
+
+    private void playAwakeningSound(String sound, float pitch) {
+        awakeningSound = new InnerSound(new ResourceLocation(sound), 1, pitch);
+        Minecraft.getMinecraft()
+            .getSoundHandler()
+            .playSound(awakeningSound);
+    }
+
+    public static void resetAwakening() {
+        if (INSTANCE.awakeningSound != null) {
+            Minecraft.getMinecraft()
+                .getSoundHandler()
+                .stopSound(INSTANCE.awakeningSound);
+            INSTANCE.awakeningSound = null;
+        }
+        INSTANCE.awakening = null;
+        INSTANCE.barsUntil = 0;
+        INSTANCE.lastBarsAlpha = 0;
+    }
+
+    private void tickAwakening(Minecraft mc) {
+        if (awakening == null) return;
+        if (awakening != mc.thePlayer || !awakening.isEntityAlive()) {
+            resetAwakening();
+            return;
+        }
+        if (mc.isGamePaused()) return;
+        if (++elapsed == SWELL) {
+            playAwakeningSound("random.levelup", 1);
+            barsUntil = Minecraft.getSystemTime() + 4500;
+            lastBarsAlpha = 1;
+        }
+        if (elapsed >= SWELL + REVEAL) {
+            awakening = null;
+            awakeningSound = null;
+        }
     }
 
     private MagicHud() {}
@@ -194,7 +246,17 @@ public final class MagicHud extends Gui {
         if (!event.isCanceled() && minecraft.thePlayer.isInsideOfMaterial(Material.water)) staminaRow -= 10;
         if (Luxbound.PRESENT) staminaRow -= 2 * (BAR_HEIGHT + ROW_GAP) + ROW_GAP;
         int reserveRow = staminaRow - ROW_HEIGHT - ROW_GAP;
-        float barsAlpha = barsAlpha(minecraft, stats);
+        PlayerSpellData data = PlayerSpellData.get(minecraft.thePlayer);
+        float barsAlpha = 0;
+        if (awakening == minecraft.thePlayer) {
+            float t = Math.max(0, Math.min(1, (elapsed - SWELL + event.partialTicks) / REVEAL));
+            barsAlpha = t * t * (3 - 2 * t);
+            int rise = Math.round(5 * (1 - barsAlpha));
+            reserveRow += rise;
+            staminaRow += rise;
+        } else if (data != null && data.isAwakened()) {
+            barsAlpha = barsAlpha(minecraft, stats);
+        }
         int barInset = (ROW_HEIGHT - BAR_HEIGHT) / 2;
         ChannelPreview preview = ChannelPreview.current();
         float pulse = 0.4F + 0.35F
@@ -491,6 +553,7 @@ public final class MagicHud extends Gui {
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft minecraft = Minecraft.getMinecraft();
+        tickAwakening(minecraft);
         MagicStats stats = minecraft.thePlayer == null || minecraft.isGamePaused() ? null
             : MagicStats.get(minecraft.thePlayer);
         if (pulse > 0) pulse--;
@@ -522,16 +585,16 @@ public final class MagicHud extends Gui {
 
     private static void play(Minecraft minecraft, ResourceLocation sound, float volume) {
         minecraft.getSoundHandler()
-            .playSound(new Heartbeat(sound, volume));
+            .playSound(new InnerSound(sound, volume, 1));
     }
 
     /** A sound heard from within, at a set volume, wherever the player stands. */
-    private static final class Heartbeat extends PositionedSound {
+    private static final class InnerSound extends PositionedSound {
 
-        private Heartbeat(ResourceLocation sound, float volume) {
+        private InnerSound(ResourceLocation sound, float volume, float pitch) {
             super(sound);
             this.volume = volume;
-            field_147663_c = 1;
+            field_147663_c = pitch;
             field_147666_i = ISound.AttenuationType.NONE;
         }
     }

@@ -3,11 +3,14 @@ package industries.angelic.uraltezauber.common.player;
 import java.util.Objects;
 
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.stats.Achievement;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.common.AchievementPage;
 import net.minecraftforge.common.MinecraftForge;
 
 import industries.angelic.uraltezauber.api.spell.event.SpellDiscoverEvent;
+import industries.angelic.uraltezauber.common.item.ModItems;
 import industries.angelic.uraltezauber.common.spell.SpellTranslations;
 import industries.angelic.uraltezauber.config.GameplayConfig;
 
@@ -15,6 +18,19 @@ import industries.angelic.uraltezauber.config.GameplayConfig;
  * Server-authoritative entry point for spell discovery and its user feedback.
  */
 public final class SpellDiscovery {
+
+    public static final Achievement AWAKENING = new Achievement(
+        "achievement.uraltezauber.awakening",
+        "uraltezauber.awakening",
+        0,
+        0,
+        ModItems.NOVICE_WAND,
+        null);
+
+    public static void registerAchievements() {
+        AWAKENING.registerStat();
+        AchievementPage.registerAchievementPage(new AchievementPage("Uralte Zauber", AWAKENING));
+    }
 
     public static boolean discover(EntityPlayer player, ResourceLocation spellId, SpellDiscoverEvent.Source source) {
         Objects.requireNonNull(player, "player");
@@ -25,6 +41,9 @@ public final class SpellDiscovery {
         }
 
         PlayerSpellData data = PlayerSpellData.getOrCreate(player);
+        // The cast already succeeded, even if the spell is known or discovery is vetoed.
+        boolean firstCast = source == SpellDiscoverEvent.Source.CASTING && data.awaken();
+        if (firstCast) player.triggerAchievement(AWAKENING);
         boolean known = data.isDiscovered(spellId);
         if (!known && (MinecraftForge.EVENT_BUS.post(new SpellDiscoverEvent(player, spellId, source))
             || !data.discover(spellId))) return false;
@@ -34,7 +53,7 @@ public final class SpellDiscovery {
 
         if (GameplayConfig.enableSpellDiscovery && !player.capabilities.isCreativeMode
             && source != SpellDiscoverEvent.Source.COMMAND) {
-            player.worldObj.playSoundAtEntity(player, "random.levelup", 1.25F, 1.0F);
+            if (!firstCast) player.worldObj.playSoundAtEntity(player, "random.levelup", 1.25F, 1.0F);
             player.addChatMessage(
                 new ChatComponentTranslation(
                     "message.uraltezauber.spell.discovered",

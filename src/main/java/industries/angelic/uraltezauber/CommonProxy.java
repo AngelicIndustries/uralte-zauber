@@ -177,6 +177,7 @@ public class CommonProxy {
         ModPotions.register();
         ModEnchantments.register();
         ModItems.register();
+        industries.angelic.uraltezauber.common.player.SpellDiscovery.registerAchievements();
         ModBlocks.register();
         ModRecipes.register();
         ModEntities.register();
@@ -264,6 +265,7 @@ public class CommonProxy {
         GameTests.register(industries.angelic.uraltezauber.gametest.ConjuredItemGameTests.class);
         GameTests.register(industries.angelic.uraltezauber.gametest.MagicGameTests.class);
         GameTests.register(industries.angelic.uraltezauber.gametest.LecternGameTests.class);
+        GameTests.register(industries.angelic.uraltezauber.gametest.CrowGameTests.class);
         if (cpw.mods.fml.common.Loader.isModLoaded("dimdoors")) {
             GameTests.register(DimDoorsGameTests.class);
             GameTests.register(SpectralWarpDoorGameTests.class);

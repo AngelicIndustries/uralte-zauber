@@ -2,8 +2,10 @@ package industries.angelic.uraltezauber.common.player;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.event.entity.EntityEvent;
+import net.minecraftforge.event.entity.item.ItemTossEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 
+import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import industries.angelic.uraltezauber.common.casting.SpellCasting;
@@ -66,6 +68,14 @@ public final class PlayerSpellEventHandler {
         }
     }
 
+    // Inventory-screen drops do not always carry a vanilla thrower name. Forge knows who tossed them.
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onItemToss(ItemTossEvent event) {
+        if (event.player.worldObj.isRemote) return;
+        PlayerSpellData data = PlayerSpellData.get(event.player);
+        if (data != null) data.offerToCrow(event.entityItem);
+    }
+
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
@@ -74,6 +84,7 @@ public final class PlayerSpellEventHandler {
             if (data != null) {
                 if (event.player instanceof net.minecraft.entity.player.EntityPlayerMP serverPlayer) {
                     TransportationTravel.tick(serverPlayer, data);
+                    data.tickCrow();
                 }
                 data.tick();
             }

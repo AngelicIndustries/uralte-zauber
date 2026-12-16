@@ -39,7 +39,8 @@ public final class LecternBinding {
         ItemStack wand = player.getHeldItem();
         if (wand == null || !(wand.getItem() instanceof WandItem item) || player.isSneaking()) return false;
         TileEntityLectern tile = aimed(mc);
-        if (tile == null || !tile.hasSpell() && tile.journalSpell(player) == null) return false;
+        // A matching wand opens the bookmarked page through normal block activation.
+        if (tile == null || !tile.hasSpell() && !tile.canBind(player, wand)) return false;
 
         // Keep Forge protection checks and the normal block placement packet. Skip the swing, equip reset and
         // fallback air cast. Item use is tracked on the server, so the old spell never poses the client's wand.

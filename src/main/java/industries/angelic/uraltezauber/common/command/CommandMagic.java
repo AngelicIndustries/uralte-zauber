@@ -2,12 +2,14 @@ package industries.angelic.uraltezauber.common.command;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.network.play.server.S37PacketStatistics;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
@@ -20,6 +22,8 @@ import industries.angelic.uraltezauber.common.magic.MagicKnob;
 import industries.angelic.uraltezauber.common.magic.MagicStats;
 import industries.angelic.uraltezauber.common.magic.MobMagic;
 import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
+import industries.angelic.uraltezauber.common.player.PlayerSpellData;
+import industries.angelic.uraltezauber.common.player.SpellDiscovery;
 import industries.angelic.uraltezauber.config.MagicKnobsConfig;
 
 /**
@@ -68,9 +72,20 @@ public final class CommandMagic extends CommandBase {
                     new ChatComponentText(stats.isWatching() ? "Magic debug overlay on" : "Magic debug overlay off"));
             }
             case "reset" -> {
-                stats.reset();
-                stats.syncNow();
-                sender.addChatMessage(new ChatComponentText("Magic reset"));
+                if (arguments.length == 1) {
+                    stats.reset();
+                    stats.syncNow();
+                    sender.addChatMessage(new ChatComponentText("Magic reset"));
+                } else if (arguments.length == 2 && "intro".equals(arguments[1])) {
+                    PlayerSpellData.getOrCreate(player)
+                        .resetIntroduction();
+                    player.func_147099_x()
+                        .func_150873_a(player, SpellDiscovery.AWAKENING, 0);
+                    // Vanilla batches stat changes. The client needs the zero before the next cast to replay the popup.
+                    player.playerNetServerHandler
+                        .sendPacket(new S37PacketStatistics(Collections.singletonMap(SpellDiscovery.AWAKENING, 0)));
+                    sender.addChatMessage(new ChatComponentText("Crow visit and Awakening reset"));
+                } else throw new CommandException(getCommandUsage(sender));
             }
             case "gui" -> UralteZauberNetwork.openMagicEditor(player);
             case "set" -> set(sender, stats, arguments);
@@ -198,6 +213,8 @@ public final class CommandMagic extends CommandBase {
     @Override
     public List<String> addTabCompletionOptions(ICommandSender sender, String[] arguments) {
         if (arguments.length == 1) return getListOfStringsFromIterableMatchingLastWord(arguments, OPERATIONS);
+        if (arguments.length == 2 && "reset".equals(arguments[0]))
+            return getListOfStringsMatchingLastWord(arguments, "intro");
         if (arguments.length == 2 && "fill".equals(arguments[0])) return getListOfStringsFromIterableMatchingLastWord(
             arguments,
             Arrays.asList("reserve", "stamina", "composure"));

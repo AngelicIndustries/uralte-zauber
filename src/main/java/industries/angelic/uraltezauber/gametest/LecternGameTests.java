@@ -172,6 +172,7 @@ public final class LecternGameTests {
                     data.getJournalSpells()
                         .isEmpty(),
                     "healing at full health added nothing");
+                t.check(!data.isAwakened(), "identification and a failed cast do not awaken");
                 mage.health(10);
             })
             .waitTicks(22)
@@ -182,6 +183,12 @@ public final class LecternGameTests {
                     data.getJournalSpells()
                         .contains(SpellIds.HEAL),
                     "successful healing added Heal");
+                t.check(data.isAwakened(), "first successful cast awakened the player");
+                t.check(
+                    mage.entity()
+                        .func_147099_x()
+                        .hasAchievementUnlocked(SpellDiscovery.AWAKENING),
+                    "achievement earned");
                 WandData.selectSpell(wand, capacity, count, 1);
             })
             .waitTicks(22)
@@ -207,6 +214,12 @@ public final class LecternGameTests {
                     "both entries synced");
                 PlayerSpellData clone = new PlayerSpellData();
                 clone.copyDurableFrom(synced);
+                t.check(clone.isAwakened(), "awakening survives sync and replacement");
+                t.check(
+                    mage.entity()
+                        .func_147099_x()
+                        .writeStat(SpellDiscovery.AWAKENING) == 1,
+                    "only one awakening");
                 t.check(
                     clone.growthLog()
                         .getCompoundTagAt(0)
@@ -275,6 +288,14 @@ public final class LecternGameTests {
                 t.check(
                     tile.hasJournal() && SpellIds.FIREBALL.equals(tile.journalSpell(mage.entity())),
                     "journal stayed open");
+                use(t, mage, tile);
+                t.check(
+                    !tile.busy() && !mage.entity()
+                        .isUsingItem(),
+                    "matching wand reads instead of rebinding");
+                t.check(mage.entity().openContainer instanceof JournalContainer, "matching wand reopened the journal");
+                mage.entity()
+                    .closeScreen();
                 t.check(
                     placed.enchantItem(mage.entity(), JournalContainer.LOG) && tile.journalSpell(mage.entity()) == null,
                     "switching tabs ends the preview");

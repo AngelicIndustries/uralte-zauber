@@ -486,6 +486,9 @@ public class ClientProxy extends CommonProxy {
         MinecraftForge.EVENT_BUS.register(TransportationStoneEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(LightningPulseEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FrostScreenOverlay.INSTANCE);
+        RenderingRegistry.registerEntityRenderingHandler(
+            industries.angelic.uraltezauber.common.entity.EntityJournalCrow.class,
+            new industries.angelic.uraltezauber.client.render.RenderJournalCrow());
         RenderingRegistry.registerEntityRenderingHandler(EntityMagicMissile.class, new RenderMagicMissile());
         RenderingRegistry.registerEntityRenderingHandler(
             industries.angelic.uraltezauber.common.entity.EntityLevitatingSpellBlock.class,
@@ -810,8 +813,15 @@ public class ClientProxy extends CommonProxy {
                 }
                 EntityPlayer player = Minecraft.getMinecraft().thePlayer;
                 if (player != null) {
-                    PlayerSpellData.getOrCreate(player)
-                        .readSyncData(message.getData(), SpellDataManager.current());
+                    PlayerSpellData data = PlayerSpellData.getOrCreate(player);
+                    boolean wasAwakened = data.isAwakened();
+                    data.readSyncData(message.getData(), SpellDataManager.current());
+                    if (message.getData()
+                        .getBoolean("awakeningCue")) {
+                        industries.angelic.uraltezauber.client.gui.MagicHud.awaken(player);
+                    } else if (wasAwakened && !data.isAwakened()) {
+                        industries.angelic.uraltezauber.client.gui.MagicHud.resetAwakening();
+                    }
                 }
             });
     }

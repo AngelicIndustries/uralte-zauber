@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -27,6 +28,7 @@ import industries.angelic.uraltezauber.api.spell.SpellSnapshot;
 import industries.angelic.uraltezauber.api.spell.SpellTier;
 import industries.angelic.uraltezauber.api.transportation.TransportationDestination;
 import industries.angelic.uraltezauber.common.clairvoyance.ClairvoyanceTarget;
+import industries.angelic.uraltezauber.common.entity.EntityJournalCrow;
 import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
@@ -79,6 +81,12 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private static final String WORMHOLE_MARK_KEY = "wormholeMark";
     private static final String ORIENTATION_KEY = "orientation";
 
+    private boolean awakened;
+    private boolean receivedJournal;
+    private EntityJournalCrow crow;
+    private long crowReturnsAt;
+    private int visitDelay = 20;
+    private int approachSeconds = -1;
     private NBTTagList growthLog = new NBTTagList();
     private final Set<ResourceLocation> journalSpells = new LinkedHashSet<>();
     private final Set<ResourceLocation> discoveredSpells = new LinkedHashSet<>();
@@ -165,6 +173,65 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         entry.setTag("lines", lines);
         if (growthLog.tagCount() >= GROWTH_DAYS) growthLog.removeTag(0);
         growthLog.appendTag(entry);
+        syncOwner();
+    }
+
+    public boolean isAwakened() {
+        return awakened;
+    }
+
+    boolean awaken() {
+        if (awakened) return false;
+        awakened = true;
+        UralteZauberNetwork.syncPlayerData(player, true);
+        return true;
+    }
+
+    /** Wait for the player to show the bird a crystal or flower before it approaches. */
+    void tickCrow() {
+        if ((receivedJournal && crow == null) || --visitDelay > 0) return;
+        visitDelay = 20;
+        if (crow != null) {
+            if (!crow.isDead && crow.worldObj == player.worldObj
+                && player.worldObj.getEntityByID(crow.getEntityId()) == crow) return;
+            crow = null;
+            visitDelay = 200;
+            return;
+        }
+        if (player.worldObj.getTotalWorldTime() < crowReturnsAt) return;
+        if (!EntityJournalCrow.holdsOffering(player)) {
+            approachSeconds = -1;
+            return;
+        }
+        if (approachSeconds < 0) approachSeconds = 5 + player.getRNG()
+            .nextInt(3);
+        if (approachSeconds > 0) {
+            approachSeconds--;
+            return;
+        }
+        crow = EntityJournalCrow.visit(player);
+    }
+
+    void offerToCrow(EntityItem drop) {
+        if (crow != null && !crow.isDead) crow.offer(drop);
+    }
+
+    public void scareCrow() {
+        crowReturnsAt = player.worldObj.getTotalWorldTime() + 24000L;
+    }
+
+    public boolean receivedJournal() {
+        return receivedJournal;
+    }
+
+    public void markJournalReceived() {
+        receivedJournal = true;
+    }
+
+    /** Replay the visit and first cast without forgetting spells or erasing the growth log. */
+    public void resetIntroduction() {
+        if (crow != null && !crow.isDead) crow.vanish();
+        clearIntroduction();
         syncOwner();
     }
 
@@ -534,6 +601,9 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         }
         reset();
         discoveredSpells.addAll(source.discoveredSpells);
+        awakened = source.awakened;
+        receivedJournal = source.receivedJournal;
+        crowReturnsAt = source.crowReturnsAt;
         growthLog = source.growthLog();
         journalSpells.addAll(source.journalSpells);
         allies.addAll(source.allies);
@@ -559,6 +629,9 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     NBTTagCompound writePersistentData() {
         NBTTagCompound data = new NBTTagCompound();
         data.setInteger(VERSION_KEY, DATA_VERSION);
+        if (awakened) data.setBoolean("awakened", true);
+        if (receivedJournal) data.setBoolean("receivedJournal", true);
+        if (crowReturnsAt > 0) data.setLong("crowReturnsAt", crowReturnsAt);
         setTagIfNotEmpty(data, GROWTH_KEY, growthLog());
         setTagIfNotEmpty(data, JOURNAL_KEY, writeSpellList(journalSpells));
         setTagIfNotEmpty(data, DISCOVERED_KEY, writeSpellList(discoveredSpells));
@@ -624,6 +697,9 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
             return;
         }
 
+        awakened = data.getBoolean("awakened");
+        receivedJournal = data.getBoolean("receivedJournal");
+        crowReturnsAt = data.getLong("crowReturnsAt");
         NBTTagList days = data.getTagList(GROWTH_KEY, NBT.TAG_COMPOUND);
         for (int i = Math.max(0, days.tagCount() - GROWTH_DAYS); i < days.tagCount(); i++) {
             growthLog.appendTag(
@@ -693,7 +769,16 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         scrollCooldownTicks = Math.max(0, data.getInteger(SCROLL_COOLDOWN_KEY));
     }
 
+    private void clearIntroduction() {
+        awakened = receivedJournal = false;
+        crowReturnsAt = 0;
+        crow = null;
+        visitDelay = 20;
+        approachSeconds = -1;
+    }
+
     private void reset() {
+        clearIntroduction();
         growthLog = new NBTTagList();
         discoveredSpells.clear();
         journalSpells.clear();

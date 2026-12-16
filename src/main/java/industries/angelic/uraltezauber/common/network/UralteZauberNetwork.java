@@ -573,12 +573,20 @@ public final class UralteZauberNetwork {
     }
 
     public static void syncPlayerData(EntityPlayer player) {
+        syncPlayerData(player, false);
+    }
+
+    public static void syncPlayerData(EntityPlayer player, boolean awakening) {
         if (!(player instanceof EntityPlayerMP) || player.worldObj == null || player.worldObj.isRemote) {
             return;
         }
         PlayerSpellData data = PlayerSpellData.get(player);
         if (data != null) {
-            CHANNEL.sendTo(new PacketPlayerSpellData(data), (EntityPlayerMP) player);
+            PacketPlayerSpellData packet = new PacketPlayerSpellData(data);
+            // This cue belongs to the cast, never to a login, respawn or dimension sync.
+            if (awakening) packet.getData()
+                .setBoolean("awakeningCue", true);
+            CHANNEL.sendTo(packet, (EntityPlayerMP) player);
         }
     }
 

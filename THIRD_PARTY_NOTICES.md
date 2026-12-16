@@ -26,3 +26,15 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Journal crow
+
+The crow model, beak item renderer, movement and sounds are adapted from
+MobRewind (commit `7f0745fb07c3115f21a8c815bedc0c1699614e8b`), based on
+[Alex's Mobs](https://github.com/AlexModGuy/AlexsMobs) by AlexModGuy and
+contributors. The crow texture and six crow sound files come from the same
+MobRewind revision. The port uses vanilla model parts and a journal delivery
+behaviour specific to Uralte Zauber.
+
+These portions retain their GNU Lesser General Public License version 3.0.
+See [LICENSE-MOBREWIND](src/main/resources/LICENSE-MOBREWIND).
