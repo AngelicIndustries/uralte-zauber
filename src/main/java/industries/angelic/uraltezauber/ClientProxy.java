@@ -732,6 +732,7 @@ public class ClientProxy extends CommonProxy {
             .bindTileEntitySpecialRenderer(TileEntityArcaneWorkbench.class, new TileEntityArcaneWorkbenchRenderer());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityMagicLight.class, new TileEntityMagicLightRenderer());
         industries.angelic.uraltezauber.client.render.LecternRenderer.register();
+        industries.angelic.uraltezauber.client.render.RawCrystalRenderer.register();
         var ritualRenderer = new industries.angelic.uraltezauber.client.render.TileEntityRitualRenderer();
         net.minecraftforge.client.MinecraftForgeClient.registerItemRenderer(
             industries.angelic.uraltezauber.common.item.ModItems.LIGHTNING_HAMMER,
@@ -1122,6 +1123,10 @@ public class ClientProxy extends CommonProxy {
         Minecraft.getMinecraft()
             .func_152344_a(() -> {
                 if (Minecraft.getMinecraft().theWorld == null) {
+                    return;
+                }
+                if (industries.angelic.uraltezauber.common.magic.CrystalTap.EFFECT.equals(effectId)) {
+                    CrystalFlowerEffects.draw(entityId, x, y, z);
                     return;
                 }
                 if (SpellIds.DISINTEGRATION.equals(effectId)) {

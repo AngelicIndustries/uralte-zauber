@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import industries.angelic.uraltezauber.client.input.LecternBinding;
+import industries.angelic.uraltezauber.client.input.WandBlockUse;
 
 /** Backhand replaces the click method. Intercept the press before either implementation swings the arm. */
 @Mixin(value = Minecraft.class, priority = 900)
@@ -15,6 +15,6 @@ public abstract class MixinLecternUse {
 
     @Inject(method = "func_147121_ag", at = @At("HEAD"), cancellable = true)
     private void uraltezauber$useLectern(CallbackInfo callback) {
-        if (LecternBinding.use(Minecraft.getMinecraft())) callback.cancel();
+        if (WandBlockUse.use(Minecraft.getMinecraft())) callback.cancel();
     }
 }

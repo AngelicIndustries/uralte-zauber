@@ -871,7 +871,7 @@ public final class GameplayConfig {
     @Config.RangeInt(min = 1, max = 1_000_000)
     public static int manaPerCrystalShard = 10;
 
-    @Config.Comment("Mana restored by each magic crystal consumed in an Arcane Workbench.")
+    @Config.Comment("Mana in one raw crystal or crystal ore, also used by the Arcane Workbench.")
     @Config.DefaultInt(100)
     @Config.RangeInt(min = 1, max = 1_000_000)
     public static int manaPerMagicCrystal = 100;

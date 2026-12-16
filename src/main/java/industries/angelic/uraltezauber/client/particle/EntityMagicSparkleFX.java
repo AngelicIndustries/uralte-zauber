@@ -1,7 +1,10 @@
 package industries.angelic.uraltezauber.client.particle;
 
+import java.util.function.Supplier;
+
 import net.minecraft.client.particle.EntityFX;
 import net.minecraft.util.IIcon;
+import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
 import cpw.mods.fml.relauncher.Side;
@@ -11,6 +14,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 final class EntityMagicSparkleFX extends EntityFX {
 
     private final IIcon[] animation;
+    private Supplier<Vec3> destination;
     private final float initialRed;
     private final float initialGreen;
     private final float initialBlue;
@@ -44,8 +48,20 @@ final class EntityMagicSparkleFX extends EntityFX {
         setParticleIcon(animation[0]);
     }
 
+    EntityMagicSparkleFX towards(Supplier<Vec3> destination) {
+        this.destination = destination;
+        return this;
+    }
+
     @Override
     public void onUpdate() {
+        if (destination != null && particleAge < particleMaxAge) {
+            Vec3 tip = destination.get();
+            int left = particleMaxAge - particleAge;
+            motionX = (tip.xCoord - posX) / left;
+            motionY = (tip.yCoord - posY) / left;
+            motionZ = (tip.zCoord - posZ) / left;
+        }
         super.onUpdate();
         if (!noClip && onGround) {
             motionX /= 0.699999988079071D;

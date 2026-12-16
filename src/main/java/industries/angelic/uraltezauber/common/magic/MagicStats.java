@@ -51,6 +51,7 @@ public final class MagicStats implements IExtendedEntityProperties {
     private double outflux, influx;
     /** The reserve's size and the mana in it, before the reserve knob. */
     private double capacity, reserve;
+    private CrystalTap tap;
     private double stamina, composure;
     private double maxStamina, maxComposure;
     private int regenPause;
@@ -356,6 +357,11 @@ public final class MagicStats implements IExtendedEntityProperties {
             reserve = Math.min(capacity, reserve + Math.min(pressing, influx) / MagicKnobsConfig.reserve);
             markDirty();
         }
+        double free = Math.max(0, influx - Math.min(pressing, influx));
+        if (tap != null && !tap.tick(player, this, free)) {
+            tap.end(player);
+            tap = null;
+        }
         double over = MagicDraw.overpressure(pressing, influx);
         if (over > 0) {
             pauseRegen();
@@ -650,6 +656,11 @@ public final class MagicStats implements IExtendedEntityProperties {
         outflux = Math.max(0.01, finite(value, MagicConfig.startingOutflux * MagicKnobsConfig.outflux))
             / MagicKnobsConfig.outflux;
         markDirty();
+    }
+
+    /** The land supplies mana first, so none of a finite crystal goes to waste. */
+    public void tapCrystal(int x, int y, int z) {
+        if (tap == null && reserve < capacity) tap = CrystalTap.begin(player, x, y, z);
     }
 
     /** The most mana a tick this mage can take in. */

@@ -5,19 +5,16 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.creativetab.CreativeTabs;
-import net.minecraft.item.Item;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
-import industries.angelic.uraltezauber.common.item.ModItems;
-
-public final class BlockCrystalOre extends Block {
+public final class BlockCrystalOre extends BlockCrystalSource {
 
     private final Random experienceRandom = new Random();
 
     BlockCrystalOre() {
-        super(Material.rock);
+        super(Material.rock, 1);
         setBlockName("uraltezauber.crystal_ore");
         setBlockTextureName("uraltezauber:crystal_ore");
         setCreativeTab(CreativeTabs.tabBlock);
@@ -25,11 +22,6 @@ public final class BlockCrystalOre extends Block {
         setResistance(5.0F);
         setStepSound(Block.soundTypeStone);
         setHarvestLevel("pickaxe", 2);
-    }
-
-    @Override
-    public Item getItemDropped(int metadata, Random random, int fortune) {
-        return ModItems.MAGIC_CRYSTAL;
     }
 
     @Override
@@ -48,6 +40,7 @@ public final class BlockCrystalOre extends Block {
 
     @Override
     public int getExpDrop(IBlockAccess world, int metadata, int fortune) {
+        if ((metadata & TAPPED) != 0) return 0;
         Random random = world instanceof World actualWorld ? actualWorld.rand : experienceRandom;
         return MathHelper.getRandomIntegerInRange(random, 1, 4);
     }

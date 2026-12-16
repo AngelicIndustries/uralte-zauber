@@ -25,7 +25,7 @@ import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.wand.WandData;
 import industries.angelic.uraltezauber.api.wand.WandItem;
 import industries.angelic.uraltezauber.client.audio.WandChargeEffects;
-import industries.angelic.uraltezauber.client.input.LecternBinding;
+import industries.angelic.uraltezauber.client.input.WandBlockUse;
 import industries.angelic.uraltezauber.client.render.SpellColours;
 import industries.angelic.uraltezauber.common.compat.hand.CastingHand;
 import industries.angelic.uraltezauber.common.compat.hand.PlayerHandCompat;
@@ -182,7 +182,7 @@ public final class WandHud extends Gui {
             || minecraft.gameSettings.thirdPersonView != 0) {
             return;
         }
-        float progress = LecternBinding.pointing(player) ? LecternBinding.progress(player, event.partialTicks)
+        float progress = WandBlockUse.pointing(player) ? WandBlockUse.progress(player, event.partialTicks)
             : WandChargeEffects.INSTANCE.progress(player, event.partialTicks);
         if (progress <= 0) {
             return;
@@ -207,7 +207,7 @@ public final class WandHud extends Gui {
             GL11.glColor4f(1, 1, 1, 1);
             minecraft.getTextureManager()
                 .bindTexture(CHARGE_METER);
-            if (LecternBinding.pointing(player)) {
+            if (WandBlockUse.pointing(player)) {
                 // The white meter would disappear on a light page.
                 GL11.glColor4f(.14F, .07F, .04F, .85F);
                 drawMeter(x, y + 1, renderedWidth);

@@ -93,6 +93,7 @@ public final class WandReadyEffects {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (!ClientConfig.enableWandReadyEffects || player == null
             || player != minecraft.thePlayer
+            || industries.angelic.uraltezauber.client.input.WandBlockUse.tapping(player)
             || WandHelixPreview.isEnabled()
             || LightningWandTipCad.isEnabled()
             || renderedStack == null

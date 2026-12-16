@@ -269,6 +269,7 @@ public class CommonProxy {
         GameTests.register(industries.angelic.uraltezauber.gametest.LecternGameTests.class);
         GameTests.register(industries.angelic.uraltezauber.gametest.CrowGameTests.class);
         GameTests.register(industries.angelic.uraltezauber.gametest.LootGameTests.class);
+        GameTests.register(industries.angelic.uraltezauber.gametest.CrystalGameTests.class);
         if (cpw.mods.fml.common.Loader.isModLoaded("dimdoors")) {
             GameTests.register(DimDoorsGameTests.class);
             GameTests.register(SpectralWarpDoorGameTests.class);

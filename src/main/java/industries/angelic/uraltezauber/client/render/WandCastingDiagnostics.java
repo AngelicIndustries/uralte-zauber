@@ -591,7 +591,7 @@ public final class WandCastingDiagnostics {
         return tip == null ? null : copy(tip);
     }
 
-    private static Vec3 captureRenderedTip(EntityPlayer player, ItemRenderType type, CastingHand hand,
+    static Vec3 captureRenderedTip(EntityPlayer player, ItemRenderType type, CastingHand hand,
         ResourceLocation spellId) {
         Minecraft minecraft = Minecraft.getMinecraft();
         int view = minecraft.gameSettings.thirdPersonView;
@@ -844,6 +844,7 @@ public final class WandCastingDiagnostics {
 
     private static boolean capturesItemMatrices(EntityPlayer player) {
         return player != null && (ClientConfig.enableCastingAnimations || ClientConfig.enableWandReadyEffects
+            || industries.angelic.uraltezauber.client.input.WandBlockUse.tapping(player)
             || SpectralItemEffects.needsMatrixCapture(player));
     }
 

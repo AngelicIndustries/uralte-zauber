@@ -19,7 +19,7 @@ import industries.angelic.uraltezauber.api.wand.WandData;
 import industries.angelic.uraltezauber.api.wand.WandItem;
 import industries.angelic.uraltezauber.client.audio.ContinuousSpellSounds;
 import industries.angelic.uraltezauber.client.audio.WandChargeEffects;
-import industries.angelic.uraltezauber.client.input.LecternBinding;
+import industries.angelic.uraltezauber.client.input.WandBlockUse;
 import industries.angelic.uraltezauber.common.casting.RayCasting;
 import industries.angelic.uraltezauber.common.casting.SpellCasting;
 import industries.angelic.uraltezauber.common.compat.hand.CastingHand;
@@ -47,7 +47,7 @@ public final class WandCastingAnimations {
         if (!ClientConfig.enableCastingAnimations) {
             return;
         }
-        if (LecternBinding.pointing(player)) {
+        if (WandBlockUse.pointing(player)) {
             point(player, model.bipedRightArm, true, MathHelper.clamp_float(ageInTicks - player.ticksExisted, 0, 1));
             return;
         }
@@ -91,14 +91,18 @@ public final class WandCastingAnimations {
 
     /** Applies the pointing-model delta in the final rendered icon plane. */
     public static void transformRenderedIcon(EntityPlayer player, ItemStack renderedStack, ItemRenderType type) {
-        if (ClientConfig.enableCastingAnimations && LecternBinding.pointing(player)
-            && renderedHand(player, renderedStack) == CastingHand.MAIN_HAND) {
-            if (type == ItemRenderType.EQUIPPED_FIRST_PERSON) {
+        if (WandBlockUse.pointing(player) && renderedHand(player, renderedStack) == CastingHand.MAIN_HAND) {
+            if (ClientConfig.enableCastingAnimations && type == ItemRenderType.EQUIPPED_FIRST_PERSON) {
                 rotateIcon(-FIRST_PERSON_POINT_ROTATION);
-            } else if (type == ItemRenderType.EQUIPPED) {
+            } else if (ClientConfig.enableCastingAnimations && type == ItemRenderType.EQUIPPED) {
                 GL11.glTranslatef(0, THIRD_PERSON_POINT_RAISE, 0);
                 rotateIcon(-THIRD_PERSON_POINT_ROTATION);
             }
+            if (WandBlockUse.tapping(player)) WandCastingDiagnostics.captureRenderedTip(
+                player,
+                type,
+                CastingHand.MAIN_HAND,
+                industries.angelic.uraltezauber.common.magic.CrystalTap.EFFECT);
             return;
         }
         ActiveCast cast = resolve(player, renderedStack);

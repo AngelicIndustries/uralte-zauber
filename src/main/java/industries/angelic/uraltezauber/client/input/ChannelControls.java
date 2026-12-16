@@ -73,9 +73,9 @@ public final class ChannelControls {
         MinecraftForge.EVENT_BUS.register(INSTANCE);
     }
 
-    /** A book on a lectern takes the wand's attention while it is in the crosshair. */
+    /** A crystal or a book on a lectern takes the wand's attention while it is in the crosshair. */
     public static boolean displayed() {
-        return spell != null && !LecternBinding.aimingAtBook();
+        return spell != null && !WandBlockUse.hidesCastMarks();
     }
 
     public static boolean charging() {
@@ -110,7 +110,7 @@ public final class ChannelControls {
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
-        LecternBinding.tick(Minecraft.getMinecraft());
+        WandBlockUse.tick(Minecraft.getMinecraft());
         previousFade = fade;
         fade = tuning ? Math.min(1, fade + 1 / FADE_IN) : Math.max(0, fade - 1 / FADE_OUT);
         Minecraft minecraft = Minecraft.getMinecraft();
@@ -327,7 +327,9 @@ public final class ChannelControls {
      */
     private static boolean activates(net.minecraft.world.World world, int x, int y, int z) {
         net.minecraft.block.Block block = world.getBlock(x, y, z);
-        if (block instanceof net.minecraft.block.BlockDoor || block instanceof net.minecraft.block.BlockTrapDoor
+        if (industries.angelic.uraltezauber.common.block.BlockCrystalSource.isSource(block)
+            || block instanceof net.minecraft.block.BlockDoor
+            || block instanceof net.minecraft.block.BlockTrapDoor
             || block instanceof net.minecraft.block.BlockFenceGate
             || block instanceof net.minecraft.block.BlockButton
             || block instanceof net.minecraft.block.BlockLever
