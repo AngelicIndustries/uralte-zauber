@@ -25,13 +25,12 @@ public final class SpellDiscovery {
         }
 
         PlayerSpellData data = PlayerSpellData.getOrCreate(player);
-        if (data.isDiscovered(spellId)
-            || MinecraftForge.EVENT_BUS.post(new SpellDiscoverEvent(player, spellId, source))) {
-            return false;
-        }
-        if (!data.discover(spellId)) {
-            return false;
-        }
+        boolean known = data.isDiscovered(spellId);
+        if (!known && (MinecraftForge.EVENT_BUS.post(new SpellDiscoverEvent(player, spellId, source))
+            || !data.discover(spellId))) return false;
+        // Identification can precede casting. It never supplies a journal entry on its own.
+        if (source == SpellDiscoverEvent.Source.CASTING) data.addJournalSpell(spellId);
+        if (known) return false;
 
         if (GameplayConfig.enableSpellDiscovery && !player.capabilities.isCreativeMode
             && source != SpellDiscoverEvent.Source.COMMAND) {

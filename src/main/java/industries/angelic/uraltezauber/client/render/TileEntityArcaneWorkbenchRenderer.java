@@ -43,7 +43,7 @@ public final class TileEntityArcaneWorkbenchRenderer extends TileEntitySpecialRe
         try {
             GL11.glTranslatef((float) x + 0.5f, (float) y + 1.5f, (float) z + 0.5f);
             GL11.glRotatef(180, 0, 0, 1);
-            renderRune(workbench, partialTicks);
+            renderRune(workbench.getRenderTicks() + partialTicks, .65F, 1);
             renderFloatingItems(workbench, centre, x, z, partialTicks);
         } finally {
             GL11.glColor4f(1, 1, 1, 1);
@@ -51,7 +51,7 @@ public final class TileEntityArcaneWorkbenchRenderer extends TileEntitySpecialRe
         }
     }
 
-    private void renderRune(TileEntityArcaneWorkbench workbench, float partialTicks) {
+    static void renderRune(float angle, float height, float alpha) {
         boolean lighting = GL11.glIsEnabled(GL11.GL_LIGHTING);
         boolean blending = GL11.glIsEnabled(GL11.GL_BLEND);
         boolean culling = GL11.glIsEnabled(GL11.GL_CULL_FACE);
@@ -67,9 +67,12 @@ public final class TileEntityArcaneWorkbenchRenderer extends TileEntitySpecialRe
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240, 240);
-            GL11.glRotatef(workbench.getRenderTicks() + partialTicks, 0, 1, 0);
-            GL11.glTranslatef(0, 0.65f, 0);
-            bindTexture(RUNE_TEXTURE);
+            GL11.glRotatef(angle, 0, 1, 0);
+            GL11.glTranslatef(0, height, 0);
+            GL11.glColor4f(1, 1, 1, alpha);
+            Minecraft.getMinecraft()
+                .getTextureManager()
+                .bindTexture(RUNE_TEXTURE);
 
             Tessellator tessellator = Tessellator.instance;
             tessellator.startDrawingQuads();

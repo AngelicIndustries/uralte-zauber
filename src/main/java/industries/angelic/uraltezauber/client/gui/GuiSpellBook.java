@@ -58,22 +58,35 @@ public final class GuiSpellBook extends GuiScreen {
                 PositionedSoundRecord.func_147674_a(new ResourceLocation(UralteZauber.MODID, "misc.book_open"), 1.0F));
     }
 
-    private void drawBook(int mouseX, int mouseY, float partialTicks) {
-        drawDefaultBackground();
-        int left = width / 2 - WIDTH / 2;
-        int top = height / 2 - HEIGHT / 2;
+    /** Embedded previews share the journal's origin, tabs and navigation. */
+    void drawSpread(int left, int top, int screenWidth, int screenHeight) {
+        mc = net.minecraft.client.Minecraft.getMinecraft();
+        fontRendererObj = mc.fontRenderer;
+        width = screenWidth;
+        height = screenHeight;
         drawSpellIllustration(left, top);
         mc.getTextureManager()
             .bindTexture(bookTexture());
         GL11.glColor4f(1, 1, 1, 1);
         drawTexturedQuad(left, top, WIDTH, HEIGHT, 0, 0, WIDTH, HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
         drawSpellInformation(left, top);
-        super.drawScreen(mouseX, mouseY, partialTicks);
     }
 
     @Override
     public boolean doesGuiPauseGame() {
         return ClientConfig.booksPauseGame;
+    }
+
+    /** Project a single printed leaf into the open book. The binding supplies its own leather and page edges. */
+    public void printLeaf(boolean right, boolean detail) {
+        mc = net.minecraft.client.Minecraft.getMinecraft();
+        fontRendererObj = mc.fontRenderer;
+        if (right) drawSpellIllustration(-144, 0);
+        mc.getTextureManager()
+            .bindTexture(bookTexture());
+        GL11.glColor4f(1, 1, 1, 1);
+        drawTexturedQuad(right ? 0 : 8, 8, 136, 164, right ? 144 : 8, 8, 136, 164, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+        if (!right && detail) drawSpellInformation(0, 0);
     }
 
     private void drawSpellIllustration(int left, int top) {
@@ -182,6 +195,8 @@ public final class GuiSpellBook extends GuiScreen {
             ChannelProfile.number(mana));
         fontRendererObj.drawString(label, x + COST_ICON + 2, y, 0);
         int end = x + COST_ICON + 2 + fontRendererObj.getStringWidth(label);
+        // The projected pages have no mouse and need none of the tooltip charts.
+        if (width == 0) return end;
         String text = StatCollector.translateToLocalFormatted(
             "gui.uraltezauber.spell_book." + (once ? "cost_tooltip" : "upkeep_" + kind),
             ChannelProfile.number(mana));
@@ -314,7 +329,8 @@ public final class GuiSpellBook extends GuiScreen {
                     1,
                     INK,
                     null);
-                hovers.add(new Hover(at - 2, y - 2, widths[r] + 4, GROWTH_ICON + 4, rowTooltip(profile, row)));
+                if (this.width > 0)
+                    hovers.add(new Hover(at - 2, y - 2, widths[r] + 4, GROWTH_ICON + 4, rowTooltip(profile, row)));
                 at += widths[r] + GROWTH_GAP;
             }
             first = last + 1;
@@ -375,7 +391,13 @@ public final class GuiSpellBook extends GuiScreen {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        drawBook(mouseX, mouseY, partialTicks);
+        drawDefaultBackground();
+        drawSpread(width / 2 - WIDTH / 2, height / 2 - HEIGHT / 2, width, height);
+        super.drawScreen(mouseX, mouseY, partialTicks);
+        drawHints(mouseX, mouseY);
+    }
+
+    void drawHints(int mouseX, int mouseY) {
         for (Hover hover : hovers) if (hover.contains(mouseX, mouseY)) {
             hover.tooltip.draw(mouseX, mouseY);
             break;
@@ -637,7 +659,7 @@ public final class GuiSpellBook extends GuiScreen {
     /** Where the page's tooltips are, found as it is drawn. */
     private final java.util.List<Hover> hovers = new java.util.ArrayList<>();
 
-    private static void drawTexturedQuad(float x, float y, float width, float height, float u, float v, float uWidth,
+    static void drawTexturedQuad(float x, float y, float width, float height, float u, float v, float uWidth,
         float vHeight, float textureWidth, float textureHeight) {
         float minimumU = u / textureWidth;
         float maximumU = (u + uWidth) / textureWidth;

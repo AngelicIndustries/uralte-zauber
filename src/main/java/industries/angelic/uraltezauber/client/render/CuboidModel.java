@@ -3,6 +3,7 @@ package industries.angelic.uraltezauber.client.render;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -19,45 +20,66 @@ import com.google.gson.JsonParser;
 
 import industries.angelic.uraltezauber.UralteZauber;
 
-/** Bakes the attributed cuboid model once per resource reload, including its rotated arms and UVs. */
-public final class ReceptacleModel implements IResourceManagerReloadListener {
+/** Bakes the faces of a cuboid block model by texture, once per resource reload. */
+public final class CuboidModel implements IResourceManagerReloadListener {
 
-    public static final ReceptacleModel INSTANCE = new ReceptacleModel("receptacle");
-    public static final ReceptacleModel WALL = new ReceptacleModel("wall_receptacle");
+    public static final CuboidModel RECEPTACLE = new CuboidModel("receptacle");
+    public static final CuboidModel WALL = new CuboidModel("wall_receptacle");
     private final ResourceLocation texture;
     private final ResourceLocation model;
-    private float[][] vertices;
+    private Map<ResourceLocation, List<float[]>> batches;
+
+    public CuboidModel(ResourceLocation model) {
+        this.model = model;
+        this.texture = null;
+    }
 
     @Override
     public void onResourceManagerReload(IResourceManager manager) {
-        vertices = null;
+        batches = null;
     }
 
-    public void draw() {
-        if (vertices == null) bake();
-        Minecraft.getMinecraft()
-            .getTextureManager()
-            .bindTexture(texture);
+    public boolean draw() {
+        if (batches == null) bake();
         Tessellator t = Tessellator.instance;
-        t.startDrawingQuads();
-        for (float[] vertex : vertices) {
-            t.setNormal(vertex[5], vertex[6], vertex[7]);
-            t.addVertexWithUV(vertex[0], vertex[1], vertex[2], vertex[3], vertex[4]);
+        for (var batch : batches.entrySet()) {
+            Minecraft.getMinecraft()
+                .getTextureManager()
+                .bindTexture(batch.getKey());
+            t.startDrawingQuads();
+            for (float[] vertex : batch.getValue()) {
+                t.setNormal(vertex[5], vertex[6], vertex[7]);
+                t.addVertexWithUV(vertex[0], vertex[1], vertex[2], vertex[3], vertex[4]);
+            }
+            t.draw();
         }
-        t.draw();
+        return !batches.isEmpty();
+    }
+
+    private ResourceLocation texture(JsonObject root, JsonObject face) {
+        if (texture != null) return texture;
+        String key = face.get("texture")
+            .getAsString()
+            .substring(1);
+        String path = root.getAsJsonObject("textures")
+            .get(key)
+            .getAsString();
+        return new ResourceLocation(
+            model.getResourceDomain(),
+            "textures/" + new ResourceLocation(path).getResourcePath() + ".png");
     }
 
     private void bake() {
-        List<float[]> result = new ArrayList<>();
+        batches = new LinkedHashMap<>();
         try (InputStreamReader reader = new InputStreamReader(
             Minecraft.getMinecraft()
                 .getResourceManager()
                 .getResource(model)
                 .getInputStream(),
             StandardCharsets.UTF_8)) {
-            JsonArray elements = new JsonParser().parse(reader)
-                .getAsJsonObject()
-                .getAsJsonArray("elements");
+            JsonObject root = new JsonParser().parse(reader)
+                .getAsJsonObject();
+            JsonArray elements = root.getAsJsonArray("elements");
             for (JsonElement value : elements) {
                 JsonObject part = value.getAsJsonObject();
                 float[] from = numbers(part.getAsJsonArray("from")), to = numbers(part.getAsJsonArray("to"));
@@ -66,6 +88,7 @@ public final class ReceptacleModel implements IResourceManagerReloadListener {
                     .entrySet()) {
                     JsonObject face = entry.getValue()
                         .getAsJsonObject();
+                    List<float[]> result = batches.computeIfAbsent(texture(root, face), ignored -> new ArrayList<>());
                     float[][] points = facePoints(entry.getKey(), from, to);
                     float[] uv = numbers(face.getAsJsonArray("uv"));
                     int turn = face.has("rotation") ? face.get("rotation")
@@ -83,9 +106,9 @@ public final class ReceptacleModel implements IResourceManagerReloadListener {
                 }
             }
         } catch (Exception exception) {
-            UralteZauber.LOG.error("Could not bake receptacle model", exception);
+            batches.clear();
+            UralteZauber.LOG.warn("Could not load block model {}", model, exception);
         }
-        vertices = result.toArray(new float[0][]);
     }
 
     private static float[] numbers(JsonArray array) {
@@ -134,7 +157,7 @@ public final class ReceptacleModel implements IResourceManagerReloadListener {
         point[v] = origin[v] + (float) (a * Math.sin(angle) + b * Math.cos(angle));
     }
 
-    private ReceptacleModel(String name) {
+    private CuboidModel(String name) {
         texture = new ResourceLocation("uraltezauber", "textures/blocks/" + name + ".png");
         model = new ResourceLocation("uraltezauber", "models/" + name + ".json");
     }

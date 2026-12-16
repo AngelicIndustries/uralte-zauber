@@ -25,6 +25,7 @@ public final class ModItems {
     public static final Item ADVANCED_WAND = new ItemAdvancedWand();
     public static final Item MASTER_WAND = new ItemMasterWand();
     private static final Map<SpellTier, Map<SpellElement, Item>> ELEMENTAL_WANDS = createElementalWands();
+    public static final ItemArcaneJournal ARCANE_JOURNAL = new ItemArcaneJournal();
     public static final ItemArcaneTome ARCANE_TOME = new ItemArcaneTome();
     public static final ItemWandUpgrade STORAGE_UPGRADE = new ItemWandUpgrade("storage", BuiltInWandUpgrades.STORAGE);
     public static final ItemWandUpgrade SIPHON_UPGRADE = new ItemWandUpgrade("siphon", BuiltInWandUpgrades.SIPHON);
@@ -487,6 +488,7 @@ public final class ModItems {
         GameRegistry.registerItem(BLAST_UPGRADE, "blast_upgrade");
         GameRegistry.registerItem(ATTUNEMENT_UPGRADE, "attunement_upgrade");
         GameRegistry.registerItem(MELEE_UPGRADE, "melee_upgrade");
+        GameRegistry.registerItem(ARCANE_JOURNAL, "arcane_journal");
         GameRegistry.registerItem(SPELL_BOOK, "spell_book");
         GameRegistry.registerItem(SPELL_SCROLL, "spell_scroll");
         GameRegistry.registerItem(BLANK_SCROLL, "blank_scroll");

@@ -16,6 +16,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.common.IExtendedEntityProperties;
@@ -52,6 +53,9 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private static final int SPIRIT_HORSE_DATA_VERSION = 7;
     private static final int WORMHOLE_DATA_VERSION = 8;
     private static final String VERSION_KEY = "version";
+    private static final String GROWTH_KEY = "journalGrowth";
+    private static final int GROWTH_DAYS = 32;
+    private static final String JOURNAL_KEY = "journalSpells";
     private static final String DISCOVERED_KEY = "discovered";
     private static final String ALLIES_KEY = "allies";
     private static final String RECENT_KEY = "recent";
@@ -75,6 +79,8 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private static final String WORMHOLE_MARK_KEY = "wormholeMark";
     private static final String ORIENTATION_KEY = "orientation";
 
+    private NBTTagList growthLog = new NBTTagList();
+    private final Set<ResourceLocation> journalSpells = new LinkedHashSet<>();
     private final Set<ResourceLocation> discoveredSpells = new LinkedHashSet<>();
     private final Set<UUID> allies = new LinkedHashSet<>();
     private final Deque<RecentSpellCast> recentSpells = new ArrayDeque<>();
@@ -148,6 +154,33 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
             && (SpellIds.MAGIC_MISSILE.equals(spellId) || discoveredSpells.contains(spellId));
     }
 
+    /** Retain the translatable lines from dawn, newest last. Bound the history sent with player data. */
+    public void recordGrowth(long day, List<IChatComponent> changes) {
+        if (changes.isEmpty()) return;
+        NBTTagCompound entry = new NBTTagCompound();
+        entry.setLong("day", day);
+        NBTTagList lines = new NBTTagList();
+        for (IChatComponent change : changes)
+            lines.appendTag(new NBTTagString(IChatComponent.Serializer.func_150696_a(change)));
+        entry.setTag("lines", lines);
+        if (growthLog.tagCount() >= GROWTH_DAYS) growthLog.removeTag(0);
+        growthLog.appendTag(entry);
+        syncOwner();
+    }
+
+    public NBTTagList growthLog() {
+        return (NBTTagList) growthLog.copy();
+    }
+
+    /** Spells the player has actually cast, including the initially legible Light Bolt. */
+    public Set<ResourceLocation> getJournalSpells() {
+        return Collections.unmodifiableSet(journalSpells);
+    }
+
+    void addJournalSpell(ResourceLocation spellId) {
+        if (isDiscovered(spellId)) syncIfChanged(journalSpells.add(spellId));
+    }
+
     public boolean discover(ResourceLocation spellId) {
         requireKnownSpell(spellId);
         if (SpellIds.MAGIC_MISSILE.equals(spellId) || SpellIds.NONE.equals(spellId)) {
@@ -164,13 +197,15 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
             return false;
         }
         boolean changed = discoveredSpells.remove(spellId);
+        changed |= journalSpells.remove(spellId);
         syncIfChanged(changed);
         return changed;
     }
 
     public boolean clearDiscoveredSpells() {
-        boolean changed = !discoveredSpells.isEmpty();
+        boolean changed = !discoveredSpells.isEmpty() || !journalSpells.isEmpty();
         discoveredSpells.clear();
+        journalSpells.clear();
         syncIfChanged(changed);
         return changed;
     }
@@ -499,6 +534,8 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         }
         reset();
         discoveredSpells.addAll(source.discoveredSpells);
+        growthLog = source.growthLog();
+        journalSpells.addAll(source.journalSpells);
         allies.addAll(source.allies);
         recentSpells.addAll(source.recentSpells);
         transportationDestinations.addAll(source.transportationDestinations);
@@ -522,6 +559,8 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     NBTTagCompound writePersistentData() {
         NBTTagCompound data = new NBTTagCompound();
         data.setInteger(VERSION_KEY, DATA_VERSION);
+        setTagIfNotEmpty(data, GROWTH_KEY, growthLog());
+        setTagIfNotEmpty(data, JOURNAL_KEY, writeSpellList(journalSpells));
         setTagIfNotEmpty(data, DISCOVERED_KEY, writeSpellList(discoveredSpells));
         setTagIfNotEmpty(data, ALLIES_KEY, writeAllies());
         setTagIfNotEmpty(data, RECENT_KEY, writeRecentSpells());
@@ -585,7 +624,16 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
             return;
         }
 
+        NBTTagList days = data.getTagList(GROWTH_KEY, NBT.TAG_COMPOUND);
+        for (int i = Math.max(0, days.tagCount() - GROWTH_DAYS); i < days.tagCount(); i++) {
+            growthLog.appendTag(
+                days.getCompoundTagAt(i)
+                    .copy());
+        }
         readSpellSet(data.getTagList(DISCOVERED_KEY, NBT.TAG_STRING), spells, discoveredSpells);
+        discoveredSpells.remove(SpellIds.MAGIC_MISSILE);
+        readSpellSet(data.getTagList(JOURNAL_KEY, NBT.TAG_STRING), spells, journalSpells);
+        journalSpells.removeIf(id -> !isDiscovered(id));
         readAllies(data.getTagList(ALLIES_KEY, NBT.TAG_COMPOUND));
         if (version >= RECENT_SPELL_DATA_VERSION) {
             readRecent(data.getTagList(RECENT_KEY, NBT.TAG_COMPOUND), spells);
@@ -646,7 +694,9 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     }
 
     private void reset() {
+        growthLog = new NBTTagList();
         discoveredSpells.clear();
+        journalSpells.clear();
         allies.clear();
         recentSpells.clear();
         transportationDestinations.clear();
@@ -750,7 +800,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         int limit = Math.min(list.tagCount(), spells.size());
         for (int index = 0; index < limit; index++) {
             ResourceLocation spell = readKnownSpell(list.getStringTagAt(index), spells);
-            if (spell != null && !SpellIds.MAGIC_MISSILE.equals(spell) && !SpellIds.NONE.equals(spell)) {
+            if (spell != null && !SpellIds.NONE.equals(spell)) {
                 destination.add(spell);
             }
         }

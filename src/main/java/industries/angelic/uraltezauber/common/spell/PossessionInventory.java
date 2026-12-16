@@ -14,6 +14,8 @@ import net.minecraft.world.World;
 import cpw.mods.fml.common.network.IGuiHandler;
 import cpw.mods.fml.common.network.NetworkRegistry;
 import industries.angelic.uraltezauber.client.gui.PossessionInventoryScreen;
+import industries.angelic.uraltezauber.common.gui.JournalContainer;
+import industries.angelic.uraltezauber.common.gui.LecternContainer;
 import industries.angelic.uraltezauber.mixininterfaces.IPossessionHorse;
 
 /** Uses existing horse/chest screens only for mobs which really own an inventory. Never exposes caster items. */
@@ -52,6 +54,8 @@ public final class PossessionInventory {
         NetworkRegistry.INSTANCE.registerGuiHandler(Possession.mod(), new IGuiHandler() {
 
             public Object getServerGuiElement(int id, EntityPlayer player, World world, int x, int y, int z) {
+                if (id == JournalContainer.GUI_ID) return JournalContainer.at(player, world, x, y, z);
+                if (id == LecternContainer.GUI_ID) return LecternContainer.at(world, x, y, z);
                 var body = Possession.body(player);
                 var storage = body == null ? null : storage(body);
                 return id == 1 && storage != null && body.getEntityId() == x
@@ -60,6 +64,15 @@ public final class PossessionInventory {
             }
 
             public Object getClientGuiElement(int id, EntityPlayer player, World world, int x, int y, int z) {
+                if (id == JournalContainer.GUI_ID) {
+                    JournalContainer reading = JournalContainer.at(player, world, x, y, z);
+                    return reading == null ? null
+                        : new industries.angelic.uraltezauber.client.gui.GuiArcaneJournal(reading);
+                }
+                if (id == LecternContainer.GUI_ID) {
+                    LecternContainer reading = LecternContainer.at(world, x, y, z);
+                    return reading == null ? null : new industries.angelic.uraltezauber.client.gui.GuiLectern(reading);
+                }
                 var body = Possession.body(player);
                 var storage = body == null ? null : storage(body);
                 if (id != 1 || storage == null || body.getEntityId() != x || y < 2 || y > 54) return null;

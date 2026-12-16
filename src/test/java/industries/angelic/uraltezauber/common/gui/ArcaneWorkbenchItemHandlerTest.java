@@ -33,6 +33,10 @@ public class ArcaneWorkbenchItemHandlerTest {
             assertEquals(1, wand.stackSize);
 
             ItemStack books = new ItemStack(ModItems.SPELL_BOOK, 3);
+            assertSame(books, handler.insertItem(0, books, false));
+            assertNull(handler.getStackInSlot(0));
+            workbench
+                .setInventorySlotContents(TileEntityArcaneWorkbench.CENTER_SLOT, new ItemStack(ModItems.BLANK_SCROLL));
             ItemStack remainder = handler.insertItem(0, books, false);
             assertEquals(2, remainder.stackSize);
             assertEquals(3, books.stackSize);
@@ -40,6 +44,8 @@ public class ArcaneWorkbenchItemHandlerTest {
             assertSame(books, handler.insertItem(TileEntityArcaneWorkbench.CRYSTAL_SLOT, books, false));
             assertNull(handler.getStackInSlot(TileEntityArcaneWorkbench.CRYSTAL_SLOT));
 
+            handler.extractItem(0, 1, false);
+            workbench.setInventorySlotContents(TileEntityArcaneWorkbench.CENTER_SLOT, wand);
             ItemStack crystals = new ItemStack(ModItems.MAGIC_CRYSTAL, 3);
             assertNull(handler.insertItem(TileEntityArcaneWorkbench.CRYSTAL_SLOT, crystals, false));
             assertEquals(3, handler.getStackInSlot(TileEntityArcaneWorkbench.CRYSTAL_SLOT).stackSize);

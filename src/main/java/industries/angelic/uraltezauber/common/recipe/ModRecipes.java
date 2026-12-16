@@ -1,5 +1,6 @@
 package industries.angelic.uraltezauber.common.recipe;
 
+import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.oredict.OreDictionary;
@@ -21,6 +22,17 @@ public final class ModRecipes {
             throw new IllegalStateException("Uralte Zauber recipes are already registered");
         }
         registered = true;
+
+        GameRegistry.addRecipe(
+            new ShapedOreRecipe(
+                new ItemStack(ModBlocks.LECTERN),
+                "SSS",
+                " B ",
+                " S ",
+                'S',
+                "slabWood",
+                'B',
+                Blocks.bookshelf));
 
         GameRegistry.addShapelessRecipe(new ItemStack(ModItems.BLANK_SCROLL), Items.paper, Items.string);
         GameRegistry.addShapelessRecipe(

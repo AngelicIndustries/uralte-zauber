@@ -9,8 +9,10 @@ public final class EtFuturumAssetDirectorCompat {
     private static final String ASSET_VERSION = "1.21.10";
     private static final String SPELL_SOUND_CATEGORY = "player";
 
-    public static void registerSpellSounds() {
+    public static void registerAssets() {
         ADConfig config = new ADConfig();
+        // Block models and textures live in the client jar, outside the sound asset index.
+        config.addJar(EtFuturumAssets.LECTERN_VERSION);
         for (String soundEvent : EtFuturumAssets.spellSoundEvents()) {
             config.addSoundEvent(ASSET_VERSION, soundEvent, category(soundEvent));
         }

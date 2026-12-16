@@ -25,6 +25,7 @@ import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.wand.WandData;
 import industries.angelic.uraltezauber.api.wand.WandItem;
 import industries.angelic.uraltezauber.client.audio.WandChargeEffects;
+import industries.angelic.uraltezauber.client.input.LecternBinding;
 import industries.angelic.uraltezauber.client.render.SpellColours;
 import industries.angelic.uraltezauber.common.compat.hand.CastingHand;
 import industries.angelic.uraltezauber.common.compat.hand.PlayerHandCompat;
@@ -181,7 +182,8 @@ public final class WandHud extends Gui {
             || minecraft.gameSettings.thirdPersonView != 0) {
             return;
         }
-        float progress = WandChargeEffects.INSTANCE.progress(player, event.partialTicks);
+        float progress = LecternBinding.pointing(player) ? LecternBinding.progress(player, event.partialTicks)
+            : WandChargeEffects.INSTANCE.progress(player, event.partialTicks);
         if (progress <= 0) {
             return;
         }
@@ -189,7 +191,6 @@ public final class WandHud extends Gui {
         int x = event.resolution.getScaledWidth() / 2 - CHARGE_METER_WIDTH / 2;
         int y = event.resolution.getScaledHeight() / 2 - CHARGE_METER_HEIGHT / 2;
         int renderedWidth = (int) (CHARGE_METER_WIDTH / 2F * progress);
-        int textureOffset = CHARGE_METER_WIDTH - renderedWidth;
         if (renderedWidth <= 0) {
             return;
         }
@@ -206,32 +207,43 @@ public final class WandHud extends Gui {
             GL11.glColor4f(1, 1, 1, 1);
             minecraft.getTextureManager()
                 .bindTexture(CHARGE_METER);
-            drawTexturedQuad(
-                x,
-                y,
-                renderedWidth,
-                CHARGE_METER_HEIGHT,
-                0,
-                0,
-                renderedWidth,
-                CHARGE_METER_HEIGHT,
-                CHARGE_METER_TEXTURE_SIZE,
-                CHARGE_METER_TEXTURE_SIZE);
-            drawTexturedQuad(
-                x + textureOffset,
-                y,
-                renderedWidth,
-                CHARGE_METER_HEIGHT,
-                textureOffset,
-                0,
-                renderedWidth,
-                CHARGE_METER_HEIGHT,
-                CHARGE_METER_TEXTURE_SIZE,
-                CHARGE_METER_TEXTURE_SIZE);
+            if (LecternBinding.pointing(player)) {
+                // The white meter would disappear on a light page.
+                GL11.glColor4f(.14F, .07F, .04F, .85F);
+                drawMeter(x, y + 1, renderedWidth);
+                GL11.glColor4f(1, 1, 1, 1);
+            }
+            drawMeter(x, y, renderedWidth);
         } finally {
             GL11.glPopMatrix();
             GL11.glPopAttrib();
         }
+    }
+
+    private static void drawMeter(int x, int y, int width) {
+        int offset = CHARGE_METER_WIDTH - width;
+        drawTexturedQuad(
+            x,
+            y,
+            width,
+            CHARGE_METER_HEIGHT,
+            0,
+            0,
+            width,
+            CHARGE_METER_HEIGHT,
+            CHARGE_METER_TEXTURE_SIZE,
+            CHARGE_METER_TEXTURE_SIZE);
+        drawTexturedQuad(
+            x + offset,
+            y,
+            width,
+            CHARGE_METER_HEIGHT,
+            offset,
+            0,
+            width,
+            CHARGE_METER_HEIGHT,
+            CHARGE_METER_TEXTURE_SIZE,
+            CHARGE_METER_TEXTURE_SIZE);
     }
 
     @SubscribeEvent

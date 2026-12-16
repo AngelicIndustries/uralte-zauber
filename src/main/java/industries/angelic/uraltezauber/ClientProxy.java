@@ -38,6 +38,7 @@ import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import industries.angelic.uraltezauber.client.ClientConnectionEvents;
 import industries.angelic.uraltezauber.client.audio.ContinuousSpellSounds;
+import industries.angelic.uraltezauber.client.audio.LecternBindingSound;
 import industries.angelic.uraltezauber.client.audio.WandChargeEffects;
 import industries.angelic.uraltezauber.client.command.CommandLightningWandTipCad;
 import industries.angelic.uraltezauber.client.command.CommandWandHelix;
@@ -206,6 +207,7 @@ import industries.angelic.uraltezauber.common.spell.SpellIds;
 import industries.angelic.uraltezauber.common.statue.FrozenEntityState;
 import industries.angelic.uraltezauber.common.statue.MultipartEntitySupport;
 import industries.angelic.uraltezauber.common.tile.TileEntityArcaneWorkbench;
+import industries.angelic.uraltezauber.common.tile.TileEntityLectern;
 import industries.angelic.uraltezauber.common.tile.TileEntityMagicLight;
 import industries.angelic.uraltezauber.common.world.SpellGlyphData;
 import industries.angelic.uraltezauber.compat.dimdoors.DimDoorsRiftCores;
@@ -725,6 +727,7 @@ public class ClientProxy extends CommonProxy {
         ClientRegistry
             .bindTileEntitySpecialRenderer(TileEntityArcaneWorkbench.class, new TileEntityArcaneWorkbenchRenderer());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityMagicLight.class, new TileEntityMagicLightRenderer());
+        industries.angelic.uraltezauber.client.render.LecternRenderer.register();
         var ritualRenderer = new industries.angelic.uraltezauber.client.render.TileEntityRitualRenderer();
         net.minecraftforge.client.MinecraftForgeClient.registerItemRenderer(
             industries.angelic.uraltezauber.common.item.ModItems.LIGHTNING_HAMMER,
@@ -741,10 +744,10 @@ public class ClientProxy extends CommonProxy {
             ritualRenderer);
         ((net.minecraft.client.resources.IReloadableResourceManager) net.minecraft.client.Minecraft.getMinecraft()
             .getResourceManager())
-                .registerReloadListener(industries.angelic.uraltezauber.client.render.ReceptacleModel.INSTANCE);
+                .registerReloadListener(industries.angelic.uraltezauber.client.render.CuboidModel.RECEPTACLE);
         ((net.minecraft.client.resources.IReloadableResourceManager) net.minecraft.client.Minecraft.getMinecraft()
             .getResourceManager())
-                .registerReloadListener(industries.angelic.uraltezauber.client.render.ReceptacleModel.WALL);
+                .registerReloadListener(industries.angelic.uraltezauber.client.render.CuboidModel.WALL);
     }
 
     @Override
@@ -828,6 +831,13 @@ public class ClientProxy extends CommonProxy {
     @Override
     public EntityPlayer getClientPlayer() {
         return Minecraft.getMinecraft().thePlayer;
+    }
+
+    @Override
+    public void playLecternBinding(TileEntityLectern lectern) {
+        Minecraft.getMinecraft()
+            .getSoundHandler()
+            .playSound(new LecternBindingSound(lectern));
     }
 
     @Override

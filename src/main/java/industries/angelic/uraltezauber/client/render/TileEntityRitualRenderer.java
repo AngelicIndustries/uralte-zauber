@@ -57,9 +57,9 @@ public final class TileEntityRitualRenderer extends TileEntitySpecialRenderer im
                         GL11.glTranslatef(.5F, 0, .5F);
                         GL11.glRotatef(angle, 0, 1, 0);
                         GL11.glTranslatef(-.5F, 0, -.5F);
-                        ReceptacleModel.WALL.draw();
+                        CuboidModel.WALL.draw();
                     }
-                    default -> ReceptacleModel.INSTANCE.draw();
+                    default -> CuboidModel.RECEPTACLE.draw();
                 }
             } else if (tile instanceof TileEntityRitualItem ritual) {
                 ItemStack stack = ritual.getStack();
@@ -99,7 +99,7 @@ public final class TileEntityRitualRenderer extends TileEntitySpecialRenderer im
             if (type == ItemRenderType.INVENTORY || type == ItemRenderType.ENTITY) GL11.glTranslatef(-.5F, -.25F, -.5F);
             GL11.glColor4f(1, 1, 1, 1);
             GL11.glEnable(GL12.GL_RESCALE_NORMAL);
-            ReceptacleModel.INSTANCE.draw();
+            CuboidModel.RECEPTACLE.draw();
         } finally {
             GL11.glPopMatrix();
             GL11.glPopAttrib();

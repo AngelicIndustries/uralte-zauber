@@ -14,6 +14,7 @@ import industries.angelic.uraltezauber.common.tile.TileEntityVanishingCobweb;
 public final class ModBlocks {
 
     public static final Block ARCANE_WORKBENCH = new BlockArcaneWorkbench();
+    public static final Block LECTERN = new BlockLectern();
     public static final Block IMBUEMENT_ALTAR = new BlockRitual(true);
     public static final Block RECEPTACLE = new BlockRitual(false);
     public static final Block CRYSTAL_BLOCK = new BlockCrystal();
@@ -41,6 +42,10 @@ public final class ModBlocks {
         }
         registered = true;
         GameRegistry.registerBlock(ARCANE_WORKBENCH, "arcane_workbench");
+        GameRegistry.registerBlock(LECTERN, "lectern");
+        GameRegistry.registerTileEntity(
+            industries.angelic.uraltezauber.common.tile.TileEntityLectern.class,
+            "uraltezauber:lectern");
         GameRegistry.registerBlock(IMBUEMENT_ALTAR, "imbuement_altar");
         GameRegistry.registerBlock(RECEPTACLE, "receptacle");
         GameRegistry.registerTileEntity(

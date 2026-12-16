@@ -1,0 +1,359 @@
+package industries.angelic.uraltezauber.gametest;
+
+import net.minecraft.init.Items;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
+import net.minecraft.nbt.NBTTagString;
+import net.minecraft.util.MathHelper;
+
+import industries.angelic.uraltezauber.api.spell.event.SpellDiscoverEvent;
+import industries.angelic.uraltezauber.api.wand.WandData;
+import industries.angelic.uraltezauber.api.wand.WandItem;
+import industries.angelic.uraltezauber.common.block.ModBlocks;
+import industries.angelic.uraltezauber.common.compat.hand.CastingHand;
+import industries.angelic.uraltezauber.common.gui.JournalContainer;
+import industries.angelic.uraltezauber.common.gui.LecternContainer;
+import industries.angelic.uraltezauber.common.item.ModItems;
+import industries.angelic.uraltezauber.common.magic.ChanneledCasting;
+import industries.angelic.uraltezauber.common.magic.MagicStats;
+import industries.angelic.uraltezauber.common.player.PlayerSpellData;
+import industries.angelic.uraltezauber.common.player.SpellDiscovery;
+import industries.angelic.uraltezauber.common.spell.SpellDataManager;
+import industries.angelic.uraltezauber.common.spell.SpellIds;
+import industries.angelic.uraltezauber.common.tile.TileEntityLectern;
+import industries.angelic.uraltezauber.config.MagicKnobsConfig;
+
+public final class LecternGameTests {
+
+    private LecternGameTests() {}
+
+    private static TileEntityLectern place(TestContext t) {
+        t.setBlock(0, 0, 0, ModBlocks.LECTERN);
+        return (TileEntityLectern) t.world()
+            .getTileEntity(
+                MathHelper.floor_double(t.x(0)),
+                MathHelper.floor_double(t.y(0)),
+                MathHelper.floor_double(t.z(0)));
+    }
+
+    private static void use(TestContext t, TestPlayer mage, TileEntityLectern tile) {
+        mage.lookAt(t.x(0), t.y(.8), t.z(0));
+        t.check(
+            ModBlocks.LECTERN
+                .onBlockActivated(t.world(), tile.xCoord, tile.yCoord, tile.zCoord, mage.entity(), 1, .5F, 1, .5F),
+            "lectern consumed the interaction");
+    }
+
+    @GameTest(
+        description = "Only an uninterrupted hold binds the selected slot, without consuming or learning the book")
+    public static void bind(TestContext t) {
+        TileEntityLectern tile = place(t);
+        ItemStack book = ModItems.SPELL_BOOK.createStack(SpellIds.FIREBALL);
+        TestPlayer mage = t.player("Reader", 0, 2)
+            .hold(0, book.copy());
+        ItemStack wand = new ItemStack(ModItems.NOVICE_WAND);
+        WandItem item = (WandItem) wand.getItem();
+        int count = item.getSpellSlotCount(wand), capacity = item.getManaCapacity(wand);
+        WandData.setSpell(wand, capacity, count, 0, SpellIds.HEAL);
+        WandData.setSpell(wand, capacity, count, 1, SpellIds.LIGHT);
+        WandData.selectSpell(wand, capacity, count, 1);
+        use(t, mage, tile);
+        t.check(
+            mage.entity()
+                .getHeldItem() == null && ItemStack.areItemStacksEqual(book, tile.getStack()),
+            "book placed");
+        mage.hold(0, wand);
+        use(t, mage, tile);
+        t.sequence()
+            .waitTicks(8)
+            .then(() -> {
+                t.check(
+                    mage.entity()
+                        .isUsingItem(),
+                    "holding the wand");
+                mage.entity()
+                    .stopUsingItem();
+            })
+            .waitTicks(TileEntityLectern.BIND_TICKS)
+            .then(() -> {
+                t.check(SpellIds.LIGHT.equals(WandData.getSelectedSpell(wand, count)), "release cancelled");
+                use(t, mage, tile);
+            })
+            .waitTicks(6)
+            .then(() -> WandData.selectSpell(wand, capacity, count, 0))
+            .waitTicks(TileEntityLectern.BIND_TICKS)
+            .then(() -> {
+                t.check(SpellIds.HEAL.equals(WandData.getSelectedSpell(wand, count)), "slot change cancelled");
+                WandData.selectSpell(wand, capacity, count, 1);
+                use(t, mage, tile);
+            })
+            .waitTicks(TileEntityLectern.BIND_TICKS + 2)
+            .then(() -> {
+                t.check(SpellIds.FIREBALL.equals(WandData.getSelectedSpell(wand, count)), "selected spell replaced");
+                t.check(
+                    SpellIds.HEAL.equals(
+                        WandData.getSpells(wand, count)
+                            .get(0)),
+                    "first slot untouched");
+                t.check(ItemStack.areItemStacksEqual(book, tile.getStack()), "book retained");
+                t.check(
+                    !PlayerSpellData.getOrCreate(mage.entity())
+                        .isDiscovered(SpellIds.FIREBALL),
+                    "binding did not discover");
+                t.check(
+                    !mage.entity()
+                        .isUsingItem(),
+                    "wand released");
+                mage.hold(0, null);
+                mage.entity()
+                    .setSneaking(true);
+                use(t, mage, tile);
+                t.check(!tile.hasBook() && mage.entity().inventory.hasItem(ModItems.SPELL_BOOK), "retrieved book");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "The player can follow a rising book with an empty wand slot and cannot bind it twice")
+    public static void follow(TestContext t) {
+        TileEntityLectern tile = place(t);
+        ItemStack wand = new ItemStack(ModItems.NOVICE_WAND);
+        int count = ((WandItem) wand.getItem()).getSpellSlotCount(wand);
+        TestPlayer mage = t.player("Follower", 0, 2)
+            .hold(0, wand);
+        tile.setStack(ModItems.SPELL_BOOK.createStack(SpellIds.FIREBALL));
+        use(t, mage, tile);
+        t.sequence()
+            .waitTicks(14)
+            .then(() -> {
+                mage.lookAt(t.x(0), t.y(1.36), t.z(0));
+                t.check(tile.lookingAtBook(mage.entity()), "raised book is still in sight");
+            })
+            .waitTicks(TileEntityLectern.BIND_TICKS - 12)
+            .then(() -> {
+                t.check(SpellIds.FIREBALL.equals(WandData.getSelectedSpell(wand, count)), "bound from the raised book");
+                use(t, mage, tile);
+                t.check(
+                    !tile.busy() && !mage.entity()
+                        .isUsingItem(),
+                    "no second binding for the same spell");
+            })
+            .succeed();
+    }
+
+    @GameTest(
+        description = "Only successful uses enter the journal, including already identified spells and Light Bolt")
+    public static void journal(TestContext t) {
+        double misfires = MagicKnobsConfig.misfires;
+        MagicKnobsConfig.misfires = 0;
+        t.cleanup(() -> MagicKnobsConfig.misfires = misfires);
+        ItemStack wand = new ItemStack(ModItems.NOVICE_WAND);
+        WandItem item = (WandItem) wand.getItem();
+        int count = item.getSpellSlotCount(wand), capacity = item.getManaCapacity(wand);
+        WandData.setSpell(wand, capacity, count, 0, SpellIds.HEAL);
+        WandData.setSpell(wand, capacity, count, 1, SpellIds.MAGIC_MISSILE);
+        TestPlayer mage = t.player("Journal", 0, 0)
+            .list()
+            .hold(0, wand);
+        PlayerSpellData data = PlayerSpellData.getOrCreate(mage.entity());
+        data.discover(SpellIds.HEAL);
+        MagicStats.getOrCreate(mage.entity())
+            .reset();
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                t.check(
+                    data.getJournalSpells()
+                        .isEmpty(),
+                    "identification alone did not add a spell");
+                ChanneledCasting
+                    .request(mage.entity(), CastingHand.MAIN_HAND, SpellIds.HEAL, 0, ChanneledCasting.Action.TAP);
+                t.check(
+                    data.getJournalSpells()
+                        .isEmpty(),
+                    "healing at full health added nothing");
+                mage.health(10);
+            })
+            .waitTicks(22)
+            .then(() -> {
+                ChanneledCasting
+                    .request(mage.entity(), CastingHand.MAIN_HAND, SpellIds.HEAL, 0, ChanneledCasting.Action.TAP);
+                t.check(
+                    data.getJournalSpells()
+                        .contains(SpellIds.HEAL),
+                    "successful healing added Heal");
+                WandData.selectSpell(wand, capacity, count, 1);
+            })
+            .waitTicks(22)
+            .then(() -> {
+                ChanneledCasting.request(
+                    mage.entity(),
+                    CastingHand.MAIN_HAND,
+                    SpellIds.MAGIC_MISSILE,
+                    0,
+                    ChanneledCasting.Action.TAP);
+                t.check(
+                    data.getJournalSpells()
+                        .contains(SpellIds.MAGIC_MISSILE),
+                    "first Light Bolt added despite implicit discovery");
+                data.recordGrowth(
+                    12,
+                    java.util.Collections.singletonList(new net.minecraft.util.ChatComponentText("Reserve 100 → 102")));
+                PlayerSpellData synced = new PlayerSpellData();
+                synced.readSyncData(data.writeSyncData(), SpellDataManager.current());
+                t.check(
+                    synced.getJournalSpells()
+                        .equals(data.getJournalSpells()),
+                    "both entries synced");
+                PlayerSpellData clone = new PlayerSpellData();
+                clone.copyDurableFrom(synced);
+                t.check(
+                    clone.growthLog()
+                        .getCompoundTagAt(0)
+                        .getLong("day") == 12,
+                    "growth log survived sync and replacement");
+                t.check(
+                    clone.getJournalSpells()
+                        .equals(data.getJournalSpells()),
+                    "journal survived replacement");
+            })
+            .succeed();
+    }
+
+    private static boolean select(JournalContainer reading, TestPlayer mage, net.minecraft.util.ResourceLocation id) {
+        int button = reading.button(id);
+        if (button >= 128) reading.enchantItem(mage.entity(), (byte) (128 | (button >> 7)));
+        return reading.enchantItem(mage.entity(), button & 127);
+    }
+
+    @GameTest(
+        description = "The bookmarked journal page travels with the book and binds only for a reader who has cast the spell")
+    public static void bookmark(TestContext t) {
+        TileEntityLectern tile = place(t);
+        TestPlayer mage = t.player("Scribe", 0, 2)
+            .hold(0, new ItemStack(ModItems.ARCANE_JOURNAL));
+        JournalContainer held = JournalContainer.at(mage.entity(), t.world(), 0, -1, 0);
+        t.check(!select(held, mage, SpellIds.FIREBALL), "unknown page rejected");
+        SpellDiscovery.discover(mage.entity(), SpellIds.FIREBALL, SpellDiscoverEvent.Source.CASTING);
+        t.check(select(held, mage, SpellIds.FIREBALL), "select learned spell");
+        use(t, mage, tile);
+        t.check(!held.canInteractWith(mage.entity()), "held session ended on placement");
+        t.check(SpellIds.FIREBALL.equals(tile.journalSpell(mage.entity())), "placed with spell open");
+        NBTTagCompound saved = new NBTTagCompound();
+        tile.writeToNBT(saved);
+        TileEntityLectern loaded = new TileEntityLectern();
+        loaded.readFromNBT(saved);
+        t.check(SpellIds.FIREBALL.equals(loaded.journalSpell(mage.entity())), "survives reload");
+        TestPlayer guest = t.player("Guest", 2, 0);
+        ItemStack wand = new ItemStack(ModItems.NOVICE_WAND);
+        WandItem item = (WandItem) wand.getItem();
+        int count = item.getSpellSlotCount(wand), capacity = item.getManaCapacity(wand);
+        WandData.setSpell(wand, capacity, count, 0, SpellIds.HEAL);
+        WandData.selectSpell(wand, capacity, count, 1);
+        mage.hold(0, wand);
+        t.check(!tile.canBind(guest.entity(), wand), "another mage cannot borrow knowledge");
+        JournalContainer placed = JournalContainer.at(mage.entity(), t.world(), tile.xCoord, tile.yCoord, tile.zCoord);
+        t.check(placed.enchantItem(mage.entity(), JournalContainer.SPELLS), "back to spells");
+        t.check(tile.journalSpell(mage.entity()) == null && !tile.canBind(mage.entity(), wand), "list is neutral");
+        t.check(select(placed, mage, SpellIds.FIREBALL), "preview on the lectern");
+        use(t, mage, tile);
+        t.check(tile.isBinding(mage.entity()), "started binding the journal");
+        t.check(
+            !placed.enchantItem(mage.entity(), JournalContainer.LOG),
+            "another reader cannot turn the page mid-bind");
+        t.sequence()
+            .waitTicks(TileEntityLectern.BIND_TICKS + 2)
+            .then(() -> {
+                t.check(
+                    SpellIds.FIREBALL.equals(WandData.getSelectedSpell(wand, count)),
+                    "journal bound selected spell");
+                t.check(
+                    SpellIds.HEAL.equals(
+                        WandData.getSpells(wand, count)
+                            .get(0)),
+                    "previous slot preserved");
+                t.check(
+                    tile.hasJournal() && SpellIds.FIREBALL.equals(tile.journalSpell(mage.entity())),
+                    "journal stayed open");
+                t.check(
+                    placed.enchantItem(mage.entity(), JournalContainer.LOG) && tile.journalSpell(mage.entity()) == null,
+                    "switching tabs ends the preview");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Looking away cancels the ritual. A neutral journal page opens for reading")
+    public static void exchange(TestContext t) {
+        TileEntityLectern tile = place(t);
+        TestPlayer mage = t.player("Exchange", 0, 2);
+        ItemStack wand = new ItemStack(ModItems.NOVICE_WAND);
+        WandItem item = (WandItem) wand.getItem();
+        int count = item.getSpellSlotCount(wand);
+        WandData.setSpell(wand, item.getManaCapacity(wand), count, 0, SpellIds.HEAL);
+        tile.setStack(ModItems.SPELL_BOOK.createStack(SpellIds.LIGHT));
+        mage.hold(0, wand);
+        use(t, mage, tile);
+        t.sequence()
+            .waitTicks(8)
+            .then(() -> mage.lookAt(t.x(5), t.y(1), t.z(2)))
+            .waitTicks(TileEntityLectern.BIND_TICKS)
+            .then(() -> {
+                t.check(
+                    !mage.entity()
+                        .isUsingItem(),
+                    "looking away stopped the ritual");
+                t.check(SpellIds.HEAL.equals(WandData.getSelectedSpell(wand, count)), "spell unchanged");
+                tile.takeBook(mage.entity());
+                mage.hold(0, new ItemStack(ModItems.ARCANE_JOURNAL));
+                use(t, mage, tile);
+                t.check(tile.hasJournal(), "journal placed");
+                mage.hold(0, wand);
+                use(t, mage, tile);
+                t.check(
+                    !mage.entity()
+                        .isUsingItem(),
+                    "neutral page does not bind");
+                t.check(mage.entity().openContainer instanceof JournalContainer, "wand opened the journal");
+                mage.entity()
+                    .closeScreen();
+                t.check(tile.hasJournal(), "journal stays on the lectern");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Vanilla book pages persist, pulse redstone and drive the comparator")
+    public static void pages(TestContext t) {
+        TileEntityLectern tile = place(t);
+        ItemStack book = new ItemStack(Items.writable_book);
+        NBTTagList pages = new NBTTagList();
+        for (String text : new String[] { "one", "two", "three" }) pages.appendTag(new NBTTagString(text));
+        book.setTagInfo("pages", pages);
+        TestPlayer reader = t.player("Pages", 0, 2)
+            .hold(0, book);
+        use(t, reader, tile);
+        LecternContainer container = LecternContainer.at(t.world(), tile.xCoord, tile.yCoord, tile.zCoord);
+        t.check(tile.signal() == 1, "first page");
+        t.check(container.enchantItem(reader.entity(), LecternContainer.NEXT), "can turn page");
+        t.check(tile.signal() == 8, "middle page");
+        t.check(
+            ModBlocks.LECTERN.isProvidingWeakPower(t.world(), tile.xCoord, tile.yCoord, tile.zCoord, 1) == 15,
+            "pulse");
+        NBTTagCompound saved = new NBTTagCompound();
+        tile.writeToNBT(saved);
+        TileEntityLectern loaded = new TileEntityLectern();
+        loaded.readFromNBT(saved);
+        t.check(loaded.page() == 1 && loaded.pages() == 3, "page survives reload");
+        t.sequence()
+            .waitTicks(4)
+            .then(() -> {
+                t.check(
+                    ModBlocks.LECTERN.isProvidingWeakPower(t.world(), tile.xCoord, tile.yCoord, tile.zCoord, 1) == 0,
+                    "pulse ended");
+                container.enchantItem(reader.entity(), LecternContainer.NEXT);
+                t.check(tile.signal() == 15, "last page");
+                container.enchantItem(reader.entity(), LecternContainer.TAKE);
+                t.check(tile.signal() == 0 && !container.canInteractWith(reader.entity()), "empty");
+            })
+            .succeed();
+    }
+}

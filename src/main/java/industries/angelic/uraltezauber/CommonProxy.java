@@ -95,6 +95,7 @@ import industries.angelic.uraltezauber.common.spell.behavior.BuiltInSpellBehavio
 import industries.angelic.uraltezauber.common.statue.FrozenEntityEventHandler;
 import industries.angelic.uraltezauber.common.statue.FrozenEntityState;
 import industries.angelic.uraltezauber.common.statue.MultipartEntitySupport;
+import industries.angelic.uraltezauber.common.tile.TileEntityLectern;
 import industries.angelic.uraltezauber.common.wand.WandUpgradeEventHandler;
 import industries.angelic.uraltezauber.common.world.CrystalFlowerBonemealHandler;
 import industries.angelic.uraltezauber.common.world.CrystalFlowerWorldGenerator;
@@ -262,6 +263,7 @@ public class CommonProxy {
         GameTests.register(CharmGameTests.class);
         GameTests.register(industries.angelic.uraltezauber.gametest.ConjuredItemGameTests.class);
         GameTests.register(industries.angelic.uraltezauber.gametest.MagicGameTests.class);
+        GameTests.register(industries.angelic.uraltezauber.gametest.LecternGameTests.class);
         if (cpw.mods.fml.common.Loader.isModLoaded("dimdoors")) {
             GameTests.register(DimDoorsGameTests.class);
             GameTests.register(SpectralWarpDoorGameTests.class);
@@ -330,6 +332,8 @@ public class CommonProxy {
     public EntityPlayer getClientPlayer() {
         return null;
     }
+
+    public void playLecternBinding(TileEntityLectern lectern) {}
 
     public void playWorkbenchFeedback(float pitch) {}
 

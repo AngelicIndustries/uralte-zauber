@@ -32,7 +32,8 @@ public interface WandItem extends ArcaneWorkbenchItem, ManaStorageItem {
 
     @Override
     default int getWorkbenchSpellSlotCount(ItemStack stack) {
-        return getSpellSlotCount(stack);
+        // Wands visit the workbench for upgrades. Spellbooks go on the lectern.
+        return 0;
     }
 
     SpellTier getTier(ItemStack stack);

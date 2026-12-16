@@ -95,7 +95,6 @@ public final class ArcaneWorkbenchGui {
     public static ModularPanel build(TileEntityArcaneWorkbench workbench, PosGuiData guiData,
         PanelSyncManager syncManager, UISettings settings) {
         settings.canInteractWith(workbench::canPlayerUse);
-        settings.customContainer(() -> new ArcaneWorkbenchContainer(workbench));
         syncManager.registerSlotGroup(WAND_GROUP, 1, 10);
         syncManager.registerSlotGroup(CRYSTAL_GROUP, 1, 15);
         syncManager.registerSlotGroup(BOOK_GROUP, TileEntityArcaneWorkbench.BOOK_SLOT_COUNT, 20);
@@ -314,6 +313,13 @@ public final class ArcaneWorkbenchGui {
             Math.min(TileEntityArcaneWorkbench.BOOK_SLOT_COUNT, workbenchItem.getWorkbenchSpellSlotCount(centreStack)));
     }
 
+    private static int boundSpellCount(ArcaneWorkbenchItemHandler itemHandler) {
+        ItemStack centre = itemHandler.getStackInSlot(TileEntityArcaneWorkbench.CENTER_SLOT);
+        return centre != null && centre.getItem() instanceof WandItem wand
+            ? Math.min(TileEntityArcaneWorkbench.BOOK_SLOT_COUNT, wand.getSpellSlotCount(centre))
+            : 0;
+    }
+
     private static void trackButtonState(ButtonWidget<?> button, BooleanSupplier active, UITexture normal,
         UITexture disabled, UITexture hovered) {
         updateButtonState(button, active, normal, disabled, hovered);
@@ -345,7 +351,7 @@ public final class ArcaneWorkbenchGui {
     }
 
     private static ModularPanel buildWandInfoPanel(ModularPanel parent, ArcaneWorkbenchItemHandler itemHandler) {
-        int spellSlots = bookLayoutCount(itemHandler);
+        int spellSlots = boundSpellCount(itemHandler);
         int panelHeight = hasWand(itemHandler) ? 59 + spellSlots * 10 : 48;
         ModularPanel info = new ModularPanel("wand_info").size(INFO_PANEL_WIDTH, panelHeight)
             .relative(parent)
@@ -426,15 +432,15 @@ public final class ArcaneWorkbenchGui {
     }
 
     private static void trackInfoSpellSlot(Widget<?> widget, ArcaneWorkbenchItemHandler itemHandler, int slot) {
-        widget.setEnabled(slot < bookLayoutCount(itemHandler));
-        widget.onUpdateListener(ignored -> widget.setEnabled(slot < bookLayoutCount(itemHandler)), true);
+        widget.setEnabled(slot < boundSpellCount(itemHandler));
+        widget.onUpdateListener(ignored -> widget.setEnabled(slot < boundSpellCount(itemHandler)), true);
     }
 
     private static void trackInfoPanelSize(ModularPanel info, Widget<?> body, Widget<?> bottom,
         Widget<?> upgradeHeading, ArcaneWorkbenchItemHandler itemHandler) {
         int[] previousLayout = { -1, -1 };
         Runnable update = () -> {
-            int slots = bookLayoutCount(itemHandler);
+            int slots = boundSpellCount(itemHandler);
             int upgradeRows = upgradeRows(itemHandler);
             if (slots == previousLayout[0] && upgradeRows == previousLayout[1]) {
                 return;
@@ -462,7 +468,7 @@ public final class ArcaneWorkbenchGui {
         int[] previousLayout = { Integer.MIN_VALUE, Integer.MIN_VALUE };
         Runnable update = () -> {
             int index = installedUpgradeIndex(itemHandler, upgradeId);
-            int slots = Math.max(1, bookLayoutCount(itemHandler));
+            int slots = Math.max(1, boundSpellCount(itemHandler));
             widget.setEnabled(index >= 0);
             if (index < 0 || index == previousLayout[0] && slots == previousLayout[1]) {
                 return;

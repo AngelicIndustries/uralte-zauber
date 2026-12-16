@@ -13,6 +13,8 @@ import industries.angelic.uraltezauber.UralteZauber;
 /** Resource names supplied by the pinned GTNH Et Futurum Requiem build. */
 public final class EtFuturumAssets {
 
+    public static final String LECTERN_VERSION = "1.14.4";
+
     public static final String MOD_ID = "etfuturum";
     public static final String ENDER_EYE_DEATH = "entity.ender_eye.death";
     public static final String ILLUSIONER_PREPARE_BLINDNESS = "entity.illusioner.prepare_blindness";
@@ -47,21 +49,21 @@ public final class EtFuturumAssets {
         ILLUSIONER_PREPARE_MIRROR, ELDER_GUARDIAN_DEATH, FURNACE_FIRE_CRACKLE, ELDER_GUARDIAN_AMBIENT, SHULKER_SHOOT,
         EVOKER_PREPARE_SUMMON, EVOKER_PREPARE_WOLOLO, ENDER_CHEST_OPEN, FIREWORK_ROCKET_BLAST };
 
-    /** Registers the modern sound events early enough for AssetDirector's pre-init fetch. */
-    public static void registerSoundAssets() {
+    /** Registers the lectern model and modern sound events early enough for AssetDirector's pre-init fetch. */
+    public static void registerAssets() {
         if (FMLLaunchHandler.side() != Side.CLIENT || !Loader.isModLoaded(MOD_ID)) {
             return;
         }
         try {
             Class<?> compatClass = Class.forName(ASSET_DIRECTOR_COMPAT_CLASS);
-            Method register = compatClass.getMethod("registerSpellSounds");
+            Method register = compatClass.getMethod("registerAssets");
             register.invoke(null);
-            UralteZauber.LOG.info("Registered {} Et Futurum spell sound events", SPELL_SOUND_EVENTS.length);
-        } catch (ClassNotFoundException | NoSuchMethodException | IllegalAccessException exception) {
-            UralteZauber.LOG.error("Unable to register Et Futurum spell sounds with AssetDirector", exception);
-        } catch (InvocationTargetException exception) {
             UralteZauber.LOG
-                .error("Unable to register Et Futurum spell sounds with AssetDirector", exception.getCause());
+                .info("Registered lectern assets and {} Et Futurum spell sound events", SPELL_SOUND_EVENTS.length);
+        } catch (ClassNotFoundException | NoSuchMethodException | IllegalAccessException exception) {
+            UralteZauber.LOG.error("Unable to register Et Futurum assets with AssetDirector", exception);
+        } catch (InvocationTargetException exception) {
+            UralteZauber.LOG.error("Unable to register Et Futurum assets with AssetDirector", exception.getCause());
         } catch (LinkageError error) {
             UralteZauber.LOG.error("Unable to link Et Futurum's AssetDirector API", error);
         }

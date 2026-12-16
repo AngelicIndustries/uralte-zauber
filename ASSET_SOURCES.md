@@ -1,5 +1,13 @@
 # Asset sources
 
+The lectern uses the Minecraft Java Edition 1.14.4 block model and its referenced
+textures. The client requests the versioned jar through [MCLib Asset Director](https://github.com/makamys/MCLib)
+via Et Futurum Requiem and reads `minecraft_1.14.4:models/block/lectern.json`
+at runtime. The mod packages none of those assets. When the model is unavailable,
+the renderer uses the local oak plank texture. The mod draws its own book model
+with pages from the journal and spellbook screens. The binding circle reuses
+the Arcane Workbench renderer.
+
 The 20 amulets use unchanged GPL-3.0 Redux textures at commit
 `c1e9b6de8a69a8c226334cb1fddd1b6b4f046f1c`, from
 `common/src/main/resources/assets/ebwizardry/textures/item/` to `textures/items/`:

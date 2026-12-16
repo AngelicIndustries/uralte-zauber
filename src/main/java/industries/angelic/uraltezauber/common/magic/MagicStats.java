@@ -19,6 +19,7 @@ import net.minecraftforge.common.util.Constants.NBT;
 import industries.angelic.uraltezauber.UralteZauber;
 import industries.angelic.uraltezauber.api.spell.SpellElement;
 import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
+import industries.angelic.uraltezauber.common.player.PlayerSpellData;
 import industries.angelic.uraltezauber.config.MagicConfig;
 import industries.angelic.uraltezauber.config.MagicKnobsConfig;
 import industries.angelic.uraltezauber.config.MagicProgressionConfig;
@@ -416,6 +417,8 @@ public final class MagicStats implements IExtendedEntityProperties {
     public void dawn() {
         List<IChatComponent> grown = settle();
         if (!grown.isEmpty() && player != null) {
+            PlayerSpellData.getOrCreate(player)
+                .recordGrowth(day(player.worldObj), grown);
             IChatComponent message = new ChatComponentTranslation("message.uraltezauber.growth");
             for (int i = 0; i < grown.size(); i++) message.appendSibling(new ChatComponentText(i == 0 ? " " : ", "))
                 .appendSibling(grown.get(i));

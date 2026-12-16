@@ -83,6 +83,7 @@ public class EarlyMixinLoader extends AngelEarlyMixinLoader {
             mixins.add("MixinMovementInputParalysis");
             mixins.add("MixinCastingMoveSpeed");
             mixins.add("MixinItemRenderer");
+            mixins.add("MixinLecternUse");
             mixins.add("MixinGuiIngameWandHighlight");
             mixins.add("MixinModelBipedCastingPose");
             mixins.add("MixinRenderLivingMaterialTexture");

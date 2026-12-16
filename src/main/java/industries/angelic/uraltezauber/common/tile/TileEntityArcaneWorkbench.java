@@ -1,8 +1,6 @@
 package industries.angelic.uraltezauber.common.tile;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
@@ -125,39 +123,17 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
             .getBoundingBox(xCoord - 0.4, yCoord, zCoord - 0.4, xCoord + 1.4, yCoord + 2.25, zCoord + 1.4);
     }
 
+    /** Older callers may still issue Apply. Never bind books left in a saved workbench. */
+    @Deprecated
     public WandBindingResult applySpellBooks(EntityPlayer player) {
-        WandBindingResult accessFailure = validateServerAccess(player);
-        if (accessFailure != null) {
-            return accessFailure;
-        }
-
-        ItemStack wandStack = inventory[WAND_SLOT];
-        int spellSlots = getSpellSlotCount(wandStack);
-        if (spellSlots > BOOK_SLOT_COUNT) {
-            return WandBindingResult.failure(Status.SLOT_COUNT_MISMATCH, -1, null);
-        }
-        List<ItemStack> books = new ArrayList<>(spellSlots);
-        for (int slot = 0; slot < spellSlots; slot++) {
-            books.add(inventory[FIRST_BOOK_SLOT + slot]);
-        }
-        WandBindingResult result = WandSpellBinding.apply(wandStack, books, SpellDataManager.current());
-        if (result.isSuccess()) {
-            markChanged();
-        }
-        return result;
+        WandBindingResult failure = validateServerAccess(player);
+        return failure == null ? WandBindingResult.noChanges() : failure;
     }
 
-    /**
-     * Mirrors the 1.12 workbench Apply action: bind spell books first, then
-     * consume crystals to recharge the same wand.
-     */
     public void applyWand(EntityPlayer player) {
+        if (validateServerAccess(player) != null) return;
         upgradeWand(player);
         applySpecialUpgrade(player);
-        WandBindingResult bindingResult = applySpellBooks(player);
-        if (bindingResult.getStatus() == Status.WRONG_SIDE || bindingResult.getStatus() == Status.ACCESS_DENIED) {
-            return;
-        }
         rechargeWand(player);
     }
 

@@ -43,6 +43,9 @@ public class UralteZauber {
     /** {@code -Duraltezauber.gametest=<all|name|prefix>} runs those game tests headless and exits with the result. */
     public static final String GAME_TEST_PROPERTY = "uraltezauber.gametest";
 
+    @Mod.Instance(MODID)
+    public static UralteZauber instance;
+
     private static boolean environmentDebugMode;
 
     @SidedProxy(
@@ -52,7 +55,7 @@ public class UralteZauber {
 
     @Mod.EventHandler
     public void construction(FMLConstructionEvent event) {
-        EtFuturumAssets.registerSoundAssets();
+        EtFuturumAssets.registerAssets();
     }
 
     @Mod.EventHandler
