@@ -16,7 +16,6 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import industries.angelic.uraltezauber.client.gui.GuiArcaneJournal;
 import industries.angelic.uraltezauber.client.gui.GuiSpellBook;
-import industries.angelic.uraltezauber.common.item.ItemArcaneJournal;
 import industries.angelic.uraltezauber.common.item.ModItems;
 import industries.angelic.uraltezauber.common.tile.TileEntityLectern;
 
@@ -147,7 +146,7 @@ public final class LecternPages {
                 spell = new GuiSpellBook(book);
             }
             spell.printLeaf(right, detail);
-        } else if (detail && diary) journal.printLeaf(right, ItemArcaneJournal.tab(tile.getStack()));
+        } else if (detail && diary) journal.printLeaf(right, tile.getStack());
         else if (detail) vanillaPage(tile, right);
     }
 

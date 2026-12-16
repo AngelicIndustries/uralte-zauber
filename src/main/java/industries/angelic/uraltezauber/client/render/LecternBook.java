@@ -12,7 +12,7 @@ import industries.angelic.uraltezauber.common.tile.TileEntityLectern;
 final class LecternBook {
 
     private static final int GOLD = 0xD7A447, EDGE = 0xD1AE7D, PAPER = 0xFFEFCA;
-    private static final int[] RIBBONS = { 0xAB453C, 0x438077, 0x785D9B };
+    private static final int[] RIBBONS = { 0xAB453C, 0x438077, 0x785D9B, 0x455E89 };
     final LecternPages pages = new LecternPages();
 
     void draw(TileEntityLectern tile, float angle, float flutter, boolean detail) {

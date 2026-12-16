@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Deque;
+import java.util.EnumMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
@@ -81,6 +82,8 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private static final String WORMHOLE_MARK_KEY = "wormholeMark";
     private static final String ORIENTATION_KEY = "orientation";
 
+    // Absent entries are hidden. A visible entry starts unread and is shared by all the reader's journals.
+    private final EnumMap<GuideEntry, Boolean> guide = new EnumMap<>(GuideEntry.class);
     private boolean awakened;
     private boolean receivedJournal;
     private EntityJournalCrow crow;
@@ -111,6 +114,10 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         if (get(player) == null) {
             player.registerExtendedProperties(IDENTIFIER, new PlayerSpellData());
         }
+    }
+
+    public PlayerSpellData() {
+        clearIntroduction();
     }
 
     public static PlayerSpellData getOrCreate(EntityPlayer player) {
@@ -245,7 +252,30 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     }
 
     void addJournalSpell(ResourceLocation spellId) {
-        if (isDiscovered(spellId)) syncIfChanged(journalSpells.add(spellId));
+        if (!isDiscovered(spellId)) return;
+        boolean changed = journalSpells.add(spellId);
+        if (SpellIds.MAGIC_MISSILE.equals(spellId) && !guide.containsKey(GuideEntry.CASTING)) {
+            guide.put(GuideEntry.CASTING, false);
+            guide.put(GuideEntry.LECTERN, false);
+            changed = true;
+        }
+        syncIfChanged(changed);
+    }
+
+    public boolean hasGuideEntry(GuideEntry entry) {
+        return guide.containsKey(entry);
+    }
+
+    public boolean unread(GuideEntry entry) {
+        return Boolean.FALSE.equals(guide.get(entry));
+    }
+
+    public boolean hasUnreadGuide() {
+        return guide.containsValue(false);
+    }
+
+    public void readGuideEntry(GuideEntry entry) {
+        if (guide.replace(entry, false, true)) syncOwner();
     }
 
     public boolean discover(ResourceLocation spellId) {
@@ -601,6 +631,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         }
         reset();
         discoveredSpells.addAll(source.discoveredSpells);
+        guide.putAll(source.guide);
         awakened = source.awakened;
         receivedJournal = source.receivedJournal;
         crowReturnsAt = source.crowReturnsAt;
@@ -629,6 +660,13 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     NBTTagCompound writePersistentData() {
         NBTTagCompound data = new NBTTagCompound();
         data.setInteger(VERSION_KEY, DATA_VERSION);
+        // Keep a fresh player's payload sparse. A reset with an old Light Bolt entry needs an explicit
+        // guide so it is distinguishable from a save made before the guide existed.
+        if (guide.size() > 1 || !unread(GuideEntry.WAND) || journalSpells.contains(SpellIds.MAGIC_MISSILE)) {
+            NBTTagCompound entries = new NBTTagCompound();
+            guide.forEach((entry, read) -> entries.setBoolean(entry.key, read));
+            data.setTag("guide", entries);
+        }
         if (awakened) data.setBoolean("awakened", true);
         if (receivedJournal) data.setBoolean("receivedJournal", true);
         if (crowReturnsAt > 0) data.setLong("crowReturnsAt", crowReturnsAt);
@@ -710,6 +748,16 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         discoveredSpells.remove(SpellIds.MAGIC_MISSILE);
         readSpellSet(data.getTagList(JOURNAL_KEY, NBT.TAG_STRING), spells, journalSpells);
         journalSpells.removeIf(id -> !isDiscovered(id));
+        if (data.hasKey("guide", NBT.TAG_COMPOUND)) {
+            NBTTagCompound entries = data.getCompoundTag("guide");
+            for (GuideEntry entry : GuideEntry.values()) {
+                if (entries.hasKey(entry.key, NBT.TAG_BYTE)) guide.put(entry, entries.getBoolean(entry.key));
+            }
+        } else if (journalSpells.contains(SpellIds.MAGIC_MISSILE)) {
+            // Older journals already record successful casts.
+            guide.put(GuideEntry.CASTING, false);
+        }
+        if (hasGuideEntry(GuideEntry.CASTING)) guide.putIfAbsent(GuideEntry.LECTERN, false);
         readAllies(data.getTagList(ALLIES_KEY, NBT.TAG_COMPOUND));
         if (version >= RECENT_SPELL_DATA_VERSION) {
             readRecent(data.getTagList(RECENT_KEY, NBT.TAG_COMPOUND), spells);
@@ -770,6 +818,8 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     }
 
     private void clearIntroduction() {
+        guide.clear();
+        guide.put(GuideEntry.WAND, false);
         awakened = receivedJournal = false;
         crowReturnsAt = 0;
         crow = null;

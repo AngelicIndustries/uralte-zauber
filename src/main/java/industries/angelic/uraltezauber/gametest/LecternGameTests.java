@@ -17,6 +17,7 @@ import industries.angelic.uraltezauber.common.gui.LecternContainer;
 import industries.angelic.uraltezauber.common.item.ModItems;
 import industries.angelic.uraltezauber.common.magic.ChanneledCasting;
 import industries.angelic.uraltezauber.common.magic.MagicStats;
+import industries.angelic.uraltezauber.common.player.GuideEntry;
 import industries.angelic.uraltezauber.common.player.PlayerSpellData;
 import industries.angelic.uraltezauber.common.player.SpellDiscovery;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
@@ -184,6 +185,7 @@ public final class LecternGameTests {
                         .contains(SpellIds.HEAL),
                     "successful healing added Heal");
                 t.check(data.isAwakened(), "first successful cast awakened the player");
+                t.check(!data.hasGuideEntry(GuideEntry.CASTING), "Heal did not unlock the Light Bolt page");
                 t.check(
                     mage.entity()
                         .func_147099_x()
@@ -215,6 +217,7 @@ public final class LecternGameTests {
                 PlayerSpellData clone = new PlayerSpellData();
                 clone.copyDurableFrom(synced);
                 t.check(clone.isAwakened(), "awakening survives sync and replacement");
+                t.check(clone.unread(GuideEntry.CASTING), "Light Bolt unlocked an unread guide page");
                 t.check(
                     mage.entity()
                         .func_147099_x()
@@ -230,6 +233,77 @@ public final class LecternGameTests {
                         .equals(data.getJournalSpells()),
                     "journal survived replacement");
             })
+            .succeed();
+    }
+
+    @GameTest(description = "Guide pages, bookmarks and unread stars follow the reader on a shared lectern")
+    public static void guide(TestContext t) {
+        TileEntityLectern tile = place(t);
+        TestPlayer mage = t.player("Apprentice", 0, 2)
+            .hold(0, new ItemStack(ModItems.ARCANE_JOURNAL));
+        PlayerSpellData data = PlayerSpellData.getOrCreate(mage.entity());
+        int wand = JournalContainer.guideButton(GuideEntry.WAND);
+        int casting = JournalContainer.guideButton(GuideEntry.CASTING);
+        int lectern = JournalContainer.guideButton(GuideEntry.LECTERN);
+        JournalContainer held = JournalContainer.at(mage.entity(), t.world(), 0, -1, 0);
+        t.check(
+            held.enchantItem(mage.entity(), JournalContainer.GUIDE) && data.unread(GuideEntry.WAND),
+            "opening the list leaves the wand unread");
+        SpellDiscovery.discover(mage.entity(), SpellIds.MAGIC_MISSILE, SpellDiscoverEvent.Source.COMMAND);
+        t.check(
+            !held.enchantItem(mage.entity(), casting) && !held.enchantItem(mage.entity(), lectern),
+            "identification cannot open locked pages");
+        t.check(held.enchantItem(mage.entity(), wand) && !data.hasUnreadGuide(), "reading clears the star");
+        use(t, mage, tile);
+        JournalContainer placed = JournalContainer.at(mage.entity(), t.world(), tile.xCoord, tile.yCoord, tile.zCoord);
+        t.check(placed.guide(mage.entity()) == GuideEntry.WAND, "wand bookmark survived placement");
+        SpellDiscovery.discover(mage.entity(), SpellIds.MAGIC_MISSILE, SpellDiscoverEvent.Source.CASTING);
+        t.check(
+            data.unread(GuideEntry.CASTING) && data.unread(GuideEntry.LECTERN) && !data.unread(GuideEntry.WAND),
+            "only the two new pages glint");
+        t.check(
+            placed.enchantItem(mage.entity(), casting) && tile.journalSpell(mage.entity()) == null,
+            "a guide page cannot be bound to a wand");
+        t.check(data.unread(GuideEntry.LECTERN) && !data.unread(GuideEntry.CASTING), "the link is still unread");
+        t.check(
+            placed.enchantItem(mage.entity(), lectern) && placed.guide(mage.entity()) == GuideEntry.LECTERN
+                && tile.journalSpell(mage.entity()) == null
+                && !data.hasUnreadGuide(),
+            "opened the linked lectern page");
+        TestPlayer guest = t.player("Reader", 2, 0);
+        t.check(
+            placed.guide(guest.entity()) == null && PlayerSpellData.getOrCreate(guest.entity())
+                .unread(GuideEntry.WAND),
+            "the guest keeps their own pages and stars");
+        SpellDiscovery.discover(mage.entity(), SpellIds.MAGIC_MISSILE, SpellDiscoverEvent.Source.CASTING);
+        NBTTagCompound saved = new NBTTagCompound();
+        data.saveNBTData(saved);
+        PlayerSpellData loaded = new PlayerSpellData();
+        loaded.loadNBTData(saved);
+        t.check(
+            loaded.hasGuideEntry(GuideEntry.CASTING) && !loaded.hasUnreadGuide(),
+            "read state survives recasting and reload");
+        NBTTagCompound legacy = data.writeSyncData();
+        legacy.getCompoundTag("guide")
+            .removeTag(GuideEntry.LECTERN.key);
+        loaded.readSyncData(legacy, SpellDataManager.current());
+        t.check(
+            !loaded.unread(GuideEntry.CASTING) && loaded.unread(GuideEntry.LECTERN),
+            "a previously read Casting page gains an unread Lectern link");
+        legacy.removeTag("guide");
+        loaded.readSyncData(legacy, SpellDataManager.current());
+        t.check(
+            loaded.unread(GuideEntry.CASTING) && loaded.unread(GuideEntry.LECTERN),
+            "older journals unlock both pages from a previous Light Bolt");
+        data.resetIntroduction();
+        loaded.readSyncData(data.writeSyncData(), SpellDataManager.current());
+        t.check(
+            !loaded.hasGuideEntry(GuideEntry.CASTING) && !loaded.hasGuideEntry(GuideEntry.LECTERN)
+                && loaded.unread(GuideEntry.WAND),
+            "intro reset restored the first page");
+        SpellDiscovery.discover(mage.entity(), SpellIds.MAGIC_MISSILE, SpellDiscoverEvent.Source.CASTING);
+        t.check(data.unread(GuideEntry.CASTING), "a previously journalled cast unlocks the page again");
+        t.sequence()
             .succeed();
     }
 
