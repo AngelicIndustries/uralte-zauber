@@ -212,6 +212,8 @@ import industries.angelic.uraltezauber.common.tile.TileEntityLectern;
 import industries.angelic.uraltezauber.common.tile.TileEntityMagicLight;
 import industries.angelic.uraltezauber.common.world.SpellGlyphData;
 import industries.angelic.uraltezauber.compat.dimdoors.DimDoorsRiftCores;
+import industries.angelic.uraltezauber.compat.enhancedvisuals.EnhancedVisualsDamage;
+import industries.angelic.uraltezauber.compat.enhancedvisuals.EnhancedVisualsMarks;
 import industries.angelic.uraltezauber.config.ClientConfig;
 
 @SuppressWarnings("unused")
@@ -461,6 +463,7 @@ public class ClientProxy extends CommonProxy {
         WandCrystalMaskTexture.init();
         SkinTextureCache.init();
         industries.angelic.uraltezauber.client.render.SpellColours.init();
+        if (EnhancedVisualsDamage.available()) EnhancedVisualsMarks.init();
         LightningWandTipCad.init();
         SpectralItemEffects.init();
         industries.angelic.uraltezauber.client.particle.LightArmourTrailEffects.init();
@@ -1297,6 +1300,8 @@ public class ClientProxy extends CommonProxy {
                     return;
                 }
                 if (entity instanceof net.minecraft.entity.EntityLivingBase living) {
+                    if (EnhancedVisualsDamage.screenEffects && living == Minecraft.getMinecraft().thePlayer)
+                        EnhancedVisualsMarks.landed(effectId);
                     if (industries.angelic.uraltezauber.client.particle.UtilitySpellEffects.buff(effectId, living))
                         return;
                     if (SpellIds.HEAL.equals(effectId) || SpellIds.HEAL_ALLY.equals(effectId)

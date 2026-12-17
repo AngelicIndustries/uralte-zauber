@@ -647,6 +647,15 @@ License: LGPL-3.0
 running figure with a lightning bolt for stamina, after line-art references the project owner chose. SHA-256
 `9861425b0d5d080cc3ba9a8a8a02adc1bdd5235d2d4d89428465a6c9ff9567f0`.
 
+## Frost on the screen
+
+`textures/gui/frost_hit_0.png` through `textures/gui/frost_hit_2.png` are original 1280x720 overlays for frost spell
+hits under Enhanced Visuals: ice ferns grown from the edges over a rime crust, generated procedurally for Uralte
+Zauber from seeds 7, 21 and 33. SHA-256 values
+`e90f63afd677ec0dbe4103328f77ec524ad3acbfb3cee73675cbf815420a59d5`,
+`16fe7e6a65138ea4bb2d5a508bfb3ad7c09691fc3f48c4f93e418ee374241bd2` and
+`a9e15a91d9f1d994b4e19544e55e35806643b544c71ac525451aebb71dc4a39f`.
+
 ## Enhanced Visuals Legacy
 
 Source: <https://github.com/AngelicIndustries/EnhancedVisualsLegacy> at commit `aae454f84f9be0fa157268eb03b00550bda0c5bd`, based on CreativeMD's Enhanced Visuals

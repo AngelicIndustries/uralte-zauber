@@ -102,6 +102,7 @@ import industries.angelic.uraltezauber.common.world.CrystalFlowerWorldGenerator;
 import industries.angelic.uraltezauber.common.world.CrystalOreWorldGenerator;
 import industries.angelic.uraltezauber.common.world.SpellBookLoot;
 import industries.angelic.uraltezauber.common.world.WandLoot;
+import industries.angelic.uraltezauber.compat.enhancedvisuals.EnhancedVisualsDamage;
 import industries.angelic.uraltezauber.config.DebugConfig;
 import industries.angelic.uraltezauber.config.GameplayConfig;
 import industries.angelic.uraltezauber.config.WorldgenConfig;
@@ -322,6 +323,7 @@ public class CommonProxy {
 
     public void postInit(FMLPostInitializationEvent event) {
         industries.angelic.uraltezauber.compat.roguelike.MageHall.register();
+        if (EnhancedVisualsDamage.available()) EnhancedVisualsDamage.init();
     }
 
     public void wandFusionTick(industries.angelic.uraltezauber.common.tile.TileEntityArcaneWorkbench tile) {}
