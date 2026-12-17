@@ -27,6 +27,7 @@ import net.minecraft.world.gen.structure.StructureVillagePieces.PieceWeight;
 
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.common.registry.VillagerRegistry;
+import industries.angelic.uraltezauber.api.spell.SpellElement;
 import industries.angelic.uraltezauber.api.spell.SpellTier;
 import industries.angelic.uraltezauber.api.wand.WandData;
 import industries.angelic.uraltezauber.api.wand.WandItem;
@@ -35,6 +36,7 @@ import industries.angelic.uraltezauber.common.command.CommandMagic;
 import industries.angelic.uraltezauber.common.entity.EntityEvilWizard;
 import industries.angelic.uraltezauber.common.entity.EntityWizard;
 import industries.angelic.uraltezauber.common.item.ModItems;
+import industries.angelic.uraltezauber.common.magic.MagicElement;
 import industries.angelic.uraltezauber.common.spell.SpellBookPool;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
@@ -425,7 +427,8 @@ public final class WizardTowerGameTests {
             .succeed();
     }
 
-    @GameTest(description = "Wizard eggs equip the right mage, honour a name, and work in creative and dispensers")
+    @GameTest(
+        description = "Wizard eggs equip the right mage, of the egg's school if it has one, honour a name, and work in creative and dispensers")
     public static void eggs(TestContext t) {
         TestPlayer player = t.player("Breeder", 0, 3);
         int x = MathHelper.floor_double(t.x(0)), y = (int) t.y(0), z = MathHelper.floor_double(t.z(0));
@@ -444,7 +447,7 @@ public final class WizardTowerGameTests {
                 .onItemUse(friendly, player.entity(), t.world(), x - 2, y - 1, z, 1, .5F, 1, .5F)
                 && friendly.stackSize == 1,
             "survival spent one egg");
-        ItemStack hostile = new ItemStack(ModItems.EVIL_WIZARD_SPAWN_EGG);
+        ItemStack hostile = new ItemStack(ModItems.EVIL_WIZARD_SPAWN_EGG, 1, SpellElement.ICE.ordinal() + 1);
         player.gameMode(WorldSettings.GameType.CREATIVE)
             .hold(0, hostile);
         t.check(
@@ -472,10 +475,11 @@ public final class WizardTowerGameTests {
                 "equipped and named");
             if (mage instanceof EntityEvilWizard) {
                 foes++;
+                ItemStack picked = mage.getPickedResult(null);
                 t.check(
-                    mage.getPickedResult(null)
-                        .getItem() == ModItems.EVIL_WIZARD_SPAWN_EGG,
-                    "picked evil egg");
+                    mage.affinity() == MagicElement.QUELL && picked.getItem() == ModItems.EVIL_WIZARD_SPAWN_EGG
+                        && picked.getItemDamage() == hostile.getItemDamage(),
+                    "ice mage from the ice egg, which picks it");
             } else {
                 friends++;
                 t.check(

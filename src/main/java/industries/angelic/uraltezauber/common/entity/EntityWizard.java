@@ -145,11 +145,20 @@ public class EntityWizard extends EntityCreature implements IRangedAttackMob, IM
 
     @Override
     public ItemStack getPickedResult(MovingObjectPosition target) {
-        return new ItemStack(this instanceof IMob ? ModItems.EVIL_WIZARD_SPAWN_EGG : ModItems.WIZARD_SPAWN_EGG);
+        return new ItemStack(
+            this instanceof IMob ? ModItems.EVIL_WIZARD_SPAWN_EGG : ModItems.WIZARD_SPAWN_EGG,
+            1,
+            school.ordinal() + 1);
     }
 
     public void equipForSpell(SpellDefinition spell) {
         equip(rand, spell);
+        super.onSpawnWithEgg(null);
+    }
+
+    /** As a spawn egg of that school makes it. */
+    public void equipForSchool(SpellElement school) {
+        equip(rand, school, null);
         super.onSpawnWithEgg(null);
     }
 
@@ -158,15 +167,22 @@ public class EntityWizard extends EntityCreature implements IRangedAttackMob, IM
     }
 
     private void equip(Random random, SpellDefinition spell) {
+        equip(
+            random,
+            spell == null ? SCHOOLS[random.nextInt(SCHOOLS.length)] : spell.getElement(),
+            spell == null ? null : spell.getTier());
+    }
+
+    private void equip(Random random, SpellElement school, SpellTier spellTier) {
         int skin = random.nextInt(this instanceof IMob ? 6 : SKINS.length);
         dataWatcher.updateObject(SKIN, (byte) skin);
         String[] names = SKINS[skin].startsWith("female") ? WOMEN : NAMES;
         setCustomNameTag(names[random.nextInt(names.length)]);
-        school = spell == null ? SCHOOLS[random.nextInt(SCHOOLS.length)] : spell.getElement();
+        this.school = school;
         for (int slot = 0; slot < 4; slot++) {
             setCurrentItemOrArmor(4 - slot, new ItemStack(ModItems.getWizardArmour(slot, school)));
         }
-        SpellTier tier = spell != null ? spell.getTier()
+        SpellTier tier = spellTier != null ? spellTier
             : school == SpellElement.SORCERY ? SpellTier.ADVANCED : SpellTier.APPRENTICE;
         ItemStack wand = new ItemStack(ModItems.getWand(tier, school));
         WandItem item = (WandItem) wand.getItem();

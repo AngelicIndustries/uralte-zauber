@@ -932,6 +932,7 @@ gui.uraltezauber.lectern.take=Take Book
 item.uraltezauber.arcane_journal.name=Arcane Journal
 item.uraltezauber.wizard_spawn_egg.name=Spawn Wizard
 item.uraltezauber.evil_wizard_spawn_egg.name=Spawn Evil Wizard
+item.uraltezauber.wizard_spawn_egg.school=%s (%s)
 entity.uraltezauber.wizard.name=Wizard
 entity.uraltezauber.evil_wizard.name=Evil Wizard
 entity.uraltezauber.journal_crow.name=Crow
