@@ -32,6 +32,7 @@ public final class VanillaFireballReplacement {
     static EntityMagicFireball fromVanilla(EntitySmallFireball vanilla) {
         EntityMagicFireball replacement = new EntityMagicFireball(vanilla.worldObj);
         copyCommon(vanilla, replacement);
+        if (vanilla.shootingEntity == null) replacement.rememberDispenserLaunch();
         replacement.setSpellDamage(5);
         replacement.setBurnDuration(5);
         replacement.setLifetime(40);

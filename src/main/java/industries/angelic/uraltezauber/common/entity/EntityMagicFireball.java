@@ -36,6 +36,7 @@ public class EntityMagicFireball extends EntityMagicProjectile {
     private int burnDuration = 5;
     private int lifetime = SPELL_LIFETIME;
     private String intersectingConfiguredFluid;
+    private DispenserLaunch dispenserLaunch;
 
     public EntityMagicFireball(World world) {
         super(world);
@@ -57,14 +58,60 @@ public class EntityMagicFireball extends EntityMagicProjectile {
         this.burnDuration = requireNonNegative(burnDuration, BURN_DURATION_KEY);
     }
 
+    void rememberDispenserLaunch() {
+        dispenserLaunch = new DispenserLaunch(this);
+    }
+
     @Override
     public void onUpdate() {
+        if (dispenserLaunch != null && ticksExisted > 1) {
+            if (ticksExisted == 2) dispenserLaunch.correctOvershoot(this);
+            dispenserLaunch = null;
+        }
         super.onUpdate();
+        if (dispenserLaunch != null) dispenserLaunch.correctOvershoot(this);
         if (!isDead && !worldObj.isRemote) {
             updateConfiguredFluidReaction();
         }
         if (!isDead && worldObj.isRemote) {
             UralteZauber.proxy.spawnMagicFireballTrail(this);
+        }
+    }
+
+    /**
+     * Some packs advance a dispensed fireball many blocks along its launch path during or just after
+     * its first tick. Restore the first step before the next collision check, only if the shot still
+     * has the velocity expected from one tick of air drag.
+     */
+    private static final class DispenserLaunch {
+
+        private static final float AIR_DRAG = 0.99F;
+        private static final double EPSILON = 1e-6;
+        private final double x, y, z, dx, dy, dz;
+        private final int dimension;
+
+        DispenserLaunch(EntityMagicFireball shot) {
+            x = shot.posX;
+            y = shot.posY;
+            z = shot.posZ;
+            dx = shot.motionX;
+            dy = shot.motionY;
+            dz = shot.motionZ;
+            dimension = shot.dimension;
+        }
+
+        void correctOvershoot(EntityMagicFireball shot) {
+            if (shot.isDead || shot.dimension != dimension
+                || Math.abs(shot.motionX - dx * AIR_DRAG) > EPSILON
+                || Math.abs(shot.motionY - dy * AIR_DRAG) > EPSILON
+                || Math.abs(shot.motionZ - dz * AIR_DRAG) > EPSILON) return;
+
+            double speedSq = dx * dx + dy * dy + dz * dz;
+            if (speedSq < 1e-8) return;
+            double steps = ((shot.posX - x) * dx + (shot.posY - y) * dy + (shot.posZ - z) * dz) / speedSq;
+            if (steps > 2 && shot.getDistanceSq(x + steps * dx, y + steps * dy, z + steps * dz) < EPSILON * EPSILON) {
+                shot.setPosition(x + dx, y + dy, z + dz);
+            }
         }
     }
 
