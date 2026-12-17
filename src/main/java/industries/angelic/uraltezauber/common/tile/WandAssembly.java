@@ -11,6 +11,7 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 
 import industries.angelic.uraltezauber.UralteZauber;
+import industries.angelic.uraltezauber.api.spell.SpellElement;
 import industries.angelic.uraltezauber.api.wand.WandData;
 import industries.angelic.uraltezauber.api.wand.WandItem;
 import industries.angelic.uraltezauber.common.casting.ItemsInUse;
@@ -78,6 +79,15 @@ public final class WandAssembly {
 
     public WandParts parts() {
         return WandParts.assemble(items[0], items[1], items[2]);
+    }
+
+    /** Leave an unfinished wand on a newly generated bench. The visitor supplies the crystal. */
+    public void layOut(int facing, WandMaterial pommel, WandMaterial rod) {
+        if (!empty() || pommel.slot != 0 || rod.slot != 1) return;
+        this.facing = facing & 3;
+        items[0] = pommel.stack(SpellElement.MAGIC);
+        items[1] = rod.stack(SpellElement.MAGIC);
+        tile.markChanged();
     }
 
     public void use(EntityPlayer player, float x, float z) {

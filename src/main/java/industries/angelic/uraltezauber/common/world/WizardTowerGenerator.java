@@ -19,6 +19,7 @@ import industries.angelic.uraltezauber.common.block.ModBlocks;
 import industries.angelic.uraltezauber.common.entity.EntityEvilWizard;
 import industries.angelic.uraltezauber.common.entity.EntityWizard;
 import industries.angelic.uraltezauber.common.item.ModItems;
+import industries.angelic.uraltezauber.common.tile.TileEntityArcaneWorkbench;
 import industries.angelic.uraltezauber.common.tile.TileEntityExpiringSpellBlock;
 import industries.angelic.uraltezauber.common.tile.TileEntityLectern;
 import industries.angelic.uraltezauber.common.tile.TileEntityMagicLight;
@@ -170,6 +171,8 @@ public final class WizardTowerGenerator implements IWorldGenerator {
                 if (block == ModBlocks.LECTERN) {
                     desk = (TileEntityLectern) world.getTileEntity(bx, by, bz);
                     desk.setStack(book);
+                } else if (block == ModBlocks.ARCANE_WORKBENCH) {
+                    if (world.getTileEntity(bx, by, bz) instanceof TileEntityArcaneWorkbench bench) furnish(bench);
                 } else if (block == Blocks.chest) {
                     world.setBlockMetadataWithNotify(bx, by, bz, meta, 2);
                     TileEntityChest chest = (TileEntityChest) world.getTileEntity(bx, by, bz);
@@ -179,6 +182,17 @@ public final class WizardTowerGenerator implements IWorldGenerator {
                 }
             }
             if (desk != null) settle(desk, plan.hostile, clip);
+        }
+
+        private void furnish(TileEntityArcaneWorkbench bench) {
+            // Independent of the resident, chest rolls and village chunk order.
+            Random parts = new Random(
+                world.getSeed() ^ bench.xCoord * 341873128712L
+                    ^ bench.zCoord * 132897987541L
+                    ^ bench.yCoord * 42317861L);
+            if (parts.nextInt(3) != 0) return;
+            // Face the shelves from the middle of the room, using the player's yaw convention.
+            bench.assembly.layOut((facing + 3) & 3, WandLoot.pommel(parts), WandLoot.woodenRod(parts));
         }
 
         private void settle(TileEntityLectern desk, boolean hostile, StructureBoundingBox clip) {

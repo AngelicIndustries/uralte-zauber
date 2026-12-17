@@ -101,6 +101,7 @@ import industries.angelic.uraltezauber.common.world.CrystalFlowerBonemealHandler
 import industries.angelic.uraltezauber.common.world.CrystalFlowerWorldGenerator;
 import industries.angelic.uraltezauber.common.world.CrystalOreWorldGenerator;
 import industries.angelic.uraltezauber.common.world.SpellBookLoot;
+import industries.angelic.uraltezauber.common.world.WandLoot;
 import industries.angelic.uraltezauber.config.DebugConfig;
 import industries.angelic.uraltezauber.config.GameplayConfig;
 import industries.angelic.uraltezauber.config.WorldgenConfig;
@@ -197,6 +198,7 @@ public class CommonProxy {
     public void init(FMLInitializationEvent event) {
         SpellDataManager.loadInitialSnapshot();
         SpellBookLoot.register();
+        WandLoot.register();
         ContinuousSpellSessions.init();
         DispenserCasting.init();
         SpellCasting.behaviors()

@@ -16,7 +16,9 @@ import industries.angelic.uraltezauber.api.spell.SpellTier;
 import industries.angelic.uraltezauber.api.wand.WandData;
 import industries.angelic.uraltezauber.common.item.ModItems;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
+import industries.angelic.uraltezauber.common.wand.WandMaterial;
 import industries.angelic.uraltezauber.common.world.SpellBookLoot;
+import industries.angelic.uraltezauber.common.world.WandLoot;
 import industries.angelic.uraltezauber.config.WorldgenConfig;
 
 public final class LootGameTests {
@@ -79,6 +81,49 @@ public final class LootGameTests {
         }
         t.sequence()
             .succeed();
+    }
+
+    @GameTest(description = "Wand components and higher crystals are found in ruins")
+    public static void wandParts(TestContext t) {
+        WandLoot.register();
+        checkParts(
+            t,
+            ChestGenHooks.DUNGEON_CHEST,
+            WandMaterial.COPPER,
+            WandMaterial.IRON,
+            WandMaterial.GOLD,
+            WandMaterial.OAK,
+            WandMaterial.SPRUCE);
+        checkParts(
+            t,
+            ChestGenHooks.PYRAMID_DESERT_CHEST,
+            WandMaterial.GRAND,
+            WandMaterial.EMERALD,
+            WandMaterial.AMETHYST);
+        checkParts(
+            t,
+            ChestGenHooks.PYRAMID_JUNGLE_CHEST,
+            WandMaterial.GRAND,
+            WandMaterial.EMERALD,
+            WandMaterial.AMETHYST);
+        checkParts(t, ChestGenHooks.STRONGHOLD_CROSSING, WandMaterial.GRAND, WandMaterial.DIAMOND);
+        checkParts(t, ChestGenHooks.STRONGHOLD_CORRIDOR, WandMaterial.GRAND, WandMaterial.DIAMOND);
+        checkParts(t, ChestGenHooks.STRONGHOLD_LIBRARY, WandMaterial.PRISMATIC);
+        checkParts(t, ChestGenHooks.VILLAGE_BLACKSMITH);
+        t.sequence()
+            .succeed();
+    }
+
+    private static void checkParts(TestContext t, String category, WandMaterial... expected) {
+        Set<WandMaterial> missing = new HashSet<>(java.util.Arrays.asList(expected));
+        for (WeightedRandomChestContent entry : ChestGenHooks.getItems(category, new Random(17))) {
+            WandMaterial part = WandMaterial.of(entry.theItemId);
+            if (part == null || part == WandMaterial.BLAZE
+                || part == WandMaterial.CRYSTAL
+                || part == WandMaterial.SHARD) continue;
+            t.check(missing.remove(part) && entry.itemWeight > 0, "unexpected or repeated " + part + " in " + category);
+        }
+        t.check(missing.isEmpty(), "missing " + missing + " in " + category);
     }
 
     private static void checkTable(TestContext t, String category, int weight, SpellTier min, SpellTier max) {

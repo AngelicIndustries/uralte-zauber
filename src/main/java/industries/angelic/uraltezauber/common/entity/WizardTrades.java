@@ -11,11 +11,13 @@ import net.minecraft.village.MerchantRecipeList;
 
 import industries.angelic.uraltezauber.api.spell.SpellAvailability;
 import industries.angelic.uraltezauber.api.spell.SpellDefinition;
+import industries.angelic.uraltezauber.api.spell.SpellElement;
 import industries.angelic.uraltezauber.api.spell.SpellTier;
 import industries.angelic.uraltezauber.api.wand.WandData;
 import industries.angelic.uraltezauber.common.item.ModItems;
 import industries.angelic.uraltezauber.common.magic.MagicElement;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
+import industries.angelic.uraltezauber.common.world.WandLoot;
 
 final class WizardTrades {
 
@@ -57,6 +59,17 @@ final class WizardTrades {
                     new ItemStack(ModItems.MAGIC_CRYSTAL, price),
                     ModItems.SPELL_BOOK.createStack(spell.getId())));
         }
+        // One spare book pays for both pieces. Keep the existing book offers in their original slots.
+        offers.add(
+            new MerchantRecipe(
+                new ItemStack(ModItems.MAGIC_CRYSTAL, 3),
+                WandLoot.pommel(random)
+                    .stack(SpellElement.MAGIC)));
+        offers.add(
+            new MerchantRecipe(
+                new ItemStack(ModItems.MAGIC_CRYSTAL, 2),
+                WandLoot.woodenRod(random)
+                    .stack(SpellElement.MAGIC)));
         return offers;
     }
 }

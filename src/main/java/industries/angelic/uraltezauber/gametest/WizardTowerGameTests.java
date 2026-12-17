@@ -38,8 +38,10 @@ import industries.angelic.uraltezauber.common.item.ModItems;
 import industries.angelic.uraltezauber.common.spell.SpellBookPool;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
+import industries.angelic.uraltezauber.common.tile.TileEntityArcaneWorkbench;
 import industries.angelic.uraltezauber.common.tile.TileEntityLectern;
 import industries.angelic.uraltezauber.common.tile.TileEntityMagicLight;
+import industries.angelic.uraltezauber.common.wand.WandMaterial;
 import industries.angelic.uraltezauber.common.world.VillageWizardTower;
 import industries.angelic.uraltezauber.common.world.WizardTowerGenerator;
 import industries.angelic.uraltezauber.config.WorldgenConfig;
@@ -204,8 +206,11 @@ public final class WizardTowerGameTests {
                     .getCollidingBoundingBoxes(wizard, wizard.boundingBox)
                     .isEmpty(),
                 "clear standing space " + name);
-            int chests = 0, desks = 0;
+            checkBench(t, x, (int) wizard.posY, z, a, b);
+            int chests = 0, desks = 0, benches = 0;
             for (int u = -3; u <= 3; u++) for (int v = -3; v <= 3; v++) for (int h = 8; h <= 18; h++) {
+                if (t.world()
+                    .getBlock(x + u, y + h, z + v) == ModBlocks.ARCANE_WORKBENCH) benches++;
                 if (t.world()
                     .getTileEntity(x + u, y + h, z + v) instanceof TileEntityChest chest) {
                     chests++;
@@ -224,12 +229,45 @@ public final class WizardTowerGameTests {
                     lectern.setStack(null);
                 }
             }
-            t.check(chests == (name.startsWith("chest") ? 1 : 0) && desks == 1, "furniture " + name);
+            t.check(chests == (name.startsWith("chest") ? 1 : 0) && desks == 1 && benches == 1, "furniture " + name);
             wizard.setDead();
             t.fill(-6, 0, -6, 6, WizardTowerGenerator.HEIGHT - 1, 6, Blocks.air);
         }
         t.sequence()
             .succeed();
+    }
+
+    private static TileEntityArcaneWorkbench checkBench(TestContext t, int x, int y, int z, int a, int b) {
+        var world = t.world();
+        int bx = x - 2 * b, bz = z + 2 * a;
+        t.check(world.getTileEntity(bx, y, bz) instanceof TileEntityArcaneWorkbench, "bench in the side bookcase");
+        TileEntityArcaneWorkbench bench = (TileEntityArcaneWorkbench) world.getTileEntity(bx, y, bz);
+        t.check(
+            world.isAirBlock(bx, y + 1, bz) && world.getBlock(bx, y + 2, bz) == Blocks.bookshelf
+                && world.getBlock(bx - a, y, bz - b) == Blocks.bookshelf
+                && world.getBlock(bx + a, y, bz + b) == Blocks.bookshelf,
+            "recess with room for levitation");
+        for (int step = 0; step <= 1; step++) {
+            int px = x - step * b, pz = z + step * a;
+            t.check(
+                net.minecraft.world.World.doesBlockHaveSolidTopSurface(world, px, y - 1, pz)
+                    && world.isAirBlock(px, y, pz)
+                    && world.isAirBlock(px, y + 1, pz),
+                "clear approach to the bench");
+        }
+        t.check(world.isAirBlock(x - a, y - 1, z - b), "stairwell remains open");
+        var work = bench.assembly;
+        if (!work.empty()) {
+            WandMaterial cap = WandMaterial.of(work.item(0)), rod = WandMaterial.of(work.item(1));
+            t.check(
+                cap != null && cap.slot == 0
+                    && (rod == WandMaterial.OAK || rod == WandMaterial.SPRUCE)
+                    && work.item(2) == null
+                    && work.item(3) == null,
+                "unfinished wand awaits a crystal");
+            t.check(work.right() == -b - a && work.forward() == a - b, "pommel near left and crystal far right");
+        }
+        return bench;
     }
 
     private static EntityWizard resident(TestContext t) {
@@ -256,7 +294,19 @@ public final class WizardTowerGameTests {
             mage.interact(visitor.entity()) && visitor.entity().openContainer instanceof ContainerMerchant,
             "trading");
         MerchantRecipeList offers = mage.getRecipes(visitor.entity());
-        t.check(offers.size() == 4, "three books and a buyback");
+        t.check(offers.size() == 6, "three books, a buyback and two parts");
+        MerchantRecipe cap = (MerchantRecipe) offers.get(4), rod = (MerchantRecipe) offers.get(5);
+        t.check(
+            WandMaterial.of(cap.getItemToSell()).slot == 0 && WandMaterial.of(rod.getItemToSell()).slot == 1,
+            "a pommel and a rod");
+        t.check(
+            cap.getItemToBuy()
+                .getItem() == ModItems.MAGIC_CRYSTAL
+                && rod.getItemToBuy()
+                    .getItem() == ModItems.MAGIC_CRYSTAL
+                && cap.getItemToBuy().stackSize + rod.getItemToBuy().stackSize
+                    == ((MerchantRecipe) offers.get(0)).getItemToSell().stackSize,
+            "one spare spell book buys both parts");
         MerchantRecipe sell = (MerchantRecipe) offers.get(1);
         ItemStack first = sell.getItemToSell();
         t.check(
@@ -504,9 +554,14 @@ public final class WizardTowerGameTests {
             TileEntityLectern desk = (TileEntityLectern) t.world()
                 .getTileEntity(x + a, (int) mage.posY, z + b);
             t.check(desk != null && desk.hasBook(), "stocked study");
+            TileEntityArcaneWorkbench bench = checkBench(t, x, (int) mage.posY, z, a, b);
             desk.setStack(null);
             for (StructureBoundingBox clip : clips) tower.addComponentParts(t.world(), random, clip);
             t.check(!desk.hasBook() && resident(t) == mage, "no refill or duplicate resident");
+            t.check(
+                t.world()
+                    .getTileEntity(bench.xCoord, bench.yCoord, bench.zCoord) == bench,
+                "bench retained");
             mage.setDead();
             t.fill(-6, 0, -6, 6, WizardTowerGenerator.HEIGHT - 1, 6, Blocks.air);
         }

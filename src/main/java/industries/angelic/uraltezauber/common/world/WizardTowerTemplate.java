@@ -67,7 +67,7 @@ final class WizardTowerTemplate {
         NBTTagList blocks = tag.getTagList("blocks", NBT.TAG_COMPOUND);
         List<Piece> entranceLights = new ArrayList<>(4);
         Block lantern = GameRegistry.findBlock("etfuturum", "lantern");
-        Piece door = null;
+        Piece door = null, lectern = null;
         int top = 0;
         for (int i = 0; i < blocks.tagCount(); i++) {
             NBTTagCompound entry = blocks.getCompoundTagAt(i);
@@ -122,6 +122,7 @@ final class WizardTowerTemplate {
             Piece piece = new Piece(x, y, z, block, meta);
             pieces.add(piece);
             if (block == Blocks.wooden_door && meta < 8) door = piece;
+            if (block == ModBlocks.LECTERN) lectern = piece;
             top = Math.max(top, piece.y());
         }
         // The template clears air above each torch. Place fence supports and hanging lanterns last.
@@ -132,6 +133,19 @@ final class WizardTowerTemplate {
         centreX = door.x() - 2 * DX[front];
         centreZ = door.z() - 2 * DZ[front];
         height = top + 1;
+        if (lectern != null) recessWorkbench(lectern.y());
+    }
+
+    private void recessWorkbench(int floor) {
+        // The side bookcase is three shelves across in every layout. Keep its lintel and both
+        // outer columns, including the chest. The opposite bookcase borders the open stairwell.
+        int x = centreX - 2 * DZ[front], z = centreZ + 2 * DX[front];
+        pieces.replaceAll(piece -> {
+            if (piece.x() != x || piece.z() != z || piece.block() != Blocks.bookshelf) return piece;
+            if (piece.y() == floor) return new Piece(x, floor, z, ModBlocks.ARCANE_WORKBENCH, 0);
+            if (piece.y() == floor + 1) return new Piece(x, floor + 1, z, Blocks.air, 0);
+            return piece;
+        });
     }
 
     private static int next(NBTTagList pos) {
