@@ -74,7 +74,20 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
 
     private final ItemStack[] inventory = new ItemStack[INVENTORY_SIZE];
     private final ArcaneWorkbenchItemHandler itemHandler = new ArcaneWorkbenchItemHandler(this);
+    public final WandAssembly assembly = new WandAssembly(this);
     private int renderTicks;
+
+    @Override
+    public void invalidate() {
+        assembly.stop();
+        super.invalidate();
+    }
+
+    @Override
+    public void onChunkUnload() {
+        assembly.stop();
+        super.onChunkUnload();
+    }
 
     @Override
     public ModularPanel buildUI(PosGuiData guiData, PanelSyncManager syncManager, UISettings settings) {
@@ -93,6 +106,7 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
 
     @Override
     public void updateEntity() {
+        assembly.tick();
         if (worldObj != null && worldObj.isRemote) {
             renderTicks++;
         } else if (WandUpgradeEffects.tickCondenser(worldObj, inventory[WAND_SLOT])) {
@@ -108,6 +122,7 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
     public Packet getDescriptionPacket() {
         NBTTagCompound compound = new NBTTagCompound();
         writeToNBT(compound);
+        assembly.sync(compound);
         return new S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 0, compound);
     }
 
@@ -442,6 +457,7 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
     @Override
     public void readFromNBT(NBTTagCompound compound) {
         super.readFromNBT(compound);
+        assembly.load(compound);
         Arrays.fill(inventory, null);
         NBTTagList items = compound.getTagList(ITEMS_TAG, 10);
         for (int index = 0; index < items.tagCount(); index++) {
@@ -461,6 +477,7 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
     @Override
     public void writeToNBT(NBTTagCompound compound) {
         super.writeToNBT(compound);
+        assembly.save(compound);
         NBTTagList items = new NBTTagList();
         for (int slot = 0; slot < inventory.length; slot++) {
             ItemStack stack = inventory[slot];
@@ -506,7 +523,7 @@ public final class TileEntityArcaneWorkbench extends TileEntity implements IInve
         return Math.max(0, workbenchItem.getWorkbenchSpellSlotCount(stack));
     }
 
-    private void markChanged() {
+    void markChanged() {
         markDirty();
         if (worldObj != null) {
             worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);

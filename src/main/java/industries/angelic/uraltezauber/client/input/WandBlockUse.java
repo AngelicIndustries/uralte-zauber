@@ -12,12 +12,14 @@ import industries.angelic.uraltezauber.api.wand.WandItem;
 import industries.angelic.uraltezauber.common.block.BlockCrystalSource;
 import industries.angelic.uraltezauber.common.casting.SpellCasting;
 import industries.angelic.uraltezauber.common.magic.MagicStats;
+import industries.angelic.uraltezauber.common.tile.TileEntityArcaneWorkbench;
 import industries.angelic.uraltezauber.common.tile.TileEntityLectern;
 
 /** A binding or a draw owns one press, even after the server replaces the wand stack or the player looks away. */
 public final class WandBlockUse {
 
     private static TileEntityLectern target, hovered;
+    private static TileEntityArcaneWorkbench bench;
     private static MovingObjectPosition crystal;
     private static boolean acknowledged;
     private static EntityPlayer reader;
@@ -31,6 +33,15 @@ public final class WandBlockUse {
             && tile.hasBook() ? tile : null;
     }
 
+    private static TileEntityArcaneWorkbench table(Minecraft mc) {
+        MovingObjectPosition hit = mc.objectMouseOver;
+        return hit != null && hit.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK
+            && mc.theWorld != null
+            && mc.theWorld.getTileEntity(hit.blockX, hit.blockY, hit.blockZ) instanceof TileEntityArcaneWorkbench tile
+                ? tile
+                : null;
+    }
+
     private static boolean aimingAtCrystal(Minecraft mc) {
         MovingObjectPosition hit = mc.objectMouseOver;
         return hit != null && hit.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK
@@ -42,7 +53,12 @@ public final class WandBlockUse {
 
     static boolean hidesCastMarks() {
         Minecraft mc = Minecraft.getMinecraft();
-        return target != null || hovered != null || aimed(mc) != null || crystal != null || aimingAtCrystal(mc);
+        return bench != null || table(mc) != null
+            || target != null
+            || hovered != null
+            || aimed(mc) != null
+            || crystal != null
+            || aimingAtCrystal(mc);
     }
 
     public static boolean use(Minecraft mc) {
@@ -53,7 +69,9 @@ public final class WandBlockUse {
         if (wand == null || !(wand.getItem() instanceof WandItem item) || player.isSneaking()) return false;
         TileEntityLectern tile = aimed(mc);
         // A matching wand opens the bookmarked page through normal block activation.
-        if (tile == null ? !aimingAtCrystal(mc) : !tile.hasSpell() && !tile.canBind(player, wand)) return false;
+        TileEntityArcaneWorkbench table = table(mc);
+        if (tile == null ? table == null && !aimingAtCrystal(mc) : !tile.hasSpell() && !tile.canBind(player, wand))
+            return false;
 
         // Keep Forge protection checks and the normal block placement packet. Skip the swing, equip reset and
         // fallback air cast. Item use is tracked on the server, so the old spell never poses the client's wand.
@@ -82,6 +100,14 @@ public final class WandBlockUse {
             hit.sideHit,
             hit.hitVec)) {
             hotbar = player.inventory.currentItem;
+            if (table != null) {
+                if (table.assembly.parts() != null && !table.assembly.working()) {
+                    bench = table;
+                    started = player.ticksExisted;
+                    slot = WandData.getSelectedSlot(wand, item.getSpellSlotCount(wand));
+                }
+                return true;
+            }
             if (tile == null) {
                 crystal = hit;
                 return true;
@@ -114,12 +140,28 @@ public final class WandBlockUse {
         }
         if (reader == null) return;
         if (reader != mc.thePlayer || reader.worldObj != mc.theWorld) {
+            bench = null;
             target = null;
             crystal = null;
             reader = null;
             return;
         }
         boolean down = mc.currentScreen == null && mc.gameSettings.keyBindUseItem.getIsKeyPressed();
+        if (bench != null) {
+            boolean confirmed = bench.assembly.caster() == reader.getEntityId();
+            if (!confirmed && (acknowledged || bench.assembly.working() || reader.ticksExisted - started > 20)) {
+                bench = null;
+            } else if (!down || bench.isInvalid()
+                || table(mc) != bench
+                || reader.isSneaking()
+                || reader.inventory.currentItem != hotbar
+                || wand == null
+                || !(wand.getItem() instanceof WandItem item)
+                || WandData.getSelectedSlot(wand, item.getSpellSlotCount(wand)) != slot) {
+                    mc.playerController.onStoppedUsingItem(reader);
+                    bench = null;
+                } else if (confirmed) acknowledged = true;
+        }
         if (crystal != null) {
             MovingObjectPosition hit = mc.objectMouseOver;
             MagicStats stats = MagicStats.get(reader);
@@ -159,14 +201,15 @@ public final class WandBlockUse {
     }
 
     public static boolean tapping(EntityPlayer player) {
-        return player != null && player == reader && crystal != null;
+        return player != null && player == reader && (crystal != null || bench != null);
     }
 
     public static boolean pointing(EntityPlayer player) {
-        return player != null && player == reader && (target != null || crystal != null);
+        return player != null && player == reader && (target != null || crystal != null || bench != null);
     }
 
     public static float progress(EntityPlayer player, float partialTicks) {
+        if (bench != null && player == reader) return bench.assembly.progress(partialTicks);
         return target != null && pointing(player)
             ? SpellCasting.chargeProgress(player.ticksExisted - started, TileEntityLectern.BIND_TICKS, partialTicks)
             : 0;

@@ -16,6 +16,7 @@ public final class ClientConnectionEvents {
     public void onDisconnect(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
         ContinuousSpellSounds.INSTANCE.clear();
         SpellGlyphData.clearClientSync();
+        industries.angelic.uraltezauber.common.wand.WandMaterial.remote(null);
     }
 
     private ClientConnectionEvents() {}

@@ -8,10 +8,10 @@ import net.minecraftforge.oredict.ShapedOreRecipe;
 
 import cpw.mods.fml.common.registry.GameRegistry;
 import industries.angelic.uraltezauber.api.spell.SpellElement;
-import industries.angelic.uraltezauber.api.spell.SpellTier;
 import industries.angelic.uraltezauber.common.block.ModBlocks;
 import industries.angelic.uraltezauber.common.item.ItemMagicCrystal;
 import industries.angelic.uraltezauber.common.item.ModItems;
+import industries.angelic.uraltezauber.common.wand.WandParts;
 
 public final class ModRecipes {
 
@@ -53,7 +53,21 @@ public final class ModRecipes {
             ModItems.MAGIC_CRYSTAL.createStack(SpellElement.LIGHTNING),
             Items.glass_bottle,
             Items.gunpowder);
-        registerNoviceWands();
+        for (SpellElement element : SpellElement.values()) {
+            GameRegistry.addRecipe(
+                new ShapedOreRecipe(
+                    WandParts.starter(element)
+                        .fused(),
+                    "  C",
+                    " S ",
+                    "G  ",
+                    'C',
+                    ModItems.MAGIC_CRYSTAL.createStack(element),
+                    'S',
+                    "stickWood",
+                    'G',
+                    "nuggetGold"));
+        }
         registerCrystalStorage();
         registerTransportationStone();
         registerWizardArmour();
@@ -66,23 +80,6 @@ public final class ModRecipes {
         GameRegistry.addShapelessRecipe(
             ModItems.MAGIC_CRYSTAL.createStack(SpellElement.MAGIC),
             new ItemStack(ModBlocks.CRYSTAL_FLOWER));
-    }
-
-    private static void registerNoviceWands() {
-        for (SpellElement element : SpellElement.values()) {
-            GameRegistry.addRecipe(
-                new ShapedOreRecipe(
-                    new ItemStack(ModItems.getWand(SpellTier.NOVICE, element)),
-                    "  C",
-                    " S ",
-                    "G  ",
-                    'C',
-                    ModItems.MAGIC_CRYSTAL.createStack(element),
-                    'S',
-                    "stickWood",
-                    'G',
-                    "nuggetGold"));
-        }
     }
 
     private static void registerWizardArmour() {

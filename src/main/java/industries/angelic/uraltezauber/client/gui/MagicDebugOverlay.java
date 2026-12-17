@@ -181,7 +181,7 @@ public final class MagicDebugOverlay {
                     Locale.ROOT,
                     "stamina %.1f, instability %.3f%s",
                     preview.stamina,
-                    stats.castInstability(preview.profile, element, preview.draw),
+                    preview.instability,
                     blocked),
                 null);
         }

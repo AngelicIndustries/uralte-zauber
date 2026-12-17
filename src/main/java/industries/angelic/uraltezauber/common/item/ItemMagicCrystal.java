@@ -2,7 +2,6 @@ package industries.angelic.uraltezauber.common.item;
 
 import java.util.List;
 
-import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
@@ -14,17 +13,17 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.uraltezauber.api.mana.ManaSourceItem;
 import industries.angelic.uraltezauber.api.spell.SpellElement;
+import industries.angelic.uraltezauber.client.render.WandSprites;
 import industries.angelic.uraltezauber.common.block.ModBlocks;
+import industries.angelic.uraltezauber.common.wand.WandMaterial;
 import industries.angelic.uraltezauber.config.GameplayConfig;
 
 public final class ItemMagicCrystal extends Item implements ManaSourceItem {
 
-    @SideOnly(Side.CLIENT)
-    private IIcon[] icons;
-
     ItemMagicCrystal() {
         setCreativeTab(CreativeTabs.tabMaterials);
         setHasSubtypes(true);
+        setTextureName("uraltezauber:magic_crystal");
         setMaxDamage(0);
         setUnlocalizedName("uraltezauber.magic_crystal");
     }
@@ -64,19 +63,9 @@ public final class ItemMagicCrystal extends Item implements ManaSourceItem {
 
     @Override
     @SideOnly(Side.CLIENT)
-    public void registerIcons(IIconRegister register) {
-        icons = new IIcon[SpellElement.values().length];
-        for (SpellElement element : SpellElement.values()) {
-            String suffix = element == SpellElement.MAGIC ? "" : "_" + element.getSerializedName();
-            icons[metadataFor(element)] = register.registerIcon("uraltezauber:magic_crystal" + suffix);
-        }
-        itemIcon = icons[0];
-    }
-
-    @Override
-    @SideOnly(Side.CLIENT)
     public IIcon getIconFromDamage(int metadata) {
-        return icons[metadataFor(elementFor(metadata))];
+        SpellElement element = elementFor(metadata);
+        return element == SpellElement.MAGIC ? itemIcon : WandSprites.part(WandMaterial.CRYSTAL, element);
     }
 
     @Override

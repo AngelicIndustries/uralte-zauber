@@ -34,6 +34,10 @@ public final class TileEntityArcaneWorkbenchRenderer extends TileEntitySpecialRe
     @Override
     public void renderTileEntityAt(TileEntity tileEntity, double x, double y, double z, float partialTicks) {
         TileEntityArcaneWorkbench workbench = (TileEntityArcaneWorkbench) tileEntity;
+        if (!workbench.assembly.empty()) {
+            WandAssemblyRenderer.draw(workbench, x, y, z, partialTicks);
+            return;
+        }
         ItemStack centre = workbench.getStackInSlot(TileEntityArcaneWorkbench.CENTER_SLOT);
         if (centre == null || !(centre.getItem() instanceof ArcaneWorkbenchItem)) {
             return;

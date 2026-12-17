@@ -479,6 +479,7 @@ public class ClientProxy extends CommonProxy {
         FMLCommonHandler.instance()
             .bus()
             .register(ClientConnectionEvents.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(industries.angelic.uraltezauber.client.render.WandSprites.INSTANCE);
         MinecraftForge.EVENT_BUS.register(MagicMissileEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FlameRayEffects.INSTANCE);
         MinecraftForge.EVENT_BUS.register(FrostRayEffects.INSTANCE);
@@ -758,6 +759,11 @@ public class ClientProxy extends CommonProxy {
         ((net.minecraft.client.resources.IReloadableResourceManager) net.minecraft.client.Minecraft.getMinecraft()
             .getResourceManager())
                 .registerReloadListener(industries.angelic.uraltezauber.client.render.CuboidModel.WALL);
+    }
+
+    @Override
+    public void wandFusionTick(industries.angelic.uraltezauber.common.tile.TileEntityArcaneWorkbench tile) {
+        industries.angelic.uraltezauber.client.audio.WandFusionSound.play(tile);
     }
 
     @Override

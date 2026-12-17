@@ -113,7 +113,7 @@ public final class MagicMissileEffects {
                 palette.blue()));
     }
 
-    static IIcon[] sparkleIcons() {
+    public static IIcon[] sparkleIcons() {
         return SPARKLE_ICONS;
     }
 

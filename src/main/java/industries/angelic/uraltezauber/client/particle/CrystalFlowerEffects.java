@@ -68,7 +68,7 @@ public final class CrystalFlowerEffects {
                 20 + world.rand.nextInt(10)).towards(() -> tip(mc, mage)));
     }
 
-    private static Vec3 tip(Minecraft mc, EntityPlayer mage) {
+    public static Vec3 tip(Minecraft mc, EntityPlayer mage) {
         Vec3 rendered = WandCastingDiagnostics.latestRenderedTip(mage, CrystalTap.EFFECT, CastingHand.MAIN_HAND);
         if (rendered != null) return rendered;
         return mage == mc.thePlayer && mc.gameSettings.thirdPersonView == 0

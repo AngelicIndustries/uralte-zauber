@@ -96,16 +96,17 @@ public final class WandProgression {
             return 0;
         }
 
-        int capacity = wand.getManaCapacity(stack);
-        int slotCount = wand.getSpellSlotCount(stack);
-        int award = profile.getProgression();
-        int previous = WandData.getProgression(stack);
-        int updated = WandData.addProgression(stack, capacity, slotCount, award);
         PlayerSpellData.getOrCreate(caster)
             .recordSuccessfulCast(
                 profile.getDefinition()
                     .getId());
 
+        if (WandParts.read(stack) != null) return 0;
+        int capacity = wand.getManaCapacity(stack);
+        int slotCount = wand.getSpellSlotCount(stack);
+        int award = profile.getProgression();
+        int previous = WandData.getProgression(stack);
+        int updated = WandData.addProgression(stack, capacity, slotCount, award);
         int requirement = requirementFor(nextTier);
         if (!GameplayConfig.legacyWandLevelling && previous < requirement && updated >= requirement) {
             caster.worldObj.playSoundAtEntity(caster, "uraltezauber:item.wand.levelup", 1.25F, 1);
@@ -134,7 +135,9 @@ public final class WandProgression {
 
     public static boolean isReadyToUpgrade(ItemStack stack, WandItem wand) {
         int requirement = requirementForNextTier(wand.getTier(stack));
-        return !GameplayConfig.legacyWandLevelling && requirement > 0 && WandData.getProgression(stack) >= requirement;
+        return WandParts.read(stack) == null && !GameplayConfig.legacyWandLevelling
+            && requirement > 0
+            && WandData.getProgression(stack) >= requirement;
     }
 
     public static float progressFraction(ItemStack stack, WandItem wand) {

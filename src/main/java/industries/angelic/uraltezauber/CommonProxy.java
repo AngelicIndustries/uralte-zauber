@@ -177,6 +177,7 @@ public class CommonProxy {
         BuiltInMetamorphoses.register();
         ModPotions.register();
         ModEnchantments.register();
+        industries.angelic.uraltezauber.common.wand.WandMaterial.prepare(event.getModConfigurationDirectory());
         ModItems.register();
         industries.angelic.uraltezauber.common.player.SpellDiscovery.registerAchievements();
         ModBlocks.register();
@@ -275,6 +276,7 @@ public class CommonProxy {
         GameTests.register(industries.angelic.uraltezauber.gametest.CrystalGameTests.class);
         GameTests.register(industries.angelic.uraltezauber.gametest.ManaWellGameTests.class);
         GameTests.register(industries.angelic.uraltezauber.gametest.WizardTowerGameTests.class);
+        GameTests.register(industries.angelic.uraltezauber.gametest.WandGameTests.class);
         if (cpw.mods.fml.common.Loader.isModLoaded("dimdoors")) {
             GameTests.register(DimDoorsGameTests.class);
             GameTests.register(SpectralWarpDoorGameTests.class);
@@ -317,6 +319,8 @@ public class CommonProxy {
     }
 
     public void postInit(FMLPostInitializationEvent event) {}
+
+    public void wandFusionTick(industries.angelic.uraltezauber.common.tile.TileEntityArcaneWorkbench tile) {}
 
     public void serverStarting(FMLServerStartingEvent event) {
         event.registerServerCommand(new CommandCastSpell());

@@ -1,0 +1,17 @@
+{
+  "gold":       { "mana": 12, "flux": 2, "conductivity": 3, "stability": 0 },
+  "iron":       { "mana":  9, "flux": 1, "conductivity": 1, "stability": 18 },
+  "copper":     { "mana":  8, "flux": 1, "conductivity": 2, "stability": 7 },
+
+  "oak":        { "mana": 12, "flux": 2, "conductivity": 2, "stability": 0 },
+  "spruce":     { "mana": 16, "flux": 2, "conductivity": 1, "stability": 12 },
+  "blaze":      { "mana": 48, "flux": 5, "conductivity": 7, "stability": -18 },
+  "emerald":    { "mana": 90, "flux": 14, "conductivity": 9, "stability": 10 },
+  "amethyst":   { "mana": 150, "flux": 18, "conductivity": 6, "stability": 28 },
+  "diamond":    { "mana": 240, "flux": 28, "conductivity": 18, "stability": 5 },
+
+  "shard":      { "mana": 36, "flux": 2, "conductivity": 7, "stability": 0 },
+  "crystal":    { "mana": 66, "flux": 3, "conductivity": 32, "stability": 3 },
+  "grand":      { "mana": 380, "flux": 18, "conductivity": 105, "stability": 7 },
+  "prismatic":  { "mana": 1650, "flux": 70, "conductivity": 280, "stability": 12 }
+}

@@ -28,6 +28,7 @@ import org.lwjgl.opengl.GL11;
 
 import com.github.bsideup.jabel.Desugar;
 
+import industries.angelic.uraltezauber.api.spell.SpellElement;
 import industries.angelic.uraltezauber.common.block.ModBlocks;
 import industries.angelic.uraltezauber.common.gui.JournalContainer;
 import industries.angelic.uraltezauber.common.item.ItemArcaneJournal;
@@ -39,6 +40,7 @@ import industries.angelic.uraltezauber.common.player.PlayerSpellData;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 import industries.angelic.uraltezauber.common.spell.SpellTranslations;
+import industries.angelic.uraltezauber.common.wand.WandParts;
 import industries.angelic.uraltezauber.config.ClientConfig;
 
 /** Each spread uses the writing half of a novice spellbook on both sides. */
@@ -67,7 +69,9 @@ public final class GuiArcaneJournal extends GuiScreen {
     private static final int GUIDE_ROWS = 5;
     private final List<GuideEntry> guide = new ArrayList<>();
     private GuideEntry article, previousArticle;
-    private final ItemStack wand = new ItemStack(ModItems.NOVICE_WAND);
+    private final ItemStack wand = WandParts.starter(SpellElement.MAGIC)
+        .fused();
+    private final ItemStack bench = new ItemStack(ModBlocks.ARCANE_WORKBENCH);
     private final ItemStack casting = ModItems.SPELL_BOOK.createStack(SpellIds.MAGIC_MISSILE);
     private final ItemStack crystal = new ItemStack(ModItems.MAGIC_CRYSTAL);
     private final ItemStack slab = new ItemStack(Blocks.wooden_slab);
@@ -499,6 +503,7 @@ public final class GuiArcaneJournal extends GuiScreen {
             GuideEntry entry = guide.get(index);
             ItemStack icon = switch (entry) {
                 case WAND -> wand;
+                case FUSION -> bench;
                 case CASTING -> casting;
                 case CRYSTALS -> crystal;
                 case LECTERN -> icons[GUIDE];
@@ -527,6 +532,10 @@ public final class GuiArcaneJournal extends GuiScreen {
         if (side == 0) return;
         switch (article) {
             case WAND -> guideRecipe(wand, wandRecipe, x, y);
+            case FUSION -> {
+                centre(bench.getDisplayName(), 211);
+                fontRendererObj.drawSplitString(label(key + ".more"), left + 157, top + 44, 111, INK);
+            }
             case LECTERN -> guideRecipe(icons[GUIDE], lecternRecipe, x, y);
             case CASTING -> {
                 centre(label(key + ".right"), 211);

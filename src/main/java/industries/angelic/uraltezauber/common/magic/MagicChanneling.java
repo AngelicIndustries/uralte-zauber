@@ -7,6 +7,7 @@ import net.minecraft.util.DamageSource;
 import industries.angelic.uraltezauber.api.spell.SpellElement;
 import industries.angelic.uraltezauber.api.spell.SpellTier;
 import industries.angelic.uraltezauber.api.wand.WandItem;
+import industries.angelic.uraltezauber.common.wand.WandParts;
 import industries.angelic.uraltezauber.config.MagicConfig;
 import industries.angelic.uraltezauber.config.MagicKnobsConfig;
 
@@ -68,6 +69,8 @@ public final class MagicChanneling {
      */
     public static double wandConductivity(ItemStack stack) {
         if (stack == null || !(stack.getItem() instanceof WandItem wand)) return 0;
+        WandParts parts = WandParts.read(stack);
+        if (parts != null) return parts.conductivity();
         SpellTier tier = wand.getTier(stack);
         double conductivity = tier == null ? MagicConfig.noviceWandConductivity : switch (tier) {
             case NOVICE -> MagicConfig.noviceWandConductivity;

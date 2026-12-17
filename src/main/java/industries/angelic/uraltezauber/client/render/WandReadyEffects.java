@@ -461,7 +461,7 @@ public final class WandReadyEffects {
     /** The texture a wand's icon was stitched from. */
     private static ResourceLocation wandTexture(IIcon icon) {
         if (icon == null) return null;
-        String name = icon.getIconName();
+        String name = WandSprites.source(icon);
         int separator = name.indexOf(':');
         String domain = separator < 0 ? "minecraft" : name.substring(0, separator);
         return new ResourceLocation(domain, "textures/items/" + name.substring(separator + 1) + ".png");
@@ -1309,7 +1309,7 @@ public final class WandReadyEffects {
                 .isEmpty()) {
             return null;
         }
-        String iconName = icon.getIconName();
+        String iconName = WandSprites.source(icon);
         int separator = iconName.indexOf(':');
         String domain = separator < 0 ? UralteZauber.MODID : iconName.substring(0, separator);
         String path = separator < 0 ? iconName : iconName.substring(separator + 1);

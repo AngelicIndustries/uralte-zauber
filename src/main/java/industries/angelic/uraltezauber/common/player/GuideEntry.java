@@ -6,7 +6,8 @@ public enum GuideEntry {
     WAND("wand"),
     CASTING("casting"),
     LECTERN("lectern"),
-    CRYSTALS("crystals");
+    CRYSTALS("crystals"),
+    FUSION("fusion");
 
     public final String key;
 

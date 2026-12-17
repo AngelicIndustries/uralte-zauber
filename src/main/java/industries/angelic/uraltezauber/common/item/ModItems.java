@@ -12,6 +12,7 @@ import industries.angelic.uraltezauber.api.spell.SpellElement;
 import industries.angelic.uraltezauber.api.spell.SpellTier;
 import industries.angelic.uraltezauber.api.wand.BuiltInWandUpgrades;
 import industries.angelic.uraltezauber.api.wand.WandUpgradeRegistry;
+import industries.angelic.uraltezauber.common.wand.WandMaterial;
 import industries.angelic.uraltezauber.config.GameplayConfig;
 
 public final class ModItems {
@@ -20,6 +21,12 @@ public final class ModItems {
         BuiltInWandUpgrades.register();
     }
 
+    public static final Map<WandMaterial, ItemWandPart> WAND_PARTS = new EnumMap<>(WandMaterial.class);
+    static {
+        for (WandMaterial material : WandMaterial.values())
+            if (material != WandMaterial.BLAZE && material != WandMaterial.CRYSTAL)
+                WAND_PARTS.put(material, new ItemWandPart(material));
+    }
     public static final Item NOVICE_WAND = new ItemNoviceWand();
     public static final Item APPRENTICE_WAND = new ItemApprenticeWand();
     public static final Item ADVANCED_WAND = new ItemAdvancedWand();
@@ -475,6 +482,7 @@ public final class ModItems {
             throw new IllegalStateException("Uralte Zauber items are already registered");
         }
         registered = true;
+        WAND_PARTS.forEach((material, part) -> GameRegistry.registerItem(part, "wand_part_" + material.id));
         GameRegistry.registerItem(NOVICE_WAND, "novice_wand");
         GameRegistry.registerItem(APPRENTICE_WAND, "apprentice_wand");
         GameRegistry.registerItem(ADVANCED_WAND, "advanced_wand");

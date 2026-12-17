@@ -151,7 +151,7 @@ public final class ChanneledCasting {
             overload(caster, hand, stack, definition, profile, notch);
             return SpellCastResult.CONDUCTIVITY_EXCEEDED;
         }
-        double chance = stats.castInstability(profile, element, stats.preview(profile, notch, element));
+        double chance = stats.castInstability(profile, element, stats.preview(profile, notch, element), stack);
         ChannelProfile.Misfire misfire = caster.getRNG()
             .nextDouble() < chance ? profile.misfire(
                 caster.getRNG()
@@ -238,7 +238,7 @@ public final class ChanneledCasting {
 
         MagicStats stats = MagicStats.getOrCreate(caster);
         SpellElement element = definition.getElement();
-        double chance = stats.castInstability(profile, element, stats.preview(profile, notch, element));
+        double chance = stats.castInstability(profile, element, stats.preview(profile, notch, element), stack);
         double roll = caster.getRNG()
             .nextDouble();
         ChannelProfile.Misfire misfire = roll < chance ? profile.misfire(
@@ -354,7 +354,7 @@ public final class ChanneledCasting {
     }
 
     /** About where a held wand's end is: ahead of the caster's eyes and a little below, where they can see it. */
-    private static net.minecraft.util.Vec3 wandTip(EntityPlayerMP caster) {
+    public static net.minecraft.util.Vec3 wandTip(EntityPlayerMP caster) {
         net.minecraft.util.Vec3 look = caster.getLookVec();
         return net.minecraft.util.Vec3.createVectorHelper(
             caster.posX + look.xCoord * TIP_REACH,

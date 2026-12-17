@@ -191,6 +191,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         if (awakened) return false;
         awakened = true;
         guide.put(GuideEntry.CRYSTALS, false);
+        guide.put(GuideEntry.FUSION, false);
         UralteZauberNetwork.syncPlayerData(player, true);
         return true;
     }
@@ -759,7 +760,10 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
             guide.put(GuideEntry.CASTING, false);
         }
         if (hasGuideEntry(GuideEntry.CASTING)) guide.putIfAbsent(GuideEntry.LECTERN, false);
-        if (awakened || hasGuideEntry(GuideEntry.CASTING)) guide.putIfAbsent(GuideEntry.CRYSTALS, false);
+        if (awakened || hasGuideEntry(GuideEntry.CASTING)) {
+            guide.putIfAbsent(GuideEntry.CRYSTALS, false);
+            guide.putIfAbsent(GuideEntry.FUSION, false);
+        }
         readAllies(data.getTagList(ALLIES_KEY, NBT.TAG_COMPOUND));
         if (version >= RECENT_SPELL_DATA_VERSION) {
             readRecent(data.getTagList(RECENT_KEY, NBT.TAG_COMPOUND), spells);

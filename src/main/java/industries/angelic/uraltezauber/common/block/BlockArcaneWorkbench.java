@@ -22,6 +22,8 @@ import industries.angelic.uraltezauber.common.tile.TileEntityArcaneWorkbench;
 
 public final class BlockArcaneWorkbench extends BlockContainer {
 
+    // Keep the old UI available for development while assembly moves into the world.
+    private static final boolean LEGACY_UI = false;
     private final Random dropRandom = new Random();
     private IIcon topIcon;
     private IIcon sideIcon;
@@ -49,6 +51,10 @@ public final class BlockArcaneWorkbench extends BlockContainer {
         if (!(tile instanceof TileEntityArcaneWorkbench workbench)) {
             return false;
         }
+        if (!LEGACY_UI) {
+            workbench.assembly.use(player, hitX, hitZ);
+            return true;
+        }
         if (world.isRemote) {
             return true;
         }
@@ -64,6 +70,13 @@ public final class BlockArcaneWorkbench extends BlockContainer {
     public void breakBlock(World world, int x, int y, int z, Block block, int metadata) {
         TileEntity tile = world.getTileEntity(x, y, z);
         if (tile instanceof TileEntityArcaneWorkbench workbench) {
+            if (!world.isRemote) {
+                for (int i = 0; i < 4; i++) {
+                    ItemStack stack = workbench.assembly.item(i);
+                    if (stack != null)
+                        world.spawnEntityInWorld(new EntityItem(world, x + .5, y + .8, z + .5, stack.copy()));
+                }
+            }
             dropInventory(world, x, y, z, workbench);
         }
         super.breakBlock(world, x, y, z, block, metadata);

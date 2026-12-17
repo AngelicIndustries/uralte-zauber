@@ -10,6 +10,7 @@ import net.minecraft.item.EnumAction;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
@@ -23,6 +24,7 @@ import industries.angelic.uraltezauber.api.wand.BuiltInWandUpgrades;
 import industries.angelic.uraltezauber.api.wand.WandData;
 import industries.angelic.uraltezauber.api.wand.WandItem;
 import industries.angelic.uraltezauber.api.wand.WandUpgradeData;
+import industries.angelic.uraltezauber.client.render.WandSprites;
 import industries.angelic.uraltezauber.common.casting.SpellCasting;
 import industries.angelic.uraltezauber.common.clairvoyance.ClairvoyanceTargeting;
 import industries.angelic.uraltezauber.common.compat.hand.PlayerHandCompat;
@@ -31,6 +33,7 @@ import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
 import industries.angelic.uraltezauber.common.player.SpellDiscovery;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 import industries.angelic.uraltezauber.common.spell.SpellTranslations;
+import industries.angelic.uraltezauber.common.wand.WandParts;
 import industries.angelic.uraltezauber.common.wand.WandProgression;
 import industries.angelic.uraltezauber.common.wand.WandUpgradeEffects;
 import industries.angelic.uraltezauber.common.world.SpellGlyphData;
@@ -51,6 +54,18 @@ abstract class ItemWizardWand extends Item implements WandItem {
         setCreativeTab(CreativeTabs.tabTools);
         setUnlocalizedName("uraltezauber." + name + "_wand");
         setTextureName("uraltezauber:wand_" + name);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public IIcon getIconIndex(ItemStack stack) {
+        return WandSprites.wand(stack, super.getIconIndex(stack));
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public IIcon getIcon(ItemStack stack, int pass) {
+        return getIconIndex(stack);
     }
 
     @Override
@@ -162,6 +177,7 @@ abstract class ItemWizardWand extends Item implements WandItem {
 
     @Override
     public ItemStack createTierUpgradeStack(ItemStack stack, SpellTier targetTier) {
+        if (WandParts.read(stack) != null) return null;
         Item target = ModItems.getWand(targetTier, element);
         return target == null ? null : new ItemStack(target);
     }
@@ -202,6 +218,8 @@ abstract class ItemWizardWand extends Item implements WandItem {
 
     @Override
     public String getItemStackDisplayName(ItemStack stack) {
+        if (element == null && getTier(stack) == SpellTier.NOVICE && WandParts.read(stack) != null)
+            return StatCollector.translateToLocal("item.uraltezauber.wand.crystal");
         String name = super.getItemStackDisplayName(stack);
         return element == null ? name : SpellTranslations.elementFormatting(element) + name;
     }
@@ -209,9 +227,11 @@ abstract class ItemWizardWand extends Item implements WandItem {
     @Override
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack stack, EntityPlayer player, List<String> tooltip, boolean advanced) {
+        WandParts parts = WandParts.read(stack);
+        if (parts != null) parts.describe(tooltip);
         int capacity = getManaCapacity(stack);
         int slotCount = getSpellSlotCount(stack);
-        if (element != null) {
+        if (parts == null && element != null) {
             int potencyBonus = (int) Math
                 .round((getTier(stack).ordinal() + 1) * GameplayConfig.elementalWandPotencyIncreasePerTier * 100);
             tooltip.add(
@@ -220,16 +240,16 @@ abstract class ItemWizardWand extends Item implements WandItem {
                     potencyBonus,
                     StatCollector.translateToLocal("element.uraltezauber." + element.getSerializedName())));
         }
-        tooltip.add(
+        if (parts == null) tooltip.add(
             StatCollector
                 .translateToLocalFormatted("item.uraltezauber.wand.mana", WandData.getMana(stack, capacity), capacity));
         net.minecraft.util.ResourceLocation selectedSpell = WandData.getSelectedSpell(stack, slotCount);
-        tooltip.add(
+        if (selectedSpell != null) tooltip.add(
             StatCollector.translateToLocalFormatted(
                 "item.uraltezauber.wand.spell",
                 SpellDiscovery.isVisibleTo(player, selectedSpell) ? SpellTranslations.displayName(selectedSpell)
                     : SpellGlyphData.getClientName(selectedSpell)));
-        if (advanced) {
+        if (advanced && parts == null) {
             tooltip.add(
                 EnumChatFormatting.GRAY + StatCollector.translateToLocalFormatted(
                     "item.uraltezauber.wand.progression",

@@ -7,6 +7,7 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
 import net.minecraft.util.MathHelper;
 
+import industries.angelic.uraltezauber.api.spell.SpellElement;
 import industries.angelic.uraltezauber.api.spell.event.SpellDiscoverEvent;
 import industries.angelic.uraltezauber.api.wand.WandData;
 import industries.angelic.uraltezauber.api.wand.WandItem;
@@ -23,6 +24,8 @@ import industries.angelic.uraltezauber.common.player.SpellDiscovery;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 import industries.angelic.uraltezauber.common.tile.TileEntityLectern;
+import industries.angelic.uraltezauber.common.wand.WandMaterial;
+import industries.angelic.uraltezauber.common.wand.WandParts;
 import industries.angelic.uraltezauber.config.MagicKnobsConfig;
 
 public final class LecternGameTests {
@@ -53,7 +56,8 @@ public final class LecternGameTests {
         ItemStack book = ModItems.SPELL_BOOK.createStack(SpellIds.FIREBALL);
         TestPlayer mage = t.player("Reader", 0, 2)
             .hold(0, book.copy());
-        ItemStack wand = new ItemStack(ModItems.NOVICE_WAND);
+        WandParts parts = new WandParts(SpellElement.MAGIC, WandMaterial.CRYSTAL, WandMaterial.OAK, WandMaterial.IRON);
+        ItemStack wand = parts.fused();
         WandItem item = (WandItem) wand.getItem();
         int count = item.getSpellSlotCount(wand), capacity = item.getManaCapacity(wand);
         WandData.setSpell(wand, capacity, count, 0, SpellIds.HEAL);
@@ -92,6 +96,7 @@ public final class LecternGameTests {
             .waitTicks(TileEntityLectern.BIND_TICKS + 2)
             .then(() -> {
                 t.check(SpellIds.FIREBALL.equals(WandData.getSelectedSpell(wand, count)), "selected spell replaced");
+                t.check(parts.equals(WandParts.read(wand)), "binding kept the core and iron pommel");
                 t.check(
                     SpellIds.HEAL.equals(
                         WandData.getSpells(wand, count)
@@ -247,6 +252,7 @@ public final class LecternGameTests {
         int casting = JournalContainer.guideButton(GuideEntry.CASTING);
         int lectern = JournalContainer.guideButton(GuideEntry.LECTERN);
         int crystals = JournalContainer.guideButton(GuideEntry.CRYSTALS);
+        int fusion = JournalContainer.guideButton(GuideEntry.FUSION);
         JournalContainer held = JournalContainer.at(mage.entity(), t.world(), 0, -1, 0);
         t.check(
             held.enchantItem(mage.entity(), JournalContainer.GUIDE) && data.unread(GuideEntry.WAND),
@@ -254,7 +260,8 @@ public final class LecternGameTests {
         SpellDiscovery.discover(mage.entity(), SpellIds.MAGIC_MISSILE, SpellDiscoverEvent.Source.COMMAND);
         t.check(
             !held.enchantItem(mage.entity(), casting) && !held.enchantItem(mage.entity(), lectern)
-                && !held.enchantItem(mage.entity(), crystals),
+                && !held.enchantItem(mage.entity(), crystals)
+                && !held.enchantItem(mage.entity(), fusion),
             "identification cannot open locked pages");
         t.check(held.enchantItem(mage.entity(), wand) && !data.hasUnreadGuide(), "reading clears the star");
         use(t, mage, tile);
@@ -269,6 +276,10 @@ public final class LecternGameTests {
         t.check(
             placed.enchantItem(mage.entity(), crystals) && !data.unread(GuideEntry.CRYSTALS),
             "reading Drawing Mana clears its star");
+        t.check(
+            data.unread(GuideEntry.FUSION) && placed.enchantItem(mage.entity(), fusion)
+                && !data.unread(GuideEntry.FUSION),
+            "the first cast also reveals wand fusion");
         t.check(
             placed.enchantItem(mage.entity(), casting) && tile.journalSpell(mage.entity()) == null,
             "a guide page cannot be bound to a wand");
@@ -295,11 +306,14 @@ public final class LecternGameTests {
         legacy.getCompoundTag("guide")
             .removeTag(GuideEntry.CRYSTALS.key);
         legacy.getCompoundTag("guide")
+            .removeTag(GuideEntry.FUSION.key);
+        legacy.getCompoundTag("guide")
             .removeTag(GuideEntry.LECTERN.key);
         loaded.readSyncData(legacy, SpellDataManager.current());
         t.check(
             !loaded.unread(GuideEntry.CASTING) && loaded.unread(GuideEntry.LECTERN)
-                && loaded.unread(GuideEntry.CRYSTALS),
+                && loaded.unread(GuideEntry.CRYSTALS)
+                && loaded.unread(GuideEntry.FUSION),
             "a previously read Casting page gains an unread Lectern link");
         legacy.removeTag("guide");
         loaded.readSyncData(legacy, SpellDataManager.current());
@@ -311,6 +325,7 @@ public final class LecternGameTests {
         t.check(
             !loaded.hasGuideEntry(GuideEntry.CASTING) && !loaded.hasGuideEntry(GuideEntry.LECTERN)
                 && !loaded.hasGuideEntry(GuideEntry.CRYSTALS)
+                && !loaded.hasGuideEntry(GuideEntry.FUSION)
                 && loaded.unread(GuideEntry.WAND),
             "intro reset restored the first page");
         SpellDiscovery.discover(mage.entity(), SpellIds.MAGIC_MISSILE, SpellDiscoverEvent.Source.CASTING);

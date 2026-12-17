@@ -38,6 +38,7 @@ final class ChannelPreview {
     final boolean conducted;
     /** Stamina the cast would cost. */
     final double stamina;
+    final double instability;
     /**
      * For a Telekinesis aimed at someone holding something: whether disarming them is beyond the player now, though
      * the cast itself is not. Within reach, the draw is the disarm's whole price.
@@ -53,6 +54,8 @@ final class ChannelPreview {
         SpellElement element = definition.getElement();
         int ticks = profile.formationTicks();
         MagicDraw.Result cast = stats.preview(profile, notch, element);
+        // Misfires are rolled at formation, before a target can incur extra cost.
+        instability = stats.castInstability(profile, element, cast, wand);
         boolean beyond = false;
         if (profile instanceof TelekinesisChannel) {
             // The disarm costs what the target's hold takes, if the player can push it at all

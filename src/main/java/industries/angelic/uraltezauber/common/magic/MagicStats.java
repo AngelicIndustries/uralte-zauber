@@ -8,6 +8,7 @@ import java.util.Locale;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
@@ -20,6 +21,7 @@ import industries.angelic.uraltezauber.UralteZauber;
 import industries.angelic.uraltezauber.api.spell.SpellElement;
 import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
 import industries.angelic.uraltezauber.common.player.PlayerSpellData;
+import industries.angelic.uraltezauber.common.wand.WandParts;
 import industries.angelic.uraltezauber.config.MagicConfig;
 import industries.angelic.uraltezauber.config.MagicKnobsConfig;
 import industries.angelic.uraltezauber.config.MagicProgressionConfig;
@@ -223,8 +225,10 @@ public final class MagicStats implements IExtendedEntityProperties {
     }
 
     /** The chance this cast misfires: the harder it pushes against the mage's outflux, the likelier. */
-    public double castInstability(ChannelProfile profile, SpellElement element, MagicDraw.Result draw) {
-        return instability(profile.instability(), draw.load() * draw.load(), element);
+    public double castInstability(ChannelProfile profile, SpellElement element, MagicDraw.Result draw, ItemStack wand) {
+        WandParts parts = WandParts.read(wand);
+        double base = profile.instability() * (parts == null ? 1 : parts.misfireMultiplier());
+        return instability(base, draw.load() * draw.load(), element);
     }
 
     /** Mana a tick this mage can channel out spells of an element: their outflux, widened by its affinity. */
@@ -278,6 +282,18 @@ public final class MagicStats implements IExtendedEntityProperties {
      */
     public boolean canChannel(ChannelProfile profile, int notch, SpellElement element) {
         return flowOf(profile, notch, element) <= outflux(element) * (1 + 1.0E-9);
+    }
+
+    /** The circle bears most of the strain. A bench cannot draw on the mage's health. */
+    public MagicDraw.Result assemblyDraw(SpellElement element, int mana) {
+        return MagicDraw.cast(mana, getReserve(), outflux(element), 1, composureMultiplier(), staminaPerOutflux() * .1);
+    }
+
+    public boolean feedAssembly(SpellElement element, int mana) {
+        MagicDraw.Result draw = assemblyDraw(element, mana);
+        if (!draw.covers() || !draw.fits() || stamina + 1e-9 < draw.staminaDrain()) return false;
+        take(draw, element, "wand fusion", true);
+        return true;
     }
 
     // Changes made by drawing
