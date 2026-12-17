@@ -1,6 +1,8 @@
 package industries.angelic.uraltezauber.common.spell;
 
 import java.io.File;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 import industries.angelic.uraltezauber.UralteZauber;
 import industries.angelic.uraltezauber.api.spell.SpellSnapshot;
@@ -10,8 +12,21 @@ public final class SpellDataManager {
 
     private static final SpellPropertyRegistry PROPERTY_REGISTRY = BuiltInSpellProperties.createRegistry();
 
+    private static final Set<String> EXTRA_DOMAINS = new LinkedHashSet<>();
+
     private static File overrideDirectory;
     private static volatile SpellSnapshot current;
+
+    /** Loads the spells listed in {@code assets/<domain>/spells/index.json} too; call it before initialization. */
+    public static synchronized void registerDomain(String domain) {
+        if (current != null) {
+            throw new IllegalStateException("Spell data is already loaded");
+        }
+        if (domain == null || domain.isEmpty() || domain.equals(UralteZauber.MODID)) {
+            throw new IllegalArgumentException("Invalid spell domain: " + domain);
+        }
+        EXTRA_DOMAINS.add(domain);
+    }
 
     public static void prepare(File configDirectory) {
         if (overrideDirectory != null) {
@@ -59,7 +74,8 @@ public final class SpellDataManager {
         return new SpellDataLoader(
             SpellDataManager.class.getClassLoader(),
             PROPERTY_REGISTRY,
-            cpw.mods.fml.common.Loader::isModLoaded).load(overrideDirectory);
+            cpw.mods.fml.common.Loader::isModLoaded,
+            EXTRA_DOMAINS).load(overrideDirectory);
     }
 
     private SpellDataManager() {}

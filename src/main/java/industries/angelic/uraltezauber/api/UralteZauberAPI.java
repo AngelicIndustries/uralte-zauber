@@ -33,6 +33,8 @@ import industries.angelic.uraltezauber.common.item.ModItems;
 import industries.angelic.uraltezauber.common.ownership.SpellRelations;
 import industries.angelic.uraltezauber.common.protection.BlockInteractions;
 import industries.angelic.uraltezauber.common.protection.SpellProtections;
+import industries.angelic.uraltezauber.common.spell.SpellDataManager;
+import industries.angelic.uraltezauber.common.wand.WandParts;
 
 /**
  * Stable registration entry points for add-ons and optional integrations.
@@ -121,6 +123,41 @@ public final class UralteZauberAPI {
     public static SpellCastResult castNpcSpell(EntityLivingBase caster, ResourceLocation spellId,
         SpellModifiers modifiers) {
         return SpellCasting.castNpc(caster, spellId, modifiers);
+    }
+
+    /**
+     * Runs one tick of a continuous spell, such as Life Drain, that an NPC channels. Call it each tick with a
+     * rising {@code castingTick} from 0; stopping the calls ends the channel.
+     */
+    public static SpellCastResult castNpcSpellTick(EntityLivingBase caster, ResourceLocation spellId,
+        SpellModifiers modifiers, int castingTick) {
+        return SpellCasting.castNpcTick(caster, spellId, modifiers, castingTick);
+    }
+
+    /**
+     * Loads the spells another mod lists in {@code assets/<domain>/spells/index.json}, each defined in
+     * {@code assets/<domain>/spells/<path>.json} with an id in that domain. Call it during pre-initialization, and
+     * register their behaviors with {@link #registerSpellBehavior}. Names come from the lang keys
+     * {@code spell.<domain>.<path>} and {@code spell.<domain>.<path>.desc}, icons from
+     * {@code <domain>:textures/spells/<path>.png}.
+     */
+    public static void registerSpellDomain(String domain) {
+        SpellDataManager.registerDomain(domain);
+    }
+
+    /**
+     * A modular wand with {@code tier}'s crystal of {@code element}, on the rod and pommel with these material ids
+     * (rods: oak, spruce, blaze, emerald, amethyst, diamond; pommels: copper, iron, gold), with no spells bound.
+     *
+     * @throws IllegalArgumentException for an unknown rod or pommel
+     */
+    public static ItemStack createModularWand(SpellElement element, SpellTier tier, String rod, String pommel) {
+        WandParts parts = WandParts.of(element, tier, rod, pommel);
+        if (parts == null) {
+            throw new IllegalArgumentException(
+                "Unknown wand parts: " + element + " " + tier + " " + rod + " " + pommel);
+        }
+        return parts.fused();
     }
 
     /**

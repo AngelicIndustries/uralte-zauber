@@ -78,6 +78,58 @@ public final class SpellCasting {
     }
 
     /**
+     * Runs one tick of a continuous spell an NPC channels, as the Phoenix does its Flame Ray. Tick 0 is an ordinary
+     * NPC cast; later ticks skip the cast's start events and post a tick event instead.
+     */
+    public static SpellCastResult castNpcTick(EntityLivingBase caster, ResourceLocation spellId,
+        SpellModifiers modifiers, int castingTick) {
+        Objects.requireNonNull(caster, "caster");
+        Objects.requireNonNull(modifiers, "modifiers");
+        if (caster.worldObj == null || caster.worldObj.isRemote) {
+            return SpellCastResult.WRONG_SIDE;
+        }
+        if (castingTick <= 0) {
+            return castInternal(
+                entityOrigin(caster),
+                spellId,
+                SpellCastSource.NPC,
+                modifiers,
+                null,
+                (definition, behavior) -> behavior instanceof ContinuousSpellBehavior ? null : SpellCastResult.FAILED);
+        }
+        if (FrozenEntityState.isFrozen(caster)
+            || industries.angelic.uraltezauber.common.spell.Possession.active(caster)) {
+            return SpellCastResult.CANCELED;
+        }
+        SpellDefinition definition = SpellDataManager.current()
+            .get(spellId);
+        if (definition == null) {
+            return SpellCastResult.UNKNOWN_SPELL;
+        }
+        if (!SpellCastSource.NPC.isEnabledFor(definition)) {
+            return SpellCastResult.SOURCE_DISABLED;
+        }
+        SpellCastOrigin origin = entityOrigin(caster);
+        if (!(BEHAVIORS.get(definition.getBehaviorId()) instanceof ContinuousSpellBehavior behavior)
+            || !behavior.supportsCast(origin, SpellCastSource.NPC)) {
+            return SpellCastResult.FAILED;
+        }
+        SpellCastEvent.Tick event = new SpellCastEvent.Tick(
+            SpellCastSource.NPC,
+            definition,
+            origin,
+            modifiers,
+            castingTick);
+        if (MinecraftForge.EVENT_BUS.post(event)) {
+            return SpellCastResult.CANCELED;
+        }
+        return behavior
+            .castTick(new ContinuousSpellCastContext(origin, event.getProfile(), SpellCastSource.NPC, castingTick))
+                ? SpellCastResult.SUCCESS
+                : SpellCastResult.FAILED;
+    }
+
+    /**
      * Casts a spell from a source which does not use a wand or scroll payment
      * lifecycle. The origin carries the authoritative owner used by protection
      * integrations.

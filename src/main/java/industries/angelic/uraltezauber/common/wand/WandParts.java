@@ -11,6 +11,7 @@ import net.minecraft.util.StatCollector;
 import com.github.bsideup.jabel.Desugar;
 
 import industries.angelic.uraltezauber.api.spell.SpellElement;
+import industries.angelic.uraltezauber.api.spell.SpellTier;
 import industries.angelic.uraltezauber.api.wand.WandItem;
 import industries.angelic.uraltezauber.common.item.ItemMagicCrystal;
 import industries.angelic.uraltezauber.common.item.ModItems;
@@ -24,6 +25,15 @@ public record WandParts(SpellElement element, WandMaterial crystal, WandMaterial
 
     public static WandParts starter(SpellElement element) {
         return new WandParts(element, WandMaterial.SHARD, WandMaterial.OAK, WandMaterial.GOLD);
+    }
+
+    /**
+     * A wand of {@code tier}'s crystal grade on the rod and pommel with these material ids, or null for unknown ones.
+     */
+    public static WandParts of(SpellElement element, SpellTier tier, String rod, String pommel) {
+        WandMaterial core = material(rod, 1), end = material(pommel, 0);
+        return element == null || tier == null || core == null || end == null ? null
+            : new WandParts(element, WandMaterial.grade(tier), core, end);
     }
 
     public static WandParts assemble(ItemStack end, ItemStack rod, ItemStack tip) {

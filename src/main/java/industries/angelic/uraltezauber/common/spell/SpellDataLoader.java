@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -41,6 +42,7 @@ public final class SpellDataLoader {
     private final ClassLoader classLoader;
     private final SpellDefinitionParser parser;
     private final Predicate<String> modLoaded;
+    private final Collection<String> extraDomains;
 
     /** Loads only the spells that need no other mod, as outside a running game. */
     public SpellDataLoader(ClassLoader classLoader, SpellPropertyRegistry propertyRegistry) {
@@ -50,9 +52,19 @@ public final class SpellDataLoader {
     /** {@code modLoaded} decides whether a spell's {@code "requires"} mods are present. */
     public SpellDataLoader(ClassLoader classLoader, SpellPropertyRegistry propertyRegistry,
         Predicate<String> modLoaded) {
+        this(classLoader, propertyRegistry, modLoaded, Collections.<String>emptyList());
+    }
+
+    /**
+     * {@code extraDomains} are other mods' resource domains whose {@code assets/<domain>/spells/index.json} lists
+     * spells of their own, in that domain, after Uralte Zauber's.
+     */
+    public SpellDataLoader(ClassLoader classLoader, SpellPropertyRegistry propertyRegistry, Predicate<String> modLoaded,
+        Collection<String> extraDomains) {
         this.classLoader = classLoader;
         this.parser = new SpellDefinitionParser(propertyRegistry);
         this.modLoaded = modLoaded;
+        this.extraDomains = new ArrayList<>(extraDomains);
     }
 
     public SpellSnapshot load(File overrideDirectory) {
@@ -76,7 +88,16 @@ public final class SpellDataLoader {
     }
 
     private List<ResourceLocation> loadIndex() {
-        JsonObject root = readResource(INDEX_RESOURCE);
+        List<ResourceLocation> result = new ArrayList<>();
+        Set<ResourceLocation> seen = new HashSet<>();
+        readIndex(INDEX_RESOURCE, null, result, seen);
+        for (String domain : extraDomains) readIndex("assets/" + domain + "/spells/index.json", domain, result, seen);
+        return result;
+    }
+
+    /** Adds an index's spells to {@code result}; another mod's index may only list spells in its own domain. */
+    private void readIndex(String resource, String domain, List<ResourceLocation> result, Set<ResourceLocation> seen) {
+        JsonObject root = readResource(resource);
         rejectUnknownKeys(root, INDEX_KEYS, "spell index");
         int schema = requireInteger(root, "schema");
         if (schema != 1) {
@@ -87,8 +108,6 @@ public final class SpellDataLoader {
             throw new IllegalArgumentException("Spell index 'spells' must be an array");
         }
 
-        List<ResourceLocation> result = new ArrayList<>();
-        Set<ResourceLocation> seen = new HashSet<>();
         JsonArray spells = spellsElement.getAsJsonArray();
         for (JsonElement element : spells) {
             if (!element.isJsonPrimitive() || !element.getAsJsonPrimitive()
@@ -96,12 +115,14 @@ public final class SpellDataLoader {
                 throw new IllegalArgumentException("Spell index entries must be strings");
             }
             ResourceLocation id = SpellIds.parse(element.getAsString());
+            if (domain != null && !domain.equals(id.getResourceDomain())) {
+                throw new IllegalArgumentException("Spell index " + resource + " lists " + id + " outside " + domain);
+            }
             if (!seen.add(id)) {
                 throw new IllegalArgumentException("Duplicate spell index ID: " + id);
             }
             result.add(id);
         }
-        return result;
     }
 
     private JsonObject loadDefinitionResource(ResourceLocation id) {
