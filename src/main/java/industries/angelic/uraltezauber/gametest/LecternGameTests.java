@@ -26,6 +26,7 @@ import industries.angelic.uraltezauber.common.spell.SpellIds;
 import industries.angelic.uraltezauber.common.tile.TileEntityLectern;
 import industries.angelic.uraltezauber.common.wand.WandMaterial;
 import industries.angelic.uraltezauber.common.wand.WandParts;
+import industries.angelic.uraltezauber.config.MagicConfig;
 import industries.angelic.uraltezauber.config.MagicKnobsConfig;
 
 public final class LecternGameTests {
@@ -120,10 +121,103 @@ public final class LecternGameTests {
             .succeed();
     }
 
+    @GameTest(description = "A refused binding spends a little mana and stamina only when the wand hisses")
+    public static void refuse(TestContext t) {
+        double pressure = MagicConfig.pressurePerWeight;
+        MagicConfig.pressurePerWeight = 0;
+        t.cleanup(() -> MagicConfig.pressurePerWeight = pressure);
+        TileEntityLectern tile = place(t);
+        ItemStack book = ModItems.SPELL_BOOK.createStack(SpellIds.BLINK);
+        tile.setStack(book);
+        ItemStack wand = WandParts.starter(SpellElement.MAGIC)
+            .fused();
+        WandItem item = (WandItem) wand.getItem();
+        int slots = item.getSpellSlotCount(wand);
+        WandData.setSpell(wand, item.getManaCapacity(wand), slots, 0, SpellIds.HEAL);
+        TestPlayer mage = t.player("Reader", 0, 2)
+            .hold(0, wand);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        stats.reset();
+        stats.setOutflux(100);
+        double mana = stats.getReserve(), stamina = stats.getStamina();
+        // Blink would burn up this wand on a cast.
+        use(t, mage, tile);
+        t.sequence()
+            .waitTicks(13)
+            .then(
+                () -> mage.entity()
+                    .stopUsingItem())
+            .waitTicks(10)
+            .then(() -> {
+                t.checkNear(mana, stats.getReserve(), "release before the hiss costs no mana");
+                t.checkNear(stamina, stats.getStamina(), "release before the hiss costs no stamina");
+                use(t, mage, tile);
+            })
+            .waitTicks(14)
+            .then(
+                () -> t.check(
+                    tile.isBinding(mage.entity()) && mage.entity()
+                        .isUsingItem(),
+                    "binding started"))
+            .waitTicks(9)
+            .then(() -> {
+                t.check(
+                    !tile.busy() && !mage.entity()
+                        .isUsingItem(),
+                    "let go before a full bind");
+                t.check(
+                    mage.entity()
+                        .getHeldItem() == wand
+                        && !mage.entity()
+                            .isBurning(),
+                    "no combustion");
+                t.check(SpellIds.HEAL.equals(WandData.getSelectedSpell(wand, slots)), "previous spell retained");
+                t.check(ItemStack.areItemStacksEqual(tile.getStack(), book), "book unchanged");
+                t.check(
+                    !PlayerSpellData.getOrCreate(mage.entity())
+                        .isDiscovered(SpellIds.BLINK),
+                    "no discovery");
+                t.checkNear(mana - 2, stats.getReserve(), "one refusal charge");
+                t.checkNear(stamina - 2 * MagicKnobsConfig.staminaCost, stats.getStamina(), "one stamina charge");
+                stats.setReserve(1);
+                stats.setStamina(.5);
+                use(t, mage, tile);
+            })
+            .waitTicks(23)
+            .then(() -> {
+                t.checkNear(0, stats.getReserve(), "only remaining mana taken");
+                t.checkNear(0, stats.getStamina(), "only remaining stamina taken");
+                t.checkNear(
+                    mage.entity()
+                        .getMaxHealth(),
+                    mage.entity()
+                        .getHealth(),
+                    "no health cost");
+                ItemStack stronger = new ItemStack(ModItems.APPRENTICE_WAND);
+                mage.hold(0, stronger);
+                stats.setOutflux(1);
+                stats.setReserve(0);
+                use(t, mage, tile);
+            })
+            .waitTicks(TileEntityLectern.BIND_TICKS + 2)
+            .then(() -> {
+                ItemStack stronger = mage.entity()
+                    .getHeldItem();
+                t.check(
+                    SpellIds.BLINK.equals(
+                        WandData
+                            .getSelectedSpell(stronger, ((WandItem) stronger.getItem()).getSpellSlotCount(stronger))),
+                    "only the wand needs to be ready");
+            })
+            .succeed();
+    }
+
     @GameTest(description = "The player can follow a rising book with an empty wand slot and cannot bind it twice")
     public static void follow(TestContext t) {
         TileEntityLectern tile = place(t);
-        ItemStack wand = new ItemStack(ModItems.NOVICE_WAND);
+        // Same tier as the starter. This combination conducts exactly Fireball's minimum of 16 mana per tick.
+        ItemStack wand = new WandParts(SpellElement.MAGIC, WandMaterial.SHARD, WandMaterial.BLAZE, WandMaterial.COPPER)
+            .fused();
         int count = ((WandItem) wand.getItem()).getSpellSlotCount(wand);
         TestPlayer mage = t.player("Follower", 0, 2)
             .hold(0, wand);
@@ -359,7 +453,7 @@ public final class LecternGameTests {
         loaded.readFromNBT(saved);
         t.check(SpellIds.FIREBALL.equals(loaded.journalSpell(mage.entity())), "survives reload");
         TestPlayer guest = t.player("Guest", 2, 0);
-        ItemStack wand = new ItemStack(ModItems.NOVICE_WAND);
+        ItemStack wand = new ItemStack(ModItems.APPRENTICE_WAND);
         WandItem item = (WandItem) wand.getItem();
         int count = item.getSpellSlotCount(wand), capacity = item.getManaCapacity(wand);
         WandData.setSpell(wand, capacity, count, 0, SpellIds.HEAL);
@@ -370,12 +464,27 @@ public final class LecternGameTests {
         t.check(placed.enchantItem(mage.entity(), JournalContainer.SPELLS), "back to spells");
         t.check(tile.journalSpell(mage.entity()) == null && !tile.canBind(mage.entity(), wand), "list is neutral");
         t.check(select(placed, mage, SpellIds.FIREBALL), "preview on the lectern");
+        ItemStack weak = WandParts.starter(SpellElement.MAGIC)
+            .fused();
+        mage.hold(0, weak);
         use(t, mage, tile);
         t.check(tile.isBinding(mage.entity()), "started binding the journal");
         t.check(
             !placed.enchantItem(mage.entity(), JournalContainer.LOG),
             "another reader cannot turn the page mid-bind");
         t.sequence()
+            .waitTicks(23)
+            .then(() -> {
+                t.check(
+                    !tile.busy() && SpellIds.FIREBALL.equals(tile.journalSpell(mage.entity())),
+                    "refusal keeps the bookmark");
+                t.check(
+                    !SpellIds.FIREBALL
+                        .equals(WandData.getSelectedSpell(weak, ((WandItem) weak.getItem()).getSpellSlotCount(weak))),
+                    "journal cannot bypass conductivity");
+                mage.hold(0, wand);
+                use(t, mage, tile);
+            })
             .waitTicks(TileEntityLectern.BIND_TICKS + 2)
             .then(() -> {
                 t.check(

@@ -229,7 +229,6 @@ abstract class ItemWizardWand extends Item implements WandItem {
     public void addInformation(ItemStack stack, EntityPlayer player, List<String> tooltip, boolean advanced) {
         WandParts parts = WandParts.read(stack);
         if (parts != null) parts.describe(tooltip);
-        int capacity = getManaCapacity(stack);
         int slotCount = getSpellSlotCount(stack);
         if (parts == null && element != null) {
             int potencyBonus = (int) Math
@@ -240,9 +239,6 @@ abstract class ItemWizardWand extends Item implements WandItem {
                     potencyBonus,
                     StatCollector.translateToLocal("element.uraltezauber." + element.getSerializedName())));
         }
-        if (parts == null) tooltip.add(
-            StatCollector
-                .translateToLocalFormatted("item.uraltezauber.wand.mana", WandData.getMana(stack, capacity), capacity));
         net.minecraft.util.ResourceLocation selectedSpell = WandData.getSelectedSpell(stack, slotCount);
         if (selectedSpell != null) tooltip.add(
             StatCollector.translateToLocalFormatted(

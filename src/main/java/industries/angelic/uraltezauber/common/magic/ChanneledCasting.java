@@ -317,35 +317,43 @@ public final class ChanneledCasting {
                 .getResourcePath() + " (wand overload)");
         stats.noteRoll(String.format(Locale.ROOT, "wand overloaded x%.2f", over));
         stats.syncNow();
-        boolean combusts = over > MagicChanneling.wandBurstsAt();
+        if (over > MagicChanneling.wandBurstsAt()) combust(caster, hand, stack);
+        else wandHiss(caster, wandTip(caster));
+        caster.swingItem();
+        syncInventory(caster);
+    }
+
+    /** Smoke and sound only. The caller handles the cost of a cast or failed binding. */
+    public static void wandHiss(EntityPlayerMP caster, net.minecraft.util.Vec3 tip) {
+        double x = tip.xCoord, y = tip.yCoord, z = tip.zCoord;
+        if (caster.worldObj instanceof WorldServer world)
+            world.func_147487_a("largesmoke", x, y, z, 12, 0.15, 0.15, 0.15, 0.03);
+        caster.worldObj.playSoundEffect(x, y, z, "random.fizz", 0.9F, 0.6F);
+    }
+
+    private static void combust(EntityPlayerMP caster, CastingHand hand, ItemStack stack) {
         net.minecraft.util.Vec3 tip = wandTip(caster);
         double x = tip.xCoord, y = tip.yCoord, z = tip.zCoord;
         if (caster.worldObj instanceof WorldServer world) {
-            world.func_147487_a("largesmoke", x, y, z, combusts ? 24 : 12, 0.15, 0.15, 0.15, 0.03);
-            if (combusts) {
-                world.func_147487_a("flame", x, y, z, 30, 0.25, 0.25, 0.25, 0.06);
-                world.func_147487_a("lava", x, y, z, 6, 0.1, 0.1, 0.1, 0);
-                world.func_147487_a(
-                    "iconcrack_" + net.minecraft.item.Item.getIdFromItem(stack.getItem()),
-                    x,
-                    y,
-                    z,
-                    16,
-                    0.1,
-                    0.1,
-                    0.1,
-                    0.08);
-            }
+            world.func_147487_a("largesmoke", x, y, z, 24, 0.15, 0.15, 0.15, 0.03);
+            world.func_147487_a("flame", x, y, z, 30, 0.25, 0.25, 0.25, 0.06);
+            world.func_147487_a("lava", x, y, z, 6, 0.1, 0.1, 0.1, 0);
+            world.func_147487_a(
+                "iconcrack_" + net.minecraft.item.Item.getIdFromItem(stack.getItem()),
+                x,
+                y,
+                z,
+                16,
+                0.1,
+                0.1,
+                0.1,
+                0.08);
         }
-        if (combusts) {
-            caster.worldObj.playSoundEffect(x, y, z, "mob.ghast.fireball", 0.8F, 0.9F);
-            caster.worldObj.playSoundEffect(x, y, z, "fire.ignite", 1, 0.8F);
-            caster.worldObj.playSoundEffect(x, y, z, "random.break", 0.9F, 0.8F);
-            caster.setFire(MagicConfig.wandCombustionFireSeconds);
-            PlayerHandCompat.setItem(caster, hand, null);
-        } else caster.worldObj.playSoundEffect(x, y, z, "random.fizz", 0.9F, 0.6F);
-        caster.swingItem();
-        syncInventory(caster);
+        caster.worldObj.playSoundEffect(x, y, z, "mob.ghast.fireball", 0.8F, 0.9F);
+        caster.worldObj.playSoundEffect(x, y, z, "fire.ignite", 1, 0.8F);
+        caster.worldObj.playSoundEffect(x, y, z, "random.break", 0.9F, 0.8F);
+        caster.setFire(MagicConfig.wandCombustionFireSeconds);
+        PlayerHandCompat.setItem(caster, hand, null);
     }
 
     private static void syncInventory(EntityPlayerMP caster) {

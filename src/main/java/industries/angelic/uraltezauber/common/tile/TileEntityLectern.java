@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.UUID;
 
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -17,6 +18,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 
 import industries.angelic.uraltezauber.UralteZauber;
+import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spellbook.SpellBookItem;
 import industries.angelic.uraltezauber.api.wand.WandData;
 import industries.angelic.uraltezauber.api.wand.WandItem;
@@ -26,11 +28,21 @@ import industries.angelic.uraltezauber.common.casting.ItemsInUse;
 import industries.angelic.uraltezauber.common.entity.EntityWizard;
 import industries.angelic.uraltezauber.common.item.ItemArcaneJournal;
 import industries.angelic.uraltezauber.common.item.ModItems;
+import industries.angelic.uraltezauber.common.magic.ChannelProfile;
+import industries.angelic.uraltezauber.common.magic.ChanneledCasting;
+import industries.angelic.uraltezauber.common.magic.ChanneledSpells;
+import industries.angelic.uraltezauber.common.magic.MagicStats;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
+import industries.angelic.uraltezauber.config.MagicKnobsConfig;
 
 public final class TileEntityLectern extends TileEntityRitualItem {
 
     public static final int BIND_TICKS = 30;
+    private static final double REFUSAL_MANA = 2, REFUSAL_STAMINA = 2;
+    private static final int FLICKER_START = 11;
+    // Two uneven flashes, then the circle goes out while the book settles.
+    private static final float[] FLICKER = { 1, .1F, .28F, .94F, .7F, .04F, .06F, .58F, .22F, 0 };
+    private static final int REFUSE_TICKS = FLICKER_START + FLICKER.length - 1;
     private int page;
     private UUID bookOwner;
     // A binding belongs to one uninterrupted use of one wand.
@@ -38,6 +50,7 @@ public final class TileEntityLectern extends TileEntityRitualItem {
     private ItemStack wand;
     private int slot;
     private int ticks;
+    private boolean refusing;
     private int readerId = -1;
     private float hover, previousHover;
     private boolean aimed;
@@ -158,6 +171,12 @@ public final class TileEntityLectern extends TileEntityRitualItem {
         wand = held;
         slot = selected;
         ticks = 0;
+        // Only the wand must conduct the weakest form. Today's reserve, outflux and dial are irrelevant.
+        ChannelProfile profile = ChanneledSpells.get(bindingSpell);
+        SpellDefinition spell = SpellDataManager.current()
+            .get(bindingSpell);
+        refusing = profile != null && spell != null
+            && !ChanneledCasting.conducts(wand, MagicStats.getOrCreate(reader), profile, 0, spell.getElement());
         worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
     }
 
@@ -190,6 +209,7 @@ public final class TileEntityLectern extends TileEntityRitualItem {
         if (reader == null) return;
         if (ItemsInUse.of(reader) == wand) reader.clearItemInUse();
         reader = null;
+        refusing = false;
         bindingSpell = null;
         wand = null;
         worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
@@ -204,6 +224,7 @@ public final class TileEntityLectern extends TileEntityRitualItem {
     @Override
     public void updateEntity() {
         if (worldObj.isRemote) {
+            if (refusing && ticks < REFUSE_TICKS) ticks++;
             previousLift = lift;
             previousHover = hover;
             hover = aimed && hasBook() ? Math.min(1, hover + .14F) : Math.max(0, hover - .14F);
@@ -221,7 +242,26 @@ public final class TileEntityLectern extends TileEntityRitualItem {
             cancelBinding();
             return;
         }
-        if (++ticks < BIND_TICKS) return;
+        if (++ticks < (refusing ? REFUSE_TICKS : BIND_TICKS)) return;
+        if (refusing) {
+            // The failed binding costs a little effort but never trains the mage or draws on health.
+            if (!reader.capabilities.isCreativeMode) {
+                MagicStats stats = MagicStats.getOrCreate(reader);
+                stats.setReserve(stats.getReserve() - REFUSAL_MANA);
+                stats.drainStamina(REFUSAL_STAMINA * MagicKnobsConfig.staminaCost);
+                stats.pauseRegen();
+                stats.syncNow();
+            }
+            if (reader instanceof EntityPlayerMP caster) {
+                // The binding pose holds the tip to the right of the sight line, clear of the book.
+                double yaw = Math.toRadians(caster.rotationYaw);
+                Vec3 tip = ChanneledCasting.wandTip(caster)
+                    .addVector(-.53 * Math.cos(yaw), .14, -.53 * Math.sin(yaw));
+                ChanneledCasting.wandHiss(caster, tip);
+            }
+            cancelBinding();
+            return;
+        }
         int count = ((WandItem) wand.getItem()).getSpellSlotCount(wand);
         ArrayList<ItemStack> sockets = new ArrayList<>(Collections.nCopies(count, null));
         sockets.set(slot, hasJournal() ? ModItems.SPELL_BOOK.createStack(bindingSpell) : stack);
@@ -242,6 +282,15 @@ public final class TileEntityLectern extends TileEntityRitualItem {
 
     public float lift(float partialTicks) {
         return smooth(previousLift + (lift - previousLift) * partialTicks);
+    }
+
+    public float runeAlpha(float partialTicks) {
+        float alpha = lift(partialTicks);
+        if (!refusing) return alpha;
+        float age = Math.max(0, ticks - 1 + partialTicks - FLICKER_START);
+        int i = (int) age;
+        if (i >= FLICKER.length - 1) return 0;
+        return alpha * (FLICKER[i] + (FLICKER[i + 1] - FLICKER[i]) * (age - i));
     }
 
     public float hover(float partialTicks) {
@@ -295,6 +344,7 @@ public final class TileEntityLectern extends TileEntityRitualItem {
     public Packet getDescriptionPacket() {
         NBTTagCompound tag = new NBTTagCompound();
         writeToNBT(tag);
+        if (refusing) tag.setInteger("RefusalTicks", ticks);
         tag.setInteger("Reader", reader == null ? -1 : reader.getEntityId());
         return new S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 0, tag);
     }
@@ -305,7 +355,15 @@ public final class TileEntityLectern extends TileEntityRitualItem {
         NBTTagCompound tag = packet.func_148857_g();
         boolean wasBinding = busy();
         readerId = tag.getInteger("Reader");
-        if (!wasBinding && busy()) UralteZauber.proxy.playLecternBinding(this);
+        if (busy()) {
+            refusing = tag.hasKey("RefusalTicks");
+            ticks = tag.getInteger("RefusalTicks");
+            if (!wasBinding) UralteZauber.proxy.playLecternBinding(this);
+        } else if (refusing) {
+            // Releasing early is an ordinary cancellation. Never relight a circle that has gone out.
+            refusing = ticks >= FLICKER_START;
+            ticks = REFUSE_TICKS + 1;
+        }
     }
 
     @Override

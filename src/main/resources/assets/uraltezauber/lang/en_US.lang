@@ -911,7 +911,6 @@ item.uraltezauber.wand.generic=wand
 item.uraltezauber.spell_book.invalid=This spell book is blank or malformed.
 item.uraltezauber.spell_book.spell=Spell: %1$s
 item.uraltezauber.spell_book.tier=Tier: %1$s
-item.uraltezauber.wand.mana=Mana: %1$s / %2$s
 item.uraltezauber.wand.spell=Spell: %1$s
 item.uraltezauber.wand.progression=Progression: %1$s / %2$s
 item.uraltezauber.wand.elemental_potency=+%1$s%% %2$s potency

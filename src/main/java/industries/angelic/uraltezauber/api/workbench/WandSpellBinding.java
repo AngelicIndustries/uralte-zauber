@@ -21,9 +21,9 @@ import industries.angelic.uraltezauber.api.workbench.WandBindingResult.Status;
  * <p>
  * Callers must invoke mutation methods on the logical server. Like Wizardry
  * 1.12, Apply processes each occupied book socket independently: compatible
- * books update their matching wand slots, while malformed, unknown, disabled,
- * or over-tier books are ignored. Empty sockets preserve the spell already
- * bound to that slot.
+ * books update their matching wand slots, while malformed, unknown or disabled
+ * books are ignored. Empty sockets preserve the spell already bound to that slot.
+ * The lectern checks conductivity before applying a binding.
  * </p>
  */
 public final class WandSpellBinding {
@@ -62,7 +62,7 @@ public final class WandSpellBinding {
             if (definition == null) {
                 continue;
             }
-            // Any spell binds to any wand; how much a wand can carry is found out by casting through it
+            // Tier alone does not restrict binding.
             if (!definition.isAvailableFrom(SpellAvailability.WANDS)) {
                 continue;
             }

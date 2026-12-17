@@ -89,7 +89,8 @@ public final class LecternRenderer extends TileEntitySpecialRenderer implements 
             // The desk is rotated about the block centre. The circle stays flat on it as the spine rises.
             GL11.glTranslatef(.5F, 1F, .395F);
             GL11.glRotatef(-22.5F, 1, 0, 0);
-            if (lift > 0) TileEntityArcaneWorkbenchRenderer.renderRune(time * 2, .009F, lift);
+            float rune = tile.runeAlpha(partialTicks);
+            if (rune > 0) TileEntityArcaneWorkbenchRenderer.renderRune(time * 2, .009F, rune);
             float height = .006F + .037F * hover * (1 - lift)
                 + lift * .211F
                 + (.003F * hover + .009F * lift) * (float) Math.sin(time * Math.PI / 30);
