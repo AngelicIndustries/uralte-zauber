@@ -34,6 +34,14 @@ final class SpellSurfaceProgram {
         GL20.glUniform1f(uniforms.computeIfAbsent(name, key -> GL20.glGetUniformLocation(program, key)), value);
     }
 
+    void colour(String name, float[] rgb) {
+        GL20.glUniform3f(
+            uniforms.computeIfAbsent(name, key -> GL20.glGetUniformLocation(program, key)),
+            rgb[0],
+            rgb[1],
+            rgb[2]);
+    }
+
     boolean available() {
         initialize();
         return program != 0;

@@ -79,7 +79,7 @@ public final class SoftProjectileRenderPass {
 
     @SubscribeEvent
     public void onRenderWorldLast(RenderWorldLastEvent event) {
-        if (count == 0) {
+        if (count == 0 && MagicLightSurface.isEmpty()) {
             return;
         }
         Minecraft minecraft = Minecraft.getMinecraft();
@@ -129,6 +129,7 @@ public final class SoftProjectileRenderPass {
                     }
                 }
             }
+            MagicLightSurface.draw(animationSeconds());
         } finally {
             clear();
             GL11.glPopAttrib();
@@ -137,6 +138,7 @@ public final class SoftProjectileRenderPass {
     }
 
     private void clear() {
+        MagicLightSurface.clear();
         for (int index = 0; index < count; index++) {
             Submission entry = submissions.get(index);
             entry.entity = null;

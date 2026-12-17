@@ -37,6 +37,14 @@ public final class TileEntityMagicLightRenderer extends TileEntitySpecialRendere
             return;
         }
 
+        if (ShaderPackCompatibility.isShadowPass()) return;
+        if (ShaderPackCompatibility.isShaderPackActive() && MagicLightSurface.available()) {
+            int seed = mix(light.xCoord, light.yCoord, light.zCoord);
+            float pulse = DispelPreview.pulse(light.xCoord, light.yCoord, light.zCoord);
+            MagicLightSurface.add(x + 0.5, y + 0.5, z + 0.5, scale, seed, light.getAgeTicks(partialTicks), pulse);
+            return;
+        }
+
         float previousLightX = OpenGlHelper.lastBrightnessX;
         float previousLightY = OpenGlHelper.lastBrightnessY;
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
@@ -95,6 +103,25 @@ public final class TileEntityMagicLightRenderer extends TileEntitySpecialRendere
         float time = light.getAgeTicks(partialTicks);
         int positionSeed = mix(light.xCoord, light.yCoord, light.zCoord);
 
+        forEachRay(positionSeed, time, (tilt, roll, firstAngle, secondAngle) -> {
+            GL11.glPushMatrix();
+            try {
+                GL11.glRotatef(tilt, 1, 0, 0);
+                GL11.glRotatef(roll, 0, 0, 1);
+                drawRayWedge(firstAngle, secondAngle);
+            } finally {
+                GL11.glPopMatrix();
+            }
+        });
+    }
+
+    interface Ray {
+
+        void draw(int tilt, int roll, double firstAngle, double secondAngle);
+    }
+
+    /** Both renderers use the same planes and the same rotation at a given spell age. */
+    static void forEachRay(int positionSeed, float time, Ray ray) {
         for (int index = 0; index < RAY_COUNT; index++) {
             int first = mix(positionSeed, index, 0x45D9F3B);
             int second = mix(positionSeed, index, 0x119DE1F3);
@@ -103,14 +130,7 @@ public final class TileEntityMagicLightRenderer extends TileEntitySpecialRendere
             double firstAngle = Math.toRadians(angle);
             double secondAngle = Math.toRadians(angle - slice);
 
-            GL11.glPushMatrix();
-            try {
-                GL11.glRotatef(positiveMod(first, 360), 1, 0, 0);
-                GL11.glRotatef(positiveMod(second, 360), 0, 0, 1);
-                drawRayWedge(firstAngle, secondAngle);
-            } finally {
-                GL11.glPopMatrix();
-            }
+            ray.draw(positiveMod(first, 360), positiveMod(second, 360), firstAngle, secondAngle);
         }
     }
 

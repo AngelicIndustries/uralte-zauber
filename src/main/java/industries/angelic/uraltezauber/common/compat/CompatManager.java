@@ -1,5 +1,6 @@
 package industries.angelic.uraltezauber.common.compat;
 
+import net.minecraft.block.Block;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
 
@@ -9,6 +10,7 @@ import industries.angelic.uraltezauber.api.UralteZauberAPI;
 import industries.angelic.uraltezauber.api.ownership.AllianceProvider;
 import industries.angelic.uraltezauber.api.protection.BlockInteractionProvider;
 import industries.angelic.uraltezauber.api.protection.SpellProtectionProvider;
+import industries.angelic.uraltezauber.common.block.ModBlocks;
 import industries.angelic.uraltezauber.common.compat.hand.PlayerHandAccess;
 import industries.angelic.uraltezauber.common.compat.hand.PlayerHandCompat;
 
@@ -50,6 +52,7 @@ public final class CompatManager {
             "Waila",
             "register",
             "industries.angelic.uraltezauber.compat.waila.ManaSourceProvider.register");
+        if (Loader.isModLoaded("supernova")) registerLightColour();
         if (Loader.isModLoaded(BACKHAND_MODID)) {
             registerBackhand();
         }
@@ -108,6 +111,17 @@ public final class CompatManager {
             UralteZauber.LOG.warn(
                 "AppleCore is present but its regeneration event could not be hooked; mods may still regenerate enfeebled players",
                 exception);
+        }
+    }
+
+    /** A warm white for Light. Supernova reads the player's colour overrides afterwards, in postInit. */
+    private static void registerLightColour() {
+        try {
+            Class.forName("com.mitchej123.supernova.api.LightColorRegistry")
+                .getMethod("register", Block.class, int.class, int.class, int.class)
+                .invoke(null, ModBlocks.MAGIC_LIGHT, 15, 14, 14);
+        } catch (ReflectiveOperationException | LinkageError exception) {
+            UralteZauber.LOG.warn("Could not set the Light spell's colour in Supernova", exception);
         }
     }
 
