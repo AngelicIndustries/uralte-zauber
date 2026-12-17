@@ -339,16 +339,59 @@ public final class ArcaneLockSealRenderer {
             outerRotation = plateTime * .055;
         }
         if (kind != Kind.PULSE) {
-            renderFragments(age, kind, fade, innerRotation, outerRotation);
+            renderFragments(age, kind, fade, innerRotation, outerRotation, 0xff0000, 1);
             return;
         }
+        runes(innerRotation, outerRotation, fade, 0xff0000, 1);
+    }
+
+    /** Unit-diameter, persistent seal. The caller controls its orientation and the release envelope. */
+    public static void drawWard(double time, int rgb, double age, double release, float fade) {
+        GL11.glPushMatrix();
+        try {
+            double inner = -time * .026, outer = time * .016;
+            GL11.glScaled(2, 2, 2);
+            if (release >= 0) {
+                // Start at the shatter frame so a doorway opens visibly as soon as collision stops.
+                renderFragments(
+                    SHATTER_TICK + release,
+                    Kind.UNLOCKING,
+                    fade,
+                    inner + release * .026,
+                    outer - release * .016,
+                    rgb,
+                    2.5);
+            } else if (age < ASSEMBLED_TICK) {
+                double progress = smooth((float) (age / ASSEMBLED_TICK));
+                double turn = (1 - progress) * Math.PI;
+                // Keep the incoming fragments near a door-sized opening.
+                double scale = 1 / (1 + 2.5 * (1 - progress));
+                GL11.glScaled(scale, scale, scale);
+                renderFragments(
+                    age,
+                    Kind.LOCKING,
+                    fade * smooth((float) (age / 4)),
+                    inner + turn,
+                    outer - turn,
+                    rgb,
+                    2.5);
+            } else {
+                runes(inner, outer, fade, rgb, 2.5);
+            }
+        } finally {
+            GL11.glPopMatrix();
+        }
+    }
+
+    private static void runes(double innerRotation, double outerRotation, float fade, int rgb, double thickness) {
+        float r = (rgb >> 16 & 255) / 255F, g = (rgb >> 8 & 255) / 255F, b = (rgb & 255) / 255F;
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         var t = Tessellator.instance;
         t.startDrawingQuads();
         for (int pass = 0; pass < 2; pass++) {
-            double width = pass == 0 ? .016 : .0045;
+            double width = (pass == 0 ? .016 : .0045) * thickness;
             float alpha = fade * (pass == 0 ? .12F : .85F);
-            t.setColorRGBA_F(1, 0, 0, alpha);
+            t.setColorRGBA_F(r, g, b, alpha);
             ring(t, .145, width, innerRotation, innerRotation + TAU, 64);
             for (int i = 0; i < 4; i++) {
                 double rotation = innerRotation + i * TAU / 4;
@@ -367,21 +410,23 @@ public final class ArcaneLockSealRenderer {
         // Sample the same Standard Galactic Alphabet atlas used by the vanilla enchanting GUI.
         t.startDrawingQuads();
         for (int i = 0; i < RUNES.length(); i++) {
-            t.setColorRGBA_F(1, 0, 0, fade * .9F);
+            t.setColorRGBA_F(r, g, b, fade * .9F);
             glyph(t, outerRotation + i * TAU / RUNES.length(), RUNES.charAt(i));
         }
         t.draw();
     }
 
-    private static void renderFragments(double age, Kind kind, float fade, double inner, double outer) {
+    private static void renderFragments(double age, Kind kind, float fade, double inner, double outer, int rgb,
+        double thickness) {
+        float r = (rgb >> 16 & 255) / 255F, g = (rgb >> 8 & 255) / 255F, b = (rgb & 255) / 255F;
         var t = Tessellator.instance;
         // One reusable transform for this draw; no particle entities, per-vertex allocations, or random flicker.
         var pose = new FragmentPose();
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         t.startDrawingQuads();
         for (int pass = 0; pass < 2; pass++) {
-            double width = pass == 0 ? .016 : .0045;
-            t.setColorRGBA_F(1, 0, 0, fade * (pass == 0 ? .12F : .85F));
+            double width = (pass == 0 ? .016 : .0045) * thickness;
+            t.setColorRGBA_F(r, g, b, fade * (pass == 0 ? .12F : .85F));
             for (int i = 0; i < 16; i++) {
                 double start = inner + i * TAU / 16;
                 fragmentArc(t, pose, .145, width, start, start + TAU / 16, 4, i, age, kind);
@@ -401,7 +446,7 @@ public final class ArcaneLockSealRenderer {
             .getTextureManager()
             .bindTexture(GLYPHS);
         t.startDrawingQuads();
-        t.setColorRGBA_F(1, 0, 0, fade * .9F);
+        t.setColorRGBA_F(r, g, b, fade * .9F);
         for (int i = 0; i < RUNES.length(); i++) {
             double angle = outer + i * TAU / RUNES.length(), c = Math.cos(angle), s = Math.sin(angle);
             char letter = RUNES.charAt(i);

@@ -148,16 +148,26 @@ public class EntityWizard extends EntityCreature implements IRangedAttackMob, IM
         return new ItemStack(this instanceof IMob ? ModItems.EVIL_WIZARD_SPAWN_EGG : ModItems.WIZARD_SPAWN_EGG);
     }
 
+    public void equipForSpell(SpellDefinition spell) {
+        equip(rand, spell);
+        super.onSpawnWithEgg(null);
+    }
+
     public void equip(Random random) {
+        equip(random, null);
+    }
+
+    private void equip(Random random, SpellDefinition spell) {
         int skin = random.nextInt(this instanceof IMob ? 6 : SKINS.length);
         dataWatcher.updateObject(SKIN, (byte) skin);
         String[] names = SKINS[skin].startsWith("female") ? WOMEN : NAMES;
         setCustomNameTag(names[random.nextInt(names.length)]);
-        school = SCHOOLS[random.nextInt(SCHOOLS.length)];
+        school = spell == null ? SCHOOLS[random.nextInt(SCHOOLS.length)] : spell.getElement();
         for (int slot = 0; slot < 4; slot++) {
             setCurrentItemOrArmor(4 - slot, new ItemStack(ModItems.getWizardArmour(slot, school)));
         }
-        SpellTier tier = school == SpellElement.SORCERY ? SpellTier.ADVANCED : SpellTier.APPRENTICE;
+        SpellTier tier = spell != null ? spell.getTier()
+            : school == SpellElement.SORCERY ? SpellTier.ADVANCED : SpellTier.APPRENTICE;
         ItemStack wand = new ItemStack(ModItems.getWand(tier, school));
         WandItem item = (WandItem) wand.getItem();
         ResourceLocation[] spells = { signature(), SpellIds.MAGIC_MISSILE, SpellIds.HEAL };
@@ -180,6 +190,7 @@ public class EntityWizard extends EntityCreature implements IRangedAttackMob, IM
     private ResourceLocation signature() {
         return switch (school) {
             case ICE -> SpellIds.ICE_SHARD;
+            case NECROMANCY -> SpellIds.DARKNESS_ORB;
             case EARTH -> SpellIds.DART;
             case LIGHTNING -> SpellIds.THUNDERBOLT;
             case FIRE -> SpellIds.FIREBOLT;
@@ -200,6 +211,10 @@ public class EntityWizard extends EntityCreature implements IRangedAttackMob, IM
 
     public int reserve() {
         return reserve;
+    }
+
+    public double reserveFraction() {
+        return (double) reserve / CAPACITY;
     }
 
     private boolean cast(ResourceLocation id) {

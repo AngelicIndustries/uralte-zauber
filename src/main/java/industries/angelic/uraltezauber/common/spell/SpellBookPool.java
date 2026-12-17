@@ -26,6 +26,11 @@ public final class SpellBookPool {
 
     /** Narrows a fresh candidate list in place. World generation has no reader to bias the result toward. */
     public static ItemStack draw(List<SpellDefinition> candidates, Random random, PlayerSpellData data) {
+        SpellDefinition spell = drawSpell(candidates, random, data);
+        return spell == null ? null : ModItems.SPELL_BOOK.createStack(spell.getId());
+    }
+
+    public static SpellDefinition drawSpell(List<SpellDefinition> candidates, Random random, PlayerSpellData data) {
         if (candidates.isEmpty()) return null;
         // Choose a nonempty tier with the original 12:5:2:1 weights, then a nonempty element
         // uniformly. Drawing straight from all spells biases schools with more registered spells.
@@ -57,9 +62,7 @@ public final class SpellBookPool {
                 candidates.removeIf(spell -> data.isDiscovered(spell.getId()) != keepKnown);
             }
         }
-        return ModItems.SPELL_BOOK.createStack(
-            candidates.get(random.nextInt(candidates.size()))
-                .getId());
+        return candidates.get(random.nextInt(candidates.size()));
     }
 
 }

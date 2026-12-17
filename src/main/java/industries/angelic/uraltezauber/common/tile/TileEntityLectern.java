@@ -33,6 +33,7 @@ import industries.angelic.uraltezauber.common.magic.ChanneledCasting;
 import industries.angelic.uraltezauber.common.magic.ChanneledSpells;
 import industries.angelic.uraltezauber.common.magic.MagicStats;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
+import industries.angelic.uraltezauber.compat.roguelike.WizardTrial;
 import industries.angelic.uraltezauber.config.MagicKnobsConfig;
 
 public final class TileEntityLectern extends TileEntityRitualItem {
@@ -45,6 +46,24 @@ public final class TileEntityLectern extends TileEntityRitualItem {
     private static final int REFUSE_TICKS = FLICKER_START + FLICKER.length - 1;
     private int page;
     private UUID bookOwner;
+    private NBTTagCompound trial;
+
+    public NBTTagCompound trial() {
+        return trial;
+    }
+
+    public void setTrial(NBTTagCompound data) {
+        trial = data;
+        changed();
+    }
+
+    public SpellDefinition trialSpell() {
+        ResourceLocation id = hasSpell() ? ((SpellBookItem) stack.getItem()).getSpellId(stack) : null;
+        return id == null ? null
+            : SpellDataManager.current()
+                .get(id);
+    }
+
     // A binding belongs to one uninterrupted use of one wand.
     private EntityPlayer reader;
     private ItemStack wand;
@@ -112,8 +131,13 @@ public final class TileEntityLectern extends TileEntityRitualItem {
         onBookRemoved(player);
         ItemStack book = stack;
         setStack(null);
-        if (!player.inventory.addItemStackToInventory(book)) player.dropPlayerItemWithRandomChoice(book, false);
+        // Creative inventory insertion can silently consume a stack when every slot is full.
+        if (player.capabilities.isCreativeMode && player.inventory.getFirstEmptyStack() < 0
+            || !player.inventory.addItemStackToInventory(book)) player.dropPlayerItemWithRandomChoice(book, false);
         player.inventory.markDirty();
+        // The use packet's normal reconciliation can suppress updates to slots other than the held one.
+        if (player instanceof EntityPlayerMP serverPlayer)
+            serverPlayer.sendContainerToPlayer(player.inventoryContainer);
     }
 
     public int pages() {
@@ -218,11 +242,13 @@ public final class TileEntityLectern extends TileEntityRitualItem {
     @Override
     public void onChunkUnload() {
         cancelBinding();
+        if (trial != null) WizardTrial.forget(this);
         super.onChunkUnload();
     }
 
     @Override
     public void updateEntity() {
+        if (trial != null) WizardTrial.tick(this, trial);
         if (worldObj.isRemote) {
             if (refusing && ticks < REFUSE_TICKS) ticks++;
             previousLift = lift;
@@ -299,6 +325,15 @@ public final class TileEntityLectern extends TileEntityRitualItem {
 
     /** A signed angle. Only the loose leaf on one side rises at a time. */
     public float flutter(float partialTicks) {
+        // The summons stirs alternating leaves even when the reader looks away. Use the
+        // shared start tick so later lectern updates cannot replay the motion.
+        if (trial != null && trial.hasKey("started") && worldObj != null) {
+            double age = worldObj.getTotalWorldTime() - trial.getLong("started") + partialTicks;
+            if (age >= 0 && age < 18) {
+                double wave = Math.sin(Math.PI * age / 6);
+                return (float) (16 * (1 - age / 18) * wave * Math.abs(wave));
+            }
+        }
         if (rustle <= 0) return 0;
         double phase = Math.PI * (rustle - partialTicks) / rustleLength;
         double amount = Math.sin(phase);
@@ -325,6 +360,7 @@ public final class TileEntityLectern extends TileEntityRitualItem {
     @Override
     public void writeToNBT(NBTTagCompound tag) {
         super.writeToNBT(tag);
+        if (trial != null) tag.setTag("WizardTrial", trial.copy());
         if (bookOwner != null) {
             tag.setLong("BookOwnerMost", bookOwner.getMostSignificantBits());
             tag.setLong("BookOwnerLeast", bookOwner.getLeastSignificantBits());
@@ -335,6 +371,7 @@ public final class TileEntityLectern extends TileEntityRitualItem {
     @Override
     public void readFromNBT(NBTTagCompound tag) {
         super.readFromNBT(tag);
+        trial = tag.hasKey("WizardTrial", 10) ? tag.getCompoundTag("WizardTrial") : null;
         bookOwner = tag.hasKey("BookOwnerMost") ? new UUID(tag.getLong("BookOwnerMost"), tag.getLong("BookOwnerLeast"))
             : null;
         page = Math.max(0, Math.min(tag.getInteger("Page"), pages() - 1));

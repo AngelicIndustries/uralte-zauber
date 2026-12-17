@@ -769,6 +769,9 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void postInit(FMLPostInitializationEvent event) {
         super.postInit(event);
+        if (industries.angelic.uraltezauber.compat.roguelike.MageHall.enabled) {
+            MinecraftForge.EVENT_BUS.register(new industries.angelic.uraltezauber.compat.roguelike.TrialRenderer());
+        }
         if (Loader.isModLoaded("TwilightForest")) {
             RenderFrozenNagaSegment.register();
         }

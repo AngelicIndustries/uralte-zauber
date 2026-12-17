@@ -23,6 +23,7 @@ import industries.angelic.uraltezauber.api.wand.WandItem;
 import industries.angelic.uraltezauber.common.gui.JournalContainer;
 import industries.angelic.uraltezauber.common.gui.LecternContainer;
 import industries.angelic.uraltezauber.common.tile.TileEntityLectern;
+import industries.angelic.uraltezauber.compat.roguelike.WizardTrial;
 
 public final class BlockLectern extends BlockContainer {
 
@@ -77,6 +78,7 @@ public final class BlockLectern extends BlockContainer {
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
         float hitY, float hitZ) {
         if (!(world.getTileEntity(x, y, z) instanceof TileEntityLectern lectern)) return false;
+        if (WizardTrial.use(lectern, player)) return true;
         ItemStack held = player.getHeldItem();
         if (!lectern.hasBook()) {
             if (!TileEntityLectern.accepts(held)) return held != null && held.getItem() instanceof WandItem;

@@ -30,6 +30,7 @@ import industries.angelic.uraltezauber.common.ownership.SpellOwnership;
 import industries.angelic.uraltezauber.common.player.SpellDiscovery;
 import industries.angelic.uraltezauber.common.spell.Possession;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
+import industries.angelic.uraltezauber.common.spell.behavior.BlinkBehavior;
 import industries.angelic.uraltezauber.common.statue.FrozenEntityState;
 import industries.angelic.uraltezauber.common.wand.WandProgression;
 import industries.angelic.uraltezauber.config.MagicConfig;
@@ -238,6 +239,20 @@ public final class ChanneledCasting {
 
         MagicStats stats = MagicStats.getOrCreate(caster);
         SpellElement element = definition.getElement();
+        SpellCastContext context = new SpellCastContext(origin(caster), resolved, SpellCastSource.WAND);
+        double ward = behavior instanceof BlinkBehavior ? BlinkBehavior.wardCost(context, caster) : 0;
+        if (ward > 0) {
+            if (!Double.isFinite(ward)) return SpellCastResult.FAILED;
+            if (stats.channelDays() <= 0) {
+                UralteZauberNetwork.sendStatusMessage(caster, "message.uraltezauber.cast.blink_ward");
+                return SpellCastResult.CANCELED;
+            }
+            if (ward > stats.outflux(element) * (1 + 1.0E-9)
+                || ward > MagicChanneling.wandConductivity(stack) * (1 + 1.0E-9))
+                return SpellCastResult.INSUFFICIENT_OUTFLUX;
+            if (ward > stats.getReserve() + 1.0E-9) return SpellCastResult.INSUFFICIENT_RESERVE;
+        }
+        double cost = Math.max(profile.cost(notch), ward);
         double chance = stats.castInstability(profile, element, stats.preview(profile, notch, element), stack);
         double roll = caster.getRNG()
             .nextDouble();
@@ -260,7 +275,7 @@ public final class ChanneledCasting {
         MagicDraw.Result draw = MagicChanneling.cast(
             caster,
             element,
-            profile.cost(notch),
+            cost,
             profile.formationTicks(),
             definition.getId()
                 .getResourcePath());
@@ -281,9 +296,11 @@ public final class ChanneledCasting {
         }
         if (!caster.isEntityAlive()) return SpellCastResult.SUCCESS;
 
-        SpellCastContext context = new SpellCastContext(origin(caster), resolved, SpellCastSource.WAND);
-        boolean succeeded = PlayerHandCompat
-            .withHand(caster, hand, () -> profile.cast(caster, behavior, context, notch));
+        boolean succeeded = PlayerHandCompat.withHand(
+            caster,
+            hand,
+            () -> behavior instanceof BlinkBehavior ? BlinkBehavior.castPlayer(context, cost)
+                : profile.cast(caster, behavior, context, notch));
         caster.swingItem();
         if (!succeeded) {
             syncInventory(caster);

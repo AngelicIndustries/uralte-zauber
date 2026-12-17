@@ -320,7 +320,9 @@ public class CommonProxy {
             .register(ImbuementEventHandler.INSTANCE);
     }
 
-    public void postInit(FMLPostInitializationEvent event) {}
+    public void postInit(FMLPostInitializationEvent event) {
+        industries.angelic.uraltezauber.compat.roguelike.MageHall.register();
+    }
 
     public void wandFusionTick(industries.angelic.uraltezauber.common.tile.TileEntityArcaneWorkbench tile) {}
 

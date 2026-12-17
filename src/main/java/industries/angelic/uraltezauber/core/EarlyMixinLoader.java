@@ -41,6 +41,7 @@ public class EarlyMixinLoader extends AngelEarlyMixinLoader {
         mixins.add("MixinWorldFrozenUpdate");
         mixins.add("MixinEntityFirstUpdateAccessor");
         mixins.add("MixinWorldStatuePartCollision");
+        mixins.add("MixinWorldWizardSeals");
         mixins.add("MixinMaterialBuoyancy");
         mixins.add("MixinEntityOrientedBounds");
         mixins.add("MixinEntityLivingBaseFrozenInterpolation");

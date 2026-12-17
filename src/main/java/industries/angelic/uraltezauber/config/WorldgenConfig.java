@@ -128,5 +128,11 @@ public final class WorldgenConfig {
     @Config.RequiresMcRestart
     public static int libraryBookWeight = 10;
 
+    @Config.Comment("One in this many Roguelike Dungeons can host a wizard trial on floor three or deeper. Zero disables new trials.")
+    @Config.DefaultInt(3)
+    @Config.RangeInt(min = 0, max = 1000)
+    @Config.RequiresMcRestart
+    public static int wizardTrialRarity = 3;
+
     private WorldgenConfig() {}
 }

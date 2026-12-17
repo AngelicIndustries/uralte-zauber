@@ -40,6 +40,30 @@ Optional [Et Futurum Requiem](https://github.com/GTNewHorizons/Et-Futurum-Requie
 
 Optional [Backhand 1.7.0+](https://github.com/GTNewHorizons/Backhand) [![curse](images/icons/curse.png)](https://www.curseforge.com/minecraft/mc-mods/backhand) [![modrinth](images/icons/modrinth.png)](https://modrinth.com/mod/backhand) [![git](images/icons/git.png)](https://github.com/GTNewHorizons/Backhand) integration adds offhand wand and scroll casting, HUD, cycling and conjured-item support.
 
+## Wizard trials
+
+With the Roguelike Dungeons hall API installed, one in three eligible dungeons has a library on floor three or
+deeper. The lectern holds an advanced or master spellbook. Its spell determines the school and rank of the evil
+wizard who guards it. Eight white candles from Pam's HarvestCraft surround the lectern when available. Otherwise,
+powered redstone lamps form the circle in the floor.
+
+With Adventura Arcana Core's Realistic Torches integration, the candles burn indefinitely until someone uses
+the lectern. The lamps go dark with a hiss and the candles become ordinary unlit white candles. They stay out
+after victory or a reset unless a player relights them. Without that integration, Pam's candles stay lit.
+
+Two seconds after activation, a sigil spins on the floor across the lectern. The wizard appears in its center
+half a second later. After another half-second, runes seal the doors and a solid ward closes any holes in the
+room's walls, floor and ceiling. Intact blocks hide the ward. When the trial ends, the holes are open again.
+The lamps come back on when the trial ends. Defeat the wizard, then sneak and use the lectern
+with an empty hand to take the book.
+
+A trained mage pays the same mana to Blink through a doorway seal or an exposed ward. The cost is the wizard's
+maximum health multiplied by one plus the fraction of mana remaining, rounded up. At full reserve a 30 HP wizard
+costs 60 mana to cross. At half reserve the same wizard costs 45. If the last player dies or the room stands
+empty for five seconds, the trial resets and the book stays on the lectern.
+
+Set `wizardTrialRarity` in the worldgen config to change the one-in-N chance. Zero disables new trials after a restart.
+
 ## Building
 
 `./gradlew build`
