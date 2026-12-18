@@ -686,8 +686,9 @@ public final class GuiArcaneJournal extends GuiScreen {
 
     @Override
     protected void keyTyped(char typedChar, int keyCode) {
-        if (keyCode == Keyboard.KEY_ESCAPE) {
-            if (reading == null) super.keyTyped(typedChar, keyCode);
+        // The inventory key closes the journal, as it closes inventories, unless it is typed into the search
+        if (keyCode == Keyboard.KEY_ESCAPE || keyCode == mc.gameSettings.keyBindInventory.getKeyCode() && !searching) {
+            if (reading == null) super.keyTyped(typedChar, Keyboard.KEY_ESCAPE);
             else mc.thePlayer.closeScreen();
             return;
         }

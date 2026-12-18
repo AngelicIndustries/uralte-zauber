@@ -12,6 +12,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 
+import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
 import cpw.mods.fml.relauncher.Side;
@@ -70,6 +71,14 @@ public final class GuiSpellBook extends GuiScreen {
         GL11.glColor4f(1, 1, 1, 1);
         drawTexturedQuad(left, top, WIDTH, HEIGHT, 0, 0, WIDTH, HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
         drawSpellInformation(left, top);
+    }
+
+    @Override
+    protected void keyTyped(char typedChar, int keyCode) {
+        // The inventory key closes the book, as it closes inventories
+        super.keyTyped(
+            typedChar,
+            keyCode == mc.gameSettings.keyBindInventory.getKeyCode() ? Keyboard.KEY_ESCAPE : keyCode);
     }
 
     @Override
