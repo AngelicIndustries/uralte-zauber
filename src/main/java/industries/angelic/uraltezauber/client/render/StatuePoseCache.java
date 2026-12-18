@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
+import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
@@ -109,7 +110,19 @@ public final class StatuePoseCache {
         poses.thawRenderFrames.remove(entityId);
         boolean fresh = !poses.heldStatues.containsKey(entity.getUniqueID());
         if (fresh) poses.frames.put(entity.getUniqueID(), new double[] { entity.posX, entity.posY, entity.posZ });
-        StatuePose visual = hold(entity, snapshot.pose());
+        StatuePose anchor = snapshot.pose();
+        if (entity instanceof EntityPlayerSP) {
+            // The server sends feet Y. Entity.setPosition subtracts the local player's eye offset again.
+            anchor = new StatuePose(
+                anchor.x(),
+                anchor.y() + entity.yOffset - entity.ySize,
+                anchor.z(),
+                entity.rotationYaw,
+                entity.rotationPitch,
+                entity.rotationYawHead,
+                entity.renderYawOffset);
+        }
+        StatuePose visual = hold(entity, anchor);
         // The entity stands where the server has it, so client and server collide against the same box; only the
         // drawn statue starts from its last rendered place and glides the rest of the way.
         StatuePose frozen = new StatuePose(
@@ -162,7 +175,8 @@ public final class StatuePoseCache {
             }
             return held;
         }
-        StatuePose resolved = resolveHeldPose(recentPose(poses, entity.getEntityId()), authoritative);
+        StatuePose resolved = entity instanceof EntityPlayerSP ? authoritative
+            : resolveHeldPose(recentPose(poses, entity.getEntityId()), authoritative);
         poses.heldStatues.put(entity.getUniqueID(), resolved);
         return resolved;
     }

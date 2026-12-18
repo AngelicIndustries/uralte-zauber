@@ -178,6 +178,13 @@ public final class FrozenEntityState {
             entity.prevPosY = entity.lastTickPosY = state.getDouble("driftPreviousY");
         }
         entity.ticksExisted = state.getInteger(ANIMATION_TICKS_TAG);
+        if (entity instanceof EntityPlayer player && player.worldObj.isRemote) {
+            // A health packet can restart hurtTime after the statue packet. Stasis skips the countdown,
+            // so vanilla would replay the same partial tick of damage roll and view bob every frame.
+            player.hurtTime = 0;
+            player.prevCameraYaw = player.cameraYaw = 0;
+            player.prevCameraPitch = player.cameraPitch = 0;
+        }
         if (entity instanceof EntityChicken chicken) {
             // AI ticks are stopped, but RenderChicken otherwise replays the last wing stroke every partial-tick cycle.
             chicken.field_70888_h = chicken.field_70886_e;

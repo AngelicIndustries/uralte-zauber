@@ -7,8 +7,11 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.event.entity.player.EntityInteractEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent.StartTracking;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.entity.player.PlayerUseItemEvent;
+import net.minecraftforge.event.world.BlockEvent;
 
 import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -102,6 +105,21 @@ public final class FrozenEntityEventHandler {
         if (FrozenEntityState.isFrozen(event.entityPlayer)) {
             event.setCanceled(true);
         }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onEntityInteract(EntityInteractEvent event) {
+        if (FrozenEntityState.isFrozen(event.entityPlayer)) event.setCanceled(true);
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onItemUse(PlayerUseItemEvent.Start event) {
+        if (FrozenEntityState.isFrozen(event.entityPlayer)) event.setCanceled(true);
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onBreak(BlockEvent.BreakEvent event) {
+        if (FrozenEntityState.isFrozen(event.getPlayer())) event.setCanceled(true);
     }
 
     @SubscribeEvent
