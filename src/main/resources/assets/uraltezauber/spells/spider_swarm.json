@@ -23,13 +23,19 @@
   "base_properties": {
     "minion_lifetime": 600,
     "minion_count": 5,
-    "summon_radius": 3
+    "summon_radius": 3,
+    "summon_power": 1
   },
   "channel": {
     "weakest_mana": 72.0,
     "grows": {
       "minion_count": {
-        "cap": 10
+        "per_doubling": 3,
+        "cap": 16
+      },
+      "summon_power": {
+        "per_doubling": 0.35,
+        "cap": 2.25
       }
     },
     "sustained": {},

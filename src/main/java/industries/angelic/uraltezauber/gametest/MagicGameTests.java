@@ -19,6 +19,10 @@ import industries.angelic.uraltezauber.common.command.CommandMagic;
 import industries.angelic.uraltezauber.common.compat.hand.CastingHand;
 import industries.angelic.uraltezauber.common.entity.EntityForcefield;
 import industries.angelic.uraltezauber.common.entity.EntityMagicFireball;
+import industries.angelic.uraltezauber.common.entity.EntityPhoenix;
+import industries.angelic.uraltezauber.common.entity.EntitySilverfishMinion;
+import industries.angelic.uraltezauber.common.entity.EntitySpellBoulder;
+import industries.angelic.uraltezauber.common.entity.EntityTimeBubble;
 import industries.angelic.uraltezauber.common.item.ModItems;
 import industries.angelic.uraltezauber.common.magic.ChannelProfile;
 import industries.angelic.uraltezauber.common.magic.ChanneledCasting;
@@ -36,8 +40,11 @@ import industries.angelic.uraltezauber.common.magic.WandShapes;
 import industries.angelic.uraltezauber.common.player.PlayerSpellData;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 import industries.angelic.uraltezauber.common.statue.FrozenEntityState;
+import industries.angelic.uraltezauber.common.wand.WandMaterial;
+import industries.angelic.uraltezauber.common.wand.WandParts;
 import industries.angelic.uraltezauber.config.MagicConfig;
 import industries.angelic.uraltezauber.config.MagicKnobsConfig;
+import industries.angelic.uraltezauber.config.MagicProgressionConfig;
 
 /** In-world tests of the channelled magic prototype, run with {@code /uztest magic}. */
 public final class MagicGameTests {
@@ -512,8 +519,8 @@ public final class MagicGameTests {
                     "Thunderbolt's weakest shape, 12 mana, is past an outflux of 10");
                 t.check(ChanneledSpells.canForm(mage.entity(), SpellIds.MAGIC_MISSILE), "Light Bolt's 8 is within it");
                 t.check(
-                    ChanneledSpells.canForm(mage.entity(), SpellIds.FONT_OF_VITALITY),
-                    "a spell of wand mana always can");
+                    !ChanneledSpells.canForm(mage.entity(), SpellIds.FONT_OF_VITALITY),
+                    "Font of Vitality is beyond a novice's outflux");
                 stats.setOutflux(12);
                 t.check(ChanneledSpells.canForm(mage.entity(), SpellIds.THUNDERBOLT), "an outflux of 12 forms it");
             })
@@ -606,6 +613,294 @@ public final class MagicGameTests {
                 t.checkNear(100 - 8, stats.getReserve(), "a Heal draws 8 mana");
                 t.checkNear(14, mage.health(), "and heals 4");
             })
+            .succeed();
+    }
+
+    private static TestPlayer master(TestContext t, ResourceLocation spell) {
+        TestPlayer mage = mage(t, "Master", 0, 0, spell, ModItems.MASTER_WAND);
+        ItemStack stack = new WandParts(
+            SpellElement.MAGIC,
+            WandMaterial.PRISMATIC,
+            WandMaterial.STARFIRE,
+            WandMaterial.STAR).fused();
+        WandItem wand = (WandItem) stack.getItem();
+        WandData.setSpell(stack, wand.getManaCapacity(stack), wand.getSpellSlotCount(stack), 0, spell);
+        mage.hold(0, stack);
+        return mage;
+    }
+
+    @GameTest(description = "A trained mage with a prismatic Starfire wand strikes a ten-block circle")
+    public static void masterSmite(TestContext t) {
+        TestPlayer mage = master(t, SpellIds.CELESTIAL_SMITE);
+        var stats = MagicStats.getOrCreate(mage.entity());
+        var channel = ChanneledSpells.get(SpellIds.CELESTIAL_SMITE);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                t.check(
+                    !ChanneledCasting.conducts(
+                        new WandParts(
+                            SpellElement.MAGIC,
+                            WandMaterial.PRISMATIC,
+                            WandMaterial.DIAMOND,
+                            WandMaterial.GOLD).fused(),
+                        stats,
+                        channel,
+                        6,
+                        SpellElement.HEALING),
+                    "an ordinary prismatic wand cannot carry the full strike");
+                // Exercise the new progression even in a test world that retained a pre-upgrade config.
+                double previous = MagicProgressionConfig.masterOutflux;
+                try {
+                    MagicProgressionConfig.masterOutflux = 900;
+                    stats.practised(360);
+                } finally {
+                    MagicProgressionConfig.masterOutflux = previous;
+                }
+                t.check(stats.getOutflux() > channel.cost(6), "training can reach the sixth notch");
+                var inside = t.spawn(net.minecraft.entity.monster.EntityZombie::new, 9, 6);
+                var outside = t.spawn(net.minecraft.entity.monster.EntityZombie::new, -11, 6);
+                mage.lookAt(t.x(0), t.y(0), t.z(6));
+                launch(t, mage, SpellIds.CELESTIAL_SMITE, 6);
+                t.check(inside.getHealth() < inside.getMaxHealth(), "hit nine blocks from the centre");
+                t.check(outside.getHealth() == outside.getMaxHealth(), "spared beyond ten");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Hailstorm accepts a horizontal surface from the wand")
+    public static void masterHailstorm(TestContext t) {
+        TestPlayer mage = master(t, SpellIds.HAILSTORM);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                mage.lookAt(t.x(0), t.y(0), t.z(6));
+                launch(t, mage, SpellIds.HAILSTORM, 1);
+                var storms = near(t, industries.angelic.uraltezauber.common.entity.EntityHailstorm.class);
+                t.check(storms.size() == 1, "a storm forms over the ground");
+                storms.get(0)
+                    .setDead();
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Fire Breath reports the held dial strength to observers only for that spell")
+    public static void masterBreath(TestContext t) {
+        TestPlayer mage = master(t, SpellIds.FIRE_BREATH);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                ItemStack wand = mage.entity()
+                    .getHeldItem();
+                WandShapes.remember(wand, SpellIds.FIRE_BREATH, 6);
+                t.check(
+                    SpellCasting.beginHeldWandCast(mage.entity(), wand)
+                        .isSuccess(),
+                    "breathing fire");
+                t.check(SpellCasting.rayScale(mage.entity(), SpellIds.FIRE_BREATH) > 2, "strong breath opens wider");
+                t.check(SpellCasting.rayScale(mage.entity(), SpellIds.FLAME_RAY) == 1, "unrelated rays are unaffected");
+                SpellCasting.stopContinuousHeldItem(mage.entity());
+                mage.entity()
+                    .clearItemInUse();
+                t.check(SpellCasting.rayScale(mage.entity(), SpellIds.FIRE_BREATH) == 1, "no lingering scale");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Charging Boulder increases its collision diameter as well as its damage")
+    public static void masterBoulder(TestContext t) {
+        TestPlayer mage = master(t, SpellIds.BOULDER);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                launch(t, mage, SpellIds.BOULDER, 5);
+                var rock = near(t, EntitySpellBoulder.class).get(0);
+                t.check(rock.getRadius() > 3 && rock.width > 6, "the wider rock has a matching hitbox");
+                rock.setDead();
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "A strong Phoenix cast summons a single tougher bird")
+    public static void masterPhoenix(TestContext t) {
+        TestPlayer mage = master(t, SpellIds.SUMMON_PHOENIX);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                launch(t, mage, SpellIds.SUMMON_PHOENIX, 4);
+                var birds = near(t, EntityPhoenix.class);
+                t.check(
+                    birds.size() == 1 && birds.get(0)
+                        .getHealth() > 60,
+                    "one phoenix with over twice the health");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "A charged zombie swarm gains both numbers and strength")
+    public static void masterUndead(TestContext t) {
+        TestPlayer mage = master(t, SpellIds.SUMMON_ZOMBIE);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                launch(t, mage, SpellIds.SUMMON_ZOMBIE, 4);
+                var zombies = near(t, industries.angelic.uraltezauber.common.entity.EntityZombieMinion.class);
+                t.check(zombies.size() == 2, "two zombies four notches up");
+                t.check(
+                    zombies.stream()
+                        .allMatch(
+                            zombie -> zombie.getMaxHealth() > 20
+                                && zombie.getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.attackDamage)
+                                    .getBaseValue() > 3),
+                    "both zombies gain attack and health");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Silverfish hatched after a kill share their swarm's upkeep and dismissal")
+    public static void masterSwarm(TestContext t) {
+        TestPlayer mage = mage(t, "Swarm", 0, 0, SpellIds.SILVERFISH_SWARM, ModItems.MASTER_WAND);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                launch(t, mage, SpellIds.SILVERFISH_SWARM, 0);
+                List<EntitySilverfishMinion> swarm = near(t, EntitySilverfishMinion.class);
+                t.check(swarm.size() == 20, "the initial swarm");
+                var victim = t.spawn(net.minecraft.entity.monster.EntityZombie::new, 6, 0);
+                victim.setHealth(.1F);
+                t.check(
+                    swarm.get(0)
+                        .attackEntityAsMob(victim) && !victim.isEntityAlive(),
+                    "the swarm killed its prey");
+            })
+            .waitTicks(45)
+            .then(() -> {
+                t.check(
+                    near(t, EntitySilverfishMinion.class).stream()
+                        .anyMatch(fish -> fish.getGeneration() == 2),
+                    "the second generation stayed while the swarm was sustained");
+                dispel(t, mage);
+            })
+            .waitTicks(25)
+            .then(() -> t.check(near(t, EntitySilverfishMinion.class).isEmpty(), "all generations left together"))
+            .succeed();
+    }
+
+    @GameTest(description = "A stronger Slow Time draws from the mage and slows time within a nearly fixed bubble")
+    public static void masterTimeBubble(TestContext t) {
+        TestPlayer mage = mage(t, "Clock", 0, 0, SpellIds.SLOW_TIME, ModItems.MASTER_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                launch(t, mage, SpellIds.SLOW_TIME, 1);
+                t.checkNear(
+                    1000 - ChanneledSpells.get(SpellIds.SLOW_TIME)
+                        .cost(1),
+                    stats.getReserve(),
+                    "paid the dial");
+                t.check(mana(mage) == 0, "wand remains empty");
+                List<EntityTimeBubble> fields = near(t, EntityTimeBubble.class);
+                t.check(fields.size() == 1, "one bubble");
+                EntityTimeBubble field = fields.get(0);
+                t.check(
+                    field.getRadius() > 8 && field.getRadius() <= 9 && field.getLifetime() == 300,
+                    "a small change in reach");
+                t.check(field.interval() == 10, "one tick in ten instead of one in six");
+                field.setDead();
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Speed Time increases the number of ticks in the field")
+    public static void masterSpeedTime(TestContext t) {
+        TestPlayer mage = mage(t, "Fast", 0, 0, SpellIds.SPEED_TIME, ModItems.MASTER_WAND);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                launch(t, mage, SpellIds.SPEED_TIME, 1);
+                var field = near(t, EntityTimeBubble.class).get(0);
+                t.check(field.extraTicks() == 2 && field.getLifetime() == 300, "three ticks instead of two");
+                field.setDead();
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Font of Vitality sustains both blessings and dismisses them together")
+    public static void masterVitality(TestContext t) {
+        TestPlayer mage = mage(t, "Vital", 0, 0, SpellIds.FONT_OF_VITALITY, ModItems.MASTER_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                stats.setOutflux(500);
+                stats.setCapacity(500);
+                stats.setReserve(500);
+                stats.setInflux(0);
+                launch(t, mage, SpellIds.FONT_OF_VITALITY, 4);
+                for (var potion : new net.minecraft.potion.Potion[] { net.minecraft.potion.Potion.field_76444_x,
+                    net.minecraft.potion.Potion.regeneration }) {
+                    var effect = mage.entity()
+                        .getActivePotionEffect(potion);
+                    t.check(
+                        effect != null && effect.getAmplifier() > 1 && effect.getDuration() > 1200,
+                        "sustained " + potion.getName());
+                }
+            })
+            .waitTicks(23)
+            .then(() -> {
+                var profile = ChanneledSpells.get(SpellIds.FONT_OF_VITALITY);
+                t.check(stats.getReserve() <= 500 - profile.cost(4) - profile.upkeep(4) + 1, "the pair draws upkeep");
+                dispel(t, mage);
+                t.check(
+                    !mage.entity()
+                        .isPotionActive(net.minecraft.potion.Potion.field_76444_x)
+                        && !mage.entity()
+                            .isPotionActive(net.minecraft.potion.Potion.regeneration),
+                    "both effects ended");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "A held Flight pays the dial's rate from the reserve and stops on release")
+    public static void masterFlight(TestContext t) {
+        TestPlayer mage = mage(t, "Flyer", 0, 0, SpellIds.FLIGHT, ModItems.MASTER_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                stats.setOutflux(100);
+                stats.setInflux(0);
+                stats.setReserve(80);
+                var wand = mage.entity()
+                    .getHeldItem();
+                WandShapes.remember(wand, SpellIds.FLIGHT, 1);
+                t.check(
+                    SpellCasting.beginHeldWandCast(mage.entity(), wand)
+                        .isSuccess(),
+                    "flight started");
+            })
+            .waitTicks(10)
+            .then(() -> {
+                t.check(
+                    Math.abs(
+                        stats.getReserve() - (80 - ChanneledSpells.get(SpellIds.FLIGHT)
+                            .cost(1) / 2))
+                        < 1.1,
+                    "ten ticks at the chosen rate, reserve " + stats.getReserve());
+                mage.entity()
+                    .stopUsingItem();
+            })
+            .waitTicks(8)
+            .then(() -> t.check(stats.getReserve() >= 68, "no drain after release"))
             .succeed();
     }
 
@@ -719,8 +1014,8 @@ public final class MagicGameTests {
             .succeed();
     }
 
-    @GameTest(description = "Summon Snow Golem calls one golem at its weakest, and one more a doubling on")
-    public static void snowGolemsComeOneMoreADoubling(TestContext t) {
+    @GameTest(description = "More mana empowers one snow golem")
+    public static void snowGolemGainsHealthAndPower(TestContext t) {
         TestPlayer mage = apprentice(t, "Frosty", SpellIds.SUMMON_SNOW_GOLEM, ModItems.ADVANCED_WAND);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
         t.sequence()
@@ -731,8 +1026,18 @@ public final class MagicGameTests {
                 stats.setReserve(1000);
                 launch(t, mage, SpellIds.SUMMON_SNOW_GOLEM, 0);
                 t.check(golems(t).size() == 1, "one golem at the weakest, found " + golems(t).size());
+                float health = golems(t).get(0)
+                    .getMaxHealth();
                 launch(t, mage, SpellIds.SUMMON_SNOW_GOLEM, 4);
-                t.check(golems(t).size() == 3, "two more four notches up, found " + golems(t).size());
+                var summons = golems(t);
+                t.check(summons.size() == 2, "one more golem for the second cast");
+                t.check(
+                    summons.stream()
+                        .anyMatch(
+                            golem -> golem.getHealth() > health
+                                && golem.getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.attackDamage)
+                                    .getAttributeValue() > 1),
+                    "stronger snowballs and more health");
             })
             .succeed();
     }
@@ -1782,8 +2087,11 @@ public final class MagicGameTests {
             .waitTicks(2)
             .then(() -> {
                 new CommandMagic().processCommand(mage.entity(), new String[] { "preset", "90" });
-                // Three quarters of the way from 10 to 300, counted in multiples: 10 x 30^0.75
-                t.checkNear(10 * Math.pow(30, 0.75), stats.getOutflux(), "the outflux of 90 days");
+                // Three quarters of the way from novice to master, counted in multiples
+                t.checkNear(
+                    10 * Math.pow(MagicProgressionConfig.masterOutflux / 10, 0.75),
+                    stats.getOutflux(),
+                    "the outflux of 90 days");
                 t.checkNear(100 * Math.pow(30, 0.75), stats.getReserve(), "a full reserve of 90 days");
                 t.check(stats.isPractised(90), "the preset should match");
                 // The editor may only set, fill, pick presets and turn knobs
@@ -2215,7 +2523,10 @@ public final class MagicGameTests {
                 double trained = stats.getChannelTraining(), practice = trained / 5;
                 t.checkNear(5 * (25 / 30.0 - 0.75), trained, "the day's channel training");
                 stats.dawn();
-                t.checkNear(MagicGrowth.grow(30, 10, 300, practice), stats.getOutflux(), "outflux after a night");
+                t.checkNear(
+                    MagicGrowth.grow(30, 10, MagicProgressionConfig.masterOutflux, practice),
+                    stats.getOutflux(),
+                    "outflux after a night");
                 t.check(stats.getOutflux() > 30, "outflux grew, has " + stats.getOutflux());
                 t.checkNear(MagicGrowth.grow(0.1, 0.1, 3, practice), stats.getInflux(), "influx grows alike");
                 t.checkNear(0, stats.getChannelTraining(), "the night settles the training");

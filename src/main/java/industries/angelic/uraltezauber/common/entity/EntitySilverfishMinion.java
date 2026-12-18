@@ -72,7 +72,10 @@ public final class EntitySilverfishMinion extends EntityArcaneMinion {
             child.setPosition(pos.x() + 0.5, pos.y(), pos.z() + 0.5);
             child.rotationYaw = child.prevRotationYaw = child.rotationYawHead = child.prevRotationYawHead = child.renderYawOffset = child.prevRenderYawOffset = rotationYaw;
             if (worldObj.getCollidingBoundingBoxes(child, child.boundingBox)
-                .isEmpty() && !worldObj.isAnyLiquid(child.boundingBox)) worldObj.spawnEntityInWorld(child);
+                .isEmpty() && !worldObj.isAnyLiquid(child.boundingBox)
+                && worldObj.spawnEntityInWorld(child)) {
+                child.summonedData.joinSwarm(this);
+            }
         }
     }
 

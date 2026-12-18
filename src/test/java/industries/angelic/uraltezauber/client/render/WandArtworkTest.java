@@ -51,7 +51,7 @@ public class WandArtworkTest {
                 }
             }
         }
-        assertEquals(576, unique.size());
+        assertEquals(4 * 8 * 9 * 5, unique.size());
     }
 
     @Test

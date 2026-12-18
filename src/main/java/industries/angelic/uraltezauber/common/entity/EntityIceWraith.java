@@ -101,7 +101,9 @@ public final class EntityIceWraith extends EntityWraithMinion {
             .require(SpellIds.ICE_SHARD);
         float damage = definition.getBaseProperties()
             .require(BuiltInSpellProperties.DAMAGE)
-            .floatValue();
+            .floatValue()
+            * (float) (getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.attackDamage).getBaseValue()
+                / 6);
         int duration = definition.getBaseProperties()
             .require(BuiltInSpellProperties.EFFECT_DURATION);
         int strength = definition.getBaseProperties()

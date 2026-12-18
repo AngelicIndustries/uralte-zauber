@@ -25,5 +25,28 @@
     "damage": 4,
     "effect_duration": 140,
     "effect_strength": 2
+  },
+  "channel": {
+    "weakest_mana": 120,
+    "grows": {
+      "effect_radius": {
+        "cap": 16
+      },
+      "damage": {},
+      "effect_duration": {
+        "status": "poison",
+        "cap": 400
+      },
+      "effect_strength": {
+        "status": "poison",
+        "cap": 4
+      }
+    },
+    "area": "effect_radius",
+    "backfire": {
+      "kind": "status",
+      "potion": "poison",
+      "seconds": 5
+    }
   }
 }

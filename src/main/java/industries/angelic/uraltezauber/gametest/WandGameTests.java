@@ -4,11 +4,14 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.InventoryCrafting;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.CraftingManager;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.MathHelper;
 
+import cpw.mods.fml.common.Loader;
+import cpw.mods.fml.common.registry.GameRegistry;
 import industries.angelic.uraltezauber.api.spell.SpellElement;
 import industries.angelic.uraltezauber.api.spell.SpellTier;
 import industries.angelic.uraltezauber.api.spell.event.SpellDiscoverEvent;
@@ -54,8 +57,39 @@ public final class WandGameTests {
             CraftingManager.getInstance()
                 .findMatchingRecipe(grid, t.world()) == null,
             "no grid shortcut");
+        grid.setInventorySlotContents(2, null);
+        checkUpgrade(t, grid, WandMaterial.GOLD, Items.nether_star, WandMaterial.STAR);
+        checkUpgrade(t, grid, WandMaterial.DIAMOND, Items.nether_star, WandMaterial.STARFIRE);
+        if (Loader.isModLoaded("dimdoors")) checkUpgrade(
+            t,
+            grid,
+            WandMaterial.DIAMOND,
+            GameRegistry.findItem("dimdoors", "Fabric of Finality"),
+            WandMaterial.FINALITY);
+        if (Loader.isModLoaded("TwilightForest")) checkUpgrade(
+            t,
+            grid,
+            WandMaterial.DIAMOND,
+            GameRegistry.findItem("TwilightForest", "item.fieryIngot"),
+            WandMaterial.FIERY);
+        if (Loader.isModLoaded("aether_legacy")) checkUpgrade(
+            t,
+            grid,
+            WandMaterial.IRON,
+            GameRegistry.findItem("aether_legacy", "valkyrie_ingot"),
+            WandMaterial.VALKYRIE);
         t.sequence()
             .succeed();
+    }
+
+    private static void checkUpgrade(TestContext t, InventoryCrafting grid, WandMaterial part, Item treasure,
+        WandMaterial result) {
+        t.check(treasure != null, "missing ingredient for " + result.id);
+        grid.setInventorySlotContents(4, new ItemStack(treasure));
+        grid.setInventorySlotContents(6, part.stack(SpellElement.MAGIC));
+        ItemStack crafted = CraftingManager.getInstance()
+            .findMatchingRecipe(grid, t.world());
+        t.check(WandMaterial.of(crafted) == result, "upgrade " + part.id + " to " + result.id);
     }
 
     private static final class Site {

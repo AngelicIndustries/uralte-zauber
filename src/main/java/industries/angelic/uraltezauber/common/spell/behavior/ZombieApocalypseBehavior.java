@@ -27,11 +27,9 @@ public final class ZombieApocalypseBehavior implements SpellBehavior {
     @Override
     public boolean cast(SpellCastContext context) {
         var p = context.getProfile();
-        var data = p.getDefinition()
-            .getBaseProperties();
         var world = context.getWorld();
         int duration = p.scale(BuiltInSpellProperties.DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
-        int lifetime = data.require(BuiltInSpellProperties.MINION_LIFETIME);
+        int lifetime = p.base(BuiltInSpellProperties.MINION_LIFETIME);
         float potency = (float) p.getModifiers()
             .get(BuiltInSpellModifiers.POTENCY);
         if (duration <= 0 || lifetime <= 0 || !Float.isFinite(potency)) return false;
@@ -50,7 +48,7 @@ public final class ZombieApocalypseBehavior implements SpellBehavior {
         }
         if (y < 2 || y >= world.getHeight()) return false;
         EntityZombiePortal portal = new EntityZombiePortal(world);
-        portal.configure(data.require(BuiltInSpellProperties.MINION_SPAWN_INTERVAL), lifetime);
+        portal.configure(p.base(BuiltInSpellProperties.MINION_SPAWN_INTERVAL), lifetime);
         portal.initialize(context.getOwner(), x, y, z, duration, 4, potency, 0);
         portal.applyCharms(MinionCharms.transforms(context.getCaster()), MinionCharms.caps(context.getCaster()));
         portal.rotationYaw = portal.prevRotationYaw = context.hasCaster() ? context.requireCaster().rotationYaw : 0;

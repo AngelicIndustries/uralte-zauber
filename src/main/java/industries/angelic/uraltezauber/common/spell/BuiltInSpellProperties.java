@@ -119,6 +119,7 @@ public final class BuiltInSpellProperties {
     public static final SpellPropertyKey<Integer> JUMP_BOOST_DURATION = nonNegativeInteger("jump_boost_duration");
     public static final SpellPropertyKey<Integer> JUMP_BOOST_STRENGTH = nonNegativeInteger("jump_boost_strength");
     public static final SpellPropertyKey<Integer> MINION_LIFETIME = nonNegativeInteger("minion_lifetime");
+    public static final SpellPropertyKey<Double> SUMMON_POWER = nonNegativeDouble("summon_power");
     public static final SpellPropertyKey<Integer> MINION_COUNT = positiveInteger("minion_count");
     public static final SpellPropertyKey<Double> SUMMON_RADIUS = nonNegativeDouble("summon_radius");
     public static final SpellPropertyKey<Double> HEALTH = nonNegativeDouble("health");
@@ -238,6 +239,7 @@ public final class BuiltInSpellProperties {
         registry.register(JUMP_BOOST_STRENGTH);
         registry.register(MINION_LIFETIME);
         registry.register(MINION_COUNT);
+        registry.register(SUMMON_POWER);
         registry.register(SUMMON_RADIUS);
         registry.register(HEALTH);
         registry.register(HEAL_FACTOR);

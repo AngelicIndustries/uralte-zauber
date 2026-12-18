@@ -10,5 +10,19 @@
   "cooldown": 400,
   "base_properties": {"effect_radius": 8, "wait_time": 200},
   "behavior": "uraltezauber:resurrection",
-  "action": "summon"
+  "action": "summon",
+  "channel": {
+    "weakest_mana": 240,
+    "grows": {
+      "effect_radius": {
+        "cap": 24
+      }
+    },
+    "area": "effect_radius",
+    "backfire": {
+      "kind": "status",
+      "potion": "weakness",
+      "seconds": 10
+    }
+  }
 }

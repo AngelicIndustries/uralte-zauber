@@ -26,5 +26,26 @@
     "burn_duration": 15
   },
   "behavior": "uraltezauber:flamecatcher",
-  "action": "point_up"
+  "action": "point_up",
+  "channel": {
+    "weakest_mana": 160,
+    "grows": {
+      "shot_count": {
+        "cap": 16,
+        "per_doubling": 2
+      },
+      "damage": {},
+      "range": {
+        "cap": 80
+      },
+      "burn_duration": {
+        "cap": 30
+      }
+    },
+    "sustained": {},
+    "backfire": {
+      "kind": "burn",
+      "from": "burn_duration"
+    }
+  }
 }

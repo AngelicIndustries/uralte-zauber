@@ -25,5 +25,26 @@
     "burn_duration": 10
   },
   "behavior": "uraltezauber:celestial_smite",
-  "action": "point"
+  "action": "point",
+  "channel": {
+    "weakest_mana": 160,
+    "grows": {
+      "range": {
+        "cap": 80
+      },
+      "effect_radius": {
+        "per_doubling": 4.3,
+        "cap": 10
+      },
+      "damage": {},
+      "burn_duration": {
+        "cap": 30
+      }
+    },
+    "impact_area": "effect_radius",
+    "backfire": {
+      "kind": "burn",
+      "from": "burn_duration"
+    }
+  }
 }

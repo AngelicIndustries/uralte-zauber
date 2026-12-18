@@ -25,5 +25,28 @@
     "damage": 8,
     "effect_duration": 140,
     "effect_strength": 2
+  },
+  "channel": {
+    "weakest_mana": 120,
+    "grows": {
+      "effect_radius": {
+        "cap": 16
+      },
+      "damage": {},
+      "effect_duration": {
+        "status": "wither",
+        "cap": 400
+      },
+      "effect_strength": {
+        "status": "wither",
+        "cap": 4
+      }
+    },
+    "area": "effect_radius",
+    "backfire": {
+      "kind": "status",
+      "potion": "wither",
+      "seconds": 5
+    }
   }
 }

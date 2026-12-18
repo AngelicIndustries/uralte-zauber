@@ -36,7 +36,8 @@ public final class ChannelBeamEffects {
             .removeIf(beam -> beam.worldObj == event.world);
     }
 
-    public static void spawn(boolean guardian, EntityLivingBase caster, Entity target, Vec3 start, Vec3 end) {
+    public static void spawn(boolean guardian, EntityLivingBase caster, Entity target, Vec3 start, Vec3 end,
+        float scale) {
         var world = Minecraft.getMinecraft().theWorld;
         if (world == null) return;
         // Do not resurrect a released local beam from packets already in flight.
@@ -50,6 +51,7 @@ public final class ChannelBeamEffects {
             if (key != Long.MIN_VALUE) ACTIVE.put(key, beam);
             Minecraft.getMinecraft().effectRenderer.addEffect(beam);
         }
+        beam.scale = scale;
         beam.refresh(target, start, end);
         if (guardian) {
             double along = world.rand.nextDouble();
@@ -85,6 +87,7 @@ public final class ChannelBeamEffects {
         private Entity target;
         private Vec3 start, end;
         private int stale;
+        private float scale;
         private boolean confirmedChannel;
 
         Beam(World world, boolean guardian, EntityLivingBase caster, long key, Vec3 start, Vec3 end) {
@@ -192,7 +195,7 @@ public final class ChannelBeamEffects {
                         (128 - 64 * charge) / 255,
                         fade);
                     for (int plane = 0; plane < 2; plane++) for (int corner = 0; corner < 4; corner++) {
-                        double side = corner == 0 || corner == 3 ? -.15 : .15, z = corner < 2 ? 0 : length;
+                        double side = (corner == 0 || corner == 3 ? -.15 : .15) * scale, z = corner < 2 ? 0 : length;
                         t.addVertexWithUV(
                             plane == 0 ? side : 0,
                             plane == 1 ? side : 0,
@@ -204,7 +207,7 @@ public final class ChannelBeamEffects {
                 } else {
                     GL11.glDisable(GL11.GL_TEXTURE_2D);
                     GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
-                    double width = .14 + Math.sin(time * .2) * .01;
+                    double width = (.14 + Math.sin(time * .2) * .01) * scale;
                     t.startDrawingQuads();
                     for (int plane = 0; plane < 2; plane++)
                         for (int strip = 0; strip < 32; strip++) for (int corner = 0; corner < 4; corner++) {

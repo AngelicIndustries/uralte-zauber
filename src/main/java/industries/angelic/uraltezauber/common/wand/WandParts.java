@@ -55,7 +55,9 @@ public record WandParts(SpellElement element, WandMaterial crystal, WandMaterial
     }
 
     public double conductivity() {
-        return (crystal.stats().conductivity + core.stats().conductivity + pommel.stats().conductivity)
+        double bonus = crystal == WandMaterial.PRISMATIC ? core.stats().prismaticBonus + pommel.stats().prismaticBonus
+            : 0;
+        return (crystal.stats().conductivity + core.stats().conductivity + pommel.stats().conductivity + bonus)
             * MagicKnobsConfig.wandConductivity;
     }
 

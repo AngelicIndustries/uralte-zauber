@@ -264,22 +264,28 @@ public final class SustainedCasts {
                     .getUniqueID());
     }
 
+    private static Cast holding(UUID player, Object subject) {
+        List<Cast> casts = CASTS.get(player);
+        if (casts == null) return null;
+        for (Cast cast : casts) for (Part part : cast.parts) if (part.subject() == subject) return cast;
+        return null;
+    }
+
     /** Whether one of this player's sustained casts holds a part standing for {@code subject}. */
     public static boolean holds(UUID player, Object subject) {
-        List<Cast> casts = CASTS.get(player);
-        if (casts == null) return false;
-        for (Cast cast : casts) for (Part part : cast.parts) if (part.subject() == subject) return true;
-        return false;
+        return holding(player, subject) != null;
+    }
+
+    /** Joins a later spawn to its parent's cast, so both share the same upkeep and dismissal. */
+    public static void join(UUID player, Object parent, Part child) {
+        Cast cast = holding(player, parent);
+        if (cast != null) cast.parts.add(child);
     }
 
     /** Covers {@code ticks} of the upkeep of the cast holding {@code subject}, so that its caster doesn't pay them. */
     public static void credit(UUID player, Object subject, int ticks) {
-        List<Cast> casts = CASTS.get(player);
-        if (casts == null || ticks <= 0) return;
-        for (Cast cast : casts) for (Part part : cast.parts) if (part.subject() == subject) {
-            cast.credit = (int) Math.min(Integer.MAX_VALUE, (long) cast.credit + ticks);
-            return;
-        }
+        Cast cast = holding(player, subject);
+        if (cast != null && ticks > 0) cast.credit = (int) Math.min(Integer.MAX_VALUE, (long) cast.credit + ticks);
     }
 
     /** Lets the player's cast of this spell go; returns whether there was one. */

@@ -18,6 +18,8 @@ import industries.angelic.uraltezauber.api.wand.WandData;
 import industries.angelic.uraltezauber.api.wand.WandItem;
 import industries.angelic.uraltezauber.client.audio.ContinuousSpellSounds;
 import industries.angelic.uraltezauber.common.compat.hand.PlayerHandCompat;
+import industries.angelic.uraltezauber.common.magic.ChanneledSpells;
+import industries.angelic.uraltezauber.common.magic.WandShapes;
 import industries.angelic.uraltezauber.common.spell.GlideMovement;
 import industries.angelic.uraltezauber.common.spell.GlideStats;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
@@ -98,7 +100,10 @@ public final class GlideEffects {
         if (castingStack != null && castingStack.getItem() instanceof WandItem wand) {
             int slotCount = wand.getSpellSlotCount(castingStack);
             if (slotCount > 0 && spellId.equals(WandData.getSelectedSpell(castingStack, slotCount))) {
-                modifiers = WandProgression.calculateCastModifiers(player, castingStack, wand, definition);
+                var channel = ChanneledSpells.get(spellId);
+                modifiers = channel == null
+                    ? WandProgression.calculateCastModifiers(player, castingStack, wand, definition)
+                    : channel.modifiers(WandShapes.of(castingStack, spellId));
                 // The server adds an Emerald Beetle Wing's speed when the cast starts; predict the same movement
                 modifiers = modifiers.combine(
                     industries.angelic.uraltezauber.common.item.ArtefactEventHandler.charmModifiers(

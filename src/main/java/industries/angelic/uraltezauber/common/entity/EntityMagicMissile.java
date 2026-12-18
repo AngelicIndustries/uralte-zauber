@@ -199,7 +199,7 @@ public final class EntityMagicMissile extends EntityThrowable
         distanceTraveled = requireNonNegativeFinite(buffer.readDouble(), DISTANCE_KEY);
     }
 
-    float getSpellDamage() {
+    public float getSpellDamage() {
         return damage;
     }
 

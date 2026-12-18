@@ -2082,9 +2082,8 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        // Reviewed defaults including the placed slow/speed time bubbles, Light moved to the magic element, and
-        // Greater Ward merged into Ward.
-        Assert.assertEquals("67d8e54b7107031df3f0d4b78c4b7ec71ecc6e4cd151ecdfe6e9e6f47aa8391a", first.getHash());
+        // Reviewed defaults including summon power, time rates, Boulder and Celestial Smite.
+        Assert.assertEquals("e7edb6331d2823b3d6e8290037d5cc5fff78a9238ecdc8f4aa008dea1169317f", first.getHash());
     }
 
     @Test

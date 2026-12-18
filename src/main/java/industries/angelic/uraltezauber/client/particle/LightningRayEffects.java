@@ -26,11 +26,12 @@ public final class LightningRayEffects {
             distance,
             targetEntityId,
             trackedCaster,
-            industries.angelic.uraltezauber.common.spell.SpellIds.LIGHTNING_RAY);
+            industries.angelic.uraltezauber.common.spell.SpellIds.LIGHTNING_RAY,
+            1);
     }
 
     public static void spawnArc(Vec3 origin, Vec3 direction, double distance, int targetEntityId,
-        EntityLivingBase trackedCaster, ResourceLocation spellId) {
+        EntityLivingBase trackedCaster, ResourceLocation spellId, float scale) {
         World world = Minecraft.getMinecraft().theWorld;
         if (world == null) {
             return;
@@ -38,8 +39,9 @@ public final class LightningRayEffects {
         Entity target = targetEntityId < 0 ? null : world.getEntityByID(targetEntityId);
         Vec3 end = origin
             .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
-        world
-            .spawnEntityInWorld(new EntityLightningArcFX(world, origin, end, target, trackedCaster, distance, spellId));
+        var arc = new EntityLightningArcFX(world, origin, end, target, trackedCaster, distance, spellId);
+        arc.widthScale = scale;
+        world.spawnEntityInWorld(arc);
     }
 
     public static void spawnImpact(EntityLivingBase target) {

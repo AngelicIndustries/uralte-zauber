@@ -2,6 +2,7 @@ package industries.angelic.uraltezauber.common.recipe;
 
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.oredict.OreDictionary;
 import net.minecraftforge.oredict.ShapedOreRecipe;
@@ -11,11 +12,26 @@ import industries.angelic.uraltezauber.api.spell.SpellElement;
 import industries.angelic.uraltezauber.common.block.ModBlocks;
 import industries.angelic.uraltezauber.common.item.ItemMagicCrystal;
 import industries.angelic.uraltezauber.common.item.ModItems;
+import industries.angelic.uraltezauber.common.wand.WandMaterial;
 import industries.angelic.uraltezauber.common.wand.WandParts;
 
 public final class ModRecipes {
 
     private static boolean registered;
+
+    /** Upgrade a looted part. The wand itself still has to be fused on the workbench. */
+    public static void registerRareParts() {
+        upgrade(WandMaterial.STAR, WandMaterial.GOLD, Items.nether_star);
+        upgrade(WandMaterial.STARFIRE, WandMaterial.DIAMOND, Items.nether_star);
+        upgrade(WandMaterial.VALKYRIE, WandMaterial.IRON, GameRegistry.findItem("aether_legacy", "valkyrie_ingot"));
+        upgrade(WandMaterial.FIERY, WandMaterial.DIAMOND, GameRegistry.findItem("TwilightForest", "item.fieryIngot"));
+        upgrade(WandMaterial.FINALITY, WandMaterial.DIAMOND, GameRegistry.findItem("dimdoors", "Fabric of Finality"));
+    }
+
+    private static void upgrade(WandMaterial result, WandMaterial base, Item treasure) {
+        if (treasure != null)
+            GameRegistry.addShapelessRecipe(result.stack(SpellElement.MAGIC), base.stack(SpellElement.MAGIC), treasure);
+    }
 
     public static void register() {
         if (registered) {

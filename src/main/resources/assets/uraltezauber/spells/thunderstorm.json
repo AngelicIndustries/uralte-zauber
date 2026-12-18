@@ -29,5 +29,23 @@
     "tertiary_range": 10,
     "tertiary_max_targets": 3,
     "tertiary_damage": 8
+  },
+  "channel": {
+    "weakest_mana": 160,
+    "grows": {
+      "effect_radius": {
+        "cap": 24
+      },
+      "lightning_bolts": {
+        "cap": 20,
+        "per_doubling": 2
+      },
+      "secondary_damage": {},
+      "tertiary_damage": {}
+    },
+    "area": "effect_radius",
+    "backfire": {
+      "kind": "hurt"
+    }
   }
 }

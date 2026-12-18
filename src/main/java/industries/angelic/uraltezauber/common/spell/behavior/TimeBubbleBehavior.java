@@ -39,22 +39,29 @@ public class TimeBubbleBehavior implements SpellBehavior {
         var properties = profile.getDefinition()
             .getBaseProperties();
         double radius = profile.scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS);
+        int ticks = properties.contains(BuiltInSpellProperties.DURATION) ? profile.base(BuiltInSpellProperties.DURATION)
+            : properties.getOrDefault(BuiltInSpellProperties.SLOW_TIME_DURATION, 300);
         int duration = (int) Math.min(
             72000,
-            properties.getOrDefault(
-                BuiltInSpellProperties.DURATION,
-                properties.getOrDefault(BuiltInSpellProperties.SLOW_TIME_DURATION, 300))
-                * profile.getModifiers()
-                    .get(BuiltInSpellModifiers.DURATION));
+            ticks * profile.getModifiers()
+                .get(BuiltInSpellModifiers.DURATION));
         double potency = profile.getModifiers()
             .get(BuiltInSpellModifiers.POTENCY);
         if (!Double.isFinite(radius) || radius <= 0 || radius > 16 || duration <= 0) return false;
         var caster = context.requireCaster();
-        float rate = fast
-            ? 1 + TimeAcceleration.extraTicks(potency, properties.getOrDefault(BuiltInSpellProperties.EXTRA_TICKS, 1D))
-            : 1F / TimeDilation.intervalFor(
-                (int) Math.max(0, properties.getOrDefault(BuiltInSpellProperties.SLOW_TIME_STRENGTH, 0) + potency - 1));
-        if (fast && rate <= 1) return false;
+        float rate;
+        if (fast) {
+            double extra = properties.contains(BuiltInSpellProperties.EXTRA_TICKS)
+                ? profile.base(BuiltInSpellProperties.EXTRA_TICKS)
+                : 1;
+            rate = 1 + TimeAcceleration.extraTicks(potency, extra);
+            if (rate <= 1) return false;
+        } else {
+            int strength = properties.contains(BuiltInSpellProperties.SLOW_TIME_STRENGTH)
+                ? profile.base(BuiltInSpellProperties.SLOW_TIME_STRENGTH)
+                : 0;
+            rate = 1F / TimeDilation.intervalFor((int) Math.max(0, strength + potency - 1));
+        }
         // A Peculiar Pocketwatch stops time instead of slowing it
         if (!fast && caster instanceof EntityPlayer player && ArtefactAccess.isActive(player, ModItems.CHARM_STOP_TIME))
             rate = 0;

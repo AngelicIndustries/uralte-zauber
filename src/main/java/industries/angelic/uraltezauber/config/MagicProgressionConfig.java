@@ -15,15 +15,15 @@ import industries.angelic.uraltezauber.UralteZauber;
 public final class MagicProgressionConfig {
 
     @Config.Comment({ "Days of full practice that take a stat halfway from a new player's value to a master's, counted",
-        "in multiples: with outflux from 10 to 300, to 55. A master's value is never quite reached." })
+        "in multiples: with outflux from 10 to 900, to 95. A master's value is never quite reached." })
     @Config.DefaultDouble(30)
     @Config.RangeDouble(min = 0.01, max = 100000)
     public static double halfwayDays = 30;
 
     @Config.Comment("The outflux practice leads towards, in mana a tick; a new player's is the magic category's.")
-    @Config.DefaultDouble(300)
+    @Config.DefaultDouble(900)
     @Config.RangeDouble(min = 0.01, max = 100000)
-    public static double masterOutflux = 300;
+    public static double masterOutflux = 900;
 
     @Config.Comment({ "The influx practice leads towards, in mana a tick. Influx grows with outflux, from the same",
         "practice." })

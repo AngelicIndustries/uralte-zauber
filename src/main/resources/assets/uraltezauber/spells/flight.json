@@ -23,5 +23,22 @@
   "base_properties": {
     "speed": 0.5,
     "acceleration": 0.05
+  },
+  "channel": {
+    "weakest_mana": 16,
+    "grows": {
+      "speed": {
+        "cap": 2
+      },
+      "acceleration": {
+        "cap": 0.2,
+        "shown": false
+      }
+    },
+    "backfire": {
+      "kind": "push",
+      "forward": -1,
+      "up": 0.7
+    }
   }
 }

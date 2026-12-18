@@ -131,7 +131,8 @@ public class MagicDrawTest {
     @Test
     public void aFireballGrowsWithItsDamage() {
         assertEquals(1, FireballChannel.sizeFor(5), EPSILON);
-        assertEquals(2, FireballChannel.sizeFor(15), EPSILON);
+        assertEquals(3, FireballChannel.sizeFor(15), EPSILON);
+        assertEquals(5, FireballChannel.sizeFor(80), EPSILON);
     }
 
     @Test

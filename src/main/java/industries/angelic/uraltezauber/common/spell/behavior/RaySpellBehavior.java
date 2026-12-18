@@ -17,6 +17,8 @@ import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
  */
 public abstract class RaySpellBehavior implements SpellBehavior {
 
+    protected static final String NOTHING_IN_REACH = "message.uraltezauber.cast.nothing_in_reach";
+
     @Override
     public final boolean supportsOrigin(SpellCastOrigin origin) {
         return true;
@@ -68,6 +70,11 @@ public abstract class RaySpellBehavior implements SpellBehavior {
             afterSuccessfulCast(context, trace);
         }
         return succeeded;
+    }
+
+    /** Why a cast striking this block would come to nothing, as a message key; null when it would act on it. */
+    protected String refuseBlock(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
+        return NOTHING_IN_REACH;
     }
 
     protected abstract boolean onEntityHit(SpellCastContext context, SpellRayTrace trace, Entity target);

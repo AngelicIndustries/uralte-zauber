@@ -158,6 +158,8 @@ public final class EntityBlazeMinion extends EntityBlaze implements ISummonedCre
                         deltaX + rand.nextGaussian() * inaccuracy,
                         deltaY,
                         deltaZ + rand.nextGaussian() * inaccuracy);
+                    fireball.setSpellDamage(
+                        (float) (5 * getEntityAttribute(SharedMonsterAttributes.attackDamage).getBaseValue() / 6));
                     fireball.posY = posY + height / 2 + 0.5;
                     worldObj.spawnEntityInWorld(fireball);
                 }

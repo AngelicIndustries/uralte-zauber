@@ -23,5 +23,23 @@
   "base_properties": {
     "diamondflesh_duration": 600,
     "diamondflesh_strength": 0
+  },
+  "channel": {
+    "weakest_mana": 160,
+    "grows": {
+      "diamondflesh_strength": {
+        "status": "diamondflesh"
+      }
+    },
+    "sustained": {
+      "lasts": [
+        "diamondflesh_duration"
+      ]
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "moveSlowdown",
+      "seconds": 10
+    }
   }
 }

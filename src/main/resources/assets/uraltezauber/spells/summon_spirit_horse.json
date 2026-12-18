@@ -21,7 +21,8 @@
   "chargeup": 10,
   "cooldown": 150,
   "base_properties": {
-    "summon_radius": 2
+    "summon_radius": 2,
+    "summon_power": 1
   },
   "channel": {
     "weakest_mana": 80.0,
@@ -29,6 +30,12 @@
       "kind": "status",
       "potion": "weakness",
       "seconds": 10
+    },
+    "grows": {
+      "summon_power": {
+        "per_doubling": 0.22,
+        "cap": 1.7
+      }
     }
   }
 }

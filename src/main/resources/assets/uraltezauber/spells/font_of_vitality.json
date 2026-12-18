@@ -25,5 +25,29 @@
     "absorption_strength": 1,
     "regeneration_duration": 300,
     "regeneration_strength": 1
+  },
+  "channel": {
+    "weakest_mana": 120,
+    "grows": {
+      "absorption_strength": {
+        "status": "absorption",
+        "cap": 4
+      },
+      "regeneration_strength": {
+        "status": "regeneration",
+        "cap": 3
+      }
+    },
+    "sustained": {
+      "lasts": [
+        "absorption_duration",
+        "regeneration_duration"
+      ]
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "weakness",
+      "seconds": 5
+    }
   }
 }

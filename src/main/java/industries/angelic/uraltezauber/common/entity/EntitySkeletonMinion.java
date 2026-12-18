@@ -175,6 +175,10 @@ public final class EntitySkeletonMinion extends EntitySkeleton
         int punch = EnchantmentHelper.getEnchantmentLevel(Enchantment.punch.effectId, bow);
         arrow.setDamage(
             distanceFactor * 2 + rand.nextGaussian() * 0.25 + worldObj.difficultySetting.getDifficultyId() * 0.11F);
+        // The bow bypasses the melee attack attribute where the summon stores its potency.
+        arrow.setDamage(
+            arrow.getDamage() * getEntityAttribute(SharedMonsterAttributes.attackDamage).getBaseValue()
+                / SharedMonsterAttributes.attackDamage.getDefaultValue());
         if (power > 0) {
             arrow.setDamage(arrow.getDamage() + power * 0.5 + 0.5);
         }

@@ -24,5 +24,23 @@
     "effect_radius": 5,
     "damage": 8,
     "max_repulsion_velocity": 3
+  },
+  "channel": {
+    "weakest_mana": 104,
+    "grows": {
+      "effect_radius": {
+        "cap": 16
+      },
+      "damage": {},
+      "max_repulsion_velocity": {
+        "cap": 5
+      }
+    },
+    "area": "effect_radius",
+    "backfire": {
+      "kind": "push",
+      "forward": -1,
+      "up": 0.7
+    }
   }
 }

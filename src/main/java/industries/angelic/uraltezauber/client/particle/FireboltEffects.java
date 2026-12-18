@@ -6,6 +6,7 @@ import net.minecraft.world.World;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import industries.angelic.uraltezauber.client.render.ProjectileScale;
 import industries.angelic.uraltezauber.common.entity.EntityFirebolt;
 
 /** Official animated magic-fire trail and lava-pop impact burst. */
@@ -21,11 +22,20 @@ public final class FireboltEffects {
             return;
         }
         Minecraft minecraft = Minecraft.getMinecraft();
-        addFlame(minecraft, world, firebolt.posX, firebolt.posY + firebolt.height / 2, firebolt.posZ, firstAnimation);
+        float scale = ProjectileScale.of(firebolt);
+        addFlame(
+            minecraft,
+            world,
+            scale,
+            firebolt.posX,
+            firebolt.posY + firebolt.height / 2,
+            firebolt.posZ,
+            firstAnimation);
         if (firebolt.ticksExisted > 1) {
             addFlame(
                 minecraft,
                 world,
+                scale,
                 firebolt.posX - firebolt.motionX / 2 + world.rand.nextDouble() * 0.2 - 0.1,
                 firebolt.posY + firebolt.height / 2 - firebolt.motionY / 2 + world.rand.nextDouble() * 0.2 - 0.1,
                 firebolt.posZ - firebolt.motionZ / 2 + world.rand.nextDouble() * 0.2 - 0.1,
@@ -38,7 +48,7 @@ public final class FireboltEffects {
         if (world == null) {
             return;
         }
-        for (int particle = 0; particle < 8; particle++) {
+        for (int particle = 0; particle < 8 * ProjectileScale.of(firebolt); particle++) {
             world.spawnParticle(
                 "lava",
                 firebolt.posX + world.rand.nextDouble() - 0.5,
@@ -50,10 +60,11 @@ public final class FireboltEffects {
         }
     }
 
-    private static void addFlame(Minecraft minecraft, World world, double x, double y, double z, IIcon[] animation) {
+    private static void addFlame(Minecraft minecraft, World world, float scale, double x, double y, double z,
+        IIcon[] animation) {
         if (animation != null) {
             minecraft.effectRenderer
-                .addEffect(new EntityMagicFlameFX(world, x, y, z, 0, 0, 0, animation, PARTICLE_LIFETIME, 1, false));
+                .addEffect(new EntityMagicFlameFX(world, x, y, z, 0, 0, 0, animation, PARTICLE_LIFETIME, scale, false));
         }
     }
 

@@ -20,9 +20,28 @@
   "base_properties": {
     "duration": 500,
     "minion_lifetime": 600,
-    "minion_spawn_interval": 20
+    "minion_spawn_interval": 20,
+    "summon_power": 1
   },
   "schema": 2,
   "behavior": "uraltezauber:zombie_apocalypse",
-  "action": "point_up"
+  "action": "point_up",
+  "channel": {
+    "weakest_mana": 240,
+    "grows": {
+      "duration": {
+        "cap": 1000
+      },
+      "minion_lifetime": {
+        "cap": 1200
+      },
+      "summon_power": {
+        "per_doubling": 0.35,
+        "cap": 2.25
+      }
+    },
+    "backfire": {
+      "kind": "hostile_zombie"
+    }
+  }
 }

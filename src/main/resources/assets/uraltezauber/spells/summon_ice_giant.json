@@ -23,6 +23,22 @@
   "base_properties": {
     "minion_lifetime": 600,
     "minion_count": 1,
-    "summon_radius": 2
+    "summon_radius": 2,
+    "summon_power": 1
+  },
+  "channel": {
+    "weakest_mana": 160,
+    "grows": {
+      "summon_power": {
+        "per_doubling": 0.95,
+        "cap": 3.5
+      }
+    },
+    "sustained": {},
+    "backfire": {
+      "kind": "status",
+      "potion": "frost",
+      "seconds": 5
+    }
   }
 }

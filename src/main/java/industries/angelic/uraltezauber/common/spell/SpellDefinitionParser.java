@@ -122,7 +122,7 @@ public final class SpellDefinitionParser {
 
     private static final Set<String> CHANNEL_KEYS = new HashSet<>(
         Arrays.asList("weakest_mana", "grows", "reach", "area", "impact_area", "sustained", "backfire", "misfires")),
-        GROWTH_KEYS = new HashSet<>(Arrays.asList("per_doubling", "cap", "status", "shown")),
+        GROWTH_KEYS = new HashSet<>(Arrays.asList("per_doubling", "cap", "status", "shown", "eased")),
         MISFIRE_KEYS = new HashSet<>(Arrays.asList("instability", "fizzle", "backfire", "surge", "share")),
         SUSTAINED_KEYS = new HashSet<>(Arrays.asList("upkeep_share", "flat_upkeep", "lasts"));
 
@@ -151,7 +151,8 @@ public final class SpellDefinitionParser {
                             optionalNumber(growth, "per_doubling"),
                             optionalNumber(growth, "cap"),
                             growth.has("status") ? requireString(growth, "status") : null,
-                            !growth.has("shown") || requireBoolean(growth, "shown")));
+                            !growth.has("shown") || requireBoolean(growth, "shown"),
+                            growth.has("eased") && requireBoolean(growth, "eased")));
                 }
             }
             if (object.has("reach")) {

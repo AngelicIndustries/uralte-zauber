@@ -133,15 +133,15 @@ public final class ChannelDefinition {
 
     /**
      * One property that grows: by {@code perDoubling} for each doubling of the mana, up to {@code cap}, each
-     * {@code null} for the default of its kind; the status it belongs to, for a status's duration or level; and
-     * whether it is shown.
+     * {@code null} for the default of its kind; the status it belongs to, for a status's duration or level; whether it
+     * is shown; and whether its growth eases off the more mana is poured in, as a radius's does.
      */
     public static final class Growth {
 
         private final ResourceLocation property;
         private final Double perDoubling, cap;
         private final String status;
-        private final boolean shown;
+        private final boolean shown, eased;
 
         public Growth(ResourceLocation property, Double perDoubling, Double cap, String status) {
             this(property, perDoubling, cap, status, true);
@@ -149,6 +149,12 @@ public final class ChannelDefinition {
 
         /** {@code shown} false for a property that grows out of sight, too small a thing for the dial or the book. */
         public Growth(ResourceLocation property, Double perDoubling, Double cap, String status, boolean shown) {
+            this(property, perDoubling, cap, status, shown, false);
+        }
+
+        public Growth(ResourceLocation property, Double perDoubling, Double cap, String status, boolean shown,
+            boolean eased) {
+            this.eased = eased;
             this.property = Objects.requireNonNull(property, "property");
             this.perDoubling = requireOptionalNonNegative(perDoubling, "per_doubling");
             this.cap = requireOptionalNonNegative(cap, "cap");
@@ -175,6 +181,11 @@ public final class ChannelDefinition {
         /** Whether the dial and the book show it. */
         public boolean isShown() {
             return shown;
+        }
+
+        /** Whether its growth eases off as more mana is poured in, along the same curve as a radius's. */
+        public boolean isEased() {
+            return eased;
         }
     }
 

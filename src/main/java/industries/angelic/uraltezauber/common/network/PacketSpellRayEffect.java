@@ -28,6 +28,7 @@ public final class PacketSpellRayEffect implements IMessage {
     private double distance;
     private int casterEntityId;
     private int targetEntityId;
+    private float scale = 1;
 
     @SuppressWarnings("unused")
     public PacketSpellRayEffect() {}
@@ -39,6 +40,7 @@ public final class PacketSpellRayEffect implements IMessage {
     PacketSpellRayEffect(ResourceLocation effectId, SpellRayTrace trace, EntityLivingBase caster) {
         protocolVersion = NetworkProtocol.VERSION;
         this.effectId = effectId.toString();
+        scale = industries.angelic.uraltezauber.common.casting.SpellCasting.rayScale(caster, effectId);
         Vec3 origin = trace.getOrigin();
         Vec3 direction = trace.getDirection();
         originX = origin.xCoord;
@@ -67,6 +69,7 @@ public final class PacketSpellRayEffect implements IMessage {
         distance = buffer.readDouble();
         casterEntityId = buffer.readInt();
         targetEntityId = buffer.readInt();
+        scale = buffer.isReadable() ? buffer.readFloat() : 1;
     }
 
     @Override
@@ -82,11 +85,15 @@ public final class PacketSpellRayEffect implements IMessage {
         buffer.writeDouble(distance);
         buffer.writeInt(casterEntityId);
         buffer.writeInt(targetEntityId);
+        buffer.writeFloat(scale);
     }
 
     ResourceLocation validatedEffectId() {
         if (protocolVersion != NetworkProtocol.VERSION || effectId == null
             || effectId.length() > 128
+            || !Float.isFinite(scale)
+            || scale < 1
+            || scale > 3
             || casterEntityId < -1
             || !finite(originX, originY, originZ, directionX, directionY, directionZ, distance)
             || distance < 0
@@ -114,6 +121,10 @@ public final class PacketSpellRayEffect implements IMessage {
 
     double distance() {
         return distance;
+    }
+
+    float scale() {
+        return scale;
     }
 
     int targetEntityId() {
@@ -145,7 +156,8 @@ public final class PacketSpellRayEffect implements IMessage {
                     message.direction(),
                     message.distance(),
                     message.casterEntityId(),
-                    message.targetEntityId());
+                    message.targetEntityId(),
+                    message.scale());
             }
             return null;
         }

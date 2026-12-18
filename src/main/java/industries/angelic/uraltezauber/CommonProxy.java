@@ -322,6 +322,7 @@ public class CommonProxy {
     }
 
     public void postInit(FMLPostInitializationEvent event) {
+        ModRecipes.registerRareParts();
         industries.angelic.uraltezauber.compat.roguelike.MageHall.register();
         if (EnhancedVisualsDamage.available()) EnhancedVisualsDamage.init();
     }
@@ -466,7 +467,7 @@ public class CommonProxy {
     public void spawnImbuementEffect(industries.angelic.uraltezauber.common.tile.TileEntityImbuementAltar altar) {}
 
     public void handleSpellRayEffect(ResourceLocation effectId, Vec3 origin, Vec3 direction, double distance,
-        int casterEntityId, int targetEntityId) {}
+        int casterEntityId, int targetEntityId, float scale) {}
 
     public void handleSpellEntityEffect(ResourceLocation effectId, int entityId, double x, double y, double z) {}
 

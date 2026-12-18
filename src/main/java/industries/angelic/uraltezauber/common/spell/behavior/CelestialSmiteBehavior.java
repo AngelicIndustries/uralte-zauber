@@ -35,6 +35,11 @@ public final class CelestialSmiteBehavior extends RaySpellBehavior {
     }
 
     @Override
+    protected String refuseBlock(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
+        return null;
+    }
+
+    @Override
     protected boolean onBlockHit(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
         double radius = context.getProfile()
             .scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS);
@@ -49,7 +54,7 @@ public final class CelestialSmiteBehavior extends RaySpellBehavior {
         }
         UralteZauberNetwork.sendSpellAreaEffect(SpellIds.CELESTIAL_SMITE, context.getWorld(), x, y, z, radius);
         if (hit.sideHit == 1) UralteZauberNetwork
-            .sendSpellAreaEffect(SpellEffectIds.CELESTIAL_SCORCH, context.getWorld(), x, y + .015, z, 1.5);
+            .sendSpellAreaEffect(SpellEffectIds.CELESTIAL_SCORCH, context.getWorld(), x, y + .015, z, radius / 2);
         return true;
     }
 

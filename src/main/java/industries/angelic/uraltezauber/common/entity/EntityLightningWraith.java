@@ -120,7 +120,9 @@ public final class EntityLightningWraith extends EntityWraithMinion {
             .require(SpellIds.ARC);
         float damage = definition.getBaseProperties()
             .require(BuiltInSpellProperties.DAMAGE)
-            .floatValue();
+            .floatValue()
+            * (float) (getEntityAttribute(net.minecraft.entity.SharedMonsterAttributes.attackDamage).getBaseValue()
+                / 6);
         SpellDamage.attackIndirect(SpellIds.ARC, this, this, target, damage, SpellDamageType.SHOCK);
         UralteZauberNetwork.sendSpellRayEffect(SpellIds.ARC, trace, this, worldObj.provider.dimensionId);
         worldObj.playSoundEffect(posX, posY, posZ, ARC_SOUND, 1, 1.7F + 0.4F * (rand.nextFloat() - 0.5F));

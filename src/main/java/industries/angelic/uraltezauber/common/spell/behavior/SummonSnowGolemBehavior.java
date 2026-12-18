@@ -70,6 +70,11 @@ public final class SummonSnowGolemBehavior implements SpellBehavior {
         // As many as there is room for, up to the count
         for (SpawnPosition position : positions.subList(0, Math.min(count, positions.size()))) {
             EntitySnowGolemMinion minion = new EntitySnowGolemMinion(world, context.getOwner(), lifetime);
+            var modifiers = context.getProfile()
+                .getModifiers();
+            minion.empower(
+                modifiers.get(BuiltInSpellModifiers.POTENCY),
+                modifiers.get(BuiltInSpellModifiers.MINION_HEALTH));
             minion.setLocationAndAngles(
                 position.x() + 0.5,
                 position.y(),

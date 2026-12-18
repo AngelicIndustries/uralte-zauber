@@ -218,6 +218,16 @@ public final class MagicConfig {
     @Config.RangeDouble(min = 0, max = 100)
     public static double growthShare = 0.7;
 
+    @Config.Comment("Share of its weakest value a radius gains over the first doubling of the mana, where the spell names no other amount. Radii have no cap; they grow by this share times the doublings raised to the eased growth exponent.")
+    @Config.DefaultDouble(0.5)
+    @Config.RangeDouble(min = 0, max = 100)
+    public static double radiusGrowthShare = 0.5;
+
+    @Config.Comment("How eased growth slows with the mana, for radii and the properties a spell marks as eased: the doublings are raised to this power. 1 grows them the same for every doubling, less than 1 more slowly the more is poured in.")
+    @Config.DefaultDouble(0.75)
+    @Config.RangeDouble(min = 0.1, max = 1)
+    public static double easedGrowthExponent = 0.75;
+
     @Config.Comment("Base chance a channelled spell misfires, before strain, composure and affinity, where the spell names no other.")
     @Config.DefaultDouble(0.02)
     @Config.RangeDouble(min = 0, max = 1)

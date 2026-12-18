@@ -45,7 +45,8 @@ public final class RenderLightningDisc extends Render implements SoftProjectileR
             bindTexture(TEXTURE);
             GL11.glTranslated(x, y + Y_OFFSET, z);
             GL11.glRotatef(rotationAngle(entity.ticksExisted, partialTicks), 0, 1, 0);
-            GL11.glScalef(SCALE, SCALE, SCALE);
+            float size = SCALE * ProjectileScale.of(entity);
+            GL11.glScalef(size, size, size);
 
             // Reuse the cached two-texel fringe taper, remapped from the orb's XY billboard to XZ.
             // The original sigil ring stays intact. A single surface with culling disabled (by the

@@ -36,7 +36,8 @@ public final class RenderMagicMissile extends RenderUnlitCutoutProjectile {
             0,
             1);
         GL11.glRotatef(45, 1, 0, 0);
-        GL11.glScalef(MODEL_SCALE, MODEL_SCALE, MODEL_SCALE);
+        float size = MODEL_SCALE * ProjectileScale.of(entity);
+        GL11.glScalef(size, size, size);
         GL11.glTranslatef(-4, 0, 0);
 
         Tessellator tessellator = Tessellator.instance;

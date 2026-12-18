@@ -51,7 +51,7 @@ public final class EntityIceShard extends EntityMagicArrow {
     }
 
     @Override
-    protected float getSpellDamage() {
+    public float getSpellDamage() {
         return damage;
     }
 

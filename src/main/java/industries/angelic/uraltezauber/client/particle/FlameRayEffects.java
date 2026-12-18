@@ -10,6 +10,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.uraltezauber.UralteZauber;
+import industries.angelic.uraltezauber.client.render.ProjectileScale;
 import industries.angelic.uraltezauber.common.entity.EntityMagicFireball;
 
 @SideOnly(Side.CLIENT)
@@ -37,15 +38,15 @@ public final class FlameRayEffects {
         }
     }
 
-    public static void spawn(Vec3 origin, Vec3 direction, double distance) {
-        spawn(origin, direction, distance, false);
+    public static void spawn(Vec3 origin, Vec3 direction, double distance, float scale) {
+        spawn(origin, direction, distance, scale, false);
     }
 
-    public static void spawnBreath(Vec3 origin, Vec3 direction, double distance) {
-        spawn(origin, direction, distance, true);
+    public static void spawnBreath(Vec3 origin, Vec3 direction, double distance, float scale) {
+        spawn(origin, direction, distance, scale, true);
     }
 
-    private static void spawn(Vec3 origin, Vec3 direction, double distance, boolean breath) {
+    private static void spawn(Vec3 origin, Vec3 direction, double distance, float scale, boolean breath) {
         if (FLAME_ICONS[0][0] == null) {
             return;
         }
@@ -58,13 +59,16 @@ public final class FlameRayEffects {
         double velocityX = direction.xCoord * PARTICLE_VELOCITY;
         double velocityY = direction.yCoord * PARTICLE_VELOCITY;
         double velocityZ = direction.zCoord * PARTICLE_VELOCITY;
-        double spacing = breath ? 0.25 : PARTICLE_SPACING;
-        double jitter = breath ? 0.3 : PARTICLE_JITTER;
+        // Keep the tip visible. The plume opens out over the first few blocks, with a hot core and ragged edges.
+        double spacing = Math.max(breath ? 0.25 : PARTICLE_SPACING, distance / 72);
         for (double position = spacing; position <= distance; position += spacing) {
-            double x = origin.xCoord + position * direction.xCoord + jitter * (world.rand.nextDouble() * 2 - 1);
-            double y = origin.yCoord + position * direction.yCoord + jitter * (world.rand.nextDouble() * 2 - 1);
-            double z = origin.zCoord + position * direction.zCoord + jitter * (world.rand.nextDouble() * 2 - 1);
+            float spread = (float) Math.min(1, position / (breath ? 5 : 2));
+            float width = 1 + (scale - 1) * spread;
             for (int particle = 0; particle < 2; particle++) {
+                double jitter = (breath ? 0.08 + 0.28 * spread : PARTICLE_JITTER) * width * (particle == 0 ? .32 : 1);
+                double x = origin.xCoord + position * direction.xCoord + jitter * (world.rand.nextDouble() * 2 - 1);
+                double y = origin.yCoord + position * direction.yCoord + jitter * (world.rand.nextDouble() * 2 - 1);
+                double z = origin.zCoord + position * direction.zCoord + jitter * (world.rand.nextDouble() * 2 - 1);
                 IIcon[] animation = FLAME_ICONS[world.rand.nextInt(VARIANT_COUNT)];
                 minecraft.effectRenderer.addEffect(
                     new EntityMagicFlameFX(
@@ -77,7 +81,7 @@ public final class FlameRayEffects {
                         velocityZ,
                         animation,
                         12 + world.rand.nextInt(4),
-                        breath ? 2 + world.rand.nextFloat() : 1,
+                        width * (breath ? 1 + spread + world.rand.nextFloat() : 1),
                         false));
             }
         }
@@ -88,11 +92,11 @@ public final class FlameRayEffects {
             return;
         }
         Minecraft minecraft = Minecraft.getMinecraft();
-        for (int particle = 0; particle < 5; particle++) {
-            spawnFireballParticle(minecraft, fireball, 0.5);
-            if (fireball.ticksExisted > 1) {
-                spawnFireballParticle(minecraft, fireball, 1);
-            }
+        float size = ProjectileScale.of(fireball);
+        int samples = Math.round(7 + 3 * size);
+        for (int particle = 0; particle < samples; particle++) {
+            float behind = (particle + fireball.worldObj.rand.nextFloat()) / samples;
+            spawnFireballParticle(minecraft, fireball, behind, size);
         }
     }
 
@@ -145,24 +149,26 @@ public final class FlameRayEffects {
         return FLAME_ICONS[Math.floorMod(variant, VARIANT_COUNT)][Math.floorMod(frame, FRAME_COUNT)];
     }
 
-    private static void spawnFireballParticle(Minecraft minecraft, EntityMagicFireball fireball, double motionOffset) {
+    private static void spawnFireballParticle(Minecraft minecraft, EntityMagicFireball fireball, double motionOffset,
+        float scale) {
         World world = fireball.worldObj;
-        double dx = (world.rand.nextDouble() - 0.5) * fireball.width;
-        double dy = (world.rand.nextDouble() - 0.5) * fireball.height + fireball.height / 2 - 0.1;
-        double dz = (world.rand.nextDouble() - 0.5) * fireball.width;
+        double width = fireball.width * scale * (1 - .45 * motionOffset);
+        double dx = (world.rand.nextDouble() - 0.5) * width;
+        double dy = (world.rand.nextDouble() - 0.5) * width;
+        double dz = (world.rand.nextDouble() - 0.5) * width;
         IIcon[] animation = FLAME_ICONS[world.rand.nextInt(VARIANT_COUNT)];
         minecraft.effectRenderer.addEffect(
             new EntityMagicFlameFX(
                 world,
                 fireball.posX + dx - fireball.motionX * motionOffset,
-                fireball.posY + dy,
+                fireball.posY + dy + .35 * fireball.width * scale - fireball.motionY * motionOffset,
                 fireball.posZ + dz - fireball.motionZ * motionOffset,
                 -0.06 * dx,
                 -0.06 * dy,
                 -0.06 * dz,
                 animation,
                 10,
-                fireball.width * 2,
+                (float) width * 2,
                 true));
     }
 

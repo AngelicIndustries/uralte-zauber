@@ -23,5 +23,20 @@
   "base_properties": {
     "range": 40,
     "explosion_power": 2
+  },
+  "channel": {
+    "weakest_mana": 160,
+    "grows": {
+      "range": {
+        "cap": 80
+      },
+      "explosion_power": {
+        "cap": 5
+      }
+    },
+    "backfire": {
+      "kind": "burn",
+      "seconds": 5
+    }
   }
 }

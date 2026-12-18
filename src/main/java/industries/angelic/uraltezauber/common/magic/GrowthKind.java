@@ -22,6 +22,8 @@ enum GrowthKind {
     TICKS,
     /** A strength with no unit of its own, such as a speed: read as a multiple of the weakest form. */
     MULTIPLE,
+    /** A radius, in blocks: no cap, its growth easing off as more mana is poured in. */
+    RADIUS,
     /** Anything else, in its own unit, such as blocks. */
     PLAIN;
 
@@ -30,15 +32,17 @@ enum GrowthKind {
     private static final Set<String> COUNTS = new HashSet<>(
         Arrays.asList("reversed_effects", "effects_cured", "harvest_level"));
     private static final Set<String> MULTIPLES = new HashSet<>(
-        Arrays.asList("knockback_strength", "seeking_strength", "saturation_modifier"));
+        Arrays.asList("knockback_strength", "seeking_strength", "saturation_modifier", "speed", "acceleration"));
 
     static GrowthKind of(String name) {
+        if (name.equals("extra_ticks") || name.equals("slow_time_strength")) return COUNT;
         if (name.endsWith("strength") && !NOT_LEVELS.contains(name)) return LEVEL;
         if (name.endsWith("damage") || name.equals("health")) return DAMAGE;
         if (COUNTS.contains(name) || name.endsWith("_count") || name.endsWith("_targets")) return COUNT;
         if (MULTIPLES.contains(name) || name.endsWith("_speed") || name.endsWith("_velocity")) return MULTIPLE;
         if (!name.equals("burn_duration")
             && (name.endsWith("duration") || name.endsWith("lifetime") || name.endsWith("_ticks"))) return TICKS;
+        if (name.endsWith("radius")) return RADIUS;
         return PLAIN;
     }
 
@@ -48,8 +52,14 @@ enum GrowthKind {
             case LEVEL -> MagicConfig.levelsPerDoubling;
             case DAMAGE -> MagicConfig.damagePerDoubling;
             case COUNT -> MagicConfig.countPerDoubling;
+            case RADIUS -> MagicConfig.radiusGrowthShare * base;
             default -> MagicConfig.growthShare * base;
         };
+    }
+
+    /** The power the doublings are raised to: 1 for steady growth, less for growth that eases off. */
+    double exponent() {
+        return this == RADIUS ? MagicConfig.easedGrowthExponent : 1;
     }
 
     /** The most it reaches by default, in its own unit; 0 for no cap. */
@@ -78,11 +88,12 @@ enum GrowthKind {
         if (name.startsWith("secondary_") || name.startsWith("tertiary_")) return "chain";
         if (name.equals("range") || name.endsWith("_range") || name.equals("length")) return "reach";
         if (name.endsWith("radius")) return "radius";
-        if (name.equals("knockback_strength")) return "knockback";
+        if (name.equals("knockback_strength") || name.equals("max_repulsion_velocity")) return "knockback";
         if (name.equals("wall_thickness")) return "wall";
         if (name.equals("air_depletion")) return "air";
         if (name.equals("burn_duration")) return "burn";
         if (name.equals("health")) return "healing";
+        if (name.equals("summon_power")) return "strength";
         if (name.equals("minion_count")) return "zombies";
         if (name.equals("max_targets")) return "targets";
         if (name.equals("barrier_width")) return "width";

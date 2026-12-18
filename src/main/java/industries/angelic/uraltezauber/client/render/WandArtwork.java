@@ -69,7 +69,7 @@ final class WandArtwork {
                     case 15 -> (v & 1) == 0 ? 4 : 3;
                     default -> 0;
                 };
-                pixel = 0xff000000 | shaft[tone];
+                pixel = 0xff000000 | shaft[WandPartArtwork.rodTone(parts.core(), u, v, tone)];
             }
             result.setRGB(x, y, pixel);
         }

@@ -23,5 +23,22 @@
     "effect_strength": 0
   },
   "behavior": "uraltezauber:curse_of_enfeeblement",
-  "action": "point"
+  "action": "point",
+  "channel": {
+    "weakest_mana": 96,
+    "grows": {
+      "range": {
+        "cap": 32
+      },
+      "effect_strength": {
+        "status": "curse_of_enfeeblement",
+        "cap": 2
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "weakness",
+      "seconds": 10
+    }
+  }
 }

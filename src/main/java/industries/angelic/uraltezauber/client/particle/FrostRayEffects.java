@@ -63,7 +63,7 @@ public final class FrostRayEffects {
                 randomSnowIcon(world)));
     }
 
-    public static void spawn(Vec3 origin, Vec3 direction, double distance) {
+    public static void spawn(Vec3 origin, Vec3 direction, double distance, float scale) {
         IIcon[] sparkleIcons = MagicMissileEffects.sparkleIcons();
         if (SNOW_ICONS[0] == null || sparkleIcons[0] == null) {
             return;
@@ -79,11 +79,11 @@ public final class FrostRayEffects {
         double velocityZ = direction.zCoord * PARTICLE_VELOCITY;
         for (double position = PARTICLE_SPACING; position <= distance; position += PARTICLE_SPACING) {
             double x = origin.xCoord + position * direction.xCoord
-                + PARTICLE_JITTER * (world.rand.nextDouble() * 2 - 1);
+                + PARTICLE_JITTER * scale * (world.rand.nextDouble() * 2 - 1);
             double y = origin.yCoord + position * direction.yCoord
-                + PARTICLE_JITTER * (world.rand.nextDouble() * 2 - 1);
+                + PARTICLE_JITTER * scale * (world.rand.nextDouble() * 2 - 1);
             double z = origin.zCoord + position * direction.zCoord
-                + PARTICLE_JITTER * (world.rand.nextDouble() * 2 - 1);
+                + PARTICLE_JITTER * scale * (world.rand.nextDouble() * 2 - 1);
             int sparkleLifetime = 8 + world.rand.nextInt(12);
             float brightness = world.rand.nextFloat();
             minecraft.effectRenderer.addEffect(
@@ -102,7 +102,8 @@ public final class FrostRayEffects {
                     1,
                     0.4F + 0.6F * brightness,
                     0.6F + 0.4F * brightness,
-                    1).collideWithBlocks());
+                    1).scale(scale)
+                        .collideWithBlocks());
             minecraft.effectRenderer.addEffect(
                 new EntityMagicSnowFX(
                     world,

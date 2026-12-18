@@ -58,13 +58,13 @@ public final class MasterSpellEffects {
                     net.minecraft.util.Vec3.createVectorHelper(x, Math.max(world.getActualHeight(), y + 16), z),
                     hit,
                     10,
-                    .8,
+                    .8 * radius / 3,
                     1,
                     .75F,
                     0));
-            mc.effectRenderer.addEffect(new EntityExpandingSphereFX(world, x, y, z, 4, 1, .94F, .6F));
+            mc.effectRenderer.addEffect(new EntityExpandingSphereFX(world, x, y, z, (float) radius, 1, .94F, .6F));
             industries.angelic.uraltezauber.client.render.FirebombShockwaves
-                .spawnFlash(world, x, y, z, 1, .94F, .6F, 4);
+                .spawnFlash(world, x, y, z, 1, .94F, .6F, (float) radius);
             return;
         }
         if (spell.equals("celestial_scorch")) {

@@ -21,6 +21,7 @@ import industries.angelic.uraltezauber.common.spell.SpellIds;
 public final class EntityLightningArcFX extends Entity {
 
     private static final int LIFETIME = 3;
+    public float widthScale = 1;
     private static final int FULL_BRIGHTNESS = 0xF000F0;
 
     private final Entity target;

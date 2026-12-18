@@ -15,9 +15,12 @@ import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.casting.ContinuousSpellBehavior;
 import industries.angelic.uraltezauber.api.spell.casting.SpellBehavior;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
+import industries.angelic.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import industries.angelic.uraltezauber.api.spell.modifier.SpellModifiers;
 import industries.angelic.uraltezauber.api.spell.property.SpellPropertyKey;
 import industries.angelic.uraltezauber.common.casting.SpellCasting;
+import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
+import industries.angelic.uraltezauber.common.spell.TimeDilation;
 import industries.angelic.uraltezauber.common.spell.behavior.CureEffectsBehavior;
 import industries.angelic.uraltezauber.config.MagicConfig;
 
@@ -42,9 +45,13 @@ final class DataChannel extends ChannelProfile {
         ITEMS.put("reversed_effects", Items.fermented_spider_eye);
         ITEMS.put("items_smelted", Items.iron_ingot);
         ITEMS.put("explosion_power", Items.gunpowder);
+        ITEMS.put("extra_ticks", Items.clock);
+        ITEMS.put("slow_time_strength", Items.clock);
         ITEMS.put("ice_shards", Items.snowball);
         ITEMS.put("ice_spike_count", Items.snowball);
         ITEMS.put("ember_count", Items.blaze_powder);
+        ITEMS.put("shot_count", Items.arrow);
+        ITEMS.put("lightning_bolts", Items.glowstone_dust);
         ITEMS.put("decay_patches_spawned", Items.rotten_flesh);
     }
 
@@ -121,6 +128,11 @@ final class DataChannel extends ChannelProfile {
                         () -> (growth.getCap() != null ? growth.getCap() : kind.cap(base)) * scale)
                     .icon(GrowthKind.icon(name));
                 if (kind.whole(key.getValueType() == Integer.class)) property.whole();
+                // Radii, and any property the spell marks so, grow along the eased curve
+                if (kind == GrowthKind.RADIUS || growth.isEased())
+                    property.eased(() -> MagicConfig.easedGrowthExponent);
+                if (name.equals("extra_ticks")) property.format(v -> "×" + (1 + (int) v));
+                if (name.equals("slow_time_strength")) property.format(v -> "1/" + TimeDilation.intervalFor((int) v));
                 if (kind == GrowthKind.LEVEL) property.format(DataChannel::roman);
                 if (name.equals("harvest_level")) property.format(DataChannel::toolLevel)
                     .item(DataChannel::pickaxe);
@@ -240,7 +252,15 @@ final class DataChannel extends ChannelProfile {
     @Override
     public SpellModifiers modifiers(int notch) {
         SpellModifiers.Builder builder = SpellModifiers.builder();
-        for (int i = 0; i < keys.length; i++) builder.set(keys[i], value(i, notch) / scales[i]);
+        for (int i = 0; i < keys.length; i++) {
+            double amount = value(i, notch) / scales[i];
+            builder.set(keys[i], amount);
+            // Keep the individual creature's own attacks, attributes and any equipped charms in play.
+            if (keys[i] == BuiltInSpellProperties.SUMMON_POWER) {
+                builder.multiply(BuiltInSpellModifiers.POTENCY, amount);
+                builder.multiply(BuiltInSpellModifiers.MINION_HEALTH, amount);
+            }
+        }
         // What a sustained spell gives lasts while it is paid for, topped up as it is
         if (channel.isSustained()) for (ResourceLocation id : channel.getLasts()) {
             SpellPropertyKey<?> key = definition.getBaseProperties()

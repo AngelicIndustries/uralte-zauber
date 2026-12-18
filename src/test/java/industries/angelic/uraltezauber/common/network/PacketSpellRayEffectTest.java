@@ -25,6 +25,30 @@ public class PacketSpellRayEffectTest {
     }
 
     @Test
+    public void rayScaleSurvivesTransitAndRejectsInvalidValues() {
+        var packet = new PacketSpellRayEffect(
+            SpellIds.FIRE_BREATH,
+            new SpellRayTrace(Vec3.createVectorHelper(1, 2, 3), Vec3.createVectorHelper(0, 0, 1), null, 10));
+        var bytes = io.netty.buffer.Unpooled.buffer();
+        try {
+            packet.toBytes(bytes);
+            int offset = bytes.writerIndex() - 4;
+            bytes.setFloat(offset, 2.5F);
+            var received = new PacketSpellRayEffect();
+            received.fromBytes(bytes.duplicate());
+            assertEquals(SpellIds.FIRE_BREATH, received.validatedEffectId());
+            assertEquals(2.5F, received.scale(), 0);
+            for (float bad : new float[] { 0, Float.NaN, Float.POSITIVE_INFINITY, 3.1F }) {
+                bytes.setFloat(offset, bad);
+                received.fromBytes(bytes.duplicate());
+                assertNull(received.validatedEffectId());
+            }
+        } finally {
+            bytes.release();
+        }
+    }
+
+    @Test
     public void rejectsExcessiveVisualDistance() {
         PacketSpellRayEffect packet = new PacketSpellRayEffect(
             SpellIds.FREEZE,

@@ -18,8 +18,8 @@ public final class FireballChannel extends ChannelProfile {
     public static final int DAMAGE = 0, REACH = 1;
     /** The spell data's own damage and range, which the potency and range modifiers scale. */
     private static final double SPELL_DAMAGE = 5, SPELL_RANGE = 20;
-    /** How the fireball's size follows its damage: today's at 5, twice that at 15, at most three times. */
-    private static final double SIZE_DAMAGE = 5, DAMAGE_PER_SIZE = 10, MIN_SIZE = 0.5, MAX_SIZE = 3;
+    /** How the fireball's size follows its damage: normal at 5, triple at 15, then taper off at the limit. */
+    private static final double SIZE_DAMAGE = 5, DAMAGE_PER_SIZE = 5, MIN_SIZE = 0.5, MAX_SIZE = 5;
 
     FireballChannel() {
         super(

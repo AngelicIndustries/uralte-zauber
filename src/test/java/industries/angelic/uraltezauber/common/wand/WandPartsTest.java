@@ -38,6 +38,32 @@ public class WandPartsTest {
     }
 
     @Test
+    public void prismaticUpgradesNeedAFullWandAndCanCarryTheSixthSmite() {
+        var rare = new WandParts(SpellElement.MAGIC, WandMaterial.PRISMATIC, WandMaterial.STARFIRE, WandMaterial.STAR);
+        assertTrue(rare.flux() > basic(WandMaterial.GRAND).conductivity());
+        assertTrue(rare.flux() <= basic(WandMaterial.PRISMATIC).conductivity());
+        assertTrue(rare.mana() < 3000);
+        assertEquals(615, rare.conductivity(), .001);
+        assertTrue(rare.conductivity() >= 160 * Math.pow(1.25, 6));
+    }
+
+    @Test
+    public void previousPackFilesKeepTheirTuningAndInheritNewParts() {
+        var old = new JsonParser().parse(WandMaterial.snapshot())
+            .getAsJsonObject();
+        for (var material : WandMaterial.values()) if (material.stats().prismaticBonus > 0) old.remove(material.id);
+        old.getAsJsonObject("diamond")
+            .addProperty("conductivity", 23);
+        try {
+            WandMaterial.remote(old.toString());
+            assertEquals(23, WandMaterial.DIAMOND.stats().conductivity, .001);
+            assertEquals(200, WandMaterial.FINALITY.stats().prismaticBonus, .001);
+        } finally {
+            WandMaterial.remote(null);
+        }
+    }
+
+    @Test
     public void remoteStatsAffectBothCostAndCastingAndResetOnDisconnect() {
         WandParts wand = basic(WandMaterial.CRYSTAL);
         int mana = wand.mana();

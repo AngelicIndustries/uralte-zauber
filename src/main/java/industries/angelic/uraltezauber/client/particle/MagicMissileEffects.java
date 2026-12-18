@@ -12,6 +12,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.uraltezauber.UralteZauber;
+import industries.angelic.uraltezauber.client.render.ProjectileScale;
 import industries.angelic.uraltezauber.client.render.SpellColours;
 import industries.angelic.uraltezauber.common.entity.EntityMagicMissile;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
@@ -84,14 +85,16 @@ public final class MagicMissileEffects {
                 palette.fadeBlue(),
                 palette.red(),
                 palette.green(),
-                palette.blue()));
+                palette.blue(),
+                .6F * ProjectileScale.of(missile)));
     }
 
     private static void spawnSparkle(EntityMagicMissile missile, double x, double y, double z) {
         Random random = missile.worldObj.rand;
-        double particleX = x + (random.nextDouble() * 2 - 1) * SPARKLE_SPREAD;
-        double particleY = y + (random.nextDouble() * 2 - 1) * SPARKLE_SPREAD;
-        double particleZ = z + (random.nextDouble() * 2 - 1) * SPARKLE_SPREAD;
+        float size = ProjectileScale.of(missile);
+        double particleX = x + (random.nextDouble() * 2 - 1) * SPARKLE_SPREAD * size;
+        double particleY = y + (random.nextDouble() * 2 - 1) * SPARKLE_SPREAD * size;
+        double particleZ = z + (random.nextDouble() * 2 - 1) * SPARKLE_SPREAD * size;
         // Each sparkle fades from the spell's glow to its colour
         ReadySpellParticles.Palette palette = SpellColours.palette(SpellIds.MAGIC_MISSILE);
         Minecraft.getMinecraft().effectRenderer.addEffect(
@@ -110,7 +113,7 @@ public final class MagicMissileEffects {
                 palette.fadeBlue(),
                 palette.red(),
                 palette.green(),
-                palette.blue()));
+                palette.blue()).scale(size));
     }
 
     public static IIcon[] sparkleIcons() {

@@ -49,7 +49,9 @@ public final class RenderTimedArea extends Render implements SoftProjectileRende
                 GL11.glFrontFace(GL11.GL_CCW);
                 double radius = area.getRadius() * Math.max(.001, BubbleFormation.radius(formation));
                 GL11.glScaled(radius, radius, radius);
-                TimeBubbleSurface.draw(fade, bubble.accelerated(), formation);
+                // Let the mist and orbiting stars show the rate without changing the formation animation.
+                float rate = bubble.accelerated() ? (1 + bubble.extraTicks()) / 2F : 6F / bubble.interval();
+                TimeBubbleSurface.draw(fade, bubble.accelerated(), formation, rate);
             } else if (entity instanceof EntityForcefield field) {
                 float formationAge = area.formationAge(partial);
                 float formation = BubbleFormation.progress(formationAge);

@@ -24,5 +24,24 @@
     "effect_radius": 8
   },
   "behavior": "uraltezauber:slow_time",
-  "action": "point"
+  "action": "point",
+  "channel": {
+    "weakest_mana": 160,
+    "grows": {
+      "slow_time_strength": {
+        "per_doubling": 3.2,
+        "cap": 6
+      },
+      "effect_radius": {
+        "per_doubling": 0.55,
+        "cap": 9
+      }
+    },
+    "area": "effect_radius",
+    "backfire": {
+      "kind": "status",
+      "potion": "moveSlowdown",
+      "seconds": 8
+    }
+  }
 }

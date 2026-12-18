@@ -61,7 +61,7 @@ public final class EntityZombiePortal extends EntityTimedArea {
     }
 
     EntityZombieMinion createMinion() {
-        EntityZombieMinion zombie = new EntityZombieMinion(worldObj, getOwnerIdentity(), minionLifetime, power, 1);
+        EntityZombieMinion zombie = new EntityZombieMinion(worldObj, getOwnerIdentity(), minionLifetime, power, power);
         zombie.setFromApocalypse();
         if (husks) zombie.setMinionVariant(EntityZombieMinion.Variant.HUSK);
         else if (caps) MinionCharms.cap(zombie);

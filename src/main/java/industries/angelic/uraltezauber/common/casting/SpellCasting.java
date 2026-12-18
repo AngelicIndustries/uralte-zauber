@@ -869,6 +869,18 @@ public final class SpellCasting {
         }
     }
 
+    /** A held ray follows the cast's original dial, even if the player changes slots before it arrives. */
+    public static float rayScale(EntityLivingBase caster, ResourceLocation spell) {
+        if (caster == null) return 1;
+        WandCastSession session = ACTIVE_WAND_CASTS.get(caster.getUniqueID());
+        if (session == null || session.channel == null
+            || !spell.equals(
+                session.profile.getDefinition()
+                    .getId()))
+            return 1;
+        return (float) Math.min(3, 1 + 0.7 * ChannelProfile.doublings(session.notch));
+    }
+
     static boolean hasOpenCastingContainer(EntityPlayer player) {
         return hasOpenCastingContainer(player.openContainer, player.inventoryContainer);
     }

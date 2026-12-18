@@ -23,5 +23,19 @@
   "base_properties": {
     "effect_radius": 8,
     "spread_speed": 0.4
+  },
+  "channel": {
+    "weakest_mana": 120,
+    "grows": {
+      "effect_radius": {
+        "cap": 20
+      }
+    },
+    "area": "effect_radius",
+    "backfire": {
+      "kind": "push",
+      "forward": -1,
+      "up": 0.7
+    }
   }
 }

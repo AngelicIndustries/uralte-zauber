@@ -39,6 +39,11 @@ final class EntityMagicFlashFX extends EntityFX implements SoftProjectileRenderP
 
     static EntityMagicFlashFX unlit(World world, double x, double y, double z, float red, float green, float blue,
         float fadeRed, float fadeGreen, float fadeBlue) {
+        return unlit(world, x, y, z, red, green, blue, fadeRed, fadeGreen, fadeBlue, .6F);
+    }
+
+    static EntityMagicFlashFX unlit(World world, double x, double y, double z, float red, float green, float blue,
+        float fadeRed, float fadeGreen, float fadeBlue, float scale) {
         return new EntityMagicFlashFX(
             world,
             x,
@@ -50,7 +55,7 @@ final class EntityMagicFlashFX extends EntityFX implements SoftProjectileRenderP
             fadeRed,
             fadeGreen,
             fadeBlue,
-            0.6F,
+            scale,
             false,
             true);
     }

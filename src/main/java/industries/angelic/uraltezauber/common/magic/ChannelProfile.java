@@ -101,7 +101,9 @@ public abstract class ChannelProfile {
         for (Property property : properties) {
             if (!property.grows()) continue;
             if (!property.capped()) return MAX_NOTCH;
-            doublings = Math.max(doublings, (property.cap() - property.base()) / property.perDoubling());
+            doublings = Math.max(
+                doublings,
+                Math.pow((property.cap() - property.base()) / property.perDoubling(), 1 / property.exponent()));
         }
         double perNotch = Math.log(notchFactor()) / Math.log(2);
         return clamp((int) Math.ceil(doublings / perNotch - 1.0E-9));
@@ -186,6 +188,7 @@ public abstract class ChannelProfile {
 
         private final String key;
         private final DoubleSupplier base, perDoubling, cap;
+        private DoubleSupplier exponent = () -> 1;
         private boolean whole;
         private DoubleFunction<String> format = ChannelProfile::number;
         private Supplier<Potion> status;
@@ -209,6 +212,18 @@ public abstract class ChannelProfile {
         /** A property that stays what it is, however much mana is poured in. */
         public static Property fixed(String key, DoubleSupplier value) {
             return new Property(key, value, () -> 0, () -> 0);
+        }
+
+        /** Grows by {@code perDoubling} times the doublings raised to {@code exponent}: less than 1 eases off. */
+        public Property eased(DoubleSupplier exponent) {
+            this.exponent = exponent;
+            return this;
+        }
+
+        /** The power its doublings are raised to. */
+        public double exponent() {
+            double value = exponent.getAsDouble();
+            return value > 0 && Double.isFinite(value) ? value : 1;
         }
 
         /** Counted in whole numbers, rounding down, as a number of minions or a level. */
@@ -305,7 +320,7 @@ public abstract class ChannelProfile {
 
         /** Its value after so many doublings of the weakest form's mana. */
         public double at(double doublings) {
-            double value = Math.min(cap(), base() + perDoubling() * Math.max(0, doublings));
+            double value = Math.min(cap(), base() + perDoubling() * Math.pow(Math.max(0, doublings), exponent()));
             return whole ? Math.floor(value + 1.0E-9) : value;
         }
 

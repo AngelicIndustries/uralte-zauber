@@ -15,8 +15,8 @@ final class TimeBubbleSurface {
     private static final SpellSurfaceProgram MATERIAL = new SpellSurfaceProgram("time_bubble", "time_bubble.vert");
     private static final FloatBuffer VIEW = BufferUtils.createFloatBuffer(16);
 
-    static void draw(float fade, boolean fast, float formation) {
-        float time = SoftProjectileRenderPass.INSTANCE.animationSeconds();
+    static void draw(float fade, boolean fast, float formation, float rate) {
+        float time = SoftProjectileRenderPass.INSTANCE.animationSeconds() * rate;
         float glow = BubbleFormation.glow(formation);
         boolean shader = MATERIAL.available();
         int previous = shader ? GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM) : 0;

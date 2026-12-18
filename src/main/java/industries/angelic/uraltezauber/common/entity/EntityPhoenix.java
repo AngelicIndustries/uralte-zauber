@@ -13,6 +13,7 @@ import industries.angelic.uraltezauber.api.spell.casting.ContinuousSpellCastCont
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastOrigin;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastSource;
 import industries.angelic.uraltezauber.api.spell.event.SpellCastEvent;
+import industries.angelic.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import industries.angelic.uraltezauber.api.spell.modifier.SpellModifiers;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
@@ -89,7 +90,11 @@ public final class EntityPhoenix extends EntityArcaneMinion {
                 SpellCastSource.NPC,
                 definition,
                 origin,
-                SpellModifiers.empty(),
+                SpellModifiers.builder()
+                    .multiply(
+                        BuiltInSpellModifiers.POTENCY,
+                        getEntityAttribute(SharedMonsterAttributes.attackDamage).getAttributeValue() / 6)
+                    .build(),
                 attackCycle);
             if (!MinecraftForge.EVENT_BUS.post(event)) {
                 FLAME_RAY.castTick(

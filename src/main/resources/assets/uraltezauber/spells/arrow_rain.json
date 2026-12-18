@@ -24,5 +24,24 @@
     "range": 20,
     "duration": 120,
     "effect_radius": 2
+  },
+  "channel": {
+    "weakest_mana": 120,
+    "grows": {
+      "range": {
+        "cap": 48
+      },
+      "duration": {
+        "cap": 360
+      },
+      "effect_radius": {
+        "cap": 6
+      }
+    },
+    "impact_area": "effect_radius",
+    "backfire": {
+      "kind": "hurt",
+      "amount": 4
+    }
   }
 }

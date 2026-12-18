@@ -21,8 +21,29 @@ final class WandPartArtwork {
     private static final int[] AMETHYST = { 0x382060, 0x61358f, 0x8651be, 0xb080e5, 0xdba5ff, 0xffedff };
     private static final int[] DIAMOND = { 0x074753, 0x0c788a, 0x20b8be, 0x5ce1dd, 0xa1fffa, 0xf4ffff };
 
+    private static final int[] STAR = { 0x39466c, 0x5465ac, 0x88b3d0, 0xd1edff, 0xfff6ab, 0xffffff };
+    private static final int[] VALKYRIE = { 0x453645, 0x827277, 0xb5a897, 0xe3dfcf, 0xfcf9ec, 0xffffff };
+    private static final int[] STARFIRE = { 0x563672, 0x975a9e, 0xce83ba, 0xffcb8f, 0xfff6bb, 0xffffff };
+    private static final int[] FIERY = { 0x4e111a, 0x8b2015, 0xd3440c, 0xff801b, 0xffcc63, 0xfff2b3 };
+    // Dimensional Doors' Fabric of Finality: silver-blue warp crossed by plum and rose threads.
+    private static final int[] FINALITY = { 0x504d5b, 0x6e6587, 0x81899f, 0x9faac3, 0xd3d7de, 0x4d2c56, 0xab6a92,
+        0x7a0049 };
+    private static final String[] WEAVE = { "0430", "1230", "5640", "1765", "0430", "1340", "0325", "5675" };
+
+    /** Four pixels across the diagonal rod, of which the wand exposes the last three. */
+    static int rodTone(WandMaterial part, int u, int v, int tone) {
+        int across = u + v - 13;
+        if (part != WandMaterial.FINALITY || across < 0 || across >= 4) return tone;
+        return WEAVE[v % WEAVE.length].charAt(across) - '0';
+    }
+
     static int[] palette(WandMaterial material) {
         return switch (material) {
+            case STAR -> STAR;
+            case VALKYRIE -> VALKYRIE;
+            case STARFIRE -> STARFIRE;
+            case FIERY -> FIERY;
+            case FINALITY -> FINALITY;
             case GOLD -> GOLD;
             case COPPER -> COPPER;
             case IRON -> IRON;
@@ -97,10 +118,10 @@ final class WandPartArtwork {
 
     static BufferedImage icon(WandMaterial part, SpellElement colour, Function<String, BufferedImage> read) {
         if (part.slot == 0) return WandArtwork.pommel(read.apply("wand_novice"), part);
-        if (part.slot == 1) return dye(read.apply("minecraft:blaze_rod"), palette(part), ROD_STOPS);
+        if (part.slot == 1) return dye(part, read.apply("minecraft:blaze_rod"), palette(part), ROD_STOPS);
         int[] hues = crystalPalette(colour);
         return switch (part) {
-            case SHARD -> dye(read.apply("crystal_shard"), hues, SHARD_STOPS);
+            case SHARD -> dye(part, read.apply("crystal_shard"), hues, SHARD_STOPS);
             case CRYSTAL -> draw(REGULAR, hues);
             case GRAND -> draw(GRAND, hues);
             default -> throw new IllegalArgumentException(part.id);
@@ -119,7 +140,7 @@ final class WandPartArtwork {
         return result;
     }
 
-    private static BufferedImage dye(BufferedImage source, int[] hues, int[] stops) {
+    private static BufferedImage dye(WandMaterial part, BufferedImage source, int[] hues, int[] stops) {
         int n = source.getWidth();
         BufferedImage result = new BufferedImage(n, n, BufferedImage.TYPE_INT_ARGB);
         for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
@@ -128,6 +149,7 @@ final class WandPartArtwork {
             int shade = ((pixel >> 16 & 255) * 3 + (pixel >> 8 & 255) * 6 + (pixel & 255)) / 10;
             int tone = 0;
             while (tone < stops.length && shade >= stops[tone]) tone++;
+            tone = rodTone(part, x * 16 / n, y * 16 / n, tone);
             result.setRGB(x, y, (pixel & 0xff000000) | hues[tone]);
         }
         return result;

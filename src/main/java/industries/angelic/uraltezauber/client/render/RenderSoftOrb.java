@@ -51,7 +51,8 @@ public final class RenderSoftOrb extends Render implements SoftProjectileRenderP
         try {
             bindTexture(appearance.texture);
             GL11.glTranslated(x, y, z);
-            GL11.glScalef(appearance.scale, appearance.scale, appearance.scale);
+            float size = appearance.scale * ProjectileScale.of(orb);
+            GL11.glScalef(size, size, size);
             GL11.glRotatef(180 - renderManager.playerViewY, 0, 1, 0);
             float pitch = Minecraft.getMinecraft().gameSettings.thirdPersonView == 2 ? renderManager.playerViewX
                 : -renderManager.playerViewX;

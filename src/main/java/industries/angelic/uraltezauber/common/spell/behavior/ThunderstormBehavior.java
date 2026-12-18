@@ -41,23 +41,17 @@ public final class ThunderstormBehavior implements SpellBehavior {
                 MathHelper.floor_double(caster.posY),
                 MathHelper.floor_double(caster.posZ)))
             return false;
-        var properties = context.getProfile()
-            .getDefinition()
-            .getBaseProperties();
-        double radius = properties.require(BuiltInSpellProperties.EFFECT_RADIUS), blast = context.getProfile()
-            .getModifiers()
+        var profile = context.getProfile();
+        double radius = profile.base(BuiltInSpellProperties.EFFECT_RADIUS), blast = profile.getModifiers()
             .get(BuiltInSpellModifiers.BLAST_RADIUS);
-        double secondaryRange = properties.require(BuiltInSpellProperties.SECONDARY_RANGE),
-            tertiaryRange = properties.require(BuiltInSpellProperties.TERTIARY_RANGE);
-        int count = properties.require(BuiltInSpellProperties.LIGHTNING_BOLTS),
-            secondaryCount = properties.require(BuiltInSpellProperties.SECONDARY_MAX_TARGETS),
-            tertiaryCount = properties.require(BuiltInSpellProperties.TERTIARY_MAX_TARGETS);
-        double damage = context.getProfile()
-            .scale(BuiltInSpellProperties.SECONDARY_DAMAGE, BuiltInSpellModifiers.POTENCY);
-        double tertiaryDamage = context.getProfile()
-            .scale(BuiltInSpellProperties.TERTIARY_DAMAGE, BuiltInSpellModifiers.POTENCY);
-        double potency = context.getProfile()
-            .getModifiers()
+        double secondaryRange = profile.base(BuiltInSpellProperties.SECONDARY_RANGE),
+            tertiaryRange = profile.base(BuiltInSpellProperties.TERTIARY_RANGE);
+        int count = profile.base(BuiltInSpellProperties.LIGHTNING_BOLTS),
+            secondaryCount = profile.base(BuiltInSpellProperties.SECONDARY_MAX_TARGETS),
+            tertiaryCount = profile.base(BuiltInSpellProperties.TERTIARY_MAX_TARGETS);
+        double damage = profile.scale(BuiltInSpellProperties.SECONDARY_DAMAGE, BuiltInSpellModifiers.POTENCY);
+        double tertiaryDamage = profile.scale(BuiltInSpellProperties.TERTIARY_DAMAGE, BuiltInSpellModifiers.POTENCY);
+        double potency = profile.getModifiers()
             .get(BuiltInSpellModifiers.POTENCY);
         if (radius <= 0 || radius > 32
             || radius * (0.5 + blast * 0.5) > 64

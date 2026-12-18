@@ -23,5 +23,21 @@
     "burn_duration": 15
   },
   "behavior": "uraltezauber:firestorm",
-  "action": "point_down"
+  "action": "point_down",
+  "channel": {
+    "weakest_mana": 128,
+    "grows": {
+      "effect_radius": {
+        "cap": 16
+      },
+      "burn_duration": {
+        "cap": 45
+      }
+    },
+    "area": "effect_radius",
+    "backfire": {
+      "kind": "burn",
+      "from": "burn_duration"
+    }
+  }
 }

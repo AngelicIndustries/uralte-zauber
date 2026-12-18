@@ -5,6 +5,7 @@ import java.util.UUID;
 import net.minecraft.command.IEntitySelector;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.EntityAIHurtByTarget;
 import net.minecraft.entity.ai.EntityAINearestAttackableTarget;
 import net.minecraft.entity.monster.EntitySnowman;
@@ -47,6 +48,19 @@ public final class EntitySnowGolemMinion extends EntitySnowman
 
     private final SummonedCreatureData summonedData = new SummonedCreatureData(this);
     private boolean removalEffectPlayed;
+
+    @Override
+    protected void applyEntityAttributes() {
+        super.applyEntityAttributes();
+        getAttributeMap().registerAttribute(SharedMonsterAttributes.attackDamage)
+            .setBaseValue(1);
+    }
+
+    public void empower(double potency, double health) {
+        getEntityAttribute(SharedMonsterAttributes.attackDamage).setBaseValue(potency);
+        getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(getMaxHealth() * health);
+        setHealth(getMaxHealth());
+    }
 
     public EntitySnowGolemMinion(World world) {
         super(world);
@@ -100,7 +114,11 @@ public final class EntitySnowGolemMinion extends EntitySnowman
         if (!isValidMinionTarget(target)) {
             return;
         }
-        EntitySpellSnowball snowball = new EntitySpellSnowball(worldObj, this, getOwnerIdentity(), 1);
+        EntitySpellSnowball snowball = new EntitySpellSnowball(
+            worldObj,
+            this,
+            getOwnerIdentity(),
+            (float) getEntityAttribute(SharedMonsterAttributes.attackDamage).getAttributeValue());
         double deltaX = target.posX - posX;
         double deltaY = target.posY + target.getEyeHeight() - 1.100000023841858 - snowball.posY;
         double deltaZ = target.posZ - posZ;

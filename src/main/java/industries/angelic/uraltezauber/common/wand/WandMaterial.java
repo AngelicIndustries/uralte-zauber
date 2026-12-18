@@ -37,7 +37,12 @@ public enum WandMaterial {
     SHARD(SpellTier.NOVICE),
     CRYSTAL(SpellTier.APPRENTICE),
     GRAND(SpellTier.ADVANCED),
-    PRISMATIC(SpellTier.MASTER);
+    PRISMATIC(SpellTier.MASTER),
+    STAR(0),
+    VALKYRIE(0),
+    STARFIRE(1),
+    FIERY(1),
+    FINALITY(1);
 
     public final int slot;
     public final SpellTier tier;
@@ -85,7 +90,7 @@ public enum WandMaterial {
     public static class Stats {
 
         public final int mana, flux;
-        public final double conductivity, stability;
+        public final double conductivity, stability, prismaticBonus;
 
         Stats(JsonObject data) {
             mana = data.get("mana")
@@ -96,6 +101,8 @@ public enum WandMaterial {
                 .intValueExact();
             conductivity = data.get("conductivity")
                 .getAsDouble();
+            prismaticBonus = data.has("prismaticBonus") ? data.get("prismaticBonus")
+                .getAsDouble() : 0;
             stability = data.get("stability")
                 .getAsDouble();
             if (mana < 1 || mana > 10000000
@@ -103,6 +110,8 @@ public enum WandMaterial {
                 || flux > mana
                 || !Double.isFinite(conductivity)
                 || conductivity <= 0
+                || !Double.isFinite(prismaticBonus)
+                || prismaticBonus < 0
                 || !Double.isFinite(stability)
                 || Math.abs(stability) > 100)
                 throw new IllegalArgumentException("Invalid wand material stats: " + data);
@@ -110,7 +119,8 @@ public enum WandMaterial {
     }
 
     private static final String FILE = "wand_parts.json";
-    private static EnumMap<WandMaterial, Stats> local = load(null);
+    private static final EnumMap<WandMaterial, Stats> DEFAULTS = load(null);
+    private static EnumMap<WandMaterial, Stats> local = DEFAULTS;
     private static volatile EnumMap<WandMaterial, Stats> stats = local;
 
     /** Mirror the host's balancing on the client for previews, without rewriting its pack configuration. */
@@ -125,7 +135,8 @@ public enum WandMaterial {
         stats = data == null ? local
             : parse(
                 new JsonParser().parse(data)
-                    .getAsJsonObject());
+                    .getAsJsonObject(),
+                DEFAULTS);
     }
 
     public Stats stats() {
@@ -134,7 +145,7 @@ public enum WandMaterial {
 
     public static void prepare(File config) {
         File override = new File(new File(config, "uraltezauber"), FILE);
-        local = override.isFile() ? load(override) : load(null);
+        local = override.isFile() ? load(override) : DEFAULTS;
         stats = local;
     }
 
@@ -145,16 +156,23 @@ public enum WandMaterial {
             InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
             return parse(
                 new JsonParser().parse(reader)
-                    .getAsJsonObject());
+                    .getAsJsonObject(),
+                file == null ? null : DEFAULTS);
         } catch (IOException | RuntimeException e) {
             throw new IllegalStateException("Cannot load " + (file == null ? FILE : file), e);
         }
     }
 
-    private static EnumMap<WandMaterial, Stats> parse(JsonObject json) {
+    private static EnumMap<WandMaterial, Stats> parse(JsonObject json, EnumMap<WandMaterial, Stats> defaults) {
         EnumMap<WandMaterial, Stats> result = new EnumMap<>(WandMaterial.class);
         for (WandMaterial material : values()) {
-            if (!json.has(material.id)) throw new IllegalArgumentException("Missing " + material.id);
+            // Existing packs may predate the rare parts. The bundled file must still be complete.
+            if (!json.has(material.id)) {
+                if (defaults == null || defaults.get(material).prismaticBonus == 0)
+                    throw new IllegalArgumentException("Missing " + material.id);
+                result.put(material, defaults.get(material));
+                continue;
+            }
             result.put(material, new Stats(json.getAsJsonObject(material.id)));
         }
         return result;

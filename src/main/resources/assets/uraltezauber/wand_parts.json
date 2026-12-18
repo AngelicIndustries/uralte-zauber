@@ -10,6 +10,12 @@
   "amethyst":   { "mana": 150, "flux": 18, "conductivity": 6, "stability": 28 },
   "diamond":    { "mana": 240, "flux": 28, "conductivity": 18, "stability": 5 },
 
+  "star": {"mana": 250, "flux": 210, "conductivity": 5, "prismaticBonus": 135, "stability": 4},
+  "valkyrie": {"mana": 215, "flux": 180, "conductivity": 4, "prismaticBonus": 110, "stability": 25},
+  "starfire": {"mana": 390, "flux": 225, "conductivity": 20, "prismaticBonus": 175, "stability": 3},
+  "fiery": {"mana": 405, "flux": 240, "conductivity": 22, "prismaticBonus": 195, "stability": -15},
+  "finality": {"mana": 440, "flux": 260, "conductivity": 20, "prismaticBonus": 200, "stability": 9},
+
   "shard":      { "mana": 36, "flux": 2, "conductivity": 7, "stability": 0 },
   "crystal":    { "mana": 66, "flux": 3, "conductivity": 32, "stability": 3 },
   "grand":      { "mana": 380, "flux": 18, "conductivity": 105, "stability": 7 },

@@ -20,6 +20,11 @@ public final class HailstormBehavior extends RaySpellBehavior {
     }
 
     @Override
+    protected String refuseBlock(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
+        return hit.sideHit == 1 ? null : super.refuseBlock(context, trace, hit);
+    }
+
+    @Override
     protected boolean onBlockHit(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
         return hit.sideHit == 1 && spawn(context, hit.hitVec.xCoord, hit.hitVec.yCoord, hit.hitVec.zCoord);
     }

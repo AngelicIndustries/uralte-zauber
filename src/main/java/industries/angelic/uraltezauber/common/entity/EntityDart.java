@@ -53,7 +53,7 @@ public final class EntityDart extends EntityMagicArrow {
     }
 
     @Override
-    protected float getSpellDamage() {
+    public float getSpellDamage() {
         return damage;
     }
 

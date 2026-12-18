@@ -102,6 +102,11 @@ public final class SummonedCreatureData {
         this.remainingLifetimeTicks = remainingLifetimeTicks;
     }
 
+    /** Offspring of a sustained minion are born after the original cast has finished forming. */
+    public void joinSwarm(Entity parent) {
+        if (remainingLifetimeTicks > SUSTAINED_LIFETIME / 2) SustainedCasts.join(ownerId, parent, new SustainedPart());
+    }
+
     /** This creature, as a part of the sustained cast that summoned it. */
     private final class SustainedPart implements SustainedCasts.Part {
 

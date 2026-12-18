@@ -25,7 +25,7 @@ public final class RaySpellEffects {
     private static final double PARTICLE_JITTER = 0.1;
 
     public static void spawn(ResourceLocation effectId, Vec3 origin, Vec3 direction, double distance,
-        int casterEntityId, int targetEntityId) {
+        int casterEntityId, int targetEntityId, float scale) {
         Minecraft minecraft = Minecraft.getMinecraft();
         World world = minecraft.theWorld;
         if (world == null) {
@@ -85,8 +85,14 @@ public final class RaySpellEffects {
                 trackChainCaster ? caster : null,
                 effectId);
         } else if (SpellIds.LIGHTNING_RAY.equals(effectId) || SpellIds.LIGHTNING_WEB.equals(effectId)) {
-            LightningRayEffects
-                .spawnArc(origin, direction, distance, targetEntityId, trackLocalCaster ? caster : null, effectId);
+            LightningRayEffects.spawnArc(
+                origin,
+                direction,
+                distance,
+                targetEntityId,
+                trackLocalCaster ? caster : null,
+                effectId,
+                scale);
         } else if (SpellIds.GUARDIAN_BEAM.equals(effectId) || SpellIds.RAY_OF_PURIFICATION.equals(effectId)) {
             Vec3 end = origin
                 .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
@@ -95,7 +101,8 @@ public final class RaySpellEffects {
                 caster,
                 targetEntityId < 0 ? null : world.getEntityByID(targetEntityId),
                 origin,
-                end);
+                end,
+                scale);
         } else if (SpellIds.PARALYSIS.equals(effectId)) {
             Vec3 end = origin
                 .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
@@ -104,7 +111,7 @@ public final class RaySpellEffects {
         } else if (SpellIds.GREATER_TELEKINESIS.equals(effectId)) {
             Vec3 end = origin
                 .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
-            var beam = new EntitySpellBeamFX(world, origin, end, 2, .07, .2F, .8F, 1);
+            var beam = new EntitySpellBeamFX(world, origin, end, 2, .07 * scale, .2F, .8F, 1);
             if (trackLocalCaster)
                 beam.trackWand(minecraft.thePlayer, effectId, PlayerHandCompat.getActiveHand(minecraft.thePlayer));
             minecraft.effectRenderer.addEffect(beam);
@@ -128,18 +135,18 @@ public final class RaySpellEffects {
         } else if (SpellIds.DISINTEGRATION.equals(effectId)) {
             Vec3 end = origin
                 .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
-            var beam = new EntitySpellBeamFX(world, origin, end, 4, .11, 1, .3F, 0);
+            var beam = new EntitySpellBeamFX(world, origin, end, 4, .11 * scale, 1, .3F, 0);
             if (correctDisintegrationOrigin)
                 beam.trackWand(minecraft.thePlayer, effectId, PlayerHandCompat.getActiveHand(minecraft.thePlayer));
             minecraft.effectRenderer.addEffect(beam);
             for (int i = 0; i < 8; i++) world.spawnParticle("lava", end.xCoord, end.yCoord, end.zCoord, 0, 0, 0);
         } else if (SpellIds.FLAME_RAY.equals(effectId)) {
-            FlameRayEffects.spawn(origin, direction, distance);
+            FlameRayEffects.spawn(origin, direction, distance, scale);
         } else if (SpellIds.FIRE_BREATH.equals(effectId)) {
-            FlameRayEffects.spawnBreath(origin, direction, distance);
+            FlameRayEffects.spawnBreath(origin, direction, distance, scale);
         } else if (SpellIds.FROST_RAY.equals(effectId) || SpellIds.WALL_OF_FROST.equals(effectId)
             || SpellIds.PERMAFROST.equals(effectId)) {
-                FrostRayEffects.spawn(origin, direction, distance);
+                FrostRayEffects.spawn(origin, direction, distance, scale);
             } else if (SpellIds.LIFE_DRAIN.equals(effectId)) {
                 LifeDrainEffects.spawn(origin, direction, distance);
             } else if (SpellIds.WITHER.equals(effectId)) {

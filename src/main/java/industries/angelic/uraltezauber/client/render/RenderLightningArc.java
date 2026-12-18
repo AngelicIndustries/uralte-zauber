@@ -115,23 +115,17 @@ public final class RenderLightningArc extends Render {
                 mode = shaders ? "shader additive tube" : "vanilla additive tube";
             }
             recordDiagnostics(arc, geometry, length, mode, packName);
+            double width = BASE_HALF_WIDTH * arc.widthScale;
             if (readyEffectStyle) {
-                drawLightningLayer(geometry, BASE_HALF_WIDTH, 0.1F, 0.48F, 1, 0.28F, true);
-                drawLightningLayer(
-                    geometry,
-                    BASE_HALF_WIDTH * READY_CORONA_MIDDLE_WIDTH_SCALE,
-                    0.5F,
-                    0.8F,
-                    1,
-                    0.68F,
-                    true);
-                drawLightningLayer(geometry, BASE_HALF_WIDTH * READY_CORONA_CORE_WIDTH_SCALE, 0.92F, 1, 1, 1, true);
-                writeCoreDepth(geometry, BASE_HALF_WIDTH * READY_CORONA_CORE_WIDTH_SCALE, 0.92F, 1, 1, true);
+                drawLightningLayer(geometry, width, 0.1F, 0.48F, 1, 0.28F, true);
+                drawLightningLayer(geometry, width * READY_CORONA_MIDDLE_WIDTH_SCALE, 0.5F, 0.8F, 1, 0.68F, true);
+                drawLightningLayer(geometry, width * READY_CORONA_CORE_WIDTH_SCALE, 0.92F, 1, 1, 1, true);
+                writeCoreDepth(geometry, width * READY_CORONA_CORE_WIDTH_SCALE, 0.92F, 1, 1, true);
             } else {
-                drawLightningLayer(geometry, BASE_HALF_WIDTH * 0.25, 1, 1, 1, 1, false);
-                drawLightningLayer(geometry, BASE_HALF_WIDTH * 0.6, 0.6F, 0.8F, 1, 0.65F, false);
-                drawLightningLayer(geometry, BASE_HALF_WIDTH, 0.2F, 0.6F, 1, 0.3F, false);
-                writeCoreDepth(geometry, BASE_HALF_WIDTH * 0.25, 1, 1, 1, false);
+                drawLightningLayer(geometry, width * 0.25, 1, 1, 1, 1, false);
+                drawLightningLayer(geometry, width * 0.6, 0.6F, 0.8F, 1, 0.65F, false);
+                drawLightningLayer(geometry, width, 0.2F, 0.6F, 1, 0.3F, false);
+                writeCoreDepth(geometry, width * 0.25, 1, 1, 1, false);
             }
         } finally {
             GL11.glPopAttrib();

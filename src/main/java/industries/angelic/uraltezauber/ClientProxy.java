@@ -608,7 +608,7 @@ public class ClientProxy extends CommonProxy {
             "textures/entity/magic_fireball.png");
         RenderingRegistry.registerEntityRenderingHandler(
             EntityMagicFireball.class,
-            new RenderMagicProjectile(0.7F, fireballTexture, true));
+            new RenderMagicProjectile(0.7F, fireballTexture));
         RenderingRegistry.registerEntityRenderingHandler(
             EntityLargeMagicFireball.class,
             new RenderMagicProjectile(1.5F, fireballTexture));
@@ -1127,11 +1127,11 @@ public class ClientProxy extends CommonProxy {
 
     @Override
     public void handleSpellRayEffect(ResourceLocation effectId, Vec3 origin, Vec3 direction, double distance,
-        int casterEntityId, int targetEntityId) {
+        int casterEntityId, int targetEntityId, float scale) {
         Minecraft.getMinecraft()
             .func_152344_a(
                 () -> {
-                    RaySpellEffects.spawn(effectId, origin, direction, distance, casterEntityId, targetEntityId);
+                    RaySpellEffects.spawn(effectId, origin, direction, distance, casterEntityId, targetEntityId, scale);
                 });
     }
 

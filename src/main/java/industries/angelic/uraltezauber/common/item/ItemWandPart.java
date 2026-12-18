@@ -52,6 +52,11 @@ public final class ItemWandPart extends Item {
                 "item.uraltezauber.wand_part.cost",
                 material.stats().mana,
                 material.stats().flux));
+        double bonus = material.stats().prismaticBonus;
+        if (bonus > 0) tooltip.add(
+            EnumChatFormatting.DARK_AQUA + StatCollector.translateToLocalFormatted(
+                "item.uraltezauber.wand_part.prismatic_bonus",
+                industries.angelic.uraltezauber.common.magic.ChannelProfile.number(bonus)));
     }
 
     @Override

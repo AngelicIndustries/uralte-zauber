@@ -23,5 +23,21 @@
   "base_properties": {
     "duration": 600,
     "range": 10
+  },
+  "channel": {
+    "weakest_mana": 24,
+    "grows": {
+      "range": {
+        "cap": 24
+      },
+      "duration": {
+        "cap": 1800
+      }
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "frost",
+      "seconds": 5
+    }
   }
 }
