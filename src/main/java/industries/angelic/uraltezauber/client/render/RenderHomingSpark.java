@@ -9,16 +9,20 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
 
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL20;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.uraltezauber.UralteZauber;
 import industries.angelic.uraltezauber.common.entity.EntityHomingSpark;
+import industries.angelic.uraltezauber.common.spell.SpellIds;
 
 /** Unlit Homing Spark in the shared projectile pass, retaining its original additive flare. */
 @SideOnly(Side.CLIENT)
 public final class RenderHomingSpark extends Render implements SoftProjectileRenderPass.Renderer {
 
+    private static final SpellSurfaceProgram SURFACE = new SpellSurfaceProgram("homing_spark");
+    private static final float FLARE_SIZE = 1.45F;
     private static final ResourceLocation SPARK_TEXTURE = new ResourceLocation(
         UralteZauber.MODID,
         "textures/entity/spark.png");
@@ -57,8 +61,20 @@ public final class RenderHomingSpark extends Render implements SoftProjectileRen
                 : -RenderManager.instance.playerViewX;
             GL11.glRotatef(pitch, 1, 0, 0);
 
+            if (ShaderPackCompatibility.isShaderPackActive() && SURFACE.available()) {
+                int previous = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
+                try {
+                    SURFACE.bind(SoftProjectileRenderPass.INSTANCE.animationSeconds(), GreyPulse.FADE);
+                    SURFACE.uniform("dispel", GreyPulse.amount());
+                    SURFACE.colour("colour", SpellColours.colour(SpellIds.HOMING_SPARK));
+                    drawCenteredLayer(1, 1, 1, 1, FLARE_SIZE);
+                } finally {
+                    GL20.glUseProgram(previous);
+                }
+                return;
+            }
             bindTexture(FLARE_TEXTURE);
-            drawCenteredLayer(0.25F, 0.9F, 1, 0.72F, 1.45F);
+            drawCenteredLayer(0.25F, 0.9F, 1, 0.72F, FLARE_SIZE);
             bindTexture(SPARK_TEXTURE);
             drawSparkLayer(1, 1, 1, 1);
         } finally {

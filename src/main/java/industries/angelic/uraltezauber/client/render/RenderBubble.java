@@ -4,20 +4,25 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.Render;
+import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
 
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
+import org.lwjgl.opengl.GL20;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.uraltezauber.UralteZauber;
 import industries.angelic.uraltezauber.common.entity.EntityBubble;
 
-/** Camera-facing translucent bubble matching Wizardry 1.12's construct. */
+/** Bubble and Entrapment share a sphere under shaders and retain their original sprites otherwise. */
 @SideOnly(Side.CLIENT)
-public final class RenderBubble extends Render {
+public final class RenderBubble extends Render implements SoftProjectileRenderPass.Renderer {
+
+    private static final SpellSurfaceProgram SURFACE = new SpellSurfaceProgram("captive_bubble", "time_bubble.vert");
+    private static final float[] SPHERE = ForcefieldSurface.createSphere();
 
     private static final ResourceLocation PARTICLE_TEXTURES = new ResourceLocation("textures/particle/particles.png");
     private static final ResourceLocation ENTRAPMENT_TEXTURE = new ResourceLocation(
@@ -42,6 +47,11 @@ public final class RenderBubble extends Render {
 
     @Override
     public void doRender(Entity entity, double x, double y, double z, float yaw, float partialTicks) {
+        if (ShaderPackCompatibility.isShadowPass()) return;
+        if (ShaderPackCompatibility.isShaderPackActive() && SURFACE.available()) {
+            SoftProjectileRenderPass.INSTANCE.enqueue(entity, this);
+            return;
+        }
         EntityBubble bubble = (EntityBubble) entity;
         int activeTexture = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
         float previousLightX = OpenGlHelper.lastBrightnessX;
@@ -63,7 +73,7 @@ public final class RenderBubble extends Render {
                 : -renderManager.playerViewX;
             GL11.glRotatef(pitch, 1, 0, 0);
 
-            float scale = darkOrb ? entrapmentScale(bubble, partialTicks) : ordinaryBubbleScale(bubble, partialTicks);
+            float scale = diameter(bubble, partialTicks, false);
             GL11.glScalef(scale, scale, scale);
 
             GL11.glDisable(GL11.GL_LIGHTING);
@@ -96,15 +106,61 @@ public final class RenderBubble extends Render {
         }
     }
 
-    private static float ordinaryBubbleScale(EntityBubble bubble, float partialTicks) {
+    @Override
+    public void renderDeferred(Entity entity, float partialTicks) {
+        EntityBubble bubble = (EntityBubble) entity;
+        boolean dark = bubble.isDarkOrb();
+        float diameter = diameter(bubble, partialTicks, true);
+        if (diameter <= 0) return;
+
+        int previous = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
+        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_POLYGON_BIT);
+        GL11.glPushMatrix();
+        try {
+            GL11.glTranslated(
+                entity.lastTickPosX + (entity.posX - entity.lastTickPosX) * partialTicks - RenderManager.renderPosX,
+                entity.lastTickPosY + (entity.posY - entity.lastTickPosY) * partialTicks
+                    - RenderManager.renderPosY
+                    + bubble.getVisualCenterYOffset(),
+                entity.lastTickPosZ + (entity.posZ - entity.lastTickPosZ) * partialTicks - RenderManager.renderPosZ);
+            float radius = diameter * 0.5F;
+            GL11.glScalef(radius, radius, radius);
+            GL11.glEnable(GL11.GL_CULL_FACE);
+            GL11.glFrontFace(GL11.GL_CCW);
+            SURFACE.bind(SoftProjectileRenderPass.INSTANCE.animationSeconds(), GreyPulse.FADE);
+            SURFACE.uniform("dispel", GreyPulse.amount());
+            SURFACE.uniform("dark", dark ? 1 : 0);
+            // Draw the far side first. Scene depth keeps it behind the captive, even when the camera is inside.
+            for (int side = 0; side < 2; side++) {
+                GL11.glCullFace(side == 0 ? GL11.GL_FRONT : GL11.GL_BACK);
+                Tessellator tess = Tessellator.instance;
+                tess.startDrawingQuads();
+                for (int i = 0; i < SPHERE.length; i += 3) tess.addVertex(SPHERE[i], SPHERE[i + 1], SPHERE[i + 2]);
+                tess.draw();
+            }
+        } finally {
+            GL20.glUseProgram(previous);
+            GL11.glPopMatrix();
+            GL11.glPopAttrib();
+        }
+    }
+
+    static float diameter(EntityBubble bubble, float partialTicks, boolean sphere) {
+        if (bubble.isDarkOrb()) return entrapmentScale(bubble, partialTicks);
         float age = Math.max(0, Math.min(1, (bubble.ticksExisted + partialTicks) / 10));
-        float captiveDiameter = Math.max(bubble.getVisualWidth(), bubble.getVisualHeight());
+        float width = bubble.getVisualWidth(), height = bubble.getVisualHeight();
+        float captiveDiameter = Math.max(width, height);
         float diameter = Math.max(
             MINIMUM_DIAMETER,
             captiveDiameter * SIZE_PADDING + ADDITIONAL_PADDING
                 + Math.min(
                     MAXIMUM_LARGE_CAPTIVE_PADDING,
                     Math.max(0, captiveDiameter - LARGE_CAPTIVE_THRESHOLD) * LARGE_CAPTIVE_PADDING));
+        if (sphere) {
+            // Enclose the corners of the hitbox, with room for heads and feet extending past it.
+            float diagonal = (float) Math.sqrt(2 * width * width + height * height);
+            diameter = Math.max(diameter, diagonal + 0.75F);
+        }
         return diameter * (float) Math.pow(age, 0.4);
     }
 
