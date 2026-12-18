@@ -256,6 +256,37 @@ public final class WandGameTests {
             .succeed();
     }
 
+    @GameTest(description = "The black debug rod bridges diamond and prismatic with a grand crystal")
+    public static void debugProgression(TestContext t) {
+        Site site = new Site(t);
+        WandParts plan = new WandParts(
+            SpellElement.MAGIC,
+            WandMaterial.GRAND,
+            WandMaterial.DEBUG_PROGRESSION,
+            WandMaterial.GOLD);
+        site.lay(plan);
+        t.checkNear(1000, plan.mana(), "fusion mana");
+        t.checkNear(70, plan.flux(), "fusion flux");
+        site.stats.setCapacity(1000);
+        site.stats.setReserve(1000);
+        site.stats.setOutflux(70);
+        WandParts diamond = new WandParts(
+            SpellElement.MAGIC,
+            WandMaterial.GRAND,
+            WandMaterial.DIAMOND,
+            WandMaterial.GOLD);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> site.use(diamond.fused()))
+            .waitUntil("finished", () -> site.table.item(WandAssembly.RESULT) != null, 20)
+            .then(() -> {
+                ItemStack wand = site.table.item(WandAssembly.RESULT);
+                t.check(plan.equals(WandParts.read(wand)), "finished wand keeps the debug rod");
+                t.checkNear(150, MagicChanneling.wandConductivity(wand), "intermediate conductivity");
+            })
+            .succeed();
+    }
+
     @GameTest(description = "A large reserve cannot force a grand crystal through the starter wand")
     public static void progression(TestContext t) {
         Site site = new Site(t);

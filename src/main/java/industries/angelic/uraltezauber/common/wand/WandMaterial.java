@@ -42,7 +42,8 @@ public enum WandMaterial {
     VALKYRIE(0),
     STARFIRE(1),
     FIERY(1),
-    FINALITY(1);
+    FINALITY(1),
+    DEBUG_PROGRESSION(1);
 
     public final int slot;
     public final SpellTier tier;
@@ -166,9 +167,9 @@ public enum WandMaterial {
     private static EnumMap<WandMaterial, Stats> parse(JsonObject json, EnumMap<WandMaterial, Stats> defaults) {
         EnumMap<WandMaterial, Stats> result = new EnumMap<>(WandMaterial.class);
         for (WandMaterial material : values()) {
-            // Existing packs may predate the rare parts. The bundled file must still be complete.
+            // Existing packs may predate the rare parts and the debug rod. The bundled file must still be complete.
             if (!json.has(material.id)) {
-                if (defaults == null || defaults.get(material).prismaticBonus == 0)
+                if (defaults == null || (material != DEBUG_PROGRESSION && defaults.get(material).prismaticBonus == 0))
                     throw new IllegalArgumentException("Missing " + material.id);
                 result.put(material, defaults.get(material));
                 continue;

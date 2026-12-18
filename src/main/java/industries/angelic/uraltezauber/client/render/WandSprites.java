@@ -56,7 +56,7 @@ public final class WandSprites {
         if (event.map.getTextureType() != 1) return;
         WANDS.clear();
         ICONS.clear();
-        Map<String, BufferedImage> inputs = new HashMap<>();
+        WandArtwork art = new WandArtwork(WandSprites::read);
         for (WandMaterial part : WandMaterial.values()) {
             if (part == WandMaterial.BLAZE) continue;
             for (SpellElement colour : SpellElement.values()) {
@@ -69,14 +69,12 @@ public final class WandSprites {
                         : "magic_crystal_" + colour.getSerializedName();
                     ICONS.put(name, event.map.registerIcon("uraltezauber:" + original));
                 } else {
-                    BufferedImage icon = WandPartArtwork
-                        .icon(part, colour, path -> inputs.computeIfAbsent(path, WandSprites::read));
+                    BufferedImage icon = art.icon(part, colour);
                     ICONS.put(name, new Sprite(event.map, name, icon, null));
                 }
             }
         }
 
-        WandArtwork art = new WandArtwork(WandSprites::read);
         for (WandMaterial tip : WandMaterial.values()) {
             if (tip.tier == null) continue;
             for (SpellElement colour : SpellElement.values()) {
@@ -94,10 +92,10 @@ public final class WandSprites {
         }
     }
 
-    private static BufferedImage read(String path) {
-        ResourceLocation location = path.equals("minecraft:blaze_rod")
-            ? new ResourceLocation("minecraft", "textures/items/blaze_rod.png")
-            : new ResourceLocation("uraltezauber", "textures/items/" + path + ".png");
+    private static BufferedImage read(String domain, String path) {
+        ResourceLocation location = new ResourceLocation(domain, path);
+        boolean optional = domain.equals("uraltezauber") ? path.endsWith("_mask.png")
+            : !path.equals("textures/items/blaze_rod.png");
         try (InputStream stream = Minecraft.getMinecraft()
             .getResourceManager()
             .getResource(location)
@@ -105,9 +103,11 @@ public final class WandSprites {
             BufferedImage image = ImageIO.read(stream);
             if (image != null && image.getWidth() == image.getHeight()) return image;
         } catch (IOException e) {
-            UralteZauber.LOG.warn("Could not read wand sprite {}", path, e);
+            // Material textures from optional mods and some per-tier crystal masks can be absent.
+            if (optional) return null;
+            UralteZauber.LOG.warn("Could not read wand sprite {}", location, e);
         }
-        return new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+        return optional ? null : new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
     }
 
     private static final class Sprite extends TextureAtlasSprite {

@@ -18,6 +18,7 @@ import industries.angelic.uraltezauber.client.particle.CrystalFlowerEffects;
 import industries.angelic.uraltezauber.client.particle.MagicMissileEffects;
 import industries.angelic.uraltezauber.common.tile.TileEntityArcaneWorkbench;
 import industries.angelic.uraltezauber.common.tile.WandAssembly;
+import industries.angelic.uraltezauber.common.wand.WandMaterial;
 
 final class WandAssemblyRenderer {
 
@@ -72,9 +73,11 @@ final class WandAssemblyRenderer {
                         default -> 0;
                     };
                     GL11.glPushMatrix();
-                    float offset = centre - scale / 2;
-                    GL11.glTranslatef(offset, offset, i == 1 ? 0 : .003F);
+                    GL11.glTranslatef(centre, centre, i == 1 ? 0 : .003F);
+                    // Shards, rods and pommels already point up-right. Turn upright crystals around their own centres.
+                    if (i == 2 && WandMaterial.of(piece) != WandMaterial.SHARD) GL11.glRotatef(-45, 0, 0, 1);
                     GL11.glScalef(scale, scale, scale);
+                    GL11.glTranslatef(-.5F, -.5F, 0);
                     ItemRenderer.renderItemIn2D(
                         Tessellator.instance,
                         icon.getMinU(),

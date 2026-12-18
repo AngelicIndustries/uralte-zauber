@@ -6,7 +6,10 @@ const {mageAt, cast, highest, limit, workshop, route} = new Function('db',
     fs.readFileSync(__dirname + '/model.js','utf8') +
     '\nreturn {mageAt,cast,highest,limit,workshop,route};')(db);
 const settings = {composure:100, affinity:Object.fromEntries(db.spells.map(s=>[s.element,1]))};
-const builds = workshop(settings);
+const builds = workshop(settings, true);
+assert.equal(builds.length, db.wands.length);
+assert(builds.some(w=>w.rod==='debug_progression'));
+assert(workshop(settings).every(w=>w.rod!=='debug_progression'));
 assert.equal(db.spells.length, new Set(db.spells.map(s=>s.id)).size);
 assert.equal(builds.length, new Set(builds.map(w=>[w.crystal,w.rod,w.pommel].join('/'))).size);
 for (const w of builds) {

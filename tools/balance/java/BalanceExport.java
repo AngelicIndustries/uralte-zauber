@@ -121,9 +121,9 @@ public class BalanceExport {
         return s;
     }
 
-    private static BufferedImage texture(String path) {
-        try (InputStream in = BalanceExport.class.getResourceAsStream("/assets/uraltezauber/textures/items/" + path + ".png")) {
-            return ImageIO.read(in);
+    private static BufferedImage texture(String domain, String path) {
+        try (InputStream in = BalanceExport.class.getResourceAsStream("/assets/" + domain + "/" + path)) {
+            return in == null ? null : ImageIO.read(in);
         } catch (IOException e) {
             throw new IllegalStateException(path, e);
         }

@@ -17,13 +17,12 @@ const line = (label,val) => `<div class="line"><span class="muted">${label}</spa
 const colors = {eldorn:'#f8aa7b',quell:'#8ccdf1',wald:'#9acf95',raum:'#cab1ef',lys:'#ecd290',nebel:'#c7adc9'};
 const label = s => `<span style="color:${colors[s.element]}">${cap(s.element)}</span> · ${cap(s.tier)}`;
 const mode = s => s.held ? 'Held' : s.sustained ? 'Sustained' : 'Single cast';
-const img = w => `<div class="tag">${image(w.icon)}<span>${cap(w.crystal)} · ${w.rod==='finality'?'Finality':cap(w.rod)}<small>${db.parts[w.pommel]}</small></span></div>`;
+const img = w => `<div class="tag">${image(w.icon)}<span>${cap(w.crystal)} · ${w.rod==='debug_progression'?'DEBUG':cap(w.rod)}<small>${db.parts[w.pommel]}</small></span></div>`;
 const byId = id => db.spells.find(s => s.id === id);
 let settings, mage, wand, all, spell, step, sort, direction, rows;
 
 function reset() {
     settings = {composure:100, affinity:Object.fromEntries(elements.map(e=>[e,1]))};
-    all = workshop(settings);
     sort = 'name';
     direction = 1;
     $('day').value = 30;
@@ -35,6 +34,7 @@ function reset() {
     $('list').scrollTop = selected.offsetTop - $('list').offsetTop - 2*selected.offsetHeight;
 }
 function setWand(id) {
+    all = workshop(settings, id.includes('-debug_progression-'));
     wand = id==='starter' ? starter : all.find(w=>code(w) === id);
     if(!wand.starter) keys.forEach(k=>$(k).value = wand[k]);
     refresh();
@@ -202,17 +202,16 @@ function tune() {
     });
     $('done').onclick=()=>$('modal').close();
     $('modal').addEventListener('close',()=>{
-        all=workshop(settings);
         setWand(code(wand));
     },{once:true});
 }
 function notes() {
     dialog('Model notes',`<p><b>Practice</b> uses the server’s training curve for 0–1,000 full days, with full mana and stamina. The mage starts at 1× affinity in every element. Influx limits incoming mana, so it is separate from actual regeneration.</p>
-        <p><b>Fusion</b> starts from a standard novice wand with ${db.novice} conductivity. Routes assume neutral crystals, all materials available, and refills between crafts. Prismatic bonuses only apply with a prismatic crystal. Fiery, Valkyrie and Finality parts require their respective mods.</p>
+        <p><b>Fusion</b> starts from a standard novice wand with ${db.novice} conductivity. Routes assume neutral crystals, all materials available, and refills between crafts. Prismatic bonuses only apply with a prismatic crystal. Fiery, Valkyrie and Finality parts require their respective mods. Select the DEBUG Progression Rod to include it in comparisons.</p>
         <p><b>Binding</b> checks the weakest step against wand conductivity. The spell list assumes the selected wand is already yours and all books are available. “Mage” means outflux or mana blocks the weakest form. “Wand” means it cannot bind.</p>
         <p><b>Step 0</b> is the weakest cast. “Fixed” means the spell has no stronger form. Base shows mana per cast or per second while held. The two bars compare required flux with wand conductivity and elemental outflux. Only the mana rate drains the reserve. Max step is the strongest setting that can start, even briefly. Use + to explore beyond the slider.</p>
         <p><b>Exhaustion</b> counts back-to-back casts, held ticks or whole seconds of upkeep before mana runs out or stamina spills into health. Misfires are shown separately. No regeneration, other active effects, hunger casting, target surcharges or incoming hits are simulated. Actual lifetimes can be shorter.</p>
-        <p>Bundled defaults · ${db.spells.length} spells including Dimensional Doors · ${db.wands.length} builds · Data ${text(db.hash.slice(0,10))}</p>`);
+        <p>Bundled defaults · ${db.spells.length} spells including Dimensional Doors · ${all.length} builds · Data ${text(db.hash.slice(0,10))}</p>`);
 }
 function setStep(n) {
     step=Math.max(0,Math.min(spell.cost.length-1,n));

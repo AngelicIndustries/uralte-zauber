@@ -10,6 +10,8 @@
   "amethyst":   { "mana": 150, "flux": 18, "conductivity": 6, "stability": 28 },
   "diamond":    { "mana": 240, "flux": 28, "conductivity": 18, "stability": 5 },
 
+  "debug_progression": { "mana": 608, "flux": 70, "conductivity": 42, "stability": 5 },
+
   "star": {"mana": 250, "flux": 210, "conductivity": 5, "prismaticBonus": 135, "stability": 4},
   "valkyrie": {"mana": 215, "flux": 180, "conductivity": 4, "prismaticBonus": 110, "stability": 25},
   "starfire": {"mana": 390, "flux": 225, "conductivity": 20, "prismaticBonus": 175, "stability": 3},

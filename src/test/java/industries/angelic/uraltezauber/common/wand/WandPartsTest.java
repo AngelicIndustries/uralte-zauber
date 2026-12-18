@@ -28,8 +28,8 @@ public class WandPartsTest {
         assertTrue(second.conductivity() >= third.flux());
         assertTrue(third.conductivity() >= fourth.flux());
         assertTrue(first.conductivity() < 16 && second.conductivity() >= 16);
-        for (WandMaterial rod : WandMaterial.values())
-            if (rod.slot == 1) for (WandMaterial cap : WandMaterial.values()) if (cap.slot == 0) {
+        for (WandMaterial rod : WandMaterial.values()) if (rod.slot == 1 && rod != WandMaterial.DEBUG_PROGRESSION)
+            for (WandMaterial cap : WandMaterial.values()) if (cap.slot == 0) {
                 WandParts small = new WandParts(SpellElement.MAGIC, WandMaterial.SHARD, rod, cap);
                 WandParts medium = new WandParts(SpellElement.MAGIC, WandMaterial.CRYSTAL, rod, cap);
                 if (small.flux() <= first.conductivity()) assertTrue(small.conductivity() < third.flux());
@@ -52,11 +52,13 @@ public class WandPartsTest {
         var old = new JsonParser().parse(WandMaterial.snapshot())
             .getAsJsonObject();
         for (var material : WandMaterial.values()) if (material.stats().prismaticBonus > 0) old.remove(material.id);
+        old.remove(WandMaterial.DEBUG_PROGRESSION.id);
         old.getAsJsonObject("diamond")
             .addProperty("conductivity", 23);
         try {
             WandMaterial.remote(old.toString());
             assertEquals(23, WandMaterial.DIAMOND.stats().conductivity, .001);
+            assertEquals(42, WandMaterial.DEBUG_PROGRESSION.stats().conductivity, .001);
             assertEquals(200, WandMaterial.FINALITY.stats().prismaticBonus, .001);
         } finally {
             WandMaterial.remote(null);

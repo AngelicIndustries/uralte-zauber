@@ -50,8 +50,8 @@ function firstDay(test) {
 }
 
 // Neutral crystals use Lys at the workbench. Each fusion is allowed a full refill.
-function workshop(settings) {
-    const all = db.wands.map(w => {
+function workshop(settings, includeDebug = false) {
+    const all = db.wands.filter(w => includeDebug || w.rod !== 'debug_progression').map(w => {
         const ready = firstDay(d => {
             const m = mageAt(d, settings);
             return m.mana + 1e-9 >= w.mana && m.out('lys') >= w.flux &&
