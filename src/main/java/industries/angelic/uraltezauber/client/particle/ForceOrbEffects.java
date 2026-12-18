@@ -6,8 +6,10 @@ import net.minecraft.world.World;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import industries.angelic.uraltezauber.client.render.SpellColours;
+import industries.angelic.uraltezauber.common.spell.SpellIds;
 
-/** Exact short pale-green sparkle and large-explosion Force Orb impact. */
+/** Short sparkle in the Force Orb's colours and large-explosion Force Orb impact. */
 @SideOnly(Side.CLIENT)
 public final class ForceOrbEffects {
 
@@ -23,11 +25,16 @@ public final class ForceOrbEffects {
             return;
         }
 
+        float[] colour = SpellColours.colour(SpellIds.FORCE_ORB), glow = SpellColours.glow(SpellIds.FORCE_ORB);
         for (int index = 0; index < SPARKLE_COUNT; index++) {
             double offsetX = (world.rand.nextDouble() * 2 - 1) * SPARKLE_RADIUS;
             double offsetY = (world.rand.nextDouble() * 2 - 1) * SPARKLE_RADIUS;
             double offsetZ = (world.rand.nextDouble() * 2 - 1) * SPARKLE_RADIUS;
-            float brightness = 0.5F + world.rand.nextFloat() * 0.5F;
+            // Each sparkle somewhere from the colour to the glow
+            float brightness = world.rand.nextFloat();
+            float red = colour[0] + (glow[0] - colour[0]) * brightness;
+            float green = colour[1] + (glow[1] - colour[1]) * brightness;
+            float blue = colour[2] + (glow[2] - colour[2]) * brightness;
             minecraft.effectRenderer.addEffect(
                 new EntityMagicSparkleFX(
                     world,
@@ -39,12 +46,12 @@ public final class ForceOrbEffects {
                     offsetZ,
                     SPARKLE_LIFETIME,
                     sparkleIcons,
-                    brightness,
-                    1,
-                    brightness + 0.2F,
-                    brightness,
-                    1,
-                    brightness + 0.2F));
+                    red,
+                    green,
+                    blue,
+                    red,
+                    green,
+                    blue));
         }
         world.spawnParticle("largeexplode", x, y, z, 0, 0, 0);
     }

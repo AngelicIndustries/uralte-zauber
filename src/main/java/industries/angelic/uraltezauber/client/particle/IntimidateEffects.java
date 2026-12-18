@@ -6,8 +6,10 @@ import net.minecraft.world.World;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import industries.angelic.uraltezauber.client.render.SpellColours;
+import industries.angelic.uraltezauber.common.spell.SpellIds;
 
-/** Official cluster of dark-red magic particles around the caster's head. */
+/** Official cluster of dark magic particles around the caster's head, in Intimidate's colour. */
 @SideOnly(Side.CLIENT)
 public final class IntimidateEffects {
 
@@ -18,6 +20,7 @@ public final class IntimidateEffects {
         double originX = caster == null ? x : caster.posX;
         double originY = caster == null ? y : caster.posY + caster.getEyeHeight();
         double originZ = caster == null ? z : caster.posZ;
+        float[] colour = SpellColours.colour(SpellIds.INTIMIDATE);
         for (int index = 0; index < PARTICLE_COUNT; index++) {
             minecraft.effectRenderer.addEffect(
                 new EntityDarkMagicFX(
@@ -25,9 +28,9 @@ public final class IntimidateEffects {
                     originX - 1 + world.rand.nextDouble() * 2,
                     originY - 0.25 + world.rand.nextDouble() * 0.5,
                     originZ - 1 + world.rand.nextDouble() * 2,
-                    0.9F,
-                    0.1F,
-                    0));
+                    colour[0],
+                    colour[1],
+                    colour[2]));
         }
     }
 

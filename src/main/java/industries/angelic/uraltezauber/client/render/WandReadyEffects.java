@@ -778,8 +778,10 @@ public final class WandReadyEffects {
         GL11.glPushMatrix();
         GL11.glLoadIdentity();
         double baseWidth = profile.size() * itemScale;
-        drawLightningCorona(arcs, baseWidth * 0.09, 0.1F, 0.48F, 1, 0.28F);
-        drawLightningCorona(arcs, baseWidth * 0.052, 0.5F, 0.8F, 1, 0.68F);
+        // Shells in Eldorn's electric colour and its glow, as the cast's own arcs are
+        float[] electric = SpellColours.electric(), glow = electricGlow();
+        drawLightningCorona(arcs, baseWidth * 0.09, electric[0], electric[1], electric[2], 0.28F);
+        drawLightningCorona(arcs, baseWidth * 0.052, glow[0], glow[1], glow[2], 0.68F);
         drawLightningCorona(arcs, baseWidth * 0.021, 0.92F, 1, 1, 1);
         writeLightningCoronaDepth(arcs, baseWidth * 0.021);
         GL11.glPopMatrix();
@@ -999,8 +1001,16 @@ public final class WandReadyEffects {
         GL11.glLoadIdentity();
         double baseWidth = profile.size() * itemScale;
         float readiness = (float) visual.readiness;
-        drawLightningHierarchy(sections, trees, baseWidth * 0.1, 0.2F, 0.6F, 1, 0.3F * readiness);
-        drawLightningHierarchy(sections, trees, baseWidth * 0.06, 0.6F, 0.8F, 1, 0.65F * readiness);
+        float[] electric = SpellColours.electric(), glow = electricGlow();
+        drawLightningHierarchy(
+            sections,
+            trees,
+            baseWidth * 0.1,
+            electric[0],
+            electric[1],
+            electric[2],
+            0.3F * readiness);
+        drawLightningHierarchy(sections, trees, baseWidth * 0.06, glow[0], glow[1], glow[2], 0.65F * readiness);
         drawLightningHierarchy(sections, trees, baseWidth * 0.025, 1, 1, 1, readiness);
         if (visual.readiness >= DEPTH_WRITE_READINESS_THRESHOLD) {
             writeLightningDepth(sections, trees, baseWidth * 0.025);
@@ -1624,4 +1634,11 @@ public final class WandReadyEffects {
     }
 
     private WandReadyEffects() {}
+
+    /** Eldorn's electric colour halfway towards white, for the middle shell of a lightning glow. */
+    private static float[] electricGlow() {
+        float[] electric = SpellColours.electric();
+        return new float[] { electric[0] + (1 - electric[0]) * 0.55F, electric[1] + (1 - electric[1]) * 0.55F,
+            electric[2] + (1 - electric[2]) * 0.55F };
+    }
 }

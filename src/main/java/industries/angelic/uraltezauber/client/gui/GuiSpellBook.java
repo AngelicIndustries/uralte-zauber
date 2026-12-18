@@ -123,10 +123,11 @@ public final class GuiSpellBook extends GuiScreen {
         boolean discovered = isDiscovered();
         int x = left + 17;
         MagicElement element = MagicElement.of(definition.getElement());
-        // The name in its element's colour, the element's symbol after it, naming it when pointed at
+        // The name in its colour (an electric or a fire one for Eldorn), the element's symbol after it, naming it when
+        // pointed at
         if (discovered) {
             String name = SpellTranslations.displayName(spellId);
-            drawShadowed(name, x, top + 15, SpellColours.rgb(element));
+            drawShadowed(name, x, top + 15, SpellColours.rgb(spellId));
             int symbolX = x + fontRendererObj.getStringWidth(name) + 4, symbolY = top + 19 - SYMBOL / 2;
             ElementSymbols.draw(element, symbolX, symbolY, SYMBOL);
             String elementName = StatCollector
@@ -473,7 +474,7 @@ public final class GuiSpellBook extends GuiScreen {
         zLevel = 300;
         drawTooltipBox(x, y, width, height);
         fontRendererObj.drawStringWithShadow(name, x, y, 0xFFFFFF);
-        float[] colour = SpellColours.element(MagicElement.of(definition.getElement()));
+        float[] colour = SpellColours.colour(definition.getId());
         // Each property in the line, in the colour of its points; one not charted in grey
         for (int i = 0; i < listed.size(); i++) {
             Series one = listed.get(i);

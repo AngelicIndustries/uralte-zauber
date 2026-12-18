@@ -116,15 +116,24 @@ public final class RenderLightningArc extends Render {
             }
             recordDiagnostics(arc, geometry, length, mode, packName);
             double width = BASE_HALF_WIDTH * arc.widthScale;
+            // The outer shell in the spell's colour, the middle one in its glow, the core white
+            float[] colour = SpellColours.colour(arc.getSpellId()), glow = SpellColours.glow(arc.getSpellId());
             if (readyEffectStyle) {
-                drawLightningLayer(geometry, width, 0.1F, 0.48F, 1, 0.28F, true);
-                drawLightningLayer(geometry, width * READY_CORONA_MIDDLE_WIDTH_SCALE, 0.5F, 0.8F, 1, 0.68F, true);
+                drawLightningLayer(geometry, width, colour[0], colour[1], colour[2], 0.28F, true);
+                drawLightningLayer(
+                    geometry,
+                    width * READY_CORONA_MIDDLE_WIDTH_SCALE,
+                    glow[0],
+                    glow[1],
+                    glow[2],
+                    0.68F,
+                    true);
                 drawLightningLayer(geometry, width * READY_CORONA_CORE_WIDTH_SCALE, 0.92F, 1, 1, 1, true);
                 writeCoreDepth(geometry, width * READY_CORONA_CORE_WIDTH_SCALE, 0.92F, 1, 1, true);
             } else {
                 drawLightningLayer(geometry, width * 0.25, 1, 1, 1, 1, false);
-                drawLightningLayer(geometry, width * 0.6, 0.6F, 0.8F, 1, 0.65F, false);
-                drawLightningLayer(geometry, width, 0.2F, 0.6F, 1, 0.3F, false);
+                drawLightningLayer(geometry, width * 0.6, glow[0], glow[1], glow[2], 0.65F, false);
+                drawLightningLayer(geometry, width, colour[0], colour[1], colour[2], 0.3F, false);
                 writeCoreDepth(geometry, width * 0.25, 1, 1, 1, false);
             }
         } finally {

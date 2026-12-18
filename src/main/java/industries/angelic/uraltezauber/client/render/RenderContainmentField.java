@@ -11,6 +11,7 @@ import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import industries.angelic.uraltezauber.common.effect.ModPotions;
 import industries.angelic.uraltezauber.common.effect.PotionContainment;
+import industries.angelic.uraltezauber.common.spell.SpellIds;
 
 /** A proximity-revealed cage visible to its captive; animated, smoothly faded, scene-depth tested. */
 public final class RenderContainmentField implements SoftProjectileRenderPass.Renderer {
@@ -47,6 +48,13 @@ public final class RenderContainmentField implements SoftProjectileRenderPass.Re
                                                                                    // eye-level in 1.7.
         double eyeZ = player.prevPosZ + (player.posZ - player.prevPosZ) * partial;
         int steps = (int) Math.min(24, Math.ceil(radius * 2));
+        // The frames are blue; tint against their blue so the cage draws in Containment's colour
+        float[] colour = SpellColours.colour(SpellIds.CONTAINMENT);
+        float red = colour[0] / .37F, green = colour[1] / .59F, blue = colour[2] / .74F;
+        float brightest = Math.max(red, Math.max(green, blue));
+        red /= brightest;
+        green /= brightest;
+        blue /= brightest;
         var t = Tessellator.instance;
         t.startDrawingQuads();
         for (int axis = 0; axis < 3; axis++) for (int sign = -1; sign <= 1; sign += 2) {
@@ -62,7 +70,7 @@ public final class RenderContainmentField implements SoftProjectileRenderPass.Re
                 double d = Math.sqrt((x - eyeX) * (x - eyeX) + (y - eyeY) * (y - eyeY) + (z - eyeZ) * (z - eyeZ));
                 double proximity = Math.max(0, 1 - d / 4);
                 float alpha = (float) (proximity * proximity * Math.min(1, effect.getDuration() / 40.0) * .8);
-                t.setColorRGBA_F(.6F, .7F, 1, alpha);
+                t.setColorRGBA_F(red, green, blue, alpha);
                 t.addVertexWithUV(
                     x - RenderManager.renderPosX,
                     y - RenderManager.renderPosY,

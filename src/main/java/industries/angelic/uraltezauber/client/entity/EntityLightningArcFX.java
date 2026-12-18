@@ -110,6 +110,11 @@ public final class EntityLightningArcFX extends Entity {
         return visualSeed;
     }
 
+    /** The spell whose colour the arc takes: Lightning Ray's when none was given. */
+    public ResourceLocation getSpellId() {
+        return tipSpellId != null ? tipSpellId : SpellIds.LIGHTNING_RAY;
+    }
+
     public boolean hasTarget() {
         return target != null;
     }

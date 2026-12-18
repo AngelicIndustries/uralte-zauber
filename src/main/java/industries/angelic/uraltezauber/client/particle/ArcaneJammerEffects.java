@@ -7,8 +7,10 @@ import net.minecraft.world.World;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import industries.angelic.uraltezauber.client.render.SpellColours;
+import industries.angelic.uraltezauber.common.spell.SpellIds;
 
-/** Pink spell-disruption ray. */
+/** Spell-disruption ray in the Arcane Jammer's colour. */
 @SideOnly(Side.CLIENT)
 final class ArcaneJammerEffects {
 
@@ -23,6 +25,7 @@ final class ArcaneJammerEffects {
             return;
         }
 
+        float[] colour = SpellColours.colour(SpellIds.ARCANE_JAMMER);
         for (double position = PARTICLE_SPACING; position <= distance; position += PARTICLE_SPACING) {
             double x = origin.xCoord + position * direction.xCoord
                 + PARTICLE_JITTER * (world.rand.nextDouble() * 2 - 1);
@@ -41,12 +44,12 @@ final class ArcaneJammerEffects {
                     0,
                     12 + world.rand.nextInt(8),
                     sparkleIcons,
-                    0.9F,
-                    0.3F,
-                    0.7F,
-                    0.9F,
-                    0.3F,
-                    0.7F));
+                    colour[0],
+                    colour[1],
+                    colour[2],
+                    colour[0],
+                    colour[1],
+                    colour[2]));
         }
     }
 

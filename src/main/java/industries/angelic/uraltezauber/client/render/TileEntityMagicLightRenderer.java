@@ -12,6 +12,7 @@ import org.lwjgl.opengl.GL11;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.uraltezauber.UralteZauber;
+import industries.angelic.uraltezauber.common.spell.SpellIds;
 import industries.angelic.uraltezauber.common.tile.TileEntityMagicLight;
 
 @SideOnly(Side.CLIENT)
@@ -102,13 +103,15 @@ public final class TileEntityMagicLightRenderer extends TileEntitySpecialRendere
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
         float time = light.getAgeTicks(partialTicks);
         int positionSeed = mix(light.xCoord, light.yCoord, light.zCoord);
+        // Light's colour at the tips, its glow at the centre
+        float[] colour = SpellColours.colour(SpellIds.LIGHT), glow = SpellColours.glow(SpellIds.LIGHT);
 
         forEachRay(positionSeed, time, (tilt, roll, firstAngle, secondAngle) -> {
             GL11.glPushMatrix();
             try {
                 GL11.glRotatef(tilt, 1, 0, 0);
                 GL11.glRotatef(roll, 0, 0, 1);
-                drawRayWedge(firstAngle, secondAngle);
+                drawRayWedge(firstAngle, secondAngle, colour, glow);
             } finally {
                 GL11.glPopMatrix();
             }
@@ -134,14 +137,14 @@ public final class TileEntityMagicLightRenderer extends TileEntitySpecialRendere
         }
     }
 
-    private static void drawRayWedge(double firstAngle, double secondAngle) {
+    private static void drawRayWedge(double firstAngle, double secondAngle, float[] colour, float[] glow) {
         double radius = 0.55;
         Tessellator tessellator = Tessellator.instance;
         tessellator.startDrawing(GL11.GL_TRIANGLE_STRIP);
-        tessellator.setColorRGBA_F(1, 0.8F, 1, 0);
+        tessellator.setColorRGBA_F(glow[0], glow[1], glow[2], 0);
         tessellator.addVertexWithUV(0, 0, 0, 0, 0);
         tessellator.addVertexWithUV(0, 0, 0, 0, 1);
-        tessellator.setColorRGBA_F(0.9F, 0.55F, 1, 0.65F);
+        tessellator.setColorRGBA_F(colour[0], colour[1], colour[2], 0.65F);
         tessellator.addVertexWithUV(radius * Math.sin(firstAngle), 0, radius * Math.cos(firstAngle), 1, 0);
         tessellator.addVertexWithUV(radius * Math.sin(secondAngle), 0, radius * Math.cos(secondAngle), 1, 1);
         tessellator.draw();

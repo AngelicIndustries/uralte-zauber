@@ -5,6 +5,7 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 
+import industries.angelic.uraltezauber.client.render.SpellColours;
 import industries.angelic.uraltezauber.common.entity.EntityIceball;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 
@@ -97,24 +98,25 @@ public final class UtilitySpellEffects {
     public static boolean buff(ResourceLocation id, EntityLivingBase living) {
         if (id.equals(SpellIds.FANGS)) {
             var world = living.worldObj;
+            float[] colour = SpellColours.colour(SpellIds.FANGS);
             for (int i = 0; i < 12; i++) Minecraft.getMinecraft().effectRenderer.addEffect(
                 new EntityDarkMagicFX(
                     world,
                     living.posX + (world.rand.nextDouble() - .5),
                     living.boundingBox.minY + living.getEyeHeight() + (world.rand.nextDouble() - .5),
                     living.posZ + (world.rand.nextDouble() - .5),
-                    .4F,
-                    .3F,
-                    .35F));
+                    colour[0],
+                    colour[1],
+                    colour[2]));
             return true;
         }
-        if (id.equals(SpellIds.MUFFLE) || id.equals(SpellIds.FROST_STEP))
-            BuffSpellEffects.spawn(living, 10, 0.3F, 0.4F, 0.8F);
-        else if (id.equals(SpellIds.WARD)) BuffSpellEffects.spawn(living, 10, 0.75F, 0.6F, 0.8F);
+        if (id.equals(SpellIds.MUFFLE)) BuffSpellEffects.spawn(living, 10, SpellIds.MUFFLE);
+        else if (id.equals(SpellIds.FROST_STEP)) BuffSpellEffects.spawn(living, 10, 0.3F, 0.4F, 0.8F);
+        else if (id.equals(SpellIds.WARD)) BuffSpellEffects.spawn(living, 10, SpellIds.WARD);
         else if (id.equals(SpellIds.SATIETY)) BuffSpellEffects.spawn(living, 10, 1, .7F, .3F);
         else if (id.equals(SpellIds.SLOW_TIME)) BuffSpellEffects.spawn(living, 10, .2F, .8F, .8F);
         else if (id.equals(SpellIds.MIRAGE)) BuffSpellEffects.spawn(living, 10, .64F, .47F, .9F);
-        else if (id.equals(SpellIds.REVERSAL)) BuffSpellEffects.spawn(living, 10, 1, 1, 0.2F);
+        else if (id.equals(SpellIds.REVERSAL)) BuffSpellEffects.spawn(living, 10, SpellIds.REVERSAL);
         else if (id.equals(SpellIds.REMOVE_CURSE)) BuffSpellEffects.spawn(living, 20, 1, 1, .3F);
         else if (id.equals(SpellIds.EVADE))
             LeapEffects.spawn(living.worldObj, living.posX, living.boundingBox.minY, living.posZ);
@@ -127,6 +129,7 @@ public final class UtilitySpellEffects {
             var world = Minecraft.getMinecraft().theWorld;
             if (world != null) {
                 boolean radiant = id.equals(SpellIds.RADIANT_TOTEM);
+                float[] withering = SpellColours.colour(SpellIds.WITHERING_TOTEM);
                 Vec3 end = origin
                     .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
                 Minecraft.getMinecraft().effectRenderer.addEffect(
@@ -136,9 +139,9 @@ public final class UtilitySpellEffects {
                         end,
                         6,
                         .055,
-                        radiant ? 1 : .3F,
-                        radiant ? .75F : 0,
-                        radiant ? .2F : .65F));
+                        radiant ? 1 : withering[0],
+                        radiant ? .75F : withering[1],
+                        radiant ? .2F : withering[2]));
             }
             return true;
         }
@@ -151,27 +154,13 @@ public final class UtilitySpellEffects {
         var world = mc.theWorld;
         var icons = MagicMissileEffects.sparkleIcons();
         if (world == null || icons[0] == null) return true;
+        // Each in its spell's colour; Curse of Enfeeblement keeps its own
+        float[] colour = enfeeblement ? new float[] { .4F, 0, .3F } : SpellColours.colour(id);
+        float red = colour[0], green = colour[1], blue = colour[2];
         for (double d = 0.5; d <= Math.min(128, distance); d += 0.5) {
             double x = origin.xCoord + direction.xCoord * d + (world.rand.nextDouble() - 0.5) * 0.1;
             double y = origin.yCoord + direction.yCoord * d + (world.rand.nextDouble() - 0.5) * 0.1;
             double z = origin.zCoord + direction.zCoord * d + (world.rand.nextDouble() - 0.5) * 0.1;
-            float red = mine ? 0.8F : reversal ? 0.7F : 1, green = mine ? 0.85F : reversal ? 0.05F : 0.7F,
-                blue = mine ? 0.9F : reversal ? 0.1F : 0.85F;
-            if (undeath) {
-                red = .9F;
-                green = .89F;
-                blue = .57F;
-            }
-            if (containment) {
-                red = .47F;
-                green = .53F;
-                blue = .8F;
-            }
-            if (enfeeblement) {
-                red = .4F;
-                green = 0;
-                blue = .3F;
-            }
             mc.effectRenderer.addEffect(
                 new EntityMagicSparkleFX(
                     world,
@@ -197,8 +186,17 @@ public final class UtilitySpellEffects {
     public static boolean area(ResourceLocation id, double x, double y, double z, double radius) {
         if (id.equals(SpellIds.WITHERING_TOTEM)) {
             var world = Minecraft.getMinecraft().theWorld;
-            if (world != null) Minecraft.getMinecraft().effectRenderer
-                .addEffect(new EntityExpandingSphereFX(world, x, y, z, (float) Math.min(64, radius), .75F, .1F, .33F));
+            float[] colour = SpellColours.colour(SpellIds.WITHERING_TOTEM);
+            if (world != null) Minecraft.getMinecraft().effectRenderer.addEffect(
+                new EntityExpandingSphereFX(
+                    world,
+                    x,
+                    y,
+                    z,
+                    (float) Math.min(64, radius),
+                    colour[0],
+                    colour[1],
+                    colour[2]));
             return true;
         }
         boolean flash = id.equals(SpellIds.BLINDING_FLASH), enrage = id.equals(SpellIds.ENRAGE),
@@ -217,6 +215,9 @@ public final class UtilitySpellEffects {
             : divine ? (int) Math.round(radius * 10) : enrage ? 30 : snow ? 24 : 12;
         var icons = MagicMissileEffects.sparkleIcons();
         if (icons[0] == null) return true;
+        // Each in its spell's colour
+        float[] colour = SpellColours.colour(id);
+        float red = colour[0], green = colour[1], blue = colour[2];
         for (int i = 0; i < count; i++) {
             double angle = world.rand.nextDouble() * Math.PI * 2,
                 r = empower ? Math.sqrt(world.rand.nextDouble()) * radius : world.rand.nextDouble() * 0.6;
@@ -227,8 +228,6 @@ public final class UtilitySpellEffects {
                 snow(px, py, pz, (px - x) * 0.12, (py - y) * 0.12, (pz - z) * 0.12, 12);
                 continue;
             }
-            float red = empower ? 0.5F : block ? 0.6F : 1, green = empower ? 0.4F : enrage ? 0.15F : 1,
-                blue = empower ? 0.75F : enrage ? 0.05F : 1;
             if (enrage) mc.effectRenderer.addEffect(new EntityDarkMagicFX(world, px, py, pz, red, green, blue));
             else mc.effectRenderer.addEffect(
                 new EntityMagicSparkleFX(

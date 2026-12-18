@@ -7,7 +7,10 @@ import net.minecraft.world.World;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import industries.angelic.uraltezauber.client.render.SpellColours;
+import industries.angelic.uraltezauber.common.spell.SpellIds;
 
+/** Sparkles in Life Drain's colour flowing back to the caster, with a few dark motes in a shade of it. */
 @SideOnly(Side.CLIENT)
 final class LifeDrainEffects {
 
@@ -22,6 +25,7 @@ final class LifeDrainEffects {
             return;
         }
         IIcon[] sparkleIcons = MagicMissileEffects.sparkleIcons();
+        float[] colour = SpellColours.colour(SpellIds.LIFE_DRAIN);
         for (double position = PARTICLE_SPACING; position <= distance; position += PARTICLE_SPACING) {
             double x = origin.xCoord + position * direction.xCoord
                 + PARTICLE_JITTER * (world.rand.nextDouble() * 2 - 1);
@@ -30,7 +34,8 @@ final class LifeDrainEffects {
             double z = origin.zCoord + position * direction.zCoord
                 + PARTICLE_JITTER * (world.rand.nextDouble() * 2 - 1);
             if (world.rand.nextInt(5) == 0) {
-                minecraft.effectRenderer.addEffect(new EntityDarkMagicFX(world, x, y, z, 0.1F, 0, 0));
+                minecraft.effectRenderer.addEffect(
+                    new EntityDarkMagicFX(world, x, y, z, colour[0] * 0.2F, colour[1] * 0.2F, colour[2] * 0.2F));
             }
             if (sparkleIcons[0] != null) {
                 minecraft.effectRenderer.addEffect(
@@ -44,12 +49,12 @@ final class LifeDrainEffects {
                         direction.zCoord * PARTICLE_VELOCITY,
                         8 + world.rand.nextInt(6),
                         sparkleIcons,
-                        0.5F,
-                        0,
-                        0,
-                        0.5F,
-                        0,
-                        0));
+                        colour[0],
+                        colour[1],
+                        colour[2],
+                        colour[0],
+                        colour[1],
+                        colour[2]));
             }
         }
     }

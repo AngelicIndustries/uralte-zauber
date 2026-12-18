@@ -19,6 +19,7 @@ import com.google.gson.JsonParser;
 
 import industries.angelic.uraltezauber.UralteZauber;
 import industries.angelic.uraltezauber.api.spell.SpellDefinition;
+import industries.angelic.uraltezauber.api.spell.SpellElement;
 import industries.angelic.uraltezauber.client.particle.ReadySpellParticles;
 import industries.angelic.uraltezauber.common.magic.MagicElement;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
@@ -34,6 +35,8 @@ public final class SpellColours implements IResourceManagerReloadListener {
     private static final ResourceLocation FILE = new ResourceLocation(UralteZauber.MODID, "spell_colours.json");
     private static final Map<MagicElement, float[]> ELEMENTS = new EnumMap<>(MagicElement.class);
     private static final Map<String, float[][]> SPELLS = new HashMap<>();
+    /** Eldorn's second colour: its electric spells take it, its fire spells Eldorn's own. */
+    private static float[] electric = { 1, 1, 1 };
     /** How far a spell's glow is from its colour towards white, unless the file says otherwise. */
     private static final float GLOW = 0.55F;
 
@@ -48,6 +51,11 @@ public final class SpellColours implements IResourceManagerReloadListener {
     public static float[] element(MagicElement element) {
         float[] colour = ELEMENTS.get(element);
         return colour != null ? colour : new float[] { 1, 1, 1 };
+    }
+
+    /** The colour of Eldorn's electric half: its lightning spells, and the bolt in its symbol. */
+    public static float[] electric() {
+        return electric;
     }
 
     /** The element's colour, as the font draws it: 0xRRGGBB. */
@@ -84,7 +92,9 @@ public final class SpellColours implements IResourceManagerReloadListener {
         SpellDefinition definition = spell == null ? null
             : SpellDataManager.current()
                 .get(spell);
-        float[] colour = element(MagicElement.of(definition == null ? null : definition.getElement()));
+        // Eldorn is two colours: electric for lightning, its own for fire
+        float[] colour = definition != null && definition.getElement() == SpellElement.LIGHTNING ? electric
+            : element(MagicElement.of(definition == null ? null : definition.getElement()));
         float[] glow = new float[3];
         for (int i = 0; i < 3; i++) glow[i] = colour[i] + (1 - colour[i]) * GLOW;
         return new float[][] { colour, glow };
@@ -109,6 +119,9 @@ public final class SpellColours implements IResourceManagerReloadListener {
                         entry.getValue()
                             .getAsString()));
             }
+            if (root.has("electric")) electric = parse(
+                root.get("electric")
+                    .getAsString());
             if (root.has("spells")) for (Map.Entry<String, JsonElement> entry : root.getAsJsonObject("spells")
                 .entrySet()) {
                     JsonObject spell = entry.getValue()

@@ -74,7 +74,8 @@ public final class RenderHomingSpark extends Render implements SoftProjectileRen
                 return;
             }
             bindTexture(FLARE_TEXTURE);
-            drawCenteredLayer(0.25F, 0.9F, 1, 0.72F, FLARE_SIZE);
+            float[] colour = SpellColours.colour(SpellIds.HOMING_SPARK);
+            drawCenteredLayer(colour[0], colour[1], colour[2], 0.72F, FLARE_SIZE);
             bindTexture(SPARK_TEXTURE);
             drawSparkLayer(1, 1, 1, 1);
         } finally {

@@ -17,6 +17,10 @@ public final class ElementSymbols {
     private static final ResourceLocation ATLAS = new ResourceLocation(
         UralteZauber.MODID,
         "textures/gui/element_symbols.png");
+    /** Eldorn's symbol in its two halves, the bolt and the flame, each tinted with its own colour. */
+    private static final ResourceLocation ELDORN = new ResourceLocation(
+        UralteZauber.MODID,
+        "textures/gui/element_symbols_eldorn.png");
 
     /** An element's symbol in its colour, {@code size} across. */
     public static void draw(MagicElement element, double x, double y, double size) {
@@ -25,15 +29,34 @@ public final class ElementSymbols {
 
     /** An element's symbol in its colour darkened to {@code brightness}, at this opacity. */
     public static void draw(MagicElement element, double x, double y, double size, float brightness, float alpha) {
+        if (element == MagicElement.ELDORN) {
+            // The bolt electric, the flame in Eldorn's fire
+            cell(ELDORN, 0, 2, SpellColours.electric(), x, y, size, brightness, alpha);
+            cell(ELDORN, 1, 2, SpellColours.element(element), x, y, size, brightness, alpha);
+            return;
+        }
+        cell(
+            ATLAS,
+            element.ordinal(),
+            MagicElement.values().length,
+            SpellColours.element(element),
+            x,
+            y,
+            size,
+            brightness,
+            alpha);
+    }
+
+    private static void cell(ResourceLocation atlas, int index, int count, float[] colour, double x, double y,
+        double size, float brightness, float alpha) {
         Minecraft.getMinecraft()
             .getTextureManager()
-            .bindTexture(ATLAS);
+            .bindTexture(atlas);
         ChannelIndicator.smooth();
-        float[] colour = SpellColours.element(element);
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         GL11.glColor4f(colour[0] * brightness, colour[1] * brightness, colour[2] * brightness, alpha);
-        double count = MagicElement.values().length, u = element.ordinal() / count, width = 1 / count;
+        double u = (double) index / count, width = 1.0 / count;
         Tessellator t = Tessellator.instance;
         t.startDrawingQuads();
         t.addVertexWithUV(x, y + size, 0, u, 1);

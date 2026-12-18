@@ -7,12 +7,14 @@ import net.minecraft.world.World;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import industries.angelic.uraltezauber.client.render.SpellColours;
 import industries.angelic.uraltezauber.common.entity.EntityIceWraith;
 import industries.angelic.uraltezauber.common.entity.EntityLightningWraith;
 import industries.angelic.uraltezauber.common.entity.EntitySnowGolemMinion;
 import industries.angelic.uraltezauber.common.entity.EntitySpiderMinion;
 import industries.angelic.uraltezauber.common.entity.EntitySpiritHorse;
 import industries.angelic.uraltezauber.common.entity.EntitySpiritWolf;
+import industries.angelic.uraltezauber.common.spell.SpellIds;
 
 @SideOnly(Side.CLIENT)
 public final class MinionEffects {
@@ -129,8 +131,14 @@ public final class MinionEffects {
             return;
         }
         World world = wraith.worldObj;
+        float[] colour = SpellColours.colour(SpellIds.SUMMON_LIGHTNING_WRAITH),
+            glow = SpellColours.glow(SpellIds.SUMMON_LIGHTNING_WRAITH);
         for (int index = 0; index < 15; index++) {
-            float brightness = 0.3F + world.rand.nextFloat() / 2;
+            // Each sparkle somewhere from the colour to the glow
+            float brightness = world.rand.nextFloat();
+            float red = colour[0] + (glow[0] - colour[0]) * brightness;
+            float green = colour[1] + (glow[1] - colour[1]) * brightness;
+            float blue = colour[2] + (glow[2] - colour[2]) * brightness;
             double x = wraith.posX + (world.rand.nextDouble() - 0.5) * wraith.width;
             double y = wraith.boundingBox.minY + world.rand.nextDouble() * wraith.height;
             double z = wraith.posZ + (world.rand.nextDouble() - 0.5) * wraith.width;
@@ -145,12 +153,12 @@ public final class MinionEffects {
                     0,
                     20 + world.rand.nextInt(10),
                     sparkleIcons,
-                    brightness,
-                    brightness + 0.2F,
-                    1,
-                    brightness,
-                    brightness + 0.2F,
-                    1));
+                    red,
+                    green,
+                    blue,
+                    red,
+                    green,
+                    blue));
         }
     }
 

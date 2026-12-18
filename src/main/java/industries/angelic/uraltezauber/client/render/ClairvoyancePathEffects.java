@@ -24,8 +24,9 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.uraltezauber.UralteZauber;
 import industries.angelic.uraltezauber.common.clairvoyance.ClairvoyancePath;
+import industries.angelic.uraltezauber.common.spell.SpellIds;
 
-/** The official looping, wall-visible green path particles rendered in one bounded batch. */
+/** The official looping, wall-visible path particles, in Clairvoyance's colour, rendered in one bounded batch. */
 @SideOnly(Side.CLIENT)
 public final class ClairvoyancePathEffects {
 
@@ -133,6 +134,7 @@ public final class ClairvoyancePathEffects {
     private static List<Marker> createMarkers(ClairvoyancePath path) {
         List<ClairvoyancePath.Point> points = path.points();
         List<Marker> markers = new ArrayList<>((points.size() + 1) / 2 + 1);
+        float[] colour = SpellColours.colour(SpellIds.CLAIRVOYANCE);
         int last = points.size() - 1;
         for (int index = 0; index < last; index += 2) {
             ClairvoyancePath.Point point = points.get(index);
@@ -145,9 +147,9 @@ public final class ClairvoyancePathEffects {
                     (next.x() - point.x()) / (double) MOVEMENT_INTERVAL,
                     (next.y() - point.y()) / (double) MOVEMENT_INTERVAL,
                     (next.z() - point.z()) / (double) MOVEMENT_INTERVAL,
-                    0,
-                    1,
-                    0.3F));
+                    colour[0],
+                    colour[1],
+                    colour[2]));
         }
         ClairvoyancePath.Point destination = points.get(last);
         markers.add(new Marker(destination.x() + 0.5, destination.y() + 0.5, destination.z() + 0.5, 0, 0, 0, 1, 1, 1));

@@ -12,8 +12,9 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.uraltezauber.UralteZauber;
 import industries.angelic.uraltezauber.common.entity.EntityLightningWraith;
+import industries.angelic.uraltezauber.common.spell.SpellIds;
 
-/** Blaze-model lightning wraith renderer with the official white-to-electric-blue summon animation. */
+/** Blaze-model lightning wraith renderer with the official summon animation, from white to the spell's colour. */
 @SideOnly(Side.CLIENT)
 public final class RenderLightningWraith extends RenderLiving {
 
@@ -66,7 +67,12 @@ public final class RenderLightningWraith extends RenderLiving {
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         float progress = frame / (float) ANIMATION_TICKS;
-        GL11.glColor4f(1 - progress, 1 - 0.4275F * progress, 1, 1);
+        float[] colour = SpellColours.colour(SpellIds.SUMMON_LIGHTNING_WRAITH);
+        GL11.glColor4f(
+            1 + (colour[0] - 1) * progress,
+            1 + (colour[1] - 1) * progress,
+            1 + (colour[2] - 1) * progress,
+            1);
         GL11.glDepthMask(true);
 
         GL11.glMatrixMode(GL11.GL_TEXTURE);

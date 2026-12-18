@@ -14,12 +14,13 @@ import industries.angelic.uraltezauber.api.spell.ResolvedSpellProfile;
 import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.modifier.SpellModifiers;
 import industries.angelic.uraltezauber.client.audio.ContinuousSpellSounds;
+import industries.angelic.uraltezauber.client.render.SpellColours;
 import industries.angelic.uraltezauber.common.spell.LevitationMovement;
 import industries.angelic.uraltezauber.common.spell.LevitationStats;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 
-/** Client prediction and exact pale-green falling sparkle ambience for Levitation. */
+/** Client prediction and falling sparkle ambience, in the spell's colour, for Levitation. */
 @SideOnly(Side.CLIENT)
 public final class LevitationEffects {
 
@@ -76,8 +77,24 @@ public final class LevitationEffects {
         double x = caster.posX - 0.25 + world.rand.nextDouble() * 0.5;
         double y = caster.posY + caster.getEyeHeight();
         double z = caster.posZ - 0.25 + world.rand.nextDouble() * 0.5;
+        float[] colour = SpellColours.colour(SpellIds.LEVITATION);
         minecraft.effectRenderer.addEffect(
-            new EntityMagicSparkleFX(world, x, y, z, 0, -0.1, 0, 15, sparkleIcons, 0.5F, 1, 0.7F, 0.5F, 1, 0.7F));
+            new EntityMagicSparkleFX(
+                world,
+                x,
+                y,
+                z,
+                0,
+                -0.1,
+                0,
+                15,
+                sparkleIcons,
+                colour[0],
+                colour[1],
+                colour[2],
+                colour[0],
+                colour[1],
+                colour[2]));
     }
 
     private LevitationEffects() {}

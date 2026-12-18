@@ -5,8 +5,10 @@ import net.minecraft.world.World;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import industries.angelic.uraltezauber.client.render.SpellColours;
+import industries.angelic.uraltezauber.common.spell.SpellIds;
 
-/** Exact red annular sparkle field from Wizardry's area-effect base. */
+/** Annular sparkle field from Wizardry's area-effect base, in Invigorating Presence's colour. */
 @SideOnly(Side.CLIENT)
 public final class InvigoratingPresenceEffects {
 
@@ -19,6 +21,7 @@ public final class InvigoratingPresenceEffects {
         }
         int particleCount = Math
             .min(MAX_PARTICLE_COUNT, (int) Math.round(PARTICLE_DENSITY * Math.PI * radius * radius));
+        float[] colour = SpellColours.colour(SpellIds.INVIGORATING_PRESENCE);
         for (int index = 0; index < particleCount; index++) {
             double distance = radius >= 1 ? 1 + world.rand.nextDouble() * (radius - 1)
                 : world.rand.nextDouble() * radius;
@@ -34,12 +37,12 @@ public final class InvigoratingPresenceEffects {
                     0,
                     50,
                     MagicMissileEffects.sparkleIcons(),
-                    1,
-                    0.2F,
-                    0.2F,
-                    1,
-                    0.2F,
-                    0.2F));
+                    colour[0],
+                    colour[1],
+                    colour[2],
+                    colour[0],
+                    colour[1],
+                    colour[2]));
         }
     }
 

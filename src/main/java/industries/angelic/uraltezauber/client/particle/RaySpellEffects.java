@@ -11,6 +11,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.uraltezauber.client.entity.EntityLightningArcFX;
 import industries.angelic.uraltezauber.client.render.FirstPersonLightningRootEffects;
+import industries.angelic.uraltezauber.client.render.SpellColours;
 import industries.angelic.uraltezauber.client.render.WandCastingAnimations;
 import industries.angelic.uraltezauber.client.render.WandCastingDiagnostics;
 import industries.angelic.uraltezauber.common.casting.RayCasting;
@@ -106,12 +107,16 @@ public final class RaySpellEffects {
         } else if (SpellIds.PARALYSIS.equals(effectId)) {
             Vec3 end = origin
                 .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
-            minecraft.effectRenderer.addEffect(new EntitySpellBeamFX(world, origin, end, 4, .1, .2F, .6F, 1));
+            float[] colour = SpellColours.colour(SpellIds.PARALYSIS);
+            minecraft.effectRenderer
+                .addEffect(new EntitySpellBeamFX(world, origin, end, 4, .1, colour[0], colour[1], colour[2]));
             spawnArc(minecraft, world, origin, direction, distance, targetEntityId, null, effectId);
         } else if (SpellIds.GREATER_TELEKINESIS.equals(effectId)) {
             Vec3 end = origin
                 .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
-            var beam = new EntitySpellBeamFX(world, origin, end, 2, .07 * scale, .2F, .8F, 1);
+            float[] colour = SpellColours.colour(SpellIds.GREATER_TELEKINESIS),
+                glow = SpellColours.glow(SpellIds.GREATER_TELEKINESIS);
+            var beam = new EntitySpellBeamFX(world, origin, end, 2, .07 * scale, colour[0], colour[1], colour[2]);
             if (trackLocalCaster)
                 beam.trackWand(minecraft.thePlayer, effectId, PlayerHandCompat.getActiveHand(minecraft.thePlayer));
             minecraft.effectRenderer.addEffect(beam);
@@ -126,12 +131,12 @@ public final class RaySpellEffects {
                     0,
                     15,
                     MagicMissileEffects.sparkleIcons(),
-                    .2F,
-                    .6F,
-                    1,
-                    1,
-                    1,
-                    1).scale(.6F));
+                    colour[0],
+                    colour[1],
+                    colour[2],
+                    glow[0],
+                    glow[1],
+                    glow[2]).scale(.6F));
         } else if (SpellIds.DISINTEGRATION.equals(effectId)) {
             Vec3 end = origin
                 .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);

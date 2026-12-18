@@ -1310,25 +1310,25 @@ public class ClientProxy extends CommonProxy {
                     } else if (SpellIds.GREATER_HEAL.equals(effectId)) {
                         BuffSpellEffects.spawn(living, 10, 1, 1, 0.3F);
                     } else if (SpellIds.IRONFLESH.equals(effectId)) {
-                        BuffSpellEffects.spawn(living, 10, 0.4F, 0.5F, 0.6F);
+                        BuffSpellEffects.spawn(living, 10, SpellIds.IRONFLESH);
                     } else if (SpellIds.DIAMONDFLESH.equals(effectId)) {
                         BuffSpellEffects.spawn(living, 10, 0.1F, 0.7F, 1);
                     } else if (SpellIds.FONT_OF_VITALITY.equals(effectId)) {
                         BuffSpellEffects.spawn(living, 10, 1, 0.8F, 0.3F);
                     } else if (SpellIds.TRANSIENCE.equals(effectId)) {
-                        BuffSpellEffects.spawn(living, 20, 0.7F, 0.9F, 1);
+                        BuffSpellEffects.spawn(living, 20, SpellIds.TRANSIENCE);
                     } else if (SpellIds.LIGHTNING_RAY.equals(effectId)) {
                         LightningRayEffects.spawnImpact(living);
                     } else if (SpellIds.CURE_EFFECTS.equals(effectId)) {
                         CureEffectsEffects.spawn(living);
                     } else if (SpellIds.DARKVISION.equals(effectId)) {
-                        BuffSpellEffects.spawn(living, 10, 0, 0.4F, 0.7F);
+                        BuffSpellEffects.spawn(living, 10, SpellIds.DARKVISION);
                     } else if (SpellIds.AGILITY.equals(effectId)) {
-                        BuffSpellEffects.spawn(living, 10, 0.4F, 1, 0.8F);
+                        BuffSpellEffects.spawn(living, 10, SpellIds.AGILITY);
                     } else if (SpellIds.REPLENISH_HUNGER.equals(effectId)) {
-                        BuffSpellEffects.spawn(living, 10, 1, 0.7F, 0.3F);
+                        BuffSpellEffects.spawn(living, 10, SpellIds.REPLENISH_HUNGER);
                     } else if (SpellIds.OAKFLESH.equals(effectId)) {
-                        BuffSpellEffects.spawn(living, 10, 0.6F, 0.5F, 0.4F);
+                        BuffSpellEffects.spawn(living, 10, SpellIds.OAKFLESH);
                     } else if (SpellIds.FIRE_RESISTANCE.equals(effectId)) {
                         BuffSpellEffects.spawn(living, 10, 1, 0.5F, 0);
                     } else if (SpellIds.FIRESKIN.equals(effectId)) {
@@ -1336,14 +1336,14 @@ public class ClientProxy extends CommonProxy {
                     } else if (SpellIds.ICE_SHROUD.equals(effectId)) {
                         BuffSpellEffects.spawn(living, 10, 0.3F, 0.5F, 1);
                     } else if (SpellIds.STATIC_AURA.equals(effectId)) {
-                        BuffSpellEffects.spawn(living, 10, 0, 0.5F, 0.7F);
+                        BuffSpellEffects.spawn(living, 10, SpellIds.STATIC_AURA);
                     } else if (SpellIds.WATER_BREATHING.equals(effectId)) {
                         BuffSpellEffects.spawn(living, 10, 0.3F, 0.3F, 1);
                     } else if (SpellIds.INVISIBILITY.equals(effectId)) {
-                        BuffSpellEffects.spawn(living, 10, 0.7F, 1, 1);
+                        BuffSpellEffects.spawn(living, 10, SpellIds.INVISIBILITY);
                     } else if (SpellIds.IMBUE_WEAPON.equals(effectId) || SpellIds.FLAMING_WEAPON.equals(effectId)
                         || SpellIds.FREEZING_WEAPON.equals(effectId)) {
-                            ImbueWeaponEffects.spawn(living);
+                            ImbueWeaponEffects.spawn(living, effectId);
                         } else if (SpellIds.INVOKE_WEATHER.equals(effectId)) {
                             InvokeWeatherEffects.spawn(living);
                         } else if (SpellIds.MIND_TRICK.equals(effectId)) {

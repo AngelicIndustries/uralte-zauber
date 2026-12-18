@@ -21,6 +21,7 @@ import org.lwjgl.opengl.GL14;
 
 import industries.angelic.uraltezauber.UralteZauber;
 import industries.angelic.uraltezauber.common.entity.EntityPocketWorkbench;
+import industries.angelic.uraltezauber.common.spell.SpellIds;
 
 /** Hovering Translocators-style grid surrounded by a rotating magical snare. */
 public final class RenderPocketWorkbench extends Render implements SoftProjectileRenderPass.Renderer {
@@ -30,9 +31,6 @@ public final class RenderPocketWorkbench extends Render implements SoftProjectil
     private static final float LEVITATION_AMPLITUDE = 0.035F;
     private static final float LEVITATION_PERIOD = 70;
     private static final float RING_ROTATION_PER_TICK = 0.8F;
-    private static final float RESULT_TINT_RED = 0.65F;
-    private static final float RESULT_TINT_GREEN = 1;
-    private static final float RESULT_TINT_BLUE = 0.84F;
     private static final float RESULT_ALPHA = 0.58F;
     private static final float RING_RADIUS = 1.2F;
     private static final float RING_STROKE_SCALE = 0.65F;
@@ -134,7 +132,11 @@ public final class RenderPocketWorkbench extends Render implements SoftProjectil
             GL11.glAlphaFunc(GL11.GL_GREATER, 0.01F);
             GL11.glDepthMask(false);
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240, 240);
-            GL11.glColor4f(0.65F, 1, 0.84F, 0.9F);
+            // The ring borrows the frost sigil's cyan; tint against that cyan so it draws in the spell's colour
+            float[] colour = SpellColours.colour(SpellIds.POCKET_WORKBENCH);
+            float red = colour[0] / 0.43F, green = colour[1] / 0.98F, blue = colour[2];
+            float brightest = Math.max(red, Math.max(green, blue));
+            GL11.glColor4f(red / brightest, green / brightest, blue / brightest, 0.9F);
 
             renderRadiallyExpandedRing();
         } finally {
@@ -235,10 +237,13 @@ public final class RenderPocketWorkbench extends Render implements SoftProjectil
     }
 
     private static void renderRibbon(boolean alongZ, float fixed, float age, float phase) {
-        drawRibbon(alongZ, fixed, age, phase, 0.029F, 0.08F, 0.9F, 0.5F, 0.34F);
-        drawRibbon(alongZ, fixed, age, phase + 0.2F, 0.009F, 0.65F, 1, 0.84F, 0.92F);
-        drawRibbon(alongZ, fixed, age, phase + (float) Math.PI, 0.02F, 0.14F, 0.76F, 1, 0.24F);
-        drawRibbon(alongZ, fixed, age, phase + (float) Math.PI + 0.24F, 0.007F, 0.78F, 0.94F, 1, 0.74F);
+        // Wide ribbons in the spell's colour, thin ones in its glow
+        float[] colour = SpellColours.colour(SpellIds.POCKET_WORKBENCH),
+            glow = SpellColours.glow(SpellIds.POCKET_WORKBENCH);
+        drawRibbon(alongZ, fixed, age, phase, 0.029F, colour[0], colour[1], colour[2], 0.34F);
+        drawRibbon(alongZ, fixed, age, phase + 0.2F, 0.009F, glow[0], glow[1], glow[2], 0.92F);
+        drawRibbon(alongZ, fixed, age, phase + (float) Math.PI, 0.02F, colour[0], colour[1], colour[2], 0.24F);
+        drawRibbon(alongZ, fixed, age, phase + (float) Math.PI + 0.24F, 0.007F, glow[0], glow[1], glow[2], 0.74F);
     }
 
     private static void drawRibbon(boolean alongZ, float fixed, float age, float phase, float width, float red,
@@ -324,7 +329,8 @@ public final class RenderPocketWorkbench extends Render implements SoftProjectil
             GL11.glTranslatef(0, 0.92F + 0.06F * (float) Math.sin(age * 0.1F), 0);
             GL11.glRotatef(age * 2.8F, 0, 1, 0);
             GL11.glScalef(0.52F, 0.52F, 0.52F);
-            renderStack(result, RESULT_TINT_RED, RESULT_TINT_GREEN, RESULT_TINT_BLUE, RESULT_ALPHA);
+            float[] glow = SpellColours.glow(SpellIds.POCKET_WORKBENCH);
+            renderStack(result, glow[0], glow[1], glow[2], RESULT_ALPHA);
         } finally {
             GL11.glPopMatrix();
         }
