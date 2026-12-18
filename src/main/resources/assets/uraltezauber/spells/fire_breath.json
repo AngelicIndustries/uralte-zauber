@@ -27,6 +27,7 @@
   },
   "channel": {
     "weakest_mana": 24,
+    "minimum_flux": 120,
     "grows": {
       "range": {
         "cap": 24

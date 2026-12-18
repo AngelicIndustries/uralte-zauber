@@ -168,11 +168,11 @@ public final class MagicDebugOverlay {
             writer.add(
                 String.format(
                     Locale.ROOT,
-                    "flow %.2f/t of %.2f/t, wand %.1f/t, load %.2f",
-                    stats.flowOf(preview.profile, preview.notch, element),
+                    "flux %.2f of %.2f, wand %.1f, load %.2f",
+                    preview.flux,
                     stats.outflux(element),
-                    preview.conductivity / preview.profile.formationTicks(),
-                    preview.draw.load()),
+                    preview.conductivity,
+                    preview.load()),
                 null);
             String blocked = !preview.fits ? " §cbeyond outflux"
                 : !preview.affordable ? " §cnot enough mana" : !preview.conducted ? " §cwand chokes" : "";

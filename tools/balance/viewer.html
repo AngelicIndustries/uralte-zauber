@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balance explorer · Uralte Zauber</title>
+<style>/*style.css*/</style>
+<header>
+    <img id="book" width="44" height="44" alt="">
+    <div><div class="eyebrow">Uralte Zauber</div><h1>Balance explorer</h1></div>
+    <div class="space"></div>
+    <button id="progress">Compare days</button><button id="notes" class="plain">Model notes</button><button id="reset">Reset</button>
+</header>
+<main>
+    <section class="practice">
+        <div><label class="eyebrow" for="day">Days of practice</label>
+            <div class="line"><div id="days"></div><input id="day" type="number" min="0" max="1000" aria-label="Custom days of practice"></div>
+        </div>
+        <div id="stats"></div>
+        <button id="tune">Affinities &amp; composure</button>
+    </section>
+    <div class="columns">
+        <aside>
+            <div class="line"><h2>Wand</h2><button class="link" id="browse">All builds ↗</button></div>
+            <div class="line wand"><div id="sprite"></div><div id="rating"></div></div>
+            <div id="parts"></div>
+            <div class="divider"></div>
+            <div class="line"><h3>Fusion</h3><span id="ready"></span></div>
+            <div id="fusion"></div>
+            <div id="path"></div>
+        </aside>
+        <section class="roster">
+            <div class="line"><h2>Spells</h2><span id="counts"></span></div>
+            <div class="search"><input type="search" id="search" placeholder="Search spells" aria-label="Search spells"></div>
+            <div class="filters">
+                <select id="tier" aria-label="Tier"><option value="">All tiers</option></select>
+                <select id="element" aria-label="Element"><option value="">All elements</option></select>
+                <select id="state" aria-label="Availability">
+                    <option value="">All states</option><option value="ready">Castable</option><option value="bind">Bindable</option>
+                    <option value="mage">Mage limited</option><option value="wand">Cannot bind</option><option value="held">Held</option><option value="sustain">Sustained</option>
+                </select>
+            </div>
+            <div id="titles" class="spellRow"></div>
+            <div id="list"></div>
+        </section>
+        <article id="focus">
+            <div id="intro"></div>
+            <div id="dial">
+                <div class="line"><h3>Cast strength</h3><button id="safe" class="link"></button></div>
+                <div class="line slider">
+                    <button id="minus" aria-label="Weaker">−</button><input type="range" min="0" id="strength" aria-label="Cast step">
+                    <button id="plus" aria-label="Stronger">+</button><output for="strength" id="step"></output>
+                </div>
+            </div>
+            <div id="result"></div>
+            <div id="growth"></div>
+            <div id="chart"></div>
+        </article>
+    </div>
+</main>
+<dialog id="modal"><div class="line"><h2 id="title"></h2><button id="close" aria-label="Close">×</button></div><div id="body"></div></dialog>
+<script>
+'use strict';
+const db = /*snapshot*/;
+/*model.js*/
+/*viewer.js*/
+</script>
+</html>

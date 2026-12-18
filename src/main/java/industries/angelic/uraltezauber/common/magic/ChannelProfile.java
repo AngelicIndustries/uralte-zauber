@@ -114,6 +114,11 @@ public abstract class ChannelProfile {
         return 1;
     }
 
+    /** Outflux and wand conductivity needed at this setting. Most spells need just their actual draw per tick. */
+    public double requiredFlux(int notch) {
+        return cost(notch) / formationTicks();
+    }
+
     /** How far the dial is turned, from 0 at the weakest form to 1 at three doublings. The wand's crystal shows it. */
     public double shaping(int notch) {
         return Math.min(1, doublings(notch) / 3);

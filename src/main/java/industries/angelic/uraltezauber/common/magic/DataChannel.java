@@ -84,6 +84,14 @@ final class DataChannel extends ChannelProfile {
         return continuous;
     }
 
+    /** Turning the dial scales the minimum alongside the spell, without making it a payment. */
+    @Override
+    public double requiredFlux(int notch) {
+        Double minimum = channel.getMinimumFlux();
+        double draw = super.requiredFlux(notch);
+        return minimum == null ? draw : Math.max(draw, minimum * Math.pow(notchFactor(), clamp(notch)));
+    }
+
     /** A held spell draws a second's mana over a second. */
     @Override
     public int formationTicks() {

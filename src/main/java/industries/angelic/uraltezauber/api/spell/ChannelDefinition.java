@@ -17,6 +17,7 @@ import net.minecraft.util.ResourceLocation;
 public final class ChannelDefinition {
 
     private final double weakestMana;
+    private final Double minimumFlux;
     private final List<Growth> grows;
     private final Double reach;
     private final ResourceLocation reachProperty, areaProperty, impactAreaProperty;
@@ -31,6 +32,7 @@ public final class ChannelDefinition {
             throw new IllegalArgumentException("weakest_mana must be a positive number");
         }
         weakestMana = builder.weakestMana;
+        minimumFlux = requireOptionalNonNegative(builder.minimumFlux, "minimum_flux");
         grows = Collections.unmodifiableList(new ArrayList<>(builder.grows));
         reach = builder.reach;
         reachProperty = builder.reachProperty;
@@ -55,6 +57,11 @@ public final class ChannelDefinition {
     /** Mana the weakest form takes, with the spell cost knob at 1. */
     public double getWeakestMana() {
         return weakestMana;
+    }
+
+    /** Minimum outflux and wand conductivity at the weakest setting, independent of mana spent. */
+    public Double getMinimumFlux() {
+        return minimumFlux;
     }
 
     /** The base properties that grow with the mana, in the order the spell lists them. */
@@ -227,6 +234,7 @@ public final class ChannelDefinition {
     public static final class Builder {
 
         private final double weakestMana;
+        private Double minimumFlux;
         private final List<Growth> grows = new ArrayList<>();
         private Double reach;
         private ResourceLocation reachProperty, areaProperty, impactAreaProperty;
@@ -238,6 +246,11 @@ public final class ChannelDefinition {
 
         private Builder(double weakestMana) {
             this.weakestMana = weakestMana;
+        }
+
+        public Builder minimumFlux(double flux) {
+            minimumFlux = flux;
+            return this;
         }
 
         public Builder grow(Growth growth) {

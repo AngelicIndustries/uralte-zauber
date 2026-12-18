@@ -145,6 +145,7 @@ public final class SpellSnapshot {
     private static JsonObject toCanonicalJson(ChannelDefinition channel) {
         JsonObject root = new JsonObject();
         root.addProperty("weakest_mana", channel.getWeakestMana());
+        if (channel.getMinimumFlux() != null) root.addProperty("minimum_flux", channel.getMinimumFlux());
         JsonObject grows = new JsonObject();
         for (ChannelDefinition.Growth growth : channel.getGrows()) {
             JsonObject entry = new JsonObject();

@@ -128,10 +128,8 @@ public final class ChanneledCasting {
     }
 
     /**
-     * Whether a held spell may begin at this notch: what a cast must pass, its first second paid and rolled for once,
-     * as a cast is. A misfire spends that second: a fizzle comes to nothing, a backfire turns on the caster, and a
-     * surge goes ahead, straining harder. Returns {@link SpellCastResult#SUCCESS} when the hold goes ahead; the
-     * caller then draws each tick with {@link #holdTick}.
+     * Check the channel's flux and one tick of mana, then roll for a misfire once. A misfire spends a second's
+     * mana. A normal hold pays only as its effect runs, starting with the first tick.
      */
     public static SpellCastResult beginHold(EntityPlayerMP caster, CastingHand hand, ItemStack stack,
         SpellDefinition definition, ChannelProfile profile, int notch) {
@@ -208,7 +206,7 @@ public final class ChanneledCasting {
         else UralteZauberNetwork.sendStatusMessage(caster, "message.uraltezauber.cast." + result.getSerializedName());
     }
 
-    /** Whether the wand's conductivity lets through the mana a tick a cast at this notch needs. */
+    /** Whether the wand meets this setting's flux requirement. */
     public static boolean conducts(ItemStack wand, MagicStats stats, ChannelProfile profile, int notch,
         SpellElement element) {
         return stats.flowOf(profile, notch, element) <= MagicChanneling.wandConductivity(wand) * (1 + 1.0E-9);

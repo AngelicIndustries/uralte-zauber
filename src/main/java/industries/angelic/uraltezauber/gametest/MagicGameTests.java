@@ -38,6 +38,7 @@ import industries.angelic.uraltezauber.common.magic.MagicStats;
 import industries.angelic.uraltezauber.common.magic.TelekinesisChannel;
 import industries.angelic.uraltezauber.common.magic.WandShapes;
 import industries.angelic.uraltezauber.common.player.PlayerSpellData;
+import industries.angelic.uraltezauber.common.spell.SpellDataManager;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 import industries.angelic.uraltezauber.common.statue.FrozenEntityState;
 import industries.angelic.uraltezauber.common.wand.WandMaterial;
@@ -870,16 +871,72 @@ public final class MagicGameTests {
             .succeed();
     }
 
-    @GameTest(description = "A held Flight pays the dial's rate from the reserve and stops on release")
-    public static void masterFlight(TestContext t) {
-        TestPlayer mage = mage(t, "Flyer", 0, 0, SpellIds.FLIGHT, ModItems.MASTER_WAND);
+    @GameTest(description = "Master holds require a capable wand and mage even before their first effect tick")
+    public static void masterHoldRequirements(TestContext t) {
+        TestPlayer mage = mage(t, "Initiate", 0, 0, SpellIds.FLIGHT, ModItems.MASTER_WAND);
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        ItemStack novice = new ItemStack(ModItems.NOVICE_WAND);
+        ItemStack grand = new WandParts(SpellElement.MAGIC, WandMaterial.GRAND, WandMaterial.DIAMOND, WandMaterial.IRON)
+            .fused();
+        ItemStack wand = mage.entity()
+            .getHeldItem();
+        WandItem item = (WandItem) wand.getItem();
         t.sequence()
             .waitTicks(2)
             .then(() -> {
-                stats.setOutflux(100);
+                for (ResourceLocation id : new ResourceLocation[] { SpellIds.FLIGHT, SpellIds.FIRE_BREATH,
+                    SpellIds.LIGHTNING_WEB, SpellIds.WALL_OF_FROST }) {
+                    ChannelProfile channel = ChanneledSpells.get(id);
+                    SpellElement element = SpellDataManager.current()
+                        .require(id)
+                        .getElement();
+                    double rate = id.equals(SpellIds.FLIGHT) ? 16 : 24;
+                    double flux = channel.requiredFlux(0);
+                    t.check(channel.formationTicks() == 20 && channel.cost(0) == rate, id + " changed held rate");
+                    t.check(channel.requiredFlux(1) == flux * 1.25, id + " dial did not scale flux");
+                    t.check(ChanneledCasting.conducts(grand, stats, channel, 0, element), id + " needs a rarer rod");
+                    t.check(!ChanneledCasting.conducts(novice, stats, channel, 0, element), id + " bound to novice");
+                    WandData.setSpell(wand, item.getManaCapacity(wand), item.getSpellSlotCount(wand), 0, id);
+                    stats.practised(0);
+                    double reserve = stats.getReserve();
+                    t.check(
+                        SpellCasting.beginHeldWandCast(mage.entity(), wand) == SpellCastResult.INSUFFICIENT_OUTFLUX,
+                        id + " accepted a fresh mage");
+                    t.check(stats.getReserve() == reserve, id + " charged a refused cast");
+                    stats.setOutflux(flux - 1);
+                    t.check(!stats.canChannel(channel, 0, element), id + " accepted insufficient flux");
+                    stats.setOutflux(flux);
+                    t.check(stats.canChannel(channel, 0, element), id + " refused its minimum flux");
+                    t.check(!stats.canChannel(channel, 1, element), id + " ignored the dial");
+                    stats.setReserve(rate / 40);
+                    t.check(
+                        SpellCasting.beginHeldWandCast(mage.entity(), wand) == SpellCastResult.INSUFFICIENT_RESERVE,
+                        id + " accepted less than one tick");
+                    stats.setReserve(rate / 20);
+                    t.check(
+                        SpellCasting.beginHeldWandCast(mage.entity(), wand)
+                            .isSuccess(),
+                        id + " refused a single tick");
+                    t.check(stats.getReserve() == rate / 20, id + " charged before the first tick");
+                    SpellCasting.stopContinuousHeldItem(mage.entity());
+                    mage.entity()
+                        .clearItemInUse();
+                }
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Flight needs 120 flux at step one but spends just one mana per tick from the start")
+    public static void masterFlight(TestContext t) {
+        TestPlayer mage = mage(t, "Flyer", 0, 0, SpellIds.FLIGHT, ModItems.MASTER_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        double[] released = new double[1];
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                stats.setOutflux(120);
+                stats.setReserve(20);
                 stats.setInflux(0);
-                stats.setReserve(80);
                 var wand = mage.entity()
                     .getHeldItem();
                 WandShapes.remember(wand, SpellIds.FLIGHT, 1);
@@ -887,20 +944,20 @@ public final class MagicGameTests {
                     SpellCasting.beginHeldWandCast(mage.entity(), wand)
                         .isSuccess(),
                     "flight started");
+                SpellCasting.tickHeldWandCast(mage.entity(), wand);
+                t.check(Math.abs(stats.getReserve() - 19) < 1e-6, "first tick costs one mana");
             })
             .waitTicks(10)
             .then(() -> {
                 t.check(
-                    Math.abs(
-                        stats.getReserve() - (80 - ChanneledSpells.get(SpellIds.FLIGHT)
-                            .cost(1) / 2))
-                        < 1.1,
-                    "ten ticks at the chosen rate, reserve " + stats.getReserve());
+                    Math.abs(stats.getReserve() - 9) < 1.1,
+                    "ten more ticks at 20 mana per second, reserve " + stats.getReserve());
                 mage.entity()
                     .stopUsingItem();
+                released[0] = stats.getReserve();
             })
             .waitTicks(8)
-            .then(() -> t.check(stats.getReserve() >= 68, "no drain after release"))
+            .then(() -> t.check(stats.getReserve() >= released[0] - 1e-6, "no drain after release"))
             .succeed();
     }
 

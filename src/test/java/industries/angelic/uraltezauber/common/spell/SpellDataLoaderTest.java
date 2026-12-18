@@ -2082,8 +2082,8 @@ public class SpellDataLoaderTest {
 
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
-        // Reviewed defaults including summon power, time rates, Boulder and Celestial Smite.
-        Assert.assertEquals("e7edb6331d2823b3d6e8290037d5cc5fff78a9238ecdc8f4aa008dea1169317f", first.getHash());
+        // Reviewed defaults including minimum flux for the four Master holds.
+        Assert.assertEquals("d0d1f9e8c069bfe9646223991830282b6a01074bb41dbeef396eb6d1550b06b4", first.getHash());
     }
 
     @Test

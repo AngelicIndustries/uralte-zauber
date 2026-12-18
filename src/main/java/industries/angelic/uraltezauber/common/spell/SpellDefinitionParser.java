@@ -121,7 +121,16 @@ public final class SpellDefinitionParser {
     }
 
     private static final Set<String> CHANNEL_KEYS = new HashSet<>(
-        Arrays.asList("weakest_mana", "grows", "reach", "area", "impact_area", "sustained", "backfire", "misfires")),
+        Arrays.asList(
+            "weakest_mana",
+            "minimum_flux",
+            "grows",
+            "reach",
+            "area",
+            "impact_area",
+            "sustained",
+            "backfire",
+            "misfires")),
         GROWTH_KEYS = new HashSet<>(Arrays.asList("per_doubling", "cap", "status", "shown", "eased")),
         MISFIRE_KEYS = new HashSet<>(Arrays.asList("instability", "fizzle", "backfire", "surge", "share")),
         SUSTAINED_KEYS = new HashSet<>(Arrays.asList("upkeep_share", "flat_upkeep", "lasts"));
@@ -130,6 +139,7 @@ public final class SpellDefinitionParser {
         try {
             rejectUnknownKeys(object, CHANNEL_KEYS, "channel");
             ChannelDefinition.Builder builder = ChannelDefinition.builder(requireNumber(object, "weakest_mana"));
+            if (object.has("minimum_flux")) builder.minimumFlux(requireNumber(object, "minimum_flux"));
             if (object.has("grows")) {
                 for (Map.Entry<String, JsonElement> entry : requireObject(object, "grows").entrySet()) {
                     ResourceLocation id = SpellIds.parse(entry.getKey());

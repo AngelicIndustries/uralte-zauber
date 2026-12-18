@@ -1,0 +1,24 @@
+// Only the development server gets the exporter. Never package it in the mod.
+allprojects {
+    // Use a fresh game directory so a previous playtest cannot override the shipped defaults.
+    tasks.withType(JavaExec).configureEach {
+        if (name == "runServer") doFirst {
+            def dir = java.nio.file.Files.createTempDirectory(temporaryDir.toPath(), "balance-").toFile()
+            def cache = new File(workingDir, "falsepattern")
+            if (cache.isDirectory()) java.nio.file.Files.createSymbolicLink(new File(dir, "falsepattern").toPath(), cache.toPath())
+            ["eula.txt", "server.properties"].each { f -> new File(dir, f).bytes = new File(workingDir, f).bytes }
+            workingDir = dir
+        }
+    }
+    afterEvaluate {
+        def snapshot = sourceSets.create('balance') {
+            java.srcDir 'tools/balance/java'
+            annotationProcessorPath = sourceSets.main.annotationProcessorPath
+            compileClasspath = sourceSets.main.output + sourceSets.main.compileClasspath
+        }
+        tasks.named('runServer').configure {
+            classpath += snapshot.output
+            systemProperty 'uz.balance.dir', file('build/balance').absolutePath
+        }
+    }
+}

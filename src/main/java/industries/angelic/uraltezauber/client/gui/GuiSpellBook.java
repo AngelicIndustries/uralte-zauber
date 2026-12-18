@@ -146,10 +146,11 @@ public final class GuiSpellBook extends GuiScreen {
         ChannelProfile profile = ChanneledSpells.get(spellId);
         int y = top + 45;
         if (profile != null && discovered) {
-            // One line: what a cast costs at once, then what keeping it up costs each second. A held spell pays only as
-            // it goes, so it has an upkeep and no cost
+            // A held spell can require much more flux than it actually draws.
             int at = x;
             if (!profile.continuous()) at = costEntry(at, y, "cost", profile.cost(0)) + COST_GAP;
+            else if (profile.requiredFlux(0) > profile.cost(0) / profile.formationTicks())
+                at = costEntry(at, y, "flux", profile.requiredFlux(0)) + COST_GAP;
             double upkeep = profile.continuous() ? profile.cost(0) : profile.sustained() ? profile.upkeep(0) : 0;
             if (upkeep > 0) {
                 String kind = profile.continuous() ? "held" : "standing";
@@ -188,22 +189,23 @@ public final class GuiSpellBook extends GuiScreen {
      * the mana pays for. Returns where the entry ends.
      */
     private int costEntry(int x, int y, String kind, double mana) {
-        boolean once = kind.equals("cost");
-        ChannelIndicator.drawSheetIcon(mc, once ? "cost" : "upkeep", x, y - 1, COST_ICON, INK);
-        String label = StatCollector.translateToLocalFormatted(
-            once ? "gui.uraltezauber.spell_book.cost" : "gui.uraltezauber.spell_book.upkeep",
-            ChannelProfile.number(mana));
+        boolean rate = kind.equals("standing") || kind.equals("held");
+        String key = rate ? "upkeep" : kind;
+        String icon = kind.equals("flux") ? "strength" : key;
+        ChannelIndicator.drawSheetIcon(mc, icon, x, y - 1, COST_ICON, INK);
+        String label = StatCollector
+            .translateToLocalFormatted("gui.uraltezauber.spell_book." + key, ChannelProfile.number(mana));
         fontRendererObj.drawString(label, x + COST_ICON + 2, y, 0);
         int end = x + COST_ICON + 2 + fontRendererObj.getStringWidth(label);
         // The projected pages have no mouse and need none of the tooltip charts.
         if (width == 0) return end;
         String text = StatCollector.translateToLocalFormatted(
-            "gui.uraltezauber.spell_book." + (once ? "cost_tooltip" : "upkeep_" + kind),
+            "gui.uraltezauber.spell_book." + (rate ? "upkeep_" + kind : key + "_tooltip"),
             ChannelProfile.number(mana));
         List<String> lines = fontRendererObj.listFormattedStringToWidth(text, 160);
         Tooltip tooltip = (mouseX, mouseY) -> func_146283_a(lines, mouseX, mouseY);
         // An upkeep charts what it comes to at each notch of the dial
-        if (!once) tooltip = upkeepChart(kind.equals("held"));
+        if (rate) tooltip = upkeepChart(kind.equals("held"));
         hovers.add(new Hover(x - 1, y - 2, end - x + 2, COST_ICON + 2, tooltip));
         return end;
     }

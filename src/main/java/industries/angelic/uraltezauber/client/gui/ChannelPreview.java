@@ -28,8 +28,8 @@ final class ChannelPreview {
      * mana.
      */
     final double limit;
-    /** The most the wand's conductivity lets this cast draw, in the same mana. */
-    final double conductivity;
+    /** Required and available flux, independent of how long the mana draw is spread over. */
+    final double flux, conductivity;
     /** Whether each tick of the cast fits within the player's outflux for its element. */
     final boolean fits;
     /** Whether the reserve holds what the cast needs. */
@@ -68,9 +68,10 @@ final class ChannelPreview {
         draw = cast;
         disarmBeyond = beyond;
         limit = Math.min(stats.getReserve(), stats.outflux(element) * ticks);
-        conductivity = MagicChanneling.wandConductivity(wand) * ticks;
+        flux = Math.max(profile.requiredFlux(notch), draw.need() / ticks);
+        conductivity = MagicChanneling.wandConductivity(wand);
         fits = stats.canChannel(profile, notch, element);
-        affordable = draw.covers();
+        affordable = profile.continuous() ? draw.need() / ticks <= stats.getReserve() + 1e-9 : draw.covers();
         conducted = ChanneledCasting.conducts(wand, stats, profile, notch, element);
         stamina = draw.staminaDrain();
     }
@@ -107,17 +108,17 @@ final class ChannelPreview {
 
     /** How much of the player's outflux each tick of the cast takes, from 0 to 1. */
     double load() {
-        return draw.load();
+        return flux / stats.outflux(definition.getElement());
     }
 
-    /** Stamina a cast of the same spell at this load would cost the player now. */
-    double staminaAt(double load) {
-        return stats.staminaFor(load, profile.formationTicks());
+    /** The arc measures required flux, but its colour reflects only the actual stamina spent. */
+    double staminaAt(double position) {
+        return stamina * position / Math.max(1e-9, load());
     }
 
     /** How many times its conductivity the cast needs each tick; above 1 it chokes the wand. */
     double wandStrain() {
-        return conductivity <= 0 ? Double.POSITIVE_INFINITY : draw.need() / conductivity;
+        return conductivity <= 0 ? Double.POSITIVE_INFINITY : flux / conductivity;
     }
 
     /** Whether the cast would cost more stamina than the player has, so that health pays the rest. */

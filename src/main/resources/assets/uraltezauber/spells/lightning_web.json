@@ -32,6 +32,7 @@
   },
   "channel": {
     "weakest_mana": 24,
+    "minimum_flux": 124,
     "grows": {
       "primary_damage": {},
       "secondary_damage": {},

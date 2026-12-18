@@ -271,9 +271,9 @@ public final class MagicStats implements IExtendedEntityProperties {
         return Math.max(1, ticks) * Math.max(0, load) * staminaPerOutflux() * composureMultiplier();
     }
 
-    /** Mana a tick a spell cast at this notch needs channelled out: the same for every mage. */
+    /** The capacity a spell requires, which can exceed the mana it actually draws each tick. */
     public double flowOf(ChannelProfile profile, int notch, SpellElement element) {
-        return Math.max(0, profile.cost(notch)) / profile.formationTicks();
+        return profile.requiredFlux(notch);
     }
 
     /**
