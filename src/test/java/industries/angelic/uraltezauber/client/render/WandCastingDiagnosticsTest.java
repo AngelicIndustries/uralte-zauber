@@ -6,6 +6,8 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.Vec3;
 
 import org.junit.After;
@@ -14,6 +16,7 @@ import org.lwjgl.util.vector.Matrix4f;
 import org.lwjgl.util.vector.Vector4f;
 
 import industries.angelic.uraltezauber.common.compat.hand.CastingHand;
+import industries.angelic.uraltezauber.common.item.ModItems;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 
 public class WandCastingDiagnosticsTest {
@@ -23,6 +26,14 @@ public class WandCastingDiagnosticsTest {
     @After
     public void resetLightningTip() {
         LightningWandTipTuning.reset();
+    }
+
+    @Test
+    public void onlyItemsWithRenderEffectsNeedMatrices() {
+        assertFalse(WandCastingDiagnostics.needsItemMatrices(null, null));
+        assertFalse(WandCastingDiagnostics.needsItemMatrices(null, new ItemStack(new Item())));
+        assertTrue(WandCastingDiagnostics.needsItemMatrices(null, new ItemStack(ModItems.NOVICE_WAND)));
+        assertTrue(WandCastingDiagnostics.needsItemMatrices(null, new ItemStack(ModItems.SPECTRAL_SWORD)));
     }
 
     @Test

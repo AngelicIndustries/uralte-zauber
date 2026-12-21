@@ -35,7 +35,6 @@ import industries.angelic.uraltezauber.common.casting.RayCasting;
 import industries.angelic.uraltezauber.common.casting.SpellCasting;
 import industries.angelic.uraltezauber.common.compat.hand.CastingHand;
 import industries.angelic.uraltezauber.common.compat.hand.PlayerHandCompat;
-import industries.angelic.uraltezauber.config.ClientConfig;
 
 /** Captures rendered wand geometry and optionally logs ray-alignment diagnostics. */
 @SideOnly(Side.CLIENT)
@@ -61,8 +60,8 @@ public final class WandCastingDiagnostics {
     private static Matrix4f inverseWorldView;
     private static Matrix4f inverseWorldProjection;
     private static Vec3 cameraPosition;
-    private static Matrix4f firstPersonHandBase;
-    private static Matrix4f inverseFirstPersonHandBase;
+    private static final FloatBuffer MATRIX_BUFFER = BufferUtils.createFloatBuffer(16);
+    private static final Matrix4f FIRST_PERSON_HAND_BASE = new Matrix4f();
     private static int firstPersonHandTick = Integer.MIN_VALUE;
     private static float firstPersonHandPartialTicks = Float.NaN;
     private static int matrixView = -1;
@@ -91,17 +90,17 @@ public final class WandCastingDiagnostics {
         Minecraft minecraft = Minecraft.getMinecraft();
         lastPartialTicks = partialTicks;
         EntityPlayer player = minecraft.thePlayer;
-        CastingHand renderedHand = player == null ? null : WandCastingAnimations.renderedHand(player, renderedStack);
-        int tick = player == null ? Integer.MIN_VALUE : player.ticksExisted;
+        if (player == null || !capturesItemMatrices(player) && !needsItemMatrices(player, renderedStack)) return;
+        CastingHand renderedHand = WandCastingAnimations.renderedHand(player, renderedStack);
+        int tick = player.ticksExisted;
         if (!FirstPersonHandFrameCapture
             .shouldReplace(renderedHand, tick, partialTicks, firstPersonHandTick, firstPersonHandPartialTicks)) {
             return;
         }
-        firstPersonHandBase = currentModelView();
-        inverseFirstPersonHandBase = Matrix4f.invert(firstPersonHandBase, null);
+        readMatrix(GL11.GL_MODELVIEW_MATRIX, FIRST_PERSON_HAND_BASE);
         firstPersonHandTick = tick;
         firstPersonHandPartialTicks = partialTicks;
-        if (player != null) {
+        if (UralteZauber.isDebugMode()) {
             cameraPosition = firstPersonCameraBasis(player, partialTicks).eye;
         }
     }
@@ -110,7 +109,7 @@ public final class WandCastingDiagnostics {
     public void captureFirstPersonWorldView(RenderWorldLastEvent event) {
         Minecraft minecraft = Minecraft.getMinecraft();
         lastPartialTicks = event.partialTicks;
-        if (capturesItemMatrices(minecraft.thePlayer) && minecraft.gameSettings.thirdPersonView == 0) {
+        if (minecraft.gameSettings.thirdPersonView == 0 && capturesItemMatrices(minecraft.thePlayer)) {
             captureWorldView(minecraft.thePlayer, event.partialTicks, 0);
         }
     }
@@ -118,8 +117,8 @@ public final class WandCastingDiagnostics {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void captureThirdPersonWorldView(RenderLivingEvent.Pre event) {
         Minecraft minecraft = Minecraft.getMinecraft();
-        if (capturesItemMatrices(minecraft.thePlayer) && event.entity == minecraft.thePlayer
-            && minecraft.gameSettings.thirdPersonView != 0) {
+        if (event.entity == minecraft.thePlayer && minecraft.gameSettings.thirdPersonView != 0
+            && capturesItemMatrices(minecraft.thePlayer)) {
             captureWorldView(minecraft.thePlayer, lastPartialTicks, minecraft.gameSettings.thirdPersonView);
         }
     }
@@ -438,7 +437,7 @@ public final class WandCastingDiagnostics {
         worldView = capturedWorldView;
         inverseWorldView = inverseView;
         inverseWorldProjection = inverseProjection;
-        cameraPosition = ActiveRenderInfo.projectViewFromEntity(player, partialTicks);
+        if (UralteZauber.isDebugMode()) cameraPosition = ActiveRenderInfo.projectViewFromEntity(player, partialTicks);
         matrixView = view;
         matrixTick = player.ticksExisted;
     }
@@ -484,7 +483,6 @@ public final class WandCastingDiagnostics {
     private static Vec3 worldToFirstPersonItemSpace(EntityPlayer player, ItemRenderType type, Vec3 worldPosition) {
         if (player == null || worldPosition == null
             || type != ItemRenderType.EQUIPPED_FIRST_PERSON
-            || firstPersonHandBase == null
             || firstPersonHandTick != player.ticksExisted) {
             return null;
         }
@@ -503,7 +501,7 @@ public final class WandCastingDiagnostics {
             (float) relative.dotProduct(camera.up),
             (float) -relative.dotProduct(camera.forward),
             1);
-        Vector4f eyePosition = Matrix4f.transform(firstPersonHandBase, unbobbedEyePosition, null);
+        Vector4f eyePosition = Matrix4f.transform(FIRST_PERSON_HAND_BASE, unbobbedEyePosition, null);
         Vector4f localPosition = Matrix4f.transform(inverseItemMatrix, eyePosition, null);
         if (Math.abs(localPosition.w) < 1.0E-6F) {
             return null;
@@ -811,12 +809,16 @@ public final class WandCastingDiagnostics {
     }
 
     private static Matrix4f currentMatrix(int matrixName) {
-        FloatBuffer buffer = BufferUtils.createFloatBuffer(16);
-        GL11.glGetFloat(matrixName, buffer);
-        buffer.rewind();
         Matrix4f matrix = new Matrix4f();
-        matrix.load(buffer);
+        readMatrix(matrixName, matrix);
         return matrix;
+    }
+
+    private static void readMatrix(int matrixName, Matrix4f matrix) {
+        MATRIX_BUFFER.clear();
+        GL11.glGetFloat(matrixName, MATRIX_BUFFER);
+        MATRIX_BUFFER.rewind();
+        matrix.load(MATRIX_BUFFER);
     }
 
     private static Vec3 eye(EntityPlayer player) {
@@ -843,9 +845,15 @@ public final class WandCastingDiagnostics {
     }
 
     private static boolean capturesItemMatrices(EntityPlayer player) {
-        return player != null && (ClientConfig.enableCastingAnimations || ClientConfig.enableWandReadyEffects
-            || industries.angelic.uraltezauber.client.input.WandBlockUse.tapping(player)
-            || SpectralItemEffects.needsMatrixCapture(player));
+        // The outer hand pass supplies the unmirrored frame even when only the offhand needs it.
+        return player != null && (needsItemMatrices(player, PlayerHandCompat.getItem(player, CastingHand.MAIN_HAND))
+            || needsItemMatrices(player, PlayerHandCompat.getItem(player, CastingHand.OFF_HAND))
+            || industries.angelic.uraltezauber.client.input.WandBlockUse.tapping(player));
+    }
+
+    static boolean needsItemMatrices(EntityPlayer player, ItemStack stack) {
+        return stack != null
+            && (stack.getItem() instanceof WandItem || SpectralItemEffects.needsMatrixCapture(player, stack));
     }
 
     private static String viewName(int view) {

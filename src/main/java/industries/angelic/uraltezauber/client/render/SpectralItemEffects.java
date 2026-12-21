@@ -30,7 +30,6 @@ import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.uraltezauber.client.particle.FrostAxeEffects;
 import industries.angelic.uraltezauber.client.particle.SpectralSwordTrailEffects;
 import industries.angelic.uraltezauber.common.compat.hand.CastingHand;
-import industries.angelic.uraltezauber.common.compat.hand.PlayerHandCompat;
 import industries.angelic.uraltezauber.common.enchantment.ImbuementType;
 import industries.angelic.uraltezauber.common.enchantment.ImbuementWeapons;
 import industries.angelic.uraltezauber.common.enchantment.ItemImbuementData;
@@ -239,11 +238,8 @@ public final class SpectralItemEffects {
         return usesCustomRender(stack) && CUSTOM_RENDER_DEPTH.get() > 0;
     }
 
-    static boolean needsMatrixCapture(EntityPlayer player) {
-        return usesCustomRender(PlayerHandCompat.getItem(player, CastingHand.MAIN_HAND))
-            || usesCustomRender(PlayerHandCompat.getItem(player, CastingHand.OFF_HAND))
-            || hasFlamingSwordTrail(player, PlayerHandCompat.getItem(player, CastingHand.MAIN_HAND))
-            || hasFlamingSwordTrail(player, PlayerHandCompat.getItem(player, CastingHand.OFF_HAND));
+    static boolean needsMatrixCapture(EntityPlayer player, ItemStack stack) {
+        return usesCustomRender(stack) || hasFlamingSwordTrail(player, stack);
     }
 
     public static void renderAfterItem(EntityPlayer player, ItemStack stack, int pass, ItemRenderType type) {
@@ -273,12 +269,12 @@ public final class SpectralItemEffects {
     private static boolean hasFlamingSwordTrail(EntityPlayer player, ItemStack stack) {
         return player != null && player.worldObj != null
             && ModEnchantments.flamingWeapon != null
-            && ImbuementWeapons.isSword(stack)
             && ItemImbuementData.isActive(
                 stack,
                 ImbuementType.FLAMING_WEAPON,
                 player.getUniqueID(),
-                player.worldObj.getTotalWorldTime());
+                player.worldObj.getTotalWorldTime())
+            && ImbuementWeapons.isSword(stack);
     }
 
     @SubscribeEvent
