@@ -35,14 +35,14 @@
  */
 dependencies {
     // Pure runtime
-    runtimeOnlyNonPublishable("com.github.GTNewHorizons:Hodgepodge:2.8.24:dev")
-    runtimeOnlyNonPublishable("com.github.GTNewHorizons:NotEnoughItems:2.9.32-GTNH:dev")
-    compileOnly("com.github.GTNewHorizons:NotEnoughItems:2.9.32-GTNH:dev")
-    runtimeOnlyNonPublishable("com.github.GTNewHorizons:Angelica:2.2.54:dev")
-    compileOnly("com.github.GTNewHorizons:Angelica:2.2.54:dev")
+    runtimeOnlyNonPublishable("com.github.GTNewHorizons:Hodgepodge:2.8.28:dev")
+    runtimeOnlyNonPublishable("com.github.GTNewHorizons:NotEnoughItems:2.9.35-GTNH:dev")
+    compileOnly("com.github.GTNewHorizons:NotEnoughItems:2.9.35-GTNH:dev")
+    runtimeOnlyNonPublishable("com.github.GTNewHorizons:Angelica:2.2.59:dev")
+    compileOnly("com.github.GTNewHorizons:Angelica:2.2.59:dev")
     runtimeOnlyNonPublishable(rfg.deobf("maven.modrinth:bugtorch:1.3.1"))
     runtimeOnlyNonPublishable(rfg.deobf("curse.maven:catalogue-vintage-1465746:8384975")) // 1.0.8-1.7.10
-    runtimeOnlyNonPublishable("industries.angelic.wawelauth:WawelAuth:1.0.6:dev")
+    runtimeOnlyNonPublishable("industries.angelic.wawelauth:WawelAuth:1.0.7:dev")
     runtimeOnlyNonPublishable("industries.angelic.vintageresourcify:VintageResourcify:1.0.6:dev") {
         exclude group: "industries.angelic.angellib", module: "AngelLib"
     }
@@ -54,9 +54,9 @@ dependencies {
     runtimeOnlyNonPublishable("com.falsepattern:forgelin-mc1.7.10:2.4.3-2.4.10")
     devOnlyNonPublishable("com.github.GTNewHorizons:ServerUtilities:2.5.12:dev")
     devOnlyNonPublishable("com.github.GTNewHorizons:waila:1.20.4:dev")
-    devOnlyNonPublishable("com.github.GTNewHorizons:twilightforest:2.8.5:dev")
-    devOnlyNonPublishable("ganymedes01.etfuturum:Et-Futurum-Requiem:2.7.9-GTNH:dev")
-    devOnlyNonPublishable("com.github.GTNewHorizons:Backhand:1.9.0:dev")
+    devOnlyNonPublishable("com.github.GTNewHorizons:twilightforest:2.8.10:dev")
+    devOnlyNonPublishable("ganymedes01.etfuturum:Et-Futurum-Requiem:2.7.10-GTNH:dev")
+    devOnlyNonPublishable("com.github.GTNewHorizons:Backhand:1.9.2:dev")
     // Dimensional Doors' Limbo events let the Amulet of the Immortal save a player from Limbo; its door and rift API
     // carries the spells in compat/dimdoors.
     devOnlyNonPublishable("org.dimdev.dimdoors:DimensionalDoors:7427d84-snapshot:dev") { transitive = false }
@@ -68,7 +68,7 @@ dependencies {
     compileOnly("com.github.GTNewHorizons:AppleCore:3.4.0:dev") { transitive = false }
     // Dashboard's HUD API: its editor moves, resizes and hides the magic HUD (compat/dashboard); 1.0.2 is its usual
     // minimum.
-    compileOnly("com.github.GTNewHorizons:Dashboard:1.0.24:api") { transitive = false }
+    compileOnly("com.github.GTNewHorizons:Dashboard:1.0.33:api") { transitive = false }
     // Enhanced Visuals' damage API: spell hits leave their element's marks and effects on the screen, and blessings light
     // its edges (compat/enhancedvisuals). -PenhancedVisualsJar=<dev jar> builds against an unreleased one.
     if (project.findProperty("enhancedVisualsJar")) compileOnly(files(project.findProperty("enhancedVisualsJar")))
@@ -79,7 +79,7 @@ dependencies {
     api("com.github.GTNewHorizons:Baubles-Expanded:2.3.2-GTNH:dev")
     api("com.github.GTNewHorizons:ModularUI2:2.4.7-1.7.10:dev")
     implementation("com.falsepattern:chunkapi-mc1.7.10:0.8.4:dev")
-    implementation("com.github.GTNewHorizons:GTNHLib:0.12.18:dev")
+    implementation("com.github.GTNewHorizons:GTNHLib:0.12.21:dev")
     implementation("industries.angelic.angellib:AngelLib:1.0.4:dev")
     // MUI2 optionally bridges the legacy MUI item-handler API. Its class
     // signatures require that API while compiling, but not at runtime.
