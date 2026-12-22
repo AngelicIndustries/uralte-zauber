@@ -144,7 +144,7 @@ public final class WizardTowerGameTests {
     }
 
     @GameTest(
-        description = "All seven Redux layouts rotate their doors, light the entrance and keep the correct chest count")
+        description = "All seven Redux layouts rotate their doors, light the entrance with lanterns or torches and keep the correct chest count")
     public static void variants(TestContext t) {
         int x = MathHelper.floor_double(t.x(0)), y = (int) t.y(0), z = MathHelper.floor_double(t.z(0));
         openSky(t, x, y, z);
@@ -183,8 +183,13 @@ public final class WizardTowerGameTests {
                         "hanging lantern " + name);
                 } else t.check(
                     t.world()
-                        .getTileEntity(bx, y + 2, bz) instanceof TileEntityMagicLight light && light.isPermanent(),
-                    "entrance light without EFR " + name);
+                        .getBlock(bx, y + 2, bz) == Blocks.torch
+                        && t.world()
+                            .getBlockMetadata(bx, y + 2, bz) == new int[] { 4, 1, 3, 2 }[facing]
+                        && t.world()
+                            .getBlock(bx - a, y + 2, bz - b)
+                            .isNormalCube(),
+                    "entrance torch on the wall without EFR " + name);
             }
             int lights = 0;
             for (int u = -3; u <= 3; u++) for (int v = -3; v <= 3; v++) for (int h = 3; h <= 17; h++) {

@@ -26,6 +26,8 @@ final class WizardTowerTemplate {
     static final List<String> NAMES = Collections
         .unmodifiableList(Arrays.asList("0", "1", "2", "3", "chest_1", "chest_2", "chest_3"));
     private static final int[] CHEST = { 2, 5, 3, 4 };
+    /** A wall torch's metadata for each direction it points: north, east, south, west. */
+    private static final int[] TORCH = { 4, 1, 3, 2 };
     private static final int[] DX = { 0, 1, 0, -1 }, DZ = { -1, 0, 1, 0 };
     private static final WizardTowerTemplate[] CACHE = new WizardTowerTemplate[NAMES.size()];
 
@@ -35,6 +37,7 @@ final class WizardTowerTemplate {
         int rotated(int turns) {
             int direction = (meta + turns) & 3;
             if (block == Blocks.chest) return CHEST[direction];
+            if (block == Blocks.torch) return TORCH[direction];
             if (block == Blocks.wooden_door && meta < 8) return (direction + 1) & 3;
             return meta;
         }
@@ -105,13 +108,17 @@ final class WizardTowerTemplate {
                         : facing(props);
                 }
                 case "minecraft:torch" -> {
-                    // Only the two door lights are at height two in all seven Redux layouts.
+                    // Only the two door lights are at height two in all seven Redux layouts. They are hanging
+                    // lanterns with Et Futurum, and otherwise stay torches; the torches inside become magic lights.
                     if (y == 2 && lantern != null && lantern != Blocks.air) {
                         entranceLights.add(new Piece(x, y + 1, z, Blocks.fence, 0));
                         entranceLights.add(new Piece(x, y, z, lantern, 1));
                         continue;
                     }
-                    block = ModBlocks.MAGIC_LIGHT;
+                    if (y == 2) {
+                        block = Blocks.torch;
+                        meta = facing(props);
+                    } else block = ModBlocks.MAGIC_LIGHT;
                 }
                 case "minecraft:chest" -> {
                     block = Blocks.chest;
