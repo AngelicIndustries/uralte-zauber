@@ -12,6 +12,7 @@ import net.minecraft.tileentity.TileEntityChest;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraft.world.gen.structure.StructureBoundingBox;
+import net.minecraftforge.common.util.ForgeDirection;
 
 import cpw.mods.fml.common.IWorldGenerator;
 import industries.angelic.uraltezauber.api.spell.SpellTier;
@@ -20,9 +21,7 @@ import industries.angelic.uraltezauber.common.entity.EntityEvilWizard;
 import industries.angelic.uraltezauber.common.entity.EntityWizard;
 import industries.angelic.uraltezauber.common.item.ModItems;
 import industries.angelic.uraltezauber.common.tile.TileEntityArcaneWorkbench;
-import industries.angelic.uraltezauber.common.tile.TileEntityExpiringSpellBlock;
 import industries.angelic.uraltezauber.common.tile.TileEntityLectern;
-import industries.angelic.uraltezauber.common.tile.TileEntityMagicLight;
 import industries.angelic.uraltezauber.config.WorldgenConfig;
 
 /** One candidate per region, inset from the edges so neighbouring towers never share a border. */
@@ -75,6 +74,8 @@ public final class WizardTowerGenerator implements IWorldGenerator {
         private static final int[] COS = { 1, 0, -1, 0 };
         private static final int[] SIN = { 0, 1, 0, -1 };
         private static final int[] STAIRS = { 2, 1, 3, 0 };
+        private static final ForgeDirection[] SIDES = { ForgeDirection.NORTH, ForgeDirection.EAST, ForgeDirection.SOUTH,
+            ForgeDirection.WEST };
         private final World world;
         private final int x, y, z, facing;
         private final Random rng;
@@ -161,13 +162,14 @@ public final class WizardTowerGenerator implements IWorldGenerator {
                 int u = piece.x() - plan.centreX, v = piece.z() - plan.centreZ;
                 int bx = x + u * COS[rotation] - v * SIN[rotation], by = y + piece.y(),
                     bz = z + u * SIN[rotation] + v * COS[rotation];
-                if (clip != null && !clip.isVecInside(bx, by, bz)) continue;
                 Block block = piece.block();
+                if (block == Blocks.torch) {
+                    hang(bx, by, bz, (piece.meta() + rotation) & 3, piece.rotated(rotation), clip);
+                    continue;
+                }
+                if (clip != null && !clip.isVecInside(bx, by, bz)) continue;
                 int meta = block == ModBlocks.LECTERN ? (facing + 2) & 3 : piece.rotated(rotation);
                 world.setBlock(bx, by, bz, block, meta, 2);
-                if (block == ModBlocks.MAGIC_LIGHT
-                    && world.getTileEntity(bx, by, bz) instanceof TileEntityMagicLight light)
-                    light.initialize(TileEntityExpiringSpellBlock.PERMANENT);
                 if (block == ModBlocks.LECTERN) {
                     desk = (TileEntityLectern) world.getTileEntity(bx, by, bz);
                     desk.setStack(book);
@@ -182,6 +184,17 @@ public final class WizardTowerGenerator implements IWorldGenerator {
                 }
             }
             if (desk != null) settle(desk, plan.hostile, clip);
+        }
+
+        /**
+         * A torch drops off without its wall, which a village may build with another chunk. It goes up with whichever
+         * of the two comes last.
+         */
+        private void hang(int bx, int by, int bz, int direction, int meta, StructureBoundingBox clip) {
+            int wallX = bx - SIN[direction], wallZ = bz + COS[direction];
+            if (clip != null && !clip.isVecInside(bx, by, bz) && !clip.isVecInside(wallX, by, wallZ)) return;
+            ForgeDirection side = SIDES[direction];
+            if (world.isSideSolid(wallX, by, wallZ, side, false)) world.setBlock(bx, by, bz, Blocks.torch, meta, 2);
         }
 
         private void furnish(TileEntityArcaneWorkbench bench) {

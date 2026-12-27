@@ -42,7 +42,6 @@ import industries.angelic.uraltezauber.common.spell.SpellDataManager;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 import industries.angelic.uraltezauber.common.tile.TileEntityArcaneWorkbench;
 import industries.angelic.uraltezauber.common.tile.TileEntityLectern;
-import industries.angelic.uraltezauber.common.tile.TileEntityMagicLight;
 import industries.angelic.uraltezauber.common.wand.WandMaterial;
 import industries.angelic.uraltezauber.common.world.VillageWizardTower;
 import industries.angelic.uraltezauber.common.world.WizardTowerGenerator;
@@ -191,15 +190,9 @@ public final class WizardTowerGameTests {
                             .isNormalCube(),
                     "entrance torch on the wall without EFR " + name);
             }
-            int lights = 0;
-            for (int u = -3; u <= 3; u++) for (int v = -3; v <= 3; v++) for (int h = 3; h <= 17; h++) {
-                if (t.world()
-                    .getTileEntity(x + u, y + h, z + v) instanceof TileEntityMagicLight light) {
-                    t.check(light.isPermanent(), "lasting light " + name);
-                    lights++;
-                }
-            }
-            t.check(lights == (name.endsWith("3") ? 6 : name.endsWith("2") ? 10 : 8), "interior light count " + name);
+            t.check(
+                torches(t, x, y, z) == (name.endsWith("3") ? 6 : name.endsWith("2") ? 10 : 8),
+                "interior light count " + name);
             EntityWizard wizard = resident(t);
             t.check((wizard instanceof EntityEvilWizard) == name.endsWith("3"), "resident type " + name);
             t.check(
@@ -505,6 +498,26 @@ public final class WizardTowerGameTests {
         throw new AssertionError("No wizard tower handler");
     }
 
+    /** The torches inside a tower, each of which must hang on a wall. */
+    private static int torches(TestContext t, int x, int y, int z) {
+        int[] dx = { 0, 1, -1, 0, 0 }, dz = { 0, 0, 0, 1, -1 };
+        int torches = 0;
+        for (int u = -3; u <= 3; u++) for (int v = -3; v <= 3; v++) for (int h = 3; h <= 17; h++) {
+            if (t.world()
+                .getBlock(x + u, y + h, z + v) != Blocks.torch) continue;
+            int meta = t.world()
+                .getBlockMetadata(x + u, y + h, z + v);
+            t.check(
+                meta >= 1 && meta <= 4
+                    && t.world()
+                        .getBlock(x + u - dx[meta], y + h, z + v - dz[meta])
+                        .isNormalCube(),
+                "torch on a wall");
+            torches++;
+        }
+        return torches;
+    }
+
     @GameTest(
         description = "Village tower rolls once per village and reserves one road-facing plot, even over a save boundary")
     public static void village(TestContext t) {
@@ -560,6 +573,8 @@ public final class WizardTowerGameTests {
                 "entrance meets road " + facing);
             EntityWizard mage = resident(t);
             t.check(!(mage instanceof EntityEvilWizard), "neutral resident");
+            int torches = torches(t, x, y, z);
+            t.check(torches == 8 || torches == 10, "every torch hangs across the chunk borders, not " + torches);
             TileEntityLectern desk = (TileEntityLectern) t.world()
                 .getTileEntity(x + a, (int) mage.posY, z + b);
             t.check(desk != null && desk.hasBook(), "stocked study");

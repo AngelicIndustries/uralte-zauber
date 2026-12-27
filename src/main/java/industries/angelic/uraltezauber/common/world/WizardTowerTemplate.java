@@ -68,7 +68,7 @@ final class WizardTowerTemplate {
         hostile = "ebwizardry:evil_wizard".equals(resident.getString("id"));
         NBTTagList states = tag.getTagList("palette", NBT.TAG_COMPOUND);
         NBTTagList blocks = tag.getTagList("blocks", NBT.TAG_COMPOUND);
-        List<Piece> entranceLights = new ArrayList<>(4);
+        List<Piece> lights = new ArrayList<>();
         Block lantern = GameRegistry.findBlock("etfuturum", "lantern");
         Piece door = null, lectern = null;
         int top = 0;
@@ -109,16 +109,15 @@ final class WizardTowerTemplate {
                 }
                 case "minecraft:torch" -> {
                     // Only the two door lights are at height two in all seven Redux layouts. They are hanging
-                    // lanterns with Et Futurum, and otherwise stay torches; the torches inside become magic lights.
+                    // lanterns with Et Futurum. Inside, lanterns would block the stairs, so torches stay torches.
                     if (y == 2 && lantern != null && lantern != Blocks.air) {
-                        entranceLights.add(new Piece(x, y + 1, z, Blocks.fence, 0));
-                        entranceLights.add(new Piece(x, y, z, lantern, 1));
-                        continue;
+                        lights.add(new Piece(x, y + 1, z, Blocks.fence, 0));
+                        lights.add(new Piece(x, y, z, lantern, 1));
+                    } else {
+                        lights.add(new Piece(x, y, z, Blocks.torch, facing(props)));
+                        top = Math.max(top, y);
                     }
-                    if (y == 2) {
-                        block = Blocks.torch;
-                        meta = facing(props);
-                    } else block = ModBlocks.MAGIC_LIGHT;
+                    continue;
                 }
                 case "minecraft:chest" -> {
                     block = Blocks.chest;
@@ -132,8 +131,8 @@ final class WizardTowerTemplate {
             if (block == ModBlocks.LECTERN) lectern = piece;
             top = Math.max(top, piece.y());
         }
-        // The template clears air above each torch. Place fence supports and hanging lanterns last.
-        pieces.addAll(entranceLights);
+        // Last, over the air the template clears and once the walls the torches hang on are up.
+        pieces.addAll(lights);
         if (door == null) throw new IllegalArgumentException("Tower has no entrance");
         // The side turret in variant 1 shifts the template bounds, but the door is always two blocks from the axis.
         front = door.meta();
