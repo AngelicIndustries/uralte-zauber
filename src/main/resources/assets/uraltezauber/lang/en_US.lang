@@ -1853,6 +1853,7 @@ uraltezauber.config.gameplay.icestatuebossbasedurationticks=Ice Statue on bosses
 uraltezauber.config.gameplay.icestatuebossdurationperupgradeticks=Ice Statue on bosses: duration per upgrade (ticks)
 uraltezauber.config.gameplay.icestatuebossmaximumdurationticks=Ice Statue on bosses: maximum duration (ticks)
 uraltezauber.config.gameplay.icestatuebossfeedbackintervalticks=Ice Statue on bosses: ticks between cracks
+uraltezauber.config.gameplay.crowdimensionblacklist=Journal crow: dimension blacklist
 spell.uraltezauber.celestial_smite=Celestial Smite
 spell.uraltezauber.celestial_smite.desc=Calls down a shaft of golden light that sears nearby enemies and sets them alight.
 spell.uraltezauber.zombie_apocalypse=Zombie Apocalypse
