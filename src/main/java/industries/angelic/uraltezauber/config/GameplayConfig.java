@@ -906,5 +906,9 @@ public final class GameplayConfig {
     @Config.RangeInt(min = 1, max = 1_200)
     public static int iceStatueBossFeedbackIntervalTicks = 10;
 
+    @Config.Comment("Dimension IDs in which the crow that brings the Arcane Journal never appears.")
+    @Config.DefaultIntList({})
+    public static int[] crowDimensionBlacklist = {};
+
     private GameplayConfig() {}
 }

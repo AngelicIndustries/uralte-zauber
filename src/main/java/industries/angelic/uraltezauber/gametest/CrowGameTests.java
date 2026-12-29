@@ -1,9 +1,19 @@
 package industries.angelic.uraltezauber.gametest;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import net.minecraft.block.Block;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.MathHelper;
+import net.minecraft.world.Teleporter;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldServer;
 
 import industries.angelic.uraltezauber.api.spell.event.SpellDiscoverEvent;
 import industries.angelic.uraltezauber.common.block.ModBlocks;
@@ -13,6 +23,7 @@ import industries.angelic.uraltezauber.common.item.ModItems;
 import industries.angelic.uraltezauber.common.player.PlayerSpellData;
 import industries.angelic.uraltezauber.common.player.SpellDiscovery;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
+import industries.angelic.uraltezauber.config.GameplayConfig;
 
 public final class CrowGameTests {
 
@@ -297,5 +308,100 @@ public final class CrowGameTests {
             .waitUntil("another visit", () -> crow(t) != null, 245)
             .then(() -> t.track(crow(t)))
             .succeed();
+    }
+
+    @GameTest(
+        description = "The crow comes under the Nether's roof, unless that dimension is blacklisted",
+        timeout = 700)
+    public static void visitNether(TestContext t) {
+        int[] configured = GameplayConfig.crowDimensionBlacklist;
+        t.cleanup(() -> GameplayConfig.crowDimensionBlacklist = configured);
+        GameplayConfig.crowDimensionBlacklist = new int[] { 7, -1 };
+        TestPlayer mage = abroad(t, -1, 7);
+        t.sequence()
+            .waitTicks(250)
+            .then(() -> {
+                t.check(crowNear(mage) == null, "no visit in a blacklisted dimension");
+                GameplayConfig.crowDimensionBlacklist = new int[0];
+            })
+            .waitUntil("landed in the Nether", () -> crowNear(mage) != null && crowNear(mage).onGround, 250)
+            .then(() -> trade(t, mage))
+            .waitTicks(75)
+            .then(() -> t.check(crowNear(mage) == null, "flew off under the roof"))
+            .succeed();
+    }
+
+    @GameTest(description = "The crow comes in the End, but not where there is no room to fly in", timeout = 700)
+    public static void visitEnd(TestContext t) {
+        int[] configured = GameplayConfig.crowDimensionBlacklist;
+        t.cleanup(() -> GameplayConfig.crowDimensionBlacklist = configured);
+        GameplayConfig.crowDimensionBlacklist = new int[0];
+        TestPlayer mage = abroad(t, 1, 7);
+        loft(mage, Blocks.stone);
+        t.sequence()
+            .waitTicks(250)
+            .then(() -> {
+                t.check(crowNear(mage) == null, "no visit in a cramped room");
+                loft(mage, Blocks.air);
+            })
+            .waitUntil("landed in the End", () -> crowNear(mage) != null && crowNear(mage).onGround, 250)
+            .then(() -> trade(t, mage))
+            .succeed();
+    }
+
+    /** Fills the layer three blocks above the player's floor, wall to wall. */
+    private static void loft(TestPlayer mage, Block block) {
+        World world = mage.entity().worldObj;
+        int cx = MathHelper.floor_double(mage.entity().posX), cz = MathHelper.floor_double(mage.entity().posZ);
+        int y = MathHelper.floor_double(mage.entity().posY) + 3;
+        for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) world.setBlock(cx + x, y, cz + z, block);
+    }
+
+    private static void trade(TestContext t, TestPlayer mage) {
+        EntityJournalCrow bird = t.track(crowNear(mage));
+        t.check(bird.interactFirst(mage.entity()), "accepted the crystal");
+        t.check(
+            PlayerSpellData.getOrCreate(mage.entity())
+                .receivedJournal(),
+            "traded the journal");
+        for (Object object : bird.worldObj.loadedEntityList)
+            if (object instanceof EntityItem drop && drop.getDistanceSqToEntity(bird) < 16) t.track(drop);
+    }
+
+    private static EntityJournalCrow crowNear(TestPlayer player) {
+        for (Object object : player.entity().worldObj.loadedEntityList)
+            if (object instanceof EntityJournalCrow bird && !bird.isDead && player.distanceTo(bird) < 20) return bird;
+        return null;
+    }
+
+    /** A player holding a crystal in a closed room of another dimension, with its ceiling at the given height. */
+    private static TestPlayer abroad(TestContext t, int dimension, int ceiling) {
+        TestPlayer mage = t.player("Abroad", 0, 0)
+            .list()
+            .hold(0, new ItemStack(ModItems.MAGIC_CRYSTAL, 2));
+        MinecraftServer server = MinecraftServer.getServer();
+        WorldServer world = server.worldServerForDimension(dimension);
+        int cx = 200, cy = 70, cz = 200;
+        List<Runnable> restore = new ArrayList<>();
+        for (int x = cx - 5; x <= cx + 5; x++)
+            for (int z = cz - 5; z <= cz + 5; z++) for (int y = cy - 1; y <= cy + ceiling; y++) {
+                int bx = x, by = y, bz = z, meta = world.getBlockMetadata(x, y, z);
+                Block before = world.getBlock(x, y, z);
+                restore.add(() -> world.setBlock(bx, by, bz, before, meta, 2));
+                boolean wall = Math.abs(x - cx) == 5 || Math.abs(z - cz) == 5 || y == cy - 1 || y == cy + ceiling;
+                world.setBlock(x, y, z, wall ? Blocks.stone : Blocks.air, 0, 2);
+            }
+        t.cleanup(() -> restore.forEach(Runnable::run));
+        server.getConfigurationManager()
+            .transferPlayerToDimension(mage.entity(), dimension, new Teleporter(world) {
+
+                @Override
+                public void placeInPortal(Entity entity, double x, double y, double z, float yaw) {
+                    entity.setLocationAndAngles(cx + .5, cy, cz + .5, 0, 0);
+                }
+            });
+        mage.teleport(cx + .5, cy, cz + .5);
+        t.check(mage.entity().worldObj == world, "the player should be in dimension " + dimension);
+        return mage;
     }
 }

@@ -10,6 +10,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
+import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
 import cpw.mods.fml.relauncher.Side;
@@ -20,6 +21,7 @@ import industries.angelic.uraltezauber.common.compat.hand.CastingHand;
 import industries.angelic.uraltezauber.common.compat.hand.PlayerHandCompat;
 import industries.angelic.uraltezauber.common.item.ModItems;
 import industries.angelic.uraltezauber.common.player.PlayerSpellData;
+import industries.angelic.uraltezauber.config.GameplayConfig;
 
 /** A short-lived wild visitor. The player remembers the trade or a frightened departure. */
 public final class EntityJournalCrow extends EntityCreature {
@@ -82,7 +84,9 @@ public final class EntityJournalCrow extends EntityCreature {
             || !holdsOffering(player)
             || PlayerSpellData.getOrCreate(player)
                 .receivedJournal()
-            || !world.canBlockSeeTheSky(
+            || !visits(world.provider.dimensionId)
+            || !openAbove(
+                world,
                 MathHelper.floor_double(player.posX),
                 MathHelper.floor_double(player.boundingBox.minY + 1),
                 MathHelper.floor_double(player.posZ)))
@@ -94,9 +98,8 @@ public final class EntityJournalCrow extends EntityCreature {
         double x = bird.perchX + (bird.perchX - player.posX) * 1.4;
         double z = bird.perchZ + (bird.perchZ - player.posZ) * 1.4;
         double y = bird.perchY + 3.5;
-        if (!world.blockExists(MathHelper.floor_double(x), (int) y, MathHelper.floor_double(z)) || world.rayTraceBlocks(
-            net.minecraft.util.Vec3.createVectorHelper(x, y, z),
-            net.minecraft.util.Vec3.createVectorHelper(bird.perchX, bird.perchY + .5, bird.perchZ)) != null) {
+        if (!world.blockExists(MathHelper.floor_double(x), (int) y, MathHelper.floor_double(z))
+            || !bird.canGlideFrom(x, y, z)) {
             x = bird.perchX;
             z = bird.perchZ;
         }
@@ -108,6 +111,40 @@ public final class EntityJournalCrow extends EntityCreature {
         return bird;
     }
 
+    /** Two lines, since the ray trace can miss a wall when a line runs exactly through a block's edge. */
+    private boolean canGlideFrom(double x, double y, double z) {
+        for (double height = .2; height < .5; height += .2) if (worldObj
+            .rayTraceBlocks(Vec3.createVectorHelper(x, y, z), Vec3.createVectorHelper(perchX, perchY + height, perchZ))
+            != null) return false;
+        return true;
+    }
+
+    private static boolean visits(int dimension) {
+        for (int blocked : GameplayConfig.crowDimensionBlacklist) if (blocked == dimension) return false;
+        return true;
+    }
+
+    private static boolean hasSky(World world) {
+        return world.provider.isSurfaceWorld() && !world.provider.hasNoSky;
+    }
+
+    /** Where there is no sky to come from, as under the Nether's roof, some open air is enough. */
+    private static boolean openAbove(World world, int x, int y, int z) {
+        if (hasSky(world)) return world.canBlockSeeTheSky(x, y, z);
+        for (int i = 0; i < 4; i++) if (world.getBlock(x, y + i, z)
+            .getMaterial()
+            .blocksMovement()) return false;
+        return true;
+    }
+
+    private int landingHeight(int x, int z) {
+        if (hasSky(worldObj)) return worldObj.getTopSolidOrLiquidBlock(x, z);
+        int feet = MathHelper.floor_double(visitor.boundingBox.minY + .01);
+        for (int y = feet + 1; y >= feet - 1; y--)
+            if (World.doesBlockHaveSolidTopSurface(worldObj, x, y - 1, z) && worldObj.isAirBlock(x, y, z)) return y;
+        return -1;
+    }
+
     private boolean findPerch() {
         // Look just to one side of the player's gaze, then try wider angles on uneven ground.
         for (int i = 0; i < 10; i++) {
@@ -115,10 +152,10 @@ public final class EntityJournalCrow extends EntityCreature {
             int x = MathHelper.floor_double(visitor.posX - Math.sin(yaw) * 3.5);
             int z = MathHelper.floor_double(visitor.posZ + Math.cos(yaw) * 3.5);
             if (!worldObj.blockExists(x, 64, z)) continue;
-            int y = worldObj.getTopSolidOrLiquidBlock(x, z);
+            int y = landingHeight(x, z);
             if (Math.abs(y - visitor.boundingBox.minY) > 1.5
                 || !World.doesBlockHaveSolidTopSurface(worldObj, x, y - 1, z)
-                || !worldObj.canBlockSeeTheSky(x, y + 1, z)
+                || !openAbove(worldObj, x, y + 1, z)
                 || !worldObj.isAirBlock(x, y, z)) continue;
             perchX = x + .5;
             perchY = y;
