@@ -10,6 +10,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.config.Property;
 
 import com.gtnewhorizon.gtnhlib.config.ConfigException;
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
@@ -162,6 +163,20 @@ public class CommonProxy {
 
     public void spawnIceballTrail(industries.angelic.uraltezauber.common.entity.EntityIceball ball) {}
 
+    // Old saves use integer properties. Give GTNHLib the decimal type before it applies
+    // the new bounds, otherwise Forge tries to parse "1.0" as an integer in the editor.
+    private static void migrateForcefieldRadii() {
+        var config = ConfigurationManager.getConfig(GameplayConfig.class);
+        if (!config.hasCategory("magic.forcefield")) return;
+        var category = config.getCategory("magic.forcefield");
+        for (String key : new String[] { "minRadius", "maxRadius" }) {
+            Property old = category.get(key);
+            if (old != null && old.getType() == Property.Type.INTEGER && !old.isList()) {
+                category.put(key, new Property(key, old.getString(), Property.Type.DOUBLE));
+            }
+        }
+    }
+
     public void preInit(FMLPreInitializationEvent event) {
         try {
             ConfigurationManager.registerConfig(GameplayConfig.class);
@@ -169,6 +184,7 @@ public class CommonProxy {
             ConfigurationManager.registerConfig(WorldgenConfig.class);
             ConfigurationManager.registerConfig(DebugConfig.class);
             ConfigurationManager.registerConfig(industries.angelic.uraltezauber.config.MagicKnobsConfig.class);
+            migrateForcefieldRadii();
             ConfigurationManager.registerConfig(industries.angelic.uraltezauber.config.MagicConfig.class);
             ConfigurationManager.registerConfig(industries.angelic.uraltezauber.config.MagicProgressionConfig.class);
         } catch (ConfigException exception) {
