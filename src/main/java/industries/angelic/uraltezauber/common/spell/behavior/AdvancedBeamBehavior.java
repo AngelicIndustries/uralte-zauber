@@ -7,12 +7,14 @@ import java.util.WeakHashMap;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.world.World;
 
 import industries.angelic.uraltezauber.api.damage.SpellDamageType;
+import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.casting.ContinuousSpellCastContext;
 import industries.angelic.uraltezauber.api.spell.casting.SpellRayTrace;
 import industries.angelic.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
@@ -20,13 +22,26 @@ import industries.angelic.uraltezauber.api.spell.modifier.SpellRounding;
 import industries.angelic.uraltezauber.common.casting.RayCasting;
 import industries.angelic.uraltezauber.common.damage.SpellDamage;
 import industries.angelic.uraltezauber.common.effect.PotionEffectNetworkSync;
+import industries.angelic.uraltezauber.common.magic.ChannelProfile;
+import industries.angelic.uraltezauber.common.magic.PricedSpell;
 import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
+import industries.angelic.uraltezauber.common.ownership.SpellOwnership;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 import industries.angelic.uraltezauber.common.spell.SpellEffectIds;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 
 /** Guardian's slow pulse/air drain and Purification's fast radiant damage share only lifecycle and targeting. */
-public final class AdvancedBeamBehavior extends ContinuousRaySpellBehavior {
+public final class AdvancedBeamBehavior extends ContinuousRaySpellBehavior implements PricedSpell {
+
+    @Override
+    public Price price(EntityPlayer caster, SpellDefinition definition, ChannelProfile profile, int notch) {
+        if (!guardian) return Price.DIAL;
+        var hit = aim(caster, definition, profile, notch, 1).getHit();
+        if (hit == null || !(hit.entityHit instanceof EntityLivingBase living) || !living.isEntityAlive())
+            return Price.refused("message.uraltezauber.cast.nothing_in_reach");
+        return caster.worldObj.isRemote || SpellDamage.canAffect(SpellOwnership.resolve(caster), living) ? Price.DIAL
+            : Price.refused("message.uraltezauber.cast.not_a_target");
+    }
 
     private final boolean guardian;
     // Server-world time, not channel age. Keys contain only UUIDs/coordinates, never
@@ -47,7 +62,10 @@ public final class AdvancedBeamBehavior extends ContinuousRaySpellBehavior {
     void apply(ContinuousSpellCastContext context, EntityLivingBase target) {
         if (!target.isEntityAlive() || !SpellDamage.canAffect(context.getOwner(), target)) return;
         SpellDamageType type = guardian ? SpellDamageType.MAGIC : SpellDamageType.RADIANT;
-        if (SpellDamage.isImmune(type, target)) return;
+        if (SpellDamage.isImmune(type, target)) {
+            if (context.getCastingTick() == 1) SpellBehaviorEffects.resisted(context.getCaster());
+            return;
+        }
         if (context.getCastingTick() <= 0) return;
         if (guardian ? !claimGuardianPulse(context) : context.getCastingTick() % 10 != 0) return;
         float damage = (float) context.getProfile()
@@ -67,9 +85,10 @@ public final class AdvancedBeamBehavior extends ContinuousRaySpellBehavior {
             return;
         }
         if (guardian) {
+            // Vanilla subtracts one before testing for exactly -20. Leave the drowning tick to vanilla.
             if (!target.canBreatheUnderwater() && !target.isPotionActive(Potion.waterBreathing)) target.setAir(
                 Math.max(
-                    -20,
+                    -19,
                     target.getAir() - Math.min(
                         320,
                         context.getProfile()

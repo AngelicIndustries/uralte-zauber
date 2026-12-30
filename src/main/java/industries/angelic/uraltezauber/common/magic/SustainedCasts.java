@@ -9,6 +9,7 @@ import java.util.UUID;
 import java.util.function.BooleanSupplier;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.tileentity.TileEntity;
@@ -353,6 +354,15 @@ public final class SustainedCasts {
         for (Cast cast : casts) for (Part part : cast.parts)
             if (part.shown() == shown && part.stands()) return release(player, cast.spell, null);
         return false;
+    }
+
+    /** Vanilla merges effects of the same kind. Keep the strongest one still held by another cast. */
+    static int retainedAmplifier(EntityLivingBase target, int potion) {
+        int amplifier = -1;
+        for (List<Cast> casts : CASTS.values())
+            for (Cast cast : casts) for (Part part : cast.parts) if (part instanceof SustainedParts.EffectPart effect)
+                amplifier = Math.max(amplifier, effect.amplifierOn(target, potion));
+        return amplifier;
     }
 
     /** Lets everything the player keeps standing go at once. */

@@ -492,14 +492,29 @@ public final class UralteZauberNetwork {
         CHANNEL.sendTo(new PacketSpellAreaEffect(effectId, x, y, z, radius), player);
     }
 
+    /**
+     * How many cues and status messages this thread has sent, so that a cast that told its caster why it failed is not
+     * told again in the generic words.
+     */
+    private static final ThreadLocal<int[]> TOLD = ThreadLocal.withInitial(() -> new int[1]);
+
+    /** How many cues and status messages this thread has sent so far; compare two readings. */
+    public static int told() {
+        return TOLD.get()[0];
+    }
+
     /** Tells the player's HUD that a channelled cast was refused, and for what it lacked. */
     public static void sendCastCue(EntityPlayerMP player, PacketCastCue.Cue cue) {
-        if (player != null && cue != null) CHANNEL.sendTo(new PacketCastCue(cue), player);
+        if (player != null && cue != null) {
+            CHANNEL.sendTo(new PacketCastCue(cue), player);
+            TOLD.get()[0]++;
+        }
     }
 
     public static void sendStatusMessage(EntityPlayerMP player, String translationKey) {
         if (player != null && translationKey != null) {
             CHANNEL.sendTo(new PacketStatusMessage(translationKey), player);
+            TOLD.get()[0]++;
         }
     }
 

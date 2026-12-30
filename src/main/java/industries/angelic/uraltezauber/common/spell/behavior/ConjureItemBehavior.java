@@ -8,6 +8,7 @@ import net.minecraft.util.ResourceLocation;
 import industries.angelic.uraltezauber.UralteZauber;
 import industries.angelic.uraltezauber.api.item.ConjuredItemData;
 import industries.angelic.uraltezauber.api.spell.ResolvedSpellProfile;
+import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.casting.SneakCastUndoes;
 import industries.angelic.uraltezauber.api.spell.casting.SpellBehavior;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
@@ -19,12 +20,15 @@ import industries.angelic.uraltezauber.api.spell.property.SpellProperties;
 import industries.angelic.uraltezauber.common.compat.hand.CastingHand;
 import industries.angelic.uraltezauber.common.compat.hand.PlayerHandCompat;
 import industries.angelic.uraltezauber.common.item.ItemSpectralPickaxe;
+import industries.angelic.uraltezauber.common.magic.ChannelProfile;
+import industries.angelic.uraltezauber.common.magic.PricedSpell;
+import industries.angelic.uraltezauber.common.magic.SustainedCasts;
 import industries.angelic.uraltezauber.common.magic.SustainedParts;
 import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 
 /** Shared exact 1.12 player-only conjuration flow, with UZ's animated shift-dismiss extension. */
-abstract class ConjureItemBehavior implements SpellBehavior, SneakCastUndoes {
+abstract class ConjureItemBehavior implements SpellBehavior, PricedSpell, SneakCastUndoes {
 
     private final ResourceLocation spellId;
     private final Item item;
@@ -42,6 +46,19 @@ abstract class ConjureItemBehavior implements SpellBehavior, SneakCastUndoes {
     public final boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
         return origin.getCaster() instanceof EntityPlayer && source != SpellCastSource.NPC
             && source != SpellCastSource.DISPENSER;
+    }
+
+    @Override
+    public Price price(EntityPlayer caster, SpellDefinition definition, ChannelProfile profile, int notch) {
+        // An existing sustained copy steps out of its own slot while we replace it.
+        if (hasConjuredItem(caster)) {
+            if (caster.worldObj.isRemote || SustainedCasts.active(caster.getUniqueID())
+                .stream()
+                .anyMatch(entry -> entry.spell.equals(spellId))) return Price.DIAL;
+            return Price.refused("message.uraltezauber.cast.already_affected");
+        }
+        return caster.inventory.getFirstEmptyStack() >= 0 ? Price.DIAL
+            : Price.refused("message.uraltezauber.cast.no_space");
     }
 
     @Override

@@ -3,6 +3,7 @@ package industries.angelic.uraltezauber.api.spell.casting;
 import java.util.Objects;
 
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -34,7 +35,12 @@ public final class SpellCastOrigin {
 
     private SpellCastOrigin(World world, EntityLivingBase caster, OwnerIdentity owner, double x, double y, double z,
         double directionX, double directionY, double directionZ, ForgeDirection cardinalDirection) {
-        this.world = requireServerWorld(world);
+        this(world, caster, owner, x, y, z, directionX, directionY, directionZ, cardinalDirection, false);
+    }
+
+    private SpellCastOrigin(World world, EntityLivingBase caster, OwnerIdentity owner, double x, double y, double z,
+        double directionX, double directionY, double directionZ, ForgeDirection cardinalDirection, boolean eitherSide) {
+        this.world = eitherSide ? Objects.requireNonNull(world, "world") : requireServerWorld(world);
         this.caster = caster;
         this.owner = Objects.requireNonNull(owner, "owner");
         this.x = requireFinite(x, "x");
@@ -73,6 +79,30 @@ public final class SpellCastOrigin {
             direction.yCoord,
             direction.zCoord,
             null);
+    }
+
+    /**
+     * An origin at a player's eyes for looking ahead at what a cast would do, on either side: the HUD and the marker
+     * use it on the client. The client's own player stands at its eyes, the server's at its feet. The player stands
+     * {@code partial} of the way through the tick, as the camera does on the client: 1 where it is now. Nothing may be
+     * cast from it on a client world.
+     */
+    public static SpellCastOrigin lookAhead(EntityPlayer caster, OwnerIdentity owner, float partial) {
+        Objects.requireNonNull(caster, "caster");
+        Vec3 direction = Objects.requireNonNull(caster.getLook(partial), "caster look vector");
+        double eye = caster.getEyeHeight() - (caster.worldObj.isRemote ? caster.getDefaultEyeHeight() : 0);
+        return new SpellCastOrigin(
+            caster.worldObj,
+            caster,
+            owner,
+            caster.lastTickPosX + (caster.posX - caster.lastTickPosX) * partial,
+            caster.lastTickPosY + (caster.posY - caster.lastTickPosY) * partial + eye,
+            caster.lastTickPosZ + (caster.posZ - caster.lastTickPosZ) * partial,
+            direction.xCoord,
+            direction.yCoord,
+            direction.zCoord,
+            null,
+            true);
     }
 
     /**

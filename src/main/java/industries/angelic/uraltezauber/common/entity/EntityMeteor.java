@@ -1,6 +1,13 @@
 package industries.angelic.uraltezauber.common.entity;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.MathHelper;
+import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
 import industries.angelic.uraltezauber.api.ownership.OwnerIdentity;
@@ -10,18 +17,22 @@ import io.netty.buffer.ByteBuf;
 /** Falling magical rock; no falling-block placement or item drop on impact. */
 public final class EntityMeteor extends EntityMagicConstruct {
 
+    private static final float SIZE = .98F;
+    private static final double GRAVITY = .1, DRAG = .98;
+    private static final int LIFETIME = 300;
+
     private float blastStrength = 2;
 
     public EntityMeteor(World world) {
         super(world);
         noClip = false;
-        setSize(0.98F, 0.98F);
+        setSize(SIZE, SIZE);
         ignoreFrustumCheck = true;
     }
 
     public EntityMeteor(World world, OwnerIdentity owner, double x, double y, double z, float blastStrength) {
         this(world);
-        initializeConstruct(owner, 300);
+        initializeConstruct(owner, LIFETIME);
         if (!Float.isFinite(blastStrength) || blastStrength < 0 || blastStrength > 32)
             throw new IllegalArgumentException("Invalid meteor blast strength");
         this.blastStrength = blastStrength;
@@ -36,11 +47,11 @@ public final class EntityMeteor extends EntityMagicConstruct {
         prevPosX = posX;
         prevPosY = posY;
         prevPosZ = posZ;
-        motionY -= 0.1;
+        motionY -= GRAVITY;
         moveEntity(motionX, motionY, motionZ);
-        motionX *= 0.98;
-        motionY *= 0.98;
-        motionZ *= 0.98;
+        motionX *= DRAG;
+        motionY *= DRAG;
+        motionZ *= DRAG;
         if (worldObj.isRemote) {
             for (int i = 0; i < 8; i++) worldObj.spawnParticle(
                 "flame",
@@ -56,7 +67,39 @@ public final class EntityMeteor extends EntityMagicConstruct {
             worldObj.newExplosion(this, posX, posY, posZ, blastStrength, terrain, terrain);
             setDead();
         }
-        if (posY < -64 || ticksExisted > 300) setDead();
+        if (posY < -64 || ticksExisted > LIFETIME) setDead();
+    }
+
+    /** Follow the ring's meteor to first contact, clipping its full body in vanilla moveEntity order. */
+    @SuppressWarnings("unchecked")
+    public static List<Vec3> trajectory(EntityPlayer caster, Vec3 from, Vec3 motion) {
+        World world = caster.worldObj;
+        List<Vec3> points = new ArrayList<>();
+        points.add(from);
+        double x = from.xCoord, y = from.yCoord, z = from.zCoord, half = SIZE / 2;
+        AxisAlignedBB box = AxisAlignedBB.getBoundingBox(x - half, y, z - half, x + half, y + SIZE, z + half);
+        double vx = motion.xCoord, vy = motion.yCoord, vz = motion.zCoord;
+        for (int tick = 0; tick < LIFETIME && y >= 0; tick++) {
+            if (!world.blockExists(MathHelper.floor_double(x), 0, MathHelper.floor_double(z))) break;
+            vy -= GRAVITY;
+            List<AxisAlignedBB> obstacles = world.getCollidingBoundingBoxes(caster, box.addCoord(vx, vy, vz));
+            double dx = vx, dy = vy, dz = vz;
+            for (AxisAlignedBB obstacle : obstacles) dy = obstacle.calculateYOffset(box, dy);
+            box.offset(0, dy, 0);
+            for (AxisAlignedBB obstacle : obstacles) dx = obstacle.calculateXOffset(box, dx);
+            box.offset(dx, 0, 0);
+            for (AxisAlignedBB obstacle : obstacles) dz = obstacle.calculateZOffset(box, dz);
+            box.offset(0, 0, dz);
+            x += dx;
+            y += dy;
+            z += dz;
+            points.add(Vec3.createVectorHelper(x, y, z));
+            if (dx != vx || dy != vy || dz != vz) return points;
+            vx *= DRAG;
+            vy *= DRAG;
+            vz *= DRAG;
+        }
+        return java.util.Collections.emptyList();
     }
 
     @Override

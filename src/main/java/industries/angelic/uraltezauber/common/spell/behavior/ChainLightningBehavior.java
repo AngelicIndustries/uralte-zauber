@@ -8,9 +8,7 @@ import java.util.function.Predicate;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.AxisAlignedBB;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 
@@ -44,24 +42,18 @@ public final class ChainLightningBehavior extends RaySpellBehavior {
             return false;
         }
 
+        // A single cue for the aimed target. An immune link still carries the arc onward.
+        if (!continuous && SpellDamage.isImmune(SpellDamageType.SHOCK, primary))
+            SpellBehaviorEffects.resisted(context.getCaster());
         electrocute(context, primary, stats.getPrimaryDamage(), continuous);
-        Set<EntityLivingBase> secondaryExclusions = java.util.Collections
-            .newSetFromMap(new java.util.IdentityHashMap<>());
-        secondaryExclusions.add(primary);
-        if (context.getOwner()
-            .getEntity() instanceof EntityLivingBase ownerEntity) {
-            secondaryExclusions.add(ownerEntity);
-        }
+        Set<EntityLivingBase> secondaryExclusions = secondaryExclusions(context, primary);
         List<EntityLivingBase> secondaryTargets = chainTargets(
             context,
             primary,
             stats.getSecondaryRange(),
             secondaryExclusions,
             stats.getSecondaryMaxTargets());
-        Set<EntityLivingBase> tertiaryExclusions = java.util.Collections
-            .newSetFromMap(new java.util.IdentityHashMap<>());
-        tertiaryExclusions.addAll(secondaryExclusions);
-        tertiaryExclusions.addAll(secondaryTargets);
+        Set<EntityLivingBase> tertiaryExclusions = tertiaryExclusions(secondaryExclusions, secondaryTargets);
 
         for (EntityLivingBase secondary : secondaryTargets) {
             electrocute(context, secondary, stats.getSecondaryDamage(), continuous);
@@ -78,6 +70,25 @@ public final class ChainLightningBehavior extends RaySpellBehavior {
             }
         }
         return true;
+    }
+
+    /** Never struck again further down the chain: the primary and the caster. */
+    private static Set<EntityLivingBase> secondaryExclusions(SpellCastContext context, EntityLivingBase primary) {
+        Set<EntityLivingBase> exclusions = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        exclusions.add(primary);
+        if (context.getOwner()
+            .getEntity() instanceof EntityLivingBase ownerEntity) {
+            exclusions.add(ownerEntity);
+        }
+        return exclusions;
+    }
+
+    private static Set<EntityLivingBase> tertiaryExclusions(Set<EntityLivingBase> secondaryExclusions,
+        List<EntityLivingBase> secondaryTargets) {
+        Set<EntityLivingBase> exclusions = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        exclusions.addAll(secondaryExclusions);
+        exclusions.addAll(secondaryTargets);
+        return exclusions;
     }
 
     @Override
@@ -151,16 +162,7 @@ public final class ChainLightningBehavior extends RaySpellBehavior {
 
     private static boolean electrocute(SpellCastContext context, EntityLivingBase target, double damage,
         boolean continuous) {
-        if (SpellDamage.isImmune(SpellDamageType.SHOCK, target)) {
-            if (!continuous && context.getCaster() instanceof EntityPlayer player) {
-                player.addChatMessage(
-                    new ChatComponentTranslation(
-                        "message.uraltezauber.spell.resist",
-                        target.getCommandSenderName(),
-                        new ChatComponentTranslation("spell.uraltezauber.chain_lightning")));
-            }
-            return false;
-        }
+        if (SpellDamage.isImmune(SpellDamageType.SHOCK, target)) return false;
         var id = context.getProfile()
             .getDefinition()
             .getId();

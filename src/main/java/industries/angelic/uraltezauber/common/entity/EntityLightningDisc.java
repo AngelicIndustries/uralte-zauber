@@ -137,8 +137,12 @@ public final class EntityLightningDisc extends EntityMagicProjectile {
 
         MovingObjectPosition blockHit = worldObj.func_147447_a(copy(origin), copy(projectedEnd), false, true, false);
         Vec3 clippedEnd = blockHit == null ? projectedEnd : blockHit.hitVec;
-        EntityLivingBase target = EntityHomingSpark.nearestTarget(origin, clippedEnd, candidates, seekingStrength);
-        return target != null && SpellDamage.canAffect(this, target) ? target : null;
+        return EntityHomingSpark.nearestTarget(
+            origin,
+            clippedEnd,
+            candidates,
+            seekingStrength,
+            candidate -> SpellDamage.canAffect(this, candidate));
     }
 
     private void updateSeeking() {

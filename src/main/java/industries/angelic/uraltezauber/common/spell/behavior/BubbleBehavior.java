@@ -26,6 +26,8 @@ public final class BubbleBehavior extends RaySpellBehavior {
     private static final float SPLASH_SOUND_VOLUME = 1;
     private static final float CAST_SOUND_PITCH = 1.1F;
     private static final float CAST_SOUND_PITCH_VARIATION = 0.2F;
+    /** Refusal for a creature a bubble or an Entrapment orb already holds. */
+    static final String ALREADY_CAPTIVE = "message.uraltezauber.cast.already_captive";
 
     @Override
     protected boolean onEntityHit(SpellCastContext context, SpellRayTrace trace, Entity target) {
@@ -56,6 +58,13 @@ public final class BubbleBehavior extends RaySpellBehavior {
             living.mountEntity(bubble);
         }
         return true;
+    }
+
+    /** A creature already held in a bubble or an orb can't be caught again: refused. */
+    @Override
+    protected String refuseEntity(SpellCastContext context, SpellRayTrace trace, Entity target) {
+        return target instanceof EntityLivingBase && hasActiveBubble(target) ? ALREADY_CAPTIVE
+            : super.refuseEntity(context, trace, target);
     }
 
     @Override

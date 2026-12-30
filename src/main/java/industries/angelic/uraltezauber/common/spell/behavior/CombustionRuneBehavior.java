@@ -24,6 +24,12 @@ public final class CombustionRuneBehavior extends SigilBehavior {
             (float) blast);
     }
 
+    /** The rune's fixed two-block footprint, as {@link EntityCombustionRune} lays it. */
+    @Override
+    protected double footprintRadius(SpellCastContext context) {
+        return 1;
+    }
+
     @Override
     protected Class<? extends EntitySigil> getSigilClass() {
         return EntityCombustionRune.class;

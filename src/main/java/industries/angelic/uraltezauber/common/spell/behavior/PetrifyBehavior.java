@@ -41,6 +41,18 @@ public final class PetrifyBehavior extends RaySpellBehavior {
     }
 
     @Override
+    protected String refuseEntity(SpellCastContext context, SpellRayTrace trace, Entity target) {
+        if (!(target instanceof EntityLiving living) || living.isDead
+            || living.deathTime > 0
+            || living.getHealth() <= 0) return NOT_A_TARGET;
+        String refusal = super.refuseEntity(context, trace, target);
+        if (refusal != null) return refusal;
+        return industries.angelic.uraltezauber.common.statue.FrozenEntityState.isFrozen(living)
+            ? "message.uraltezauber.cast.statue"
+            : null;
+    }
+
+    @Override
     protected boolean onMiss(SpellCastContext context, SpellRayTrace trace) {
         return true;
     }

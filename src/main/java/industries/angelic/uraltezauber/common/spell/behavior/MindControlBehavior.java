@@ -6,7 +6,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.passive.EntitySheep;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.potion.PotionEffect;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.MovingObjectPosition;
 
 import industries.angelic.uraltezauber.UralteZauber;
@@ -41,13 +40,7 @@ public final class MindControlBehavior extends RaySpellBehavior {
         }
 
         if (!(living instanceof EntityLiving creature) || !MindControlEffectHandler.canControl(creature)) {
-            if (context.getCaster() instanceof EntityPlayer player) {
-                player.addChatMessage(
-                    new ChatComponentTranslation(
-                        "message.uraltezauber.spell.resist",
-                        living.getCommandSenderName(),
-                        new ChatComponentTranslation("spell.uraltezauber.mind_control")));
-            }
+            SpellBehaviorEffects.resisted(context.getCaster());
         } else {
             int duration = context.getProfile()
                 .scale(BuiltInSpellProperties.EFFECT_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);

@@ -1,13 +1,24 @@
 package industries.angelic.uraltezauber.common.spell.behavior;
 
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayerMP;
+
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastOrigin;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastSource;
+import industries.angelic.uraltezauber.common.network.PacketCastCue;
+import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
 
 /**
  * Shared audiovisual dispatch for entity and position-based spell origins.
  */
 final class SpellBehaviorEffects {
+
+    /** Resistance is an outcome of a cast, never a reason to refuse its target. */
+    static void resisted(EntityLivingBase caster) {
+        if (caster instanceof EntityPlayerMP player)
+            UralteZauberNetwork.sendCastCue(player, PacketCastCue.Cue.RESISTED);
+    }
 
     static boolean supportsDirectedCast(SpellCastOrigin origin, SpellCastSource source) {
         return origin.hasCaster() || source == SpellCastSource.DISPENSER

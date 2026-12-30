@@ -1,5 +1,9 @@
 package industries.angelic.uraltezauber.common.spell.behavior;
 
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.Vec3;
+
+import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.casting.SpellBehavior;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastOrigin;
@@ -7,13 +11,26 @@ import industries.angelic.uraltezauber.api.spell.casting.SpellCastSource;
 import industries.angelic.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import industries.angelic.uraltezauber.api.spell.modifier.SpellRounding;
 import industries.angelic.uraltezauber.common.entity.EntityHealingAura;
+import industries.angelic.uraltezauber.common.magic.ChannelProfile;
+import industries.angelic.uraltezauber.common.magic.PricedSpell;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 
-public final class HealingAuraBehavior implements SpellBehavior {
+public final class HealingAuraBehavior implements SpellBehavior, PricedSpell {
 
     @Override
     public boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
         return SpellBehaviorEffects.supportsDirectedCast(origin, source);
+    }
+
+    @Override
+    public Price price(EntityPlayer caster, SpellDefinition definition, ChannelProfile profile, int notch) {
+        SpellCastContext context = RaySpellBehavior.lookAhead(caster, definition, profile, notch);
+        double radius = context.getProfile()
+            .scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS);
+        Vec3 at = Vec3.createVectorHelper(caster.posX, caster.boundingBox.minY, caster.posZ);
+        return AreaPlacement.occupied(context, EntityHealingAura.class, at, radius, 1)
+            ? Price.refused("message.uraltezauber.cast.occupied")
+            : Price.DIAL;
     }
 
     @Override

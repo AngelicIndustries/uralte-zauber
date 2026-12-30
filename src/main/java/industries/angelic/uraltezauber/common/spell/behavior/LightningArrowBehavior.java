@@ -1,8 +1,11 @@
 package industries.angelic.uraltezauber.common.spell.behavior;
 
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.Vec3;
 
 import industries.angelic.uraltezauber.UralteZauber;
+import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.casting.SpellBehavior;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastOrigin;
@@ -10,16 +13,23 @@ import industries.angelic.uraltezauber.api.spell.casting.SpellCastSource;
 import industries.angelic.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import industries.angelic.uraltezauber.common.compat.etfuturum.EtFuturumAssets;
 import industries.angelic.uraltezauber.common.entity.EntityLightningArrow;
+import industries.angelic.uraltezauber.common.entity.ProjectileFlight;
+import industries.angelic.uraltezauber.common.magic.ChannelProfile;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 
 /** Official straight, one-second Lightning Arrow for every directed cast origin. */
-public final class LightningArrowBehavior implements SpellBehavior {
+public final class LightningArrowBehavior implements SpellBehavior, LaunchedSpell {
+
+    @Override
+    public ProjectileFlight.Launch launch(EntityPlayer caster, Vec3 eye, Vec3 look, SpellDefinition definition,
+        ChannelProfile profile, int notch) {
+        return ProjectileFlight.straightArrow(caster, eye, look, AimedSpell.range(definition, profile, notch));
+    }
 
     private static final String FALLBACK_CAST_SOUND = UralteZauber.MODID + ":spell.lightning_arrow";
     private static final float CAST_SOUND_VOLUME = 1;
     private static final float CAST_SOUND_PITCH = 1.45F;
     private static final float CAST_SOUND_PITCH_VARIATION = 0.3F;
-    private static final int LIFETIME = 20;
     private static final double MAX_RANGE = 1024;
 
     @Override
@@ -46,7 +56,7 @@ public final class LightningArrowBehavior implements SpellBehavior {
             return false;
         }
 
-        float speed = (float) (range / LIFETIME);
+        float speed = (float) (range / ProjectileFlight.STRAIGHT_ARROW_TICKS);
         EntityLivingBase caster = context.getCaster();
         EntityLightningArrow arrow;
         if (caster == null) {
@@ -54,7 +64,13 @@ public final class LightningArrowBehavior implements SpellBehavior {
             arrow.launch(context.getX(), context.getY(), context.getZ(), context.getDirection(), speed, 1);
         } else {
             arrow = new EntityLightningArrow(context.getWorld(), caster, (float) damage);
-            arrow.aim(caster, speed);
+            var launch = ProjectileFlight.straightArrow(
+                caster,
+                Vec3.createVectorHelper(context.getX(), context.getY(), context.getZ()),
+                context.getDirection(),
+                range);
+            Vec3 from = launch.from();
+            arrow.launch(from.xCoord, from.yCoord, from.zCoord, launch.motion(), speed, 0);
         }
         boolean spawned = context.getWorld()
             .spawnEntityInWorld(arrow);

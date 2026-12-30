@@ -25,7 +25,7 @@ public final class HealAllyBehavior extends RaySpellBehavior {
 
         // Official behavior treats every living hit as successful, even when
         // full health means no healing, particles, or sound are produced.
-        if (living.getHealth() < living.getMaxHealth() && living.getHealth() > 0) {
+        if (canHeal(living)) {
             float health = (float) context.getProfile()
                 .scale(BuiltInSpellProperties.HEALTH, BuiltInSpellModifiers.POTENCY);
             industries.angelic.uraltezauber.common.spell.SpellHealing.heal(living, health);
@@ -36,6 +36,17 @@ public final class HealAllyBehavior extends RaySpellBehavior {
                 .playSoundAtEntity(living, CAST_SOUND, 0.7F, pitch);
         }
         return true;
+    }
+
+    /** Any living creature that is hurt, friend or foe; one unhurt would take the cast for nothing. */
+    @Override
+    protected String refuseEntity(SpellCastContext context, SpellRayTrace trace, Entity target) {
+        if (!(target instanceof EntityLivingBase living)) return NOT_A_TARGET;
+        return canHeal(living) ? null : "message.uraltezauber.cast.target_unhurt";
+    }
+
+    private static boolean canHeal(EntityLivingBase living) {
+        return living.getHealth() < living.getMaxHealth() && living.getHealth() > 0;
     }
 
     @Override

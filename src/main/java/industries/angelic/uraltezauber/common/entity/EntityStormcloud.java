@@ -67,6 +67,8 @@ public final class EntityStormcloud extends EntityTimedArea {
         setPosition(posX + motionX, posY, posZ + motionZ);
         for (Object value : worldObj.getEntitiesWithinAABB(EntityLivingBase.class, boundingBox.addCoord(0, -10, 0))) {
             var target = (EntityLivingBase) value;
+            double dx = target.posX - posX, dz = target.posZ - posZ;
+            if (dx * dx + dz * dz > radius * radius) continue;
             if (!target.isEntityAlive() || !strikeDue(target.ticksExisted) || !SpellDamage.canAffect(owner, target))
                 continue;
             SpellDamage

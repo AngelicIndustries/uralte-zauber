@@ -14,6 +14,7 @@ import industries.angelic.uraltezauber.api.spell.modifier.SpellRounding;
 import industries.angelic.uraltezauber.common.entity.EntityArrowRain;
 import industries.angelic.uraltezauber.common.entity.EntityBlackHole;
 import industries.angelic.uraltezauber.common.entity.EntityLightningHammer;
+import industries.angelic.uraltezauber.common.entity.EntityStormcloud;
 import industries.angelic.uraltezauber.common.entity.EntityTimedArea;
 import industries.angelic.uraltezauber.common.item.ModItems;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
@@ -28,6 +29,9 @@ public final class MasterConstructBehavior extends RaySpellBehavior {
         ARROW_RAIN,
         STORMCLOUD
     }
+
+    /** How far above the floor it is cast at a stormcloud stands, and how tall it is. */
+    private static final double STORMCLOUD_LIFT = 5, STORMCLOUD_HEIGHT = 2;
 
     private final Kind kind;
 
@@ -61,6 +65,55 @@ public final class MasterConstructBehavior extends RaySpellBehavior {
         return false;
     }
 
+    @Override
+    protected String refuseMiss(SpellCastContext context, SpellRayTrace trace) {
+        if (kind != Kind.BLACK_HOLE) return NOTHING_IN_REACH;
+        Vec3 end = trace.getEnd();
+        return placement(context, end.xCoord, end.yCoord, end.zCoord);
+    }
+
+    @Override
+    protected String refuseEntity(SpellCastContext context, SpellRayTrace trace, Entity target) {
+        return placement(
+            context,
+            target.posX,
+            target.boundingBox.minY + (kind == Kind.BLACK_HOLE ? target.height * 0.5 : 0),
+            target.posZ);
+    }
+
+    @Override
+    protected String refuseBlock(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
+        if (kind != Kind.BLACK_HOLE && hit.sideHit != 1) return "message.uraltezauber.cast.top_face";
+        return placement(context, hit.hitVec.xCoord, hit.hitVec.yCoord, hit.hitVec.zCoord);
+    }
+
+    /** Use the same position and bounds for the preview, the pre-payment check and the actual spawn. */
+    private String placement(SpellCastContext context, double x, double y, double z) {
+        if (kind == Kind.HAMMER) return openSky(context, x, y, z) ? null : "message.uraltezauber.cast.no_sky";
+        double radius = context.getProfile()
+            .scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS);
+        Vec3 at = centre(context, x, y, z, radius);
+        double half = (float) radius;
+        double height = kind == Kind.BLACK_HOLE ? half : kind == Kind.ARROW_RAIN ? 5 : STORMCLOUD_HEIGHT;
+        Class<? extends EntityTimedArea> type = kind == Kind.BLACK_HOLE ? EntityBlackHole.class
+            : kind == Kind.ARROW_RAIN ? EntityArrowRain.class : EntityStormcloud.class;
+        if (AreaPlacement.occupied(context, type, at, half, height)) return "message.uraltezauber.cast.occupied";
+        return null;
+    }
+
+    private static boolean openSky(SpellCastContext context, double x, double y, double z) {
+        return context.getWorld()
+            .canBlockSeeTheSky(MathHelper.floor_double(x), MathHelper.floor_double(y), MathHelper.floor_double(z));
+    }
+
+    private Vec3 centre(SpellCastContext context, double x, double y, double z, double radius) {
+        if (kind == Kind.ARROW_RAIN) return AreaPlacement.rainOrigin(context, x, y, z);
+        if (kind == Kind.STORMCLOUD) y += STORMCLOUD_LIFT;
+        else if (kind == Kind.HAMMER) y += 50;
+        else y = clearGround(context.getWorld(), x, y, z, radius);
+        return Vec3.createVectorHelper(x, y, z);
+    }
+
     private boolean spawn(SpellCastContext context, double x, double y, double z) {
         var profile = context.getProfile();
         double radius = profile.scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS);
@@ -82,37 +135,18 @@ public final class MasterConstructBehavior extends RaySpellBehavior {
         if (kind == Kind.HAMMER) {
             int interval = profile.base(BuiltInSpellProperties.ATTACK_INTERVAL);
             int targets = profile.base(BuiltInSpellProperties.SECONDARY_MAX_TARGETS);
-            if (interval <= 0 || targets < 0
-                || targets > 128
-                || !world.canBlockSeeTheSky(
-                    MathHelper.floor_double(x),
-                    MathHelper.floor_double(y),
-                    MathHelper.floor_double(z)))
-                return false;
+            if (interval <= 0 || targets < 0 || targets > 128 || !openSky(context, x, y, z)) return false;
             EntityLightningHammer hammer = new EntityLightningHammer(world);
             hammer.setAttacks(interval, targets);
             hammer.motionY = -2;
             construct = hammer;
-            y += 50;
-        } else if (kind == Kind.ARROW_RAIN) {
-            double dx = context.hasCaster() ? context.requireCaster().posX - x : -context.getDirection().xCoord;
-            double dz = context.hasCaster() ? context.requireCaster().posZ - z : -context.getDirection().zCoord;
-            double distance = Math.sqrt(dx * dx + dz * dz);
-            if (distance > 0) {
-                x += dx / distance * 3;
-                z += dz / distance * 3;
-            }
-            y += 5;
-            construct = new EntityArrowRain(world);
-        } else if (kind == Kind.STORMCLOUD) {
-            y += 5;
-            construct = new industries.angelic.uraltezauber.common.entity.EntityStormcloud(world);
-        } else construct = new EntityBlackHole(world);
-        // The black-hole renderer is a billboard whose full half-size is radius. A
-        // block hit is on the block surface, so using it directly puts the lower
-        // half of the effect in the terrain. Correct the centre before the entity
-        // is initialized (and therefore before its spawn packet is built).
-        if (kind == Kind.BLACK_HOLE && !world.isRemote) y = clearGround(world, x, y, z, radius);
+        } else if (kind == Kind.ARROW_RAIN) construct = new EntityArrowRain(world);
+        else if (kind == Kind.STORMCLOUD) construct = new EntityStormcloud(world);
+        else construct = new EntityBlackHole(world);
+        Vec3 at = centre(context, x, y, z, radius);
+        x = at.xCoord;
+        y = at.yCoord;
+        z = at.zCoord;
         if (y < 0 || y >= world.getHeight() + 64
             || !world.blockExists(
                 MathHelper.floor_double(x),

@@ -15,7 +15,9 @@ public final class PacketCastCue implements IMessage {
         /** Refused: the cast takes more than the reserve holds. */
         RESERVE,
         /** Misfired: the mana is spent and the spell fizzles out. */
-        FIZZLE
+        FIZZLE,
+        /** Its target resisted what it was aimed to do: a hold too strong to break, a creature immune to it. */
+        RESISTED
     }
 
     private int protocolVersion;

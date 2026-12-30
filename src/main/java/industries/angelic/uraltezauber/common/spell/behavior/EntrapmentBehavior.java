@@ -68,6 +68,14 @@ public final class EntrapmentBehavior extends RaySpellBehavior {
         return true;
     }
 
+    /** A creature already held in a bubble or an orb can't be caught again: refused. */
+    @Override
+    protected String refuseEntity(SpellCastContext context, SpellRayTrace trace, Entity target) {
+        return target instanceof EntityLivingBase && BubbleBehavior.hasActiveBubble(target)
+            ? BubbleBehavior.ALREADY_CAPTIVE
+            : super.refuseEntity(context, trace, target);
+    }
+
     @Override
     protected boolean onBlockHit(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
         return false;

@@ -7,12 +7,15 @@ import net.minecraft.item.ItemStack;
 import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.SpellElement;
 import industries.angelic.uraltezauber.client.input.ChannelControls;
+import industries.angelic.uraltezauber.client.render.DispelPreview;
 import industries.angelic.uraltezauber.common.magic.ChannelProfile;
 import industries.angelic.uraltezauber.common.magic.ChanneledCasting;
 import industries.angelic.uraltezauber.common.magic.MagicChanneling;
 import industries.angelic.uraltezauber.common.magic.MagicDraw;
 import industries.angelic.uraltezauber.common.magic.MagicStats;
+import industries.angelic.uraltezauber.common.magic.PricedSpell;
 import industries.angelic.uraltezauber.common.magic.TelekinesisChannel;
+import industries.angelic.uraltezauber.common.spell.Possession;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
 
 /** What casting the shown spell at the shown notch would take from the player now. */
@@ -24,15 +27,14 @@ final class ChannelPreview {
     final int notch;
     final MagicDraw.Result draw;
     /**
-     * The most this cast can draw: the lower of the reserve and what the outflux pushes over the cast, in its own
-     * mana.
+     * The most this cast can draw: limited by both the available payment and the outflux.
      */
     final double limit;
     /** Required and available flux, independent of how long the mana draw is spread over. */
     final double flux, conductivity;
     /** Whether each tick of the cast fits within the player's outflux for its element. */
     final boolean fits;
-    /** Whether the reserve holds what the cast needs. */
+    /** Whether the reserve can cover the cast. */
     final boolean affordable;
     /** Whether the wand's conductivity lets a cast at this notch through. */
     final boolean conducted;
@@ -40,10 +42,12 @@ final class ChannelPreview {
     final double stamina;
     final double instability;
     /**
-     * For a Telekinesis aimed at someone holding something: whether disarming them is beyond the player now, though
-     * the cast itself is not. Within reach, the draw is the disarm's whole price.
+     * For a spell that costs by what it acts on, a Telekinesis aimed at someone holding something or a creature to take
+     * over: whether that price is beyond the player now, though the dial itself is not. Within reach, the draw is the
+     * whole price.
      */
-    final boolean disarmBeyond;
+    final boolean targetBeyond;
+    private final boolean refused;
 
     private ChannelPreview(EntityPlayer player, MagicStats stats, ChannelProfile profile, SpellDefinition definition,
         int notch, ItemStack wand) {
@@ -57,6 +61,8 @@ final class ChannelPreview {
         // Misfires are rolled at formation, before a target can incur extra cost.
         instability = stats.castInstability(profile, element, cast, wand);
         boolean beyond = false;
+        PricedSpell.Price price = PricedSpell.of(player, definition.getId(), profile, notch);
+        boolean rejected = price.refusal() != null;
         if (profile instanceof TelekinesisChannel) {
             // The disarm costs what the target's hold takes, if the player can push it at all
             TelekinesisChannel.AimedDisarm disarm = TelekinesisChannel.aimedDisarm(player, stats, notch, element, wand);
@@ -64,9 +70,13 @@ final class ChannelPreview {
                 if (disarm.within()) cast = stats.preview(element, disarm.cost(), ticks);
                 else beyond = true;
             }
+        } else if (!rejected && price.mana() > cast.need()) {
+            cast = stats.preview(element, price.mana(), ticks);
+            rejected = !PricedSpell.within(stats, element, wand, price.mana());
         }
+        refused = rejected;
         draw = cast;
-        disarmBeyond = beyond;
+        targetBeyond = beyond;
         limit = Math.min(stats.getReserve(), stats.outflux(element) * ticks);
         flux = Math.max(profile.requiredFlux(notch), draw.need() / ticks);
         conductivity = MagicChanneling.wandConductivity(wand);
@@ -78,17 +88,15 @@ final class ChannelPreview {
 
     /** The preview of the shown channelled spell, or {@code null} when none is shown. */
     static ChannelPreview current() {
-        if (!ChannelControls.displayed()) return null;
+        if (!ChannelControls.displayed() || DispelPreview.dispelling()) return null;
         Minecraft minecraft = Minecraft.getMinecraft();
         MagicStats stats = minecraft.thePlayer == null ? null : MagicStats.get(minecraft.thePlayer);
         ChannelProfile profile = ChannelControls.profile();
         SpellDefinition definition = SpellDataManager.current()
             .get(ChannelControls.spell());
         if (stats == null || profile == null || definition == null) return null;
-        // With a field up, a tap only lets it go and costs nothing; charging still shows what a new one would cost
-        if (profile.sustained() && !ChannelControls.charging()
-            && industries.angelic.uraltezauber.common.entity.EntityForcefield.sustainedBy(minecraft.thePlayer) != null)
-            return null;
+        // Steering a creature, the player has no spell at the ready
+        if (Possession.active(minecraft.thePlayer)) return null;
         return new ChannelPreview(
             minecraft.thePlayer,
             stats,
@@ -98,12 +106,9 @@ final class ChannelPreview {
             ChannelControls.wand());
     }
 
-    /**
-     * Whether a cast now would draw any mana: anything within the player's outflux that their reserve covers, even if
-     * the wand then chokes on it.
-     */
+    /** Whether this cast would spend resources, even if the wand then chokes on it. */
     boolean draws() {
-        return fits && affordable;
+        return !refused && fits && affordable;
     }
 
     /** How much of the player's outflux each tick of the cast takes, from 0 to 1. */

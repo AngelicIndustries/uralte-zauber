@@ -34,17 +34,10 @@ public final class IceSpikesBehavior extends RaySpellBehavior {
         if (!stats.isSupported()) {
             return false;
         }
+        if (!opensOnto(context.getWorld(), hit)) {
+            return false;
+        }
         ForgeDirection side = ForgeDirection.getOrientation(hit.sideHit);
-        if (side == ForgeDirection.UNKNOWN || hit.hitVec == null) {
-            return false;
-        }
-
-        int outsideX = hit.blockX + side.offsetX;
-        int outsideY = hit.blockY + side.offsetY;
-        int outsideZ = hit.blockZ + side.offsetZ;
-        if (isNormalCube(context.getWorld(), outsideX, outsideY, outsideZ)) {
-            return false;
-        }
 
         Vec3 origin = hit.hitVec;
         spawnSpike(
@@ -85,6 +78,19 @@ public final class IceSpikesBehavior extends RaySpellBehavior {
         }
 
         return true;
+    }
+
+    /** Spikes rise from any face that opens onto room for them. */
+    @Override
+    protected String refuseBlock(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
+        return opensOnto(context.getWorld(), hit) ? null : NOTHING_IN_REACH;
+    }
+
+    /** Whether the face struck opens onto something other than a full block, for the first spike to rise into. */
+    private static boolean opensOnto(World world, MovingObjectPosition hit) {
+        ForgeDirection side = ForgeDirection.getOrientation(hit.sideHit);
+        return side != ForgeDirection.UNKNOWN && hit.hitVec != null
+            && !isNormalCube(world, hit.blockX + side.offsetX, hit.blockY + side.offsetY, hit.blockZ + side.offsetZ);
     }
 
     @Override

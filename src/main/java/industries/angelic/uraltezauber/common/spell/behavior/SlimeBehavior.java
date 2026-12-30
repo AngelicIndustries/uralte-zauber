@@ -3,8 +3,6 @@ package industries.angelic.uraltezauber.common.spell.behavior;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.EntitySlime;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.MovingObjectPosition;
 
 import industries.angelic.uraltezauber.UralteZauber;
@@ -31,13 +29,7 @@ public final class SlimeBehavior extends RaySpellBehavior {
             return true;
         }
         if (target instanceof EntitySlime) {
-            if (context.getCaster() instanceof EntityPlayer player) {
-                player.addChatMessage(
-                    new ChatComponentTranslation(
-                        "message.uraltezauber.spell.resist",
-                        living.getCommandSenderName(),
-                        new ChatComponentTranslation("spell.uraltezauber.slime")));
-            }
+            SpellBehaviorEffects.resisted(context.getCaster());
             return true;
         }
         if (hasOccupiedRiderSlot(living) || !SpellDamage.canAffect(context.getOwner(), living)) {
@@ -61,6 +53,15 @@ public final class SlimeBehavior extends RaySpellBehavior {
     @Override
     protected boolean onBlockHit(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
         return false;
+    }
+
+    /** A creature it may affect with no rider yet; slimes shrug it off. */
+    @Override
+    protected String refuseEntity(SpellCastContext context, SpellRayTrace trace, Entity target) {
+        if (!(target instanceof EntityLivingBase living) || target instanceof EntityMagicSlime) return NOT_A_TARGET;
+        String refusal = super.refuseEntity(context, trace, target);
+        if (refusal != null) return refusal;
+        return hasOccupiedRiderSlot(living) ? "message.uraltezauber.cast.ridden" : null;
     }
 
     @Override

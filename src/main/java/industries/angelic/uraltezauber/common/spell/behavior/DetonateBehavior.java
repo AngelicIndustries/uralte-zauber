@@ -36,24 +36,21 @@ public final class DetonateBehavior extends RaySpellBehavior {
         }
 
         double radius = stats.getBlastRadius();
-        double queryX = hit.blockX;
-        double queryY = hit.blockY;
-        double queryZ = hit.blockZ;
-        AxisAlignedBB area = AxisAlignedBB.getBoundingBox(
-            queryX - radius,
-            queryY - radius,
-            queryZ - radius,
-            queryX + radius,
-            queryY + radius,
-            queryZ + radius);
-        List<EntityLivingBase> targets = context.getWorld()
-            .getEntitiesWithinAABB(EntityLivingBase.class, area);
-        double radiusSquared = radius * radius;
         double damageX = hit.blockX + 0.5;
         double damageY = hit.blockY + 0.5;
         double damageZ = hit.blockZ + 0.5;
+        AxisAlignedBB area = AxisAlignedBB.getBoundingBox(
+            damageX - radius,
+            damageY - radius,
+            damageZ - radius,
+            damageX + radius,
+            damageY + radius,
+            damageZ + radius);
+        List<EntityLivingBase> targets = context.getWorld()
+            .getEntitiesWithinAABB(EntityLivingBase.class, area);
+        double radiusSquared = radius * radius;
         for (EntityLivingBase target : targets) {
-            if (!isWithinRadius(target, queryX, queryY, queryZ, radiusSquared)) {
+            if (!isWithinRadius(target, damageX, damageY, damageZ, radiusSquared)) {
                 continue;
             }
             float damage = stats.damageAtDistance(target.getDistance(damageX, damageY, damageZ));
@@ -63,6 +60,12 @@ public final class DetonateBehavior extends RaySpellBehavior {
         UralteZauberNetwork
             .sendSpellAreaEffect(SpellIds.DETONATE, context.getWorld(), damageX, damageY, damageZ, radius);
         return true;
+    }
+
+    /** It bursts on any block it strikes. */
+    @Override
+    protected String refuseBlock(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
+        return null;
     }
 
     static boolean damageTarget(SpellCastContext context, EntityLivingBase target, float damage) {

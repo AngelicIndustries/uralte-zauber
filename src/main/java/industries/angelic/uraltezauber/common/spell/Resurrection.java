@@ -125,7 +125,12 @@ public final class Resurrection {
     }
 
     public static boolean cast(EntityPlayerMP caster, double radius, int wait) {
-        if (!Double.isFinite(radius) || radius <= 0 || radius > 128 || !caster.isEntityAlive()) return false;
+        EntityPlayerMP nearest = readyAlly(caster, radius, wait);
+        return nearest != null && revive(nearest, caster, () -> true);
+    }
+
+    public static EntityPlayerMP readyAlly(EntityPlayerMP caster, double radius, int wait) {
+        if (!Double.isFinite(radius) || radius <= 0 || radius > 128 || !caster.isEntityAlive()) return null;
         EntityPlayerMP nearest = null;
         double best = radius * radius;
         for (Object object : MinecraftServer.getServer()
@@ -143,7 +148,7 @@ public final class Resurrection {
                 nearest = target;
             }
         }
-        return nearest != null && revive(nearest, caster, () -> true);
+        return nearest;
     }
 
     /** Shared vanilla/Forge clone path for allied and amulet-assisted resurrection. */

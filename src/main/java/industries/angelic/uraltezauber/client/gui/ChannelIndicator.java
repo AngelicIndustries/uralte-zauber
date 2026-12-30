@@ -38,7 +38,8 @@ public final class ChannelIndicator {
      * When a cast was last refused for too little outflux, which flashes the arc red, and when one last fizzled out,
      * which sputters it out in grey.
      */
-    private static long flashedAt = Long.MIN_VALUE / 2, sputteredAt = Long.MIN_VALUE / 2;
+    private static long flashedAt = Long.MIN_VALUE / 2, sputteredAt = Long.MIN_VALUE / 2,
+        resistedAt = Long.MIN_VALUE / 2;
     private static final double ARC_RADIUS = 24, ARC_THICKNESS = 3, ARC_HALF_SWEEP = Math.toRadians(130);
     private static final double RING_RADIUS = 13, RING_THICKNESS = 2;
     private static final int SEGMENTS = 64;
@@ -93,8 +94,8 @@ public final class ChannelIndicator {
         float time = (minecraft.ingameGUI.getUpdateCounter() + event.partialTicks) / 20F;
         // Tuning mode fades in and out; a refusal for outflux shows the arc for a moment, red
         float tuning = ChannelControls.tuningAlpha(event.partialTicks), flash = CastCue.fading(flashedAt),
-            sputter = CastCue.fading(sputteredAt);
-        float alpha = Math.max(tuning, Math.max(flash, sputter));
+            sputter = CastCue.fading(sputteredAt), resisted = CastCue.fading(resistedAt);
+        float alpha = Math.max(Math.max(tuning, resisted), Math.max(flash, sputter));
         if (alpha <= 0.01F) return;
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         // The strips wind either way round; the HUD is drawn with back faces culled
@@ -103,7 +104,7 @@ public final class ChannelIndicator {
         GL11.glShadeModel(GL11.GL_SMOOTH);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         if (sputter > 0 && sputter >= flash) drawSputter(cx, cy, sputter, time);
-        else drawArc(cx, cy, preview, alpha, time, flash > 0);
+        else drawArc(cx, cy, preview, alpha, time, flash > 0, resisted > 0);
         GL11.glShadeModel(GL11.GL_FLAT);
         GL11.glEnable(GL11.GL_CULL_FACE);
         GL11.glEnable(GL11.GL_TEXTURE_2D);
@@ -121,6 +122,11 @@ public final class ChannelIndicator {
     /** Flashes the arc red: a cast was refused, its shape taking more than the mage can push. */
     static void flash() {
         flashedAt = Minecraft.getSystemTime();
+    }
+
+    /** Turns the arc grey for a moment: the cast's target resisted what it was aimed to do. */
+    static void resist() {
+        resistedAt = Minecraft.getSystemTime();
     }
 
     /** Sputters the arc out in grey: a cast fizzled, its mana spent for nothing. */
@@ -156,8 +162,8 @@ public final class ChannelIndicator {
     }
 
     /** The arc, open at the bottom, filled clockwise from the lower left. */
-    private static void drawArc(double cx, double cy, ChannelPreview preview, float alpha, float time,
-        boolean refused) {
+    private static void drawArc(double cx, double cy, ChannelPreview preview, float alpha, float time, boolean refused,
+        boolean resisted) {
         double start = -ARC_HALF_SWEEP, sweep = 2 * ARC_HALF_SWEEP;
         boolean blocked = refused || !preview.draws();
         double filled = Math.min(1, preview.load());
@@ -166,9 +172,9 @@ public final class ChannelIndicator {
         for (int i = 0; i <= SEGMENTS; i++) {
             double angle = start + sweep * i / SEGMENTS;
             // All red: nothing can be cast. Grey past the fill: the cast can, but its target resists what it is aimed
-            // to do
+            // to do; all grey for a moment once a target has resisted
             if (blocked) t.setColorRGBA_F(0.55F, 0.04F, 0.03F, 0.6F * alpha);
-            else if (preview.disarmBeyond && (double) i / SEGMENTS > filled)
+            else if (resisted || preview.targetBeyond && (double) i / SEGMENTS > filled)
                 t.setColorRGBA_F(0.42F, 0.44F, 0.48F, 0.6F * alpha);
             else t.setColorRGBA_F(0, 0, 0, 0.35F * alpha);
             vertex(t, cx, cy, angle, ARC_RADIUS - 1);

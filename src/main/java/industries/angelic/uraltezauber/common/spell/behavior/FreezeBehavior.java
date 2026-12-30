@@ -1,13 +1,14 @@
 package industries.angelic.uraltezauber.common.spell.behavior;
 
+import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.EntityBlaze;
 import net.minecraft.entity.monster.EntityMagmaCube;
-import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Blocks;
 import net.minecraft.potion.PotionEffect;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.world.World;
 
 import industries.angelic.uraltezauber.UralteZauber;
 import industries.angelic.uraltezauber.api.damage.SpellDamageType;
@@ -19,6 +20,7 @@ import industries.angelic.uraltezauber.common.casting.RayCasting;
 import industries.angelic.uraltezauber.common.damage.SpellDamage;
 import industries.angelic.uraltezauber.common.effect.ModPotions;
 import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
+import industries.angelic.uraltezauber.common.protection.SpellBlockDamage;
 import industries.angelic.uraltezauber.common.protection.SpellBlockFreezing;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
@@ -50,13 +52,7 @@ public final class FreezeBehavior extends RaySpellBehavior {
         }
 
         if (SpellDamage.isImmune(SpellDamageType.FROST, living)) {
-            if (context.getCaster() instanceof EntityPlayer player) {
-                player.addChatMessage(
-                    new ChatComponentTranslation(
-                        "message.uraltezauber.spell.resist",
-                        living.getCommandSenderName(),
-                        new ChatComponentTranslation("spell.uraltezauber.freeze")));
-            }
+            SpellBehaviorEffects.resisted(context.getCaster());
         } else {
             int duration = context.getProfile()
                 .scale(BuiltInSpellProperties.EFFECT_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
@@ -74,6 +70,28 @@ public final class FreezeBehavior extends RaySpellBehavior {
     protected boolean onBlockHit(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
         SpellBlockFreezing.freeze(context.getOrigin(), hit.blockX, hit.blockY, hit.blockZ, hit.sideHit, true);
         return true;
+    }
+
+    /** A block it would turn to ice, stone or snow; on the server, with leave to change blocks. */
+    @Override
+    protected String refuseBlock(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
+        World world = context.getWorld();
+        if (!freezes(world, hit.blockX, hit.blockY, hit.blockZ)) return NOTHING_IN_REACH;
+        return world.isRemote || SpellBlockDamage.isAllowed(context.getOwner(), world) ? null
+            : "message.uraltezauber.cast.no_block_changes";
+    }
+
+    /**
+     * Whether {@link SpellBlockFreezing#freeze} with lava would change anything here: still water to ice, lava to
+     * stone, or snow laid on top. Kept in step with it by hand, as the cast's own check lives there.
+     */
+    private static boolean freezes(World world, int x, int y, int z) {
+        Block block = world.getBlock(x, y, z);
+        if ((block == Blocks.water || block == Blocks.flowing_water) && world.getBlockMetadata(x, y, z) == 0)
+            return true;
+        if (block == Blocks.lava || block == Blocks.flowing_lava) return true;
+        return (world.isAirBlock(x, y + 1, z) || world.getBlock(x, y + 1, z)
+            .isReplaceable(world, x, y + 1, z)) && Blocks.snow_layer.canPlaceBlockAt(world, x, y + 1, z);
     }
 
     @Override

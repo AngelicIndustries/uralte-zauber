@@ -79,6 +79,20 @@ public class EntityHomingSparkTest {
     }
 
     @Test
+    public void protectedCreatureDoesNotStealTheLock() {
+        EntityZombie near = zombieAt(3, 0, 0);
+        EntityZombie far = zombieAt(6, 0, 0);
+        assertSame(
+            far,
+            EntityHomingSpark.nearestTarget(
+                Vec3.createVectorHelper(0, 1, 0),
+                Vec3.createVectorHelper(10, 1, 0),
+                Arrays.asList(near, far),
+                0,
+                candidate -> candidate != near));
+    }
+
+    @Test
     public void seekingStrengthExpandsTargetAcquisitionTube() {
         EntityZombie target = zombieAt(4, 0, 4);
         Vec3 origin = Vec3.createVectorHelper(0, 1, 0);

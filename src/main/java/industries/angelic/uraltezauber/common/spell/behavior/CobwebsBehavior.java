@@ -10,6 +10,7 @@ import industries.angelic.uraltezauber.UralteZauber;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.api.spell.casting.SpellRayTrace;
 import industries.angelic.uraltezauber.common.block.ModBlocks;
+import industries.angelic.uraltezauber.common.protection.SpellBlockDamage;
 import industries.angelic.uraltezauber.common.protection.SpellBlockPlacement;
 import industries.angelic.uraltezauber.common.spell.CobwebsStats;
 import industries.angelic.uraltezauber.common.tile.TileEntityVanishingCobweb;
@@ -42,6 +43,24 @@ public final class CobwebsBehavior extends RaySpellBehavior {
         return placed > 0;
     }
 
+    /** Air somewhere in its sphere to spin a web in, and on the server, leave to change blocks. */
+    @Override
+    protected String refuseBlock(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
+        CobwebsStats stats = CobwebsStats.resolve(context.getProfile());
+        if (!stats.isSupported()) return null;
+        World world = context.getWorld();
+        int webs = visitSphere(
+            hit.blockX + Facing.offsetsXForSide[hit.sideHit],
+            hit.blockY + Facing.offsetsYForSide[hit.sideHit],
+            hit.blockZ + Facing.offsetsZForSide[hit.sideHit],
+            stats.getEffectRadius(),
+            1,
+            (x, y, z) -> canWeb(world, x, y, z));
+        if (webs == 0) return "message.uraltezauber.cast.no_room";
+        return world.isRemote || SpellBlockDamage.isAllowed(context.getOwner(), world) ? null
+            : "message.uraltezauber.cast.no_block_changes";
+    }
+
     @Override
     protected boolean shouldTreatFailedHitAsMiss(SpellCastContext context, SpellRayTrace trace) {
         return false;
@@ -58,6 +77,11 @@ public final class CobwebsBehavior extends RaySpellBehavior {
     }
 
     static int visitSphere(int centerX, int centerY, int centerZ, double radius, BlockVisitor visitor) {
+        return visitSphere(centerX, centerY, centerZ, radius, Integer.MAX_VALUE, visitor);
+    }
+
+    /** Counts the blocks in the sphere {@code visitor} accepts, stopping once {@code limit} have been. */
+    static int visitSphere(int centerX, int centerY, int centerZ, double radius, int limit, BlockVisitor visitor) {
         if (visitor == null || !Double.isFinite(radius) || radius < 0 || radius > CobwebsStats.MAX_EFFECT_RADIUS) {
             return 0;
         }
@@ -68,8 +92,9 @@ public final class CobwebsBehavior extends RaySpellBehavior {
             for (int yOffset = -bound; yOffset <= bound; yOffset++) {
                 for (int zOffset = -bound; zOffset <= bound; zOffset++) {
                     if (xOffset * xOffset + yOffset * yOffset + zOffset * zOffset <= radiusSquared
-                        && visitor.visit(centerX + xOffset, centerY + yOffset, centerZ + zOffset)) {
-                        placed++;
+                        && visitor.visit(centerX + xOffset, centerY + yOffset, centerZ + zOffset)
+                        && ++placed >= limit) {
+                        return placed;
                     }
                 }
             }
@@ -79,9 +104,7 @@ public final class CobwebsBehavior extends RaySpellBehavior {
 
     private static boolean placeWeb(SpellCastContext context, int x, int y, int z, int side, int durationTicks) {
         World world = context.getWorld();
-        if (y < 0 || y >= world.getHeight()
-            || !world.blockExists(x, y, z)
-            || !world.isAirBlock(x, y, z)
+        if (!canWeb(world, x, y, z)
             || !SpellBlockPlacement.place(context.getOrigin(), x, y, z, side, ModBlocks.VANISHING_COBWEB, 0)) {
             return false;
         }
@@ -94,6 +117,11 @@ public final class CobwebsBehavior extends RaySpellBehavior {
         }
         cobweb.initialize(durationTicks);
         return true;
+    }
+
+    /** Whether a web may be spun at this block: loaded air within the world's height. */
+    private static boolean canWeb(World world, int x, int y, int z) {
+        return y >= 0 && y < world.getHeight() && world.blockExists(x, y, z) && world.isAirBlock(x, y, z);
     }
 
     @FunctionalInterface

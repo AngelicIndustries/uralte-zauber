@@ -145,12 +145,21 @@ public final class EntityHomingSpark extends EntityMagicProjectile {
 
         MovingObjectPosition blockHit = worldObj.func_147447_a(copy(origin), copy(projectedEnd), false, true, false);
         Vec3 clippedEnd = blockHit == null ? projectedEnd : blockHit.hitVec;
-        EntityLivingBase target = nearestTarget(origin, clippedEnd, candidates, seekingStrength);
-        return target != null && SpellDamage.canAffect(this, target) ? target : null;
+        return EntityHomingSpark.nearestTarget(
+            origin,
+            clippedEnd,
+            candidates,
+            seekingStrength,
+            candidate -> SpellDamage.canAffect(this, candidate));
     }
 
     static EntityLivingBase nearestTarget(Vec3 origin, Vec3 end, Iterable<? extends EntityLivingBase> candidates,
         float seekingStrength) {
+        return nearestTarget(origin, end, candidates, seekingStrength, target -> true);
+    }
+
+    static EntityLivingBase nearestTarget(Vec3 origin, Vec3 end, Iterable<? extends EntityLivingBase> candidates,
+        float seekingStrength, java.util.function.Predicate<EntityLivingBase> allowed) {
         EntityLivingBase closest = null;
         double closestDistance = origin.distanceTo(end);
         for (EntityLivingBase candidate : candidates) {
@@ -165,7 +174,7 @@ public final class EntityHomingSpark extends EntityMagicProjectile {
                 continue;
             }
             double distance = origin.distanceTo(intercept.hitVec);
-            if (distance < closestDistance) {
+            if (distance < closestDistance && allowed.test(candidate)) {
                 closest = candidate;
                 closestDistance = distance;
             }

@@ -59,6 +59,23 @@ public final class MetamorphosisBehavior extends RaySpellBehavior {
         return false;
     }
 
+    /** Any living creature, allies too, that claims allow and that has another form to take. */
+    @Override
+    protected String refuseEntity(SpellCastContext context, SpellRayTrace trace, Entity target) {
+        if (!(target instanceof EntityLivingBase living) || living.isDead) return NOT_A_TARGET;
+        // Claims are known to the server alone
+        if (!context.getWorld().isRemote && !SpellProtections.canDamage(context.getOwner(), living))
+            return NOT_A_TARGET;
+        boolean reverse = context.hasCaster() && context.requireCaster()
+            .isSneaking();
+        try {
+            return MetamorphosisRegistry.resolve(living, reverse) == null ? "message.uraltezauber.cast.no_form" : null;
+        } catch (RuntimeException exception) {
+            // Clashing forms are the cast's to report
+            return null;
+        }
+    }
+
     @Override
     protected boolean supportsNpcCast() {
         return false;

@@ -2,10 +2,8 @@ package industries.angelic.uraltezauber.common.spell.behavior;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.MovingObjectPosition;
 
 import industries.angelic.uraltezauber.UralteZauber;
@@ -38,13 +36,7 @@ public final class WitherBehavior extends RaySpellBehavior {
             return true;
         }
         if (SpellDamage.isImmune(SpellDamageType.WITHER, living)) {
-            if (context.getCaster() instanceof EntityPlayer player) {
-                player.addChatMessage(
-                    new ChatComponentTranslation(
-                        "message.uraltezauber.spell.resist",
-                        living.getCommandSenderName(),
-                        new ChatComponentTranslation("spell.uraltezauber.wither")));
-            }
+            SpellBehaviorEffects.resisted(context.getCaster());
             return true;
         }
 

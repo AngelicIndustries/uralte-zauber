@@ -53,6 +53,10 @@ public final class SustainedParts {
 
         private final EntityPlayer caster;
         private final long id;
+        /** The item while it steps aside for a cast replacing it, and where it was: carried, armour or inventory. */
+        private ItemStack aside;
+        private int asideSlot;
+        private boolean asideCarried, asideArmour;
 
         private ItemPart(EntityPlayer caster, long id) {
             this.caster = caster;
@@ -86,13 +90,51 @@ public final class SustainedParts {
             }
         }
 
+        /**
+         * Leaves the inventory while a recast replaces it, so that the new item, armour included, finds its place free;
+         * let go after it, it is already gone.
+         */
+        @Override
+        public void suspend() {
+            if (matches(caster.inventory.getItemStack())) {
+                aside = caster.inventory.getItemStack();
+                asideCarried = true;
+                caster.inventory.setItemStack(null);
+                return;
+            }
+            ItemStack[][] places = { caster.inventory.mainInventory, caster.inventory.armorInventory };
+            for (int place = 0; place < places.length; place++)
+                for (int slot = 0; slot < places[place].length; slot++) if (matches(places[place][slot])) {
+                    aside = places[place][slot];
+                    asideSlot = slot;
+                    asideArmour = place == 1;
+                    places[place][slot] = null;
+                    caster.inventory.markDirty();
+                    return;
+                }
+        }
+
+        /** Comes back where it was, after a recast that would have replaced it failed. */
+        @Override
+        public void resume() {
+            if (aside == null) return;
+            ItemStack[] places = asideArmour ? caster.inventory.armorInventory : caster.inventory.mainInventory;
+            if (asideCarried) {
+                if (caster.inventory.getItemStack() == null) caster.inventory.setItemStack(aside);
+            } else if (places[asideSlot] == null) places[asideSlot] = aside;
+            else caster.inventory.addItemStackToInventory(aside);
+            aside = null;
+            asideCarried = asideArmour = false;
+            caster.inventory.markDirty();
+        }
+
         @Override
         public Object subject() {
             return this;
         }
     }
 
-    private static final class EffectPart implements SustainedCasts.Part {
+    static final class EffectPart implements SustainedCasts.Part {
 
         private final EntityLivingBase target;
         private final int potion, amplifier;
@@ -114,7 +156,21 @@ public final class SustainedParts {
         @Override
         public void release() {
             // One that stepped aside for its replacement leaves that one's effect be
-            if (!steppedAside && target.isPotionActive(potion)) target.removePotionEffect(potion);
+            if (steppedAside || !target.isPotionActive(potion)) return;
+            steppedAside = true;
+            withdraw();
+        }
+
+        int amplifierOn(EntityLivingBase entity, int id) {
+            return !steppedAside && target == entity && potion == id ? amplifier : -1;
+        }
+
+        private void withdraw() {
+            int remaining = SustainedCasts.retainedAmplifier(target, potion);
+            if (remaining >= amplifier) return;
+            target.removePotionEffect(potion);
+            if (remaining >= 0)
+                target.addPotionEffect(new PotionEffect(potion, SustainedCasts.SUSTAINED_TICKS, remaining));
         }
 
         @Override
@@ -123,7 +179,7 @@ public final class SustainedParts {
             PotionEffect active = target.getActivePotionEffect(net.minecraft.potion.Potion.potionTypes[potion]);
             if (active == null) return;
             aside = new PotionEffect(active);
-            target.removePotionEffect(potion);
+            withdraw();
         }
 
         @Override

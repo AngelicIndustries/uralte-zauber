@@ -6,12 +6,14 @@ import java.util.List;
 import java.util.Set;
 
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 
 import industries.angelic.uraltezauber.api.damage.SpellDamageType;
+import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.casting.SpellBehavior;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastOrigin;
@@ -20,12 +22,14 @@ import industries.angelic.uraltezauber.api.spell.casting.SpellRayTrace;
 import industries.angelic.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import industries.angelic.uraltezauber.common.damage.SpellDamage;
 import industries.angelic.uraltezauber.common.entity.EntitySpellLightningBolt;
+import industries.angelic.uraltezauber.common.magic.ChannelProfile;
+import industries.angelic.uraltezauber.common.magic.PricedSpell;
 import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 
 /** Ring of natural strikes, each with secondary and tertiary protected lightning chains. */
-public final class ThunderstormBehavior implements SpellBehavior {
+public final class ThunderstormBehavior implements SpellBehavior, PricedSpell {
 
     @Override
     public boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
@@ -33,14 +37,21 @@ public final class ThunderstormBehavior implements SpellBehavior {
     }
 
     @Override
+    public Price price(EntityPlayer caster, SpellDefinition definition, ChannelProfile profile, int notch) {
+        return openSky(caster) ? Price.DIAL : Price.refused("message.uraltezauber.cast.no_sky");
+    }
+
+    private static boolean openSky(EntityLivingBase caster) {
+        return caster.worldObj.canBlockSeeTheSky(
+            MathHelper.floor_double(caster.posX),
+            MathHelper.floor_double(caster.boundingBox.minY),
+            MathHelper.floor_double(caster.posZ));
+    }
+
+    @Override
     public boolean cast(SpellCastContext context) {
         EntityLivingBase caster = context.getCaster();
-        if (caster == null || !context.getWorld()
-            .canBlockSeeTheSky(
-                MathHelper.floor_double(caster.posX),
-                MathHelper.floor_double(caster.posY),
-                MathHelper.floor_double(caster.posZ)))
-            return false;
+        if (caster == null || !openSky(caster)) return false;
         var profile = context.getProfile();
         double radius = profile.base(BuiltInSpellProperties.EFFECT_RADIUS), blast = profile.getModifiers()
             .get(BuiltInSpellModifiers.BLAST_RADIUS);

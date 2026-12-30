@@ -36,6 +36,18 @@ public final class LightningBoltBehavior extends RaySpellBehavior {
         return world.canBlockSeeTheSky(x, y + 1, z);
     }
 
+    /** It strikes blocks alone: an entity in its line stops it short. */
+    @Override
+    protected String refuseEntity(SpellCastContext context, SpellRayTrace trace, Entity target) {
+        return NOT_A_TARGET;
+    }
+
+    @Override
+    protected String refuseBlock(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
+        return canStrikeAt(context.getWorld(), hit.blockX, hit.blockY, hit.blockZ) ? null
+            : "message.uraltezauber.cast.no_sky";
+    }
+
     @Override
     protected boolean ignoreLivingEntities() {
         return true;

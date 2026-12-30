@@ -2,8 +2,6 @@ package industries.angelic.uraltezauber.common.spell.behavior;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.MovingObjectPosition;
 
 import industries.angelic.uraltezauber.api.damage.SpellDamageType;
@@ -28,13 +26,7 @@ public final class FireBreathBehavior extends ContinuousRaySpellBehavior {
         }
 
         if (SpellDamage.isImmune(SpellDamageType.FIRE, living)) {
-            if (context.getCastingTick() == 1 && context.getCaster() instanceof EntityPlayer player) {
-                player.addChatMessage(
-                    new ChatComponentTranslation(
-                        "message.uraltezauber.spell.resist",
-                        living.getCommandSenderName(),
-                        new ChatComponentTranslation("spell.uraltezauber.fire_breath")));
-            }
+            if (context.getCastingTick() == 1) SpellBehaviorEffects.resisted(context.getCaster());
         } else if (context.getCastingTick() % DAMAGE_INTERVAL == 0) {
             int burnDuration = context.getProfile()
                 .scale(BuiltInSpellProperties.BURN_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);

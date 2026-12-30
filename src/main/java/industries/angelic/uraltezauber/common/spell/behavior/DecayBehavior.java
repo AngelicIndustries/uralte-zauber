@@ -36,7 +36,7 @@ public final class DecayBehavior extends RaySpellBehavior {
 
     @Override
     protected boolean onBlockHit(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
-        if (hit.sideHit != ForgeDirection.UP.ordinal() || hit.hitVec == null) {
+        if (!liesOn(context.getWorld(), hit)) {
             return false;
         }
         DecayStats stats = DecayStats.resolve(context.getProfile());
@@ -48,9 +48,6 @@ public final class DecayBehavior extends RaySpellBehavior {
         int originX = MathHelper.floor_double(origin.xCoord);
         int originY = MathHelper.floor_double(origin.yCoord);
         int originZ = MathHelper.floor_double(origin.zCoord);
-        if (isNormalCube(context.getWorld(), originX, originY, originZ)) {
-            return false;
-        }
 
         EntityDecay primary = createPatch(
             context,
@@ -84,6 +81,22 @@ public final class DecayBehavior extends RaySpellBehavior {
                         stats.getEffectDuration()));
         }
         return true;
+    }
+
+    /** Decay spreads only from the top of a block. */
+    @Override
+    protected String refuseBlock(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
+        return liesOn(context.getWorld(), hit) ? null : "message.uraltezauber.cast.top_face";
+    }
+
+    /** Whether the first patch can lie where the ray strikes: on a top face, not inside a full block. */
+    private static boolean liesOn(World world, MovingObjectPosition hit) {
+        return hit.sideHit == ForgeDirection.UP.ordinal() && hit.hitVec != null
+            && !isNormalCube(
+                world,
+                MathHelper.floor_double(hit.hitVec.xCoord),
+                MathHelper.floor_double(hit.hitVec.yCoord),
+                MathHelper.floor_double(hit.hitVec.zCoord));
     }
 
     @Override

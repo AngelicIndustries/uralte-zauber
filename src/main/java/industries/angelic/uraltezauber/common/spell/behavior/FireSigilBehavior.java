@@ -29,6 +29,12 @@ public final class FireSigilBehavior extends SigilBehavior {
     }
 
     @Override
+    protected double footprintRadius(SpellCastContext context) {
+        FireSigilStats stats = FireSigilStats.resolve(context.getProfile());
+        return stats.isSupported() ? stats.getEffectRadius() : 0;
+    }
+
+    @Override
     protected Class<? extends EntitySigil> getSigilClass() {
         return EntityFireSigil.class;
     }

@@ -2,8 +2,6 @@ package industries.angelic.uraltezauber.common.spell.behavior;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.MovingObjectPosition;
 
 import industries.angelic.uraltezauber.UralteZauber;
@@ -32,13 +30,7 @@ public final class ArcBehavior extends RaySpellBehavior {
         }
 
         if (SpellDamage.isImmune(SpellDamageType.SHOCK, living)) {
-            if (context.getCaster() instanceof EntityPlayer player) {
-                player.addChatMessage(
-                    new ChatComponentTranslation(
-                        "message.uraltezauber.spell.resist",
-                        living.getCommandSenderName(),
-                        new ChatComponentTranslation("spell.uraltezauber.arc")));
-            }
+            SpellBehaviorEffects.resisted(context.getCaster());
         } else {
             float damage = (float) context.getProfile()
                 .scale(BuiltInSpellProperties.DAMAGE, BuiltInSpellModifiers.POTENCY);

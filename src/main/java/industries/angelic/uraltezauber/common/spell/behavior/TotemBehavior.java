@@ -13,6 +13,9 @@ import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 
 public final class TotemBehavior extends RaySpellBehavior {
 
+    /** How far above the point it is cast at a totem stands. */
+    private static final double LIFT = 1.2;
+
     private final boolean radiant;
 
     public TotemBehavior(boolean radiant) {
@@ -44,6 +47,40 @@ public final class TotemBehavior extends RaySpellBehavior {
         return false;
     }
 
+    // A totem stands wherever the ray ends, in the air too, but never in another
+
+    @Override
+    protected String refuseMiss(SpellCastContext context, SpellRayTrace trace) {
+        return refuseStand(context.getWorld(), trace.getEnd().xCoord, trace.getEnd().yCoord, trace.getEnd().zCoord);
+    }
+
+    @Override
+    protected String refuseEntity(SpellCastContext context, SpellRayTrace trace, Entity target) {
+        return refuseStand(context.getWorld(), target.posX, target.boundingBox.minY, target.posZ);
+    }
+
+    @Override
+    protected String refuseBlock(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
+        return refuseStand(context.getWorld(), hit.hitVec.xCoord, hit.hitVec.yCoord, hit.hitVec.zCoord);
+    }
+
+    /** Why a totem couldn't stand over this point, or null: it would be out of the world, or in another totem. */
+    private static String refuseStand(net.minecraft.world.World world, double x, double y, double z) {
+        y += LIFT;
+        if (!inWorld(world, x, y, z)) return NOTHING_IN_REACH;
+        // The bounds a totem takes once sized and placed
+        return world
+            .getEntitiesWithinAABB(
+                EntitySpellTotem.class,
+                net.minecraft.util.AxisAlignedBB.getBoundingBox(x - 0.5, y, z - 0.5, x + 0.5, y + 1, z + 0.5))
+            .isEmpty() ? null : "message.uraltezauber.cast.occupied";
+    }
+
+    private static boolean inWorld(net.minecraft.world.World world, double x, double y, double z) {
+        return y >= 0 && y < world.getHeight()
+            && world.blockExists(MathHelper.floor_double(x), MathHelper.floor_double(y), MathHelper.floor_double(z));
+    }
+
     private boolean spawn(SpellCastContext context, double x, double y, double z) {
         var profile = context.getProfile();
         double radius = profile.scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS);
@@ -62,11 +99,9 @@ public final class TotemBehavior extends RaySpellBehavior {
             || duration <= 0
             || !Float.isFinite(damage)
             || !Float.isFinite(healing)) return false;
-        y += 1.2; // Final location before initialize/spawn; never move after the first packet.
+        y += LIFT; // Final location before initialize/spawn; never move after the first packet.
         var world = context.getWorld();
-        if (y < 0 || y >= world.getHeight()
-            || !world.blockExists(MathHelper.floor_double(x), MathHelper.floor_double(y), MathHelper.floor_double(z)))
-            return false;
+        if (!inWorld(world, x, y, z)) return false;
         var totem = new EntitySpellTotem(world);
         totem.initialize(context.getOwner(), x, y, z, duration, radius, damage, healing);
         totem.configure(

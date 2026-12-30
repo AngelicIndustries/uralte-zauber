@@ -37,7 +37,7 @@ import io.netty.buffer.ByteBuf;
 public abstract class EntityMagicArrow extends Entity
     implements IProjectile, ISpellOwned, IEntityAdditionalSpawnData, IThrowableEntity {
 
-    public static final double LAUNCH_Y_OFFSET = 0.1;
+    public static final double LAUNCH_Y_OFFSET = ProjectileFlight.LAUNCH_Y_OFFSET;
 
     private static final String BLOCK_X_KEY = "xTile";
     private static final String BLOCK_Y_KEY = "yTile";
@@ -103,16 +103,16 @@ public abstract class EntityMagicArrow extends Entity
             caster.posZ,
             caster.rotationYaw,
             caster.rotationPitch);
-        posX -= MathHelper.cos(rotationYaw / 180 * (float) Math.PI) * 0.16;
-        posY -= 0.1;
-        posZ -= MathHelper.sin(rotationYaw / 180 * (float) Math.PI) * 0.16;
+        posX -= MathHelper.cos(rotationYaw / 180 * (float) Math.PI) * ProjectileFlight.THROW_SIDE_OFFSET;
+        posY -= ProjectileFlight.ARROW_DROP;
+        posZ -= MathHelper.sin(rotationYaw / 180 * (float) Math.PI) * ProjectileFlight.THROW_SIDE_OFFSET;
         setPosition(posX, posY, posZ);
         motionX = -MathHelper.sin(rotationYaw / 180 * (float) Math.PI)
             * MathHelper.cos(rotationPitch / 180 * (float) Math.PI);
         motionY = -MathHelper.sin(rotationPitch / 180 * (float) Math.PI);
         motionZ = MathHelper.cos(rotationYaw / 180 * (float) Math.PI)
             * MathHelper.cos(rotationPitch / 180 * (float) Math.PI);
-        setThrowableHeading(motionX, motionY, motionZ, speed * 1.5F, 1);
+        setThrowableHeading(motionX, motionY, motionZ, speed * ProjectileFlight.ARROW_AIM_BOOST, 1);
     }
 
     public final void launch(double x, double y, double z, Vec3 direction, float speed, float inaccuracy) {
@@ -220,7 +220,7 @@ public abstract class EntityMagicArrow extends Entity
         posY += motionY;
         posZ += motionZ;
         updateRotation();
-        float drag = isInWater() ? 0.8F : 0.99F;
+        double drag = ProjectileFlight.ARROW.drag(isInWater());
         if (isInWater()) {
             for (int index = 0; index < 4; index++) {
                 worldObj.spawnParticle(
@@ -242,7 +242,7 @@ public abstract class EntityMagicArrow extends Entity
             motionZ *= drag;
         }
         if (hasGravity()) {
-            motionY -= 0.05;
+            motionY -= ProjectileFlight.ARROW.gravity;
         }
         setPosition(posX, posY, posZ);
         func_145775_I();
@@ -394,11 +394,12 @@ public abstract class EntityMagicArrow extends Entity
         double closestDistance = Double.MAX_VALUE;
         for (Object candidateObject : candidates) {
             if (!(candidateObject instanceof Entity candidate) || !candidate.canBeCollidedWith()
-                || candidate == getThrower() && ticksInAir < 5
+                || candidate == getThrower() && ticksInAir < ProjectileFlight.ARROW.graceTicks
                 || isInvulnerablePlayer(candidate)) {
                 continue;
             }
-            MovingObjectPosition intercept = candidate.boundingBox.expand(0.3, 0.3, 0.3)
+            MovingObjectPosition intercept = candidate.boundingBox
+                .expand(ProjectileFlight.ENTITY_MARGIN, ProjectileFlight.ENTITY_MARGIN, ProjectileFlight.ENTITY_MARGIN)
                 .calculateIntercept(origin, end);
             if (intercept == null) {
                 continue;

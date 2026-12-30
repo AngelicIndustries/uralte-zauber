@@ -2,10 +2,8 @@ package industries.angelic.uraltezauber.common.spell.behavior;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.network.play.server.S12PacketEntityVelocity;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 
@@ -33,14 +31,9 @@ public final class WhirlwindBehavior extends RaySpellBehavior {
             return false;
         }
         if (!SpellMovement.canMove(context, living)) {
-            if (context.getCaster() instanceof EntityPlayer player) {
-                player.addChatMessage(
-                    new ChatComponentTranslation(
-                        "message.uraltezauber.spell.resist",
-                        living.getCommandSenderName(),
-                        new ChatComponentTranslation("spell.uraltezauber.whirlwind")));
-            }
-            return false;
+            SpellBehaviorEffects.resisted(context.getCaster());
+            // Resisted, the cast still went off, as Arc and Poison count one
+            return true;
         }
 
         Vec3 origin = visualOrigin(context, trace);
@@ -65,6 +58,15 @@ public final class WhirlwindBehavior extends RaySpellBehavior {
     @Override
     protected boolean onBlockHit(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
         return false;
+    }
+
+    /** A creature the caster may move, even if an anchor will resist the cast. */
+    @Override
+    protected String refuseEntity(SpellCastContext context, SpellRayTrace trace, Entity target) {
+        if (!(target instanceof EntityLivingBase living)) return NOT_A_TARGET;
+        // Who may be moved is known to the server alone
+        return context.getWorld().isRemote || SpellMovement.allowsMovement(context.getOwner(), living) ? null
+            : NOT_A_TARGET;
     }
 
     @Override

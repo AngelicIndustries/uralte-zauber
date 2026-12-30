@@ -20,6 +20,14 @@ public class DetonateStatsTest {
     }
 
     @Test
+    public void damageFallsToZeroAtTheChosenRadius() {
+        DetonateStats stats = new DetonateStats(18, 6, 1);
+        assertEquals(3, stats.damageAtDistance(5), 0.0001);
+        assertEquals(0, stats.damageAtDistance(6), 0);
+        assertEquals(0, new DetonateStats(18, 0, 1).damageAtDistance(1), 0);
+    }
+
+    @Test
     public void potencyScalesDamageAfterDistanceFalloff() {
         DetonateStats stats = new DetonateStats(12, 3, 1.5);
 

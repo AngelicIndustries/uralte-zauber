@@ -20,7 +20,7 @@ public final class EntityForceArrow extends EntityMagicArrow {
 
     private static final String DAMAGE_KEY = "damage";
     private static final String FALLBACK_HIT_SOUND = UralteZauber.MODID + ":entity.force_arrow.hit";
-    private static final int LIFETIME = 20;
+    private static final int LIFETIME = ProjectileFlight.STRAIGHT_ARROW_TICKS;
     private static final double BLOCK_EFFECT_OFFSET = 0.15;
 
     private float damage;

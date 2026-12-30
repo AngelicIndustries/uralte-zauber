@@ -12,6 +12,7 @@ import industries.angelic.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import industries.angelic.uraltezauber.api.spell.modifier.SpellRounding;
 import industries.angelic.uraltezauber.common.casting.RayCasting;
 import industries.angelic.uraltezauber.common.effect.ModPotions;
+import industries.angelic.uraltezauber.common.item.AmuletEffects;
 import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
 import industries.angelic.uraltezauber.common.protection.SpellMovement;
 import industries.angelic.uraltezauber.common.protection.SpellProtections;
@@ -23,8 +24,11 @@ public final class ContainmentBehavior extends RaySpellBehavior {
 
     @Override
     protected boolean onEntityHit(SpellCastContext context, SpellRayTrace trace, Entity entity) {
-        if (entity instanceof EntityLivingBase target && ModPotions.containment != null
-            && canContain(context, target)) {
+        if (entity instanceof EntityLivingBase target && ModPotions.containment != null && mayTarget(context, target)) {
+            if (context.hasCaster() && AmuletEffects.isAnchored(target)) {
+                SpellBehaviorEffects.resisted(context.getCaster());
+                return true;
+            }
             int duration = context.getProfile()
                 .scale(BuiltInSpellProperties.EFFECT_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
             int amplifier = SpellEffectStrength.applyStandardBonus(
@@ -38,7 +42,7 @@ public final class ContainmentBehavior extends RaySpellBehavior {
         return true;
     }
 
-    private static boolean canContain(SpellCastContext context, EntityLivingBase target) {
+    private static boolean mayTarget(SpellCastContext context, EntityLivingBase target) {
         if (target.worldObj != context.getWorld() || target.worldObj.isRemote) return false;
         // A dispenser retains its placer's identity. Deliberately standing in one's own
         // Containment ray is self-application, not hostile movement against an ally.
@@ -48,7 +52,13 @@ public final class ContainmentBehavior extends RaySpellBehavior {
                 .equals(target.getUniqueID())) {
             return SpellProtections.canMove(context.getOwner(), target);
         }
-        return SpellMovement.canMove(context, target);
+        return SpellMovement.allowsMovement(context.getOwner(), target);
+    }
+
+    @Override
+    protected String refuseEntity(SpellCastContext context, SpellRayTrace trace, Entity entity) {
+        if (!(entity instanceof EntityLivingBase target) || ModPotions.containment == null) return NOT_A_TARGET;
+        return context.getWorld().isRemote || mayTarget(context, target) ? null : NOT_A_TARGET;
     }
 
     @Override

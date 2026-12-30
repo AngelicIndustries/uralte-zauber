@@ -21,6 +21,7 @@ import industries.angelic.uraltezauber.api.spell.casting.SpellRayTrace;
 import industries.angelic.uraltezauber.common.casting.RayCasting;
 import industries.angelic.uraltezauber.common.damage.SpellDamage;
 import industries.angelic.uraltezauber.common.entity.EntityConfigMatcher;
+import industries.angelic.uraltezauber.common.item.AmuletEffects;
 import industries.angelic.uraltezauber.common.protection.BlockInteractions;
 import industries.angelic.uraltezauber.config.GameplayConfig;
 import industries.angelic.uraltezauber.mixininterfaces.ITelekineticIronGolem;
@@ -34,6 +35,10 @@ public final class TelekinesisBehavior extends RaySpellBehavior {
     public static final float AIM_ASSIST = 0.4F;
     private static final double ITEM_PULL_DIVISOR = 6;
     private static final double DISARM_PULL_DIVISOR = 20;
+    /** The parameters of Block.onBlockActivated, which no other method of a block shares. */
+    private static final Class<?>[] ACTIVATION = { net.minecraft.world.World.class, int.class, int.class, int.class,
+        EntityPlayer.class, int.class, float.class, float.class, float.class };
+    private static final java.util.Map<Class<?>, Boolean> USABLE = new java.util.concurrent.ConcurrentHashMap<>();
 
     @Override
     protected boolean onEntityHit(SpellCastContext context, SpellRayTrace trace, Entity target) {
@@ -62,6 +67,51 @@ public final class TelekinesisBehavior extends RaySpellBehavior {
             .onBlockActivated(context.getWorld(), hit.blockX, hit.blockY, hit.blockZ, player, hit.sideHit, 0, 0, 0);
     }
 
+    /**
+     * An item it pulls; a creature it may affect it provokes and may disarm; a player it may affect only something
+     * they hold. Whether the caster can push hard enough to disarm is the channel's to price.
+     */
+    @Override
+    protected String refuseEntity(SpellCastContext context, SpellRayTrace trace, Entity target) {
+        if (target instanceof EntityItem) return null;
+        String refusal = super.refuseEntity(context, trace, target);
+        if (refusal != null) return refusal;
+        Entity caster = context.getOwner()
+            .getEntity();
+        if (target instanceof EntityLiving && caster instanceof EntityLivingBase) return null;
+        return hasDisarmTarget(caster, (EntityLivingBase) target) ? null : "message.uraltezauber.cast.nothing_to_take";
+    }
+
+    /** A block it may reach that does something when used; claims aside on the client. */
+    @Override
+    protected String refuseBlock(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
+        var world = context.getWorld();
+        if (!(context.getCaster() instanceof EntityPlayer player)) return NOTHING_IN_REACH;
+        // Claims and locks are known to the server alone
+        if (!world.isRemote && !BlockInteractions.canInteract(player, world, hit.blockX, hit.blockY, hit.blockZ))
+            return "message.uraltezauber.cast.protected";
+        return usable(world.getBlock(hit.blockX, hit.blockY, hit.blockZ)) ? null : NOTHING_IN_REACH;
+    }
+
+    /**
+     * Whether using this block may do something: whether its class, or one between it and Block, overrides
+     * onBlockActivated, which in Block itself does nothing. Matched by its parameters, whatever its mapped name.
+     */
+    private static boolean usable(Block block) {
+        return USABLE.computeIfAbsent(block.getClass(), type -> {
+            try {
+                for (Class<?> c = type; c != null && c != Block.class; c = c.getSuperclass())
+                    for (java.lang.reflect.Method method : c.getDeclaredMethods())
+                        if (method.getReturnType() == boolean.class
+                            && java.util.Arrays.equals(method.getParameterTypes(), ACTIVATION)) return true;
+                return false;
+            } catch (LinkageError error) {
+                // A class that can't be looked into may well do something
+                return true;
+            }
+        });
+    }
+
     @Override
     protected float aimAssist() {
         return AIM_ASSIST;
@@ -74,7 +124,10 @@ public final class TelekinesisBehavior extends RaySpellBehavior {
 
     /** Whether {@code caster} could disarm {@code target}, mana aside: the target holds something and may lose it. */
     public static boolean canDisarm(Entity caster, EntityLivingBase target) {
-        if (industries.angelic.uraltezauber.common.item.AmuletEffects.isAnchored(target)) return false;
+        return hasDisarmTarget(caster, target) && !AmuletEffects.isAnchored(target);
+    }
+
+    private static boolean hasDisarmTarget(Entity caster, EntityLivingBase target) {
         if (!GameplayConfig.allowTelekineticDisarmament
             || !EntityConfigMatcher.matches(target, GameplayConfig.telekinesisDisarmWhitelist)) {
             return false;
@@ -87,10 +140,14 @@ public final class TelekinesisBehavior extends RaySpellBehavior {
     }
 
     private static boolean disarm(SpellCastContext context, EntityLivingBase target, Vec3 origin) {
-        if (!canDisarm(
+        if (!hasDisarmTarget(
             context.getOwner()
                 .getEntity(),
             target)) return false;
+        if (AmuletEffects.isAnchored(target)) {
+            SpellBehaviorEffects.resisted(context.getCaster());
+            return true;
+        }
         ItemStack held = getHeldObject(target);
         // Cast from a channelling wand, the caster pays for the disarm, and may not be able to
         if (!industries.angelic.uraltezauber.common.magic.TelekinesisChannel.payToDisarm(target)) {

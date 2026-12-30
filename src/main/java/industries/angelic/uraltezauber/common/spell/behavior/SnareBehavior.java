@@ -33,17 +33,13 @@ public final class SnareBehavior extends RaySpellBehavior {
 
     @Override
     protected boolean onBlockHit(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
-        if (hit.sideHit != ForgeDirection.UP.ordinal() || !context.getWorld()
-            .isSideSolid(hit.blockX, hit.blockY, hit.blockZ, ForgeDirection.UP)) {
+        if (refuseFooting(context.getWorld(), hit) != null) {
             return false;
         }
         int x = hit.blockX;
         int y = hit.blockY + 1;
         int z = hit.blockZ;
-        Block existing = context.getWorld()
-            .getBlock(x, y, z);
-        if (!existing.isReplaceable(context.getWorld(), x, y, z)
-            || !SpellBlockPlacement.place(context.getOrigin(), x, y, z, 1, ModBlocks.SNARE, 0)) {
+        if (!SpellBlockPlacement.place(context.getOrigin(), x, y, z, 1, ModBlocks.SNARE, 0)) {
             return false;
         }
         TileEntity tile = context.getWorld()
@@ -64,6 +60,28 @@ public final class SnareBehavior extends RaySpellBehavior {
         context.getWorld()
             .markBlockForUpdate(x, y, z);
         return true;
+    }
+
+    /** It is laid on the solid top of a block, where nothing stands that it couldn't replace; claims aside. */
+    @Override
+    protected String refuseBlock(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
+        return refuseFooting(context.getWorld(), hit);
+    }
+
+    /** Why a snare couldn't be laid on this face, or null. */
+    private static String refuseFooting(net.minecraft.world.World world, MovingObjectPosition hit) {
+        if (hit.sideHit != ForgeDirection.UP.ordinal()) return "message.uraltezauber.cast.top_face";
+        if (!world.isSideSolid(hit.blockX, hit.blockY, hit.blockZ, ForgeDirection.UP))
+            return "message.uraltezauber.cast.solid_ground";
+        Block existing = world.getBlock(hit.blockX, hit.blockY + 1, hit.blockZ);
+        return existing.isReplaceable(world, hit.blockX, hit.blockY + 1, hit.blockZ) ? null
+            : "message.uraltezauber.cast.occupied";
+    }
+
+    /** It is laid on blocks alone: an entity in its line stops it short. */
+    @Override
+    protected String refuseEntity(SpellCastContext context, SpellRayTrace trace, Entity target) {
+        return NOT_A_TARGET;
     }
 
     @Override

@@ -85,8 +85,7 @@ public final class UtilityRayBehavior extends RaySpellBehavior {
             .get(BuiltInSpellModifiers.POTENCY);
         if (!context.hasCaster()) return false;
         EntityLivingBase caster = context.requireCaster();
-        List<PotionEffect> effects = new ArrayList<PotionEffect>(caster.getActivePotionEffects());
-        effects.removeIf(effect -> !HarmfulEffects.harmful(effect.getPotionID()) || !target.isPotionApplicable(effect));
+        List<PotionEffect> effects = transferable(caster, target);
         if (effects.isEmpty()) return false;
         Collections.shuffle(effects, context.getWorld().rand);
         int count = transferCount(profile.base(BuiltInSpellProperties.REVERSED_EFFECTS), potency);
@@ -101,10 +100,32 @@ public final class UtilityRayBehavior extends RaySpellBehavior {
         return true;
     }
 
+    /** The caster's harmful effects that {@code target} can take. */
+    @SuppressWarnings("unchecked")
+    private static List<PotionEffect> transferable(EntityLivingBase caster, EntityLivingBase target) {
+        List<PotionEffect> effects = new ArrayList<PotionEffect>(caster.getActivePotionEffects());
+        effects.removeIf(effect -> !HarmfulEffects.harmful(effect.getPotionID()) || !target.isPotionApplicable(effect));
+        return effects;
+    }
+
+    /**
+     * A living creature it may affect: Reversal one that can take an ailment of the caster's, Mark of Sacrifice any.
+     */
+    @Override
+    protected String refuseEntity(SpellCastContext context, SpellRayTrace trace, Entity target) {
+        String refusal = super.refuseEntity(context, trace, target);
+        if (refusal != null) return refusal;
+        if (!reversal) return ModPotions.markOfSacrifice == null ? NOT_A_TARGET : null;
+        return context.hasCaster() && !transferable(context.requireCaster(), (EntityLivingBase) target).isEmpty() ? null
+            : "message.uraltezauber.cast.no_ailment";
+    }
+
     static int transferCount(int base, double potency) {
         if (base <= 0) return 0;
         double increment = Math.max(0.001, GameplayConfig.elementalWandPotencyIncreasePerTier);
-        return Math.max(1, Math.min(256, base + (int) Math.floor((potency - 1) / increment + 0.5) - 1));
+        // A tiered wand's first tier only makes up for the old base's one; the dial's base counts in full
+        int tiers = (int) Math.floor((potency - 1) / increment + 0.5);
+        return Math.max(1, Math.min(256, base + tiers - (tiers > 0 ? 1 : 0)));
     }
 
     @Override

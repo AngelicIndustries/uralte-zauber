@@ -36,6 +36,12 @@ public final class EntityBlackHole extends EntityTimedArea {
         resize();
     }
 
+    public static final double CRUSH_RADIUS = 2;
+
+    public static double pullRadius(double radius) {
+        return radius * 2;
+    }
+
     @Override
     protected void resize() {
         setSize((float) (radius * 2), (float) radius);
@@ -59,7 +65,7 @@ public final class EntityBlackHole extends EntityTimedArea {
         if (remaining(0) == 75) playSound("uraltezauber:entity.black_hole.vanish", 1.5F, 1);
         else if (ticksExisted % 80 == 1 && remaining(0) > 80)
             playSound("uraltezauber:entity.black_hole.ambient", 1.5F, 1);
-        double r = radius * 2;
+        double r = pullRadius(radius);
         var owner = getOwnerIdentity();
         for (Object value : worldObj.getEntitiesWithinAABB(
             EntityLivingBase.class,
@@ -76,7 +82,7 @@ public final class EntityBlackHole extends EntityTimedArea {
                 if (target instanceof EntityPlayerMP player)
                     player.playerNetServerHandler.sendPacket(new S12PacketEntityVelocity(player));
             }
-            if (target.getDistanceSq(posX, posY, posZ) <= 4) SpellDamage
+            if (target.getDistanceSq(posX, posY, posZ) <= CRUSH_RADIUS * CRUSH_RADIUS) SpellDamage
                 .attackIndirectWithoutKnockback(SpellIds.BLACK_HOLE, this, owner, target, power, SpellDamageType.MAGIC);
         }
         if (devoursBlocks) devour(r);

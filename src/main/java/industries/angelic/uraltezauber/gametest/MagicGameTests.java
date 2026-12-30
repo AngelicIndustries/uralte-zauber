@@ -2,11 +2,15 @@ package industries.angelic.uraltezauber.gametest;
 
 import java.util.List;
 
+import net.minecraft.entity.monster.EntitySnowman;
 import net.minecraft.entity.projectile.EntityArrow;
+import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerWakeUpEvent;
 
@@ -17,8 +21,11 @@ import industries.angelic.uraltezauber.api.wand.WandItem;
 import industries.angelic.uraltezauber.common.casting.SpellCasting;
 import industries.angelic.uraltezauber.common.command.CommandMagic;
 import industries.angelic.uraltezauber.common.compat.hand.CastingHand;
+import industries.angelic.uraltezauber.common.entity.EntityForceArrow;
 import industries.angelic.uraltezauber.common.entity.EntityForcefield;
+import industries.angelic.uraltezauber.common.entity.EntityLightningArrow;
 import industries.angelic.uraltezauber.common.entity.EntityMagicFireball;
+import industries.angelic.uraltezauber.common.entity.EntityMeteor;
 import industries.angelic.uraltezauber.common.entity.EntityPhoenix;
 import industries.angelic.uraltezauber.common.entity.EntitySilverfishMinion;
 import industries.angelic.uraltezauber.common.entity.EntitySpellBoulder;
@@ -40,6 +47,7 @@ import industries.angelic.uraltezauber.common.magic.WandShapes;
 import industries.angelic.uraltezauber.common.player.PlayerSpellData;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
+import industries.angelic.uraltezauber.common.spell.behavior.MeteorBehavior;
 import industries.angelic.uraltezauber.common.statue.FrozenEntityState;
 import industries.angelic.uraltezauber.common.wand.WandMaterial;
 import industries.angelic.uraltezauber.common.wand.WandParts;
@@ -1536,6 +1544,276 @@ public final class MagicGameTests {
                 double grown = industries.angelic.uraltezauber.api.item.ConjuredItemData.getPotency(sword(mage));
                 t.check(grown > weakest[0] * 1.3, "eight notches up, " + grown + " against " + weakest[0]);
                 t.check(grown <= weakest[0] * 2 + 1.0E-6, "never past twice the weakest, " + grown);
+            })
+            .succeed();
+    }
+
+    private static void choose(TestPlayer mage, ResourceLocation spell) {
+        ItemStack stack = mage.entity()
+            .getHeldItem();
+        WandItem wand = (WandItem) stack.getItem();
+        WandData.setSpell(stack, wand.getManaCapacity(stack), wand.getSpellSlotCount(stack), 0, spell);
+        PlayerSpellData.getOrCreate(mage.entity())
+            .discover(spell);
+    }
+
+    private static void refusedForFree(TestContext t, TestPlayer mage, ResourceLocation spell) {
+        choose(mage, spell);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        double mana = stats.getReserve(), stamina = stats.getStamina();
+        var profile = ChanneledSpells.get(spell);
+        SpellCastResult result = profile.continuous()
+            ? ChanneledCasting.beginHold(
+                mage.entity(),
+                CastingHand.MAIN_HAND,
+                mage.entity()
+                    .getHeldItem(),
+                SpellDataManager.current()
+                    .get(spell),
+                profile,
+                0)
+            : ChanneledCasting.request(mage.entity(), CastingHand.MAIN_HAND, spell, 0, ChanneledCasting.Action.LAUNCH);
+        t.check(result == SpellCastResult.FAILED, spell + " should refuse this target, got " + result);
+        t.checkNear(mana, stats.getReserve(), spell + " must leave the reserve alone");
+        t.checkNear(stamina, stats.getStamina(), spell + " must leave stamina alone");
+    }
+
+    @GameTest(description = "Empty targets and landing sites are checked before charging the wand")
+    public static void castingNeedsATargetBeforeDrawing(TestContext t) {
+        TestPlayer mage = mage(t, "Aim", 0, 0, SpellIds.METEOR, ModItems.MASTER_WAND);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                mage.entity().rotationPitch = mage.entity().prevRotationPitch = -90;
+                refusedForFree(t, mage, SpellIds.METEOR);
+                refusedForFree(t, mage, SpellIds.LIGHTNING_HAMMER);
+                refusedForFree(t, mage, SpellIds.ARROW_RAIN);
+                refusedForFree(t, mage, SpellIds.STORMCLOUD);
+                refusedForFree(t, mage, SpellIds.RESURRECTION);
+                refusedForFree(t, mage, SpellIds.GUARDIAN_BEAM);
+                refusedForFree(t, mage, SpellIds.GREATER_TELEKINESIS);
+                t.fill(-1, 4, -1, 5, 4, 1, Blocks.stone);
+                mage.lookAt(t.x(3), t.y(0), t.z(0));
+                refusedForFree(t, mage, SpellIds.THUNDERSTORM);
+                refusedForFree(t, mage, SpellIds.METEOR);
+                refusedForFree(t, mage, SpellIds.LIGHTNING_HAMMER);
+                t.setBlock(0, -1, 0, Blocks.air);
+                refusedForFree(t, mage, SpellIds.EARTHQUAKE);
+                t.setBlock(0, -1, 0, Blocks.stone);
+                t.fill(-1, 4, -1, 5, 4, 1, Blocks.air);
+                choose(mage, SpellIds.ARROW_RAIN);
+                launch(t, mage, SpellIds.ARROW_RAIN, 0);
+                refusedForFree(t, mage, SpellIds.ARROW_RAIN);
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "An overlapping area costs nothing, but the caster may replace a sustained aura")
+    public static void castingOverlappingAreas(TestContext t) {
+        TestPlayer mage = mage(t, "First", 0, 0, SpellIds.HEALING_AURA, ModItems.MASTER_WAND);
+        TestPlayer other = mage(t, "Second", 0, 1, SpellIds.HEALING_AURA, ModItems.MASTER_WAND);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                plenty(other);
+                launch(t, mage, SpellIds.HEALING_AURA, 0);
+                refusedForFree(t, other, SpellIds.HEALING_AURA);
+                clearCooldown(mage);
+                launch(t, mage, SpellIds.HEALING_AURA, 0);
+                mage.lookAt(t.x(4), t.y(0), t.z(0));
+                for (ResourceLocation spell : new ResourceLocation[] { SpellIds.HAILSTORM,
+                    SpellIds.ZOMBIE_APOCALYPSE }) {
+                    choose(mage, spell);
+                    launch(t, mage, spell, 0);
+                    refusedForFree(t, mage, spell);
+                }
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Invisibility and Transience can be dismissed separately, in either order")
+    public static void castingSharedInvisibility(TestContext t) {
+        TestPlayer mage = mage(t, "Veil", 0, 0, SpellIds.INVISIBILITY, ModItems.MASTER_WAND);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                for (ResourceLocation first : new ResourceLocation[] { SpellIds.INVISIBILITY, SpellIds.TRANSIENCE }) {
+                    ResourceLocation second = first.equals(SpellIds.INVISIBILITY) ? SpellIds.TRANSIENCE
+                        : SpellIds.INVISIBILITY;
+                    choose(mage, SpellIds.INVISIBILITY);
+                    launch(t, mage, SpellIds.INVISIBILITY, 0);
+                    choose(mage, SpellIds.TRANSIENCE);
+                    launch(t, mage, SpellIds.TRANSIENCE, 0);
+                    choose(mage, second);
+                    double before = MagicStats.getOrCreate(mage.entity())
+                        .getReserve();
+                    dispel(t, mage);
+                    t.check(
+                        mage.entity()
+                            .isPotionActive(net.minecraft.potion.Potion.invisibility),
+                        "first spell must still conceal the caster");
+                    choose(mage, first);
+                    dispel(t, mage);
+                    t.check(
+                        !mage.entity()
+                            .isPotionActive(net.minecraft.potion.Potion.invisibility),
+                        "last dismissal must reveal the caster");
+                    t.checkNear(
+                        before,
+                        MagicStats.getOrCreate(mage.entity())
+                            .getReserve(),
+                        "both dismissals are free");
+                }
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "An anchored player resists a paid attempt to move or disarm them")
+    public static void castingAgainstAnAnchor(TestContext t) {
+        TestPlayer mage = mage(t, "Pull", 0, 0, SpellIds.BANISH, ModItems.MASTER_WAND);
+        TestPlayer target = t.player("Anchor", 0, 3)
+            .equip(ModItems.AMULET_ANCHORING)
+            .hold(0, new ItemStack(net.minecraft.init.Items.iron_sword));
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                mage.lookAt(target.entity());
+                double z = target.entity().posZ;
+                for (ResourceLocation spell : new ResourceLocation[] { SpellIds.BANISH, SpellIds.CONTAINMENT,
+                    SpellIds.TELEKINESIS }) {
+                    choose(mage, spell);
+                    double mana = MagicStats.getOrCreate(mage.entity())
+                        .getReserve();
+                    launch(t, mage, spell, 0);
+                    t.checkNear(
+                        ChanneledSpells.get(spell)
+                            .cost(0),
+                        mana - MagicStats.getOrCreate(mage.entity())
+                            .getReserve(),
+                        "resisted " + spell);
+                }
+                t.checkNear(z, target.entity().posZ, "anchor blocked Banish");
+                t.check(
+                    target.entity()
+                        .getHeldItem() != null,
+                    "anchor blocked disarming");
+                t.check(
+                    !target.entity()
+                        .isPotionActive(industries.angelic.uraltezauber.common.effect.ModPotions.containment),
+                    "anchor blocked containment");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "A ring-launched meteor strikes where the arc meets the ground")
+    public static void castingMeteorArc(TestContext t) {
+        TestPlayer mage = mage(t, "Stone", 0, 0, SpellIds.METEOR, ModItems.MASTER_WAND).equip(ModItems.RING_METEOR);
+        EntityMeteor[] rock = new EntityMeteor[1];
+        Vec3[] landing = new Vec3[1];
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                mage.lookAt(t.x(8), t.y(0), t.z(0));
+                List<Vec3> arc = MeteorBehavior.ringPath(
+                    mage.entity(),
+                    SpellDataManager.current()
+                        .get(SpellIds.METEOR),
+                    ChanneledSpells.get(SpellIds.METEOR),
+                    0,
+                    1);
+                t.check(arc.size() > 1, "the meteor should have a landing");
+                landing[0] = arc.get(arc.size() - 1);
+                launch(t, mage, SpellIds.METEOR, 0);
+                rock[0] = near(t, EntityMeteor.class).get(0);
+            })
+            .waitUntil("impact", () -> rock[0].isDead, 20)
+            .then(() -> {
+                t.checkNear(landing[0].xCoord, rock[0].posX, "meteor landing x");
+                t.checkNear(landing[0].yCoord, rock[0].posY, "meteor landing y");
+                t.checkNear(landing[0].zCoord, rock[0].posZ, "meteor landing z");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "An impossible cast cannot overload even a novice wand")
+    public static void castingInvalidTargetCannotOverload(TestContext t) {
+        TestPlayer mage = mage(t, "Safe", 0, 0, SpellIds.METEOR, ModItems.NOVICE_WAND);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                mage.entity().rotationPitch = mage.entity().prevRotationPitch = -90;
+                refusedForFree(t, mage, SpellIds.METEOR);
+                t.check(
+                    mage.entity()
+                        .getHeldItem() != null,
+                    "the wand did not combust");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "A resisted spell costs the full amount, as does an arrow released into open air")
+    public static void castingResistanceAndMissArePaid(TestContext t) {
+        TestPlayer mage = mage(t, "Miss", 0, 0, SpellIds.FREEZE, ModItems.MASTER_WAND);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                var stats = MagicStats.getOrCreate(mage.entity());
+                EntitySnowman target = t.spawn(EntitySnowman::new, 0, 3);
+                mage.lookAt(target);
+                double mana = stats.getReserve(), stamina = stats.getStamina();
+                launch(t, mage, SpellIds.FREEZE, 0);
+                t.checkNear(
+                    ChanneledSpells.get(SpellIds.FREEZE)
+                        .cost(0),
+                    mana - stats.getReserve(),
+                    "resisted frost");
+                t.check(stats.getStamina() < stamina, "resistance costs effort");
+                mage.entity().rotationPitch = mage.entity().prevRotationPitch = -90;
+                for (var spell : new ResourceLocation[] { SpellIds.FORCE_ARROW, SpellIds.LIGHTNING_ARROW }) {
+                    choose(mage, spell);
+                    mana = stats.getReserve();
+                    launch(t, mage, spell, 0);
+                    var profile = ChanneledSpells.get(spell);
+                    t.checkNear(profile.cost(0), mana - stats.getReserve(), "an arrow sent into the sky");
+                    var arrow = spell.equals(SpellIds.FORCE_ARROW) ? near(t, EntityForceArrow.class).get(0)
+                        : near(t, EntityLightningArrow.class).get(0);
+                    t.check(
+                        Math.abs(arrow.motionY * 20 - profile.reach(0)) < .001,
+                        "a second of flight should cover the indicated reach");
+                    arrow.setDead();
+                }
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Conjured armour needs room, but can replace itself and be dismissed with no mana")
+    public static void castingArmourNeedsRoom(TestContext t) {
+        TestPlayer mage = mage(t, "Suit", 0, 0, SpellIds.CONJURE_ARMOUR, ModItems.MASTER_WAND);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                var worn = mage.entity().inventory.armorInventory;
+                for (int i = 0; i < worn.length; i++) worn[i] = new ItemStack(Items.iron_helmet);
+                refusedForFree(t, mage, SpellIds.CONJURE_ARMOUR);
+                worn[3] = null;
+                launch(t, mage, SpellIds.CONJURE_ARMOUR, 0);
+                var helmet = worn[3];
+                t.check(helmet != null, "the helmet should form");
+                launch(t, mage, SpellIds.CONJURE_ARMOUR, 0);
+                t.check(worn[3] != null && worn[3] != helmet, "a fresh helmet takes its place");
+                var stats = MagicStats.getOrCreate(mage.entity());
+                stats.setReserve(0);
+                double stamina = stats.getStamina();
+                dispel(t, mage);
+                t.checkNear(stamina, stats.getStamina(), "releasing the armour costs no effort");
             })
             .succeed();
     }

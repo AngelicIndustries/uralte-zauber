@@ -23,6 +23,8 @@ public final class IceStatueBehavior extends RaySpellBehavior {
     private static final float SOUND_VOLUME = 1;
     private static final float SOUND_PITCH = 1.4F;
     private static final float SOUND_PITCH_VARIATION = 0.4F;
+    /** A creature already held in ice or stone. */
+    private static final String STATUE = "message.uraltezauber.cast.statue";
 
     @Override
     protected boolean onEntityHit(SpellCastContext context, SpellRayTrace trace, Entity target) {
@@ -46,6 +48,16 @@ public final class IceStatueBehavior extends RaySpellBehavior {
     @Override
     protected boolean onBlockHit(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
         return false;
+    }
+
+    /** The cast goes off at any entity, but freezes only a living one it may affect and that is not a statue yet. */
+    @Override
+    protected String refuseEntity(SpellCastContext context, SpellRayTrace trace, Entity target) {
+        EntityLivingBase living = MultipartEntitySupport.resolveLivingOwner(target);
+        if (living == null || !living.isEntityAlive()) return NOT_A_TARGET;
+        String refusal = super.refuseEntity(context, trace, living);
+        if (refusal != null) return refusal;
+        return FrozenEntityState.isFrozen(living) ? STATUE : null;
     }
 
     @Override

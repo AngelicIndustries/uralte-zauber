@@ -515,9 +515,11 @@ public final class SpellCasting {
     private static SpellCastResult beginChannelledHold(EntityPlayerMP caster, ItemStack stack, CastingHand hand,
         WandItem wand, SpellDefinition definition, ChannelProfile channel) {
         int notch = industries.angelic.uraltezauber.common.magic.WandShapes.of(stack, definition.getId());
+        int told = UralteZauberNetwork.told();
         SpellCastResult result = ChanneledCasting.beginHold(caster, hand, stack, definition, channel, notch);
         if (!result.isSuccess()) {
-            ChanneledCasting.reportHold(caster, result);
+            if (result != SpellCastResult.FAILED || told == UralteZauberNetwork.told())
+                ChanneledCasting.reportHold(caster, result);
             return result;
         }
         SpellCastEvent.Pre pre = new SpellCastEvent.Pre(

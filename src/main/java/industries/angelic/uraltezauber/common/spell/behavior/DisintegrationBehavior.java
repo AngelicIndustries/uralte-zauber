@@ -22,8 +22,12 @@ public final class DisintegrationBehavior extends RaySpellBehavior {
 
     @Override
     protected boolean onEntityHit(SpellCastContext context, SpellRayTrace trace, Entity entity) {
-        if (!(entity instanceof EntityLivingBase target) || !SpellDamage.canAffect(context.getOwner(), target)
-            || SpellDamage.isImmune(SpellDamageType.FIRE, target)) return true;
+        if (!(entity instanceof EntityLivingBase target) || !SpellDamage.canAffect(context.getOwner(), target))
+            return true;
+        if (SpellDamage.isImmune(SpellDamageType.FIRE, target)) {
+            SpellBehaviorEffects.resisted(context.getCaster());
+            return true;
+        }
         boolean killed = applyHit(context, target);
         if (killed) {
             disintegrate(context.getOwner(), target, context.getProfile(), 1);

@@ -274,9 +274,11 @@ public final class MagicHud extends Gui {
         if ((barsShown || stats.isWatching())
             && HudSlots.BARS.begin(event.resolution, x, reserveRow, barsWidth, barsHeight)) {
             if (barsShown) {
-                // What the cast needs, even past the reserve: then the whole bar flashes red, and no cast goes off
-                double reserveAfter = preview == null ? stats.getReserve() : stats.getReserve() - preview.draw.need();
-                double staminaAfter = preview == null ? stats.getStamina() : stats.getStamina() - preview.stamina;
+                // Only show a draw when the current target and the caster's resources allow one.
+                double reserveAfter = preview == null || !preview.draws() ? stats.getReserve()
+                    : stats.getReserve() - preview.draw.need();
+                double staminaAfter = preview == null || !preview.draws() ? stats.getStamina()
+                    : stats.getStamina() - preview.stamina;
                 drawBars(
                     minecraft,
                     x,

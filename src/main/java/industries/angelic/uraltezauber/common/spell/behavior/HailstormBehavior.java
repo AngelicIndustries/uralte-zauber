@@ -2,6 +2,7 @@ package industries.angelic.uraltezauber.common.spell.behavior;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.Vec3;
 
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.api.spell.casting.SpellRayTrace;
@@ -21,7 +22,24 @@ public final class HailstormBehavior extends RaySpellBehavior {
 
     @Override
     protected String refuseBlock(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
-        return hit.sideHit == 1 ? null : super.refuseBlock(context, trace, hit);
+        return hit.sideHit == 1 ? placement(context, hit.hitVec.xCoord, hit.hitVec.yCoord, hit.hitVec.zCoord)
+            : super.refuseBlock(context, trace, hit);
+    }
+
+    @Override
+    protected String refuseEntity(SpellCastContext context, SpellRayTrace trace, Entity entity) {
+        return placement(context, entity.posX, entity.boundingBox.minY, entity.posZ);
+    }
+
+    private static String placement(SpellCastContext context, double x, double y, double z) {
+        Vec3 at = AreaPlacement.rainOrigin(context, x, y, z);
+        if (at.yCoord + 5 >= context.getWorld()
+            .getHeight()) return "message.uraltezauber.cast.no_room";
+        double radius = context.getProfile()
+            .scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS);
+        return AreaPlacement.occupied(context, EntityHailstorm.class, at, radius, 5)
+            ? "message.uraltezauber.cast.occupied"
+            : null;
     }
 
     @Override
@@ -43,15 +61,9 @@ public final class HailstormBehavior extends RaySpellBehavior {
             .require(BuiltInSpellProperties.DAMAGE) * potency);
         if (radius <= 0 || radius > 64 || duration <= 0 || !Double.isFinite(radius) || !Float.isFinite(damage))
             return false;
-        double dx = context.hasCaster() ? context.requireCaster().posX - x : -context.getDirection().xCoord;
-        double dz = context.hasCaster() ? context.requireCaster().posZ - z : -context.getDirection().zCoord;
-        double distance = Math.sqrt(dx * dx + dz * dz);
-        if (distance > 0) {
-            x += dx / distance * 3;
-            z += dz / distance * 3;
-        }
+        Vec3 at = AreaPlacement.rainOrigin(context, x, y, z);
         EntityHailstorm storm = new EntityHailstorm(context.getWorld());
-        storm.initialize(context.getOwner(), x, y + 5, z, duration, radius, damage, 0);
+        storm.initialize(context.getOwner(), at.xCoord, at.yCoord, at.zCoord, duration, radius, damage, 0);
         var shardProperties = SpellDataManager.current()
             .require(SpellIds.ICE_SHARD)
             .getBaseProperties();

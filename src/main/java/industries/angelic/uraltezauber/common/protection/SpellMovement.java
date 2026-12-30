@@ -31,7 +31,12 @@ public final class SpellMovement {
         if (target.worldObj == null || target.worldObj.isRemote) {
             return false;
         }
-        if (industries.angelic.uraltezauber.common.item.AmuletEffects.isAnchored(target)) return false;
+        return allowsMovement(owner, target)
+            && !industries.angelic.uraltezauber.common.item.AmuletEffects.isAnchored(target);
+    }
+
+    /** Claims and friendly fire bar a cast. An anchor resists it after it lands. */
+    public static boolean allowsMovement(OwnerIdentity owner, EntityLivingBase target) {
 
         if (target instanceof EntityPlayer targetPlayer && owner.getEntity() instanceof EntityPlayer casterPlayer) {
             if (!GameplayConfig.playersMoveEachOther || !casterPlayer.canAttackPlayer(targetPlayer)) {

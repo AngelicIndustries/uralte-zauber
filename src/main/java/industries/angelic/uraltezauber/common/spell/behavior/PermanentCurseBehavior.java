@@ -2,6 +2,8 @@ package industries.angelic.uraltezauber.common.spell.behavior;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.MovingObjectPosition;
 
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
@@ -25,20 +27,45 @@ public final class PermanentCurseBehavior extends RaySpellBehavior {
 
     @Override
     protected boolean onEntityHit(SpellCastContext context, SpellRayTrace trace, Entity target) {
-        var potion = undeath ? ModPotions.curseOfUndeath : ModPotions.curseOfEnfeeblement;
+        var potion = potion();
         if (potion != null && target instanceof EntityLivingBase living
             && living.isEntityAlive()
-            && SpellDamage.canAffect(context.getOwner(), target))
-            living.addPotionEffect(
-                PotionPermanentCurse.effect(
-                    potion,
-                    SpellEffectStrength.applyStandardBonus(
-                        context.getProfile()
-                            .base(BuiltInSpellProperties.EFFECT_STRENGTH),
-                        context.getProfile()
-                            .getModifiers()
-                            .get(BuiltInSpellModifiers.POTENCY))));
+            && SpellDamage.canAffect(context.getOwner(), target)) {
+            PotionEffect effect = curse(context, potion);
+            if (living.isPotionApplicable(effect)) living.addPotionEffect(effect);
+            else SpellBehaviorEffects.resisted(context.getCaster());
+        }
         return true;
+    }
+
+    private Potion potion() {
+        return undeath ? ModPotions.curseOfUndeath : ModPotions.curseOfEnfeeblement;
+    }
+
+    private static PotionEffect curse(SpellCastContext context, Potion potion) {
+        return PotionPermanentCurse.effect(
+            potion,
+            SpellEffectStrength.applyStandardBonus(
+                context.getProfile()
+                    .base(BuiltInSpellProperties.EFFECT_STRENGTH),
+                context.getProfile()
+                    .getModifiers()
+                    .get(BuiltInSpellModifiers.POTENCY)));
+    }
+
+    /** A living creature it may affect, that can take the curse and doesn't bear it as strongly already. */
+    @Override
+    protected String refuseEntity(SpellCastContext context, SpellRayTrace trace, Entity target) {
+        var potion = potion();
+        if (potion == null || !(target instanceof EntityLivingBase living) || !living.isEntityAlive())
+            return NOT_A_TARGET;
+        String refusal = super.refuseEntity(context, trace, target);
+        if (refusal != null) return refusal;
+        PotionEffect curse = curse(context, potion);
+        PotionEffect borne = living.getActivePotionEffect(potion);
+        return borne != null && borne.getAmplifier() >= curse.getAmplifier()
+            ? "message.uraltezauber.cast.already_affected"
+            : null;
     }
 
     @Override

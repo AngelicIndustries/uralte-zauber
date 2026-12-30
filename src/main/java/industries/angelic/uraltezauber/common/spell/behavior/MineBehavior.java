@@ -3,8 +3,10 @@ package industries.angelic.uraltezauber.common.spell.behavior;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.world.World;
 
 import industries.angelic.uraltezauber.api.artefact.ArtefactAccess;
+import industries.angelic.uraltezauber.api.spell.ResolvedSpellProfile;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.api.spell.casting.SpellRayTrace;
 import industries.angelic.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
@@ -30,16 +32,8 @@ public final class MineBehavior extends RaySpellBehavior {
 
     @Override
     protected boolean onBlockHit(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
-        double potency = context.getProfile()
-            .getModifiers()
-            .get(BuiltInSpellModifiers.POTENCY);
-        // Its own tool level, which mana raises, then any a potent wand of old adds
-        int level = context.getProfile()
-            .base(BuiltInSpellProperties.HARVEST_LEVEL) + harvestLevel(potency);
-        double blast = context.getProfile()
-            .getModifiers()
-            .get(BuiltInSpellModifiers.BLAST_RADIUS);
-        double radius = miningRadius(blast);
+        int level = level(context.getProfile());
+        double radius = radius(context.getProfile());
         int extent = (int) Math.ceil(radius);
         boolean broken = false;
         var world = context.getWorld();
@@ -50,13 +44,52 @@ public final class MineBehavior extends RaySpellBehavior {
             for (int dy = -extent; dy <= extent; dy++) for (int dz = -extent; dz <= extent; dz++) {
                 if (dx * dx + dy * dy + dz * dz > radius * radius) continue;
                 int x = hit.blockX + dx, y = hit.blockY + dy, z = hit.blockZ + dz;
-                if (!world.blockExists(x, y, z)) continue;
-                var block = world.getBlock(x, y, z);
-                int meta = world.getBlockMetadata(x, y, z);
-                if (level < 3 && block.getHarvestLevel(meta) > level) continue;
+                if (!minable(world, x, y, z, level)) continue;
                 broken |= SpellBlockBreaking.breakWithDrops(context.getOwner(), world, x, y, z, silkTouch);
             }
         return broken;
+    }
+
+    /**
+     * Something in its reach it could break, claims aside: the struck block, else any other in its sphere, searched
+     * only when the struck one is beyond it.
+     */
+    @Override
+    protected String refuseBlock(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
+        var world = context.getWorld();
+        int level = level(context.getProfile());
+        if (minable(world, hit.blockX, hit.blockY, hit.blockZ, level)) return null;
+        double radius = radius(context.getProfile());
+        int extent = (int) Math.ceil(radius);
+        for (int dx = -extent; dx <= extent; dx++)
+            for (int dy = -extent; dy <= extent; dy++) for (int dz = -extent; dz <= extent; dz++) {
+                if (dx * dx + dy * dy + dz * dz > radius * radius) continue;
+                if (minable(world, hit.blockX + dx, hit.blockY + dy, hit.blockZ + dz, level)) return null;
+            }
+        return world.getBlock(hit.blockX, hit.blockY, hit.blockZ)
+            .getBlockHardness(world, hit.blockX, hit.blockY, hit.blockZ) < 0 ? "message.uraltezauber.cast.unbreakable"
+                : "message.uraltezauber.cast.too_hard";
+    }
+
+    /** Its own tool level, which mana raises, then any a potent wand of old adds. */
+    private static int level(ResolvedSpellProfile profile) {
+        return profile.base(BuiltInSpellProperties.HARVEST_LEVEL) + harvestLevel(
+            profile.getModifiers()
+                .get(BuiltInSpellModifiers.POTENCY));
+    }
+
+    private static double radius(ResolvedSpellProfile profile) {
+        return miningRadius(
+            profile.getModifiers()
+                .get(BuiltInSpellModifiers.BLAST_RADIUS));
+    }
+
+    /** Whether a block is there that a tool of this level could break, claims aside. */
+    private static boolean minable(World world, int x, int y, int z, int level) {
+        if (!world.blockExists(x, y, z)) return false;
+        var block = world.getBlock(x, y, z);
+        if (block.isAir(world, x, y, z) || block.getBlockHardness(world, x, y, z) < 0) return false;
+        return level >= 3 || block.getHarvestLevel(world.getBlockMetadata(x, y, z)) <= level;
     }
 
     static int harvestLevel(double potency) {

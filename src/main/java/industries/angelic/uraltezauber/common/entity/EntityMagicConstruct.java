@@ -110,6 +110,22 @@ public abstract class EntityMagicConstruct extends Entity implements ISpellOwned
         return false;
     }
 
+    /**
+     * As {@link #anyStanding}, asked before {@code caster} casts {@code spell}: their own sustained construct of it
+     * gives way, as the cast will replace it. A client can't tell a sustained construct, and lets any of the caster's
+     * own give way.
+     */
+    public static boolean anyStandingAhead(List<? extends EntityMagicConstruct> constructs, EntityPlayer caster,
+        ResourceLocation spell) {
+        for (EntityMagicConstruct construct : constructs) {
+            boolean own = caster.getUniqueID()
+                .equals(construct.ownerId);
+            if (caster.worldObj.isRemote ? !own : !construct.letGo && !(own && spell.equals(construct.sustainedSpell)))
+                return true;
+        }
+        return false;
+    }
+
     /** This construct, as a part of the sustained cast that made it. */
     private final class SustainedPart implements SustainedCasts.Part {
 

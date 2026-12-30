@@ -29,6 +29,12 @@ public final class LightningSigilBehavior extends SigilBehavior {
     }
 
     @Override
+    protected double footprintRadius(SpellCastContext context) {
+        LightningSigilStats stats = LightningSigilStats.resolve(context.getProfile());
+        return stats.isSupported() ? stats.getEffectRadius() : 0;
+    }
+
+    @Override
     protected Class<? extends EntitySigil> getSigilClass() {
         return EntityLightningSigil.class;
     }

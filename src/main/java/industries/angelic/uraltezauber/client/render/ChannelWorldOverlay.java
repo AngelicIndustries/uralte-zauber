@@ -22,18 +22,28 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import industries.angelic.uraltezauber.api.spell.casting.SpellBehavior;
+import industries.angelic.uraltezauber.api.spell.casting.SpellRayTrace;
 import industries.angelic.uraltezauber.client.input.ChannelControls;
+import industries.angelic.uraltezauber.common.entity.EntityBlackHole;
+import industries.angelic.uraltezauber.common.entity.ProjectileFlight;
 import industries.angelic.uraltezauber.common.magic.ChannelProfile;
 import industries.angelic.uraltezauber.common.magic.MagicStats;
 import industries.angelic.uraltezauber.common.magic.TelekinesisChannel;
+import industries.angelic.uraltezauber.common.spell.SpellIds;
+import industries.angelic.uraltezauber.common.spell.behavior.AimedSpell;
+import industries.angelic.uraltezauber.common.spell.behavior.FangsBehavior;
 import industries.angelic.uraltezauber.common.spell.behavior.FrostBarrierBehavior;
+import industries.angelic.uraltezauber.common.spell.behavior.LaunchedSpell;
+import industries.angelic.uraltezauber.common.spell.behavior.MeteorBehavior;
 
 /**
- * A magical overlay in the world for the shown channelled spell. For a projectile: where it would strike, lit up; that
- * point dropped to the ground and marked there, with a thread between the two; and a creature it would hit, outlined
- * in a magical rim.
- * For a spell covering an area around its caster: that circle on the ground. None while a sneaking click would let
- * a sustained spell go instead.
+ * A magical overlay in the world for the shown channelled spell. For a projectile: where it would strike, lit up, as
+ * the spell's own ray or the projectile's own flight would take it, with a faint line along the arc of one that falls;
+ * that point dropped to the ground and marked there, with a thread between the two; and a creature it would hit,
+ * outlined in a magical rim.
+ * For a spell covering an area around its caster: that circle on the ground. None while a sneaking click would let a
+ * sustained spell go instead.
  */
 public final class ChannelWorldOverlay {
 
@@ -42,8 +52,9 @@ public final class ChannelWorldOverlay {
     private static final int GROUND_SEARCH = 24;
     /** Blocks over which the end of a ground arc fades out. */
     private static final double ARC_FADE_BLOCKS = 1.5;
-    /** Projectiles collide with entities through a margin around their boxes, as thrown ones do. */
-    private static final double ENTITY_MARGIN = 0.3;
+    /** Blocks over which a falling projectile's arc fades in from where it leaves, and how bright it is beyond. */
+    private static final double PATH_FADE_BLOCKS = 3;
+    private static final float PATH_ALPHA = 0.32F;
     /**
      * The grey of a target whose hold is too strong, for its outline and the marks where the cast would strike: grey,
      * not red, which is Eldorn's colour.
@@ -65,6 +76,8 @@ public final class ChannelWorldOverlay {
         if (player == null || profile == null || minecraft.theWorld == null) return;
         // A sneaking click lets a sustained spell go rather than cast: the spell's own marks would mislead
         if (DispelPreview.dispelling()) return;
+        // Steering a creature, the player casts nothing, and their own body's aim means nothing
+        if (industries.angelic.uraltezauber.common.spell.Possession.active(player)) return;
         // A spell beyond the mage's outflux would strike nowhere
         if (!industries.angelic.uraltezauber.common.magic.ChanneledSpells.canForm(player, ChannelControls.spell()))
             return;
@@ -80,14 +93,52 @@ public final class ChannelWorldOverlay {
         int wall = industries.angelic.uraltezauber.common.spell.SpellIds.FROST_BARRIER.equals(ChannelControls.spell())
             ? barrierHalfCount(profile, notch)
             : 0;
-        if (reach <= 0 && area <= 0 && pathway <= 0 && wall <= 0) return;
+        boolean fangs = SpellIds.FANGS.equals(ChannelControls.spell());
+        if (!fangs && reach <= 0 && area <= 0 && pathway <= 0 && wall <= 0) return;
         float partial = event.partialTicks;
         float time = SoftProjectileRenderPass.INSTANCE.animationSeconds();
 
-        Strike strike = reach > 0 ? strike(player, reach, partial) : null;
-        // Telekinesis marks whom it would disarm: in grey when their hold is too strong for the player
+        // A spell with a ray of its own marks where that ray strikes, through what it passes and on what it stops; one
+        // that launches a projectile, where its flight ends; any other, where a straight flight would end
+        industries.angelic.uraltezauber.api.spell.SpellDefinition definition = industries.angelic.uraltezauber.common.spell.SpellDataManager
+            .current()
+            .get(ChannelControls.spell());
+        SpellBehavior behavior = definition == null ? null
+            : industries.angelic.uraltezauber.common.casting.SpellCasting.behaviors()
+                .get(definition.getBehaviorId());
+        Strike strike = null;
+        ProjectileFlight.Launch launch = null;
+        List<Vec3> arc = null;
+        if (reach > 0 && !fangs) {
+            SpellRayTrace ray = behavior instanceof AimedSpell aimed
+                ? aimed.aim(player, definition, profile, notch, partial)
+                : null;
+            // The client's own player stands at eye height
+            if (ray == null && behavior instanceof LaunchedSpell launched) launch = launched
+                .launch(player, player.getPosition(partial), player.getLook(partial), definition, profile, notch);
+            if (ray != null) {
+                strike = rayStrike(ray);
+                var hit = ray.getHit();
+                if (hit != null && hit.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK) {
+                    if (SpellIds.DETONATE.equals(definition.getId()) || behavior instanceof MeteorBehavior) {
+                        Vec3 point = Vec3.createVectorHelper(hit.blockX + .5, hit.blockY + 1, hit.blockZ + .5);
+                        strike = new Strike(strike.from, point, null, true, 1);
+                    }
+                }
+            } else if (behavior instanceof MeteorBehavior) {
+                arc = MeteorBehavior.ringPath(player, definition, profile, notch, partial);
+                if (arc.isEmpty()) return;
+                strike = new Strike(arc.get(arc.size() - 2), arc.get(arc.size() - 1), null, true, -1);
+            } else if (launch != null) {
+                ProjectileFlight.Path flight = ProjectileFlight.fly(minecraft.theWorld, player, launch);
+                strike = flightStrike(flight);
+                if (launch.flight().gravity > 0) arc = flight.points();
+            } else strike = strike(player, reach, partial);
+        }
+        // Telekinesis marks whom it would disarm: in grey when their hold is too strong for the player; any spell,
+        // in grey when it would be refused, with nothing to act on or a price beyond the player
         TelekinesisChannel.AimedDisarm disarm = profile instanceof TelekinesisChannel ? disarm(player, notch) : null;
-        boolean resists = disarm != null && !disarm.within();
+        boolean resists = disarm != null ? !disarm.within() : refused(player, profile, notch);
         mark = resists ? TOO_STRONG : SpellColours.colour(ChannelControls.spell());
         // A target that resists: the mark in grey, and nothing turns or pulses, as if the magic were dead
         if (resists) time = 0;
@@ -122,13 +173,32 @@ public final class ChannelWorldOverlay {
             double feetX = lerp(player.prevPosX, player.posX, partial),
                 feetY = lerp(player.prevPosY, player.posY, partial) - player.yOffset,
                 feetZ = lerp(player.prevPosZ, player.posZ, partial);
+            // A falling projectile's arc, up to where it strikes
+            if (arc != null) drawPath(arc);
+            if (fangs) {
+                float pulse = time;
+                FangsBehavior.preview(player, definition, profile, notch, partial, (x, y, z, delay, angle) -> {
+                    groundRing(x, y + LIFT, z, .25, .055, pulse, .65F);
+                    return true;
+                });
+            }
             if (strike != null) drawProjectile(minecraft.theWorld, strike, time);
             // What a cloud or a blizzard will cover where it lands
             if (strike != null && impact > 0) {
+                double x = strike.entity == null ? strike.point.xCoord : strike.entity.posX;
+                double z = strike.entity == null ? strike.point.zCoord : strike.entity.posZ;
                 double ground = strike.side == 1 ? strike.point.yCoord
-                    : ground(minecraft.theWorld, strike.point.xCoord, strike.point.yCoord + 0.1, strike.point.zCoord);
-                if (!Double.isNaN(ground))
-                    groundRing(strike.point.xCoord, ground + LIFT, strike.point.zCoord, impact, 0.08, time, 0.55F);
+                    : ground(minecraft.theWorld, x, strike.point.yCoord + 0.1, z);
+                if (!Double.isNaN(ground)) {
+                    if (SpellIds.BLACK_HOLE.equals(definition.getId())) {
+                        groundRing(x, ground + LIFT, z, EntityBlackHole.CRUSH_RADIUS, 0.08, time, 0.75F);
+                        groundRing(x, ground + LIFT, z, EntityBlackHole.pullRadius(impact), 0.06, time, 0.45F);
+                    } else if (SpellIds.COMBUSTION_RUNE.equals(definition.getId())) {
+                        // Its trigger stays one block. Vanilla explosions reach entities up to twice their power away.
+                        groundRing(x, ground + LIFT, z, 1, 0.08, time, 0.75F);
+                        groundRing(x, ground + LIFT, z, impact * 2, 0.06, time, 0.45F);
+                    } else groundRing(x, ground + LIFT, z, impact, 0.08, time, 0.55F);
+                }
             }
             if (area > 0) {
                 double ground = ground(minecraft.theWorld, feetX, feetY + 0.5, feetZ);
@@ -142,8 +212,31 @@ public final class ChannelWorldOverlay {
             OpenGlHelper.setActiveTexture(activeTexture);
         }
         if (disarm != null) EntityOutline.magic(disarm.target(), partial, 1, time, mark[0], mark[1], mark[2]);
-        else if (strike != null && strike.entity instanceof EntityLivingBase living)
-            EntityOutline.magic(living, partial, 1, time, mark[0], mark[1], mark[2]);
+        else if (strike != null) {
+            if (strike.entity instanceof EntityLivingBase living)
+                EntityOutline.magic(living, partial, 1, time, mark[0], mark[1], mark[2]);
+            // A creature a projectile flies on through, as one it stops on
+            if (strike.passed instanceof EntityLivingBase living)
+                EntityOutline.magic(living, partial, 1, time, mark[0], mark[1], mark[2]);
+        }
+    }
+
+    /**
+     * Whether a cast now would be refused before drawing anything: a spell with nothing to act on, as a ray striking
+     * nothing it can affect, or one priced by what it acts on, a creature to take over, beyond what the player can
+     * push.
+     */
+    private static boolean refused(EntityPlayer player, ChannelProfile profile, int notch) {
+        MagicStats stats = MagicStats.get(player);
+        industries.angelic.uraltezauber.api.spell.SpellDefinition definition = industries.angelic.uraltezauber.common.spell.SpellDataManager
+            .current()
+            .get(ChannelControls.spell());
+        if (stats == null || definition == null) return false;
+        industries.angelic.uraltezauber.common.magic.PricedSpell.Price price = industries.angelic.uraltezauber.common.magic.PricedSpell
+            .of(player, ChannelControls.spell(), profile, notch);
+        return price.refusal() != null
+            || price.mana() > profile.cost(notch) && !industries.angelic.uraltezauber.common.magic.PricedSpell
+                .within(stats, definition.getElement(), ChannelControls.wand(), price.mana());
     }
 
     private static TelekinesisChannel.AimedDisarm disarm(EntityPlayer player, int notch) {
@@ -162,14 +255,57 @@ public final class ChannelWorldOverlay {
         private final boolean hit;
         /** The face of the block it strikes, as Minecraft numbers sides; -1 when it strikes no block. */
         private final int side;
+        /** A creature it flies on through before it strikes, or null. */
+        private final Entity passed;
 
         private Strike(Vec3 from, Vec3 point, Entity entity, boolean hit, int side) {
+            this(from, point, entity, hit, side, null);
+        }
+
+        private Strike(Vec3 from, Vec3 point, Entity entity, boolean hit, int side, Entity passed) {
             this.from = from;
             this.point = point;
             this.entity = entity;
             this.hit = hit;
             this.side = side;
+            this.passed = passed;
         }
+    }
+
+    /**
+     * Where a projectile's flight ends: on what stops it, or where it is no longer followed; {@code from} the last
+     * tick's start, the way it comes in.
+     */
+    private static Strike flightStrike(ProjectileFlight.Path path) {
+        List<Vec3> points = path.points();
+        Vec3 point = path.end(), from = points.size() > 1 ? points.get(points.size() - 2) : point;
+        MovingObjectPosition hit = path.hit();
+        boolean struck = hit != null && hit.typeOfHit != MovingObjectPosition.MovingObjectType.MISS;
+        return new Strike(
+            from,
+            point,
+            struck && hit.typeOfHit == MovingObjectPosition.MovingObjectType.ENTITY ? hit.entityHit : null,
+            struck,
+            struck && hit.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK ? hit.sideHit : -1,
+            path.pierced());
+    }
+
+    /** Where a ray strikes, as the spell itself traces it. */
+    private static Strike rayStrike(SpellRayTrace trace) {
+        MovingObjectPosition hit = trace.getHit();
+        boolean struck = hit != null && hit.typeOfHit != MovingObjectPosition.MovingObjectType.MISS;
+        Vec3 from = trace.getOrigin(), direction = trace.getDirection();
+        Vec3 point = struck && hit.hitVec != null ? hit.hitVec
+            : from.addVector(
+                direction.xCoord * trace.getDistance(),
+                direction.yCoord * trace.getDistance(),
+                direction.zCoord * trace.getDistance());
+        return new Strike(
+            from,
+            point,
+            struck && hit.typeOfHit == MovingObjectPosition.MovingObjectType.ENTITY ? hit.entityHit : null,
+            struck,
+            struck && hit.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK ? hit.sideHit : -1);
     }
 
     /** Where a projectile flying straight from the eyes, as far as {@code reach}, would strike. */
@@ -190,7 +326,8 @@ public final class ChannelWorldOverlay {
                 .expand(1, 1, 1));
         for (Entity candidate : candidates) {
             if (!candidate.canBeCollidedWith() || candidate == player.ridingEntity) continue;
-            AxisAlignedBB box = candidate.boundingBox.expand(ENTITY_MARGIN, ENTITY_MARGIN, ENTITY_MARGIN);
+            AxisAlignedBB box = candidate.boundingBox
+                .expand(ProjectileFlight.ENTITY_MARGIN, ProjectileFlight.ENTITY_MARGIN, ProjectileFlight.ENTITY_MARGIN);
             MovingObjectPosition intercept = box.calculateIntercept(eye, point);
             if (intercept == null) continue;
             double distance = eye.distanceTo(intercept.hitVec);
@@ -267,6 +404,18 @@ public final class ChannelWorldOverlay {
         groundArc(x, y, z, radius, width, time, alpha, time * 0.8, Math.PI * 2);
     }
 
+    /** As a ground ring, in {@code colour} rather than the shown spell's. */
+    static void groundRing(double x, double y, double z, double radius, double width, float time, float alpha,
+        float[] colour) {
+        float[] previous = mark;
+        mark = colour;
+        try {
+            groundRing(x, y, z, radius, width, time, alpha);
+        } finally {
+            mark = previous;
+        }
+    }
+
     /**
      * As a ground ring, only the part of it {@code sweep} radians long from {@code from}; short of a whole ring, it
      * fades
@@ -301,6 +450,27 @@ public final class ChannelWorldOverlay {
     private static float smooth(double value) {
         double clamped = Math.max(0, Math.min(1, value));
         return (float) (clamped * clamped * (3 - 2 * clamped));
+    }
+
+    /**
+     * The arc a falling projectile flies, through where it is at each tick: a faint, still line, fading in from where
+     * it
+     * leaves so as not to cross the view.
+     */
+    private static void drawPath(List<Vec3> points) {
+        Tessellator t = Tessellator.instance;
+        GL11.glLineWidth(2);
+        t.startDrawing(GL11.GL_LINE_STRIP);
+        double along = 0;
+        Vec3 previous = null;
+        for (Vec3 point : points) {
+            if (previous != null) along += previous.distanceTo(point);
+            t.setColorRGBA_F(mark[0], mark[1], mark[2], PATH_ALPHA * smooth(along / PATH_FADE_BLOCKS));
+            t.addVertex(point.xCoord, point.yCoord, point.zCoord);
+            previous = point;
+        }
+        t.draw();
+        GL11.glLineWidth(1);
     }
 
     private static void thread(double x, double from, double z, double to, float time) {

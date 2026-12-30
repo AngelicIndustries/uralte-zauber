@@ -25,13 +25,16 @@ public final class IgniteBehavior extends RaySpellBehavior {
     private static final float CAST_SOUND_PITCH_VARIATION = 0.4F;
     private static final double PARTICLE_SPACING = 0.85;
     private static final double PARTICLE_JITTER = 0.1;
+    /** A face whose neighbouring space can't hold a fire. */
+    private static final String WONT_BURN = "message.uraltezauber.cast.wont_burn";
 
     @Override
     protected boolean onEntityHit(SpellCastContext context, SpellRayTrace trace, Entity target) {
         if (!(target instanceof EntityLivingBase living) || !SpellDamage.canAffect(context.getOwner(), living)) {
             return false;
         }
-        if (!living.isImmuneToFire()) {
+        if (living.isImmuneToFire()) SpellBehaviorEffects.resisted(context.getCaster());
+        else {
             int duration = context.getProfile()
                 .scale(BuiltInSpellProperties.BURN_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
             // A target at home in Eldorn burns for less, one estranged from it for longer
@@ -47,11 +50,25 @@ public final class IgniteBehavior extends RaySpellBehavior {
         int x = hit.blockX + Facing.offsetsXForSide[hit.sideHit];
         int y = hit.blockY + Facing.offsetsYForSide[hit.sideHit];
         int z = hit.blockZ + Facing.offsetsZForSide[hit.sideHit];
-        if (!context.getWorld()
-            .isAirBlock(x, y, z) || !Blocks.fire.canPlaceBlockAt(context.getWorld(), x, y, z)) {
+        if (!canIgnite(context.getWorld(), x, y, z)) {
             return false;
         }
         return SpellBlockPlacement.place(context.getOrigin(), x, y, z, hit.sideHit, Blocks.fire, 0);
+    }
+
+    /** Whether a fire could be lit in this space: it is empty, and a fire would stand there. */
+    private static boolean canIgnite(net.minecraft.world.World world, int x, int y, int z) {
+        return world.isAirBlock(x, y, z) && Blocks.fire.canPlaceBlockAt(world, x, y, z);
+    }
+
+    /** A face lights a fire in front of it, where one can stand. */
+    @Override
+    protected String refuseBlock(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
+        return canIgnite(
+            context.getWorld(),
+            hit.blockX + Facing.offsetsXForSide[hit.sideHit],
+            hit.blockY + Facing.offsetsYForSide[hit.sideHit],
+            hit.blockZ + Facing.offsetsZForSide[hit.sideHit]) ? null : WONT_BURN;
     }
 
     @Override

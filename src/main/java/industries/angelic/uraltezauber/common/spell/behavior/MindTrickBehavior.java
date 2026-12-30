@@ -50,6 +50,13 @@ public final class MindTrickBehavior extends RaySpellBehavior {
         return false;
     }
 
+    /** A player or a creature with a mind to trick, that it may affect. */
+    @Override
+    protected String refuseEntity(SpellCastContext context, SpellRayTrace trace, Entity target) {
+        if (!(target instanceof EntityPlayer) && !(target instanceof EntityLiving)) return NOT_A_TARGET;
+        return super.refuseEntity(context, trace, target);
+    }
+
     @Override
     protected void afterSuccessfulCast(SpellCastContext context, SpellRayTrace trace) {
         float pitch = CAST_SOUND_PITCH + CAST_SOUND_PITCH_VARIATION * (context.getWorld().rand.nextFloat() - 0.5F);

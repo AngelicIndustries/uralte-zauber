@@ -29,6 +29,12 @@ public final class FrostSigilBehavior extends SigilBehavior {
     }
 
     @Override
+    protected double footprintRadius(SpellCastContext context) {
+        FrostSigilStats stats = FrostSigilStats.resolve(context.getProfile());
+        return stats.isSupported() ? stats.getEffectRadius() : 0;
+    }
+
+    @Override
     protected Class<? extends EntitySigil> getSigilClass() {
         return EntityFrostSigil.class;
     }

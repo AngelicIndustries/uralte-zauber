@@ -17,7 +17,7 @@ public final class EntityLightningArrow extends EntityMagicArrow {
 
     private static final String DAMAGE_KEY = "damage";
     private static final String HIT_SOUND = UralteZauber.MODID + ":entity.lightning_arrow.hit";
-    private static final int LIFETIME = 20;
+    private static final int LIFETIME = ProjectileFlight.STRAIGHT_ARROW_TICKS;
 
     private float damage;
 

@@ -7,6 +7,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagList;
 
 import industries.angelic.uraltezauber.api.item.ConjuredItemData;
+import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.casting.SneakCastUndoes;
 import industries.angelic.uraltezauber.api.spell.casting.SpellBehavior;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
@@ -16,17 +17,31 @@ import industries.angelic.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import industries.angelic.uraltezauber.api.spell.modifier.SpellRounding;
 import industries.angelic.uraltezauber.common.item.ItemSpectralArmour;
 import industries.angelic.uraltezauber.common.item.ModItems;
+import industries.angelic.uraltezauber.common.magic.ChannelProfile;
+import industries.angelic.uraltezauber.common.magic.PricedSpell;
 import industries.angelic.uraltezauber.common.magic.SustainedParts;
 import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 
-public final class ConjureArmourBehavior implements SpellBehavior, SneakCastUndoes {
+public final class ConjureArmourBehavior implements SpellBehavior, PricedSpell, SneakCastUndoes {
 
     @Override
     public boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
         return origin.getCaster() instanceof EntityPlayer && source != SpellCastSource.NPC
             && source != SpellCastSource.DISPENSER;
+    }
+
+    @Override
+    public Price price(EntityPlayer caster, SpellDefinition definition, ChannelProfile profile, int notch) {
+        var inventory = caster.inventory;
+        for (int slot = 0; slot < 4; slot++) {
+            ItemStack worn = inventory.armorInventory[slot];
+            if (worn == null && !contains(inventory, armour(slot))) return Price.DIAL;
+            if (worn != null && worn.getItem() == armour(slot) && SustainedParts.isSustainedItem(worn))
+                return Price.DIAL;
+        }
+        return Price.refused("message.uraltezauber.cast.no_armour_slot");
     }
 
     @Override
@@ -86,11 +101,9 @@ public final class ConjureArmourBehavior implements SpellBehavior, SneakCastUndo
     static boolean fillEmptySlots(InventoryPlayer inventory, long time, int duration, double potency) {
         if (duration <= 0) return false;
         boolean changed = false;
-        Item[] armour = { ModItems.SPECTRAL_BOOTS, ModItems.SPECTRAL_LEGGINGS, ModItems.SPECTRAL_CHESTPLATE,
-            ModItems.SPECTRAL_HELMET };
         for (int slot = 0; slot < 4; slot++) {
-            if (inventory.armorInventory[slot] != null || contains(inventory, armour[slot])) continue;
-            ItemStack stack = new ItemStack(armour[slot]);
+            if (inventory.armorInventory[slot] != null || contains(inventory, armour(slot))) continue;
+            ItemStack stack = new ItemStack(armour(slot));
             ConjuredItemData.initialize(stack, time, duration, potency);
             stack.getTagCompound()
                 .setTag("ench", new NBTTagList());
@@ -99,6 +112,15 @@ public final class ConjureArmourBehavior implements SpellBehavior, SneakCastUndo
             changed = true;
         }
         return changed;
+    }
+
+    private static Item armour(int slot) {
+        return switch (slot) {
+            case 0 -> ModItems.SPECTRAL_BOOTS;
+            case 1 -> ModItems.SPECTRAL_LEGGINGS;
+            case 2 -> ModItems.SPECTRAL_CHESTPLATE;
+            default -> ModItems.SPECTRAL_HELMET;
+        };
     }
 
     private static boolean contains(InventoryPlayer inventory, Item item) {

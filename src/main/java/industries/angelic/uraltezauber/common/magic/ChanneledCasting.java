@@ -108,11 +108,18 @@ public final class ChanneledCasting {
                 caster.swingItem();
                 return SpellCastResult.SUCCESS;
             }
-            if (dispel == SustainedCasts.Dispel.PLACED) return SpellCastResult.FAILED;
+            if (dispel == SustainedCasts.Dispel.PLACED) return SpellCastResult.CANCELED;
         }
         int selectedSlot = WandData.getSelectedSlot(stack, slotCount);
         if (!caster.capabilities.isCreativeMode && WandData.getCooldown(stack, slotCount, selectedSlot) > 0)
             return SpellCastResult.ON_COOLDOWN;
+        // A bad target never loads the wand, even if the selected setting would overload it.
+        PricedSpell.Price price = PlayerHandCompat
+            .withHand(caster, hand, () -> PricedSpell.of(caster, spellId, profile, shape));
+        if (price.refusal() != null) {
+            UralteZauberNetwork.sendStatusMessage(caster, price.refusal());
+            return SpellCastResult.FAILED;
+        }
         MagicStats stats = MagicStats.getOrCreate(caster);
         // Outflux is a hard limit: nothing needing more mana a tick than it lets out is cast
         if (!stats.canChannel(profile, shape, definition.getElement())) return SpellCastResult.INSUFFICIENT_OUTFLUX;
@@ -124,6 +131,11 @@ public final class ChanneledCasting {
             overload(caster, hand, stack, definition, profile, shape);
             return SpellCastResult.CONDUCTIVITY_EXCEEDED;
         }
+        if (price.mana() > profile.cost(shape)
+            && !PricedSpell.within(stats, definition.getElement(), stack, price.mana()))
+            return PricedSpell.beyondFlow(stats, definition.getElement(), stack, price.mana())
+                ? SpellCastResult.INSUFFICIENT_OUTFLUX
+                : SpellCastResult.INSUFFICIENT_RESERVE;
         return cast(caster, stack, hand, wand, definition, behavior, profile, shape);
     }
 
@@ -141,6 +153,14 @@ public final class ChanneledCasting {
             .get(definition.getBehaviorId());
         if (behavior == null) return SpellCastResult.UNREGISTERED_BEHAVIOR;
         if (!behavior.supportsCast(origin(caster), SpellCastSource.WAND)) return SpellCastResult.UNSUPPORTED_ORIGIN;
+        if (behavior instanceof PricedSpell priced) {
+            PricedSpell.Price price = PlayerHandCompat
+                .withHand(caster, hand, () -> priced.price(caster, definition, profile, notch));
+            if (price.refusal() != null) {
+                UralteZauberNetwork.sendStatusMessage(caster, price.refusal());
+                return SpellCastResult.FAILED;
+            }
+        }
         MagicStats stats = MagicStats.getOrCreate(caster);
         SpellElement element = definition.getElement();
         if (!stats.canChannel(profile, notch, element)) return SpellCastResult.INSUFFICIENT_OUTFLUX;
@@ -215,6 +235,7 @@ public final class ChanneledCasting {
     /** As {@link #request}, telling the caster why it failed. */
     public static void requestAndReport(EntityPlayerMP caster, CastingHand hand, ResourceLocation spellId, int notch,
         Action action) {
+        int told = UralteZauberNetwork.told();
         SpellCastResult result = request(caster, hand, spellId, notch, action);
         if (!result.shouldNotifyPlayer()) return;
         // What the mage lacks shows on their HUD, flashing, not in words
@@ -222,7 +243,9 @@ public final class ChanneledCasting {
             UralteZauberNetwork.sendCastCue(caster, PacketCastCue.Cue.OUTFLUX);
         else if (result == SpellCastResult.INSUFFICIENT_RESERVE)
             UralteZauberNetwork.sendCastCue(caster, PacketCastCue.Cue.RESERVE);
-        else UralteZauberNetwork.sendStatusMessage(caster, "message.uraltezauber.cast." + result.getSerializedName());
+        // A spell that has told its caster why it came to nothing is not told so again in the generic words
+        else if (result != SpellCastResult.FAILED || UralteZauberNetwork.told() == told)
+            UralteZauberNetwork.sendStatusMessage(caster, "message.uraltezauber.cast." + result.getSerializedName());
     }
 
     private static SpellCastResult cast(EntityPlayerMP caster, ItemStack stack, CastingHand hand, WandItem wand,

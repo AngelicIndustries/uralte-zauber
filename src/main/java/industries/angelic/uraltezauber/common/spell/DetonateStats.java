@@ -36,7 +36,9 @@ public final class DetonateStats {
         if (!Double.isFinite(distance) || distance < 0) {
             return 0;
         }
-        return (float) (Math.max(maxDamage - distance * 4, 0) * potency);
+        if (distance == 0) return (float) (maxDamage * potency);
+        if (distance >= blastRadius) return 0;
+        return (float) (maxDamage * (1 - distance / blastRadius) * potency);
     }
 
     public boolean isSupported() {

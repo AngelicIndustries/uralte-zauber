@@ -1,8 +1,10 @@
 package industries.angelic.uraltezauber.common.spell.behavior;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.MovingObjectPosition;
 
+import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.casting.ContinuousSpellBehavior;
 import industries.angelic.uraltezauber.api.spell.casting.ContinuousSpellCastContext;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastOrigin;
@@ -10,12 +12,26 @@ import industries.angelic.uraltezauber.api.spell.casting.SpellCastSource;
 import industries.angelic.uraltezauber.api.spell.casting.SpellRayTrace;
 import industries.angelic.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import industries.angelic.uraltezauber.common.casting.RayCasting;
+import industries.angelic.uraltezauber.common.magic.ChannelProfile;
+import industries.angelic.uraltezauber.common.ownership.SpellOwnership;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 
 /**
  * Shared dispatch and success semantics for continuously cast ray spells.
  */
-public abstract class ContinuousRaySpellBehavior implements ContinuousSpellBehavior {
+public abstract class ContinuousRaySpellBehavior implements ContinuousSpellBehavior, AimedSpell {
+
+    @Override
+    public SpellRayTrace aim(EntityPlayer caster, SpellDefinition definition, ChannelProfile profile, int notch,
+        float partial) {
+        return RayCasting.trace(
+            SpellCastOrigin.lookAhead(caster, SpellOwnership.resolve(caster), partial),
+            AimedSpell.range(definition, profile, notch),
+            hitLiquids(),
+            ignoreUncollidables(),
+            aimAssist(),
+            ignoreLivingEntities());
+    }
 
     @Override
     public final boolean supportsOrigin(SpellCastOrigin origin) {

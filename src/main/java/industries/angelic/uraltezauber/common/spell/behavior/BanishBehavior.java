@@ -23,8 +23,10 @@ public final class BanishBehavior extends RaySpellBehavior {
 
     @Override
     protected boolean onEntityHit(SpellCastContext context, SpellRayTrace trace, Entity target) {
-        if (!(target instanceof EntityLivingBase living) || !SpellDamage.canAffect(context.getOwner(), living)
-            || !SpellMovement.canMove(context, living)) {
+        if (!(target instanceof EntityLivingBase living) || !SpellDamage.canAffect(context.getOwner(), living))
+            return true;
+        if (!SpellMovement.canMove(context, living)) {
+            SpellBehaviorEffects.resisted(context.getCaster());
             return true;
         }
 
@@ -39,11 +41,21 @@ public final class BanishBehavior extends RaySpellBehavior {
         double departureY = living.posY;
         double departureZ = living.posZ;
         boolean teleported = RandomTeleportation.teleport(living, minimumDistance, maximumDistance, multiplier);
-        UralteZauberNetwork.sendSpellEntityEffect(SpellIds.BANISH, living, departureX, departureY, departureZ);
         if (teleported) {
+            UralteZauberNetwork.sendSpellEntityEffect(SpellIds.BANISH, living, departureX, departureY, departureZ);
             living.worldObj.playSoundAtEntity(living, CAST_SOUND, 1, 1);
-        }
+        } else SpellBehaviorEffects.resisted(context.getCaster());
         return true;
+    }
+
+    /** Allies and protected creatures are invalid targets. An anchor resists a valid cast. */
+    @Override
+    protected String refuseEntity(SpellCastContext context, SpellRayTrace trace, Entity target) {
+        String refusal = super.refuseEntity(context, trace, target);
+        if (refusal != null || context.getWorld().isRemote) return refusal;
+        return target instanceof EntityLivingBase living && !SpellMovement.allowsMovement(context.getOwner(), living)
+            ? NOT_A_TARGET
+            : null;
     }
 
     @Override
