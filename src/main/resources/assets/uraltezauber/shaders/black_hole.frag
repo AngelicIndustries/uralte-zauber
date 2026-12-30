@@ -18,11 +18,20 @@ float clearance(vec2 at) {
     return (distanceToScene - 1.0 / gl_FragCoord.w) / max(horizon, 0.001);
 }
 
+// The fold needs scenery on the opposite side of the hole. As the centre leaves
+// the frame, reduce the bend across the whole lens to avoid leaving a slice.
+float lensVisibility() {
+    vec4 centre = gl_ModelViewProjectionMatrix[3];
+    vec2 radius = horizon * vec2(gl_ProjectionMatrix[0].x, gl_ProjectionMatrix[1].y);
+    vec2 room = (centre.w - abs(centre.xy)) / radius;
+    return smoothstep(0.0, 1.6, min(room.x, room.y));
+}
+
 // A clipped sample contributes no colour. Its weight stays on the original scene.
-vec4 sampleScene(vec2 at) {
+vec4 sampleScene(vec2 at, float feather) {
     vec2 border = min(at, 1.0 - at) * viewport.zw;
     if (min(border.x, border.y) <= 0.5) return vec4(0.0);
-    float weight = smoothstep(0.0, 0.8, clearance(at)) * smoothstep(0.5, 8.0, min(border.x, border.y));
+    float weight = smoothstep(0.0, 0.8, clearance(at)) * smoothstep(0.5, feather, min(border.x, border.y));
     return vec4(texture2D(scene, at).rgb, 1.0) * weight;
 }
 
@@ -38,23 +47,25 @@ void main() {
     vec3 base = vec3(0.0);
     float coverage = inside;
     float gap = useDepth > 0.5 ? clearance(screen) : 10.0;
-    if (useDepth > 0.5 && inside < 1.0) {
+    float lens = useDepth > 0.5 ? lensVisibility() : 0.0;
+    if (lens > 0.0 && inside < 1.0) {
         // Fold the far scenery around the horizon. Outside the fold, keep a much
         // gentler pull on distant trees and clouds, returning continuously to zero.
         float reach = 1.0 - smoothstep(2.0, 5.0, r);
         float bend = 3.3 * reach / (r * (0.75 + 0.25 * r));
         float ground = smoothstep(0.0, 4.5, gap);
         vec2 direction = (p / r) / (pixel * viewport.zw);
-        float shift = ground * bend;
+        float shift = lens * ground * bend;
         vec2 at = screen - direction * shift;
-        vec4 warped = sampleScene(at);
+        float feather = max(8.0, 0.5 / pixel.y);
+        vec4 warped = sampleScene(at, feather);
         // Near the optical axis a single texel can fill a whole ring. Average a
         // small radial footprint there, without softening the distant clouds.
         float footprint = 0.16 * (1.0 - smoothstep(0.0, 0.38, abs(r - shift)));
         if (footprint > 0.0) {
             vec2 stepUV = direction * footprint;
-            warped += sampleScene(at + stepUV) + sampleScene(at - stepUV);
-            warped += sampleScene(at + 2.0 * stepUV) + sampleScene(at - 2.0 * stepUV);
+            warped += sampleScene(at + stepUV, feather) + sampleScene(at - stepUV, feather);
+            warped += sampleScene(at + 2.0 * stepUV, feather) + sampleScene(at - 2.0 * stepUV, feather);
             warped *= 0.2;
         }
         warped *= (1.0 - inside) * smoothstep(0.0, 2.0, gap);
