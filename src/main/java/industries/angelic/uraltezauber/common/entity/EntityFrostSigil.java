@@ -10,6 +10,7 @@ import industries.angelic.uraltezauber.api.damage.SpellDamageType;
 import industries.angelic.uraltezauber.api.ownership.OwnerIdentity;
 import industries.angelic.uraltezauber.common.damage.SpellDamage;
 import industries.angelic.uraltezauber.common.effect.ModPotions;
+import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
 import industries.angelic.uraltezauber.common.spell.FrostSigilStats;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 import io.netty.buffer.ByteBuf;
@@ -56,6 +57,7 @@ public final class EntityFrostSigil extends EntitySigil {
         if (!SpellDamage.isImmune(SpellDamageType.FROST, target)) {
             target.addPotionEffect(new PotionEffect(ModPotions.frost.id, effectDuration, effectStrength));
         }
+        UralteZauberNetwork.sendSigilStrike(SpellIds.FROST_SIGIL, this, target);
         return true;
     }
 

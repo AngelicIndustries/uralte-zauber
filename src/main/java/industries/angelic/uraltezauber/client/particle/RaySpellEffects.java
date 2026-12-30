@@ -32,6 +32,13 @@ public final class RaySpellEffects {
         if (world == null) {
             return;
         }
+        if (SpellIds.FIRE_SIGIL.equals(effectId) || SpellIds.FROST_SIGIL.equals(effectId)
+            || SpellIds.LIGHTNING_SIGIL.equals(effectId)) {
+            Vec3 hit = origin
+                .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
+            SigilEffects.strike(world, effectId, origin, hit, scale);
+            return;
+        }
         if (UtilitySpellEffects.ray(effectId, origin, direction, distance)) return;
         Entity casterEntity = casterEntityId < 0 ? null : world.getEntityByID(casterEntityId);
         EntityLivingBase caster = casterEntity instanceof EntityLivingBase ? (EntityLivingBase) casterEntity : null;

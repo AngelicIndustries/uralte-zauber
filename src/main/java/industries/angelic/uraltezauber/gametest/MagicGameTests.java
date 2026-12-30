@@ -89,6 +89,40 @@ public final class MagicGameTests {
             .succeed();
     }
 
+    @GameTest(description = "A Lightning Sigil waits for a footfall, then strikes and chains outside its circle")
+    public static void sigilStrike(TestContext t) {
+        TestPlayer mage = t.player("Sigil", 0, 0);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                mage.lookAt(t.x(0), t.y(0), t.z(5));
+                SpellCasting.castCommand(mage.entity(), SpellIds.LIGHTNING_SIGIL);
+                var traps = near(t, industries.angelic.uraltezauber.common.entity.EntityLightningSigil.class);
+                t.check(traps.size() == 1, "a single armed sigil");
+                t.track(traps.get(0));
+                t.spawn(net.minecraft.entity.monster.EntityCreeper::new, 1.5, 5);
+            })
+            .waitTicks(2)
+            .then(() -> {
+                t.check(
+                    near(t, industries.angelic.uraltezauber.common.entity.EntityLightningSigil.class).size() == 1,
+                    "a creature beyond the edge cannot trip the sigil");
+                t.spawn(net.minecraft.entity.monster.EntityCreeper::new, .6, 5);
+            })
+            .waitTicks(2)
+            .then(() -> {
+                t.check(
+                    near(t, industries.angelic.uraltezauber.common.entity.EntityLightningSigil.class).isEmpty(),
+                    "the strike consumes the sigil");
+                var targets = near(t, net.minecraft.entity.monster.EntityCreeper.class);
+                t.check(
+                    targets.size() == 2 && targets.stream()
+                        .allMatch(mob -> mob.getHealth() < mob.getMaxHealth()),
+                    "the primary hit and the nearby chain both land");
+            })
+            .succeed();
+    }
+
     @GameTest(description = "Ice rays form only the permitted blocks and Ice Age freezes water at once")
     public static void iceSpellsShapeTheGround(TestContext t) {
         TestPlayer mage = t.player("Ice", 0, 0);

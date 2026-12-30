@@ -7,6 +7,7 @@ import net.minecraft.world.World;
 import industries.angelic.uraltezauber.api.damage.SpellDamageType;
 import industries.angelic.uraltezauber.api.ownership.OwnerIdentity;
 import industries.angelic.uraltezauber.common.damage.SpellDamage;
+import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
 import industries.angelic.uraltezauber.common.spell.FireSigilStats;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 import io.netty.buffer.ByteBuf;
@@ -48,6 +49,7 @@ public final class EntityFireSigil extends EntitySigil {
         if (burnDuration > 0 && target.isEntityAlive() && !SpellDamage.isImmune(SpellDamageType.FIRE, target)) {
             target.setFire(burnDuration);
         }
+        UralteZauberNetwork.sendSigilStrike(SpellIds.FIRE_SIGIL, this, target);
         return true;
     }
 

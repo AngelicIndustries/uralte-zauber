@@ -25,6 +25,7 @@ import industries.angelic.uraltezauber.api.transportation.TransportationDestinat
 import industries.angelic.uraltezauber.common.casting.SpellCasting;
 import industries.angelic.uraltezauber.common.clairvoyance.ClairvoyancePath;
 import industries.angelic.uraltezauber.common.compat.hand.CastingHand;
+import industries.angelic.uraltezauber.common.entity.EntitySigil;
 import industries.angelic.uraltezauber.common.player.PlayerSpellData;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
@@ -445,6 +446,13 @@ public final class UralteZauberNetwork {
             new PacketSpellRayEffect(effectId, trace, context.getCaster(), scale),
             trace,
             context.getWorld().provider.dimensionId);
+    }
+
+    /** The mark vanishes immediately and the hit may kill its target. Send both endpoints with the strike. */
+    public static void sendSigilStrike(ResourceLocation id, EntitySigil sigil, EntityLivingBase target) {
+        SpellRayTrace strike = sigil.strikeTo(target);
+        float scale = (float) Math.max(1, Math.min(3, sigil.getEffectRadius()));
+        sendRay(new PacketSpellRayEffect(id, strike, null, scale), strike, sigil.worldObj.provider.dimensionId);
     }
 
     /** Links run between victims. Supplying a caster would pull their start back to the wand. */

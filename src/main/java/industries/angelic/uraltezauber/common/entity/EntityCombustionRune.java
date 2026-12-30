@@ -5,7 +5,9 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 
 import industries.angelic.uraltezauber.api.ownership.OwnerIdentity;
+import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
 import industries.angelic.uraltezauber.common.protection.SpellBlockDamage;
+import industries.angelic.uraltezauber.common.spell.SpellIds;
 import io.netty.buffer.ByteBuf;
 
 /** Fixed two-block trap footprint; blast upgrades increase its explosion, not its trigger radius. */
@@ -28,6 +30,7 @@ public final class EntityCombustionRune extends EntitySigil {
     protected boolean affectTarget(OwnerIdentity owner, EntityLivingBase target) {
         boolean terrain = SpellBlockDamage.isAllowed(owner, worldObj);
         worldObj.newExplosion(this, posX, posY, posZ, blast, terrain, terrain);
+        UralteZauberNetwork.sendSpellAreaEffect(SpellIds.COMBUSTION_RUNE, worldObj, posX, posY, posZ, blast);
         return true;
     }
 

@@ -5,9 +5,11 @@ import java.util.List;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
 import industries.angelic.uraltezauber.api.ownership.OwnerIdentity;
+import industries.angelic.uraltezauber.api.spell.casting.SpellRayTrace;
 import industries.angelic.uraltezauber.common.damage.SpellDamage;
 import io.netty.buffer.ByteBuf;
 
@@ -71,6 +73,16 @@ public abstract class EntitySigil extends EntityMagicConstruct {
                 break;
             }
         }
+    }
+
+    /** The path from the floor to the centre of the victim at the instant the trap springs. */
+    public final SpellRayTrace strikeTo(EntityLivingBase target) {
+        Vec3 origin = Vec3.createVectorHelper(posX, posY, posZ);
+        Vec3 offset = Vec3.createVectorHelper(
+            target.posX - posX,
+            Math.max(.1, target.boundingBox.minY + target.height * .5 - posY),
+            target.posZ - posZ);
+        return new SpellRayTrace(origin, offset.normalize(), null, offset.lengthVector());
     }
 
     /** @return whether the trap successfully triggered and should be consumed. */

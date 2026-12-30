@@ -64,6 +64,7 @@ public final class EntityLightningSigil extends EntitySigil {
             SpellDamageType.SHOCK)) {
             return false;
         }
+        UralteZauberNetwork.sendSigilStrike(SpellIds.LIGHTNING_SIGIL, this, target);
         List<Integer> secondaryTargetIds = chainToNearbyTargets(owner, target);
         UralteZauberNetwork.sendBombEffectAt(
             SpellIds.LIGHTNING_SIGIL,

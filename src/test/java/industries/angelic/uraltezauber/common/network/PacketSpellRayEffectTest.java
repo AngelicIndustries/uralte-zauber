@@ -44,6 +44,23 @@ public class PacketSpellRayEffectTest {
     }
 
     @Test
+    public void sigilKeepsThePointOfImpactAfterTheTargetMoves() {
+        var sigil = new industries.angelic.uraltezauber.common.entity.EntityFireSigil(null);
+        var target = new net.minecraft.entity.monster.EntityZombie(null);
+        sigil.setPosition(2, 4, 8);
+        target.setPosition(3.25, 4, 7.5);
+        double height = target.height / 2;
+        var trace = sigil.strikeTo(target);
+        target.setPosition(10, 5, 2);
+        var packet = new PacketSpellRayEffect(SpellIds.FIRE_SIGIL, trace, null, 2);
+        assertEquals(SpellIds.FIRE_SIGIL, packet.validatedEffectId());
+        assertEquals(-1, packet.targetEntityId());
+        assertEquals(3.25, trace.getEnd().xCoord, .0001);
+        assertEquals(4 + height, trace.getEnd().yCoord, .0001);
+        assertEquals(7.5, trace.getEnd().zCoord, .0001);
+    }
+
+    @Test
     public void acceptsBoundedNormalizedRay() {
         PacketSpellRayEffect packet = new PacketSpellRayEffect(
             SpellIds.FREEZE,
