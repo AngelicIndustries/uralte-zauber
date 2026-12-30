@@ -1848,6 +1848,47 @@ public final class MagicGameTests {
         return null;
     }
 
+    @GameTest(description = "Old wand settings and raw cast requests pay the first price for each Ward level")
+    public static void dialSkipsDuplicateWards(TestContext t) {
+        TestPlayer mage = mage(t, "Dial", 0, 0, SpellIds.WARD, ModItems.MASTER_WAND);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                var stats = MagicStats.getOrCreate(mage.entity());
+                var profile = ChanneledSpells.get(SpellIds.WARD);
+                ItemStack wand = mage.entity()
+                    .getHeldItem();
+                WandShapes.remember(wand, SpellIds.WARD, 6);
+                t.check(WandShapes.of(wand, SpellIds.WARD) == 4, "the wand remembers the first Ward II");
+                wand.getTagCompound()
+                    .getCompoundTag("UralteZauberNotches")
+                    .setInteger(SpellIds.WARD.toString(), 3);
+                t.check(WandShapes.of(wand, SpellIds.WARD) == 0, "old Ward I settings still give Ward I");
+                stats.setOutflux(profile.cost(0));
+                double before = stats.getReserve();
+                launch(t, mage, SpellIds.WARD, 3);
+                t.checkNear(profile.cost(0), before - stats.getReserve(), "minimum Ward I price");
+                clearCooldown(mage);
+                t.check(
+                    ChanneledCasting.request(
+                        mage.entity(),
+                        CastingHand.MAIN_HAND,
+                        SpellIds.WARD,
+                        profile.turn(0, 1),
+                        ChanneledCasting.Action.LAUNCH) == SpellCastResult.INSUFFICIENT_OUTFLUX,
+                    "progression still gates Ward II");
+                plenty(mage);
+                before = stats.getReserve();
+                launch(t, mage, SpellIds.WARD, 6);
+                t.checkNear(profile.cost(4), before - stats.getReserve(), "minimum Ward II price");
+                var ward = mage.entity()
+                    .getActivePotionEffect(industries.angelic.uraltezauber.common.effect.ModPotions.ward);
+                t.check(ward != null && ward.getAmplifier() == 1, "the cheaper equivalent must still grant Ward II");
+            })
+            .succeed();
+    }
+
     @GameTest(timeout = 200, description = "A channelled Ward stays up while paid for, past its old minute")
     public static void wardStaysWhilePaidFor(TestContext t) {
         TestPlayer mage = mage(t, "Warded", 0, 0, SpellIds.WARD, ModItems.MASTER_WAND);
@@ -2630,7 +2671,8 @@ public final class MagicGameTests {
     public static void forcefieldStopsWhatItCanPayFor(TestContext t) {
         TestPlayer mage = adept(t, "Field");
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
-        double[] afterRaising = new double[1];
+        double[] beforeHit = new double[1];
+        EntityArrow[] arrow = new EntityArrow[1];
         EntityForcefield[] field = new EntityForcefield[1];
         t.sequence()
             .waitTicks(2)
@@ -2638,14 +2680,19 @@ public final class MagicGameTests {
                 tap(t, mage);
                 field[0] = t.track(EntityForcefield.sustainedBy(mage.entity()));
                 t.check(field[0] != null, "a tap should raise a sustained field");
-                afterRaising[0] = stats.getReserve();
-                t.checkNear(300 - 45, afterRaising[0], "raising the smallest field, radius 2, costs 45");
-                shoot(t, mage, 8);
+                beforeHit[0] = stats.getReserve();
+                t.checkNear(300 - 45, beforeHit[0], "raising the smallest field, radius 2, costs 45");
+                arrow[0] = shoot(t, mage, 8);
             })
-            .waitUntil("the arrow meets the field", () -> "forcefield hit".equals(stats.getLastDrawLabel()), 60)
+            .waitUntil("the arrow meets the field", () -> {
+                // Other projectiles, including fireworks, can strike the field before this arrow.
+                if (arrow[0].motionX > 0) return true;
+                beforeHit[0] = stats.getReserve();
+                return false;
+            }, 60)
             .then(() -> {
                 t.check(!field[0].isDead, "the field should hold");
-                double paid = afterRaising[0] - stats.getReserve();
+                double paid = beforeHit[0] - stats.getReserve();
                 t.check(
                     paid > 5 && paid < 7,
                     "stopping a 3 damage arrow should cost about 6 at radius 2, cost " + paid);
@@ -2658,7 +2705,8 @@ public final class MagicGameTests {
     public static void aWideFieldPaysMoreForEachBlow(TestContext t) {
         TestPlayer mage = adept(t, "Wide");
         MagicStats stats = MagicStats.getOrCreate(mage.entity());
-        double[] afterRaising = new double[1];
+        double[] beforeHit = new double[1];
+        EntityArrow[] arrow = new EntityArrow[1];
         EntityForcefield[] field = new EntityForcefield[1];
         t.sequence()
             .waitTicks(2)
@@ -2673,16 +2721,21 @@ public final class MagicGameTests {
                 tap(t, mage);
                 field[0] = t.track(EntityForcefield.sustainedBy(mage.entity()));
                 t.check(field[0] != null, "a tap should raise a radius 6 field");
-                afterRaising[0] = stats.getReserve();
+                beforeHit[0] = stats.getReserve();
                 t.checkNear(
                     300 - 45 * Math.pow(1.25, 3),
-                    afterRaising[0],
+                    beforeHit[0],
                     "raising a radius 6 field, three notches up, costs 88");
-                shoot(t, mage, 10);
+                arrow[0] = shoot(t, mage, 10);
             })
-            .waitUntil("the arrow meets the field", () -> "forcefield hit".equals(stats.getLastDrawLabel()), 60)
+            .waitUntil("the arrow meets the field", () -> {
+                // Other projectiles, including fireworks, can strike the field before this arrow.
+                if (arrow[0].motionX > 0) return true;
+                beforeHit[0] = stats.getReserve();
+                return false;
+            }, 60)
             .then(() -> {
-                double paid = afterRaising[0] - stats.getReserve();
+                double paid = beforeHit[0] - stats.getReserve();
                 t.check(paid > 15 && paid < 21, "a 3 damage arrow should cost about 18 at radius 6, cost " + paid);
             })
             .succeed();
@@ -3235,12 +3288,13 @@ public final class MagicGameTests {
     }
 
     /** An arrow from {@code distance} blocks east, flying at the mage's chest. */
-    private static void shoot(TestContext t, TestPlayer mage, double distance) {
+    private static EntityArrow shoot(TestContext t, TestPlayer mage, double distance) {
         EntityArrow arrow = t.spawn(EntityArrow::new, distance, 0);
         double y = mage.entity().posY + 1.2;
         arrow.setPosition(t.x(distance), y, t.z(0));
         arrow.setDamage(2);
         arrow.setThrowableHeading(-1, 0.05, 0, 1.5F, 0);
+        return arrow;
     }
 
     @SuppressWarnings("unchecked")

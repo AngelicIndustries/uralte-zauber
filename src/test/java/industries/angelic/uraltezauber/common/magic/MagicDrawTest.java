@@ -1,10 +1,17 @@
 package industries.angelic.uraltezauber.common.magic;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
+
+import industries.angelic.uraltezauber.api.spell.ResolvedSpellProfile;
+import industries.angelic.uraltezauber.common.spell.SixthSenseStats;
+import industries.angelic.uraltezauber.common.spell.SpellIds;
+import industries.angelic.uraltezauber.config.GameplayConfig;
+import industries.angelic.uraltezauber.config.MagicConfig;
 
 public class MagicDrawTest {
 
@@ -181,6 +188,98 @@ public class MagicDrawTest {
         for (industries.angelic.uraltezauber.api.spell.SpellDefinition definition : snapshot.values())
             if (definition.getChannel() != null) channels.put(definition.getId(), new DataChannel(definition));
         return channels;
+    }
+
+    @Test
+    public void wardSkipsEqualLevelsWithoutMovingTheirPrices() {
+        DataChannel ward = dataChannels().get(SpellIds.WARD);
+        assertArrayEquals(new int[] { 0, 4, 7 }, ward.chartNotches());
+        assertEquals(0, ward.firstEquivalent(3));
+        assertEquals(4, ward.firstEquivalent(6));
+        assertEquals(4, ward.turn(0, 1));
+        assertEquals(7, ward.turn(4, 1));
+        assertEquals(7, ward.turn(7, 1));
+        assertEquals(4, ward.turn(7, -1));
+        assertEquals(0, ward.turn(4, -1));
+        assertEquals(0, ward.turn(0, -1));
+        assertEquals(8 * Math.pow(1.25, 4), ward.cost(ward.turn(0, 1)), EPSILON);
+        double step = MagicConfig.manaNotch;
+        try {
+            MagicConfig.manaNotch = 2;
+            assertArrayEquals(new int[] { 0, 1, 2 }, ward.chartNotches());
+        } finally {
+            MagicConfig.manaNotch = step;
+        }
+    }
+
+    @Test
+    public void dialMatchesTheVisibleRadiusAndThePiecesOfABarrier() {
+        var profiles = dataChannels();
+        DataChannel barrier = profiles.get(SpellIds.FROST_BARRIER);
+        assertArrayEquals(new int[] { 0, 4, 7, 10 }, barrier.chartNotches());
+        assertEquals(3, barrier.value(0, 2), EPSILON);
+        assertEquals(9, barrier.value(0, 10), EPSILON);
+        DataChannel sense = profiles.get(SpellIds.SIXTH_SENSE);
+        assertEquals(20, sense.area(1), EPSILON);
+        assertEquals(2, sense.turn(0, 1));
+        assertEquals(25, sense.area(2), EPSILON);
+        for (int n = 0; n <= ChannelProfile.MAX_NOTCH; n++) {
+            var resolved = ResolvedSpellProfile.resolve(sense.definition(), sense.modifiers(n));
+            assertEquals(
+                SixthSenseStats.resolve(resolved)
+                    .getEffectRadius(),
+                sense.area(n),
+                EPSILON);
+        }
+        double step = GameplayConfig.rangeIncreasePerLevel;
+        try {
+            GameplayConfig.rangeIncreasePerLevel = 0;
+            assertFalse(sense.tunable());
+            assertTrue(
+                sense.rows()
+                    .isEmpty());
+            assertArrayEquals(new int[] { 0 }, sense.chartNotches());
+        } finally {
+            GameplayConfig.rangeIncreasePerLevel = step;
+        }
+    }
+
+    @Test
+    public void theSpellChangesWheneverTheDialMoves() {
+        var profiles = dataChannels();
+        DataChannel zombie = profiles.get(SpellIds.SUMMON_ZOMBIE);
+        assertEquals(zombie.value(0, 0), zombie.value(0, 1), EPSILON);
+        assertTrue(zombie.value(1, 1) > zombie.value(1, 0));
+        assertEquals(1, zombie.turn(0, 1));
+        assertArrayEquals(
+            new int[] { 0 },
+            profiles.get(SpellIds.SHIELD)
+                .chartNotches());
+        DataChannel thorns = profiles.get(SpellIds.FOREST_OF_THORNS);
+        int[] chart = thorns.chartNotches();
+        assertEquals(8, thorns.area(chart[chart.length - 1]), EPSILON);
+        for (DataChannel profile : profiles.values()) {
+            int previous = 0;
+            for (int n = 1; n <= ChannelProfile.MAX_NOTCH; n++) {
+                boolean changed = false;
+                for (int i = 0; i < profile.propertyCount(); i++)
+                    changed |= profile.value(i, previous) != profile.value(i, n);
+                if (changed) {
+                    assertEquals(profile.toString(), n, profile.turn(previous, 1));
+                    assertEquals(profile.toString(), previous, profile.turn(n, -1));
+                    previous = n;
+                }
+                assertEquals(profile.toString(), previous, profile.firstEquivalent(n));
+            }
+            assertEquals(profile.toString(), previous, profile.topNotch());
+            assertEquals(previous, profile.turn(previous, 1));
+            assertEquals(previous > 0, profile.tunable());
+            int cursor = 0;
+            for (int stop : profile.chartNotches()) {
+                assertEquals(cursor, stop);
+                cursor = profile.turn(cursor, 1);
+            }
+        }
     }
 
     @Test

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.DoubleFunction;
 import java.util.function.DoubleSupplier;
+import java.util.function.DoubleUnaryOperator;
 import java.util.function.Supplier;
 
 import net.minecraft.entity.player.EntityPlayer;
@@ -82,31 +83,64 @@ public abstract class ChannelProfile {
     public List<Row> rows() {
         List<Row> rows = new ArrayList<>();
         for (int i = 0; i < properties.length; i++)
-            if (properties[i].grows()) rows.add(new Row(new int[] { i }, i, -1, null, properties[i].key()));
+            if (changes(i)) rows.add(new Row(new int[] { i }, i, -1, null, properties[i].key()));
         return rows;
     }
 
-    /** Whether turning the dial changes anything: whether any property grows. */
-    public final boolean tunable() {
-        for (Property property : properties) if (property.grows()) return true;
+    /** An apparent gain on the curve may round away at every possible setting. */
+    protected final boolean changes(int index) {
+        return value(index, 0) != value(index, MAX_NOTCH);
+    }
+
+    /** The dial keeps its original prices and saved indices. Only a change in the spell earns a stop. */
+    private boolean differs(int first, int second) {
+        for (int i = 0; i < properties.length; i++) {
+            if (value(i, first) != value(i, second)) return true;
+        }
         return false;
     }
 
-    /**
-     * The last notch at which anything still grows: past it every property that grows has reached its cap, and more
-     * mana would buy nothing. The farthest notch while any grows without one.
-     */
-    public final int topNotch() {
-        double doublings = 0;
-        for (Property property : properties) {
-            if (!property.grows()) continue;
-            if (!property.capped()) return MAX_NOTCH;
-            doublings = Math.max(
-                doublings,
-                Math.pow((property.cap() - property.base()) / property.perDoubling(), 1 / property.exponent()));
+    public final boolean tunable() {
+        return differs(0, MAX_NOTCH);
+    }
+
+    /** The cheapest setting that gives the requested result, including settings saved before a data change. */
+    public final int firstEquivalent(int requested) {
+        int notch = clamp(requested);
+        while (notch > 0 && !differs(notch - 1, notch)) notch--;
+        return notch;
+    }
+
+    /** Move one distinct form in either direction. At a limit the dial stays where it is. */
+    public final int turn(int notch, int direction) {
+        int current = firstEquivalent(notch);
+        if (direction < 0) return firstEquivalent(current - 1);
+        if (direction > 0) {
+            for (int next = current + 1; next <= MAX_NOTCH; next++) if (differs(current, next)) return next;
         }
-        double perNotch = Math.log(notchFactor()) / Math.log(2);
-        return clamp((int) Math.ceil(doublings / perNotch - 1.0E-9));
+        return current;
+    }
+
+    public final int topNotch() {
+        return firstEquivalent(MAX_NOTCH);
+    }
+
+    /** Every selectable form through the cap. Limit open-ended charts to four doublings, with at least one step. */
+    public final int[] chartNotches() {
+        int end = topNotch();
+        for (Property property : properties) {
+            if (property.grows() && !property.capped()) {
+                int horizon = (int) Math.ceil(4 / doublings(1));
+                end = Math.min(end, Math.max(horizon, turn(0, 1)));
+                break;
+            }
+        }
+        int[] stops = new int[end + 1];
+        int count = 1;
+        for (int i = 1; i <= end; i++) {
+            if (differs(i - 1, i)) stops[count++] = i;
+        }
+        return java.util.Arrays.copyOf(stops, count);
     }
 
     /** Ticks a cast draws its mana over; it needs its cost divided by these of the caster's outflux each tick. */
@@ -195,6 +229,7 @@ public abstract class ChannelProfile {
         private final DoubleSupplier base, perDoubling, cap;
         private DoubleSupplier exponent = () -> 1;
         private boolean whole;
+        private DoubleUnaryOperator effective = DoubleUnaryOperator.identity();
         private DoubleFunction<String> format = ChannelProfile::number;
         private Supplier<Potion> status;
         private DoubleFunction<Item> item;
@@ -234,6 +269,12 @@ public abstract class ChannelProfile {
         /** Counted in whole numbers, rounding down, as a number of minions or a level. */
         public Property whole() {
             whole = true;
+            return this;
+        }
+
+        /** Map the growth curve to what the spell can actually produce, in the same units as the HUD. */
+        Property effective(DoubleUnaryOperator effective) {
+            this.effective = effective;
             return this;
         }
 
@@ -326,7 +367,7 @@ public abstract class ChannelProfile {
         /** Its value after so many doublings of the weakest form's mana. */
         public double at(double doublings) {
             double value = Math.min(cap(), base() + perDoubling() * Math.pow(Math.max(0, doublings), exponent()));
-            return whole ? Math.floor(value + 1.0E-9) : value;
+            return effective.applyAsDouble(whole ? Math.floor(value + 1.0E-9) : value);
         }
 
         /** A value as the player reads it, such as "15" for damage. */

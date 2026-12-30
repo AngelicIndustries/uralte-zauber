@@ -21,14 +21,26 @@ public final class SixthSenseStats {
         Objects.requireNonNull(profile, "profile");
         int duration = profile
             .scale(BuiltInSpellProperties.EFFECT_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
-        double baseRadius = profile.base(BuiltInSpellProperties.EFFECT_RADIUS);
+        // The client knows only the weakest radius and the amplifier, so the dial's growth rides in the amplifier too
+        double baseRadius = profile.getDefinition()
+            .getBaseProperties()
+            .require(BuiltInSpellProperties.EFFECT_RADIUS);
+        double grown = profile.base(BuiltInSpellProperties.EFFECT_RADIUS);
         double rangeMultiplier = profile.getModifiers()
-            .get(BuiltInSpellModifiers.RANGE);
+            .get(BuiltInSpellModifiers.RANGE) * (baseRadius > 0 ? grown / baseRadius : 1);
         int amplifier = amplifierForMultiplier(rangeMultiplier, GameplayConfig.rangeIncreasePerLevel);
         return new SixthSenseStats(
             duration,
             amplifier,
             radiusForAmplifier(baseRadius, amplifier, GameplayConfig.rangeIncreasePerLevel));
+    }
+
+    /** Only the potion amplifier reaches the client. Choose the radius the overlay can actually reveal. */
+    public static double dialRadius(double base, double requested) {
+        double step = GameplayConfig.rangeIncreasePerLevel;
+        if (base <= 0 || step <= 0 || !Double.isFinite(step)) return base;
+        double multiplier = Math.min(requested / base, 1 + MAX_AMPLIFIER * step);
+        return radiusForAmplifier(base, amplifierForMultiplier(multiplier, step), step);
     }
 
     static int amplifierForMultiplier(double multiplier, double increasePerLevel) {

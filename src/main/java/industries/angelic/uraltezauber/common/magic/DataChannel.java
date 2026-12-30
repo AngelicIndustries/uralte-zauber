@@ -20,6 +20,8 @@ import industries.angelic.uraltezauber.api.spell.modifier.SpellModifiers;
 import industries.angelic.uraltezauber.api.spell.property.SpellPropertyKey;
 import industries.angelic.uraltezauber.common.casting.SpellCasting;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
+import industries.angelic.uraltezauber.common.spell.SixthSenseStats;
+import industries.angelic.uraltezauber.common.spell.SpellIds;
 import industries.angelic.uraltezauber.common.spell.TimeDilation;
 import industries.angelic.uraltezauber.common.spell.behavior.CureEffectsBehavior;
 import industries.angelic.uraltezauber.config.MagicConfig;
@@ -136,6 +138,15 @@ final class DataChannel extends ChannelProfile {
                         () -> (growth.getCap() != null ? growth.getCap() : kind.cap(base)) * scale)
                     .icon(GrowthKind.icon(name));
                 if (kind.whole(key.getValueType() == Integer.class)) property.whole();
+                if (key == BuiltInSpellProperties.BARRIER_WIDTH) {
+                    // The centre piece plus an equal number on either side.
+                    property.effective(width -> 2 * Math.floor((width - 1) / 2) + 1);
+                } else if (key == BuiltInSpellProperties.EFFECT_RADIUS
+                    && SpellIds.SIXTH_SENSE.equals(definition.getBehaviorId())) {
+                        property.effective(radius -> SixthSenseStats.dialRadius(base, radius));
+                    } else if (kind == GrowthKind.TICKS && key.getValueType() == Integer.class) {
+                        property.effective(seconds -> Math.floor(seconds * 20 + 1.0E-9) / 20);
+                    }
                 // Radii, and any property the spell marks so, grow along the eased curve
                 if (kind == GrowthKind.RADIUS || growth.isEased())
                     property.eased(() -> MagicConfig.easedGrowthExponent);
@@ -199,7 +210,7 @@ final class DataChannel extends ChannelProfile {
         Map<String, List<Integer>> groups = new LinkedHashMap<>();
         for (int i = 0; i < keys.length; i++) {
             // Some grow out of sight, too small a thing to show
-            if (property(i).grows() && channel.getGrows()
+            if (changes(i) && channel.getGrows()
                 .get(i)
                 .isShown())
                 groups.computeIfAbsent(group(i), unused -> new ArrayList<>())

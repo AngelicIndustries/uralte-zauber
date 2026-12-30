@@ -205,7 +205,7 @@ public final class ChannelControls {
     }
 
     private static void tune(Minecraft minecraft, int direction) {
-        int turned = Math.max(0, Math.min(profile.topNotch(), notch + direction));
+        int turned = profile.turn(notch, direction);
         // Outflux is a hard limit: the dial stops where the cast would need more each tick, and where nothing grows
         // any more. A wand's conductivity can be pushed past, and smokes to warn of what that would do
         if (turned == notch || turned > notch && !withinOutflux(minecraft, turned)) {

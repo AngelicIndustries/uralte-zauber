@@ -158,9 +158,9 @@ public final class GuiSpellBook extends GuiScreen {
         if (profile != null && discovered) {
             // A held spell can require much more flux than it actually draws.
             int at = x;
-            if (!profile.continuous()) at = costEntry(at, y, "cost", profile.cost(0)) + COST_GAP;
+            if (!profile.continuous()) at = costEntry(profile, at, y, "cost", profile.cost(0)) + COST_GAP;
             else if (profile.requiredFlux(0) > profile.cost(0) / profile.formationTicks())
-                at = costEntry(at, y, "flux", profile.requiredFlux(0)) + COST_GAP;
+                at = costEntry(profile, at, y, "flux", profile.requiredFlux(0)) + COST_GAP;
             double upkeep = profile.continuous() ? profile.cost(0) : profile.sustained() ? profile.upkeep(0) : 0;
             if (upkeep > 0) {
                 String kind = profile.continuous() ? "held" : "standing";
@@ -169,7 +169,7 @@ public final class GuiSpellBook extends GuiScreen {
                     at = x;
                     y += 11;
                 }
-                costEntry(at, y, kind, upkeep);
+                costEntry(profile, at, y, kind, upkeep);
             }
             y += 11;
             // The icons, then the description, each the same gap below what is above it
@@ -198,7 +198,7 @@ public final class GuiSpellBook extends GuiScreen {
      * A cost on the page: its icon and its value, the cost of a cast or of keeping one up. Pointed at, it tells what
      * the mana pays for. Returns where the entry ends.
      */
-    private int costEntry(int x, int y, String kind, double mana) {
+    private int costEntry(ChannelProfile profile, int x, int y, String kind, double mana) {
         boolean rate = kind.equals("standing") || kind.equals("held");
         String key = rate ? "upkeep" : kind;
         String icon = kind.equals("flux") ? "strength" : key;
@@ -209,13 +209,18 @@ public final class GuiSpellBook extends GuiScreen {
         int end = x + COST_ICON + 2 + fontRendererObj.getStringWidth(label);
         // The projected pages have no mouse and need none of the tooltip charts.
         if (width == 0) return end;
-        String text = StatCollector.translateToLocalFormatted(
-            "gui.uraltezauber.spell_book." + (rate ? "upkeep_" + kind : key + "_tooltip"),
-            ChannelProfile.number(mana));
-        List<String> lines = fontRendererObj.listFormattedStringToWidth(text, 160);
-        Tooltip tooltip = (mouseX, mouseY) -> func_146283_a(lines, mouseX, mouseY);
-        // An upkeep charts what it comes to at each notch of the dial
-        if (rate) tooltip = upkeepChart(kind.equals("held"));
+        boolean held = kind.equals("held");
+        boolean grows = profile.tunable() && (!rate || held || profile.upkeep(profile.topNotch()) > mana);
+        Tooltip tooltip;
+        if (rate && grows) {
+            tooltip = upkeepChart(profile, held);
+        } else {
+            String detail = grows ? key + "_tooltip" : "fixed_" + kind;
+            String text = StatCollector
+                .translateToLocalFormatted("gui.uraltezauber.spell_book." + detail, ChannelProfile.number(mana));
+            List<String> lines = fontRendererObj.listFormattedStringToWidth(text, 160);
+            tooltip = (mouseX, mouseY) -> func_146283_a(lines, mouseX, mouseY);
+        }
         hovers.add(new Hover(x - 1, y - 2, end - x + 2, COST_ICON + 2, tooltip));
         return end;
     }
@@ -224,16 +229,12 @@ public final class GuiSpellBook extends GuiScreen {
      * The upkeep a second, notch by notch: for a spell that stands, against the mana that raised it; for a held one,
      * whose upkeep the dial alone sets, against the notch.
      */
-    private Tooltip upkeepChart(boolean held) {
-        ChannelProfile profile = ChanneledSpells.get(spellId);
-        int top = profile.topNotch();
-        // Past the last notch that buys anything, or over four doublings of a spell that grows without end
-        int last = top < ChannelProfile.MAX_NOTCH ? top + 2 : (int) Math.ceil(4 / ChannelProfile.doublings(1));
-        last = Math.max(1, Math.min(ChannelProfile.MAX_NOTCH, last));
-        double[] across = new double[last + 1], upkeep = new double[last + 1];
-        for (int notch = 0; notch <= last; notch++) {
-            across[notch] = held ? notch : profile.cost(notch);
-            upkeep[notch] = held ? profile.cost(notch) : profile.upkeep(notch);
+    private Tooltip upkeepChart(ChannelProfile profile, boolean held) {
+        int[] stops = profile.chartNotches();
+        double[] across = new double[stops.length], upkeep = new double[stops.length];
+        for (int i = 0; i < stops.length; i++) {
+            across[i] = held ? i : profile.cost(stops[i]);
+            upkeep[i] = held ? profile.cost(stops[i]) : profile.upkeep(stops[i]);
         }
         // The heading says it all; the line needs no list beneath it
         List<Series> series = new ArrayList<>();
@@ -354,25 +355,21 @@ public final class GuiSpellBook extends GuiScreen {
     /** The tooltip of a line: each property in it, from its weakest to its cap, and those read alike charted. */
     private Tooltip rowTooltip(ChannelProfile profile, ChannelProfile.Row row) {
         ChannelProfile.Property main = profile.property(row.main());
-        // A point at each notch: past the cap for a little, or over four doublings for a property without one
-        double perNotch = ChannelProfile.doublings(1);
-        int last = main.capped() ? (int) Math.ceil((main.cap() - main.base()) / main.perDoubling() / perNotch) + 2
-            : (int) Math.ceil(4 / perNotch);
-        last = Math.max(1, Math.min(ChannelProfile.MAX_NOTCH, last));
-        double[] mana = new double[last + 1];
-        for (int notch = 0; notch <= last; notch++) mana[notch] = profile.cost(notch);
+        int[] stops = profile.chartNotches();
+        double[] mana = new double[stops.length];
+        for (int i = 0; i < stops.length; i++) mana[i] = profile.cost(stops[i]);
         List<Series> series = new ArrayList<>();
         for (int index : row.members()) {
             ChannelProfile.Property property = profile.property(index);
             double[] values = null;
             if (property.icon()
                 .equals(main.icon())) {
-                values = new double[last + 1];
-                for (int notch = 0; notch <= last; notch++) values[notch] = profile.value(index, notch);
+                values = new double[stops.length];
+                for (int i = 0; i < stops.length; i++) values[i] = profile.value(index, stops[i]);
             }
-            String name = StatCollector.translateToLocal("uraltezauber.channel." + property.key() + ".name"),
-                range = property.brief(property.base()) + " → "
-                    + (property.capped() ? property.brief(property.cap()) : "∞");
+            String name = StatCollector.translateToLocal("uraltezauber.channel." + property.key() + ".name");
+            String range = property.brief(profile.value(index, 0)) + " → "
+                + (property.capped() ? property.brief(profile.value(index, profile.topNotch())) : "∞");
             series.add(new Series(name, name + ": " + range, values));
         }
         // A line of one property named as the line is needs no list beneath its name

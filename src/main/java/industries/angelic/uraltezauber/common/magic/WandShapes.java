@@ -19,16 +19,19 @@ public final class WandShapes {
         if (spell == null || tag == null || !tag.hasKey(TAG, NBT.TAG_COMPOUND)) return 0;
         NBTTagCompound notches = tag.getCompoundTag(TAG);
         String key = spell.toString();
-        return notches.hasKey(key, NBT.TAG_ANY_NUMERIC) ? ChannelProfile.clamp(notches.getInteger(key)) : 0;
+        if (!notches.hasKey(key, NBT.TAG_ANY_NUMERIC)) return 0;
+        ChannelProfile profile = ChanneledSpells.get(spell);
+        return profile == null ? 0 : profile.firstEquivalent(notches.getInteger(key));
     }
 
     public static void remember(ItemStack wand, ResourceLocation spell, int notch) {
-        if (wand == null || ChanneledSpells.get(spell) == null) return;
+        ChannelProfile profile = ChanneledSpells.get(spell);
+        if (wand == null || profile == null) return;
         if (!wand.hasTagCompound()) wand.setTagCompound(new NBTTagCompound());
         NBTTagCompound tag = wand.getTagCompound();
         if (!tag.hasKey(TAG, NBT.TAG_COMPOUND)) tag.setTag(TAG, new NBTTagCompound());
         tag.getCompoundTag(TAG)
-            .setInteger(spell.toString(), ChannelProfile.clamp(notch));
+            .setInteger(spell.toString(), profile.firstEquivalent(notch));
     }
 
     /** Turns the wand's dial for the spell back to its weakest form. */

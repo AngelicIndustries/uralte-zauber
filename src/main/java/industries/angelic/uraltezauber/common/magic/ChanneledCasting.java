@@ -70,7 +70,7 @@ public final class ChanneledCasting {
         SpellDefinition definition = SpellDataManager.current()
             .get(spellId);
         if (profile == null || definition == null) return SpellCastResult.UNKNOWN_SPELL;
-        int shape = ChannelProfile.clamp(notch);
+        int shape = profile.firstEquivalent(notch);
         // Each wand keeps its own dial for each spell, as each turn of it leaves it
         if (action == Action.REMEMBER || action == Action.RESET) {
             if (action == Action.REMEMBER) WandShapes.remember(stack, spellId, shape);
@@ -144,7 +144,8 @@ public final class ChanneledCasting {
      * mana. A normal hold pays only as its effect runs, starting with the first tick.
      */
     public static SpellCastResult beginHold(EntityPlayerMP caster, CastingHand hand, ItemStack stack,
-        SpellDefinition definition, ChannelProfile profile, int notch) {
+        SpellDefinition definition, ChannelProfile profile, int requested) {
+        int notch = profile.firstEquivalent(requested);
         if (!caster.isEntityAlive() || FrozenEntityState.isFrozen(caster)
             || caster.openContainer != caster.inventoryContainer
             || Possession.active(caster)) return SpellCastResult.CANCELED;

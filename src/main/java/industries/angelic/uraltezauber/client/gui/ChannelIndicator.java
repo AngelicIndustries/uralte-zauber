@@ -290,7 +290,7 @@ public final class ChannelIndicator {
         ChannelProfile.Property main = profile.property(row.main());
         if (main.itemShowsValue()) return null;
         String value = main.brief(profile.value(row.main(), notch));
-        if (row.level() < 0) return value;
+        if (row.level() < 0 || row.level() == row.main()) return value;
         return value + " "
             + profile.property(row.level())
                 .brief(profile.value(row.level(), notch));
