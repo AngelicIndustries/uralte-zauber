@@ -17,6 +17,8 @@ final class TimeBubbleSurface {
 
     static void draw(float fade, boolean fast, float formation, float rate) {
         float time = SoftProjectileRenderPass.INSTANCE.animationSeconds() * rate;
+        // Carry the existing mist around the shell. At a full time stop the pattern stands still.
+        if (!fast) GL11.glRotatef(time * 16, 0, 1, 0);
         float glow = BubbleFormation.glow(formation);
         boolean shader = MATERIAL.available();
         int previous = shader ? GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM) : 0;
@@ -77,7 +79,7 @@ final class TimeBubbleSurface {
             }
             if (fast) {
                 if (shader) GL20.glUseProgram(0);
-                SpeedTimeComets.draw(time, fade * smoothstep(.35F, .95F, formation));
+                SpeedTimeComets.draw(time, rate, fade * smoothstep(.35F, .95F, formation));
             }
         } finally {
             if (shader) GL20.glUseProgram(previous);

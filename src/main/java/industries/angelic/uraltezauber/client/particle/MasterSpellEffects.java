@@ -79,66 +79,54 @@ public final class MasterSpellEffects {
             mc.effectRenderer.addEffect(new EntityFirestormFX(world, x, y, z, radius));
             return;
         }
-        boolean forest = spell.equals("forests_curse"), mana = spell.equals("font_of_mana"),
-            plague = spell.equals("plague_of_darkness");
-        if (plague) mc.effectRenderer
-            .addEffect(new EntityExpandingSphereFX(world, x, y + 0.1, z, (float) radius * 0.8F, 0.8F, 0, 0.05F));
-        if (!forest && !mana) world.spawnParticle("largeexplode", x, y + 0.1, z, 0, 0, 0);
+        if (spell.equals("forests_curse") || spell.equals("plague_of_darkness")) {
+            mc.effectRenderer.addEffect(new CurseWaveFX(world, x, y, z, radius, spell.equals("forests_curse")));
+            return;
+        }
+        if (!spell.equals("font_of_mana")) return;
         var icons = MagicMissileEffects.sparkleIcons();
         if (icons[0] == null) return;
-        int count = Math
-            .min(512, forest || mana ? (int) Math.ceil(Math.PI * radius * radius * (mana ? 1.25 : 0.65)) : 40);
+        int count = Math.min(512, (int) Math.ceil(Math.PI * radius * radius * 1.25));
         for (int i = 0; i < count; i++) {
-            double angle = world.rand.nextDouble() * Math.PI * 2;
-            double distance = forest || mana ? world.rand.nextDouble() * radius : world.rand.nextDouble();
-            double px = x + Math.cos(angle) * distance, pz = z + Math.sin(angle) * distance,
-                py = y + (forest ? 2 : 0.1);
-            float hue = world.rand.nextFloat() * 0.4F;
-            float red = mana ? 1 : forest ? 0.1F + hue : plague ? 0.1F : 0.7F;
-            float green = mana ? 1 - hue : forest ? 0.2F + hue : plague ? 0 : 0.8F;
-            float blue = mana ? 0.6F + hue : forest ? 0 : plague ? 0.05F : 1;
+            double angle = world.rand.nextDouble() * Math.PI * 2, distance = world.rand.nextDouble() * radius;
+            float hue = world.rand.nextFloat() * .4F;
             mc.effectRenderer.addEffect(
                 new EntityMagicSparkleFX(
                     world,
-                    px,
-                    py,
-                    pz,
-                    forest || mana ? 0 : Math.cos(angle) * 0.25,
-                    forest ? -0.05 : mana ? 0.03 : 0,
-                    forest || mana ? 0 : Math.sin(angle) * 0.25,
-                    forest || mana ? 50 : 30,
+                    x + Math.cos(angle) * distance,
+                    y + .1,
+                    z + Math.sin(angle) * distance,
+                    0,
+                    .03,
+                    0,
+                    50,
                     icons,
-                    red,
-                    green,
-                    blue,
-                    red,
-                    green,
-                    blue));
-            if (forest || plague) {
-                var dust = new EntityDarkMagicFX(world, px, py, pz, red, green, blue);
-                dust.motionX = forest ? 0 : Math.cos(angle) * 0.25;
-                dust.motionY = forest ? -0.2 : 0;
-                dust.motionZ = forest ? 0 : Math.sin(angle) * 0.25;
-                mc.effectRenderer.addEffect(dust);
-            }
-            if (forest && SnareEffects.leafIcons()[0] != null) mc.effectRenderer.addEffect(
-                new EntityMagicLeafFX(world, px, py, pz, 40 + world.rand.nextInt(12), SnareEffects.leafIcons()));
-            if (!forest && !mana) {
-                int bx = net.minecraft.util.MathHelper.floor_double(px),
-                    by = net.minecraft.util.MathHelper.floor_double(y - 0.5),
-                    bz = net.minecraft.util.MathHelper.floor_double(pz);
-                var block = world.getBlock(bx, by, bz);
-                if (!block.isAir(world, bx, by, bz)) world.spawnParticle(
-                    "blockcrack_" + net.minecraft.block.Block.getIdFromBlock(block)
-                        + "_"
-                        + world.getBlockMetadata(bx, by, bz),
-                    px,
-                    py,
-                    pz,
-                    px - x,
-                    0.1,
-                    pz - z);
-            }
+                    1,
+                    1 - hue,
+                    .6F + hue,
+                    1,
+                    1 - hue,
+                    .6F + hue));
+        }
+    }
+
+    public static void curseHit(Entity victim, boolean forest) {
+        var mc = Minecraft.getMinecraft();
+        if (victim == null || victim == mc.renderViewEntity && mc.gameSettings.thirdPersonView == 0) return;
+        var world = victim.worldObj;
+        var leaves = SnareEffects.leafIcons();
+        if (forest && leaves[0] == null) return;
+        for (int i = 0; i < 18; i++) {
+            double angle = i * 2.4, distance = .55 * victim.width + .08;
+            double dx = Math.cos(angle), dz = Math.sin(angle);
+            double x = victim.posX + dx * distance, z = victim.posZ + dz * distance;
+            double y = victim.boundingBox.minY + victim.height * world.rand.nextDouble();
+            var mote = forest ? new EntityMagicLeafFX(world, x, y, z, 16, leaves).scale(1.5F)
+                : new EntityDarkMagicFX(world, x, y, z, i % 4 == 0 ? .39F : .06F, .01F, .12F).scale(2.5F);
+            mote.motionX = -.045 * dz - .02 * dx;
+            mote.motionY = .045;
+            mote.motionZ = .045 * dx - .02 * dz;
+            mc.effectRenderer.addEffect(mote);
         }
     }
 

@@ -37,4 +37,18 @@ public class MasterSpellEffectsTest {
         assertEquals(24, EntityQuakeDebrisFX.samples(20, 1));
         assertEquals(12, EntityQuakeDebrisFX.samples(20, 2));
     }
+
+    @Test
+    public void curseFrontArrivesBeforeTheFadeAndScalesWithinTheParticleBudget() {
+        for (double radius : new double[] { 5, 10, 16, 64 }) {
+            assertEquals(0, CurseWaveFX.arrival(radius, 0), 0);
+            assertTrue(CurseWaveFX.arrival(radius, .5) < CurseWaveFX.arrival(radius, 1));
+            assertTrue(CurseWaveFX.arrival(radius, 1) <= 10);
+            assertTrue(CurseWaveFX.samples(radius, 0) > CurseWaveFX.samples(radius, 1));
+            assertTrue(CurseWaveFX.samples(radius, 1) > CurseWaveFX.samples(radius, 2));
+        }
+        assertTrue(CurseWaveFX.samples(5, 0) < CurseWaveFX.samples(10, 0));
+        assertTrue(CurseWaveFX.samples(10, 0) < CurseWaveFX.samples(16, 0));
+        assertEquals(CurseWaveFX.samples(16, 0), CurseWaveFX.samples(64, 0));
+    }
 }

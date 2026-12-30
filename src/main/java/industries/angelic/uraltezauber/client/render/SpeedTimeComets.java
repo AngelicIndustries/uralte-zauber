@@ -20,7 +20,12 @@ final class SpeedTimeComets {
     private static final double[] POINTS = new double[(SEGMENTS + 1) * 3];
     private static final double[] SIDES = new double[(SEGMENTS + 1) * 3];
 
-    static void draw(float time, float fade) {
+    static double trailScale(float rate) {
+        return 1 + .25 * Math.max(0, Math.min(3, rate - 1));
+    }
+
+    static void draw(float time, float rate, float fade) {
+        double stretch = trailScale(rate);
         VIEW.clear();
         GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, VIEW);
         double scale = Math.sqrt(VIEW.get(0) * VIEW.get(0) + VIEW.get(4) * VIEW.get(4) + VIEW.get(8) * VIEW.get(8));
@@ -46,7 +51,7 @@ final class SpeedTimeComets {
             for (Orbit orbit : ORBITS) {
                 double head = orbit.phase + time * orbit.speed;
                 for (int i = 0; i <= SEGMENTS; i++) {
-                    double angle = head - orbit.tail * i / SEGMENTS;
+                    double angle = head - orbit.tail * stretch * i / SEGMENTS;
                     orbit.point(angle, POINTS, i * 3);
                     // Latitude circles: both position and tangent stay strictly horizontal.
                     double tx = -Math.sin(angle), tz = Math.cos(angle);

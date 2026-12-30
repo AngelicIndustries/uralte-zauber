@@ -110,6 +110,7 @@ public final class MasterAreaBehavior implements SpellBehavior {
                         .get(BuiltInSpellModifiers.POTENCY));
                 target.addPotionEffect(
                     new PotionEffect(kind == Kind.PLAGUE ? Potion.wither.id : Potion.poison.id, duration, strength));
+                UralteZauberNetwork.sendSpellEntityEffect(id, target);
                 if (kind == Kind.FORESTS_CURSE) {
                     target.addPotionEffect(new PotionEffect(Potion.moveSlowdown.id, duration, strength));
                     target.addPotionEffect(new PotionEffect(Potion.weakness.id, duration, strength));

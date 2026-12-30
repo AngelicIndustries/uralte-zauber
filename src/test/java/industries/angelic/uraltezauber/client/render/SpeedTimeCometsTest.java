@@ -7,6 +7,17 @@ import org.junit.Test;
 public class SpeedTimeCometsTest {
 
     @Test
+    public void fasterFieldsStretchTrailsWithoutJoiningThemIntoRings() {
+        assertEquals(1, SpeedTimeComets.trailScale(1), 0);
+        assertTrue(SpeedTimeComets.trailScale(2) > 1);
+        assertTrue(SpeedTimeComets.trailScale(4) > SpeedTimeComets.trailScale(2));
+        for (int i = 0; i < SpeedTimeComets.COMET_COUNT; i++) {
+            var orbit = new SpeedTimeComets.Orbit(i);
+            assertTrue(orbit.tail * SpeedTimeComets.trailScale(5) < Math.PI);
+        }
+    }
+
+    @Test
     public void denseHorizontalOrbitsStayOnTheShellAndMoveContinuouslyAcrossAFullTurn() {
         double[] point = new double[3], next = new double[3];
         for (int index = 0; index < SpeedTimeComets.COMET_COUNT; index++) {

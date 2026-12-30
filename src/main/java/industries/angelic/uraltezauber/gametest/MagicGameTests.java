@@ -65,6 +65,30 @@ public final class MagicGameTests {
 
     private MagicGameTests() {}
 
+    @GameTest(description = "Both Master curses hit immediately, sparing their caster and creatures outside the wave")
+    public static void masterCursesHitInsideTheirRadius(TestContext t) {
+        var mage = t.player("Curse", 0, 0)
+            .entity();
+        var near = t.spawn(net.minecraft.entity.monster.EntityIronGolem::new, 3, 0);
+        var far = t.spawn(net.minecraft.entity.monster.EntityIronGolem::new, 4, 4);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                for (var spell : new ResourceLocation[] { SpellIds.FORESTS_CURSE, SpellIds.PLAGUE_OF_DARKNESS }) {
+                    var status = spell.equals(SpellIds.FORESTS_CURSE) ? net.minecraft.potion.Potion.poison
+                        : net.minecraft.potion.Potion.wither;
+                    t.check(
+                        SpellCasting.castCommand(mage, spell)
+                            .isSuccess(),
+                        "cast " + spell);
+                    t.check(near.isPotionActive(status), spell + " hits inside its radius on the cast tick");
+                    t.check(!mage.isPotionActive(status), spell + " spares its caster");
+                    t.check(!far.isPotionActive(status), spell + " spares the corner of the bounding box");
+                }
+            })
+            .succeed();
+    }
+
     @GameTest(description = "An untuned wand taps Fireball's weakest form, paid from the caster's reserve")
     public static void tapCastsFromTheReserve(TestContext t) {
         TestPlayer mage = apprentice(t, "Tap", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);

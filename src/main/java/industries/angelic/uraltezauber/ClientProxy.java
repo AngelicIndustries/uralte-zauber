@@ -1213,6 +1213,11 @@ public class ClientProxy extends CommonProxy {
                     return;
                 }
                 Entity entity = Minecraft.getMinecraft().theWorld.getEntityByID(entityId);
+                if (SpellIds.PLAGUE_OF_DARKNESS.equals(effectId) || SpellIds.FORESTS_CURSE.equals(effectId)) {
+                    industries.angelic.uraltezauber.client.particle.MasterSpellEffects
+                        .curseHit(entity, SpellIds.FORESTS_CURSE.equals(effectId));
+                    return;
+                }
                 if (EntityLightningHammer.HEAVY_IMPACT_EFFECT.equals(effectId)) {
                     double radius = 10;
                     if (entity instanceof EntityLightningHammer hammer) {

@@ -12,6 +12,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.uraltezauber.common.entity.EntityForcefield;
 import industries.angelic.uraltezauber.common.entity.EntityTimedArea;
+import industries.angelic.uraltezauber.common.spell.TimeDilation;
 
 /** Unlit, depth-tested late presentation; never writes translucent silhouettes into shader depth. */
 @SideOnly(Side.CLIENT)
@@ -50,7 +51,8 @@ public final class RenderTimedArea extends Render implements SoftProjectileRende
                 double radius = area.getRadius() * Math.max(.001, BubbleFormation.radius(formation));
                 GL11.glScaled(radius, radius, radius);
                 // Let the mist and orbiting stars show the rate without changing the formation animation.
-                float rate = bubble.accelerated() ? (1 + bubble.extraTicks()) / 2F : 6F / bubble.interval();
+                float rate = bubble.accelerated() ? (1 + bubble.extraTicks()) / 2F
+                    : bubble.interval() == TimeDilation.FROZEN ? 0 : 6F / bubble.interval();
                 TimeBubbleSurface.draw(fade, bubble.accelerated(), formation, rate);
             } else if (entity instanceof EntityForcefield field) {
                 float formationAge = area.formationAge(partial);
