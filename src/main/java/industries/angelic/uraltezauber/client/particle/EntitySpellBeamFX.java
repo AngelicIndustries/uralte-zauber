@@ -18,7 +18,8 @@ import industries.angelic.uraltezauber.common.compat.hand.CastingHand;
 /** A continuous cross-beam with a soft radial falloff, composited against finished scene depth. */
 public class EntitySpellBeamFX extends EntityFX implements SoftProjectileRenderPass.Renderer {
 
-    private final double dx, dy, dz, length, width;
+    private final double dx, dy, dz, length;
+    final double width;
     private final float red, green, blue;
     private EntityPlayer wandCaster;
     private ResourceLocation wandSpell;
@@ -107,12 +108,16 @@ public class EntitySpellBeamFX extends EntityFX implements SoftProjectileRenderP
     }
 
     void drawBeam(Tessellator t, double length, float fade) {
+        drawSegment(t, 0, length, fade, fade);
+    }
+
+    final void drawSegment(Tessellator t, double start, double end, float startFade, float endFade) {
         for (int plane = 0; plane < 2; plane++) for (int strip = 0; strip < 32; strip++) {
             double a = (strip / 16.0 - 1) * width, b = ((strip + 1) / 16.0 - 1) * width;
-            vertex(t, a, 0, plane, fade);
-            vertex(t, b, 0, plane, fade);
-            vertex(t, b, length, plane, fade);
-            vertex(t, a, length, plane, fade);
+            vertex(t, a, start, plane, startFade);
+            vertex(t, b, start, plane, startFade);
+            vertex(t, b, end, plane, endFade);
+            vertex(t, a, end, plane, endFade);
         }
     }
 

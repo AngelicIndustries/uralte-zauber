@@ -140,6 +140,16 @@ public final class EntityLightningHammer extends EntityTimedArea {
         setRotation(yaw, pitch);
     }
 
+    /** Finish the last tracking step when the server reports contact, before the bolt and ground arcs draw. */
+    public void landOnClient(double x, double y, double z) {
+        if (!worldObj.isRemote) return;
+        clientMoveTicks = 0;
+        setPosition(x, y, z);
+        lastTickPosX = prevPosX = x;
+        lastTickPosY = prevPosY = y;
+        lastTickPosZ = prevPosZ = z;
+    }
+
     void updateClientPosition() {
         // As with levitated blocks, replay server positions only. Independently falling between
         // quantized tracking packets can bury the client hammer and repeatedly restart its spin.
@@ -217,15 +227,8 @@ public final class EntityLightningHammer extends EntityTimedArea {
             .addWeatherEffect(EntitySpellLightningBolt.create(worldObj, getOwnerIdentity(), posX, posY, posZ, 5));
         if (distance > 0.1) {
             playSound("uraltezauber:entity.hammer.land", 1, 0.6F);
-            // Separate the heavy landing from ordinary landings and expiry explosions. Clients no
-            // longer run falling physics, so presentation must be dispatched by the server impact.
-            UralteZauberNetwork.sendSpellAreaEffect(
-                distance > 10 ? HEAVY_IMPACT_EFFECT : SpellIds.LIGHTNING_HAMMER,
-                worldObj,
-                posX,
-                posY,
-                posZ,
-                2);
+            if (distance > 10) UralteZauberNetwork.sendSpellEntityEffect(HEAVY_IMPACT_EFFECT, this, posX, posY, posZ);
+            else UralteZauberNetwork.sendSpellAreaEffect(SpellIds.LIGHTNING_HAMMER, worldObj, posX, posY, posZ, 2);
         }
     }
 

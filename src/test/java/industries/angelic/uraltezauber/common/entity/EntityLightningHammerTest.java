@@ -47,6 +47,22 @@ public class EntityLightningHammerTest {
     }
 
     @Test
+    public void heavyImpactFinishesPendingClientInterpolationAtTheBolt() {
+        var world = new CollisionWorld();
+        world.isRemote = true;
+        var hammer = new EntityLightningHammer(world);
+        hammer.setPosition(1, 71, 3);
+        hammer.setPositionAndRotation2(1, 67, 3, 0, 0, 3);
+        hammer.updateClientPosition();
+        hammer.landOnClient(1, 64, 3);
+        assertEquals(64, hammer.prevPosY, 0);
+        assertEquals(64, hammer.lastTickPosY, 0);
+        hammer.updateClientPosition();
+        assertEquals(64, hammer.posY, 0);
+        assertEquals(64, hammer.boundingBox.minY, 0);
+    }
+
+    @Test
     public void landingStopsSpinOnTrackingClientsAndTheSettledPositionDoesNotDrift() {
         var serverWorld = new CollisionWorld();
         var caster = new EntityZombie(serverWorld);

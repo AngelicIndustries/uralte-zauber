@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.EntityFX;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.RenderManager;
+import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
@@ -25,6 +26,7 @@ final class EntitySpellScorchFX extends EntityFX implements SoftProjectileRender
         for (int i = 0; i < 8; i++)
             TEXTURES[i] = new ResourceLocation("uraltezauber:textures/particles/scorch_" + i + ".png");
     }
+    private static ResourceLocation glow;
     private final List<Footprint> cells = new ArrayList<>();
     private final ResourceLocation texture;
     private final double radius;
@@ -82,30 +84,68 @@ final class EntitySpellScorchFX extends EntityFX implements SoftProjectileRender
 
     @Override
     public void renderDeferred(Entity ignored, float partial) {
-        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_COLOR_BUFFER_BIT);
+        float age = particleAge + partial;
+
+        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_POLYGON_BIT);
         try {
             GL11.glDisable(GL11.GL_CULL_FACE);
             GL11.glDisable(GL11.GL_ALPHA_TEST);
-            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-            Minecraft.getMinecraft()
-                .getTextureManager()
-                .bindTexture(texture);
-            Tessellator t = Tessellator.instance;
-            t.startDrawingQuads();
-            t.setColorRGBA_F(0, 0, 0, Math.min(1, Math.max(0, 2 * (1 - (particleAge + partial) / particleMaxAge))));
-            for (Footprint c : cells) for (int i = 0; i < 4; i++) {
-                double x = i == 1 || i == 2 ? c.maxX : c.minX, z = i >= 2 ? c.maxZ : c.minZ;
-                t.addVertexWithUV(
-                    x - RenderManager.renderPosX,
-                    posY - RenderManager.renderPosY,
-                    z - RenderManager.renderPosZ,
-                    .5 + (x - posX) / (radius * 2),
-                    .5 + (z - posZ) / (radius * 2));
+            // Use the same clipped footprint for both passes. The light cannot hang over a ledge.
+            if (age < CelestialSmiteFX.LIFETIME) {
+                GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+                GL11.glEnable(GL11.GL_POLYGON_OFFSET_FILL);
+                GL11.glPolygonOffset(-1, -1);
+                float fade = Math.min(1, 2 * (1 - age / CelestialSmiteFX.LIFETIME));
+                draw(glowTexture(), 1, 1, 1, fade);
+                GL11.glDisable(GL11.GL_POLYGON_OFFSET_FILL);
             }
-            t.draw();
+            if (age > 5) {
+                GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+                float heat = Math.max(0, 1 - (age - 5) / 12);
+                float alpha = Math.min(1, Math.min((age - 5) / 5, 2 * (1 - age / particleMaxAge)));
+                draw(texture, heat, heat * heat * .63F, heat * heat * .14F, Math.max(0, alpha));
+            }
         } finally {
             GL11.glPopAttrib();
         }
+    }
+
+    private void draw(ResourceLocation image, float red, float green, float blue, float alpha) {
+        Minecraft.getMinecraft()
+            .getTextureManager()
+            .bindTexture(image);
+        Tessellator t = Tessellator.instance;
+        t.startDrawingQuads();
+        t.setColorRGBA_F(red, green, blue, alpha);
+        for (Footprint c : cells) for (int i = 0; i < 4; i++) {
+            double x = i == 1 || i == 2 ? c.maxX : c.minX, z = i >= 2 ? c.maxZ : c.minZ;
+            t.addVertexWithUV(
+                x - RenderManager.renderPosX,
+                posY - RenderManager.renderPosY,
+                z - RenderManager.renderPosZ,
+                .5 + (x - posX) / (radius * 2),
+                .5 + (z - posZ) / (radius * 2));
+        }
+        t.draw();
+    }
+
+    private static ResourceLocation glowTexture() {
+        if (glow != null) return glow;
+        int size = 128;
+        DynamicTexture image = new DynamicTexture(size, size);
+        int[] pixels = image.getTextureData();
+        for (int z = 0; z < size; z++) for (int x = 0; x < size; x++) {
+            double u = (x + .5) * 2 / size - 1, v = (z + .5) * 2 / size - 1;
+            float light = CelestialSmiteFX.intensity(u * u + v * v);
+            pixels[z * size + x] = Math.round(255 * light) << 24 | 0xff0000
+                | Math.round(158 + 90 * light) << 8
+                | Math.round(200 * light);
+        }
+        image.updateDynamicTexture();
+        glow = Minecraft.getMinecraft()
+            .getTextureManager()
+            .getDynamicTextureLocation("uraltezauber_smite", image);
+        return glow;
     }
 
     @com.github.bsideup.jabel.Desugar

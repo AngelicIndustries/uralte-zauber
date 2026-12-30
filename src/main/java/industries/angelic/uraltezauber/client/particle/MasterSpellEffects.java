@@ -2,7 +2,10 @@ package industries.angelic.uraltezauber.client.particle;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.Vec3;
+import net.minecraft.world.World;
 
+import industries.angelic.uraltezauber.client.entity.EntityLightningArcFX;
 import industries.angelic.uraltezauber.common.entity.EntityHealingAura;
 
 public final class MasterSpellEffects {
@@ -24,6 +27,17 @@ public final class MasterSpellEffects {
         String spell = id.getResourcePath();
         if (spell.equals("lightning_hammer_impact")) {
             industries.angelic.uraltezauber.client.render.HammerImpactShake.play(x, y, z);
+            hammerStrike(world, x, y, z, radius);
+            return;
+        }
+        if (spell.equals("earthquake")) {
+            // The initial break at the caster's feet precedes the moving wave.
+            EntityQuakeDebrisFX.emit(world, x, y, z, .9, radius);
+            return;
+        }
+        if (spell.equals("shockwave")) {
+            mc.effectRenderer.addEffect(EntityExpandingSphereFX.pressure(world, x, y, z, (float) radius));
+            return;
         }
         if (spell.startsWith("resurrection")) {
             boolean revived = spell.equals("resurrection"), ready = !spell.equals("resurrection_wait");
@@ -51,17 +65,7 @@ public final class MasterSpellEffects {
             return;
         }
         if (spell.equals("celestial_smite")) {
-            var hit = net.minecraft.util.Vec3.createVectorHelper(x, y, z);
-            mc.effectRenderer.addEffect(
-                new EntitySpellBeamFX(
-                    world,
-                    net.minecraft.util.Vec3.createVectorHelper(x, Math.max(world.getActualHeight(), y + 16), z),
-                    hit,
-                    10,
-                    .8 * radius / 3,
-                    1,
-                    .75F,
-                    0));
+            mc.effectRenderer.addEffect(new CelestialSmiteFX(world, x, y, z, radius));
             mc.effectRenderer.addEffect(new EntityExpandingSphereFX(world, x, y, z, (float) radius, 1, .94F, .6F));
             industries.angelic.uraltezauber.client.render.FirebombShockwaves
                 .spawnFlash(world, x, y, z, 1, .94F, .6F, (float) radius);
@@ -77,16 +81,8 @@ public final class MasterSpellEffects {
         }
         boolean forest = spell.equals("forests_curse"), mana = spell.equals("font_of_mana"),
             plague = spell.equals("plague_of_darkness");
-        if (spell.equals("shockwave") || plague) mc.effectRenderer.addEffect(
-            new EntityExpandingSphereFX(
-                world,
-                x,
-                y + 0.1,
-                z,
-                (float) radius * 0.8F,
-                0.8F,
-                plague ? 0 : 0.9F,
-                plague ? 0.05F : 1));
+        if (plague) mc.effectRenderer
+            .addEffect(new EntityExpandingSphereFX(world, x, y + 0.1, z, (float) radius * 0.8F, 0.8F, 0, 0.05F));
         if (!forest && !mana) world.spawnParticle("largeexplode", x, y + 0.1, z, 0, 0, 0);
         var icons = MagicMissileEffects.sparkleIcons();
         if (icons[0] == null) return;
@@ -158,26 +154,27 @@ public final class MasterSpellEffects {
                 MagicMissileEffects.randomLightningAnimation(world.rand)));
     }
 
-    public static void quake(industries.angelic.uraltezauber.common.entity.EntityEarthquake quake) {
-        var world = quake.worldObj;
-        for (int i = 0; i < 12; i++) {
-            double angle = world.rand.nextDouble() * Math.PI * 2, radius = quake.waveRadius();
-            double x = quake.posX + Math.cos(angle) * radius, z = quake.posZ + Math.sin(angle) * radius;
-            int bx = net.minecraft.util.MathHelper.floor_double(x),
-                by = net.minecraft.util.MathHelper.floor_double(quake.posY - 0.5),
-                bz = net.minecraft.util.MathHelper.floor_double(z);
-            var block = world.getBlock(bx, by, bz);
-            if (!block.isAir(world, bx, by, bz)) world.spawnParticle(
-                "blockcrack_" + net.minecraft.block.Block.getIdFromBlock(block)
-                    + "_"
-                    + world.getBlockMetadata(bx, by, bz),
-                x,
-                quake.posY + 0.1,
-                z,
-                Math.cos(angle) * 0.1,
-                0.15,
-                Math.sin(angle) * 0.1);
+    // The hammer calls down a bolt. Shorter branches jump from its head to the ground on contact.
+    private static void hammerStrike(World world, double x, double y, double z, double radius) {
+        double reach = Math.min(9, radius * .4);
+        Vec3 head = Vec3.createVectorHelper(x, y + .48, z);
+        int count = Math.max(5, (int) Math.ceil(reach * 1.5));
+        double phase = world.rand.nextDouble() * Math.PI * 2;
+        for (int i = 0; i < count; i++) {
+            double a = phase + (i + world.rand.nextDouble() * .5) * Math.PI * 2 / count;
+            double length = reach * (.62 + .38 * world.rand.nextDouble());
+            Vec3 end = Vec3.createVectorHelper(x + Math.cos(a) * length, y + .08, z + Math.sin(a) * length);
+            EntityLightningArcFX arc = new EntityLightningArcFX(world, head, end, null);
+            arc.widthScale = (float) (1.1 + reach * .12);
+            world.spawnEntityInWorld(arc);
         }
+        Minecraft.getMinecraft().effectRenderer
+            .addEffect(new EntityExpandingSphereFX(world, x, y + .15, z, (float) reach * .55F, .55F, .78F, 1));
+    }
+
+    public static void quake(industries.angelic.uraltezauber.common.entity.EntityEarthquake quake) {
+        EntityQuakeDebrisFX
+            .emit(quake.worldObj, quake.posX, quake.posY, quake.posZ, quake.waveRadius(), quake.getRadius());
     }
 
     public static void wraith(industries.angelic.uraltezauber.common.entity.EntityGreaterWraith entity,

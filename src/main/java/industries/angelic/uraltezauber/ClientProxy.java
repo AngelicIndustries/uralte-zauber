@@ -172,6 +172,7 @@ import industries.angelic.uraltezauber.common.entity.EntityIceWraith;
 import industries.angelic.uraltezauber.common.entity.EntityLargeMagicFireball;
 import industries.angelic.uraltezauber.common.entity.EntityLightningArrow;
 import industries.angelic.uraltezauber.common.entity.EntityLightningDisc;
+import industries.angelic.uraltezauber.common.entity.EntityLightningHammer;
 import industries.angelic.uraltezauber.common.entity.EntityLightningSigil;
 import industries.angelic.uraltezauber.common.entity.EntityLightningWraith;
 import industries.angelic.uraltezauber.common.entity.EntityMagicFireball;
@@ -1212,6 +1213,15 @@ public class ClientProxy extends CommonProxy {
                     return;
                 }
                 Entity entity = Minecraft.getMinecraft().theWorld.getEntityByID(entityId);
+                if (EntityLightningHammer.HEAVY_IMPACT_EFFECT.equals(effectId)) {
+                    double radius = 10;
+                    if (entity instanceof EntityLightningHammer hammer) {
+                        hammer.landOnClient(x, y, z);
+                        radius = hammer.getRadius();
+                    }
+                    industries.angelic.uraltezauber.client.particle.MasterSpellEffects.area(effectId, x, y, z, radius);
+                    return;
+                }
                 if (SpellIds.SIXTH_SENSE.equals(effectId)) {
                     if (entity instanceof net.minecraft.entity.EntityLivingBase living) {
                         SixthSenseOverlay.playActivation(living);
