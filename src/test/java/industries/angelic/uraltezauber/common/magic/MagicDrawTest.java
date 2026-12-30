@@ -138,7 +138,12 @@ public class MagicDrawTest {
     @Test
     public void aFireballGrowsWithItsDamage() {
         assertEquals(1, FireballChannel.sizeFor(5), EPSILON);
-        assertEquals(3, FireballChannel.sizeFor(15), EPSILON);
+        FireballChannel fireball = new FireballChannel();
+        double first = FireballChannel.sizeFor(fireball.value(FireballChannel.DAMAGE, 1));
+        double second = FireballChannel.sizeFor(fireball.value(FireballChannel.DAMAGE, 2));
+        assertTrue(first > 1.65 && second > first * 1.3);
+        assertEquals(3.7, FireballChannel.sizeFor(15), EPSILON);
+        assertEquals(5, FireballChannel.sizeFor(25), EPSILON);
         assertEquals(5, FireballChannel.sizeFor(80), EPSILON);
     }
 

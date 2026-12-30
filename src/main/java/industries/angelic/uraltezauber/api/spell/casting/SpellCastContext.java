@@ -18,12 +18,19 @@ public final class SpellCastContext {
     private final SpellCastOrigin origin;
     private final ResolvedSpellProfile profile;
     private final SpellCastSource source;
+    private final int channelNotch;
 
     public SpellCastContext(EntityLivingBase caster, ResolvedSpellProfile profile, SpellCastSource source) {
         this(SpellCastOrigin.entity(caster, OwnerIdentity.of(caster)), profile, source);
     }
 
     public SpellCastContext(SpellCastOrigin origin, ResolvedSpellProfile profile, SpellCastSource source) {
+        this(origin, profile, source, 0);
+    }
+
+    public SpellCastContext(SpellCastOrigin origin, ResolvedSpellProfile profile, SpellCastSource source,
+        int channelNotch) {
+        this.channelNotch = channelNotch;
         this.origin = Objects.requireNonNull(origin, "origin");
         this.profile = Objects.requireNonNull(profile, "profile");
         this.source = Objects.requireNonNull(source, "source");
@@ -78,6 +85,11 @@ public final class SpellCastContext {
 
     public ResolvedSpellProfile getProfile() {
         return profile;
+    }
+
+    /** The dial setting at the time of this cast. Zero for casts without a dial. */
+    public int getChannelNotch() {
+        return channelNotch;
     }
 
     public SpellCastSource getSource() {

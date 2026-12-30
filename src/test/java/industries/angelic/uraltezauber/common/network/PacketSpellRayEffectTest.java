@@ -8,9 +8,40 @@ import net.minecraft.util.Vec3;
 import org.junit.Test;
 
 import industries.angelic.uraltezauber.api.spell.casting.SpellRayTrace;
+import industries.angelic.uraltezauber.common.casting.SpellCasting;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 
 public class PacketSpellRayEffectTest {
+
+    @Test
+    public void instantRaysKeepTheirPowerWithoutAHeldSession() {
+        var trace = new SpellRayTrace(Vec3.createVectorHelper(1, 2, 3), Vec3.createVectorHelper(0, 0, 1), null, 10);
+        assertEquals(1, SpellCasting.rayScale(0), 0);
+        assertEquals(3, SpellCasting.rayScale(64), 0);
+        float scale = SpellCasting.rayScale(4);
+        org.junit.Assert.assertTrue(scale > 1 && scale < 3);
+        for (var id : java.util.Arrays.asList(
+            SpellIds.POISON,
+            SpellIds.WITHER,
+            SpellIds.ARC,
+            SpellIds.CHAIN_LIGHTNING,
+            SpellIds.PARALYSIS,
+            SpellIds.DISINTEGRATION,
+            SpellIds.FREEZE,
+            SpellIds.SNARE)) {
+            var packet = new PacketSpellRayEffect(id, trace, null, scale);
+            var bytes = io.netty.buffer.Unpooled.buffer();
+            try {
+                packet.toBytes(bytes);
+                var received = new PacketSpellRayEffect();
+                received.fromBytes(bytes);
+                assertEquals(id, received.validatedEffectId());
+                assertEquals(scale, received.scale(), 0);
+            } finally {
+                bytes.release();
+            }
+        }
+    }
 
     @Test
     public void acceptsBoundedNormalizedRay() {

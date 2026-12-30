@@ -31,13 +31,17 @@ public final class EntityHealBuffFX extends Entity {
     }
 
     public EntityHealBuffFX(World world, EntityLivingBase target, int customColor) {
+        this(world, target, customColor, 1);
+    }
+
+    public EntityHealBuffFX(World world, EntityLivingBase target, int customColor, float spread) {
         super(world);
         this.target = target;
         this.customColor = customColor;
         mirrored = rand.nextBoolean();
         double targetWidth = Math.max(target.boundingBox.maxX - target.boundingBox.minX, target.width);
         double targetHeight = Math.max(target.boundingBox.maxY - target.boundingBox.minY, target.height);
-        radius = (float) Math.max(DEFAULT_RADIUS, Math.min(MAX_RADIUS, targetWidth * 0.65));
+        radius = (float) Math.min(MAX_RADIUS, spread * Math.max(DEFAULT_RADIUS, targetWidth * 0.65));
         halfHeight = (float) Math.max(DEFAULT_HALF_HEIGHT, Math.min(MAX_HALF_HEIGHT, targetHeight * 0.22));
         riseSpeed = Math.max(DEFAULT_RISE_SPEED, (targetHeight + halfHeight) / LIFETIME);
         ignoreFrustumCheck = true;

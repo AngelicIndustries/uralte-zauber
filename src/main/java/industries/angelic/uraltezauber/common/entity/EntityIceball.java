@@ -41,6 +41,10 @@ public final class EntityIceball extends EntityMagicProjectile {
         setSize(0.5F, 0.5F);
     }
 
+    public float getSpellDamage() {
+        return damage;
+    }
+
     public void configure(float damage, int duration, int strength, Vec3 direction, double range) {
         this.damage = requireNonNegativeFinite(damage, "damage");
         this.duration = Math.max(0, duration);
@@ -134,11 +138,13 @@ public final class EntityIceball extends EntityMagicProjectile {
     public void writeSpawnData(ByteBuf buffer) {
         super.writeSpawnData(buffer);
         buffer.writeLong(expiresAt);
+        buffer.writeFloat(damage);
     }
 
     @Override
     public void readSpawnData(ByteBuf buffer) {
         super.readSpawnData(buffer);
         expiresAt = buffer.readLong();
+        if (buffer.isReadable()) damage = requireNonNegativeFinite(buffer.readFloat(), "damage");
     }
 }

@@ -880,7 +880,11 @@ public final class SpellCasting {
                 session.profile.getDefinition()
                     .getId()))
             return 1;
-        return (float) Math.min(3, 1 + 0.7 * ChannelProfile.doublings(session.notch));
+        return rayScale(session.notch);
+    }
+
+    public static float rayScale(int notch) {
+        return (float) Math.min(3, 1 + 0.7 * ChannelProfile.doublings(notch));
     }
 
     static boolean hasOpenCastingContainer(EntityPlayer player) {

@@ -59,11 +59,8 @@ public final class ParalysisBehavior extends RaySpellBehavior {
 
     @Override
     protected void afterSuccessfulCast(SpellCastContext context, SpellRayTrace trace) {
-        UralteZauberNetwork.sendSpellRayEffect(
-            SpellIds.PARALYSIS,
-            RayCasting.visualTrace(context.getOrigin(), trace),
-            context.getCaster(),
-            context.getWorld().provider.dimensionId);
+        UralteZauberNetwork
+            .sendSpellRayEffect(SpellIds.PARALYSIS, RayCasting.visualTrace(context.getOrigin(), trace), context);
         SpellBehaviorEffects.playSound(context, "uraltezauber:spell.paralysis", 1, 1);
     }
 }

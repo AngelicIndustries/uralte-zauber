@@ -20,11 +20,17 @@ public final class PacketSpellEntityEffect implements IMessage {
     private double x;
     private double y;
     private double z;
+    private float scale = 1;
 
     @SuppressWarnings("unused")
     public PacketSpellEntityEffect() {}
 
     PacketSpellEntityEffect(ResourceLocation effectId, int entityId, double x, double y, double z) {
+        this(effectId, entityId, x, y, z, 1);
+    }
+
+    PacketSpellEntityEffect(ResourceLocation effectId, int entityId, double x, double y, double z, float scale) {
+        this.scale = scale;
         protocolVersion = NetworkProtocol.VERSION;
         this.effectId = effectId.toString();
         this.entityId = entityId;
@@ -41,6 +47,7 @@ public final class PacketSpellEntityEffect implements IMessage {
         x = buffer.readDouble();
         y = buffer.readDouble();
         z = buffer.readDouble();
+        scale = buffer.isReadable() ? buffer.readFloat() : 1;
     }
 
     @Override
@@ -51,11 +58,15 @@ public final class PacketSpellEntityEffect implements IMessage {
         buffer.writeDouble(x);
         buffer.writeDouble(y);
         buffer.writeDouble(z);
+        if (scale != 1) buffer.writeFloat(scale);
     }
 
     ResourceLocation validatedEffectId() {
         if (protocolVersion != NetworkProtocol.VERSION || effectId == null
             || effectId.length() > 128
+            || !Float.isFinite(scale)
+            || scale < 1
+            || scale > 3
             || entityId < 0
             || !validCoordinate(x)
             || !validCoordinate(y)
@@ -71,6 +82,10 @@ public final class PacketSpellEntityEffect implements IMessage {
 
     int entityId() {
         return entityId;
+    }
+
+    float scale() {
+        return scale;
     }
 
     double x() {
@@ -95,8 +110,13 @@ public final class PacketSpellEntityEffect implements IMessage {
         public IMessage onMessage(PacketSpellEntityEffect message, MessageContext context) {
             ResourceLocation id = message.validatedEffectId();
             if (id != null) {
-                UralteZauber.proxy
-                    .handleSpellEntityEffect(id, message.entityId(), message.x(), message.y(), message.z());
+                UralteZauber.proxy.handleSpellEntityEffect(
+                    id,
+                    message.entityId(),
+                    message.x(),
+                    message.y(),
+                    message.z(),
+                    message.scale());
             }
             return null;
         }

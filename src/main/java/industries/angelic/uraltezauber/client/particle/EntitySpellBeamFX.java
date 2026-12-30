@@ -16,7 +16,7 @@ import industries.angelic.uraltezauber.client.render.WandCastingDiagnostics;
 import industries.angelic.uraltezauber.common.compat.hand.CastingHand;
 
 /** A continuous cross-beam with a soft radial falloff, composited against finished scene depth. */
-public final class EntitySpellBeamFX extends EntityFX implements SoftProjectileRenderPass.Renderer {
+public class EntitySpellBeamFX extends EntityFX implements SoftProjectileRenderPass.Renderer {
 
     private final double dx, dy, dz, length, width;
     private final float red, green, blue;
@@ -98,17 +98,21 @@ public final class EntitySpellBeamFX extends EntityFX implements SoftProjectileR
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
             var t = Tessellator.instance;
             t.startDrawingQuads();
-            for (int plane = 0; plane < 2; plane++) for (int strip = 0; strip < 32; strip++) {
-                double a = (strip / 16.0 - 1) * width, b = ((strip + 1) / 16.0 - 1) * width;
-                vertex(t, a, 0, plane, fade);
-                vertex(t, b, 0, plane, fade);
-                vertex(t, b, length, plane, fade);
-                vertex(t, a, length, plane, fade);
-            }
+            drawBeam(t, length, fade);
             t.draw();
         } finally {
             GL11.glPopMatrix();
             GL11.glPopAttrib();
+        }
+    }
+
+    void drawBeam(Tessellator t, double length, float fade) {
+        for (int plane = 0; plane < 2; plane++) for (int strip = 0; strip < 32; strip++) {
+            double a = (strip / 16.0 - 1) * width, b = ((strip + 1) / 16.0 - 1) * width;
+            vertex(t, a, 0, plane, fade);
+            vertex(t, b, 0, plane, fade);
+            vertex(t, b, length, plane, fade);
+            vertex(t, a, length, plane, fade);
         }
     }
 

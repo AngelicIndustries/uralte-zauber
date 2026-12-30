@@ -38,9 +38,17 @@ public final class PacketSpellRayEffect implements IMessage {
     }
 
     PacketSpellRayEffect(ResourceLocation effectId, SpellRayTrace trace, EntityLivingBase caster) {
+        this(
+            effectId,
+            trace,
+            caster,
+            industries.angelic.uraltezauber.common.casting.SpellCasting.rayScale(caster, effectId));
+    }
+
+    PacketSpellRayEffect(ResourceLocation effectId, SpellRayTrace trace, EntityLivingBase caster, float scale) {
         protocolVersion = NetworkProtocol.VERSION;
         this.effectId = effectId.toString();
-        scale = industries.angelic.uraltezauber.common.casting.SpellCasting.rayScale(caster, effectId);
+        this.scale = scale;
         Vec3 origin = trace.getOrigin();
         Vec3 direction = trace.getDirection();
         originX = origin.xCoord;

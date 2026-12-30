@@ -31,19 +31,20 @@ public final class SnareEffects {
         }
     }
 
-    static void spawn(Vec3 origin, Vec3 direction, double distance) {
+    static void spawn(Vec3 origin, Vec3 direction, double distance, float scale) {
         Minecraft minecraft = Minecraft.getMinecraft();
         World world = minecraft.theWorld;
         if (world == null || LEAF_ICONS[0] == null || MagicMissileEffects.sparkleIcons()[0] == null) {
             return;
         }
-        for (double position = PARTICLE_SPACING; position <= distance; position += PARTICLE_SPACING) {
+        for (double position = PARTICLE_SPACING; position <= distance; position += PARTICLE_SPACING / scale) {
+            float size = 1 + (scale - 1) * ParticleRay.taper(position);
             double x = origin.xCoord + position * direction.xCoord
-                + PARTICLE_JITTER * (world.rand.nextDouble() * 2 - 1);
+                + PARTICLE_JITTER * size * (world.rand.nextDouble() * 2 - 1);
             double y = origin.yCoord + position * direction.yCoord
-                + PARTICLE_JITTER * (world.rand.nextDouble() * 2 - 1);
+                + PARTICLE_JITTER * size * (world.rand.nextDouble() * 2 - 1);
             double z = origin.zCoord + position * direction.zCoord
-                + PARTICLE_JITTER * (world.rand.nextDouble() * 2 - 1);
+                + PARTICLE_JITTER * size * (world.rand.nextDouble() * 2 - 1);
             float brightness = world.rand.nextFloat() * 0.25F;
             minecraft.effectRenderer.addEffect(
                 new EntityMagicSparkleFX(
@@ -61,9 +62,29 @@ public final class SnareEffects {
                     0,
                     brightness,
                     brightness + 0.1F,
-                    0));
+                    0).scale(size));
             minecraft.effectRenderer
-                .addEffect(new EntityMagicLeafFX(world, x, y, z, 40 + world.rand.nextInt(10), LEAF_ICONS));
+                .addEffect(new EntityMagicLeafFX(world, x, y, z, 40 + world.rand.nextInt(10), LEAF_ICONS).scale(size));
+        }
+        Vec3 end = origin
+            .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
+        int leaves = Math.round(10 * (scale - 1));
+        for (int i = 0; i < leaves; i++) {
+            double angle = i * Math.PI * 2 / leaves;
+            double x = Math.cos(angle), z = Math.sin(angle);
+            minecraft.effectRenderer.addEffect(
+                new EntityDartLeafFX(
+                    world,
+                    end.xCoord + .34 * x,
+                    end.yCoord,
+                    end.zCoord + .34 * z,
+                    16 + world.rand.nextInt(8),
+                    LEAF_ICONS[world.rand.nextInt(LEAF_ICONS.length)],
+                    -.02 * z,
+                    scale * (.045 + world.rand.nextDouble() * .04),
+                    .02 * x,
+                    scale,
+                    .42F));
         }
     }
 

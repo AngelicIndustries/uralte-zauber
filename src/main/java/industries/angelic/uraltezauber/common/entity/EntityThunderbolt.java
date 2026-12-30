@@ -183,7 +183,7 @@ public final class EntityThunderbolt extends EntityThrowable
         knockbackStrength = requireNonNegativeFinite(buffer.readFloat(), KNOCKBACK_KEY);
     }
 
-    float getSpellDamage() {
+    public float getSpellDamage() {
         return damage;
     }
 

@@ -261,7 +261,7 @@ public final class ChanneledCasting {
 
         MagicStats stats = MagicStats.getOrCreate(caster);
         SpellElement element = definition.getElement();
-        SpellCastContext context = new SpellCastContext(origin(caster), resolved, SpellCastSource.WAND);
+        SpellCastContext context = new SpellCastContext(origin(caster), resolved, SpellCastSource.WAND, notch);
         double ward = behavior instanceof BlinkBehavior ? BlinkBehavior.wardCost(context, caster) : 0;
         if (ward > 0) {
             if (!Double.isFinite(ward)) return SpellCastResult.FAILED;

@@ -395,6 +395,8 @@ public class CommonProxy {
 
     public void spawnThunderboltImpact(EntityThunderbolt thunderbolt) {}
 
+    public void spawnHomingSparkTrail(EntityHomingSpark spark) {}
+
     public void spawnHomingSparkImpact(EntityHomingSpark spark) {}
 
     public void spawnDartTrail(EntityDart dart) {}
@@ -485,7 +487,8 @@ public class CommonProxy {
     public void handleSpellRayEffect(ResourceLocation effectId, Vec3 origin, Vec3 direction, double distance,
         int casterEntityId, int targetEntityId, float scale) {}
 
-    public void handleSpellEntityEffect(ResourceLocation effectId, int entityId, double x, double y, double z) {}
+    public void handleSpellEntityEffect(ResourceLocation effectId, int entityId, double x, double y, double z,
+        float scale) {}
 
     public void handleSpellAreaEffect(ResourceLocation effectId, double x, double y, double z, double radius) {}
 

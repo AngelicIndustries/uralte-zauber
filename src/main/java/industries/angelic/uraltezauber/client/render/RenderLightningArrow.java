@@ -57,10 +57,10 @@ public final class RenderLightningArrow extends Render implements SoftProjectile
             GL11.glRotatef(yaw - 90, 0, 1, 0);
             GL11.glRotatef(pitch, 0, 0, 1);
             GL11.glRotatef(45, 1, 0, 0);
-            GL11.glScalef(
-                LightningArrowMesh.MODEL_SCALE,
-                LightningArrowMesh.MODEL_SCALE,
-                LightningArrowMesh.MODEL_SCALE);
+            // Widen the rings and fins more than the shaft.
+            float power = ProjectileScale.visible(arrow) - 1;
+            float width = LightningArrowMesh.MODEL_SCALE * (1 + .85F * power);
+            GL11.glScalef(LightningArrowMesh.MODEL_SCALE * (1 + .32F * power), width, width);
             GL11.glTranslatef(-4, 0, 0);
 
             Tessellator tessellator = Tessellator.instance;

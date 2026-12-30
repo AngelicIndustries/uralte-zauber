@@ -91,11 +91,8 @@ public final class SnareBehavior extends RaySpellBehavior {
 
     @Override
     protected void afterSuccessfulCast(SpellCastContext context, SpellRayTrace trace) {
-        UralteZauberNetwork.sendSpellRayEffect(
-            SpellIds.SNARE,
-            RayCasting.visualTrace(context.getOrigin(), trace),
-            context.getCaster(),
-            context.getWorld().provider.dimensionId);
+        UralteZauberNetwork
+            .sendSpellRayEffect(SpellIds.SNARE, RayCasting.visualTrace(context.getOrigin(), trace), context);
         float pitch = CAST_SOUND_PITCH + CAST_SOUND_PITCH_VARIATION * (context.getWorld().rand.nextFloat() - 0.5F);
         SpellBehaviorEffects.playSound(context, CAST_SOUND, CAST_SOUND_VOLUME, pitch);
     }

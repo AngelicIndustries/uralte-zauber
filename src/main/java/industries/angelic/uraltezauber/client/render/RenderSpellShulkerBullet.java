@@ -37,8 +37,10 @@ public final class RenderSpellShulkerBullet extends RenderUnlitCutoutProjectile 
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
         GL11.glDepthMask(false);
-        GL11.glScalef(1.5F, 1.5F, 1.5F);
-        GL11.glColor4f(.7F, .4F, .9F, .18F);
+        float power = ProjectileScale.visible(entity) - 1;
+        float halo = 1.5F + power * (.74F + .18F * (float) Math.sin(time * .7));
+        GL11.glScalef(halo, halo, halo);
+        GL11.glColor4f(.7F, .4F, .9F, .18F + power * .07F);
         spark.render(.0625F);
     }
 }

@@ -188,11 +188,14 @@ public final class ChannelBeamEffects {
                     GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
                     float charge = (float) ((time % 50) / 50);
                     charge *= charge;
+                    // Keep the blue end of the charge visible against the night sky.
+                    float glow = .18F + .12F * (scale - 1);
+                    charge += glow * (1 - charge);
                     t.startDrawingQuads();
                     t.setColorRGBA_F(
                         (64 + 191 * charge) / 255,
                         (32 + 191 * charge) / 255,
-                        (128 - 64 * charge) / 255,
+                        (162 - 98 * charge) / 255,
                         fade);
                     for (int plane = 0; plane < 2; plane++) for (int corner = 0; corner < 4; corner++) {
                         double side = (corner == 0 || corner == 3 ? -.15 : .15) * scale, z = corner < 2 ? 0 : length;

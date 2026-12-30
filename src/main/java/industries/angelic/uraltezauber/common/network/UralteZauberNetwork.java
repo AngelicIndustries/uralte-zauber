@@ -19,12 +19,15 @@ import cpw.mods.fml.common.network.NetworkRegistry;
 import cpw.mods.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import cpw.mods.fml.relauncher.Side;
 import industries.angelic.uraltezauber.UralteZauber;
+import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.api.spell.casting.SpellRayTrace;
 import industries.angelic.uraltezauber.api.transportation.TransportationDestination;
+import industries.angelic.uraltezauber.common.casting.SpellCasting;
 import industries.angelic.uraltezauber.common.clairvoyance.ClairvoyancePath;
 import industries.angelic.uraltezauber.common.compat.hand.CastingHand;
 import industries.angelic.uraltezauber.common.player.PlayerSpellData;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
+import industries.angelic.uraltezauber.common.spell.SpellIds;
 import industries.angelic.uraltezauber.common.world.SpellGlyphData;
 
 public final class UralteZauberNetwork {
@@ -432,11 +435,37 @@ public final class UralteZauberNetwork {
 
     public static void sendSpellRayEffect(ResourceLocation effectId, SpellRayTrace trace, EntityLivingBase caster,
         int dimension) {
+        sendRay(new PacketSpellRayEffect(effectId, trace, caster), trace, dimension);
+    }
+
+    /** An instant ray has no held cast session to look up. */
+    public static void sendSpellRayEffect(ResourceLocation effectId, SpellRayTrace trace, SpellCastContext context) {
+        float scale = SpellCasting.rayScale(context.getChannelNotch());
+        sendRay(
+            new PacketSpellRayEffect(effectId, trace, context.getCaster(), scale),
+            trace,
+            context.getWorld().provider.dimensionId);
+    }
+
+    /** Links run between victims. Supplying a caster would pull their start back to the wand. */
+    public static void sendChainLink(SpellRayTrace trace, SpellCastContext context) {
+        float scale = context.getProfile()
+            .getDefinition()
+            .getId()
+            .equals(SpellIds.LIGHTNING_WEB) ? SpellCasting.rayScale(context.getCaster(), SpellIds.LIGHTNING_WEB)
+                : SpellCasting.rayScale(context.getChannelNotch());
+        sendRay(
+            new PacketSpellRayEffect(SpellIds.CHAIN_LIGHTNING, trace, null, 1 + .6F * (scale - 1)),
+            trace,
+            context.getWorld().provider.dimensionId);
+    }
+
+    private static void sendRay(PacketSpellRayEffect packet, SpellRayTrace trace, int dimension) {
         net.minecraft.util.Vec3 origin = trace.getOrigin();
         net.minecraft.util.Vec3 direction = trace.getDirection();
         double midpoint = trace.getDistance() / 2;
         CHANNEL.sendToAllAround(
-            new PacketSpellRayEffect(effectId, trace, caster),
+            packet,
             new NetworkRegistry.TargetPoint(
                 dimension,
                 origin.xCoord + direction.xCoord * midpoint,
@@ -453,12 +482,28 @@ public final class UralteZauberNetwork {
         sendSpellEntityEffect(effectId, entity, entity.posX, entity.posY, entity.posZ);
     }
 
+    public static void sendSpellEntityEffect(ResourceLocation effectId, EntityLivingBase entity,
+        SpellCastContext context) {
+        sendSpellEntityEffect(
+            effectId,
+            entity,
+            entity.posX,
+            entity.posY,
+            entity.posZ,
+            SpellCasting.rayScale(context.getChannelNotch()));
+    }
+
     public static void sendSpellEntityEffect(ResourceLocation effectId, Entity entity, double x, double y, double z) {
+        sendSpellEntityEffect(effectId, entity, x, y, z, 1);
+    }
+
+    private static void sendSpellEntityEffect(ResourceLocation effectId, Entity entity, double x, double y, double z,
+        float scale) {
         if (entity.worldObj == null || entity.worldObj.isRemote) {
             return;
         }
         CHANNEL.sendToAllAround(
-            new PacketSpellEntityEffect(effectId, entity.getEntityId(), x, y, z),
+            new PacketSpellEntityEffect(effectId, entity.getEntityId(), x, y, z, scale),
             new NetworkRegistry.TargetPoint(entity.worldObj.provider.dimensionId, x, y, z, 32));
     }
 

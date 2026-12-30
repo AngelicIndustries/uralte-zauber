@@ -103,11 +103,8 @@ public final class ChainLightningBehavior extends RaySpellBehavior {
 
     @Override
     protected void afterSuccessfulCast(SpellCastContext context, SpellRayTrace trace) {
-        UralteZauberNetwork.sendSpellRayEffect(
-            SpellIds.CHAIN_LIGHTNING,
-            RayCasting.visualTrace(context.getOrigin(), trace),
-            context.getCaster(),
-            context.getWorld().provider.dimensionId);
+        UralteZauberNetwork
+            .sendSpellRayEffect(SpellIds.CHAIN_LIGHTNING, RayCasting.visualTrace(context.getOrigin(), trace), context);
         float pitch = 1.7F + 0.2F * (context.getWorld().rand.nextFloat() - 0.5F);
         SpellBehaviorEffects.playSound(context, CAST_SOUND, 1, pitch);
     }
@@ -179,9 +176,8 @@ public final class ChainLightningBehavior extends RaySpellBehavior {
         Vec3 offset = origin.subtract(end);
         double distance = offset.lengthVector();
         Vec3 direction = distance < 1.0E-6 ? Vec3.createVectorHelper(0, 1, 0) : offset.normalize();
-        UralteZauberNetwork.sendSpellRayEffect(
-            SpellIds.CHAIN_LIGHTNING,
+        UralteZauberNetwork.sendChainLink(
             new SpellRayTrace(origin, direction, new MovingObjectPosition(target, end), distance),
-            context.getWorld().provider.dimensionId);
+            context);
     }
 }

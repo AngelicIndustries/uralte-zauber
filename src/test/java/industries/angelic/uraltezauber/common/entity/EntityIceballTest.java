@@ -38,6 +38,7 @@ public class EntityIceballTest {
         var client = new EntityIceball(world);
         client.readSpawnData(buffer);
         assertEquals(ball.getSpellOwnerId(), client.getSpellOwnerId());
+        assertEquals(5, client.getSpellDamage(), 0);
         assertEquals(0, buffer.readableBytes());
         buffer.release();
         var stored = new NBTTagCompound();

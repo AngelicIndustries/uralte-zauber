@@ -30,6 +30,7 @@ final class LightningWandTipPolicy {
         return SpellIds.LIGHTNING_RAY.equals(spellId) || SpellIds.CHAIN_LIGHTNING.equals(spellId)
             || SpellIds.LIGHTNING_WEB.equals(spellId)
             || SpellIds.GREATER_TELEKINESIS.equals(spellId)
+            || SpellIds.LIFE_DRAIN.equals(spellId)
             || SpellIds.GUARDIAN_BEAM.equals(spellId)
             || SpellIds.RAY_OF_PURIFICATION.equals(spellId)
             || SpellIds.DISINTEGRATION.equals(spellId)

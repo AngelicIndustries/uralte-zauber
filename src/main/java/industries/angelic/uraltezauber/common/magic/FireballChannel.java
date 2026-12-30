@@ -18,8 +18,8 @@ public final class FireballChannel extends ChannelProfile {
     public static final int DAMAGE = 0, REACH = 1;
     /** The spell data's own damage and range, which the potency and range modifiers scale. */
     private static final double SPELL_DAMAGE = 5, SPELL_RANGE = 20;
-    /** How the fireball's size follows its damage: normal at 5, triple at 15, then taper off at the limit. */
-    private static final double SIZE_DAMAGE = 5, DAMAGE_PER_SIZE = 5, MIN_SIZE = 0.5, MAX_SIZE = 5;
+    /** Keep the original size at 5 damage and the original ceiling at 25. */
+    private static final double BASE_DAMAGE = 5, FULL_DAMAGE = 25, MAX_SIZE = 5;
 
     FireballChannel() {
         super(
@@ -34,7 +34,10 @@ public final class FireballChannel extends ChannelProfile {
 
     /** How big a fireball dealing {@code damage} looks. */
     public static double sizeFor(double damage) {
-        return Math.max(MIN_SIZE, Math.min(MAX_SIZE, 1 + (damage - SIZE_DAMAGE) / DAMAGE_PER_SIZE));
+        if (damage <= BASE_DAMAGE) return Math.max(.5, damage / BASE_DAMAGE);
+        // Front-load the growth so even the first turn of the dial changes the silhouette.
+        double t = Math.min(1, (damage - BASE_DAMAGE) / (FULL_DAMAGE - BASE_DAMAGE));
+        return 1 + (MAX_SIZE - 1) * t * (1 + .7 * (1 - t));
     }
 
     private double damage(int notch) {

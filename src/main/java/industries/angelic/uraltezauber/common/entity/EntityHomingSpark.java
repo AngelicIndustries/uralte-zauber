@@ -64,6 +64,7 @@ public final class EntityHomingSpark extends EntityMagicProjectile {
     @Override
     public void onUpdate() {
         super.onUpdate();
+        if (!isDead && worldObj.isRemote) UralteZauber.proxy.spawnHomingSparkTrail(this);
         if (isDead || seekingStrength <= 0) {
             return;
         }

@@ -29,7 +29,7 @@ public final class HealAllyBehavior extends RaySpellBehavior {
             float health = (float) context.getProfile()
                 .scale(BuiltInSpellProperties.HEALTH, BuiltInSpellModifiers.POTENCY);
             industries.angelic.uraltezauber.common.spell.SpellHealing.heal(living, health);
-            UralteZauberNetwork.sendSpellEntityEffect(SpellIds.HEAL_ALLY, living);
+            UralteZauberNetwork.sendSpellEntityEffect(SpellIds.HEAL_ALLY, living, context);
 
             float pitch = 1.2F + 0.4F * (context.getWorld().rand.nextFloat() - 0.5F);
             context.getWorld()

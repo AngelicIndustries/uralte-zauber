@@ -58,7 +58,10 @@ public final class RenderForceArrow extends Render implements SoftProjectileRend
             GL11.glRotatef(pitch, 0, 0, 1);
             GL11.glRotatef(180, 0, 1, 0);
             GL11.glRotatef(45, 1, 0, 0);
-            GL11.glScalef(ForceArrowMesh.MODEL_SCALE, ForceArrowMesh.MODEL_SCALE, ForceArrowMesh.MODEL_SCALE);
+            // Widen the rings and fins more than the shaft.
+            float power = ProjectileScale.visible(arrow) - 1;
+            float width = ForceArrowMesh.MODEL_SCALE * (1 + .85F * power);
+            GL11.glScalef(ForceArrowMesh.MODEL_SCALE * (1 + .32F * power), width, width);
             GL11.glTranslatef(-4, 0, 0);
 
             Tessellator tessellator = Tessellator.instance;

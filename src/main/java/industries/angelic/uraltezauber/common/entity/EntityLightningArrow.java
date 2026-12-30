@@ -41,7 +41,7 @@ public final class EntityLightningArrow extends EntityMagicArrow {
     }
 
     @Override
-    protected float getSpellDamage() {
+    public float getSpellDamage() {
         return damage;
     }
 

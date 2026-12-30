@@ -100,11 +100,8 @@ public final class DisintegrationBehavior extends RaySpellBehavior {
 
     @Override
     protected void afterSuccessfulCast(SpellCastContext context, SpellRayTrace trace) {
-        UralteZauberNetwork.sendSpellRayEffect(
-            SpellIds.DISINTEGRATION,
-            RayCasting.visualTrace(context.getOrigin(), trace),
-            context.getCaster(),
-            context.getWorld().provider.dimensionId);
+        UralteZauberNetwork
+            .sendSpellRayEffect(SpellIds.DISINTEGRATION, RayCasting.visualTrace(context.getOrigin(), trace), context);
         SpellBehaviorEffects.playSound(context, "uraltezauber:spell.disintegration", 1, 1);
     }
 }

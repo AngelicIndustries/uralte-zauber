@@ -39,7 +39,7 @@ public final class GreaterHealBehavior implements SpellBehavior {
         float health = (float) context.getProfile()
             .scale(BuiltInSpellProperties.HEALTH, BuiltInSpellModifiers.POTENCY);
         industries.angelic.uraltezauber.common.spell.SpellHealing.heal(target, health);
-        UralteZauberNetwork.sendSpellEntityEffect(SpellIds.GREATER_HEAL, target);
+        UralteZauberNetwork.sendSpellEntityEffect(SpellIds.GREATER_HEAL, target, context);
 
         float pitch = CAST_SOUND_PITCH + CAST_SOUND_PITCH_VARIATION * (context.getWorld().rand.nextFloat() - 0.5F);
         SpellBehaviorEffects.playSound(context, CAST_SOUND, CAST_SOUND_VOLUME, pitch);

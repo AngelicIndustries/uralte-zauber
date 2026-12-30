@@ -930,6 +930,11 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
+    public void spawnHomingSparkTrail(EntityHomingSpark spark) {
+        HomingSparkEffects.spawnTrail(spark);
+    }
+
+    @Override
     public void spawnHomingSparkImpact(EntityHomingSpark spark) {
         HomingSparkEffects.spawnImpact(spark);
     }
@@ -1136,7 +1141,8 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
-    public void handleSpellEntityEffect(ResourceLocation effectId, int entityId, double x, double y, double z) {
+    public void handleSpellEntityEffect(ResourceLocation effectId, int entityId, double x, double y, double z,
+        float scale) {
         Minecraft.getMinecraft()
             .func_152344_a(() -> {
                 if (Minecraft.getMinecraft().theWorld == null) {
@@ -1305,10 +1311,9 @@ public class ClientProxy extends CommonProxy {
                     if (industries.angelic.uraltezauber.client.particle.UtilitySpellEffects.buff(effectId, living))
                         return;
                     if (SpellIds.HEAL.equals(effectId) || SpellIds.HEAL_ALLY.equals(effectId)
-                        || SpellIds.GROUP_HEAL.equals(effectId)) {
-                        HealEffects.spawn(living);
-                    } else if (SpellIds.GREATER_HEAL.equals(effectId)) {
-                        BuffSpellEffects.spawn(living, 10, 1, 1, 0.3F);
+                        || SpellIds.GROUP_HEAL.equals(effectId)
+                        || SpellIds.GREATER_HEAL.equals(effectId)) {
+                        HealEffects.spawn(living, effectId, scale);
                     } else if (SpellIds.IRONFLESH.equals(effectId)) {
                         BuffSpellEffects.spawn(living, 10, SpellIds.IRONFLESH);
                     } else if (SpellIds.DIAMONDFLESH.equals(effectId)) {

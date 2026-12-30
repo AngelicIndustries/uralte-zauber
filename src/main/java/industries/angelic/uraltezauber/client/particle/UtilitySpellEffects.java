@@ -5,6 +5,7 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 
+import industries.angelic.uraltezauber.client.render.ProjectileScale;
 import industries.angelic.uraltezauber.client.render.SpellColours;
 import industries.angelic.uraltezauber.common.entity.EntityIceball;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
@@ -30,6 +31,7 @@ public final class UtilitySpellEffects {
     }
 
     public static void shulkerTrail(net.minecraft.entity.Entity bullet) {
+        float size = ProjectileScale.visible(bullet);
         var icons = MagicMissileEffects.sparkleIcons();
         if (icons[0] == null) return;
         Minecraft.getMinecraft().effectRenderer.addEffect(
@@ -48,7 +50,28 @@ public final class UtilitySpellEffects {
                 1,
                 .7F,
                 .5F,
-                .8F));
+                .8F).scale(size));
+        if (size > 1) {
+            double angle = bullet.ticksExisted * .85;
+            double radius = .28 * (size - 1);
+            Minecraft.getMinecraft().effectRenderer.addEffect(
+                new EntityMagicSparkleFX(
+                    bullet.worldObj,
+                    bullet.posX + Math.cos(angle) * radius,
+                    bullet.posY + Math.sin(angle * 2) * radius,
+                    bullet.posZ + Math.sin(angle) * radius,
+                    0,
+                    0,
+                    0,
+                    6,
+                    icons,
+                    1,
+                    .85F,
+                    1,
+                    .6F,
+                    .25F,
+                    .9F).scale(size));
+        }
     }
 
     public static void paralysis(EntityLivingBase living) {
@@ -252,26 +275,35 @@ public final class UtilitySpellEffects {
 
     public static void iceball(EntityIceball ball) {
         var random = ball.worldObj.rand;
-        for (int i = 0; i < (ball.ticksExisted > 1 ? 10 : 5); i++) {
-            double dx = (random.nextDouble() - 0.5) * 0.5, dy = random.nextDouble() * 0.5,
-                dz = (random.nextDouble() - 0.5) * 0.5;
-            double trail = i < 5 ? 0.5 : 1;
+        float scale = ProjectileScale.visible(ball);
+        int flakes = Math.round(5 * scale);
+        for (int i = 0; i < (ball.ticksExisted > 1 ? 2 * flakes : flakes); i++) {
+            double width = .5 * scale;
+            double dx = (random.nextDouble() - .5) * width, dy = (random.nextDouble() - .5) * width,
+                dz = (random.nextDouble() - .5) * width;
+            double trail = i < flakes ? 0.5 : 1;
             snow(
                 ball.posX + dx - ball.motionX * trail,
-                ball.posY + dy - ball.motionY * trail,
+                ball.posY + .25 + dy - ball.motionY * trail,
                 ball.posZ + dz - ball.motionZ * trail,
                 -0.06 * dx,
                 -0.06 * dy,
                 -0.06 * dz,
-                8 + random.nextInt(4));
+                8 + random.nextInt(4),
+                scale);
         }
     }
 
     private static void snow(double x, double y, double z, double vx, double vy, double vz, int age) {
+        snow(x, y, z, vx, vy, vz, age, 1);
+    }
+
+    private static void snow(double x, double y, double z, double vx, double vy, double vz, int age, float scale) {
         var mc = Minecraft.getMinecraft();
         var world = mc.theWorld;
         var icon = FrostRayEffects.randomSnowIcon(world);
-        if (icon != null) mc.effectRenderer.addEffect(new EntityMagicSnowFX(world, x, y, z, vx, vy, vz, age, icon));
+        if (icon != null)
+            mc.effectRenderer.addEffect(new EntityMagicSnowFX(world, x, y, z, vx, vy, vz, age, icon).scale(scale));
     }
 
     private UtilitySpellEffects() {}

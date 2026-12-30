@@ -6,13 +6,39 @@ import net.minecraft.world.World;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import industries.angelic.uraltezauber.client.render.ProjectileScale;
 import industries.angelic.uraltezauber.common.entity.EntityHomingSpark;
 
-/** Exact eight-spark impact burst used by official Homing Spark. */
+/** Short-lived afterimages trace the turns of a seeking spark. */
 @SideOnly(Side.CLIENT)
 public final class HomingSparkEffects {
 
     private static final int IMPACT_SPARKS = 8;
+
+    public static void spawnTrail(EntityHomingSpark spark) {
+        float scale = ProjectileScale.visible(spark);
+        if (scale <= 1 || MagicMissileEffects.sparkleIcons()[0] == null) return;
+        for (int i = 0; i < Math.round((scale - 1) * 2); i++) {
+            double t = .5 * i / (scale - 1);
+            Minecraft.getMinecraft().effectRenderer.addEffect(
+                new EntityMagicSparkleFX(
+                    spark.worldObj,
+                    spark.posX - t * spark.motionX,
+                    spark.posY - t * spark.motionY,
+                    spark.posZ - t * spark.motionZ,
+                    0,
+                    0,
+                    0,
+                    5,
+                    MagicMissileEffects.sparkleIcons(),
+                    .8F,
+                    1,
+                    1,
+                    .1F,
+                    .4F,
+                    1).scale(scale * .7F));
+        }
+    }
 
     public static void spawnImpact(EntityHomingSpark spark) {
         World world = spark.worldObj;
@@ -21,7 +47,8 @@ public final class HomingSparkEffects {
             return;
         }
         Minecraft minecraft = Minecraft.getMinecraft();
-        for (int index = 0; index < IMPACT_SPARKS; index++) {
+        int sparks = Math.round(IMPACT_SPARKS * ProjectileScale.visible(spark));
+        for (int index = 0; index < sparks; index++) {
             double x = spark.posX + world.rand.nextDouble() - 0.5;
             double y = spark.posY + spark.height / 2 + world.rand.nextDouble() - 0.5;
             double z = spark.posZ + world.rand.nextDouble() - 0.5;

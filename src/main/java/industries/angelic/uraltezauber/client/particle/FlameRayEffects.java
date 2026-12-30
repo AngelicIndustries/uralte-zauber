@@ -93,7 +93,7 @@ public final class FlameRayEffects {
         }
         Minecraft minecraft = Minecraft.getMinecraft();
         float size = ProjectileScale.of(fireball);
-        int samples = Math.round(7 + 3 * size);
+        int samples = Math.round(7 + 4 * size);
         for (int particle = 0; particle < samples; particle++) {
             float behind = (particle + fireball.worldObj.rand.nextFloat()) / samples;
             spawnFireballParticle(minecraft, fireball, behind, size);
@@ -152,7 +152,16 @@ public final class FlameRayEffects {
     private static void spawnFireballParticle(Minecraft minecraft, EntityMagicFireball fireball, double motionOffset,
         float scale) {
         World world = fireball.worldObj;
+        double x = fireball.posX - fireball.motionX * motionOffset;
+        double y = fireball.posY + .35 * fireball.width * scale - fireball.motionY * motionOffset;
+        double z = fireball.posZ - fireball.motionZ * motionOffset;
         double width = fireball.width * scale * (1 - .45 * motionOffset);
+        // A fast shot leaves fire behind it, including at the caster's eyes on the first tick.
+        if (minecraft.gameSettings.thirdPersonView == 0 && minecraft.renderViewEntity != null) {
+            double distance = minecraft.renderViewEntity.getDistance(x, y, z);
+            if (distance <= 1) return;
+            width *= Math.min(1, (distance - 1) / 3);
+        }
         double dx = (world.rand.nextDouble() - 0.5) * width;
         double dy = (world.rand.nextDouble() - 0.5) * width;
         double dz = (world.rand.nextDouble() - 0.5) * width;
@@ -160,9 +169,9 @@ public final class FlameRayEffects {
         minecraft.effectRenderer.addEffect(
             new EntityMagicFlameFX(
                 world,
-                fireball.posX + dx - fireball.motionX * motionOffset,
-                fireball.posY + dy + .35 * fireball.width * scale - fireball.motionY * motionOffset,
-                fireball.posZ + dz - fireball.motionZ * motionOffset,
+                x + dx,
+                y + dy,
+                z + dz,
                 -0.06 * dx,
                 -0.06 * dy,
                 -0.06 * dz,

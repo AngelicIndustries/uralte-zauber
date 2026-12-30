@@ -48,7 +48,7 @@ public final class GroupHealBehavior implements SpellBehavior {
                 || target.getHealth() <= 0
                 || target.getHealth() >= target.getMaxHealth()) continue;
             industries.angelic.uraltezauber.common.spell.SpellHealing.heal(target, (float) health);
-            UralteZauberNetwork.sendSpellEntityEffect(SpellIds.GROUP_HEAL, target);
+            UralteZauberNetwork.sendSpellEntityEffect(SpellIds.GROUP_HEAL, target, context);
             context.getWorld()
                 .playSoundAtEntity(
                     target,

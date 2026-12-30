@@ -41,7 +41,13 @@ public final class RaySpellEffects {
         boolean trackLocalCaster = caster == minecraft.thePlayer && SpellCasting.isContinuousRaySpell(effectId);
         boolean trackChainCaster = caster == minecraft.thePlayer && SpellIds.CHAIN_LIGHTNING.equals(effectId);
         boolean correctDisintegrationOrigin = caster == minecraft.thePlayer && SpellIds.DISINTEGRATION.equals(effectId);
-        if (trackLocalCaster || trackChainCaster || correctDisintegrationOrigin) {
+        boolean instantRay = caster == minecraft.thePlayer
+            && (SpellIds.POISON.equals(effectId) || SpellIds.WITHER.equals(effectId)
+                || SpellIds.ARC.equals(effectId)
+                || SpellIds.PARALYSIS.equals(effectId)
+                || SpellIds.SNARE.equals(effectId)
+                || SpellIds.FREEZE.equals(effectId));
+        if (trackLocalCaster || trackChainCaster || correctDisintegrationOrigin || instantRay) {
             Vec3 effectEnd = origin
                 .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
             boolean firstPerson = minecraft.gameSettings.thirdPersonView == 0;
@@ -53,11 +59,11 @@ public final class RaySpellEffects {
                         .firstPersonRayOrigin(minecraft.thePlayer, PlayerHandCompat.getActiveHand(minecraft.thePlayer))
                     : RayCasting.visualOrigin(caster);
             Entity target = targetEntityId < 0 ? null : world.getEntityByID(targetEntityId);
-            if (!correctDisintegrationOrigin && target != null && !target.isDead) {
+            if (!correctDisintegrationOrigin && !instantRay && target != null && !target.isDead) {
                 effectEnd = Vec3
                     .createVectorHelper(target.posX, target.boundingBox.minY + target.height / 2, target.posZ);
             }
-            if (correctDisintegrationOrigin || firstPerson || target != null && !target.isDead) {
+            if (correctDisintegrationOrigin || instantRay || firstPerson || target != null && !target.isDead) {
                 // 1.7 Vec3#subtract is reversed: argument minus receiver.
                 Vec3 offset = origin.subtract(effectEnd);
                 distance = offset.lengthVector();
@@ -84,7 +90,8 @@ public final class RaySpellEffects {
                 distance,
                 targetEntityId,
                 trackChainCaster ? caster : null,
-                effectId);
+                effectId,
+                scale);
         } else if (SpellIds.LIGHTNING_RAY.equals(effectId) || SpellIds.LIGHTNING_WEB.equals(effectId)) {
             LightningRayEffects.spawnArc(
                 origin,
@@ -109,14 +116,14 @@ public final class RaySpellEffects {
                 .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
             float[] colour = SpellColours.colour(SpellIds.PARALYSIS);
             minecraft.effectRenderer
-                .addEffect(new EntitySpellBeamFX(world, origin, end, 4, .1, colour[0], colour[1], colour[2]));
-            spawnArc(minecraft, world, origin, direction, distance, targetEntityId, null, effectId);
+                .addEffect(new EntitySpellBeamFX(world, origin, end, 4, .1 * scale, colour[0], colour[1], colour[2]));
+            spawnArc(minecraft, world, origin, direction, distance, targetEntityId, null, effectId, scale);
         } else if (SpellIds.GREATER_TELEKINESIS.equals(effectId)) {
             Vec3 end = origin
                 .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
             float[] colour = SpellColours.colour(SpellIds.GREATER_TELEKINESIS),
                 glow = SpellColours.glow(SpellIds.GREATER_TELEKINESIS);
-            var beam = new EntitySpellBeamFX(world, origin, end, 2, .07 * scale, colour[0], colour[1], colour[2]);
+            var beam = new EntitySpellBeamFX(world, origin, end, 3, .15 * scale, glow[0], glow[1], glow[2]);
             if (trackLocalCaster)
                 beam.trackWand(minecraft.thePlayer, effectId, PlayerHandCompat.getActiveHand(minecraft.thePlayer));
             minecraft.effectRenderer.addEffect(beam);
@@ -136,15 +143,10 @@ public final class RaySpellEffects {
                     colour[2],
                     glow[0],
                     glow[1],
-                    glow[2]).scale(.6F));
+                    glow[2]).scale(.8F * scale));
         } else if (SpellIds.DISINTEGRATION.equals(effectId)) {
-            Vec3 end = origin
-                .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
-            var beam = new EntitySpellBeamFX(world, origin, end, 4, .11 * scale, 1, .3F, 0);
-            if (correctDisintegrationOrigin)
-                beam.trackWand(minecraft.thePlayer, effectId, PlayerHandCompat.getActiveHand(minecraft.thePlayer));
-            minecraft.effectRenderer.addEffect(beam);
-            for (int i = 0; i < 8; i++) world.spawnParticle("lava", end.xCoord, end.yCoord, end.zCoord, 0, 0, 0);
+            DisintegrationBeamFX
+                .spawn(minecraft, world, origin, direction, distance, scale, correctDisintegrationOrigin);
         } else if (SpellIds.FLAME_RAY.equals(effectId)) {
             FlameRayEffects.spawn(origin, direction, distance, scale);
         } else if (SpellIds.FIRE_BREATH.equals(effectId)) {
@@ -153,9 +155,9 @@ public final class RaySpellEffects {
             || SpellIds.PERMAFROST.equals(effectId)) {
                 FrostRayEffects.spawn(origin, direction, distance, scale);
             } else if (SpellIds.LIFE_DRAIN.equals(effectId)) {
-                LifeDrainEffects.spawn(origin, direction, distance);
+                LifeDrainEffects.spawn(origin, direction, distance, scale, trackLocalCaster);
             } else if (SpellIds.WITHER.equals(effectId)) {
-                WitherEffects.spawn(origin, direction, distance);
+                WitherEffects.spawn(origin, direction, distance, scale);
             } else if (SpellIds.ARCANE_JAMMER.equals(effectId)) {
                 ArcaneJammerEffects.spawn(origin, direction, distance);
             } else if (SpellIds.CURSE_OF_SOULBINDING.equals(effectId)) {
@@ -165,7 +167,7 @@ public final class RaySpellEffects {
             } else if (SpellIds.BANISH.equals(effectId)) {
                 BanishEffects.spawnRay(origin, direction, distance);
             } else if (SpellIds.POISON.equals(effectId)) {
-                PoisonEffects.spawn(origin, direction, distance);
+                PoisonEffects.spawn(origin, direction, distance, scale);
             } else if (SpellIds.BUBBLE.equals(effectId)) {
                 BubbleEffects.spawn(origin, direction, distance);
             } else if (SpellIds.SLIME.equals(effectId)) {
@@ -176,9 +178,9 @@ public final class RaySpellEffects {
                 WhirlwindEffects.spawn(origin, direction, distance);
             } else if ((SpellIds.FREEZE.equals(effectId) || SpellIds.ICE_STATUE.equals(effectId))
                 && MagicMissileEffects.sparkleIcons()[0] != null) {
-                    spawnFreeze(minecraft, world, origin, direction, distance);
+                    spawnFreeze(minecraft, world, origin, direction, distance, scale);
                 } else if (SpellIds.SNARE.equals(effectId)) {
-                    SnareEffects.spawn(origin, direction, distance);
+                    SnareEffects.spawn(origin, direction, distance, scale);
                 } else if (SpellIds.DETONATE.equals(effectId)) {
                     spawnDetonate(world, origin, direction, distance);
                 }
@@ -228,14 +230,16 @@ public final class RaySpellEffects {
         }
     }
 
-    private static void spawnFreeze(Minecraft minecraft, World world, Vec3 origin, Vec3 direction, double distance) {
-        for (double position = PARTICLE_SPACING; position <= distance; position += PARTICLE_SPACING) {
+    private static void spawnFreeze(Minecraft minecraft, World world, Vec3 origin, Vec3 direction, double distance,
+        float scale) {
+        for (double position = PARTICLE_SPACING; position <= distance; position += PARTICLE_SPACING / scale) {
+            float size = 1 + (scale - 1) * ParticleRay.taper(position);
             double x = origin.xCoord + position * direction.xCoord
-                + PARTICLE_JITTER * (world.rand.nextDouble() * 2 - 1);
+                + PARTICLE_JITTER * size * (world.rand.nextDouble() * 2 - 1);
             double y = origin.yCoord + position * direction.yCoord
-                + PARTICLE_JITTER * (world.rand.nextDouble() * 2 - 1);
+                + PARTICLE_JITTER * size * (world.rand.nextDouble() * 2 - 1);
             double z = origin.zCoord + position * direction.zCoord
-                + PARTICLE_JITTER * (world.rand.nextDouble() * 2 - 1);
+                + PARTICLE_JITTER * size * (world.rand.nextDouble() * 2 - 1);
             float brightness = 0.5F + world.rand.nextFloat() / 2;
             minecraft.effectRenderer.addEffect(
                 new EntityMagicSparkleFX(
@@ -253,18 +257,32 @@ public final class RaySpellEffects {
                     1,
                     brightness,
                     brightness + 0.1F,
-                    1));
+                    1).scale(size));
             world.spawnParticle("snowshovel", x, y, z, 0, 0, 0);
+            if (world.rand.nextFloat() < (size - 1) * .35 && IceShardEffects.iceIconsReady()) {
+                minecraft.effectRenderer.addEffect(
+                    new EntityMagicIceFX(
+                        world,
+                        x,
+                        y,
+                        z,
+                        world.rand.nextGaussian() * .045,
+                        .065,
+                        world.rand.nextGaussian() * .045,
+                        9,
+                        IceShardEffects.randomIceIcon(world)).multipleParticleScaleBy(size));
+            }
         }
     }
 
     private static void spawnArc(Minecraft minecraft, World world, Vec3 origin, Vec3 direction, double distance,
-        int targetEntityId, EntityLivingBase trackedCaster, ResourceLocation effectId) {
+        int targetEntityId, EntityLivingBase trackedCaster, ResourceLocation effectId, float scale) {
         Entity target = targetEntityId < 0 ? null : world.getEntityByID(targetEntityId);
         Vec3 end = origin
             .addVector(direction.xCoord * distance, direction.yCoord * distance, direction.zCoord * distance);
-        world.spawnEntityInWorld(
-            new EntityLightningArcFX(world, origin, end, target, trackedCaster, distance, effectId));
+        var arc = new EntityLightningArcFX(world, origin, end, target, trackedCaster, distance, effectId);
+        arc.widthScale = scale;
+        world.spawnEntityInWorld(arc);
         if (MagicMissileEffects.lightningIcons()[0] == null) {
             return;
         }
@@ -272,7 +290,10 @@ public final class RaySpellEffects {
         double centerX = target == null ? end.xCoord : target.posX;
         double centerY = target == null ? end.yCoord : target.boundingBox.minY + target.height / 2;
         double centerZ = target == null ? end.zCoord : target.posZ;
-        for (int index = 0; index < 8; index++) {
+        // Limit smoke at a cluster of chained targets. Let the light carry the extra power.
+        int smoke = SpellIds.STATIC_AURA.equals(effectId) || SpellIds.STORMCLOUD.equals(effectId) ? 8 : 6;
+        int sparks = Math.round(8 + 4 * (scale - 1));
+        for (int index = 0; index < sparks; index++) {
             double x = centerX + world.rand.nextDouble() - 0.5;
             double y = centerY + world.rand.nextDouble() - 0.5;
             double z = centerZ + world.rand.nextDouble() - 0.5;
@@ -292,8 +313,9 @@ public final class RaySpellEffects {
                     1,
                     1,
                     1,
-                    1).scale(1.4F));
+                    1).scale(1.4F + .5F * (scale - 1)));
 
+            if (index >= smoke) continue;
             x = centerX + world.rand.nextDouble() - 0.5;
             y = centerY + world.rand.nextDouble() - 0.5;
             z = centerZ + world.rand.nextDouble() - 0.5;

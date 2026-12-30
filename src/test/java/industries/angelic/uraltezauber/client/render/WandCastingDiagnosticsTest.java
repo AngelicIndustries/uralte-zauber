@@ -50,6 +50,7 @@ public class WandCastingDiagnosticsTest {
         assertTrue(LightningWandTipPolicy.usesExactTip(SpellIds.CHAIN_LIGHTNING));
         assertTrue(LightningWandTipPolicy.usesExactTip(SpellIds.LIGHTNING_WEB));
         assertTrue(LightningWandTipPolicy.usesExactTip(SpellIds.GRAPPLE));
+        assertTrue(LightningWandTipPolicy.usesExactTip(SpellIds.LIFE_DRAIN));
         assertFalse(LightningWandTipPolicy.usesExactTip(SpellIds.ARC));
     }
 

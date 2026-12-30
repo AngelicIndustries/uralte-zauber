@@ -54,7 +54,8 @@ public final class RenderHomingSpark extends Render implements SoftProjectileRen
             // Keep additive RGB, but leave the finished scene's alpha untouched like the other projectiles.
             OpenGlHelper.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE);
             GL11.glTranslated(x, y, z);
-            GL11.glScalef(SCALE, SCALE, SCALE);
+            float size = SCALE * ProjectileScale.visible(spark);
+            GL11.glScalef(size, size, size);
             GL11.glRotatef(180 - RenderManager.instance.playerViewY, 0, 1, 0);
             float pitch = Minecraft.getMinecraft().gameSettings.thirdPersonView == 2
                 ? RenderManager.instance.playerViewX
