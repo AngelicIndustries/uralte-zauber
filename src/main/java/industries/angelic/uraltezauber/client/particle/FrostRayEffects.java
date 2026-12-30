@@ -4,7 +4,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.IIcon;
-import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 import net.minecraftforge.client.event.TextureStitchEvent;
 import net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent;
@@ -16,16 +15,13 @@ import industries.angelic.uraltezauber.UralteZauber;
 import industries.angelic.uraltezauber.common.effect.ModPotions;
 import industries.angelic.uraltezauber.common.entity.EntityFrostSigil;
 
-/** Official half-block Frost Ray particle stream using Redux sprites. */
+/** Shared snow sprites, ambient frost and frost sigils. */
 @SideOnly(Side.CLIENT)
 public final class FrostRayEffects {
 
     public static final FrostRayEffects INSTANCE = new FrostRayEffects();
 
     private static final int SNOW_VARIANTS = 4;
-    private static final double PARTICLE_SPACING = 0.5;
-    private static final double PARTICLE_JITTER = 0.1;
-    private static final double PARTICLE_VELOCITY = 1;
     private static final IIcon[] SNOW_ICONS = new IIcon[SNOW_VARIANTS];
     private static final double SIGIL_PARTICLE_HEIGHT = 0.22;
     private static final double SIGIL_PARTICLE_RISE_SPEED = 0.003;
@@ -61,61 +57,6 @@ public final class FrostRayEffects {
                 0,
                 15 + world.rand.nextInt(5),
                 randomSnowIcon(world)));
-    }
-
-    public static void spawn(Vec3 origin, Vec3 direction, double distance, float scale) {
-        IIcon[] sparkleIcons = MagicMissileEffects.sparkleIcons();
-        if (SNOW_ICONS[0] == null || sparkleIcons[0] == null) {
-            return;
-        }
-        Minecraft minecraft = Minecraft.getMinecraft();
-        World world = minecraft.theWorld;
-        if (world == null) {
-            return;
-        }
-
-        double velocityX = direction.xCoord * PARTICLE_VELOCITY;
-        double velocityY = direction.yCoord * PARTICLE_VELOCITY;
-        double velocityZ = direction.zCoord * PARTICLE_VELOCITY;
-        for (double position = PARTICLE_SPACING; position <= distance; position += PARTICLE_SPACING) {
-            double x = origin.xCoord + position * direction.xCoord
-                + PARTICLE_JITTER * scale * (world.rand.nextDouble() * 2 - 1);
-            double y = origin.yCoord + position * direction.yCoord
-                + PARTICLE_JITTER * scale * (world.rand.nextDouble() * 2 - 1);
-            double z = origin.zCoord + position * direction.zCoord
-                + PARTICLE_JITTER * scale * (world.rand.nextDouble() * 2 - 1);
-            int sparkleLifetime = 8 + world.rand.nextInt(12);
-            float brightness = world.rand.nextFloat();
-            minecraft.effectRenderer.addEffect(
-                new EntityMagicSparkleFX(
-                    world,
-                    x,
-                    y,
-                    z,
-                    velocityX,
-                    velocityY,
-                    velocityZ,
-                    sparkleLifetime,
-                    sparkleIcons,
-                    0.4F + 0.6F * brightness,
-                    0.6F + 0.4F * brightness,
-                    1,
-                    0.4F + 0.6F * brightness,
-                    0.6F + 0.4F * brightness,
-                    1).scale(scale)
-                        .collideWithBlocks());
-            minecraft.effectRenderer.addEffect(
-                new EntityMagicSnowFX(
-                    world,
-                    x,
-                    y,
-                    z,
-                    velocityX,
-                    velocityY,
-                    velocityZ,
-                    8 + world.rand.nextInt(12),
-                    SNOW_ICONS[world.rand.nextInt(SNOW_VARIANTS)]));
-        }
     }
 
     public static void spawnSigilAmbient(EntityFrostSigil sigil) {

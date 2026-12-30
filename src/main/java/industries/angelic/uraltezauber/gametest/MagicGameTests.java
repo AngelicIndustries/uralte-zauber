@@ -89,6 +89,44 @@ public final class MagicGameTests {
             .succeed();
     }
 
+    @GameTest(description = "Ice rays form only the permitted blocks and Ice Age freezes water at once")
+    public static void iceSpellsShapeTheGround(TestContext t) {
+        TestPlayer mage = t.player("Ice", 0, 0);
+        int x = (int) Math.floor(t.x(0)), y = (int) t.y(0), z = (int) Math.floor(t.z(0));
+        boolean allowed = industries.angelic.uraltezauber.config.GameplayConfig.playerBlockDamage;
+        t.cleanup(() -> industries.angelic.uraltezauber.config.GameplayConfig.playerBlockDamage = allowed);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                var world = t.world();
+                mage.lookAt(t.x(0), t.y(0), t.z(5));
+                industries.angelic.uraltezauber.config.GameplayConfig.playerBlockDamage = false;
+                SpellCasting.castCommand(mage.entity(), SpellIds.WALL_OF_FROST);
+                SpellCasting.castCommand(mage.entity(), SpellIds.PERMAFROST);
+                t.check(
+                    world.isAirBlock(x, y, z + 5) && world.isAirBlock(x, y + 1, z + 5),
+                    "protected ground stays clear");
+                industries.angelic.uraltezauber.config.GameplayConfig.playerBlockDamage = true;
+                SpellCasting.castCommand(mage.entity(), SpellIds.WALL_OF_FROST);
+                for (int i = 0; i < 2; i++) {
+                    t.check(
+                        world.getBlock(x, y + i, z + 5)
+                            == industries.angelic.uraltezauber.common.block.ModBlocks.DRY_FROSTED_ICE,
+                        "the wall rises two blocks on flat ground");
+                }
+                mage.lookAt(t.x(5), t.y(0), t.z(0));
+                SpellCasting.castCommand(mage.entity(), SpellIds.PERMAFROST);
+                t.check(
+                    world.getBlock(x + 5, y, z) == industries.angelic.uraltezauber.common.block.ModBlocks.PERMAFROST,
+                    "Permafrost covers the hit block");
+                t.check(world.isAirBlock(x + 5, y, z + 1), "the basic cast leaves the adjacent block alone");
+                t.setBlock(0, -1, -2, Blocks.water);
+                SpellCasting.castCommand(mage.entity(), SpellIds.ICE_AGE);
+                t.check(world.getBlock(x, y - 1, z - 2) == Blocks.ice, "ice is solid before the wave arrives");
+            })
+            .succeed();
+    }
+
     @GameTest(description = "An untuned wand taps Fireball's weakest form, paid from the caster's reserve")
     public static void tapCastsFromTheReserve(TestContext t) {
         TestPlayer mage = apprentice(t, "Tap", SpellIds.FIREBALL, ModItems.APPRENTICE_WAND);

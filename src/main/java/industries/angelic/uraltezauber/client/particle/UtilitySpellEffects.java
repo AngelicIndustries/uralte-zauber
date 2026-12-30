@@ -207,6 +207,10 @@ public final class UtilitySpellEffects {
     }
 
     public static boolean area(ResourceLocation id, double x, double y, double z, double radius) {
+        if (id.equals(SpellIds.WALL_OF_FROST) || id.equals(SpellIds.PERMAFROST)) {
+            IceFormationFX.spawn(x, y, z, radius, id.equals(SpellIds.WALL_OF_FROST));
+            return true;
+        }
         if (id.equals(SpellIds.WITHERING_TOTEM)) {
             var world = Minecraft.getMinecraft().theWorld;
             float[] colour = SpellColours.colour(SpellIds.WITHERING_TOTEM);

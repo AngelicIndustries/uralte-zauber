@@ -38,6 +38,7 @@ public final class PermafrostBehavior extends ContinuousRaySpellBehavior {
         if (duration <= 0) return false;
         var world = context.getWorld();
         int cy = hit.blockY + (world.getBlock(hit.blockX, hit.blockY, hit.blockZ) == ModBlocks.PERMAFROST ? 0 : 1);
+        boolean placed = false;
         for (int dx = -bound; dx <= bound; dx++)
             for (int dy = -bound; dy <= bound; dy++) for (int dz = -bound; dz <= bound; dz++) {
                 if (dx * dx + dy * dy + dz * dz > radius * radius) continue;
@@ -50,7 +51,8 @@ public final class PermafrostBehavior extends ContinuousRaySpellBehavior {
                         .isReplaceable(world, x, y, z))
                     continue;
                 if (SpellBlockPlacement.place(context.getOrigin(), x, y, z, 1, ModBlocks.PERMAFROST, 0)
-                    && world.getTileEntity(x, y, z) instanceof TileEntityTransientIce ice)
+                    && world.getTileEntity(x, y, z) instanceof TileEntityTransientIce ice) {
+                    placed = true;
                     ice.configure(
                         context.getOwner(),
                         Math.min(72000, duration),
@@ -61,7 +63,10 @@ public final class PermafrostBehavior extends ContinuousRaySpellBehavior {
                             .base(BuiltInSpellProperties.EFFECT_DURATION),
                         context.getProfile()
                             .base(BuiltInSpellProperties.EFFECT_STRENGTH));
+                }
             }
+        if (placed) UralteZauberNetwork
+            .sendSpellAreaEffect(SpellIds.PERMAFROST, world, hit.blockX + .5, cy, hit.blockZ + .5, radius);
         return true;
     }
 

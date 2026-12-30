@@ -154,7 +154,7 @@ public final class RaySpellEffects {
             FlameRayEffects.spawnBreath(origin, direction, distance, scale);
         } else if (SpellIds.FROST_RAY.equals(effectId) || SpellIds.WALL_OF_FROST.equals(effectId)
             || SpellIds.PERMAFROST.equals(effectId)) {
-                FrostRayEffects.spawn(origin, direction, distance, scale);
+                FrostStreamFX.spawn(effectId, origin, direction, distance, scale, trackLocalCaster);
             } else if (SpellIds.LIFE_DRAIN.equals(effectId)) {
                 LifeDrainEffects.spawn(origin, direction, distance, scale, trackLocalCaster);
             } else if (SpellIds.WITHER.equals(effectId)) {

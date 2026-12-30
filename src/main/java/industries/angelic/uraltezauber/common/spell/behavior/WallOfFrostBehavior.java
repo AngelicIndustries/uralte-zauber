@@ -74,6 +74,7 @@ public final class WallOfFrostBehavior extends ContinuousRaySpellBehavior {
         if (SpellBlockPlacement.place(context.getOrigin(), x, y, z, side, ModBlocks.DRY_FROSTED_ICE, 0)) {
             ((TileEntityExpiringSpellBlock) context.getWorld()
                 .getTileEntity(x, y, z)).initialize(duration);
+            UralteZauberNetwork.sendSpellAreaEffect(SpellIds.WALL_OF_FROST, context.getWorld(), x + .5, y, z + .5, .5);
         }
     }
 
