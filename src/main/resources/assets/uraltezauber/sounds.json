@@ -369,7 +369,7 @@
   "entity.force_arrow.hit": {
     "category": "neutral",
     "sounds": [
-      "minecraft:random/explode"
+      "minecraft:fireworks/blast1"
     ]
   },
   "entity.dart.hit": {
