@@ -126,6 +126,7 @@ public final class SummonSkeletonBehavior implements SpellBehavior {
             spawned.add(minion);
         }
 
+        SpellBehaviorEffects.summoned(context, spawned);
         SpellBehaviorEffects.playSound(
             context,
             legion ? "uraltezauber:spell.summon_skeleton_legion" : CAST_SOUND,

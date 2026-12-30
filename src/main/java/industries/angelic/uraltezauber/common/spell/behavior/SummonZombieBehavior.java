@@ -103,6 +103,7 @@ public final class SummonZombieBehavior implements SpellBehavior {
             spawned.add(minion);
         }
 
+        SpellBehaviorEffects.summoned(context, spawned);
         SpellBehaviorEffects.playSound(context, CAST_SOUND, CAST_SOUND_VOLUME, CAST_SOUND_PITCH);
         return true;
     }

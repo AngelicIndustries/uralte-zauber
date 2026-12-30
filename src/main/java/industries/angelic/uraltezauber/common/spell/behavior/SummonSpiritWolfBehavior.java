@@ -76,6 +76,7 @@ public final class SummonSpiritWolfBehavior implements SpellBehavior {
             previous.setDead();
         }
 
+        SpellBehaviorEffects.summoned(context, java.util.Collections.singletonList(wolf));
         SpellBehaviorEffects.playSound(context, CAST_SOUND, 0.7F, 1 + context.getWorld().rand.nextFloat() * 0.4F);
         return true;
     }

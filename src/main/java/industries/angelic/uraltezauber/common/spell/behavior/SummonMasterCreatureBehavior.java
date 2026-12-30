@@ -123,6 +123,7 @@ public final class SummonMasterCreatureBehavior implements SpellBehavior {
             pending.forEach(EntityArcaneMinion::setDead);
             return false;
         }
+        SpellBehaviorEffects.summoned(context, pending);
         SpellBehaviorEffects.playSound(
             context,
             "uraltezauber:spell." + context.getProfile()

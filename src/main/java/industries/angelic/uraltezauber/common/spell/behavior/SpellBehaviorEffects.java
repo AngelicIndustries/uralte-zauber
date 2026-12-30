@@ -1,11 +1,14 @@
 package industries.angelic.uraltezauber.common.spell.behavior;
 
+import java.util.List;
+
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayerMP;
 
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastOrigin;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastSource;
+import industries.angelic.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import industries.angelic.uraltezauber.common.network.PacketCastCue;
 import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
 
@@ -24,6 +27,32 @@ final class SpellBehaviorEffects {
         return origin.hasCaster() || source == SpellCastSource.DISPENSER
             || source == SpellCastSource.COMMAND
             || source == SpellCastSource.OTHER;
+    }
+
+    /** Only after the cast succeeds. Tracking a creature again later must not reopen its circle. */
+    static void summoned(SpellCastContext context, List<? extends EntityLivingBase> creatures) {
+        var profile = context.getProfile();
+        var id = profile.getDefinition()
+            .getId();
+        double potency = profile.getModifiers()
+            .get(BuiltInSpellModifiers.POTENCY);
+        for (var creature : creatures) {
+            double radius = arrivalRadius(creature.width, potency, creatures.size());
+            UralteZauberNetwork.sendSpellAreaEffect(
+                id,
+                creature.worldObj,
+                creature.posX,
+                creature.boundingBox.minY,
+                creature.posZ,
+                radius);
+        }
+    }
+
+    static double arrivalRadius(double width, double potency, int count) {
+        double base = .34 + .56 * Math.min(1.5, width);
+        double strength = Math.max(0, Math.min(2.5, potency - 1));
+        // Give single creatures room for a larger entrance. Keep neighbouring circles distinct in a swarm.
+        return count == 1 ? base * (1 + .52 * strength) : Math.min(.74, base * (.83 + .12 * strength));
     }
 
     static void playSound(SpellCastContext context, String sound, float volume, float pitch) {

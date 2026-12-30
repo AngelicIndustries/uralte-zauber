@@ -1450,6 +1450,12 @@ public class ClientProxy extends CommonProxy {
                 }
                 if (industries.angelic.uraltezauber.client.particle.UtilitySpellEffects.area(effectId, x, y, z, radius))
                     return;
+                var spell = SpellDataManager.current()
+                    .get(effectId);
+                if (spell != null && spell.getType() == industries.angelic.uraltezauber.api.spell.SpellType.MINION) {
+                    industries.angelic.uraltezauber.client.particle.SummonEffects.arrive(spell, x, y, z, radius);
+                    return;
+                }
                 if (SpellIds.ICE_AGE.equals(effectId)) {
                     industries.angelic.uraltezauber.client.particle.IceAgeEffects
                         .spawn(Minecraft.getMinecraft().theWorld, x, y, z, radius);

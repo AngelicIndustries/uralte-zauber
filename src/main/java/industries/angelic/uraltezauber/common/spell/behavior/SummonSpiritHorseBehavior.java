@@ -73,6 +73,7 @@ public final class SummonSpiritHorseBehavior implements SpellBehavior {
             previous.setDead();
         }
 
+        SpellBehaviorEffects.summoned(context, java.util.Collections.singletonList(horse));
         SpellBehaviorEffects.playSound(context, CAST_SOUND, 0.7F, 1 + context.getWorld().rand.nextFloat() * 0.4F);
         return true;
     }

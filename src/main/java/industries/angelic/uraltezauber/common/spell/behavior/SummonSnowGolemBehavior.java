@@ -66,7 +66,7 @@ public final class SummonSnowGolemBehavior implements SpellBehavior {
 
         World world = context.getWorld();
         Vec3 direction = context.getDirection();
-        boolean spawned = false;
+        List<EntitySnowGolemMinion> spawned = new java.util.ArrayList<>();
         // As many as there is room for, up to the count
         for (SpawnPosition position : positions.subList(0, Math.min(count, positions.size()))) {
             EntitySnowGolemMinion minion = new EntitySnowGolemMinion(world, context.getOwner(), lifetime);
@@ -83,12 +83,13 @@ public final class SummonSnowGolemBehavior implements SpellBehavior {
                     : MathHelper.wrapAngleTo180_float(
                         (float) Math.toDegrees(Math.atan2(direction.zCoord, direction.xCoord)) - 90),
                 0);
-            spawned |= world.spawnEntityInWorld(minion);
+            if (world.spawnEntityInWorld(minion)) spawned.add(minion);
         }
-        if (!spawned) {
+        if (spawned.isEmpty()) {
             return false;
         }
 
+        SpellBehaviorEffects.summoned(context, spawned);
         SpellBehaviorEffects.playSound(context, CAST_SOUND, 1, 0.8F + world.rand.nextFloat() * 0.4F);
         return true;
     }

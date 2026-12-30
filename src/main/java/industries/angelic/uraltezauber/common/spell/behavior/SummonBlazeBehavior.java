@@ -103,6 +103,7 @@ public final class SummonBlazeBehavior implements SpellBehavior {
         }
 
         float pitch = 1.1F + 0.2F * (world.rand.nextFloat() - 0.5F);
+        SpellBehaviorEffects.summoned(context, spawned);
         SpellBehaviorEffects.playSound(context, CAST_SOUND, 1, pitch);
         return true;
     }
