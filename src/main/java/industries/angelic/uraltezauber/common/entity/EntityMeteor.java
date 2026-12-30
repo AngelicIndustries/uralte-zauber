@@ -40,6 +40,11 @@ public final class EntityMeteor extends EntityMagicConstruct {
         motionY = -1;
     }
 
+    /** The rock and its wake grow together. Collision and trajectory keep the original one-block body. */
+    public float visualSize() {
+        return Math.max(1, Math.min(3, blastStrength / 2));
+    }
+
     @Override
     public void onUpdate() {
         super.onUpdate();
@@ -53,14 +58,20 @@ public final class EntityMeteor extends EntityMagicConstruct {
         motionY *= DRAG;
         motionZ *= DRAG;
         if (worldObj.isRemote) {
-            for (int i = 0; i < 8; i++) worldObj.spawnParticle(
-                "flame",
-                posX + (rand.nextDouble() - 0.5),
-                posY + rand.nextDouble(),
-                posZ + (rand.nextDouble() - 0.5),
-                0,
-                0.1,
-                0);
+            float size = visualSize();
+            int flames = Math.round(8 * size);
+            for (int i = 0; i < flames; i++) {
+                // Spread the wake over the whole step, even when the meteor falls several blocks per tick.
+                double t = (i + rand.nextDouble()) / flames;
+                worldObj.spawnParticle(
+                    "flame",
+                    posX + (prevPosX - posX) * t + (rand.nextDouble() - .5) * size,
+                    posY + (prevPosY - posY) * t + rand.nextDouble() * size,
+                    posZ + (prevPosZ - posZ) * t + (rand.nextDouble() - .5) * size,
+                    0,
+                    .1,
+                    0);
+            }
             if (ticksExisted % 16 == 1) playSound("uraltezauber:entity.meteor.falling", 3, 1);
         } else if (onGround || isCollided) {
             boolean terrain = SpellBlockDamage.isAllowed(getOwnerIdentity(), worldObj);

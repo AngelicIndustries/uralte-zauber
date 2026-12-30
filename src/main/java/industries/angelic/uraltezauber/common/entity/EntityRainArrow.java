@@ -11,17 +11,28 @@ import industries.angelic.uraltezauber.common.spell.SpellIds;
 public final class EntityRainArrow extends EntitySkeletonMinionArrow {
 
     private long expiresAt;
+    private boolean extra;
 
     public EntityRainArrow(World world) {
         super(world);
     }
 
     public EntityRainArrow(World world, OwnerIdentity owner, double damage) {
+        this(world, owner, damage, false);
+    }
+
+    EntityRainArrow(World world, OwnerIdentity owner, double damage, boolean extra) {
         this(world);
+        this.extra = extra;
         setOwner(owner);
         shootingEntity = owner.getEntity();
         setDamage(damage);
         expiresAt = world.getTotalWorldTime() + 600;
+    }
+
+    /** Keep one arrow per tick on the ground as before. Only the extra arrows fade soon after landing. */
+    public boolean shouldExpireInGround(int ticksInGround) {
+        return extra && ticksInGround >= 40;
     }
 
     @Override
@@ -39,11 +50,13 @@ public final class EntityRainArrow extends EntitySkeletonMinionArrow {
     public void writeEntityToNBT(NBTTagCompound nbt) {
         super.writeEntityToNBT(nbt);
         nbt.setLong("expiresAt", expiresAt);
+        nbt.setBoolean("extra", extra);
     }
 
     @Override
     public void readEntityFromNBT(NBTTagCompound nbt) {
         super.readEntityFromNBT(nbt);
         expiresAt = nbt.getLong("expiresAt");
+        extra = nbt.getBoolean("extra");
     }
 }

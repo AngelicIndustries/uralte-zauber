@@ -1,10 +1,13 @@
 package industries.angelic.uraltezauber.client.particle;
 
+import java.util.Map;
 import java.util.Random;
+import java.util.WeakHashMap;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.EntitySpellParticleFX;
 import net.minecraft.util.IIcon;
+import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 import net.minecraftforge.client.event.TextureStitchEvent;
 
@@ -12,12 +15,14 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.uraltezauber.UralteZauber;
+import industries.angelic.uraltezauber.common.entity.EntityStormcloud;
 
 @SideOnly(Side.CLIENT)
 public final class SmokeBombEffects {
 
     public static final SmokeBombEffects INSTANCE = new SmokeBombEffects();
 
+    private static final Map<EntityStormcloud, Integer> LAST_STRIKE = new WeakHashMap<>();
     private static final int CLOUD_VARIANTS = 4;
     private static final IIcon[] CLOUD_TEXTURES = new IIcon[CLOUD_VARIANTS];
 
@@ -63,9 +68,10 @@ public final class SmokeBombEffects {
         return CLOUD_TEXTURES[0] == null ? null : CLOUD_TEXTURES[world.rand.nextInt(CLOUD_VARIANTS)];
     }
 
-    public static void stormcloud(industries.angelic.uraltezauber.common.entity.EntityStormcloud cloud) {
+    public static void stormcloud(EntityStormcloud cloud) {
+        LAST_STRIKE.putIfAbsent(cloud, -10);
         if (cloud.ticksExisted % 2 != 0 || CLOUD_TEXTURES[0] == null) return;
-        int count = Math.min(128, Math.max(1, (int) Math.ceil(4 * cloud.getRadius() * cloud.getRadius() / 9)));
+        int count = Math.min(24, Math.max(1, (int) Math.ceil(4 * cloud.getRadius() / 3)));
         Minecraft.getMinecraft().effectRenderer.addEffect(
             new EntitySmokeCloudFX(
                 cloud.worldObj,
@@ -78,6 +84,30 @@ public final class SmokeBombEffects {
                 false,
                 true,
                 cloud));
+    }
+
+    // A real bolt starts at the victim's X/Z, one block above the bottom of the cloud.
+    static float strike(World world, Vec3 origin) {
+        EntityStormcloud nearest = null;
+        double best = Double.POSITIVE_INFINITY;
+        for (EntityStormcloud cloud : LAST_STRIKE.keySet()) {
+            if (cloud.isDead || cloud.worldObj != world || Math.abs(cloud.posY + 1 - origin.yCoord) > .5) continue;
+            double dx = cloud.posX - origin.xCoord, dz = cloud.posZ - origin.zCoord;
+            double distance = dx * dx + dz * dz;
+            double reach = cloud.getRadius() + .5;
+            if (distance < best && distance <= reach * reach) {
+                best = distance;
+                nearest = cloud;
+            }
+        }
+        if (nearest == null) return 1;
+        LAST_STRIKE.put(nearest, nearest.ticksExisted);
+        return (float) Math.min(3, Math.max(1, nearest.getRadius() / 3));
+    }
+
+    static float illumination(EntityStormcloud cloud, float partial) {
+        float age = cloud.ticksExisted - LAST_STRIKE.getOrDefault(cloud, -10) + partial;
+        return Math.max(0, 1 - age / 5);
     }
 
     private static double[] randomPointInSphere(Random random, double x, double y, double z, double radius) {

@@ -2,18 +2,13 @@ package industries.angelic.uraltezauber.client.render;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
-import java.nio.IntBuffer;
 import java.nio.charset.StandardCharsets;
 
 import net.minecraft.client.renderer.Tessellator;
 
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL12;
-import org.lwjgl.opengl.GL13;
-import org.lwjgl.opengl.GL14;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GLContext;
 
@@ -28,17 +23,13 @@ import industries.angelic.uraltezauber.UralteZauber;
 final class ForcefieldSurface {
 
     private static final float[] SPHERE = createSphere();
-    private static final int SCENE_UNIT = 4, DEPTH_UNIT = 5;
-    private static final IntBuffer VIEWPORT = BufferUtils.createIntBuffer(16);
     private static final FloatBuffer MODELVIEW = BufferUtils.createFloatBuffer(16);
     private static final float[] MODELVIEW_VALUES = new float[16];
-    private static boolean initialized, depthCopyFailed;
+    private static boolean initialized;
     private static int program, refraction;
     private static int timeUniform, fadeUniform, impactUniform, backUniform, formationUniform;
     private static int viewportUniform, bendUniform, useDepthUniform, refractionFadeUniform;
     private static int greyUniform, refractionGreyUniform, splitUniform;
-    private static final Capture SCENE = new Capture(GL11.GL_RGBA8, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE),
-        DEPTH = new Capture(GL14.GL_DEPTH_COMPONENT24, GL11.GL_DEPTH_COMPONENT, GL11.GL_UNSIGNED_INT);
 
     private ForcefieldSurface() {}
 
@@ -67,31 +58,12 @@ final class ForcefieldSurface {
 
     /** Draws the side of the wall nearest the eye over a copy of the screen, bent. */
     private static void refract(float fade) {
-        VIEWPORT.clear();
-        GL11.glGetInteger(GL11.GL_VIEWPORT, VIEWPORT);
-        int x = VIEWPORT.get(0), y = VIEWPORT.get(1), width = VIEWPORT.get(2), height = VIEWPORT.get(3);
-        if (width <= 0 || height <= 0) return;
         MODELVIEW.clear();
         GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, MODELVIEW);
         MODELVIEW.get(MODELVIEW_VALUES);
-        int activeTexture = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
         try {
-            SCENE.copy(SCENE_UNIT, x, y, width, height);
-            boolean depth = false;
-            if (!depthCopyFailed) {
-                GL11.glGetError();
-                DEPTH.copy(DEPTH_UNIT, x, y, width, height);
-                int error = GL11.glGetError();
-                if (error == GL11.GL_NO_ERROR) depth = true;
-                else {
-                    depthCopyFailed = true;
-                    UralteZauber.LOG.warn(
-                        "Could not copy the scene's depth (GL error {}); the forcefield refracts without it",
-                        error);
-                }
-            }
             GL20.glUseProgram(refraction);
-            GL20.glUniform4f(viewportUniform, x, y, width, height);
+            if (!SceneCapture.bind(viewportUniform, useDepthUniform, false)) return;
             // Screen heights the view through the wall shifts where the wall slants fully away, and how far the colours
             // part about it
             GL20.glUniform1f(
@@ -100,7 +72,6 @@ final class ForcefieldSurface {
             GL20.glUniform1f(
                 splitUniform,
                 (float) industries.angelic.uraltezauber.config.ClientConfig.forcefieldColourSplit);
-            GL20.glUniform1f(useDepthUniform, depth ? 1 : 0);
             GL20.glUniform1f(refractionFadeUniform, fade);
             GL20.glUniform1f(refractionGreyUniform, GreyPulse.amount());
             GL11.glCullFace(eyeInside(MODELVIEW_VALUES) ? GL11.GL_FRONT : GL11.GL_BACK);
@@ -109,9 +80,7 @@ final class ForcefieldSurface {
             for (int i = 0; i < SPHERE.length; i += 3) t.addVertex(SPHERE[i], SPHERE[i + 1], SPHERE[i + 2]);
             t.draw();
         } finally {
-            SCENE.unbind(SCENE_UNIT);
-            DEPTH.unbind(DEPTH_UNIT);
-            GL13.glActiveTexture(activeTexture);
+            SceneCapture.release();
         }
     }
 
@@ -159,8 +128,7 @@ final class ForcefieldSurface {
         if (refraction == 0) return;
         int previous = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
         GL20.glUseProgram(refraction);
-        GL20.glUniform1i(GL20.glGetUniformLocation(refraction, "scene"), SCENE_UNIT);
-        GL20.glUniform1i(GL20.glGetUniformLocation(refraction, "sceneDepth"), DEPTH_UNIT);
+        SceneCapture.samplers(refraction);
         GL20.glUseProgram(previous);
         viewportUniform = GL20.glGetUniformLocation(refraction, "viewport");
         bendUniform = GL20.glGetUniformLocation(refraction, "bend");
@@ -226,51 +194,5 @@ final class ForcefieldSurface {
             }
         }
         return vertices;
-    }
-
-    /** A texture the screen, as drawn so far, is copied into. */
-    private static final class Capture {
-
-        private final int internalFormat, format, type;
-        private int texture, width, height;
-
-        private Capture(int internalFormat, int format, int type) {
-            this.internalFormat = internalFormat;
-            this.format = format;
-            this.type = type;
-        }
-
-        private void copy(int unit, int x, int y, int width, int height) {
-            if (texture == 0) texture = GL11.glGenTextures();
-            GL13.glActiveTexture(GL13.GL_TEXTURE0 + unit);
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture);
-            if (this.width != width || this.height != height) {
-                boolean depth = format == GL11.GL_DEPTH_COMPONENT;
-                int filter = depth ? GL11.GL_NEAREST : GL11.GL_LINEAR;
-                GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, filter);
-                GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, filter);
-                GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
-                GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
-                if (depth) GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL14.GL_TEXTURE_COMPARE_MODE, GL11.GL_NONE);
-                GL11.glTexImage2D(
-                    GL11.GL_TEXTURE_2D,
-                    0,
-                    internalFormat,
-                    width,
-                    height,
-                    0,
-                    format,
-                    type,
-                    (ByteBuffer) null);
-                this.width = width;
-                this.height = height;
-            }
-            GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, x, y, width, height);
-        }
-
-        private void unbind(int unit) {
-            GL13.glActiveTexture(GL13.GL_TEXTURE0 + unit);
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
-        }
     }
 }

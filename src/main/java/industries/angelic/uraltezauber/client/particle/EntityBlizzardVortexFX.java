@@ -39,9 +39,10 @@ final class EntityBlizzardVortexFX extends EntityFX {
     private static final int CLOUDS_PER_TICK = 3;
     private static final float COLOR_ALPHA_THRESHOLD = 1F / 255F;
     private static final float DEPTH_ALPHA_THRESHOLD = 0.1F;
-    private static final float MAXIMUM_CLOUD_RADIUS = 1.2F;
+    private static final float MAXIMUM_CLOUD_RADIUS = 2.4F;
 
     private final EntityBlizzard blizzard;
+    private final float strength;
     /** Ticks since its blizzard went, while the vortex fades as it gathered; -1 while it stands. */
     private int dissolving = -1;
     private final List<Sprite> sprites = new ArrayList<>();
@@ -49,12 +50,13 @@ final class EntityBlizzardVortexFX extends EntityFX {
     EntityBlizzardVortexFX(EntityBlizzard blizzard) {
         super(blizzard.worldObj, blizzard.posX, blizzard.posY, blizzard.posZ);
         this.blizzard = blizzard;
+        strength = (float) Math.min(1.5, Math.max(0, blizzard.getEffectRadius() / blizzard.height - 1));
         particleMaxAge = Integer.MAX_VALUE;
         noClip = true;
         ignoreFrustumCheck = true;
         setSize(
             (float) (blizzard.getEffectRadius() * 2 + MAXIMUM_CLOUD_RADIUS * 2),
-            blizzard.height + MAXIMUM_CLOUD_RADIUS * 2);
+            (float) blizzard.getEffectRadius() + MAXIMUM_CLOUD_RADIUS * 2);
         yOffset = MAXIMUM_CLOUD_RADIUS;
         setPosition(blizzard.posX, blizzard.posY, blizzard.posZ);
     }
@@ -93,7 +95,9 @@ final class EntityBlizzardVortexFX extends EntityFX {
         }
         Minecraft minecraft = Minecraft.getMinecraft();
         updateCameraPosition(minecraft.renderViewEntity, partialTicks);
-        sprites.sort(Comparator.comparingDouble(sprite -> -sprite.distanceFromCameraSquared(partialTicks)));
+        // Sort and draw the very same positions in both passes. Only sample each orbit once per frame.
+        for (Sprite sprite : sprites) sprite.locate(partialTicks);
+        sprites.sort(Comparator.comparingDouble(sprite -> -sprite.distanceSquared));
         boolean lighting = GL11.glIsEnabled(GL11.GL_LIGHTING);
         boolean depthTest = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
         boolean blending = GL11.glIsEnabled(GL11.GL_BLEND);
@@ -166,18 +170,19 @@ final class EntityBlizzardVortexFX extends EntityFX {
             if (icon == null) {
                 return;
             }
+            double height = rand.nextDouble() * .92;
             float red = 0.9F + 0.1F * rand.nextFloat();
             float green = 0.95F + 0.05F * rand.nextFloat();
             sprites.add(
                 new Sprite(
                     blizzard.posX,
-                    blizzard.posY + rand.nextDouble() * blizzard.height,
+                    blizzard.posY + height * radius,
                     blizzard.posZ,
-                    0.5 + rand.nextDouble() * Math.max(0, radius - 0.5),
-                    randomSignedSpeed(0.1, 0.05),
+                    radius * Math.sqrt((1 - height * height) * rand.nextDouble()),
+                    .048 + rand.nextDouble() * .023 + .012 * strength,
                     rand.nextDouble() * Math.PI * 2,
                     100,
-                    (rand.nextFloat() * 0.5F + 0.5F) * 0.24F,
+                    (rand.nextFloat() * 0.5F + 0.5F) * (.24F + .11F * strength),
                     red,
                     green,
                     1,
@@ -193,26 +198,23 @@ final class EntityBlizzardVortexFX extends EntityFX {
             if (icon == null) {
                 return;
             }
+            double height = rand.nextDouble() * .74;
             sprites.add(
                 new Sprite(
                     blizzard.posX,
-                    blizzard.posY + rand.nextDouble() * Math.max(0, blizzard.height - 0.5),
+                    blizzard.posY + height * radius,
                     blizzard.posZ,
-                    0.5 + rand.nextDouble() * Math.max(0, radius - 1),
-                    randomSignedSpeed(0.05, 0.02),
+                    radius * Math.sqrt((1 - height * height) * rand.nextDouble()) * .8,
+                    .026 + rand.nextDouble() * .012 + .006 * strength,
                     rand.nextDouble() * Math.PI * 2,
                     48 + rand.nextInt(12),
-                    (rand.nextFloat() * 0.5F + 0.5F) * 1.2F,
-                    1,
-                    1,
+                    (rand.nextFloat() * 0.5F + 0.5F) * (1.2F + .8F * strength),
+                    .87F - .1F * strength,
+                    .94F - .035F * strength,
                     1,
                     icon,
                     true));
         }
-    }
-
-    private double randomSignedSpeed(double minimum, double variation) {
-        return (rand.nextBoolean() ? 1 : -1) * (minimum + variation * rand.nextDouble());
     }
 
     private void draw(Tessellator tessellator, float partialTicks, float rotationX, float rotationZ, float rotationYZ,
@@ -223,7 +225,6 @@ final class EntityBlizzardVortexFX extends EntityFX {
             sprite.append(
                 tessellator,
                 worldObj,
-                partialTicks,
                 rotationX,
                 rotationZ,
                 rotationYZ,
@@ -268,6 +269,8 @@ final class EntityBlizzardVortexFX extends EntityFX {
         private final boolean fading;
         private int age;
         private double previousAngle;
+        private double distanceSquared;
+        private float x, renderedY, z;
         private double angle;
 
         private Sprite(double centreX, double y, double centreZ, double radius, double angularSpeed,
@@ -295,24 +298,20 @@ final class EntityBlizzardVortexFX extends EntityFX {
             angle += angularSpeed;
         }
 
-        private double distanceFromCameraSquared(float partialTicks) {
-            double renderedAngle = previousAngle + (angle - previousAngle) * partialTicks;
-            double x = centreX - radius * Math.cos(renderedAngle) - interpPosX;
-            double renderedY = y - interpPosY;
-            double z = centreZ + radius * Math.sin(renderedAngle) - interpPosZ;
-            return x * x + renderedY * renderedY + z * z;
+        private void locate(float partialTicks) {
+            double phase = previousAngle + (angle - previousAngle) * partialTicks;
+            x = (float) (centreX - radius * Math.cos(phase) - interpPosX);
+            renderedY = (float) (y - interpPosY + Math.sin(phase + y) * radius * .1);
+            z = (float) (centreZ + radius * Math.sin(phase) - interpPosZ);
+            distanceSquared = x * x + renderedY * renderedY + z * z;
         }
 
-        private void append(Tessellator tessellator, World world, float partialTicks, float rotationX, float rotationZ,
-            float rotationYZ, float rotationXY, float rotationXZ, boolean depthOnly, float vanish) {
+        private void append(Tessellator tessellator, World world, float rotationX, float rotationZ, float rotationYZ,
+            float rotationXY, float rotationXZ, boolean depthOnly, float vanish) {
             float alpha = alpha() * vanish;
             if (alpha <= 0) {
                 return;
             }
-            double renderedAngle = previousAngle + (angle - previousAngle) * partialTicks;
-            float x = (float) (centreX - radius * Math.cos(renderedAngle) - interpPosX);
-            float renderedY = (float) (y - interpPosY);
-            float z = (float) (centreZ + radius * Math.sin(renderedAngle) - interpPosZ);
             int brightness = world.getLightBrightnessForSkyBlocks(
                 MathHelper.floor_double(x + interpPosX),
                 MathHelper.floor_double(renderedY + interpPosY),

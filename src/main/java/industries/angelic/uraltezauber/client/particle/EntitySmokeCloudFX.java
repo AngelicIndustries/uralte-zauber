@@ -14,6 +14,7 @@ import net.minecraft.world.World;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.uraltezauber.client.render.SoftProjectileRenderPass;
+import industries.angelic.uraltezauber.common.entity.EntityStormcloud;
 
 @SideOnly(Side.CLIENT)
 final class EntitySmokeCloudFX extends EntityFX implements SoftProjectileRenderPass.Renderer {
@@ -56,18 +57,26 @@ final class EntitySmokeCloudFX extends EntityFX implements SoftProjectileRenderP
         clouds = new Cloud[count];
         particleMaxAge = 0;
         Random random = world.rand;
+        float strength = storm ? (float) Math.min(1.5, Math.max(0, spread / 3 - 1)) : 0;
         for (int index = 0; index < count; index++) {
             double[] position = randomPointInSphere(random, x, y, z, spread);
             if (frost) position[1] = y + random.nextDouble() * 2.5;
-            if (storm) position[1] = y + random.nextDouble() * 2;
+            float light = 1;
+            if (storm && spread > 0) {
+                // A level dark base, with lighter billows rising towards the middle.
+                double dx = (position[0] - x) / spread, dz = (position[2] - z) / spread;
+                double height = random.nextDouble() * (1 - .65 * (dx * dx + dz * dz));
+                position[1] = y + height * (2.4 + 1.8 * strength);
+                light = (float) (.19 - .045 * strength + .32 * height);
+            }
             int maxAge = (frost ? 40 : storm ? 48 : 80) + random.nextInt(frost ? 20 : 12);
             clouds[index] = new Cloud(
                 position[0],
                 position[1],
                 position[2],
                 textures[random.nextInt(textures.length)],
-                frost ? 1 : storm ? .28F + random.nextFloat() * .07F : random.nextFloat() * 0.1F + 0.1F,
-                (random.nextFloat() * 0.5F + 0.5F) * 1.2F,
+                storm || frost ? light : random.nextFloat() * .1F + .1F,
+                (random.nextFloat() * 0.5F + 0.5F) * (1.2F + .66F * strength),
                 maxAge);
             particleMaxAge = Math.max(particleMaxAge, maxAge);
         }
@@ -104,6 +113,20 @@ final class EntitySmokeCloudFX extends EntityFX implements SoftProjectileRenderP
             cloud.x = posX + dx * Math.cos(angle) - dz * Math.sin(angle);
             cloud.z = posZ + dx * Math.sin(angle) + dz * Math.cos(angle);
         }
+        float flash = 0;
+        if (source instanceof EntityStormcloud storm) {
+            flash = SmokeBombEffects.illumination(storm, partialTicks);
+            // Carry the whole head with a pursuing storm, even the oldest wisps.
+            double x = storm.lastTickPosX + (storm.posX - storm.lastTickPosX) * partialTicks;
+            double z = storm.lastTickPosZ + (storm.posZ - storm.lastTickPosZ) * partialTicks;
+            double angle = (particleAge + partialTicks) * .024;
+            double c = Math.cos(angle), s = Math.sin(angle);
+            for (Cloud cloud : clouds) {
+                double dx = cloud.initialX - posX, dz = cloud.initialZ - posZ;
+                cloud.x = x + dx * c - dz * s;
+                cloud.z = z + dx * s + dz * c;
+            }
+        }
         sortClouds(
             clouds,
             cameraX,
@@ -129,6 +152,7 @@ final class EntitySmokeCloudFX extends EntityFX implements SoftProjectileRenderP
                 tessellator,
                 cloud,
                 alpha,
+                flash,
                 cameraX,
                 cameraY,
                 cameraZ,
@@ -148,13 +172,18 @@ final class EntitySmokeCloudFX extends EntityFX implements SoftProjectileRenderP
         return 0;
     }
 
-    private static void renderCloud(Tessellator tessellator, Cloud cloud, float alpha, double cameraX, double cameraY,
-        double cameraZ, float rotationX, float rotationZ, float rotationYZ, float rotationXY, float rotationXZ) {
+    private void renderCloud(Tessellator tessellator, Cloud cloud, float alpha, float flash, double cameraX,
+        double cameraY, double cameraZ, float rotationX, float rotationZ, float rotationYZ, float rotationXY,
+        float rotationXZ) {
         float x = (float) (cloud.x - cameraX);
         float y = (float) (cloud.y - cameraY);
         float z = (float) (cloud.z - cameraZ);
         IIcon texture = cloud.texture;
-        tessellator.setColorRGBA_F(cloud.brightness, cloud.brightness, cloud.brightness, alpha);
+        float light = cloud.brightness;
+        if (source instanceof EntityStormcloud) {
+            tessellator
+                .setColorRGBA_F(light * .88F + .63F * flash, light + .71F * flash, light * 1.19F + .83F * flash, alpha);
+        } else tessellator.setColorRGBA_F(light, light, light, alpha);
         tessellator.addVertexWithUV(
             x - rotationX * cloud.scale - rotationXY * cloud.scale,
             y - rotationZ * cloud.scale,

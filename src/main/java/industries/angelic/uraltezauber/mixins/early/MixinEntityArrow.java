@@ -14,6 +14,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import industries.angelic.uraltezauber.common.entity.EntityConjuredArrow;
+import industries.angelic.uraltezauber.common.entity.EntityRainArrow;
 import industries.angelic.uraltezauber.common.entity.EntitySkeletonMinionArrow;
 
 /** Redirects only Uralte Zauber minion arrows through protected spell damage. */
@@ -39,10 +40,12 @@ public abstract class MixinEntityArrow {
     }
 
     @Inject(method = "onUpdate", at = @At("TAIL"))
-    private void uraltezauber$expireLandedConjuredArrow(CallbackInfo callback) {
+    private void uraltezauber$expireLandedArrow(CallbackInfo callback) {
         Object arrow = this;
         if (arrow instanceof EntityConjuredArrow conjured && EntityConjuredArrow.shouldExpireInGround(ticksInGround)) {
             conjured.setDead();
+        } else if (arrow instanceof EntityRainArrow rain && rain.shouldExpireInGround(ticksInGround)) {
+            rain.setDead();
         }
     }
 }

@@ -4,46 +4,56 @@ import net.minecraft.block.Block;
 import net.minecraft.client.particle.EntityDiggingFX;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.util.MathHelper;
-import net.minecraft.world.World;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import industries.angelic.uraltezauber.common.entity.EntityTornado;
 
 /** Terrain fragment orbiting and translating with a Tornado construct. */
 @SideOnly(Side.CLIENT)
 final class EntityTornadoFX extends EntityDiggingFX {
 
-    private float angle;
-    private final double radius;
-    private final double spinSpeed;
-    private final double tornadoVelocityX;
-    private final double tornadoVelocityZ;
+    private final EntityTornado tornado;
+    private final double widthFactor;
+    private final double heightFactor;
+    private final double startHeight;
+    private final float spinSpeed;
     private final boolean fullBrightness;
+    private float angle;
 
-    EntityTornadoFX(World world, int lifetime, double originX, double originZ, double radius, double y,
-        double tornadoVelocityX, double tornadoVelocityZ, Block block, int metadata, int blockX, int blockY,
+    EntityTornadoFX(EntityTornado tornado, double widen, Block block, int metadata, int blockX, int blockY,
         int blockZ) {
-        super(world, 0, 0, 0, 0, 0, 0, block, metadata);
+        super(tornado.worldObj, tornado.posX, tornado.posY, tornado.posZ, 0, 0, 0, block, metadata);
+        this.tornado = tornado;
+        double strength = Math.min(1.5, widen - 1);
+        widthFactor = widen * (.78 + rand.nextDouble() * .27);
+        heightFactor = EntityTornado.HEIGHT * (1 + .35 * strength);
+        particleScale *= (float) (1.25 + .85 * strength);
+        particleMaxAge = 52 + rand.nextInt(16);
+        // Seed the column at cast time. Fresh debris then enters mostly at the foot.
+        startHeight = rand.nextDouble() * (tornado.ticksExisted < 12 ? .9 : .16);
         angle = rand.nextFloat() * (float) Math.PI * 2;
-        double x = originX - MathHelper.cos(angle) * radius;
-        double z = originZ + MathHelper.sin(angle) * radius;
-        this.radius = radius;
-        setPosition(x, y, z);
-        prevPosX = x;
-        prevPosY = y;
-        prevPosZ = z;
-        particleMaxAge = lifetime;
+        spinSpeed = (float) (.24 + rand.nextDouble() * .07 + .06 * strength);
+        orbit(startHeight);
+        prevPosX = posX;
+        prevPosY = posY;
+        prevPosZ = posZ;
         noClip = true;
         applyColourMultiplier(blockX, blockY, blockZ);
-        fullBrightness = block.getLightValue(world, blockX, blockY, blockZ) > 0;
+        fullBrightness = block.getLightValue(worldObj, blockX, blockY, blockZ) > 0;
         if (!fullBrightness) {
             particleRed *= 0.75F;
             particleGreen *= 0.75F;
             particleBlue *= 0.75F;
         }
-        spinSpeed = rand.nextDouble() * 2 + 1;
-        this.tornadoVelocityX = tornadoVelocityX;
-        this.tornadoVelocityZ = tornadoVelocityZ;
+    }
+
+    private void orbit(double progress) {
+        double radius = (.48 + progress * (1.1 + 1.7 * progress)) * widthFactor;
+        setPosition(
+            tornado.posX - MathHelper.cos(angle) * radius,
+            tornado.posY + progress * heightFactor,
+            tornado.posZ + MathHelper.sin(angle) * radius);
     }
 
     @Override
@@ -51,18 +61,14 @@ final class EntityTornadoFX extends EntityDiggingFX {
         prevPosX = posX;
         prevPosY = posY;
         prevPosZ = posZ;
-        if (particleAge++ >= particleMaxAge) {
+        if (tornado.isDead || ++particleAge >= particleMaxAge) {
             setDead();
+            return;
         }
-
-        double angularVelocity = Math.PI * 2 / 20 - spinSpeed / (20 * radius);
-        angle += (float) angularVelocity;
-        motionZ = radius * angularVelocity * MathHelper.cos(angle);
-        motionX = radius * angularVelocity * MathHelper.sin(angle);
-        moveEntity(motionX + tornadoVelocityX, 0, motionZ + tornadoVelocityZ);
-        if (particleAge > particleMaxAge / 2) {
-            particleAlpha = 1 - ((float) particleAge - particleMaxAge / 2F) / particleMaxAge;
-        }
+        double progress = startHeight + (1 - startHeight) * particleAge / particleMaxAge;
+        angle += spinSpeed * (1 - .42 * progress);
+        orbit(progress);
+        particleAlpha = Math.min(1, (particleMaxAge - particleAge) / 10F);
     }
 
     @Override

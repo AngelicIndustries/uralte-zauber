@@ -11,11 +11,25 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL20;
 
 import industries.angelic.uraltezauber.common.entity.EntityBlackHole;
+import industries.angelic.uraltezauber.common.magic.MagicElement;
+import industries.angelic.uraltezauber.config.ClientConfig;
 
-/** Black event horizon with a continuously flowing violet accretion corona, composited against finished scene depth. */
+/** A lensed background and a hot accretion disc seen almost edge on. */
 public final class RenderBlackHole extends Render implements SoftProjectileRenderPass.Renderer {
 
     private static final SpellSurfaceProgram SURFACE = new SpellSurfaceProgram("black_hole");
+
+    private static String lastColour;
+    private static float[] override;
+
+    static float[] colour(String setting) {
+        if (!setting.equals(lastColour)) {
+            lastColour = setting;
+            String value = setting.trim();
+            override = value.matches("#?[0-9a-fA-F]{6}") ? SpellColours.parse(value) : null;
+        }
+        return override != null ? override : SpellColours.element(MagicElement.RAUM);
+    }
 
     @Override
     public void doRender(Entity entity, double x, double y, double z, float yaw, float partial) {
@@ -26,7 +40,9 @@ public final class RenderBlackHole extends Render implements SoftProjectileRende
     public void renderDeferred(Entity entity, float partial) {
         EntityBlackHole hole = (EntityBlackHole) entity;
         float fade = hole.appearance(partial);
-        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT);
+        if (fade <= 0) return;
+        float[] tint = colour(ClientConfig.blackHoleColour);
+        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_TEXTURE_BIT);
         GL11.glPushMatrix();
         boolean shader = SURFACE.available();
         int previous = shader ? GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM) : 0;
@@ -48,6 +64,11 @@ public final class RenderBlackHole extends Render implements SoftProjectileRende
             GL11.glDisable(GL11.GL_CULL_FACE);
             if (shader) {
                 SURFACE.bind((hole.ticksExisted + partial) / 20F, fade);
+                SURFACE.colour("tint", tint);
+                SURFACE.uniform("horizon", (float) (size * .4));
+                SURFACE.bindScene();
+                // Give the outer lens twice the reach of the old quad. The horizon and disc keep their size.
+                GL11.glScalef(2, 2, 1);
                 Tessellator t = Tessellator.instance;
                 t.startDrawingQuads();
                 t.setColorRGBA_F(1, 1, 1, 1);
@@ -56,31 +77,44 @@ public final class RenderBlackHole extends Render implements SoftProjectileRende
                 t.addVertexWithUV(1, 1, 0, 1, 1);
                 t.addVertexWithUV(-1, 1, 0, 0, 1);
                 t.draw();
-            } else drawFallback(fade, hole.ticksExisted + partial);
+            } else drawFallback(fade, tint);
         } finally {
-            if (shader) GL20.glUseProgram(previous);
+            if (shader) {
+                SURFACE.releaseScene();
+                GL20.glUseProgram(previous);
+            }
             GL11.glPopMatrix();
             GL11.glPopAttrib();
         }
     }
 
-    private static void drawFallback(float fade, float age) {
+    // Non-GLSL clients keep the silhouette and the same tilt, without bending the scene.
+    private static void drawFallback(float fade, float[] tint) {
+        GL11.glRotatef(18, 0, 0, 1);
         Tessellator t = Tessellator.instance;
         t.startDrawingQuads();
-        for (int ring = 0; ring < 48; ring++)
-            for (int sector = 0; sector < 96; sector++) for (int corner = 0; corner < 4; corner++) {
-                double r = (ring + (corner == 1 || corner == 2 ? 1 : 0)) / 48.0;
-                double angle = (sector + (corner >= 2 ? 1 : 0)) * Math.PI * 2 / 96;
-                float edge = (float) Math.exp(-Math.pow((r - 0.46) / 0.075, 2));
-                float shimmer = (float) (0.75 + 0.25 * Math.sin(angle * 7 - age * 0.13 + r * 40));
-                t.setColorRGBA_F(
-                    edge * 0.65F * shimmer,
-                    edge * 0.18F,
-                    edge * shimmer,
-                    fade * (r < 0.42 ? 1 : (float) Math.exp(-Math.pow((r - 0.42) / 0.17, 2))));
-                t.addVertex(Math.cos(angle) * r, Math.sin(angle) * r, 0);
-            }
+        band(t, .4, .8, .19, 64, 128, tint, fade, 0);
+        band(t, 0, .4, 1, 0, 128, tint, fade, -1);
+        band(t, .4, .42, 1, 0, 128, tint, fade, .8F);
+        band(t, .42, .45, 1, 0, 128, tint, fade * .65F, 0);
+        band(t, .4, .8, .19, 0, 64, tint, fade, 0);
+        band(t, .46, .56, .19, 0, 64, tint, fade, .8F);
         t.draw();
+    }
+
+    private static void band(Tessellator t, double inner, double outer, double height, int first, int last,
+        float[] tint, float alpha, float white) {
+        if (white < 0) t.setColorRGBA_F(0, 0, 0, alpha);
+        else t.setColorRGBA_F(
+            tint[0] * (1 - white) + white,
+            tint[1] * (1 - white) + white,
+            tint[2] * (1 - white) + white,
+            alpha);
+        for (int i = first; i < last; i++) for (int corner = 0; corner < 4; corner++) {
+            double angle = (i + (corner >= 2 ? 1 : 0)) * Math.PI / 64;
+            double r = corner == 1 || corner == 2 ? outer : inner;
+            t.addVertex(Math.cos(angle) * r, Math.sin(angle) * r * height, 0);
+        }
     }
 
     @Override

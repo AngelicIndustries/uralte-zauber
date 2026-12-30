@@ -50,18 +50,7 @@ public final class EntityBlackHole extends EntityTimedArea {
     @Override
     public void onUpdate() {
         super.onUpdate();
-        if (isDead) return;
-        if (worldObj.isRemote) {
-            if (remaining(0) > 40) for (int i = 0; i < 5; i++) worldObj.spawnParticle(
-                "portal",
-                posX,
-                posY,
-                posZ,
-                (rand.nextDouble() - 0.5) * 4,
-                (rand.nextDouble() - 0.5) * 4 - 1,
-                (rand.nextDouble() - 0.5) * 4);
-            return;
-        }
+        if (isDead || worldObj.isRemote) return;
         if (remaining(0) == 75) playSound("uraltezauber:entity.black_hole.vanish", 1.5F, 1);
         else if (ticksExisted % 80 == 1 && remaining(0) > 80)
             playSound("uraltezauber:entity.black_hole.ambient", 1.5F, 1);

@@ -55,6 +55,10 @@ public final class ClientConfig {
     @Config.DefaultBoolean(true)
     public static boolean enableWandReadyEffects = true;
 
+    @Config.Comment("Colour of the Black Hole's rim and disc. Use raum for the element colour or #RRGGBB.")
+    @Config.DefaultString("raum")
+    public static String blackHoleColour = "raum";
+
     @Config.Comment("How far the view through a Forcefield bends where its wall slants away, in screen heights.")
     @Config.DefaultDouble(0.045)
     @Config.RangeDouble(min = 0, max = 0.2)

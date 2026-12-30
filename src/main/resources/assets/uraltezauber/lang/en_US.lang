@@ -92,6 +92,7 @@ uraltezauber.config.client.bookspausegame=Spell books pause singleplayer
 uraltezauber.config.client.enabledynamiclights=Enable spell dynamic lights
 uraltezauber.config.client.enableblinkeffect=Enable spell blink effects
 uraltezauber.config.client.enablescreenshake=Enable spell screen shake
+uraltezauber.config.client.blackholecolour=Black Hole colour
 uraltezauber.config.client.enablecastinganimations=Enable wand casting animations
 dashboard.element.uraltezauber.magic_bars=Reserve & Stamina
 dashboard.element.uraltezauber.magic_bars.description=Your mana reserve and stamina. They fade a while after you put your wand away.

@@ -14,6 +14,7 @@ import net.minecraft.util.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerWakeUpEvent;
 
+import industries.angelic.uraltezauber.api.ownership.OwnerIdentity;
 import industries.angelic.uraltezauber.api.spell.SpellElement;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastResult;
 import industries.angelic.uraltezauber.api.wand.WandData;
@@ -21,12 +22,16 @@ import industries.angelic.uraltezauber.api.wand.WandItem;
 import industries.angelic.uraltezauber.common.casting.SpellCasting;
 import industries.angelic.uraltezauber.common.command.CommandMagic;
 import industries.angelic.uraltezauber.common.compat.hand.CastingHand;
+import industries.angelic.uraltezauber.common.entity.EntityArrowRain;
 import industries.angelic.uraltezauber.common.entity.EntityForceArrow;
 import industries.angelic.uraltezauber.common.entity.EntityForcefield;
+import industries.angelic.uraltezauber.common.entity.EntityHailstorm;
+import industries.angelic.uraltezauber.common.entity.EntityIceShard;
 import industries.angelic.uraltezauber.common.entity.EntityLightningArrow;
 import industries.angelic.uraltezauber.common.entity.EntityMagicFireball;
 import industries.angelic.uraltezauber.common.entity.EntityMeteor;
 import industries.angelic.uraltezauber.common.entity.EntityPhoenix;
+import industries.angelic.uraltezauber.common.entity.EntityRainArrow;
 import industries.angelic.uraltezauber.common.entity.EntitySilverfishMinion;
 import industries.angelic.uraltezauber.common.entity.EntitySpellBoulder;
 import industries.angelic.uraltezauber.common.entity.EntityTimeBubble;
@@ -686,11 +691,51 @@ public final class MagicGameTests {
                 plenty(mage);
                 mage.lookAt(t.x(0), t.y(0), t.z(6));
                 launch(t, mage, SpellIds.HAILSTORM, 1);
-                var storms = near(t, industries.angelic.uraltezauber.common.entity.EntityHailstorm.class);
+                var storms = near(t, EntityHailstorm.class);
                 t.check(storms.size() == 1, "a storm forms over the ground");
                 storms.get(0)
                     .setDead();
             })
+            .succeed();
+    }
+
+    @GameTest(description = "Wide storms fire a volley and only the extra arrows fade soon after landing")
+    public static void stormVolley(TestContext t) {
+        var mage = t.player("Storm", -10, -10);
+        var owner = OwnerIdentity.of(mage.entity());
+        t.sequence()
+            .then(() -> {
+                // Tick each storm just once, then let the world handle flight, impact and expiry.
+                var rain = new EntityArrowRain(t.world());
+                rain.initialize(owner, t.x(0), t.y(2), t.z(-5), 120, 6, 7, 0);
+                rain.onUpdate();
+                var hail = new EntityHailstorm(t.world());
+                hail.initialize(owner, t.x(0), t.y(2), t.z(-5), 120, 6, 4, 0);
+                hail.onUpdate();
+                var arrows = near(t, EntityRainArrow.class);
+                var shards = near(t, EntityIceShard.class);
+                t.check(arrows.size() == 4 && shards.size() == 4, "each storm fires four shots");
+                for (var arrow : arrows) {
+                    t.track(arrow);
+                    t.check(
+                        owner.getId()
+                            .equals(arrow.getSpellOwnerId()),
+                        "arrow keeps its owner");
+                    t.checkNear(7, arrow.getDamage(), "arrow damage");
+                    t.checkNear(1, arrow.motionZ, "arrow heading");
+                }
+                for (var shard : shards) {
+                    t.track(shard);
+                    t.check(
+                        owner.getId()
+                            .equals(shard.getSpellOwnerId()),
+                        "shard keeps its owner");
+                    t.checkNear(4, shard.getSpellDamage(), "shard damage");
+                    t.checkNear(1, shard.motionZ, "shard heading");
+                }
+            })
+            .waitTicks(60)
+            .then(() -> t.check(near(t, EntityRainArrow.class).size() == 1, "only the usual arrow remains"))
             .succeed();
     }
 

@@ -18,7 +18,7 @@ final class SpellSurfaceProgram {
     private final String name;
     private final String vertexFile;
     private final java.util.Map<String, Integer> uniforms = new java.util.HashMap<>();
-    private boolean initialized;
+    private boolean initialized, sceneInitialized;
     private int program, timeLocation, fadeLocation;
 
     SpellSurfaceProgram(String name) {
@@ -40,6 +40,22 @@ final class SpellSurfaceProgram {
             rgb[0],
             rgb[1],
             rgb[2]);
+    }
+
+    /** Capture after binding the shader. Do not distort foreground geometry if depth is unavailable. */
+    boolean bindScene() {
+        if (!sceneInitialized) {
+            SceneCapture.samplers(program);
+            sceneInitialized = true;
+        }
+        return SceneCapture.bind(
+            uniforms.computeIfAbsent("viewport", key -> GL20.glGetUniformLocation(program, key)),
+            uniforms.computeIfAbsent("useDepth", key -> GL20.glGetUniformLocation(program, key)),
+            true);
+    }
+
+    void releaseScene() {
+        SceneCapture.release();
     }
 
     boolean available() {

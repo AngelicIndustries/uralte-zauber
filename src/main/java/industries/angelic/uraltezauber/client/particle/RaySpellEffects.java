@@ -82,6 +82,7 @@ public final class RaySpellEffects {
         if (SpellIds.ARC.equals(effectId) || SpellIds.CHAIN_LIGHTNING.equals(effectId)
             || SpellIds.STATIC_AURA.equals(effectId)
             || SpellIds.STORMCLOUD.equals(effectId)) {
+            if (SpellIds.STORMCLOUD.equals(effectId)) scale = SmokeBombEffects.strike(world, origin);
             spawnArc(
                 minecraft,
                 world,

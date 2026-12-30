@@ -6,6 +6,8 @@ import net.minecraft.util.ResourceLocation;
 
 import org.lwjgl.opengl.GL11;
 
+import industries.angelic.uraltezauber.common.entity.EntityMeteor;
+
 public final class RenderMeteor extends RenderUnlitCutoutProjectile {
 
     private static final ResourceLocation TEXTURE = new ResourceLocation("uraltezauber:textures/entity/meteor.png");
@@ -16,6 +18,11 @@ public final class RenderMeteor extends RenderUnlitCutoutProjectile {
 
     @Override
     protected void renderProjectile(Entity entity, float partial) {
+        float size = ((EntityMeteor) entity).visualSize();
+        // The ring launches its meteor from the caster's eyes.
+        if (renderManager.options.thirdPersonView == 0)
+            size = ProjectileScale.atDistance(size, renderManager.livingPlayer.getDistanceToEntity(entity));
+        GL11.glScalef(size, size, size);
         GL11.glTranslatef(0, 0.49F, 0);
         GL11.glRotatef((entity.ticksExisted + partial) * 2, 0.5F, 1, 0.3F);
         Tessellator t = Tessellator.instance;

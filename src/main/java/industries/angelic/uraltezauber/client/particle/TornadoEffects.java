@@ -16,7 +16,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.uraltezauber.UralteZauber;
 import industries.angelic.uraltezauber.common.entity.EntityTornado;
 
-/** Exact terrain-fragment funnel and moving wind audio for Tornado. */
+/** Terrain-fragment funnel and moving wind audio for Tornado. */
 @SideOnly(Side.CLIENT)
 public final class TornadoEffects {
 
@@ -25,7 +25,6 @@ public final class TornadoEffects {
         "entity.tornado.ambient");
     private static final int PARTICLE_ITERATIONS = 9;
     private static final int TERRAIN_PARTICLES_PER_ITERATION = 2;
-    private static final int TERRAIN_PARTICLE_LIFETIME = 100;
     private static final int AMBIENT_SOUND_INTERVAL = 120;
 
     public static void spawn(EntityTornado tornado) {
@@ -36,10 +35,16 @@ public final class TornadoEffects {
                 .playSound(new TornadoSound(tornado));
         }
 
+        // Use the configured weakest cast as the starting width.
+        double weakest = industries.angelic.uraltezauber.common.spell.SpellDataManager.current()
+            .require(industries.angelic.uraltezauber.common.spell.SpellIds.TORNADO)
+            .getBaseProperties()
+            .require(industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties.EFFECT_RADIUS);
+        double widen = weakest > 0 ? Math.max(1, tornado.getEffectRadius() / weakest) : 1;
+        int reach = MathHelper.ceiling_double_int(Math.min(8, tornado.getEffectRadius()));
         for (int iteration = 0; iteration < PARTICLE_ITERATIONS; iteration++) {
-            double yOffset = world.rand.nextDouble() * EntityTornado.HEIGHT;
-            int blockX = (int) tornado.posX - 2 + world.rand.nextInt(4);
-            int blockZ = (int) tornado.posZ - 2 + world.rand.nextInt(4);
+            int blockX = MathHelper.floor_double(tornado.posX) - reach + world.rand.nextInt(2 * reach);
+            int blockZ = MathHelper.floor_double(tornado.posZ) - reach + world.rand.nextInt(2 * reach);
             Integer surfaceY = EntityTornado
                 .nearestSurfaceY(world, blockX, MathHelper.floor_double(tornado.posY + 3), blockZ, 5);
             if (surfaceY == null) {
@@ -55,39 +60,25 @@ public final class TornadoEffects {
                 metadata = biome == null ? 0 : biome.field_150604_aj;
             }
 
-            double radius = yOffset / 3 + 0.5;
             for (int particle = 0; particle < TERRAIN_PARTICLES_PER_ITERATION; particle++) {
-                Minecraft.getMinecraft().effectRenderer.addEffect(
-                    new EntityTornadoFX(
-                        world,
-                        TERRAIN_PARTICLE_LIFETIME,
-                        tornado.posX,
-                        tornado.posZ,
-                        radius,
-                        tornado.posY + yOffset,
-                        tornado.getHorizontalVelocityX(),
-                        tornado.getHorizontalVelocityZ(),
-                        block,
-                        metadata,
-                        blockX,
-                        blockY,
-                        blockZ));
+                Minecraft.getMinecraft().effectRenderer
+                    .addEffect(new EntityTornadoFX(tornado, widen, block, metadata, blockX, blockY, blockZ));
             }
 
             if (world.rand.nextInt(3) == 0) {
-                spawnSurfaceParticle(tornado, block);
+                spawnSurfaceParticle(tornado, block, widen);
             }
         }
     }
 
-    private static void spawnSurfaceParticle(EntityTornado tornado, Block block) {
+    private static void spawnSurfaceParticle(EntityTornado tornado, Block block, double widen) {
         World world = tornado.worldObj;
         Material material = block.getMaterial();
         if (material != Material.leaves && material != Material.snow && material != Material.craftedSnow) {
             return;
         }
         double yOffset = world.rand.nextDouble() * EntityTornado.HEIGHT;
-        double radius = yOffset / 3 + 0.5;
+        double radius = (yOffset / 3 + 0.5) * widen;
         double x = tornado.posX + (world.rand.nextDouble() * 2 - 1) * radius;
         double y = tornado.posY + yOffset;
         double z = tornado.posZ + (world.rand.nextDouble() * 2 - 1) * radius;

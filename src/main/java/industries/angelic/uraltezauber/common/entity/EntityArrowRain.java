@@ -18,13 +18,18 @@ public final class EntityArrowRain extends EntityTimedArea {
     public void onUpdate() {
         super.onUpdate();
         if (isDead || worldObj.isRemote) return;
-        EntityRainArrow arrow = new EntityRainArrow(worldObj, getOwnerIdentity(), power);
-        arrow.setPosition(
-            posX + (rand.nextDouble() - 0.5) * width,
-            posY + rand.nextDouble() * height,
-            posZ + (rand.nextDouble() - 0.5) * width);
+        int count = StormVolley.count(radius, ticksExisted);
+        var owner = getOwnerIdentity();
         double angle = Math.toRadians(rotationYaw + 90);
-        arrow.setThrowableHeading(Math.cos(angle), -0.6, Math.sin(angle), (float) Math.sqrt(1.36), 0);
-        worldObj.spawnEntityInWorld(arrow);
+        double vx = Math.cos(angle), vz = Math.sin(angle);
+        for (int i = 0; i < count; i++) {
+            EntityRainArrow arrow = new EntityRainArrow(worldObj, owner, power, i > 0);
+            arrow.setPosition(
+                posX + (rand.nextDouble() - 0.5) * width,
+                posY + rand.nextDouble() * height,
+                posZ + (rand.nextDouble() - 0.5) * width);
+            arrow.setThrowableHeading(vx, -0.6, vz, (float) Math.sqrt(1.36), 0);
+            worldObj.spawnEntityInWorld(arrow);
+        }
     }
 }

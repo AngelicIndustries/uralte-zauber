@@ -2,7 +2,6 @@ package industries.angelic.uraltezauber.common.entity;
 
 import net.minecraft.world.World;
 
-/** One protected ballistic ice shard per tick from a fixed elevated volume. */
 public final class EntityHailstorm extends EntityTimedArea {
 
     private int frostDuration;
@@ -27,18 +26,23 @@ public final class EntityHailstorm extends EntityTimedArea {
     public void onUpdate() {
         super.onUpdate();
         if (isDead || worldObj.isRemote) return;
-        EntityIceShard shard = new EntityIceShard(worldObj, getOwnerIdentity(), power, frostDuration, frostStrength);
-        shard.setPosition(
-            posX + (rand.nextDouble() - 0.5) * width,
-            posY + rand.nextDouble() * height,
-            posZ + (rand.nextDouble() - 0.5) * width);
+        int count = StormVolley.count(radius, ticksExisted);
+        var owner = getOwnerIdentity();
         double angle = Math.toRadians(rotationYaw + 90);
-        shard.motionX = Math.cos(angle);
-        shard.motionY = -0.6;
-        shard.motionZ = Math.sin(angle);
-        shard.rotationYaw = rotationYaw;
-        shard.rotationPitch = -31;
-        worldObj.spawnEntityInWorld(shard);
+        double vx = Math.cos(angle), vz = Math.sin(angle);
+        for (int i = 0; i < count; i++) {
+            EntityIceShard shard = new EntityIceShard(worldObj, owner, power, frostDuration, frostStrength);
+            shard.setPosition(
+                posX + (rand.nextDouble() - 0.5) * width,
+                posY + rand.nextDouble() * height,
+                posZ + (rand.nextDouble() - 0.5) * width);
+            shard.motionX = vx;
+            shard.motionY = -0.6;
+            shard.motionZ = vz;
+            shard.rotationYaw = rotationYaw;
+            shard.rotationPitch = -31;
+            worldObj.spawnEntityInWorld(shard);
+        }
     }
 
     @Override
