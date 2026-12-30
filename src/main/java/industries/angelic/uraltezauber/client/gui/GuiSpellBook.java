@@ -123,12 +123,15 @@ public final class GuiSpellBook extends GuiScreen {
         boolean discovered = isDiscovered();
         int x = left + 17;
         MagicElement element = MagicElement.of(definition.getElement());
-        // The name in its colour (an electric or a fire one for Eldorn), the element's symbol after it, naming it when
-        // pointed at
+        // Leave the whole first line for the name. The element belongs beside the type.
+        String type = StatCollector.translateToLocal(
+            "spell_type.uraltezauber." + definition.getType()
+                .getSerializedName());
         if (discovered) {
             String name = SpellTranslations.displayName(spellId);
-            drawShadowed(name, x, top + 15, SpellColours.rgb(spellId));
-            int symbolX = x + fontRendererObj.getStringWidth(name) + 4, symbolY = top + 19 - SYMBOL / 2;
+            fontRendererObj.drawString(name, x, top + 15, nameInk(SpellColours.colour(spellId)));
+            int symbolX = x + Math.round(fontRendererObj.getStringWidth(type) * TYPE_SCALE) + 3;
+            int symbolY = top + 29 - SYMBOL / 2;
             ElementSymbols.draw(element, symbolX, symbolY, SYMBOL);
             String elementName = StatCollector
                 .translateToLocal("uraltezauber.magic_element." + element.getSerializedName());
@@ -139,17 +142,10 @@ public final class GuiSpellBook extends GuiScreen {
             fontRendererObj
                 .drawString("?", x + mc.standardGalacticFontRenderer.getStringWidth(glyphs) + 4, top + 15, 0x777777);
         }
-        // The type smaller, under the name
         GL11.glPushMatrix();
         GL11.glTranslatef(x, top + 26, 0);
         GL11.glScalef(TYPE_SCALE, TYPE_SCALE, 1);
-        fontRendererObj.drawString(
-            StatCollector.translateToLocal(
-                "spell_type.uraltezauber." + definition.getType()
-                    .getSerializedName()),
-            0,
-            0,
-            0x777777);
+        fontRendererObj.drawString(type, 0, 0, 0x655849);
         GL11.glPopMatrix();
 
         // Below the page's rule
@@ -265,10 +261,12 @@ public final class GuiSpellBook extends GuiScreen {
                     .translateToLocalFormatted("gui.uraltezauber.spell_book." + key, ChannelProfile.number(mana)));
     }
 
-    /** Text in a colour over a grey shadow, so a bright colour reads on the page. */
-    private void drawShadowed(String text, int x, int y, int colour) {
-        fontRendererObj.drawString(text, x + 1, y + 1, NAME_SHADOW);
-        fontRendererObj.drawString(text, x, y, colour);
+    /** Darken bright spell colours for parchment without changing the hue or the spell's light in the world. */
+    private static int nameInk(float[] colour) {
+        float r = colour[0], g = colour[1], b = colour[2];
+        double brightness = Math.sqrt(0.30 * r * r + 0.59 * g * g + 0.11 * b * b);
+        float scale = (float) (255 * 0.32 / Math.max(0.32, brightness));
+        return Math.round(r * scale) << 16 | Math.round(g * scale) << 8 | Math.round(b * scale);
     }
 
     /** A spell of wand mana: its tier, element and mana cost, as before the new magic. */
@@ -651,15 +649,13 @@ public final class GuiSpellBook extends GuiScreen {
     }
 
     /**
-     * The element symbol after the name; the icons of what grows, the gap between them, the height of their line, and
+     * The element symbol beside the type; the icons of what grows, the gap between them, the height of their line, and
      * the page's width; how tall a line of text stands, the gap between the blocks of a page, and the margin below
      * them; how small the spell type and a long description are; and the ink the icons are drawn in.
      */
-    private static final int SYMBOL = 12, GROWTH_ICON = 13, GROWTH_GAP = 6, GROWTH_ROW = 17, PAGE_WIDTH = 118,
+    private static final int SYMBOL = 10, GROWTH_ICON = 13, GROWTH_GAP = 6, GROWTH_ROW = 17, PAGE_WIDTH = 118,
         TEXT_HEIGHT = 8, BLOCK_GAP = 6, PAGE_MARGIN = 14, COST_ICON = 9, COST_GAP = 8;
     private static final float TYPE_SCALE = 0.75F, SMALL = 0.75F;
-    /** The shadow under the spell's name. */
-    private static final int NAME_SHADOW = 0x555555;
     /** The plot in a property's tooltip, and the colours of its axes and gridlines. */
     private static final int CHART_WIDTH = 100, CHART_HEIGHT = 44, AXIS = 0xFF8A8F9A, GRID = 0x30FFFFFF,
         POINT_SEGMENTS = 12;

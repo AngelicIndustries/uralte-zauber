@@ -27,14 +27,20 @@ public class PotionMagicEffect extends Potion {
     @Override
     @SideOnly(Side.CLIENT)
     public void renderInventoryEffect(int x, int y, PotionEffect effect, Minecraft minecraft) {
+        drawIcon(minecraft, x + 6, y + 7);
+    }
+
+    /** Books and the dial need the icon alone, even when a curse writes its own inventory label. */
+    @SideOnly(Side.CLIENT)
+    public void drawIcon(Minecraft minecraft, int x, int y) {
         minecraft.getTextureManager()
             .bindTexture(icon);
         Tessellator tessellator = Tessellator.instance;
         tessellator.startDrawingQuads();
-        tessellator.addVertexWithUV(x + 6, y + 25, 0, 0, 1);
-        tessellator.addVertexWithUV(x + 24, y + 25, 0, 1, 1);
-        tessellator.addVertexWithUV(x + 24, y + 7, 0, 1, 0);
-        tessellator.addVertexWithUV(x + 6, y + 7, 0, 0, 0);
+        tessellator.addVertexWithUV(x, y + 18, 0, 0, 1);
+        tessellator.addVertexWithUV(x + 18, y + 18, 0, 1, 1);
+        tessellator.addVertexWithUV(x + 18, y, 0, 1, 0);
+        tessellator.addVertexWithUV(x, y, 0, 0, 0);
         tessellator.draw();
     }
 }

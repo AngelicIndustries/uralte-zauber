@@ -22,6 +22,7 @@ import org.lwjgl.opengl.GL11;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import industries.angelic.uraltezauber.UralteZauber;
 import industries.angelic.uraltezauber.client.input.ChannelControls;
+import industries.angelic.uraltezauber.common.effect.PotionMagicEffect;
 import industries.angelic.uraltezauber.common.magic.ChannelProfile;
 
 /**
@@ -408,6 +409,10 @@ public final class ChannelIndicator {
     /** A status's symbol, drawn 18 across as in the inventory, over the 16 of an icon. */
     private static void drawStatus(Minecraft minecraft, Potion status, int x, int y, float alpha) {
         GL11.glColor4f(1, 1, 1, alpha);
+        if (status instanceof PotionMagicEffect magic) {
+            magic.drawIcon(minecraft, x - 1, y - 1);
+            return;
+        }
         if (status.hasStatusIcon()) {
             int index = status.getStatusIconIndex();
             minecraft.getTextureManager()
