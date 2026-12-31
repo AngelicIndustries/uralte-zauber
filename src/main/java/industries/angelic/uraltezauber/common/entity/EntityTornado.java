@@ -104,7 +104,7 @@ public final class EntityTornado extends EntityMagicConstruct {
 
     @SuppressWarnings("unchecked")
     private void affectTargets() {
-        double radius = effectRadius / 2;
+        double radius = getPullRadius();
         AxisAlignedBB area = AxisAlignedBB
             .getBoundingBox(posX - radius, posY - radius, posZ - radius, posX + radius, posY + radius, posZ + radius);
         List<EntityLivingBase> targets = worldObj.getEntitiesWithinAABB(EntityLivingBase.class, area);
@@ -202,6 +202,11 @@ public final class EntityTornado extends EntityMagicConstruct {
         horizontalVelocityX = requireFinite(buffer.readDouble(), VELOCITY_X_KEY);
         horizontalVelocityZ = requireFinite(buffer.readDouble(), VELOCITY_Z_KEY);
         updateSize();
+    }
+
+    /** Horizontal reach at ground level, shared by targeting and the dust drawn into the funnel. */
+    public double getPullRadius() {
+        return effectRadius / 2;
     }
 
     public double getEffectRadius() {

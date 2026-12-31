@@ -78,11 +78,49 @@ public final class RenderTimedArea extends Render implements SoftProjectileRende
                 t.addVertexWithUV(radius, 0, radius, 1, 1);
                 t.addVertexWithUV(radius, 0, -radius, 1, 0);
                 t.draw();
+                healingLight(t, radius, age, fade);
             }
         } finally {
             GL11.glPopMatrix();
             GL11.glPopAttrib();
         }
+    }
+
+    /** A warm pool under the glyph, with short veils of light drifting around its inside edge. */
+    private static void healingLight(Tessellator t, double radius, float age, float fade) {
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        int steps = 96;
+        double edge = radius * .87;
+        double height = Math.min(1.5, radius * .25);
+        t.startDrawingQuads();
+        double x = edge, z = 0, beam = crest(0, age);
+        for (int i = 1; i <= steps; i++) {
+            double a = i * Math.PI * 2 / steps;
+            double nx = edge * Math.cos(a), nz = edge * Math.sin(a), next = crest(a, age);
+            t.setColorRGBA_F(1, .75F, .22F, fade * .055F);
+            t.addVertex(0, 0, 0);
+            t.setColorRGBA_F(1, .82F, .24F, fade * (float) (.16 + .28 * beam));
+            t.addVertex(x, 0, z);
+            t.setColorRGBA_F(1, .82F, .24F, fade * (float) (.16 + .28 * next));
+            t.addVertex(nx, 0, nz);
+            t.setColorRGBA_F(1, .75F, .22F, fade * .055F);
+            t.addVertex(0, 0, 0);
+            t.setColorRGBA_F(1, .88F, .38F, fade * (float) (.12 + .36 * beam));
+            t.addVertex(x, 0, z);
+            t.setColorRGBA_F(1, .88F, .38F, 0);
+            t.addVertex(x * .96, height * (.24 + beam * beam), z * .96);
+            t.addVertex(nx * .96, height * (.24 + next * next), nz * .96);
+            t.setColorRGBA_F(1, .88F, .38F, fade * (float) (.12 + .36 * next));
+            t.addVertex(nx, 0, nz);
+            x = nx;
+            z = nz;
+            beam = next;
+        }
+        t.draw();
+    }
+
+    private static double crest(double angle, float age) {
+        return .5 + .29 * Math.sin(5 * angle - age * .095) + .21 * Math.cos(9 * angle + age * .12);
     }
 
     @Override

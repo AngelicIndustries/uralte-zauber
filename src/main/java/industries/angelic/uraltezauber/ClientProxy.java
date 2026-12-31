@@ -728,7 +728,9 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntityRingOfFire.class, new RenderRingOfFire());
         RenderingRegistry.registerEntityRenderingHandler(EntityDecay.class, new RenderDecay());
         RenderingRegistry.registerEntityRenderingHandler(EntityBlizzard.class, new RenderBlank());
-        RenderingRegistry.registerEntityRenderingHandler(EntityTornado.class, new RenderBlank());
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityTornado.class,
+            new industries.angelic.uraltezauber.client.render.RenderTornado());
         RenderingRegistry.registerEntityRenderingHandler(EntityIceWraith.class, new RenderIceWraith());
         RenderingRegistry.registerEntityRenderingHandler(EntityLightningWraith.class, new RenderLightningWraith());
         RenderingRegistry.registerEntityRenderingHandler(EntityLightningDisc.class, new RenderLightningDisc());

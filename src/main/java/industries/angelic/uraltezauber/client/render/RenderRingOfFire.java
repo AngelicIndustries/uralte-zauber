@@ -16,7 +16,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.uraltezauber.UralteZauber;
 import industries.angelic.uraltezauber.common.entity.EntityRingOfFire;
 
-/** Official full-bright floor glyph and circular vanilla-fire geometry. */
+/** The floor glyph unfurls first. The fire follows it up, in uneven waves along the rim. */
 @SideOnly(Side.CLIENT)
 public final class RenderRingOfFire extends Render {
 
@@ -58,9 +58,7 @@ public final class RenderRingOfFire extends Render {
             GL11.glRotatef(age * ROTATION_DEGREES_PER_TICK, 0, 1, 0);
             float scale = smoothScale(ring, partialTicks);
             drawGlyph(ring, scale);
-            if (scale >= 1) {
-                drawFire(ring);
-            }
+            if (scale > 0) drawFire(ring.getEffectRadius(), scale, age);
         } finally {
             GL11.glPopMatrix();
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, previousLightX, previousLightY);
@@ -94,37 +92,40 @@ public final class RenderRingOfFire extends Render {
         }
     }
 
-    private void drawFire(EntityRingOfFire ring) {
+    private void drawFire(double radius, float scale, float age) {
         bindTexture(TextureMap.locationBlocksTexture);
-        IIcon icon = Blocks.fire.getFireIcon(0);
-        float radiusScale = ring.width / 5;
-        int segments = Math.max(1, (int) (16 * radiusScale));
-        float radius = 2.3F * radiusScale;
-        for (int direction = -1; direction <= 1; direction += 2) {
-            for (int segment = 0; segment < segments; segment++) {
-                GL11.glPushMatrix();
-                try {
-                    GL11.glTranslatef(0, 0.05F, 0);
-                    GL11.glRotatef(360F / segments * segment, 0, 1, 0);
-                    GL11.glTranslatef(0, 0, direction * radius);
-                    drawFireQuad(icon);
-                } finally {
-                    GL11.glPopMatrix();
-                }
-            }
+        GL11.glDisable(GL11.GL_CULL_FACE);
+        GL11.glEnable(GL11.GL_ALPHA_TEST);
+        GL11.glAlphaFunc(GL11.GL_GREATER, .1F);
+        var t = Tessellator.instance;
+        t.startDrawingQuads();
+        t.setBrightness(FULL_BRIGHTNESS);
+        t.setColorOpaque_F(1, 1, 1);
+        int count = (int) Math.ceil(2 * Math.PI * radius / .86);
+        double r = radius * .96 * scale;
+        double width = Math.PI * r / count * 1.19;
+        for (int i = 0; i < count; i++) {
+            double angle = i * Math.PI * 2 / count;
+            double sin = Math.sin(angle), cos = Math.cos(angle);
+            double h = flameHeight(radius, angle, age) * scale * scale;
+            // Vary the tongues independently of the looping vanilla texture.
+            IIcon icon = Blocks.fire.getFireIcon(i & 1);
+            double lean = (.11 + .12 * Math.sin(age * .23 + i)) * h;
+            double x = sin * r, z = cos * r;
+            float left = (i & 2) == 0 ? icon.getMinU() : icon.getMaxU();
+            float right = (i & 2) == 0 ? icon.getMaxU() : icon.getMinU();
+            t.addVertexWithUV(x - width * cos, 0, z + width * sin, left, icon.getMaxV());
+            t.addVertexWithUV(x + width * cos, 0, z - width * sin, right, icon.getMaxV());
+            t.addVertexWithUV(x + (width + lean) * cos, h, z - (width + lean) * sin, right, icon.getMinV());
+            t.addVertexWithUV(x + (lean - width) * cos, h, z - (lean - width) * sin, left, icon.getMinV());
         }
+        t.draw();
     }
 
-    private static void drawFireQuad(IIcon icon) {
-        Tessellator tessellator = Tessellator.instance;
-        tessellator.startDrawingQuads();
-        tessellator.setBrightness(FULL_BRIGHTNESS);
-        tessellator.setColorOpaque_F(1, 1, 1);
-        tessellator.addVertexWithUV(0.5, 0, 0, icon.getMaxU(), icon.getMaxV());
-        tessellator.addVertexWithUV(-0.5, 0, 0, icon.getMinU(), icon.getMaxV());
-        tessellator.addVertexWithUV(-0.5, 1, 0, icon.getMinU(), icon.getMinV());
-        tessellator.addVertexWithUV(0.5, 1, 0, icon.getMaxU(), icon.getMinV());
-        tessellator.draw();
+    static double flameHeight(double radius, double angle, double age) {
+        double power = Math.max(0, Math.min(1.35, radius / 2.5 - 1));
+        double wave = .5 + .28 * Math.sin(3 * angle - age * .19) + .22 * Math.sin(7 * angle + age * .31);
+        return .73 + wave * .5 + power * (.25 + .82 * wave);
     }
 
     static float smoothScale(EntityRingOfFire ring, float partialTicks) {

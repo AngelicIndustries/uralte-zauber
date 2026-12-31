@@ -64,6 +64,10 @@ public final class SmokeBombEffects {
         }
     }
 
+    public static IIcon cloudIcon(int index) {
+        return CLOUD_TEXTURES[Math.floorMod(index, CLOUD_VARIANTS)];
+    }
+
     static IIcon randomCloudIcon(World world) {
         return CLOUD_TEXTURES[0] == null ? null : CLOUD_TEXTURES[world.rand.nextInt(CLOUD_VARIANTS)];
     }

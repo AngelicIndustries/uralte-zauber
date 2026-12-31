@@ -276,26 +276,38 @@ public final class MasterSpellEffects {
         var icons = MagicMissileEffects.sparkleIcons();
         if (icons[0] == null) return;
         var world = aura.worldObj;
-        for (int i = 0; i < 2; i++) {
-            double angle = world.rand.nextDouble() * Math.PI * 2,
-                r = Math.sqrt(world.rand.nextDouble()) * aura.getRadius();
+        double radius = aura.getRadius() * aura.appearance(0);
+        double power = Math.min(1.5, Math.max(0, radius / 2.5 - 1));
+        int count = Math.max(
+            1,
+            (int) Math.ceil(Math.min(10, .78 * radius)) >> Minecraft.getMinecraft().gameSettings.particleSetting);
+        for (int i = 0; i < count; i++) {
+            // Follow the travelling light at the rim, leaving a few slower motes in the centre.
+            boolean rim = (i + aura.ticksExisted) % 3 != 0;
+            double angle = rim
+                ? aura.ticksExisted * .013 + world.rand.nextInt(5) * Math.PI * .4
+                    + .314
+                    + world.rand.nextGaussian() * .13
+                : world.rand.nextDouble() * Math.PI * 2;
+            double r = radius * (rim ? .76 + world.rand.nextDouble() * .16 : Math.sqrt(world.rand.nextDouble()) * .72);
+            double drift = rim ? .013 + .011 * power : 0;
             Minecraft.getMinecraft().effectRenderer.addEffect(
                 new EntityMagicSparkleFX(
                     world,
                     aura.posX + Math.cos(angle) * r,
-                    aura.posY + 0.05,
+                    aura.posY + .09,
                     aura.posZ + Math.sin(angle) * r,
-                    0,
-                    0.02,
-                    0,
-                    36,
+                    -Math.sin(angle) * drift,
+                    (rim ? .045 + .035 * power : .022) * (.7 + .6 * world.rand.nextFloat()),
+                    Math.cos(angle) * drift,
+                    24 + world.rand.nextInt(12),
                     icons,
                     1,
                     1,
-                    0.55F,
+                    .73F,
                     1,
-                    0.7F,
-                    0.1F).scale(0.6F));
+                    .67F,
+                    .08F).scale((float) (rim ? .9 + .55 * power : .65)));
         }
     }
 

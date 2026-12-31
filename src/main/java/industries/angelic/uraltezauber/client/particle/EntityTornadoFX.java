@@ -27,8 +27,8 @@ final class EntityTornadoFX extends EntityDiggingFX {
         this.tornado = tornado;
         double strength = Math.min(1.5, widen - 1);
         widthFactor = widen * (.78 + rand.nextDouble() * .27);
-        heightFactor = EntityTornado.HEIGHT * (1 + .35 * strength);
-        particleScale *= (float) (1.25 + .85 * strength);
+        heightFactor = TornadoEffects.height(widen);
+        particleScale *= (float) (1.20 + .48 * strength);
         particleMaxAge = 52 + rand.nextInt(16);
         // Seed the column at cast time. Fresh debris then enters mostly at the foot.
         startHeight = rand.nextDouble() * (tornado.ticksExisted < 12 ? .9 : .16);
@@ -49,7 +49,7 @@ final class EntityTornadoFX extends EntityDiggingFX {
     }
 
     private void orbit(double progress) {
-        double radius = (.48 + progress * (1.1 + 1.7 * progress)) * widthFactor;
+        double radius = TornadoEffects.funnel(progress) * widthFactor;
         setPosition(
             tornado.posX - MathHelper.cos(angle) * radius,
             tornado.posY + progress * heightFactor,

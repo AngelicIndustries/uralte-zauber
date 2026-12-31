@@ -89,6 +89,41 @@ public final class MagicGameTests {
             .succeed();
     }
 
+    @GameTest(description = "Tornado draws in a creature inside the dust skirt and spares one just outside")
+    public static void tornadoPull(TestContext t) {
+        TestPlayer mage = t.player("Wind", -4, -4);
+        var definition = SpellDataManager.current()
+            .require(SpellIds.TORNADO);
+        var modifiers = ChanneledSpells.get(SpellIds.TORNADO)
+            .modifiers(4);
+        var profile = industries.angelic.uraltezauber.api.spell.ResolvedSpellProfile.resolve(definition, modifiers);
+        var stats = industries.angelic.uraltezauber.common.spell.TornadoStats.resolve(profile);
+        var storm = t.spawn(
+            world -> new industries.angelic.uraltezauber.common.entity.EntityTornado(
+                world,
+                OwnerIdentity.of(mage.entity()),
+                t.x(0),
+                t.y(0),
+                t.z(0),
+                stats,
+                0,
+                0),
+            0,
+            0);
+        double edge = storm.getPullRadius();
+        var inside = t.spawn(net.minecraft.entity.monster.EntityCreeper::new, edge - .5, 0);
+        var outside = t.spawn(net.minecraft.entity.monster.EntityCreeper::new, -edge - .5, 0);
+        t.sequence()
+            .waitTicks(3)
+            .then(() -> {
+                t.check(inside.getHealth() < inside.getMaxHealth() && inside.posY > t.y(0), "the inner creature rises");
+                t.check(
+                    outside.getHealth() == outside.getMaxHealth() && outside.posY == t.y(0),
+                    "the outer creature is untouched");
+            })
+            .succeed();
+    }
+
     @GameTest(description = "A Lightning Sigil waits for a footfall, then strikes and chains outside its circle")
     public static void sigilStrike(TestContext t) {
         TestPlayer mage = t.player("Sigil", 0, 0);
