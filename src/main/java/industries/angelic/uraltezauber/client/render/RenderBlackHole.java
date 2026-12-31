@@ -66,7 +66,9 @@ public final class RenderBlackHole extends Render implements SoftProjectileRende
                 SURFACE.bind((hole.ticksExisted + partial) / 20F, fade);
                 SURFACE.colour("tint", tint);
                 SURFACE.uniform("horizon", (float) (size * .4));
-                SURFACE.bindScene();
+                // Let the shader draw the rim across the intersection. Keep hardware
+                // occlusion if the scene depth could not be captured.
+                if (SURFACE.bindScene()) GL11.glDisable(GL11.GL_DEPTH_TEST);
                 // Give the outer lens twice the reach of the old quad. The horizon and disc keep their size.
                 GL11.glScalef(2, 2, 1);
                 Tessellator t = Tessellator.instance;

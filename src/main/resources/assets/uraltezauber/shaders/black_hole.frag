@@ -41,14 +41,26 @@ void main() {
     float r = length(p);
     vec2 pixel = max(fwidth(p), vec2(0.00001));
     float aa = min(0.12, 0.65 * pixel.x);
-    if (r >= 5.0 || (useDepth < 0.5 && r >= 2.45)) discard;
     vec2 screen = (gl_FragCoord.xy - viewport.xy) / viewport.zw;
-    float inside = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, r);
+    float gap = useDepth > 0.5 ? clearance(screen) : 10.0;
+
+    // Intersect a shallow, curved core with the terrain. Convert depth to distance
+    // along the image so the cut and the outer arc share one constant-width rim.
+    float depth = min(0.14, 0.22 / max(horizon, 0.001));
+    float contact = gap + depth * (1.0 - r * r);
+    float slope = length(vec2(dFdx(contact), dFdy(contact)) / pixel);
+    // A depth jump at a foreground block must not turn into a glowing stripe.
+    if (r >= 5.0 || (useDepth < 0.5 && r >= 2.45) || gap <= -3.0 * depth) discard;
+    float cut = 1.0 - contact / clamp(slope, 0.05, 2.5);
+    // Round just the two corners where the cut meets the arc.
+    const float rounding = 0.18;
+    float join = max(0.0, rounding - abs(r - cut));
+    float contour = max(r, cut) + 0.25 * join * join / rounding;
+    float inside = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, contour);
     vec3 base = vec3(0.0);
     float coverage = inside;
-    float gap = useDepth > 0.5 ? clearance(screen) : 10.0;
     float lens = useDepth > 0.5 ? lensVisibility() : 0.0;
-    if (lens > 0.0 && inside < 1.0) {
+    if (lens > 0.0 && r > 1.0 - aa && gap > 0.0) {
         // Fold the far scenery around the horizon. Outside the fold, keep a much
         // gentler pull on distant trees and clouds, returning continuously to zero.
         float reach = 1.0 - smoothstep(2.0, 5.0, r);
@@ -91,10 +103,12 @@ void main() {
     heat *= 1.0 - inside * (1.0 - smoothstep(-0.04, 0.04, q.y));
     // The approaching limb is hotter. Its glow wraps past the dark silhouette.
     heat *= (1.18 - 0.35 * q.x) * (1.0 - smoothstep(1.37, 2.43, r));
-    float edge = abs(r - 1.026);
-    float rim = 1.62 * bell(edge / (0.020 + aa)) + 0.6 * bell((r - 1.09) / (0.023 + aa));
-    rim += 0.53 * bell((r - 1.053) / 0.12) * (1.0 - inside);
-    float light = (max(heat, rim) + 0.22 * min(heat, rim)) * smoothstep(0.0, 0.18, gap);
+    heat *= smoothstep(-depth, 0.45 * depth, gap);
+    float edge = abs(contour - 1.026);
+    float rim = 1.62 * bell(edge / (0.020 + aa)) + 0.6 * bell((contour - 1.09) / (0.023 + aa));
+    rim += 0.53 * bell((contour - 1.053) / 0.12) * (1.0 - inside);
+    rim *= smoothstep(-3.0 * depth, -2.0 * depth, gap);
+    float light = max(heat, rim) + 0.22 * min(heat, rim);
     base *= 1.0 - 0.82 * smoothstep(0.0, 1.2, light);
     vec3 emission = tint * min(light, 1.25) + vec3(smoothstep(1.13, 2.20, light));
     // With no scene texture, blend just the luminous disc and silhouette over the world.
