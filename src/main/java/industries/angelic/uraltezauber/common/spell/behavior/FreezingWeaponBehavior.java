@@ -6,6 +6,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 
 import industries.angelic.uraltezauber.UralteZauber;
+import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.casting.SpellBehavior;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastOrigin;
@@ -18,12 +19,14 @@ import industries.angelic.uraltezauber.common.enchantment.ImbuementEventHandler;
 import industries.angelic.uraltezauber.common.enchantment.ImbuementType;
 import industries.angelic.uraltezauber.common.enchantment.ImbuementWeapons;
 import industries.angelic.uraltezauber.common.enchantment.ItemImbuementData;
+import industries.angelic.uraltezauber.common.magic.ChannelProfile;
+import industries.angelic.uraltezauber.common.magic.PricedSpell;
 import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 
 /** Official player-only timed frost imbuement for the first eligible sword or bow. */
-public final class FreezingWeaponBehavior implements SpellBehavior {
+public final class FreezingWeaponBehavior implements SpellBehavior, PricedSpell {
 
     /** Official arrow entity-data key, retained for compatibility with other freezing-arrow sources. */
     public static final String FREEZING_ARROW_NBT_KEY = "frostLevel";
@@ -67,6 +70,14 @@ public final class FreezingWeaponBehavior implements SpellBehavior {
         float pitch = 1.2F + 0.4F * (context.getWorld().rand.nextFloat() - 0.5F);
         SpellBehaviorEffects.playSound(context, CAST_SOUND, 1, pitch);
         return true;
+    }
+
+    /** Not with no sword or bow at hand, nor while one already freezes with it; nothing is drawn for it. */
+    @Override
+    public Price price(EntityPlayer caster, SpellDefinition definition, ChannelProfile profile, int notch) {
+        if (hasActiveImbuement(caster, caster.getUniqueID(), caster.worldObj.getTotalWorldTime()))
+            return Price.refused("message.uraltezauber.cast.already_affected");
+        return findTarget(caster) == null ? Price.refused("message.uraltezauber.cast.no_weapon") : Price.DIAL;
     }
 
     private static boolean hasActiveImbuement(EntityPlayer player, UUID owner, long time) {

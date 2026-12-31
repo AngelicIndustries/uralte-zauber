@@ -30,7 +30,9 @@
     "grows": {
       "range": {},
       "damage": {},
-      "seeking_strength": {}
+      "seeking_strength": {
+        "cap": 64
+      }
     },
     "backfire": {
       "kind": "hurt"

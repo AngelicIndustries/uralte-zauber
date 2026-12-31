@@ -21,6 +21,7 @@ import industries.angelic.uraltezauber.api.spell.event.SpellCastEvent;
 import industries.angelic.uraltezauber.api.spell.event.SpellDiscoverEvent;
 import industries.angelic.uraltezauber.api.wand.WandData;
 import industries.angelic.uraltezauber.api.wand.WandItem;
+import industries.angelic.uraltezauber.common.casting.HungerCasting;
 import industries.angelic.uraltezauber.common.casting.SpellCasting;
 import industries.angelic.uraltezauber.common.compat.hand.CastingHand;
 import industries.angelic.uraltezauber.common.compat.hand.PlayerHandCompat;
@@ -30,17 +31,13 @@ import industries.angelic.uraltezauber.common.ownership.SpellOwnership;
 import industries.angelic.uraltezauber.common.player.SpellDiscovery;
 import industries.angelic.uraltezauber.common.spell.Possession;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
-import industries.angelic.uraltezauber.common.spell.behavior.BlinkBehavior;
 import industries.angelic.uraltezauber.common.statue.FrozenEntityState;
 import industries.angelic.uraltezauber.common.wand.WandProgression;
 import industries.angelic.uraltezauber.config.MagicConfig;
 
 /**
- * Casting channelled spells from a wand. The client charges them; the server is told the notch and what to do with it,
- * and casts from the caster's reserve. Any spell can be bound to any wand. A spell beyond its caster or their reserve
- * draws nothing; one
- * beyond the wand chokes it, spending the mana for nothing, and pushed far beyond, the wand combusts. Wand mana, tier
- * and modifiers play no other part.
+ * The client selects the dial setting. The server checks the mage's outflux, payment and wand conductivity.
+ * A wand must conduct the weakest form to bind a spell. Turning it up too far can still overload the wand.
  */
 public final class ChanneledCasting {
 
@@ -108,6 +105,7 @@ public final class ChanneledCasting {
                 caster.swingItem();
                 return SpellCastResult.SUCCESS;
             }
+            // One placed in the world goes only when looked at: the click does nothing, and says nothing
             if (dispel == SustainedCasts.Dispel.PLACED) return SpellCastResult.CANCELED;
         }
         int selectedSlot = WandData.getSelectedSlot(stack, slotCount);
@@ -123,12 +121,13 @@ public final class ChanneledCasting {
         MagicStats stats = MagicStats.getOrCreate(caster);
         // Outflux is a hard limit: nothing needing more mana a tick than it lets out is cast
         if (!stats.canChannel(profile, shape, definition.getElement())) return SpellCastResult.INSUFFICIENT_OUTFLUX;
-        // Mana only ever comes from the reserve: stamina and health pay the strain, never the mana itself
-        if (!stats.preview(profile, shape, definition.getElement())
-            .covers()) return SpellCastResult.INSUFFICIENT_RESERVE;
+        boolean hunger = !stats.preview(profile, shape, definition.getElement())
+            .covers();
+        if (hunger && profile.cost(shape) > HungerCasting.budget(caster, profile))
+            return SpellCastResult.INSUFFICIENT_RESERVE;
         // So is the wand's conductivity, but pushing past it is punished: the mana is lost on the wand
         if (!conducts(stack, stats, profile, shape, definition.getElement())) {
-            overload(caster, hand, stack, definition, profile, shape);
+            overload(caster, hand, stack, definition, profile, shape, hunger);
             return SpellCastResult.CONDUCTIVITY_EXCEEDED;
         }
         if (price.mana() > profile.cost(shape)
@@ -136,7 +135,7 @@ public final class ChanneledCasting {
             return PricedSpell.beyondFlow(stats, definition.getElement(), stack, price.mana())
                 ? SpellCastResult.INSUFFICIENT_OUTFLUX
                 : SpellCastResult.INSUFFICIENT_RESERVE;
-        return cast(caster, stack, hand, wand, definition, behavior, profile, shape);
+        return cast(caster, stack, hand, wand, definition, behavior, profile, shape, hunger);
     }
 
     /**
@@ -168,7 +167,7 @@ public final class ChanneledCasting {
         if (!stats.preview(element, profile.cost(notch) / profile.formationTicks(), 1)
             .covers()) return SpellCastResult.INSUFFICIENT_RESERVE;
         if (!conducts(stack, stats, profile, notch, element)) {
-            overload(caster, hand, stack, definition, profile, notch);
+            overload(caster, hand, stack, definition, profile, notch, false);
             return SpellCastResult.CONDUCTIVITY_EXCEEDED;
         }
         double chance = stats.castInstability(profile, element, stats.preview(profile, notch, element), stack);
@@ -250,7 +249,7 @@ public final class ChanneledCasting {
     }
 
     private static SpellCastResult cast(EntityPlayerMP caster, ItemStack stack, CastingHand hand, WandItem wand,
-        SpellDefinition definition, SpellBehavior behavior, ChannelProfile profile, int notch) {
+        SpellDefinition definition, SpellBehavior behavior, ChannelProfile profile, int notch, boolean hunger) {
         SpellCastEvent.Pre pre = new SpellCastEvent.Pre(
             SpellCastSource.WAND,
             definition,
@@ -261,20 +260,6 @@ public final class ChanneledCasting {
 
         MagicStats stats = MagicStats.getOrCreate(caster);
         SpellElement element = definition.getElement();
-        SpellCastContext context = new SpellCastContext(origin(caster), resolved, SpellCastSource.WAND, notch);
-        double ward = behavior instanceof BlinkBehavior ? BlinkBehavior.wardCost(context, caster) : 0;
-        if (ward > 0) {
-            if (!Double.isFinite(ward)) return SpellCastResult.FAILED;
-            if (stats.channelDays() <= 0) {
-                UralteZauberNetwork.sendStatusMessage(caster, "message.uraltezauber.cast.blink_ward");
-                return SpellCastResult.CANCELED;
-            }
-            if (ward > stats.outflux(element) * (1 + 1.0E-9)
-                || ward > MagicChanneling.wandConductivity(stack) * (1 + 1.0E-9))
-                return SpellCastResult.INSUFFICIENT_OUTFLUX;
-            if (ward > stats.getReserve() + 1.0E-9) return SpellCastResult.INSUFFICIENT_RESERVE;
-        }
-        double cost = Math.max(profile.cost(notch), ward);
         double chance = stats.castInstability(profile, element, stats.preview(profile, notch, element), stack);
         double roll = caster.getRNG()
             .nextDouble();
@@ -294,11 +279,12 @@ public final class ChanneledCasting {
                     : misfire.name()
                         .toLowerCase(Locale.ROOT)));
 
-        MagicDraw.Result draw = MagicChanneling.cast(
+        MagicDraw.Result draw = pay(
             caster,
-            element,
-            cost,
-            profile.formationTicks(),
+            definition,
+            profile,
+            notch,
+            hunger,
             definition.getId()
                 .getResourcePath());
         // No cooldown: stamina is what limits how often a mage casts
@@ -318,11 +304,13 @@ public final class ChanneledCasting {
         }
         if (!caster.isEntityAlive()) return SpellCastResult.SUCCESS;
 
+        SpellCastContext context = new SpellCastContext(origin(caster), resolved, SpellCastSource.WAND, notch);
+        // A spell that finds it needs more than its dial, as for a stronger creature or a longer way, pays it within
         boolean succeeded = PlayerHandCompat.withHand(
             caster,
             hand,
-            () -> behavior instanceof BlinkBehavior ? BlinkBehavior.castPlayer(context, cost)
-                : profile.cast(caster, behavior, context, notch));
+            () -> CastPayment
+                .during(caster, element, profile.cost(notch), () -> profile.cast(caster, behavior, context, notch)));
         caster.swingItem();
         if (!succeeded) {
             syncInventory(caster);
@@ -337,21 +325,36 @@ public final class ChanneledCasting {
         return SpellCastResult.SUCCESS;
     }
 
+    /** The Seal supplies the mana, but the effort of pushing it through the wand is the same. */
+    private static MagicDraw.Result pay(EntityPlayerMP caster, SpellDefinition definition, ChannelProfile profile,
+        int notch, boolean hunger, String label) {
+        double cost = profile.cost(notch);
+        if (!hunger)
+            return MagicChanneling.cast(caster, definition.getElement(), cost, profile.formationTicks(), label);
+        HungerCasting.pay(caster, cost);
+        MagicStats stats = MagicStats.getOrCreate(caster);
+        MagicDraw.Result draw = stats.preview(profile, notch, definition.getElement());
+        stats.pauseRegen();
+        MagicChanneling.strain(caster, draw.staminaDrain());
+        return draw;
+    }
+
     /**
      * The mage pushes more through the wand than it conducts: the spell never forms, the mana is drawn and lost, the
      * wand smokes and chokes, and pushed far enough past its conductivity, it combusts, burning away and setting the
      * mage alight.
      */
     private static void overload(EntityPlayerMP caster, CastingHand hand, ItemStack stack, SpellDefinition definition,
-        ChannelProfile profile, int notch) {
+        ChannelProfile profile, int notch, boolean hunger) {
         MagicStats stats = MagicStats.getOrCreate(caster);
-        SpellElement element = definition.getElement();
-        double over = stats.flowOf(profile, notch, element) / Math.max(1.0E-9, MagicChanneling.wandConductivity(stack));
-        MagicChanneling.cast(
+        double over = stats.flowOf(profile, notch, definition.getElement())
+            / Math.max(1.0E-9, MagicChanneling.wandConductivity(stack));
+        pay(
             caster,
-            element,
-            profile.cost(notch),
-            profile.formationTicks(),
+            definition,
+            profile,
+            notch,
+            hunger,
             definition.getId()
                 .getResourcePath() + " (wand overload)");
         stats.noteRoll(String.format(Locale.ROOT, "wand overloaded x%.2f", over));

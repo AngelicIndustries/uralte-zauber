@@ -11,7 +11,6 @@ import industries.angelic.uraltezauber.api.damage.ISpellDamageSource;
 import industries.angelic.uraltezauber.api.damage.SpellDamageType;
 import industries.angelic.uraltezauber.common.damage.SpellDamage;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
-import industries.angelic.uraltezauber.common.spell.SpellDataManager;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 
 /** Ignites nearby living attackers which strike a Fireskin-protected entity directly. */
@@ -24,10 +23,8 @@ public final class FireskinEffectHandler {
         if (ModPotions.fireskin == null || !event.entityLiving.isPotionActive(ModPotions.fireskin)) {
             return;
         }
-        int burnDuration = SpellDataManager.current()
-            .require(SpellIds.FIRESKIN)
-            .getBaseProperties()
-            .require(BuiltInSpellProperties.BURN_DURATION);
+        int burnDuration = (int) industries.angelic.uraltezauber.common.spell.CastValues
+            .of(event.entityLiving, SpellIds.FIRESKIN, BuiltInSpellProperties.BURN_DURATION);
         retaliate(event.entityLiving, event.source, burnDuration);
     }
 

@@ -206,7 +206,7 @@ public final class EntityTornado extends EntityMagicConstruct {
 
     /** Horizontal reach at ground level, shared by targeting and the dust drawn into the funnel. */
     public double getPullRadius() {
-        return effectRadius / 2;
+        return effectRadius;
     }
 
     public double getEffectRadius() {

@@ -28,14 +28,13 @@
     "burn_duration": 7
   },
   "channel": {
+    "impact_area": "blast_radius",
     "weakest_mana": 24,
     "grows": {
       "range": {},
       "direct_damage": {},
       "splash_damage": {},
-      "blast_radius": {
-        "cap": 6
-      },
+      "blast_radius": {},
       "burn_duration": {}
     },
     "backfire": {

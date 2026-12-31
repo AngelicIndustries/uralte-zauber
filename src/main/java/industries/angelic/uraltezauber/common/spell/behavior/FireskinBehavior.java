@@ -43,6 +43,9 @@ public final class FireskinBehavior implements SpellBehavior {
                 .getModifiers()
                 .get(BuiltInSpellModifiers.POTENCY));
 
+        // What it deals back follows this cast
+        industries.angelic.uraltezauber.common.spell.CastValues
+            .keep(target, context.getProfile(), BuiltInSpellProperties.BURN_DURATION);
         applyEffect(target, duration, amplifier);
         UralteZauberNetwork.sendSpellEntityEffect(SpellIds.FIRESKIN, target);
         float pitch = 1.2F + 0.4F * (context.getWorld().rand.nextFloat() - 0.5F);

@@ -11,6 +11,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import industries.angelic.uraltezauber.client.entity.EntityLightningArcFX;
 import industries.angelic.uraltezauber.common.entity.EntityLightningSigil;
+import industries.angelic.uraltezauber.common.spell.SpellIds;
 
 /** Ambient sparks and official victim-to-victim arcs for Lightning Sigils. */
 @SideOnly(Side.CLIENT)
@@ -45,7 +46,15 @@ public final class LightningSigilEffects {
                 continue;
             }
             Vec3 end = Vec3.createVectorHelper(target.posX, target.posY + target.height / 2, target.posZ);
-            world.spawnEntityInWorld(new EntityLightningArcFX(world, origin, end, target));
+            world.spawnEntityInWorld(
+                new EntityLightningArcFX(
+                    world,
+                    origin,
+                    end,
+                    target,
+                    null,
+                    origin.distanceTo(end),
+                    SpellIds.LIGHTNING_SIGIL));
             SparkBombEffects.spawnShockParticles(minecraft, world, end.xCoord, end.yCoord, end.zCoord);
         }
     }

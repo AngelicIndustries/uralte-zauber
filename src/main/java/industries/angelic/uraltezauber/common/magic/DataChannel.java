@@ -314,15 +314,23 @@ final class DataChannel extends ChannelProfile {
     @Override
     public double upkeep(int notch) {
         if (!channel.isSustained()) return 0;
-        double share = channel.getUpkeepShare() != null ? channel.getUpkeepShare() : MagicConfig.sustainedUpkeepShare;
-        return share * cost(channel.isUpkeepFlat() ? 0 : notch);
+        return upkeepShare() * cost(channel.isUpkeepFlat() ? 0 : notch);
+    }
+
+    private double upkeepShare() {
+        return channel.getUpkeepShare() != null ? channel.getUpkeepShare() : MagicConfig.sustainedUpkeepShare;
     }
 
     @Override
     public boolean cast(EntityPlayerMP caster, SpellBehavior behavior, SpellCastContext context, int notch) {
         if (!channel.isSustained()) return behavior.cast(context);
-        return SustainedCasts
-            .raise(caster, definition.getId(), upkeep(notch), definition.getElement(), () -> behavior.cast(context));
+        // What a stronger target made it cost to raise, as a creature taken over, it costs to keep, in the same share
+        return SustainedCasts.raise(
+            caster,
+            definition.getId(),
+            () -> channel.isUpkeepFlat() ? upkeep(notch) : Math.max(upkeep(notch), upkeepShare() * CastPayment.paid()),
+            definition.getElement(),
+            () -> behavior.cast(context));
     }
 
     @Override

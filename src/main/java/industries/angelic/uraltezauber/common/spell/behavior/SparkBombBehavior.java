@@ -1,14 +1,26 @@
 package industries.angelic.uraltezauber.common.spell.behavior;
 
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.Vec3;
+
+import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.casting.SpellBehavior;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastOrigin;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastSource;
 import industries.angelic.uraltezauber.common.entity.EntitySparkBomb;
+import industries.angelic.uraltezauber.common.entity.ProjectileFlight;
+import industries.angelic.uraltezauber.common.magic.ChannelProfile;
 import industries.angelic.uraltezauber.common.spell.SparkBombStats;
 
 /** Official 1.12 Spark Bomb spell launch behavior. */
-public final class SparkBombBehavior implements SpellBehavior {
+public final class SparkBombBehavior implements SpellBehavior, LaunchedSpell {
+
+    @Override
+    public ProjectileFlight.Launch launch(EntityPlayer caster, Vec3 eye, Vec3 look, SpellDefinition definition,
+        ChannelProfile profile, int notch) {
+        return ProjectileFlight.bomb(caster, eye, look, AimedSpell.range(definition, profile, notch));
+    }
 
     @Override
     public boolean supportsOrigin(SpellCastOrigin origin) {

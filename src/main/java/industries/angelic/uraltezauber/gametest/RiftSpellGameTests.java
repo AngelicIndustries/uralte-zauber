@@ -3,6 +3,7 @@ package industries.angelic.uraltezauber.gametest;
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
@@ -18,12 +19,19 @@ import org.dimdev.dimdoors.tileentities.TileEntityRift;
 import org.dimdev.dimdoors.util.Point4D;
 
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastResult;
+import industries.angelic.uraltezauber.api.wand.WandData;
+import industries.angelic.uraltezauber.api.wand.WandItem;
 import industries.angelic.uraltezauber.common.casting.SpellCasting;
+import industries.angelic.uraltezauber.common.compat.hand.CastingHand;
+import industries.angelic.uraltezauber.common.item.ModItems;
+import industries.angelic.uraltezauber.common.magic.ChanneledCasting;
+import industries.angelic.uraltezauber.common.magic.MagicStats;
 import industries.angelic.uraltezauber.common.player.PlayerSpellData;
 import industries.angelic.uraltezauber.common.player.WormholeMark;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 import industries.angelic.uraltezauber.compat.dimdoors.DimDoorsContent;
 import industries.angelic.uraltezauber.config.GameplayConfig;
+import industries.angelic.uraltezauber.config.MagicKnobsConfig;
 
 /**
  * In-world tests of Cleanse Rift, Stabilize Rift, Rift Wormhole and Spectral Pocket Door, run with
@@ -101,8 +109,8 @@ public final class RiftSpellGameTests {
             .succeed();
     }
 
-    @GameTest(description = "The rift spells refuse a block that is no rift")
-    public static void riftSpellsNeedARift(TestContext t) {
+    @GameTest(description = "Cast at a block that is no rift, the rift spells light up the rift cores nearby instead")
+    public static void riftSpellsWithoutARiftRevealCores(TestContext t) {
         TestPlayer caster = t.player("Caster", 0, -3)
             .list();
         int x = floor(t.x(0)), y = floor(t.y(-1)), z = floor(t.z(0));
@@ -110,8 +118,9 @@ public final class RiftSpellGameTests {
             .waitTicks(2)
             .then(() -> {
                 caster.lookAt(x + .5, y + 1, z + .5);
-                t.check(!cast(caster, SpellIds.CLEANSE_RIFT).isSuccess(), "Cleanse Rift should fail on the floor");
-                t.check(!cast(caster, SpellIds.STABILIZE_RIFT).isSuccess(), "Stabilize Rift should fail on the floor");
+                // Revealing the cores is something done, and counts as a cast
+                t.check(cast(caster, SpellIds.CLEANSE_RIFT).isSuccess(), "Cleanse Rift reveals cores on the floor");
+                t.check(cast(caster, SpellIds.STABILIZE_RIFT).isSuccess(), "Stabilize Rift reveals cores on the floor");
             })
             .succeed();
     }
@@ -144,6 +153,46 @@ public final class RiftSpellGameTests {
                 t.check(riftSize(t.world(), x + 8, y, z) > size[1], "an unstable rift should keep growing");
             })
             .succeed();
+    }
+
+    @GameTest(description = "Wand casts can mark a rift site and forget it for free, even while looking away")
+    public static void wormholeThroughAWand(TestContext t) {
+        TestPlayer caster = t.player("RiftMage", 0, -3)
+            .list();
+        ItemStack stack = new ItemStack(ModItems.MASTER_WAND);
+        WandItem wand = (WandItem) stack.getItem();
+        WandData.setSpell(stack, wand.getManaCapacity(stack), wand.getSpellSlotCount(stack), 0, SpellIds.RIFT_WORMHOLE);
+        caster.hold(0, stack);
+        data(caster).discover(SpellIds.RIFT_WORMHOLE);
+        MagicStats stats = MagicStats.getOrCreate(caster.entity());
+        double misfires = MagicKnobsConfig.misfires;
+        t.cleanup(() -> MagicKnobsConfig.misfires = misfires);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                MagicKnobsConfig.misfires = 0;
+                stats.setCapacity(500);
+                stats.setReserve(500);
+                stats.setOutflux(500);
+                caster.lookAt(t.x(0), t.y(0), t.z(0));
+                SpellCastResult result = wandCast(caster);
+                t.check(result.isSuccess() && data(caster).getWormholeMark() != null, "marking with a wand: " + result);
+                t.check(stats.getReserve() < 500, "the marking cast must spend mana");
+                stats.setReserve(0);
+                caster.entity()
+                    .setSneaking(true);
+                caster.lookAt(t.x(0), t.y(10), t.z(0));
+                double stamina = stats.getStamina();
+                t.check(wandCast(caster).isSuccess(), "forgetting a mark with an empty reserve");
+                t.check(data(caster).getWormholeMark() == null, "the mark should be gone");
+                t.checkNear(stamina, stats.getStamina(), "forgetting costs no stamina");
+            })
+            .succeed();
+    }
+
+    private static SpellCastResult wandCast(TestPlayer caster) {
+        return ChanneledCasting
+            .request(caster.entity(), CastingHand.MAIN_HAND, SpellIds.RIFT_WORMHOLE, 0, ChanneledCasting.Action.TAP);
     }
 
     @GameTest(description = "Rift Wormhole marks a spot, then opens a pair of rifts linked both ways")

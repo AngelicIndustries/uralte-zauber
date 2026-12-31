@@ -27,10 +27,12 @@
   "channel": {
     "weakest_mana": 64.0,
     "grows": {
-      "range": {},
-      "effect_duration": {
-        "status": "mind_control"
-      }
+      "range": {}
+    },
+    "sustained": {
+      "lasts": [
+        "effect_duration"
+      ]
     },
     "backfire": {
       "kind": "status",

@@ -13,7 +13,7 @@ import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 
-public final class LeapBehavior implements SpellBehavior {
+public final class LeapBehavior implements SpellBehavior, industries.angelic.uraltezauber.common.magic.PricedSpell {
 
     private static final String CAST_SOUND = UralteZauber.MODID + ":spell.leap";
     private static final float CAST_SOUND_VOLUME = 0.5F;
@@ -52,5 +52,13 @@ public final class LeapBehavior implements SpellBehavior {
         caster.motionY = verticalSpeed;
         caster.addVelocity(look.xCoord * horizontalSpeed, 0, look.zCoord * horizontalSpeed);
         caster.velocityChanged = true;
+    }
+
+    /** It needs firm ground under its caster, known before anything is drawn. */
+    @Override
+    public Price price(net.minecraft.entity.player.EntityPlayer caster,
+        industries.angelic.uraltezauber.api.spell.SpellDefinition definition,
+        industries.angelic.uraltezauber.common.magic.ChannelProfile profile, int notch) {
+        return caster.onGround ? Price.DIAL : Price.refused("message.uraltezauber.cast.airborne");
     }
 }

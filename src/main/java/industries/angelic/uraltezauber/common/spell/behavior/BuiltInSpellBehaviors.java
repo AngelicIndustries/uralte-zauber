@@ -144,8 +144,7 @@ public final class BuiltInSpellBehaviors {
                     () -> Potion.regeneration,
                     BuiltInSpellProperties.REGENERATION_DURATION,
                     BuiltInSpellProperties.REGENERATION_STRENGTH)));
-        UralteZauberAPI
-            .registerSpellBehavior(SpellIds.FONT_OF_MANA, new MasterAreaBehavior(MasterAreaBehavior.Kind.FONT_OF_MANA));
+        UralteZauberAPI.registerSpellBehavior(SpellIds.FONT_OF_MANA, new FontOfManaBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.MAGIC_MISSILE, new MagicMissileBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.IGNITE, new IgniteBehavior());
         UralteZauberAPI.registerSpellBehavior(SpellIds.SMOKE_BOMB, new SmokeBombBehavior());

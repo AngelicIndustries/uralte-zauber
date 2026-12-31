@@ -7,7 +7,7 @@
     "book": true,
     "scroll": true,
     "wands": true,
-    "npcs": true,
+    "npcs": false,
     "dispensers": true,
     "commands": true,
     "treasure": true,
@@ -25,7 +25,6 @@
   },
   "channel": {
     "weakest_mana": 1.6,
-    "reach": 0,
     "backfire": {
       "kind": "status",
       "potion": "moveSlowdown",

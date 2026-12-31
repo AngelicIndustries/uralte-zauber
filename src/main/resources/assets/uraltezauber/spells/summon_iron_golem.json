@@ -15,7 +15,7 @@
     "looting": true
   },
   "tier": "master",
-  "element": "sorcery",
+  "element": "magic",
   "type": "minion",
   "cost": 175,
   "chargeup": 20,

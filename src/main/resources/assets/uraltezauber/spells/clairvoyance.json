@@ -7,8 +7,8 @@
     "book": true,
     "scroll": true,
     "wands": true,
-    "npcs": true,
-    "dispensers": true,
+    "npcs": false,
+    "dispensers": false,
     "commands": true,
     "treasure": true,
     "trades": true,
@@ -25,6 +25,7 @@
     "duration": 1800
   },
   "channel": {
+    "reach": 0,
     "weakest_mana": 30,
     "grows": {
       "range": {},

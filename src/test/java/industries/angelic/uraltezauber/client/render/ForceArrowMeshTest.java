@@ -145,7 +145,7 @@ public class ForceArrowMeshTest {
             for (byte value : digest.digest()) {
                 hex.append(String.format("%02x", value & 0xff));
             }
-            assertEquals("232fa2e07ac4c0ea3a083ba983265cd97fb4b66d72192b496401a4803be6aabf", hex.toString());
+            assertEquals("0e57496a5f25a514b2ef223636a64a2f60311e0d139ccafd335a61c2e843b898", hex.toString());
         }
     }
 

@@ -17,7 +17,8 @@ public final class ForceOrbEffects {
     private static final double SPARKLE_RADIUS = 0.25;
     private static final int SPARKLE_LIFETIME = 6;
 
-    public static void spawn(double x, double y, double z) {
+    /** The burst where an orb lands, {@code scale} times the size of its weakest form's. */
+    public static void spawn(double x, double y, double z, float scale) {
         Minecraft minecraft = Minecraft.getMinecraft();
         World world = minecraft.theWorld;
         IIcon[] sparkleIcons = MagicMissileEffects.sparkleIcons();
@@ -26,10 +27,14 @@ public final class ForceOrbEffects {
         }
 
         float[] colour = SpellColours.colour(SpellIds.FORCE_ORB), glow = SpellColours.glow(SpellIds.FORCE_ORB);
-        for (int index = 0; index < SPARKLE_COUNT; index++) {
-            double offsetX = (world.rand.nextDouble() * 2 - 1) * SPARKLE_RADIUS;
-            double offsetY = (world.rand.nextDouble() * 2 - 1) * SPARKLE_RADIUS;
-            double offsetZ = (world.rand.nextDouble() * 2 - 1) * SPARKLE_RADIUS;
+        // A wider blast spreads further, with more sparkles to fill it
+        double size = Float.isFinite(scale) && scale > 0 ? Math.min(16, scale) : 1;
+        double radius = SPARKLE_RADIUS * size;
+        int count = (int) Math.min(SPARKLE_COUNT * 4L, Math.round(SPARKLE_COUNT * size * size));
+        for (int index = 0; index < count; index++) {
+            double offsetX = (world.rand.nextDouble() * 2 - 1) * radius;
+            double offsetY = (world.rand.nextDouble() * 2 - 1) * radius;
+            double offsetZ = (world.rand.nextDouble() * 2 - 1) * radius;
             // Each sparkle somewhere from the colour to the glow
             float brightness = world.rand.nextFloat();
             float red = colour[0] + (glow[0] - colour[0]) * brightness;

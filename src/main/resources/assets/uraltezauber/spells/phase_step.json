@@ -25,6 +25,7 @@
     "wall_thickness": 1
   },
   "channel": {
+    "reach": 0,
     "weakest_mana": 56.0,
     "grows": {
       "range": {},

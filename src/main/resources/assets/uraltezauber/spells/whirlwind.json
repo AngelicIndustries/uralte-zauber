@@ -28,7 +28,9 @@
     "weakest_mana": 16,
     "grows": {
       "range": {},
-      "repulsion_velocity": {}
+      "repulsion_velocity": {
+        "eased": true
+      }
     },
     "backfire": {
       "kind": "push",

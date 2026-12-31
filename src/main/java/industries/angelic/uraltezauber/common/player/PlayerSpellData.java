@@ -104,6 +104,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
     private int activeTicks;
     private int scrollCooldownTicks;
     private int transportationCountdown;
+    private TransportationDestination pendingTransportation;
     private int activeShieldId = -1;
     private UUID activeSpiritWolfId;
     private UUID activeSpiritHorseId;
@@ -274,6 +275,10 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
 
     public boolean hasUnreadGuide() {
         return guide.containsValue(false);
+    }
+
+    public void noteBindingRefusal() {
+        if (guide.putIfAbsent(GuideEntry.WAND_LIMIT, false) == null) syncOwner();
     }
 
     public void readGuideEntry(GuideEntry entry) {
@@ -559,7 +564,13 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         if (ticks <= 0) {
             throw new IllegalArgumentException("Transportation countdown must be positive");
         }
+        // The selected circle is last when the cast pays for the trip. Remembering another must not redirect it.
+        pendingTransportation = transportationDestinations.peekLast();
         transportationCountdown = ticks;
+    }
+
+    public TransportationDestination pendingTransportation() {
+        return pendingTransportation;
     }
 
     /**
@@ -573,6 +584,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         }
         boolean ready = transportationCountdown == 1;
         transportationCountdown--;
+        if (ready) pendingTransportation = null;
         return ready;
     }
 
@@ -847,6 +859,7 @@ public final class PlayerSpellData implements IExtendedEntityProperties {
         activeTicks = 0;
         scrollCooldownTicks = 0;
         transportationCountdown = 0;
+        pendingTransportation = null;
         activeShieldId = -1;
         activeSpiritWolfId = null;
         activeSpiritHorseId = null;

@@ -926,8 +926,8 @@ public class SpellDataLoaderTest {
             Integer.valueOf(1800),
             clairvoyance.getBaseProperties()
                 .require(BuiltInSpellProperties.DURATION));
-        Assert.assertTrue(clairvoyance.isAvailableFrom(SpellAvailability.NPCS));
-        Assert.assertTrue(clairvoyance.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertFalse(clairvoyance.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertFalse(clairvoyance.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(clairvoyance.isAvailableFrom(SpellAvailability.COMMANDS));
 
         SpellDefinition pocketWorkbench = snapshot.require(id("pocket_workbench"));
@@ -972,8 +972,8 @@ public class SpellDataLoaderTest {
             Integer.valueOf(0),
             shield.getBaseProperties()
                 .require(BuiltInSpellProperties.EFFECT_STRENGTH));
-        Assert.assertTrue(shield.isAvailableFrom(SpellAvailability.NPCS));
-        Assert.assertTrue(shield.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertFalse(shield.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertFalse(shield.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(shield.isAvailableFrom(SpellAvailability.COMMANDS));
 
         SpellDefinition replenishHunger = snapshot.require(id("replenish_hunger"));
@@ -992,8 +992,8 @@ public class SpellDataLoaderTest {
             Double.valueOf(0.1),
             replenishHunger.getBaseProperties()
                 .require(BuiltInSpellProperties.SATURATION_MODIFIER));
-        Assert.assertTrue(replenishHunger.isAvailableFrom(SpellAvailability.NPCS));
-        Assert.assertTrue(replenishHunger.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertFalse(replenishHunger.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertFalse(replenishHunger.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(replenishHunger.isAvailableFrom(SpellAvailability.COMMANDS));
 
         SpellDefinition healAlly = snapshot.require(id("heal_ally"));
@@ -1012,7 +1012,7 @@ public class SpellDataLoaderTest {
             Double.valueOf(5),
             healAlly.getBaseProperties()
                 .require(BuiltInSpellProperties.HEALTH));
-        Assert.assertTrue(healAlly.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertFalse(healAlly.isAvailableFrom(SpellAvailability.NPCS));
         Assert.assertTrue(healAlly.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(healAlly.isAvailableFrom(SpellAvailability.COMMANDS));
 
@@ -1764,8 +1764,8 @@ public class SpellDataLoaderTest {
             Double.valueOf(0.5),
             shadowWard.getBaseProperties()
                 .require(BuiltInSpellProperties.REFLECTED_FRACTION));
-        Assert.assertTrue(shadowWard.isAvailableFrom(SpellAvailability.NPCS));
-        Assert.assertTrue(shadowWard.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertFalse(shadowWard.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertFalse(shadowWard.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(shadowWard.isAvailableFrom(SpellAvailability.COMMANDS));
 
         SpellDefinition decay = snapshot.require(id("decay"));
@@ -1849,7 +1849,7 @@ public class SpellDataLoaderTest {
             tornado.getBaseProperties()
                 .require(BuiltInSpellProperties.SPEED));
         Assert.assertEquals(
-            Double.valueOf(4),
+            Double.valueOf(2),
             tornado.getBaseProperties()
                 .require(BuiltInSpellProperties.EFFECT_RADIUS));
         Assert.assertEquals(
@@ -1884,8 +1884,8 @@ public class SpellDataLoaderTest {
             Double.valueOf(0.1),
             glide.getBaseProperties()
                 .require(BuiltInSpellProperties.ACCELERATION));
-        Assert.assertTrue(glide.isAvailableFrom(SpellAvailability.NPCS));
-        Assert.assertTrue(glide.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertFalse(glide.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertFalse(glide.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(glide.isAvailableFrom(SpellAvailability.COMMANDS));
 
         SpellDefinition summonSpiritHorse = snapshot.require(id("summon_spirit_horse"));
@@ -1900,8 +1900,8 @@ public class SpellDataLoaderTest {
             Double.valueOf(2),
             summonSpiritHorse.getBaseProperties()
                 .require(BuiltInSpellProperties.SUMMON_RADIUS));
-        Assert.assertTrue(summonSpiritHorse.isAvailableFrom(SpellAvailability.NPCS));
-        Assert.assertTrue(summonSpiritHorse.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertFalse(summonSpiritHorse.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertFalse(summonSpiritHorse.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(summonSpiritHorse.isAvailableFrom(SpellAvailability.COMMANDS));
 
         SpellDefinition spiderSwarm = snapshot.require(id("spider_swarm"));
@@ -2028,8 +2028,8 @@ public class SpellDataLoaderTest {
             Double.valueOf(0.1),
             levitation.getBaseProperties()
                 .require(BuiltInSpellProperties.ACCELERATION));
-        Assert.assertTrue(levitation.isAvailableFrom(SpellAvailability.NPCS));
-        Assert.assertTrue(levitation.isAvailableFrom(SpellAvailability.DISPENSERS));
+        Assert.assertFalse(levitation.isAvailableFrom(SpellAvailability.NPCS));
+        Assert.assertFalse(levitation.isAvailableFrom(SpellAvailability.DISPENSERS));
         Assert.assertTrue(levitation.isAvailableFrom(SpellAvailability.COMMANDS));
 
         SpellDefinition forceOrb = snapshot.require(id("force_orb"));
@@ -2083,7 +2083,7 @@ public class SpellDataLoaderTest {
         Assert.assertEquals(first.getCanonicalJson(), second.getCanonicalJson());
         Assert.assertEquals(first.getHash(), second.getHash());
         // Reviewed defaults including minimum flux for the four Master holds.
-        Assert.assertEquals("d0d1f9e8c069bfe9646223991830282b6a01074bb41dbeef396eb6d1550b06b4", first.getHash());
+        Assert.assertEquals("8ff414717b8df0f7382efd380b109c73bba65575475f72f9781dda5f61a9d226", first.getHash());
     }
 
     @Test

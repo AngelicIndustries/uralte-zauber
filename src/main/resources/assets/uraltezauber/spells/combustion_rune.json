@@ -25,11 +25,10 @@
   "behavior": "uraltezauber:combustion_rune",
   "action": "point",
   "channel": {
+    "impact_area": "blast_radius",
     "weakest_mana": 48.0,
     "grows": {
-      "blast_radius": {
-        "cap": 4
-      }
+      "blast_radius": {}
     },
     "backfire": {
       "kind": "burn",

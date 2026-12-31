@@ -12,6 +12,7 @@ import net.minecraft.network.play.server.S12PacketEntityVelocity;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
+import industries.angelic.uraltezauber.api.ownership.OwnerIdentity;
 import industries.angelic.uraltezauber.api.spell.SpellElement;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.common.magic.ForcefieldChannel;
@@ -82,13 +83,7 @@ public final class EntityForcefield extends EntityTimedArea {
             0,
             0);
         field.sustained = true;
-        // The caster's own field gives way, once the new one stands
-        for (Object other : world.getEntitiesWithinAABB(EntityForcefield.class, field.boundingBox))
-            if (other instanceof EntityForcefield existing && !existing.released
-                && !(existing.sustained && caster.getUniqueID()
-                    .equals(existing.getSpellOwnerId())))
-                return false;
-        if (!world.spawnEntityInWorld(field)) return false;
+        if (crowded(field, caster) || !world.spawnEntityInWorld(field)) return false;
         world.playSoundAtEntity(caster, "uraltezauber:spell.forcefield", 1, 1);
         if (caster instanceof net.minecraft.entity.player.EntityPlayerMP player) SustainedCasts.holdSelfPaying(
             player,
@@ -123,6 +118,26 @@ public final class EntityForcefield extends EntityTimedArea {
                 }
             });
         return true;
+    }
+
+    /**
+     * Whether another field stands where one of {@code radius} would rise around {@code caster}, as a sustained cast
+     * raises it. Only the server knows which fields are sustained or let go.
+     */
+    public static boolean crowded(Entity caster, OwnerIdentity owner, double radius) {
+        EntityForcefield field = new EntityForcefield(caster.worldObj);
+        field.initialize(owner, caster.posX, caster.boundingBox.minY, caster.posZ, SUSTAINED_LIFETIME, radius, 0, 0);
+        return crowded(field, caster);
+    }
+
+    /** Whether a field stands in the way of {@code field}: any not let go, but the caster's own, which gives way. */
+    private static boolean crowded(EntityForcefield field, Entity caster) {
+        for (Object other : field.worldObj.getEntitiesWithinAABB(EntityForcefield.class, field.boundingBox))
+            if (other instanceof EntityForcefield existing && !existing.released
+                && !(existing.sustained && caster.getUniqueID()
+                    .equals(existing.getSpellOwnerId())))
+                return true;
+        return false;
     }
 
     /** The field this player is sustaining, if any. */

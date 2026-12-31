@@ -15,6 +15,11 @@ import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 public final class StabilizeRiftBehavior extends RiftSpellBehavior {
 
     @Override
+    protected String refuseRift(World world, int x, int y, int z) {
+        return DimDoorsLinks.isStabilized(world, x, y, z) ? "spell.uraltezauber.stabilize_rift.already_stable" : null;
+    }
+
+    @Override
     protected boolean onRift(SpellCastContext context, EntityPlayer player, World world, int x, int y, int z,
         MovingObjectPosition hit) {
         if (DimDoorsLinks.isStabilized(world, x, y, z)) {

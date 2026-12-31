@@ -75,7 +75,7 @@ public class ForceOrbMeshTest {
             for (byte value : digest) {
                 hex.append(String.format("%02x", value & 0xff));
             }
-            assertEquals("e4ac862191f907ccfc66ace83848811bb25b052040fc95daffe2fb85366c1728", hex.toString());
+            assertEquals("234c20c13530684435b0bc4b7f63863f96ab2b2105e88bd9bd13238884b1dc8b", hex.toString());
         }
     }
 }

@@ -416,7 +416,7 @@ public class CommonProxy {
     public void spawnGreaterWraithParticles(industries.angelic.uraltezauber.common.entity.EntityGreaterWraith wraith,
         boolean transition) {}
 
-    public void spawnSpectralGolemParticles(net.minecraft.entity.EntityLivingBase golem) {}
+    public void spawnSpectralGolemParticles(net.minecraft.entity.EntityLivingBase golem, boolean transition) {}
 
     public void spawnHammerParticles(industries.angelic.uraltezauber.common.entity.EntityLightningHammer hammer) {}
 

@@ -20,5 +20,13 @@
   "cooldown": 80,
   "base_properties": {},
   "behavior": "uraltezauber:remove_curse",
-  "action": "point_up"
+  "action": "point_up",
+  "channel": {
+    "weakest_mana": 80,
+    "backfire": {
+      "kind": "status",
+      "potion": "weakness",
+      "seconds": 10
+    }
+  }
 }

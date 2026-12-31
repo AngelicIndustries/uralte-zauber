@@ -24,7 +24,8 @@ import industries.angelic.uraltezauber.common.spell.SpellIds;
  * clearing every active potion effect. It lifts only so many: the harmful
  * first, then the strongest, then the longest.
  */
-public final class CureEffectsBehavior implements SpellBehavior {
+public final class CureEffectsBehavior
+    implements SpellBehavior, industries.angelic.uraltezauber.common.magic.PricedSpell {
 
     private static final String CAST_SOUND = UralteZauber.MODID + ":spell.heal";
     static final Comparator<PotionEffect> WORST_FIRST = Comparator
@@ -78,5 +79,13 @@ public final class CureEffectsBehavior implements SpellBehavior {
         float pitch = 1.2F + 0.4F * (context.getWorld().rand.nextFloat() - 0.5F);
         SpellBehaviorEffects.playSound(context, CAST_SOUND, 0.7F, pitch);
         return true;
+    }
+
+    /** Nothing to cure, and nothing drawn for it. */
+    @Override
+    public Price price(net.minecraft.entity.player.EntityPlayer caster,
+        industries.angelic.uraltezauber.api.spell.SpellDefinition definition,
+        industries.angelic.uraltezauber.common.magic.ChannelProfile profile, int notch) {
+        return curable(caster).isEmpty() ? Price.refused("message.uraltezauber.cast.nothing_to_cure") : Price.DIAL;
     }
 }

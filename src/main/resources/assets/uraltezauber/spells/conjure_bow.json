@@ -28,7 +28,7 @@
     "weakest_mana": 30,
     "grows": {
       "damage": {
-        "cap": 12
+        "eased": true
       }
     },
     "sustained": {},

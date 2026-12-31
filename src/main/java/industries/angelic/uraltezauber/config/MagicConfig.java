@@ -243,6 +243,21 @@ public final class MagicConfig {
     @Config.RangeDouble(min = 1, max = 256)
     public static double sustainedTetherBlocks = 32;
 
+    @Config.Comment("Mana Possession takes over its dial for each point of the creature's health, times its Raum affinity.")
+    @Config.DefaultDouble(4)
+    @Config.RangeDouble(min = 0, max = 100)
+    public static double possessionManaPerHealth = 4;
+
+    @Config.Comment("Mana Remove Curse takes over its dial for each level of each curse it lifts.")
+    @Config.DefaultDouble(40)
+    @Config.RangeDouble(min = 0, max = 1000)
+    public static double removeCurseManaPerLevel = 40;
+
+    @Config.Comment("Mana Transportation takes over its dial for each block to the stone circle.")
+    @Config.DefaultDouble(0.05)
+    @Config.RangeDouble(min = 0, max = 10)
+    public static double transportationManaPerBlock = 0.05;
+
     @Config.Comment("Relative odds that a misfire fizzles: the mana is spent and nothing is cast.")
     @Config.DefaultDouble(0.4)
     @Config.RangeDouble(min = 0, max = 100)

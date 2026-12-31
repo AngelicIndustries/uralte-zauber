@@ -80,7 +80,13 @@ public final class EntityPoisonBomb extends EntityBomb {
             Entity directTarget = impact.entityHit;
             applyDirectHit(directTarget);
             applySplash(directTarget);
-            UralteZauberNetwork.sendBombEffect(SpellIds.POISON_BOMB, this, getBlastMultiplier());
+            UralteZauberNetwork.sendBombEffect(
+                SpellIds.POISON_BOMB,
+                this,
+                visualScale(
+                    SpellIds.POISON_BOMB,
+                    industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties.EFFECT_RADIUS,
+                    effectRadius));
             playSound(SMASH_SOUND, 1.5F, rand.nextFloat() * 0.4F + 0.6F);
             playSound(POISON_SOUND, 1.2F, 1);
         }

@@ -21,7 +21,7 @@ import industries.angelic.uraltezauber.common.spell.behavior.RaySpellBehavior;
  */
 abstract class RiftSpellBehavior extends RaySpellBehavior {
 
-    /** Acts on the rift at the block; false if it can't, which costs nothing. */
+    /** Acts on the rift at the block; false if it can't. */
     protected abstract boolean onRift(SpellCastContext context, EntityPlayer player, World world, int x, int y, int z,
         MovingObjectPosition hit);
 
@@ -77,9 +77,36 @@ abstract class RiftSpellBehavior extends RaySpellBehavior {
         return mayEdit(context, player, world, x, y, z, hit.sideHit) && onRift(context, player, world, x, y, z, hit);
     }
 
+    /** Finding no rift, it lights up the cores nearby: that is something done, and paid for. */
     @Override
     protected boolean onMiss(SpellCastContext context, SpellRayTrace trace) {
         if (context.getCaster() instanceof EntityPlayerMP player) UralteZauberNetwork.sendRiftCores(player);
-        return false;
+        return true;
+    }
+
+    @Override
+    protected String refuseMiss(SpellCastContext context, SpellRayTrace trace) {
+        return null;
+    }
+
+    @Override
+    protected String refuseEntity(SpellCastContext context, SpellRayTrace trace, Entity target) {
+        return null;
+    }
+
+    /** A rift it may not change, or one it has nothing to do to; only the server knows the rifts' links. */
+    @Override
+    protected String refuseBlock(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
+        World world = context.getWorld();
+        if (world.isRemote || !(context.getCaster() instanceof EntityPlayer player)) return null;
+        int x = hit.blockX, y = hit.blockY, z = hit.blockZ;
+        if (!DimDoorsLinks.isRift(world, x, y, z) || !DimDoorsLinks.hasLink(world, x, y, z)) return null;
+        if (!mayEdit(context, player, world, x, y, z, hit.sideHit)) return NOT_A_TARGET;
+        return refuseRift(world, x, y, z);
+    }
+
+    /** Why this rift needs nothing done, as a message key; null when the spell would act on it. */
+    protected String refuseRift(World world, int x, int y, int z) {
+        return null;
     }
 }

@@ -549,12 +549,6 @@ public final class GameplayConfig {
     @Config.RequiresMcRestart
     public static int diamondfleshPotionId = 194;
 
-    @Config.Comment("Numeric potion ID reserved for Font of Mana.")
-    @Config.DefaultInt(195)
-    @Config.RangeInt(min = 24, max = 65535)
-    @Config.RequiresMcRestart
-    public static int fontOfManaPotionId = 195;
-
     @Config.Comment("Extra Divination ores, as mod:block or mod:block:metadata. Vanilla ores and OreDictionary ore entries are detected automatically.")
     @Config.DefaultStringList({})
     public static String[] divinationOreWhitelist = {};

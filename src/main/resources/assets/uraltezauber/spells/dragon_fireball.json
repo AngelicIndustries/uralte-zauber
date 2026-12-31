@@ -6,7 +6,7 @@
     "scroll": true,
     "wands": true,
     "npcs": true,
-    "dispensers": true,
+    "dispensers": false,
     "commands": true,
     "treasure": true,
     "trades": true,
@@ -31,15 +31,13 @@
   "behavior": "uraltezauber:dragon_fireball",
   "action": "none",
   "channel": {
+    "reach": 48,
+    "impact_area": "effect_radius",
     "weakest_mana": 48.0,
     "grows": {
       "duration": {},
-      "effect_radius": {
-        "cap": 6
-      },
-      "final_radius": {
-        "cap": 14
-      },
+      "effect_radius": {},
+      "final_radius": {},
       "damage": {},
       "health": {}
     },

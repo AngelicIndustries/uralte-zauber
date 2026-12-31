@@ -32,6 +32,8 @@ import industries.angelic.uraltezauber.common.entity.EntitySkeletonMinion;
 import industries.angelic.uraltezauber.common.entity.EntityZombieMinion;
 import industries.angelic.uraltezauber.common.item.ArtefactEventHandler;
 import industries.angelic.uraltezauber.common.item.ModItems;
+import industries.angelic.uraltezauber.common.magic.ChanneledSpells;
+import industries.angelic.uraltezauber.common.magic.MagicStats;
 import industries.angelic.uraltezauber.common.player.PlayerSpellData;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
@@ -373,41 +375,47 @@ public final class CharmGameTests {
             .succeed();
     }
 
-    @GameTest(description = "The Demonic Seal pays for a spell of wand mana with hunger when the wand has none")
+    @GameTest(description = "The Demonic Seal pays for a single cast when the reserve runs short")
     public static void demonicSealCastsWithHunger(TestContext t) {
         TestPlayer wearer = t.player("Seal", -3, 0)
             .list()
             .equip(ModItems.CHARM_HUNGER_CASTING);
         TestPlayer plain = t.player("Plain", 3, 0)
             .list();
-        // Font of Vitality is still cast from wand mana, after a charge, not channelled from the reserve
-        ResourceLocation spell = SpellIds.FONT_OF_VITALITY;
+        ResourceLocation spell = SpellIds.MAGIC_MISSILE;
         ItemStack sealWand = emptyWand(spell), plainWand = emptyWand(spell);
         wearer.hold(0, sealWand);
         plain.hold(0, plainWand);
-        int cost = SpellDataManager.current()
-            .require(spell)
-            .getManaCost();
-        int charge = SpellDataManager.current()
-            .require(spell)
-            .getChargeUpTicks();
+        double cost = ChanneledSpells.get(spell)
+            .cost(0);
         t.sequence()
             .waitTicks(2)
             .then(() -> {
                 for (TestPlayer player : new TestPlayer[] { wearer, plain }) {
                     PlayerSpellData.getOrCreate(player.entity())
                         .discover(spell);
+                    MagicStats stats = MagicStats.getOrCreate(player.entity());
+                    stats.setOutflux(30);
+                    stats.setReserve(1);
                     food(player, 20);
                 }
                 SpellCastResult sealed = SpellCasting.beginHeldWandCast(wearer.entity(), sealWand);
                 t.check(sealed.isSuccess(), "the seal should let the spell begin, got " + sealed);
                 SpellCastResult unsealed = SpellCasting.beginHeldWandCast(plain.entity(), plainWand);
                 t.check(
-                    unsealed == SpellCastResult.INSUFFICIENT_MANA,
+                    unsealed == SpellCastResult.INSUFFICIENT_RESERVE,
                     "without the seal it needs mana, got " + unsealed);
-            })
-            .waitTicks(charge + 3)
-            .then(() -> {
+                t.checkNear(
+                    1,
+                    MagicStats.getOrCreate(wearer.entity())
+                        .getReserve(),
+                    "the seal paid the whole cost");
+                t.check(
+                    HungerCasting.budget(wearer.entity(), ChanneledSpells.get(SpellIds.FLIGHT)) == 0,
+                    "held magic still needs mana");
+                t.check(
+                    HungerCasting.budget(wearer.entity(), ChanneledSpells.get(SpellIds.FONT_OF_VITALITY)) == 0,
+                    "sustained magic still needs mana");
                 t.check(
                     wearer.entity()
                         .getFoodStats()

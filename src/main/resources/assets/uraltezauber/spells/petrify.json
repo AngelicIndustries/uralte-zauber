@@ -29,6 +29,11 @@
     "grows": {
       "range": {}
     },
+    "sustained": {
+      "lasts": [
+        "minimum_effect_duration"
+      ]
+    },
     "backfire": {
       "kind": "status",
       "potion": "moveSlowdown",

@@ -4,9 +4,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.EntityBlaze;
 import net.minecraft.entity.monster.EntityMagmaCube;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.potion.PotionEffect;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.MovingObjectPosition;
 
 import industries.angelic.uraltezauber.api.damage.SpellDamageType;
@@ -36,13 +34,11 @@ public final class FrostRayBehavior extends ContinuousRaySpellBehavior {
             living.extinguish();
         }
         if (SpellDamage.isImmune(SpellDamageType.FROST, living)) {
-            if (context.getCastingTick() == 1 && context.getCaster() instanceof EntityPlayer player) {
-                player.addChatMessage(
-                    new ChatComponentTranslation(
-                        "message.uraltezauber.spell.resist",
-                        living.getCommandSenderName(),
-                        new ChatComponentTranslation("spell.uraltezauber.frost_ray")));
-            }
+            // Shown on the caster's arc, not told: it resists
+            if (context.getCastingTick() == 1
+                && context.getCaster() instanceof net.minecraft.entity.player.EntityPlayerMP player)
+                industries.angelic.uraltezauber.common.network.UralteZauberNetwork
+                    .sendCastCue(player, industries.angelic.uraltezauber.common.network.PacketCastCue.Cue.RESISTED);
             return true;
         }
 

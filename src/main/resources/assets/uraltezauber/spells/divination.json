@@ -24,9 +24,13 @@
     "range": 8
   },
   "channel": {
+    "reach": 0,
+    "area": "range",
     "weakest_mana": 30,
     "grows": {
-      "range": {}
+      "range": {
+        "cap": 32
+      }
     },
     "backfire": {
       "kind": "status",

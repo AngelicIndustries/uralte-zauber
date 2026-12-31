@@ -15,7 +15,7 @@ import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 
-public final class EvadeBehavior implements SpellBehavior {
+public final class EvadeBehavior implements SpellBehavior, industries.angelic.uraltezauber.common.magic.PricedSpell {
 
     @Override
     public boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
@@ -52,5 +52,13 @@ public final class EvadeBehavior implements SpellBehavior {
         entity.velocityChanged = true;
         if (entity instanceof EntityPlayerMP player)
             player.playerNetServerHandler.sendPacket(new S12PacketEntityVelocity(entity));
+    }
+
+    /** It needs firm ground under its caster, known before anything is drawn. */
+    @Override
+    public Price price(net.minecraft.entity.player.EntityPlayer caster,
+        industries.angelic.uraltezauber.api.spell.SpellDefinition definition,
+        industries.angelic.uraltezauber.common.magic.ChannelProfile profile, int notch) {
+        return caster.onGround ? Price.DIAL : Price.refused("message.uraltezauber.cast.airborne");
     }
 }

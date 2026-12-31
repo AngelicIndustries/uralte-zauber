@@ -142,6 +142,8 @@ public final class BuiltInSpellProperties {
     public static final SpellPropertyKey<Integer> ICE_SPIKE_COUNT = nonNegativeInteger("ice_spike_count");
     public static final SpellPropertyKey<Integer> DECAY_PATCHES_SPAWNED = nonNegativeInteger("decay_patches_spawned");
     public static final SpellPropertyKey<Integer> BARRIER_WIDTH = positiveInteger("barrier_width");
+    /** Of the harm a Font of Mana's totem deals, the share, in hundredths, its ring's allies take in as mana. */
+    public static final SpellPropertyKey<Double> MANA_LEECH = nonNegativeDouble("mana_leech");
     /** Armour points a full set of conjured armour gives. */
     public static final SpellPropertyKey<Integer> PROTECTION = positiveInteger("protection");
     public static final SpellPropertyKey<Double> THUNDERSTORM_CHANCE = probability("thunderstorm_chance");
@@ -262,6 +264,7 @@ public final class BuiltInSpellProperties {
         registry.register(DECAY_PATCHES_SPAWNED);
         registry.register(BARRIER_WIDTH);
         registry.register(PROTECTION);
+        registry.register(MANA_LEECH);
         registry.register(THUNDERSTORM_CHANCE);
         registry.register(REFLECTED_FRACTION);
         return registry;

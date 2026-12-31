@@ -26,9 +26,7 @@
   },
   "channel": {
     "weakest_mana": 64.0,
-    "grows": {
-      "decoy_lifetime": {}
-    },
+    "sustained": {},
     "backfire": {
       "kind": "status",
       "potion": "confusion",

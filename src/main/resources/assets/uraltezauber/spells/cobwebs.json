@@ -26,12 +26,11 @@
     "duration": 400
   },
   "channel": {
+    "impact_area": "effect_radius",
     "weakest_mana": 48.0,
     "grows": {
       "range": {},
-      "effect_radius": {
-        "cap": 2.46
-      },
+      "effect_radius": {},
       "duration": {}
     },
     "backfire": {

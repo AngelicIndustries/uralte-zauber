@@ -100,7 +100,7 @@ public final class SustainedCasts {
     private static final class Cast {
 
         private final ResourceLocation spell;
-        private final double upkeep;
+        private double upkeep;
         private final SpellElement element;
         /** Paid by the part itself, as a Forcefield pays for its own field: here only to be shown and let go. */
         private final boolean paysItself;
@@ -160,7 +160,16 @@ public final class SustainedCasts {
      */
     public static boolean raise(EntityPlayerMP caster, ResourceLocation spell, double upkeep, SpellElement element,
         BooleanSupplier cast) {
-        Cast raising = new Cast(spell, upkeep, element, false);
+        return raise(caster, spell, () -> upkeep, element, cast);
+    }
+
+    /**
+     * As {@link #raise(EntityPlayerMP, ResourceLocation, double, SpellElement, BooleanSupplier)}, its upkeep known once
+     * the cast is done.
+     */
+    public static boolean raise(EntityPlayerMP caster, ResourceLocation spell, java.util.function.DoubleSupplier upkeep,
+        SpellElement element, BooleanSupplier cast) {
+        Cast raising = new Cast(spell, 0, element, false);
         Cast previous = RAISING.get();
         EntityPlayerMP previousRaiser = RAISER.get();
         // The cast it would replace steps aside, and stands again if this one comes to nothing
@@ -179,8 +188,10 @@ public final class SustainedCasts {
                 RAISER.remove();
             }
         }
-        if (done && !raising.parts.isEmpty()) add(caster, raising);
-        else {
+        if (done && !raising.parts.isEmpty()) {
+            raising.upkeep = upkeep.getAsDouble();
+            add(caster, raising);
+        } else {
             raising.release();
             if (replaced != null) for (Part part : replaced.parts) part.resume();
         }

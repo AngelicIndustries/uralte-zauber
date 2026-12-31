@@ -66,6 +66,15 @@ public class TileEntityExpiringSpellBlock extends TileEntity {
         initialized = true;
     }
 
+    /** Puts off a timed block's end to {@code ticks} from now, if that is later; a permanent one is left be. */
+    public final void renew(int ticks) {
+        if (!initialized || isPermanent() || worldObj == null || ticks <= 0) return;
+        long until = saturatedAdd(worldObj.getTotalWorldTime(), ticks);
+        if (until <= expiresAt) return;
+        expiresAt = until;
+        markDirty();
+    }
+
     public final boolean isInitialized() {
         return initialized;
     }

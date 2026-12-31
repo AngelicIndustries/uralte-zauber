@@ -19,7 +19,8 @@ import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 import industries.angelic.uraltezauber.common.world.CollisionSurface;
 import industries.angelic.uraltezauber.config.GameplayConfig;
 
-public final class FrostBarrierBehavior implements SpellBehavior {
+public final class FrostBarrierBehavior
+    implements SpellBehavior, industries.angelic.uraltezauber.common.magic.PricedSpell {
 
     /**
      * The wall's arc: its pieces stand this far around a point this far behind the caster, so that the middle one
@@ -126,5 +127,13 @@ public final class FrostBarrierBehavior implements SpellBehavior {
             }
         }
         return best;
+    }
+
+    /** It needs firm ground under its caster, known before anything is drawn. */
+    @Override
+    public Price price(net.minecraft.entity.player.EntityPlayer caster,
+        industries.angelic.uraltezauber.api.spell.SpellDefinition definition,
+        industries.angelic.uraltezauber.common.magic.ChannelProfile profile, int notch) {
+        return caster.onGround ? Price.DIAL : Price.refused("message.uraltezauber.cast.airborne");
     }
 }

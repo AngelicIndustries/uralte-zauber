@@ -29,12 +29,11 @@
     "effect_strength": 0
   },
   "channel": {
+    "impact_area": "effect_radius",
     "weakest_mana": 48.0,
     "grows": {
       "range": {},
-      "effect_radius": {
-        "cap": 5.0
-      },
+      "effect_radius": {},
       "ice_spike_count": {
         "per_doubling": 12.6,
         "cap": 36

@@ -74,6 +74,12 @@ public final class EntitySpellWitherSkull extends EntityWitherSkull implements I
         }
     }
 
+    /** Slowed each tick as the flight its marker follows. */
+    @Override
+    protected float getMotionFactor() {
+        return isInvulnerable() ? super.getMotionFactor() : (float) ProjectileFlight.FIREBALL.drag;
+    }
+
     @Override
     protected void onImpact(MovingObjectPosition impact) {
         if (worldObj.isRemote) {

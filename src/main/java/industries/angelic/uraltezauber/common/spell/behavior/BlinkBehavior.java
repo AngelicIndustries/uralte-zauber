@@ -14,12 +14,18 @@ import net.minecraftforge.common.util.ForgeDirection;
 import com.github.bsideup.jabel.Desugar;
 
 import industries.angelic.uraltezauber.UralteZauber;
+import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.casting.SpellBehavior;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastOrigin;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastSource;
+import industries.angelic.uraltezauber.api.spell.casting.SpellRayTrace;
 import industries.angelic.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import industries.angelic.uraltezauber.common.casting.RayCasting;
+import industries.angelic.uraltezauber.common.magic.CastPayment;
+import industries.angelic.uraltezauber.common.magic.ChannelProfile;
+import industries.angelic.uraltezauber.common.magic.MagicStats;
+import industries.angelic.uraltezauber.common.magic.PricedSpell;
 import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 import industries.angelic.uraltezauber.common.spell.SpellEffectIds;
@@ -29,9 +35,19 @@ import industries.angelic.uraltezauber.common.transportation.TetheredTeleport;
 import industries.angelic.uraltezauber.compat.roguelike.WizardTrial;
 
 /** Exact base behavior of Wizardry 1.12's Blink spell. */
-public final class BlinkBehavior implements SpellBehavior {
+public final class BlinkBehavior implements SpellBehavior, AimedSpell, PricedSpell {
 
     private static final String CAST_SOUND = UralteZauber.MODID + ":spell.blink";
+
+    /** The block ray a player's cast traces: through creatures, and onto water when a boat comes along. */
+    @Override
+    public SpellRayTrace aim(EntityPlayer caster, industries.angelic.uraltezauber.api.spell.SpellDefinition definition,
+        industries.angelic.uraltezauber.common.magic.ChannelProfile profile, int notch, float partial) {
+        double range = AimedSpell.range(definition, profile, notch);
+        if (range <= 0 || !Double.isFinite(range)) return null;
+        return AimedSpell
+            .blocks(caster, range, TetheredTeleport.landsOnWater(TetheredTeleport.mount(caster)), true, partial);
+    }
 
     @Override
     public boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
@@ -44,27 +60,29 @@ public final class BlinkBehavior implements SpellBehavior {
 
     @Override
     public boolean cast(SpellCastContext context) {
-        return context.getSource() == SpellCastSource.NPC ? castNpc(context) : castPlayer(context, 0);
+        return context.getSource() == SpellCastSource.NPC ? castNpc(context) : castPlayer(context);
     }
 
-    private static Landing landing(SpellCastContext context, EntityPlayer caster) {
+    private static boolean castPlayer(SpellCastContext context) {
+        if (!(context.getCaster() instanceof EntityPlayer caster)) {
+            return false;
+        }
         double range = context.getProfile()
             .scale(BuiltInSpellProperties.RANGE, BuiltInSpellModifiers.RANGE);
-        if (range <= 0 || !Double.isFinite(range)) return null;
+        if (range <= 0) {
+            return false;
+        }
+
         Vec3 destination = destination(context, caster, range);
-        return destination == null ? null : land(caster, destination);
-    }
+        Landing landing = destination == null ? null : land(caster, destination);
+        if (landing == null) {
+            return false;
+        }
 
-    public static double wardCost(SpellCastContext context, EntityPlayer caster) {
-        Landing landing = landing(context, caster);
-        return landing == null ? 0 : WizardTrial.blinkCost(caster, landing.spot());
-    }
-
-    /** Recheck the actual landing against the mana paid. Scrolls cannot buy passage. */
-    public static boolean castPlayer(SpellCastContext context, double paid) {
-        if (!(context.getCaster() instanceof EntityPlayer caster)) return false;
-        Landing landing = landing(context, caster);
-        if (landing == null || WizardTrial.blinkCost(caster, landing.spot()) > paid) return false;
+        Price ward = wardPrice(caster, landing);
+        // Scrolls and other unchannelled sources cannot pay a ward through CastPayment.
+        if (ward.refusal() != null
+            || ward.mana() > 0 && (CastPayment.paid() <= 0 || !CastPayment.atLeast(ward.mana(), "blink"))) return false;
 
         double departureX = caster.posX;
         double departureY = caster.posY;
@@ -105,6 +123,28 @@ public final class BlinkBehavior implements SpellBehavior {
             safe = TeleportationSpace.find(caster, destination.addVector(0, caster.yOffset, 0));
         }
         return safe == null ? null : new Landing(mount, safe);
+    }
+
+    /** Only at a block in reach, with room to land before it; nothing is drawn otherwise. */
+    @Override
+    public Price price(EntityPlayer caster, SpellDefinition definition, ChannelProfile profile, int notch) {
+        SpellCastContext context = RaySpellBehavior.lookAhead(caster, definition, profile, notch);
+        double range = context.getProfile()
+            .scale(BuiltInSpellProperties.RANGE, BuiltInSpellModifiers.RANGE);
+        if (range <= 0 || !Double.isFinite(range)) return Price.DIAL;
+        Vec3 destination = destination(context, caster, range);
+        if (destination == null) return Price.refused("message.uraltezauber.cast.nothing_in_reach");
+        Landing landing = land(caster, destination);
+        return landing == null ? Price.refused("message.uraltezauber.cast.no_room") : wardPrice(caster, landing);
+    }
+
+    private static Price wardPrice(EntityPlayer caster, Landing landing) {
+        double mana = WizardTrial.blinkCost(caster, landing.spot());
+        if (mana == 0) return Price.DIAL;
+        if (!Double.isFinite(mana)) return Price.refused("message.uraltezauber.cast.no_room");
+        MagicStats stats = MagicStats.get(caster);
+        if (stats == null || stats.channelDays() <= 0) return Price.refused("message.uraltezauber.cast.blink_ward");
+        return Price.of(mana);
     }
 
     private static boolean castNpc(SpellCastContext context) {

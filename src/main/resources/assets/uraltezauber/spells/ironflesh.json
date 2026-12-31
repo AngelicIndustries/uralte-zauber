@@ -26,6 +26,11 @@
   },
   "channel": {
     "weakest_mana": 48.0,
+    "grows": {
+      "effect_strength": {
+        "status": "ironflesh"
+      }
+    },
     "sustained": {
       "lasts": [
         "effect_duration"

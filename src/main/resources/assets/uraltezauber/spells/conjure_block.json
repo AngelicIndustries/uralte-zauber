@@ -26,14 +26,7 @@
   },
   "channel": {
     "weakest_mana": 12,
-    "grows": {
-      "block_lifetime": {
-        "cap": 2700
-      },
-      "range": {
-        "cap": 22
-      }
-    },
+    "sustained": {},
     "backfire": {
       "kind": "crush",
       "amount": 2

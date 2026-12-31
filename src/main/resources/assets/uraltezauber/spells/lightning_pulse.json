@@ -26,11 +26,10 @@
     "repulsion_velocity": 0.8
   },
   "channel": {
+    "area": "effect_radius",
     "weakest_mana": 40.0,
     "grows": {
-      "effect_radius": {
-        "cap": 6
-      },
+      "effect_radius": {},
       "damage": {},
       "repulsion_velocity": {}
     },

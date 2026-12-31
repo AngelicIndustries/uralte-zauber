@@ -25,11 +25,10 @@
     "health": 6
   },
   "channel": {
+    "area": "effect_radius",
     "weakest_mana": 56.0,
     "grows": {
-      "effect_radius": {
-        "cap": 10
-      },
+      "effect_radius": {},
       "health": {}
     },
     "backfire": {

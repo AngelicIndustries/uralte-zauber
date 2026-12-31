@@ -4,6 +4,8 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
+import industries.angelic.uraltezauber.api.spell.ResolvedSpellProfile;
+import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.casting.SpellBehavior;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastOrigin;
@@ -11,12 +13,14 @@ import industries.angelic.uraltezauber.api.spell.casting.SpellCastSource;
 import industries.angelic.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import industries.angelic.uraltezauber.api.spell.modifier.SpellRounding;
 import industries.angelic.uraltezauber.common.block.ModBlocks;
+import industries.angelic.uraltezauber.common.magic.ChannelProfile;
+import industries.angelic.uraltezauber.common.magic.PricedSpell;
 import industries.angelic.uraltezauber.common.protection.SpellBlockPlacement;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 import industries.angelic.uraltezauber.common.tile.TileEntityExpiringSpellBlock;
 
 /** Two-block-wide bridge; casting from an existing bridge cannot extend it indefinitely. */
-public final class SpectralPathwayBehavior implements SpellBehavior {
+public final class SpectralPathwayBehavior implements SpellBehavior, PricedSpell {
 
     @Override
     public boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
@@ -49,10 +53,18 @@ public final class SpectralPathwayBehavior implements SpellBehavior {
 
     /** Whether the caster stands on firm ground a pathway can start from: not air, and not a pathway. */
     private static boolean standsFirm(World world, EntityPlayer player) {
+        return refuseFooting(world, player) == null;
+    }
+
+    /** Why a pathway can't start from where the caster stands, as a message key; null where it can. */
+    private static String refuseFooting(World world, EntityPlayer player) {
         int floorY = MathHelper.floor_double(player.boundingBox.minY - 0.01);
         int floorX = MathHelper.floor_double(player.posX), floorZ = MathHelper.floor_double(player.posZ);
-        return player.onGround && !world.isAirBlock(floorX, floorY, floorZ)
-            && world.getBlock(floorX, floorY, floorZ) != ModBlocks.SPECTRAL_BLOCK;
+        if (!player.onGround || world.isAirBlock(floorX, floorY, floorZ)) return "message.uraltezauber.cast.airborne";
+        // Else a pathway could be stretched on and on from its own end
+        return world.getBlock(floorX, floorY, floorZ) == ModBlocks.SPECTRAL_BLOCK
+            ? "message.uraltezauber.cast.on_pathway"
+            : null;
     }
 
     @Override
@@ -88,5 +100,17 @@ public final class SpectralPathwayBehavior implements SpellBehavior {
         }
         if (placed) SpellBehaviorEffects.playSound(context, "uraltezauber:spell.spectral_pathway", 1, 1);
         return placed;
+    }
+
+    /** Only from firm ground that isn't a pathway, into room ahead; nothing is drawn otherwise. */
+    @Override
+    public Price price(EntityPlayer caster, SpellDefinition definition, ChannelProfile profile, int notch) {
+        int length = ResolvedSpellProfile.resolve(definition, profile.modifiers(notch))
+            .scale(BuiltInSpellProperties.LENGTH, BuiltInSpellModifiers.RANGE, SpellRounding.FLOOR);
+        if (length < 1 || length > 256) return Price.DIAL;
+        String footing = refuseFooting(caster.worldObj, caster);
+        if (footing != null) return Price.refused(footing);
+        return wouldLay(caster.worldObj, caster, length) ? Price.DIAL
+            : Price.refused("message.uraltezauber.cast.no_room");
     }
 }

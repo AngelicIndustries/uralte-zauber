@@ -7,8 +7,8 @@
     "book": true,
     "scroll": true,
     "wands": true,
-    "npcs": true,
-    "dispensers": true,
+    "npcs": false,
+    "dispensers": false,
     "commands": true,
     "treasure": true,
     "trades": true,
@@ -21,8 +21,24 @@
   "chargeup": 15,
   "cooldown": 250,
   "base_properties": {
+    "range": 16,
     "effect_radius": 5,
-    "effect_duration": 600,
-    "effect_strength": 0
+    "mana_leech": 25
+  },
+  "channel": {
+    "weakest_mana": 160,
+    "grows": {
+      "mana_leech": {
+        "per_doubling": 15,
+        "cap": 100
+      },
+      "effect_radius": {}
+    },
+    "sustained": {},
+    "backfire": {
+      "kind": "status",
+      "potion": "confusion",
+      "seconds": 5
+    }
   }
 }

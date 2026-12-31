@@ -102,7 +102,8 @@ public final class BlockSpectralWarpDoor extends WarpDoor implements SpectralDoo
     @Override
     public void placeExitPlatformBlock(World world, int x, int y, int z, Point4D source) {
         TileEntitySpectralDoor near = TileEntitySpectralDoor.at(source);
-        long remaining = near == null ? 0 : near.remainingTicks();
+        // A sustained door's platform stands on the far end's lease, renewed with it
+        long remaining = near == null ? 0 : near.sustained() ? TileEntitySpectralDoor.LEASE : near.remainingTicks();
         if (remaining <= 0) {
             super.placeExitPlatformBlock(world, x, y, z, source);
             return;

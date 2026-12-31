@@ -29,7 +29,9 @@
   "channel": {
     "weakest_mana": 72.0,
     "grows": {
-      "damage": {},
+      "damage": {
+        "eased": true
+      },
       "effect_duration": {
         "status": "frost"
       },

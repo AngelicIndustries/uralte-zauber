@@ -275,7 +275,7 @@ public final class MagicHud extends Gui {
             && HudSlots.BARS.begin(event.resolution, x, reserveRow, barsWidth, barsHeight)) {
             if (barsShown) {
                 // Only show a draw when the current target and the caster's resources allow one.
-                double reserveAfter = preview == null || !preview.draws() ? stats.getReserve()
+                double reserveAfter = preview == null || !preview.draws() || preview.hunger ? stats.getReserve()
                     : stats.getReserve() - preview.draw.need();
                 double staminaAfter = preview == null || !preview.draws() ? stats.getStamina()
                     : stats.getStamina() - preview.stamina;

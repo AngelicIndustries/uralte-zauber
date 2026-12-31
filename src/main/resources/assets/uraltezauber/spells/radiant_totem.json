@@ -29,6 +29,7 @@
   "behavior": "uraltezauber:radiant_totem",
   "action": "point",
   "channel": {
+    "impact_area": "effect_radius",
     "weakest_mana": 64.0,
     "grows": {
       "duration": {},

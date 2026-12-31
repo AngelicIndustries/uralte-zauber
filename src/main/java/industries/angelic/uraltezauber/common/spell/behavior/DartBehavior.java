@@ -1,8 +1,11 @@
 package industries.angelic.uraltezauber.common.spell.behavior;
 
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.Vec3;
 
 import industries.angelic.uraltezauber.UralteZauber;
+import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.casting.SpellBehavior;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastOrigin;
@@ -11,16 +14,17 @@ import industries.angelic.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import industries.angelic.uraltezauber.api.spell.modifier.SpellRounding;
 import industries.angelic.uraltezauber.common.entity.EntityDart;
 import industries.angelic.uraltezauber.common.entity.EntityMagicArrow;
+import industries.angelic.uraltezauber.common.entity.ProjectileFlight;
+import industries.angelic.uraltezauber.common.magic.ChannelProfile;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 
-public final class DartBehavior implements SpellBehavior {
+public final class DartBehavior implements SpellBehavior, LaunchedSpell {
 
     private static final String CAST_SOUND = UralteZauber.MODID + ":spell.dart";
     private static final float CAST_SOUND_VOLUME = 0.5F;
     private static final float CAST_SOUND_PITCH = 0.4F;
     private static final float CAST_SOUND_PITCH_VARIATION = 0.2F;
-    private static final double GRAVITY = 0.05;
-    private static final double DISPENSER_LAUNCH_HEIGHT = 0.375;
+    private static final double DISPENSER_LAUNCH_HEIGHT = ProjectileFlight.DISPENSER_LAUNCH_HEIGHT;
     private static final double MAX_RANGE = 1024;
 
     @Override
@@ -71,6 +75,12 @@ public final class DartBehavior implements SpellBehavior {
         return spawned;
     }
 
+    @Override
+    public ProjectileFlight.Launch launch(EntityPlayer caster, Vec3 eye, Vec3 look, SpellDefinition definition,
+        ChannelProfile profile, int notch) {
+        return ProjectileFlight.arrow(caster, eye, look, AimedSpell.range(definition, profile, notch), false);
+    }
+
     static float calculateLaunchVelocity(double range, EntityLivingBase caster) {
         if (range <= 0 || !Double.isFinite(range)) {
             throw new IllegalArgumentException("range must be a positive finite number");
@@ -83,6 +93,6 @@ public final class DartBehavior implements SpellBehavior {
         if (launchHeight <= 0 || !Double.isFinite(launchHeight)) {
             throw new IllegalArgumentException("launchHeight must be a positive finite number");
         }
-        return (float) (range / Math.sqrt(2 * launchHeight / GRAVITY));
+        return ProjectileFlight.ARROW.launchSpeed(range, launchHeight);
     }
 }

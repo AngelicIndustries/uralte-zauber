@@ -38,6 +38,8 @@ public class BuiltInSpellCapabilityTest {
 
     private static final Set<ResourceLocation> ENTITY_ONLY = new HashSet<>(
         Arrays.asList(
+            // Cast on the caster's own totem, as they look at it
+            SpellIds.FONT_OF_MANA,
             SpellIds.CHARGE,
             SpellIds.EVADE,
             SpellIds.DIVINATION,
@@ -77,6 +79,7 @@ public class BuiltInSpellCapabilityTest {
             SpellIds.REPLENISH_HUNGER));
     private static final Set<ResourceLocation> DISPENSER_UNSUPPORTED = new HashSet<>(
         Arrays.asList(
+            SpellIds.FONT_OF_MANA,
             SpellIds.CHARGE,
             SpellIds.EVADE,
             SpellIds.DIVINATION,
@@ -381,7 +384,7 @@ public class BuiltInSpellCapabilityTest {
                     () -> Potion.regeneration,
                     BuiltInSpellProperties.REGENERATION_DURATION,
                     BuiltInSpellProperties.REGENERATION_STRENGTH)));
-        behaviors.put(SpellIds.FONT_OF_MANA, new MasterAreaBehavior(MasterAreaBehavior.Kind.FONT_OF_MANA));
+        behaviors.put(SpellIds.FONT_OF_MANA, new FontOfManaBehavior());
         return behaviors;
     }
 

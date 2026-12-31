@@ -28,6 +28,7 @@
     "effect_strength": 1
   },
   "channel": {
+    "impact_area": "effect_radius",
     "weakest_mana": 16,
     "grows": {
       "effect_radius": {},

@@ -15,6 +15,9 @@ import io.netty.buffer.ByteBuf;
 /** Accelerating, non-deflectable dragon projectile. Its impact leaves breath, not an explosion. */
 public final class EntityDragonSpellFireball extends EntityMagicProjectile {
 
+    /** Ticks it flies before it is gone. */
+    public static final int LIFETIME = 600;
+
     private double accelerationX, accelerationY, accelerationZ;
     private long expiresAt;
     private DragonBreathStats stats = DragonBreathStats.defaults();
@@ -32,7 +35,7 @@ public final class EntityDragonSpellFireball extends EntityMagicProjectile {
         accelerationX = direction.xCoord * acceleration;
         accelerationY = direction.yCoord * acceleration;
         accelerationZ = direction.zCoord * acceleration;
-        expiresAt = world.getTotalWorldTime() + 600;
+        expiresAt = world.getTotalWorldTime() + LIFETIME;
     }
 
     @Override
@@ -53,15 +56,17 @@ public final class EntityDragonSpellFireball extends EntityMagicProjectile {
             setDead();
             return;
         }
+        // Its own drag in place of the throwable's
         boolean water = isInWater();
-        motionX = nextVelocity(motionX / (water ? .8 : .99), accelerationX, water);
-        motionY = nextVelocity(motionY / (water ? .8 : .99), accelerationY, water);
-        motionZ = nextVelocity(motionZ / (water ? .8 : .99), accelerationZ, water);
+        double thrownDrag = ProjectileFlight.THROWN.drag(water);
+        motionX = nextVelocity(motionX / thrownDrag, accelerationX, water);
+        motionY = nextVelocity(motionY / thrownDrag, accelerationY, water);
+        motionZ = nextVelocity(motionZ / thrownDrag, accelerationZ, water);
         if (worldObj.isRemote) UralteZauber.proxy.dragonFireballTrail(this);
     }
 
     public static double nextVelocity(double current, double acceleration, boolean water) {
-        return (current + acceleration) * (water ? .8 : .95);
+        return (current + acceleration) * ProjectileFlight.DRAGON_FIREBALL.drag(water);
     }
 
     @Override

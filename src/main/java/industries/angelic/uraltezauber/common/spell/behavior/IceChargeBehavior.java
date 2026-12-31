@@ -1,19 +1,31 @@
 package industries.angelic.uraltezauber.common.spell.behavior;
 
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.Vec3;
+
 import industries.angelic.uraltezauber.UralteZauber;
+import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.casting.SpellBehavior;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastOrigin;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastSource;
 import industries.angelic.uraltezauber.common.entity.EntityIceCharge;
+import industries.angelic.uraltezauber.common.entity.ProjectileFlight;
+import industries.angelic.uraltezauber.common.magic.ChannelProfile;
 import industries.angelic.uraltezauber.common.spell.IceChargeStats;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 
 /** Official player, NPC, dispenser, and command launch behavior for Ice Charge. */
-public final class IceChargeBehavior implements SpellBehavior {
+public final class IceChargeBehavior implements SpellBehavior, LaunchedSpell {
 
     private static final String CAST_SOUND = UralteZauber.MODID + ":spell.ice_charge";
+
+    @Override
+    public ProjectileFlight.Launch launch(EntityPlayer caster, Vec3 eye, Vec3 look, SpellDefinition definition,
+        ChannelProfile profile, int notch) {
+        return ProjectileFlight.bomb(caster, eye, look, AimedSpell.range(definition, profile, notch));
+    }
 
     @Override
     public boolean supportsOrigin(SpellCastOrigin origin) {

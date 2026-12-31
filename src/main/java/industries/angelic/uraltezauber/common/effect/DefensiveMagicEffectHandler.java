@@ -64,21 +64,6 @@ public final class DefensiveMagicEffectHandler {
             event.setCanceled(true);
     }
 
-    @SubscribeEvent(priority = EventPriority.LOW)
-    public void onBuffModifiers(SpellCastEvent.Pre event) {
-        if (event.getCaster() == null || ModPotions.fontOfMana == null) return;
-        PotionEffect mana = event.getCaster()
-            .getActivePotionEffect(ModPotions.fontOfMana);
-        if (mana != null) event.setModifiers(
-            event.getModifiers()
-                .combine(
-                    industries.angelic.uraltezauber.api.spell.modifier.SpellModifiers.builder()
-                        .multiply(
-                            industries.angelic.uraltezauber.api.spell.modifier.BuiltInSpellModifiers.COOLDOWN,
-                            1D / (2 + mana.getAmplifier()))
-                        .build()));
-    }
-
     private static boolean isJammed(SpellCastEvent event) {
         if (event.getCaster() == null || ModPotions.arcaneJammer == null) return false;
         PotionEffect effect = event.getCaster()

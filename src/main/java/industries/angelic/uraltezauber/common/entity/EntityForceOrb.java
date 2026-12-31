@@ -63,7 +63,13 @@ public final class EntityForceOrb extends EntityBomb {
                 playSound(DIRECT_HIT_SOUND, 1, 1.2F / (rand.nextFloat() * 0.2F + 0.9F));
             }
             applyBlast();
-            UralteZauberNetwork.sendBombEffect(SpellIds.FORCE_ORB, this, getBlastMultiplier());
+            UralteZauberNetwork.sendBombEffect(
+                SpellIds.FORCE_ORB,
+                this,
+                visualScale(
+                    SpellIds.FORCE_ORB,
+                    industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties.BLAST_RADIUS,
+                    blastRadius));
             float pitch = rand.nextFloat() * 0.2F + 0.3F;
             playSound(IMPACT_SOUND, 1.5F, pitch);
             playSound(IMPACT_SOUND, 1.5F, pitch - 0.01F);

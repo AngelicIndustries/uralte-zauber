@@ -25,9 +25,8 @@ public abstract class EntityBomb extends EntityThrowable
     private static final String OWNER_MOST_KEY = "ownerMost";
     private static final String OWNER_LEAST_KEY = "ownerLeast";
     private static final String BLAST_MULTIPLIER_KEY = "blastMultiplier";
-    private static final double LAUNCH_Y_OFFSET = 0.1;
-    private static final double DISPENSER_LAUNCH_HEIGHT = 0.375;
-    private static final float GRAVITY = 0.03F;
+    private static final double LAUNCH_Y_OFFSET = ProjectileFlight.LAUNCH_Y_OFFSET;
+    private static final double DISPENSER_LAUNCH_HEIGHT = ProjectileFlight.DISPENSER_LAUNCH_HEIGHT;
 
     private UUID ownerId;
     private Entity ownerEntity;
@@ -37,6 +36,11 @@ public abstract class EntityBomb extends EntityThrowable
     public void onUpdate() {
         ringGuidance.tick(getSpellOwnerEntity());
         super.onUpdate();
+    }
+
+    @Override
+    protected float getGravityVelocity() {
+        return (float) ProjectileFlight.THROWN.gravity;
     }
 
     private float blastMultiplier = 1;
@@ -81,14 +85,14 @@ public abstract class EntityBomb extends EntityThrowable
             throw new IllegalArgumentException("range must be a positive finite number");
         }
         double launchHeight = caster.getEyeHeight() - LAUNCH_Y_OFFSET;
-        return (float) (range / Math.sqrt(2 * launchHeight / GRAVITY));
+        return ProjectileFlight.THROWN.launchSpeed(range, launchHeight);
     }
 
     static float calculateLaunchVelocity(double range, double launchHeight) {
         if (range <= 0 || !Double.isFinite(range) || launchHeight <= 0 || !Double.isFinite(launchHeight)) {
             throw new IllegalArgumentException("range and launchHeight must be positive finite numbers");
         }
-        return (float) (range / Math.sqrt(2 * launchHeight / GRAVITY));
+        return ProjectileFlight.THROWN.launchSpeed(range, launchHeight);
     }
 
     @Override
@@ -171,6 +175,22 @@ public abstract class EntityBomb extends EntityThrowable
 
     public final float getBlastMultiplier() {
         return blastMultiplier;
+    }
+
+    /**
+     * How much larger than its spell's weakest form the blast looks: its radius over that form's, so that a blast the
+     * dial widened looks wider. The blast multiplier stands in where the spell has no such radius.
+     */
+    protected final float visualScale(net.minecraft.util.ResourceLocation spell,
+        industries.angelic.uraltezauber.api.spell.property.SpellPropertyKey<Double> key, double radius) {
+        industries.angelic.uraltezauber.api.spell.SpellDefinition definition = industries.angelic.uraltezauber.common.spell.SpellDataManager
+            .current()
+            .get(spell);
+        double weakest = definition == null || !definition.getBaseProperties()
+            .contains(key) ? 0
+                : definition.getBaseProperties()
+                    .require(key);
+        return weakest > 0 && radius > 0 && Double.isFinite(radius) ? (float) (radius / weakest) : getBlastMultiplier();
     }
 
     protected final OwnerIdentity getOwnerIdentity() {

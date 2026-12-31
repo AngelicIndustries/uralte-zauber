@@ -69,8 +69,7 @@ public final class TransportationMarkers {
         }
 
         float partialTicks = event.partialTicks;
-        Vec3 eye = player.getPosition(partialTicks)
-            .addVector(0, player.getEyeHeight(), 0);
+        Vec3 eye = player.getPosition(partialTicks);
         Vec3 look = player.getLook(partialTicks);
         TransportationDestination selected = TransportationTargeting.findAimedAt(
             destinations,

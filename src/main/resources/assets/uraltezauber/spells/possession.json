@@ -1,14 +1,41 @@
 {
   "schema": 2,
   "id": "uraltezauber:possession",
-  "enabled": {"book": true, "scroll": true, "wands": true, "npcs": false, "dispensers": false, "commands": true, "treasure": true, "trades": true, "looting": true},
+  "enabled": {
+    "book": true,
+    "scroll": true,
+    "wands": true,
+    "npcs": false,
+    "dispensers": false,
+    "commands": true,
+    "treasure": true,
+    "trades": true,
+    "looting": true
+  },
   "tier": "master",
   "element": "necromancy",
   "type": "alteration",
   "cost": 100,
   "chargeup": 15,
   "cooldown": 300,
-  "base_properties": {"range": 8, "effect_duration": 600, "critical_health": 1},
+  "base_properties": {
+    "range": 8,
+    "effect_duration": 600,
+    "critical_health": 1
+  },
   "behavior": "uraltezauber:possession",
-  "action": "point"
+  "action": "point",
+  "channel": {
+    "weakest_mana": 160,
+    "sustained": {
+      "lasts": [
+        "effect_duration"
+      ]
+    },
+    "backfire": {
+      "kind": "status",
+      "potion": "confusion",
+      "seconds": 10
+    }
+  }
 }

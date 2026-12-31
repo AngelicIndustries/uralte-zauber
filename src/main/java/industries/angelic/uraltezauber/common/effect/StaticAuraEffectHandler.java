@@ -12,12 +12,10 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import industries.angelic.uraltezauber.UralteZauber;
 import industries.angelic.uraltezauber.api.damage.ISpellDamageSource;
 import industries.angelic.uraltezauber.api.damage.SpellDamageType;
-import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.casting.SpellRayTrace;
 import industries.angelic.uraltezauber.common.damage.SpellDamage;
 import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
-import industries.angelic.uraltezauber.common.spell.SpellDataManager;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 
 /** Retaliates against nearby direct attackers of a Static Aura bearer. */
@@ -32,10 +30,8 @@ public final class StaticAuraEffectHandler {
         if (ModPotions.staticAura == null || !event.entityLiving.isPotionActive(ModPotions.staticAura)) {
             return;
         }
-        SpellDefinition definition = SpellDataManager.current()
-            .require(SpellIds.STATIC_AURA);
-        double damage = definition.getBaseProperties()
-            .require(BuiltInSpellProperties.DAMAGE);
+        double damage = industries.angelic.uraltezauber.common.spell.CastValues
+            .of(event.entityLiving, SpellIds.STATIC_AURA, BuiltInSpellProperties.DAMAGE);
         retaliateWithEffects(event.entityLiving, event.source, damage);
     }
 

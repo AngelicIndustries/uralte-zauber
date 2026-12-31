@@ -26,10 +26,14 @@ public final class SpectralWarpDoorBehavior extends SpectralDoorBehavior {
     protected Placement placement(World world, MovingObjectPosition hit) {
         int x = hit.blockX, y = hit.blockY, z = hit.blockZ;
         // The door's upper half takes the rift's place, unless the rift is closing, as a door placed by hand
-        if (DimDoorsLinks.isRift(world, x, y, z) && DimDoorsLinks.hasLink(world, x, y, z))
-            return DimDoorsLinks.isClosing(world, x, y, z) ? null : new Placement(y - 1, true);
+        if (DimDoorsLinks.isRift(world, x, y, z) && (world.isRemote || DimDoorsLinks.hasLink(world, x, y, z)))
+            return !world.isRemote && DimDoorsLinks.isClosing(world, x, y, z)
+                ? Placement.refused("message.uraltezauber.cast.rift_closing")
+                : Placement.at(y - 1, true);
         // A Warp Door leads out of a pocket, and nothing tunnels out of a personal one
-        if (!DimDoorsLinks.isPocket(world) || DimDoorsLinks.isPersonalPocket(world)) return null;
+        if (!world.isRemote && DimDoorsLinks.isPersonalPocket(world)) return Placement.refused(PERSONAL_POCKET);
+        if (!world.isRemote && !DimDoorsLinks.isPocket(world))
+            return Placement.refused("message.uraltezauber.cast.no_way_out");
         return standing(world, hit);
     }
 }

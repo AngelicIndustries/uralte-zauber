@@ -9,6 +9,7 @@ import net.minecraft.world.World;
 import org.dimdev.dimdoors.api.DimDoorsLinks;
 import org.dimdev.dimdoors.util.Point4D;
 
+import industries.angelic.uraltezauber.api.spell.casting.SneakCastUndoes;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.api.spell.casting.SpellRayTrace;
 import industries.angelic.uraltezauber.common.player.PlayerSpellData;
@@ -21,7 +22,7 @@ import industries.angelic.uraltezauber.common.spell.behavior.RaySpellBehavior;
  * Neither
  * end may be in Limbo or a personal pocket.
  */
-public final class RiftWormholeBehavior extends RaySpellBehavior {
+public final class RiftWormholeBehavior extends RaySpellBehavior implements SneakCastUndoes {
 
     @Override
     protected boolean blocksOnly() {
@@ -34,22 +35,26 @@ public final class RiftWormholeBehavior extends RaySpellBehavior {
     }
 
     @Override
-    protected boolean onBlockHit(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
+    public boolean undo(SpellCastContext context) {
         if (!(context.getCaster() instanceof EntityPlayer player)) return false;
         PlayerSpellData data = PlayerSpellData.getOrCreate(player);
-        WormholeMark mark = data.getWormholeMark();
-        if (player.isSneaking()) {
-            if (mark != null) {
-                data.setWormholeMark(null);
-                RiftSpellBehavior.tell(player, "spell.uraltezauber.rift_wormhole.cleared");
-            }
-            return false;
-        }
+        if (!data.setWormholeMark(null)) return false;
+        RiftSpellBehavior.tell(player, "spell.uraltezauber.rift_wormhole.cleared");
+        return true;
+    }
+
+    @Override
+    public boolean castsWhenNothingIsUndone() {
+        return false;
+    }
+
+    @Override
+    protected String refuseBlock(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
         World world = context.getWorld();
-        if (DimDoorsLinks.isLimbo(world) || DimDoorsLinks.isPersonalPocket(world)) {
-            RiftSpellBehavior.tell(player, "spell.uraltezauber.rift_wormhole.forbidden");
-            return false;
-        }
+        // Only the server has the link registry and the pocket's ownership.
+        if (world.isRemote) return null;
+        if (!(context.getCaster() instanceof EntityPlayer player) || DimDoorsLinks.isLimbo(world)
+            || DimDoorsLinks.isPersonalPocket(world)) return "spell.uraltezauber.rift_wormhole.forbidden";
         int x = hit.blockX, z = hit.blockZ;
         int y = DimDoorsLinks.riftHeight(world, x, hit.blockY, z);
         if (y < 0 || y >= world.getHeight()
@@ -59,9 +64,28 @@ public final class RiftWormholeBehavior extends RaySpellBehavior {
                 .isReplaceable(world, x, y, z)
             || DimDoorsLinks.hasLink(world, x, y, z)
             || !RiftSpellBehavior.mayEdit(context, player, world, x, y, z, hit.sideHit)) {
-            RiftSpellBehavior.tell(player, "spell.uraltezauber.rift_wormhole.blocked");
+            return "spell.uraltezauber.rift_wormhole.blocked";
+        }
+        return null;
+    }
+
+    @Override
+    protected boolean onBlockHit(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
+        if (!(context.getCaster() instanceof EntityPlayer player)) return false;
+        if (player.isSneaking()) {
+            undo(context);
             return false;
         }
+        String refusal = refuseBlock(context, trace, hit);
+        if (refusal != null) {
+            RiftSpellBehavior.tell(player, refusal);
+            return false;
+        }
+        PlayerSpellData data = PlayerSpellData.getOrCreate(player);
+        WormholeMark mark = data.getWormholeMark();
+        World world = context.getWorld();
+        int x = hit.blockX, z = hit.blockZ;
+        int y = DimDoorsLinks.riftHeight(world, x, hit.blockY, z);
         int dimension = world.provider.dimensionId;
         int orientation = MathHelper.floor_double((player.rotationYaw + 180F) * 4F / 360F - 0.5D) & 3;
         if (mark == null) {

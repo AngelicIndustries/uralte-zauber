@@ -29,6 +29,8 @@ public class EarlyMixinLoader extends AngelEarlyMixinLoader {
         mixins.add("MixinPossessionTrackingView");
         mixins.add("MixinPossessionTracker");
         mixins.add("MixinPossessionWorld");
+        mixins.add("MixinPossessionNearbyPackets");
+        mixins.add("MixinPossessionAroundPoint");
         mixins.add("MixinEntityLivingBasePossession");
         mixins.add("MixinEntityLivingBaseBulletLevitation");
         mixins.add("MixinEntityLivingBaseSustainedEffects");

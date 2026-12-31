@@ -19,6 +19,11 @@ import industries.angelic.uraltezauber.config.GameplayConfig;
 public final class CleanseRiftBehavior extends RiftSpellBehavior {
 
     @Override
+    protected String refuseRift(World world, int x, int y, int z) {
+        return DimDoorsLinks.isClosing(world, x, y, z) ? "spell.uraltezauber.cleanse_rift.already_closing" : null;
+    }
+
+    @Override
     protected boolean onRift(SpellCastContext context, EntityPlayer player, World world, int x, int y, int z,
         MovingObjectPosition hit) {
         if (DimDoorsLinks.isClosing(world, x, y, z)) {

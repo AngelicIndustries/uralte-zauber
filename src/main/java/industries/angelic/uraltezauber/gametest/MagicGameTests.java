@@ -17,8 +17,10 @@ import net.minecraftforge.event.entity.player.PlayerWakeUpEvent;
 import industries.angelic.uraltezauber.api.ownership.OwnerIdentity;
 import industries.angelic.uraltezauber.api.spell.SpellElement;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastResult;
+import industries.angelic.uraltezauber.api.transportation.TransportationDestination;
 import industries.angelic.uraltezauber.api.wand.WandData;
 import industries.angelic.uraltezauber.api.wand.WandItem;
+import industries.angelic.uraltezauber.common.block.ModBlocks;
 import industries.angelic.uraltezauber.common.casting.SpellCasting;
 import industries.angelic.uraltezauber.common.command.CommandMagic;
 import industries.angelic.uraltezauber.common.compat.hand.CastingHand;
@@ -47,6 +49,7 @@ import industries.angelic.uraltezauber.common.magic.MagicEnvironment;
 import industries.angelic.uraltezauber.common.magic.MagicGrowth;
 import industries.angelic.uraltezauber.common.magic.MagicKnob;
 import industries.angelic.uraltezauber.common.magic.MagicStats;
+import industries.angelic.uraltezauber.common.magic.PricedSpell;
 import industries.angelic.uraltezauber.common.magic.TelekinesisChannel;
 import industries.angelic.uraltezauber.common.magic.WandShapes;
 import industries.angelic.uraltezauber.common.player.PlayerSpellData;
@@ -761,6 +764,31 @@ public final class MagicGameTests {
             .succeed();
     }
 
+    @GameTest(description = "Every playable built-in spell has a channel and a valid weakest cast")
+    public static void everySpellChannels(TestContext t) {
+        t.sequence()
+            .then(() -> {
+                for (var spell : SpellDataManager.current()
+                    .values()) {
+                    ResourceLocation id = spell.getId();
+                    if (!"uraltezauber".equals(id.getResourceDomain()) || SpellIds.NONE.equals(id)) continue;
+                    ChannelProfile profile = ChanneledSpells.get(id);
+                    t.check(profile != null, id + " still uses wand mana");
+                    t.check(profile.cost(0) > 0 && Double.isFinite(profile.cost(0)), id + " has an invalid mana cost");
+                    t.check(profile.formationTicks() > 0, id + " has no formation time");
+                    for (int i = 0; i < profile.propertyCount(); i++) {
+                        double base = profile.value(i, 0), top = profile.value(i, profile.topNotch());
+                        t.check(
+                            Double.isFinite(base) && Double.isFinite(top) && top >= base,
+                            id + " invalid growth for "
+                                + profile.property(i)
+                                    .key());
+                    }
+                }
+            })
+            .succeed();
+    }
+
     private static TestPlayer master(TestContext t, ResourceLocation spell) {
         TestPlayer mage = mage(t, "Master", 0, 0, spell, ModItems.MASTER_WAND);
         ItemStack stack = new WandParts(
@@ -1391,11 +1419,13 @@ public final class MagicGameTests {
                         .getDamage() > 3.5F,
                     "harder four notches up, got " + blizzards.get(0)
                         .getDamage());
-                t.check(
+                // Radii grow along the eased curve: 3 x (1 + 0.5 x doublings^0.75)
+                double doublings = industries.angelic.uraltezauber.common.magic.ChannelProfile.doublings(4);
+                t.checkNear(
+                    3 * (1 + MagicConfig.radiusGrowthShare * Math.pow(doublings, MagicConfig.easedGrowthExponent)),
                     blizzards.get(0)
-                        .getEffectRadius() > 5,
-                    "wider four notches up, got " + blizzards.get(0)
-                        .getEffectRadius());
+                        .getEffectRadius(),
+                    "wider four notches up along the radius curve");
             })
             .succeed();
     }
@@ -1719,7 +1749,79 @@ public final class MagicGameTests {
                 launch(t, mage, SpellIds.CONJURE_SWORD, 8);
                 double grown = industries.angelic.uraltezauber.api.item.ConjuredItemData.getPotency(sword(mage));
                 t.check(grown > weakest[0] * 1.3, "eight notches up, " + grown + " against " + weakest[0]);
-                t.check(grown <= weakest[0] * 2 + 1.0E-6, "never past twice the weakest, " + grown);
+                // No cap: its damage grows along the eased curve
+                var sword = industries.angelic.uraltezauber.common.magic.ChanneledSpells.get(SpellIds.CONJURE_SWORD);
+                t.checkNear(weakest[0] * sword.value(0, 8) / sword.value(0, 0), grown, "along the eased curve");
+            })
+            .succeed();
+    }
+
+    @GameTest(
+        timeout = 200,
+        description = "Casting a standing Light Sword or Armour again replaces it with the new one")
+    public static void recastingConjuredItemsReplacesThem(TestContext t) {
+        TestPlayer mage = mage(t, "Reforged", 0, 0, SpellIds.CONJURE_SWORD, ModItems.MASTER_WAND);
+        double[] weakest = new double[1];
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                mage.entity().inventory.setInventorySlotContents(1, null);
+                launch(t, mage, SpellIds.CONJURE_SWORD, 0);
+                weakest[0] = industries.angelic.uraltezauber.api.item.ConjuredItemData.getPotency(sword(mage));
+                // Turned up, the recast replaces the standing sword rather than failing beside it
+                launch(t, mage, SpellIds.CONJURE_SWORD, 8);
+                int swords = 0;
+                for (ItemStack stack : mage.entity().inventory.mainInventory)
+                    if (stack != null && stack.getItem() == ModItems.SPECTRAL_SWORD) swords++;
+                t.check(swords == 1, "one sword, found " + swords);
+                t.check(
+                    industries.angelic.uraltezauber.api.item.ConjuredItemData.getPotency(sword(mage)) > weakest[0],
+                    "and it is the stronger one");
+                // Armour too, though all four slots are taken by the standing set
+                ItemStack wand = mage.entity()
+                    .getHeldItem();
+                WandItem item = (WandItem) wand.getItem();
+                WandData.setSpell(
+                    wand,
+                    item.getManaCapacity(wand),
+                    item.getSpellSlotCount(wand),
+                    0,
+                    SpellIds.CONJURE_ARMOUR);
+                launch(t, mage, SpellIds.CONJURE_ARMOUR, 0);
+                ItemStack first = mage.entity().inventory.armorInventory[3];
+                launch(t, mage, SpellIds.CONJURE_ARMOUR, 4);
+                ItemStack second = mage.entity().inventory.armorInventory[3];
+                t.check(second != null && second != first, "the armour is replaced too");
+            })
+            .succeed();
+    }
+
+    @GameTest(
+        description = "A ray with nothing in its line is refused before any mana is drawn; one striking a target costs")
+    public static void raysAtNothingAreRefusedForFree(TestContext t) {
+        TestPlayer mage = mage(t, "Aimless", 0, 0, SpellIds.ARC, ModItems.MASTER_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        net.minecraft.entity.monster.EntityZombie zombie = new net.minecraft.entity.monster.EntityZombie(t.world());
+        zombie.setPosition(t.x(4), t.y(0), t.z(0));
+        t.world()
+            .spawnEntityInWorld(zombie);
+        t.cleanup(zombie::setDead);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                // At the open sky
+                mage.entity().rotationPitch = -90;
+                mage.entity().prevRotationPitch = -90;
+                double before = stats.getReserve();
+                SpellCastResult result = ChanneledCasting
+                    .request(mage.entity(), CastingHand.MAIN_HAND, SpellIds.ARC, 0, ChanneledCasting.Action.LAUNCH);
+                t.check(result == SpellCastResult.FAILED, "at nothing it fails, got " + result);
+                t.checkNear(before, stats.getReserve(), "and draws nothing");
+                mage.lookAt(zombie);
+                launch(t, mage, SpellIds.ARC, 0);
+                t.check(stats.getReserve() < before, "at the zombie it casts and costs");
             })
             .succeed();
     }
@@ -1990,6 +2092,54 @@ public final class MagicGameTests {
                 double stamina = stats.getStamina();
                 dispel(t, mage);
                 t.checkNear(stamina, stats.getStamina(), "releasing the armour costs no effort");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Healing at full health is refused before any mana is drawn")
+    public static void healingTheUnhurtDrawsNothing(TestContext t) {
+        TestPlayer mage = mage(t, "Unhurt", 0, 0, SpellIds.HEAL, ModItems.MASTER_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                mage.entity()
+                    .setHealth(
+                        mage.entity()
+                            .getMaxHealth());
+                double before = stats.getReserve();
+                SpellCastResult result = ChanneledCasting
+                    .request(mage.entity(), CastingHand.MAIN_HAND, SpellIds.HEAL, 0, ChanneledCasting.Action.LAUNCH);
+                t.check(result == SpellCastResult.FAILED, "it fails, got " + result);
+                t.checkNear(before, stats.getReserve(), "and draws nothing");
+                mage.entity()
+                    .setHealth(5);
+                launch(t, mage, SpellIds.HEAL, 0);
+                t.check(stats.getReserve() < before, "hurt, it heals and costs");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "A Fireskin burns attackers for as long as the cast's dial gave it")
+    public static void fireskinKeepsItsDial(TestContext t) {
+        TestPlayer mage = mage(t, "Ember", 0, 0, SpellIds.FIRESKIN, ModItems.MASTER_WAND);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                launch(t, mage, SpellIds.FIRESKIN, 6);
+                double weakest = industries.angelic.uraltezauber.common.spell.SpellDataManager.current()
+                    .require(SpellIds.FIRESKIN)
+                    .getBaseProperties()
+                    .require(industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties.BURN_DURATION);
+                double kept = industries.angelic.uraltezauber.common.spell.CastValues.of(
+                    mage.entity(),
+                    SpellIds.FIRESKIN,
+                    industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties.BURN_DURATION);
+                t.check(kept > weakest, "six notches up it burns longer, " + kept + " against " + weakest);
+                industries.angelic.uraltezauber.common.magic.SustainedCasts
+                    .release(mage.entity(), SpellIds.FIRESKIN, null);
             })
             .succeed();
     }
@@ -2273,6 +2423,288 @@ public final class MagicGameTests {
                 && !block.isInvalid()
                 && block.getDistanceFrom(t.x(0), t.y(0), t.z(0)) < 64 * 64) found.add(block);
         return found;
+    }
+
+    @GameTest(
+        timeout = 200,
+        description = "Font of Mana on a totem leeches its harm into its ring's allies as mana, within their influx")
+    public static void fontOfManaLeechesATotemsHarm(TestContext t) {
+        TestPlayer mage = mage(t, "Font", 0, 0, SpellIds.WITHERING_TOTEM, ModItems.MASTER_WAND);
+        TestPlayer stranger = t.player("Outsider", 0, 3);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        var found = new java.util.ArrayList<industries.angelic.uraltezauber.common.entity.EntitySpellTotem>();
+        double[] start = new double[1];
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                launch(t, mage, SpellIds.WITHERING_TOTEM, 0);
+                found.addAll(near(t, industries.angelic.uraltezauber.common.entity.EntitySpellTotem.class));
+                t.check(found.size() == 1, "one totem, found " + found.size());
+                var totem = found.get(0);
+                // Font of Mana in the wand's place, cast looking at the totem
+                ItemStack wand = mage.entity()
+                    .getHeldItem();
+                WandItem item = (WandItem) wand.getItem();
+                WandData
+                    .setSpell(wand, item.getManaCapacity(wand), item.getSpellSlotCount(wand), 0, SpellIds.FONT_OF_MANA);
+                mage.lookAt(totem);
+                launch(t, mage, SpellIds.FONT_OF_MANA, 0);
+                t.check(totem.hasFont(), "the totem bears a Font");
+                t.checkNear(5, totem.getFontRadius(), "its ring is 5 blocks at the weakest");
+                t.check(
+                    industries.angelic.uraltezauber.common.magic.SustainedCasts.holds(
+                        mage.entity()
+                            .getUniqueID(),
+                        totem),
+                    "and stands while paid for");
+                // Inside the ring, an ally takes in a quarter of the harm; a stranger beside it nothing
+                mage.teleport(totem.posX + 2, mage.entity().posY, totem.posZ);
+                stranger.teleport(totem.posX - 2, mage.entity().posY, totem.posZ);
+                stats.setReserve(500);
+                start[0] = stats.getReserve();
+                totem.leechFrom(10);
+                t.checkNear(2.5, stats.getLeeching(), "a quarter of 10 harm waits to come in");
+                t.checkNear(
+                    0,
+                    MagicStats.getOrCreate(stranger.entity())
+                        .getLeeching(),
+                    "a stranger takes in nothing");
+            })
+            .waitTicks(10)
+            .then(() -> {
+                t.check(stats.getLeeching() < 2.5, "it comes in over the ticks, " + stats.getLeeching() + " left");
+                t.check(
+                    2.5 - stats.getLeeching() <= stats.getInflux() * 11 + 1.0E-6,
+                    "no faster than the influx, " + (2.5 - stats.getLeeching()) + " so far");
+                dispelLooked(t, mage, found.get(0));
+                t.check(
+                    !found.get(0)
+                        .hasFont(),
+                    "looking at the totem lifts the Font");
+                t.check(!found.get(0).isDead, "and leaves the totem");
+            })
+            .succeed();
+    }
+
+    @GameTest(
+        description = "Remove Curse costs more for each curse level it lifts; Possession costs by a creature's health")
+    public static void curseAndPossessionCostsScale(TestContext t) {
+        TestPlayer mage = mage(t, "Cursed", 0, 0, SpellIds.REMOVE_CURSE, ModItems.MASTER_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        net.minecraft.entity.monster.EntityZombie zombie = new net.minecraft.entity.monster.EntityZombie(t.world());
+        zombie.setPosition(t.x(4), t.y(0), t.z(0));
+        t.world()
+            .spawnEntityInWorld(zombie);
+        t.cleanup(zombie::setDead);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                stats.setInflux(0);
+                mage.entity()
+                    .addPotionEffect(
+                        new net.minecraft.potion.PotionEffect(
+                            industries.angelic.uraltezauber.common.effect.ModPotions.curseOfUndeath.id,
+                            6000,
+                            0));
+                mage.entity()
+                    .addPotionEffect(
+                        new net.minecraft.potion.PotionEffect(
+                            industries.angelic.uraltezauber.common.effect.ModPotions.curseOfEnfeeblement.id,
+                            6000,
+                            1));
+                double before = stats.getReserve(),
+                    expected = (80 + 3 * MagicConfig.removeCurseManaPerLevel) * MagicKnobsConfig.spellCost;
+                launch(t, mage, SpellIds.REMOVE_CURSE, 0);
+                t.checkNear(expected, before - stats.getReserve(), "the dial's 80 and three curse levels");
+                t.check(
+                    industries.angelic.uraltezauber.common.spell.behavior.RemoveCurseBehavior.curseLevels(mage.entity())
+                        == 0,
+                    "every curse is lifted");
+                zombie.setHealth(20);
+                t.checkNear(
+                    MagicConfig.possessionManaPerHealth * 20
+                        * industries.angelic.uraltezauber.common.magic.MobMagic
+                            .affinity(zombie, industries.angelic.uraltezauber.common.magic.MagicElement.RAUM)
+                        * MagicKnobsConfig.spellCost,
+                    industries.angelic.uraltezauber.common.spell.behavior.PossessionBehavior.cost(zombie),
+                    "Possession reads the zombie's 20 health");
+                double full = industries.angelic.uraltezauber.common.spell.behavior.PossessionBehavior.cost(zombie);
+                zombie.setHealth(10);
+                t.checkNear(
+                    full / 2,
+                    industries.angelic.uraltezauber.common.spell.behavior.PossessionBehavior.cost(zombie),
+                    "and half as much for one at half health");
+            })
+            .succeed();
+    }
+
+    @GameTest(
+        description = "A spell priced by what it acts on is refused before drawing anything: with nothing to act on, or a price past the outflux")
+    public static void pricedCastsAreRefusedBeforeDrawing(TestContext t) {
+        TestPlayer mage = mage(t, "Unburdened", 0, 0, SpellIds.REMOVE_CURSE, ModItems.MASTER_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                double before = stats.getReserve();
+                SpellCastResult none = ChanneledCasting.request(
+                    mage.entity(),
+                    CastingHand.MAIN_HAND,
+                    SpellIds.REMOVE_CURSE,
+                    0,
+                    ChanneledCasting.Action.LAUNCH);
+                t.check(none == SpellCastResult.FAILED, "with no curse it fails, got " + none);
+                t.checkNear(before, stats.getReserve(), "and draws nothing");
+                // Thirty-one levels: 80 and 31 x 40 is past an outflux of 1000
+                mage.entity()
+                    .addPotionEffect(
+                        new net.minecraft.potion.PotionEffect(
+                            industries.angelic.uraltezauber.common.effect.ModPotions.curseOfEnfeeblement.id,
+                            6000,
+                            30));
+                SpellCastResult heavy = ChanneledCasting.request(
+                    mage.entity(),
+                    CastingHand.MAIN_HAND,
+                    SpellIds.REMOVE_CURSE,
+                    0,
+                    ChanneledCasting.Action.LAUNCH);
+                t.check(heavy == SpellCastResult.INSUFFICIENT_OUTFLUX, "a curse too heavy is refused, got " + heavy);
+                t.checkNear(before, stats.getReserve(), "and draws nothing either");
+                t.check(
+                    industries.angelic.uraltezauber.common.spell.behavior.RemoveCurseBehavior.curseLevels(mage.entity())
+                        == 31,
+                    "the curse stays");
+            })
+            .succeed();
+    }
+
+    private static TransportationDestination circle(TestContext t, int dx) {
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
+            if (x != 0 || z != 0) t.setBlock(dx + x, 0, z, ModBlocks.TRANSPORTATION_STONE);
+        }
+        return new TransportationDestination(
+            t.world().provider.dimensionId,
+            (int) Math.floor(t.x(dx)),
+            (int) t.y(0),
+            (int) Math.floor(t.z(0)));
+    }
+
+    @GameTest(description = "Transportation pays for one circle and cannot be redirected during the countdown")
+    public static void transportationKeepsItsPriceAndDestination(TestContext t) {
+        TestPlayer mage = mage(t, "Voyager", 0, 0, SpellIds.TRANSPORTATION, ModItems.MASTER_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        PlayerSpellData data = PlayerSpellData.getOrCreate(mage.entity());
+        TransportationDestination near = circle(t, 4), far = circle(t, -10);
+        ChannelProfile profile = ChanneledSpells.get(SpellIds.TRANSPORTATION);
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                data.setTransportationDestination(near);
+                double expected = profile.cost(0)
+                    + 4 * MagicConfig.transportationManaPerBlock * MagicKnobsConfig.spellCost;
+                t.checkNear(
+                    expected,
+                    PricedSpell.of(mage.entity(), SpellIds.TRANSPORTATION, profile, 0)
+                        .mana(),
+                    "quoted fare");
+                stats.setReserve(profile.cost(0));
+                SpellCastResult result = ChanneledCasting.request(
+                    mage.entity(),
+                    CastingHand.MAIN_HAND,
+                    SpellIds.TRANSPORTATION,
+                    0,
+                    ChanneledCasting.Action.LAUNCH);
+                t.check(result == SpellCastResult.INSUFFICIENT_RESERVE, "the distance must be affordable too");
+                t.checkNear(profile.cost(0), stats.getReserve(), "no draw for a refused journey");
+                t.check(data.getTransportationCountdown() == 0, "no journey started");
+                stats.setReserve(1000);
+                launch(t, mage, SpellIds.TRANSPORTATION, 0);
+                t.checkNear(expected, 1000 - stats.getReserve(), "paid once for the four-block trip");
+                t.check(mana(mage) == 0, "an empty wand can carry the spell");
+                data.setTransportationDestination(far);
+            })
+            .waitUntil("arrival", () -> data.getTransportationCountdown() == 0, 100)
+            .then(() -> {
+                t.checkNear(t.x(4), mage.entity().posX, "arrived at the paid circle");
+                t.check(data.hasTransportationDestination(far), "the next trip can use the new circle");
+            })
+            .succeed();
+    }
+
+    @GameTest(description = "Transportation cannot land in a circle blocked during the countdown")
+    public static void transportationChecksTheLanding(TestContext t) {
+        TestPlayer mage = mage(t, "Traveller", 0, 0, SpellIds.TRANSPORTATION, ModItems.MASTER_WAND);
+        PlayerSpellData data = PlayerSpellData.getOrCreate(mage.entity());
+        data.setTransportationDestination(circle(t, 6));
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                launch(t, mage, SpellIds.TRANSPORTATION, 0);
+                t.check(data.getTransportationCountdown() > 0, "journey started");
+                t.setBlock(6, 1, 0, Blocks.stone);
+            })
+            .waitUntil("arrival", () -> data.getTransportationCountdown() == 0, 100)
+            .then(() -> t.checkNear(t.x(0), mage.entity().posX, "stayed at the origin"))
+            .succeed();
+    }
+
+    @GameTest(description = "Possession lasts while it is paid for, its upkeep a share of the creature's price")
+    public static void possessionLastsWhilePaid(TestContext t) {
+        TestPlayer mage = mage(t, "Possessor", 0, 0, SpellIds.POSSESSION, ModItems.MASTER_WAND);
+        MagicStats stats = MagicStats.getOrCreate(mage.entity());
+        net.minecraft.entity.monster.EntityZombie zombie = new net.minecraft.entity.monster.EntityZombie(t.world());
+        zombie.setPosition(t.x(3), t.y(0), t.z(0));
+        t.world()
+            .spawnEntityInWorld(zombie);
+        t.cleanup(zombie::setDead);
+        t.cleanup(() -> industries.angelic.uraltezauber.common.spell.Possession.end(mage.entity()));
+        double perHealth = MagicConfig.possessionManaPerHealth;
+        t.cleanup(() -> MagicConfig.possessionManaPerHealth = perHealth);
+        double[] price = new double[1];
+        t.sequence()
+            .waitTicks(2)
+            .then(() -> {
+                plenty(mage);
+                // Dearer than the dial's 160, so that its price, not the dial, sets the upkeep; within the wand's 300
+                MagicConfig.possessionManaPerHealth = 12;
+                zombie.setHealth(20);
+                price[0] = industries.angelic.uraltezauber.common.spell.behavior.PossessionBehavior.cost(zombie);
+                t.check(price[0] > 160 && price[0] < 300, "the zombie costs more than the dial, " + price[0]);
+                mage.lookAt(zombie);
+                double before = stats.getReserve();
+                launch(t, mage, SpellIds.POSSESSION, 0);
+                t.checkNear(price[0], before - stats.getReserve(), "the cast costs the zombie's price");
+                t.check(
+                    industries.angelic.uraltezauber.common.spell.Possession.body(mage.entity()) == zombie,
+                    "and takes the zombie over");
+                var entries = industries.angelic.uraltezauber.common.magic.SustainedCasts.active(
+                    mage.entity()
+                        .getUniqueID());
+                t.check(
+                    entries.size() == 1 && entries.get(0).spell.equals(SpellIds.POSSESSION),
+                    "it stands as sustained");
+                t.checkNear(
+                    MagicConfig.sustainedUpkeepShare * price[0],
+                    entries.get(0).upkeep,
+                    "its upkeep is a share of what it cost");
+            })
+            .waitTicks(30)
+            .then(() -> {
+                t.check(
+                    industries.angelic.uraltezauber.common.spell.Possession.body(mage.entity()) == zombie,
+                    "it holds while paid for");
+                industries.angelic.uraltezauber.common.magic.SustainedCasts
+                    .release(mage.entity(), SpellIds.POSSESSION, null);
+                t.check(
+                    !industries.angelic.uraltezauber.common.spell.Possession.active(mage.entity()),
+                    "letting it go ends the possession");
+            })
+            .succeed();
     }
 
     @GameTest(

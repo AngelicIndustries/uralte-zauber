@@ -8,6 +8,7 @@ import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.SpellElement;
 import industries.angelic.uraltezauber.client.input.ChannelControls;
 import industries.angelic.uraltezauber.client.render.DispelPreview;
+import industries.angelic.uraltezauber.common.casting.HungerCasting;
 import industries.angelic.uraltezauber.common.magic.ChannelProfile;
 import industries.angelic.uraltezauber.common.magic.ChanneledCasting;
 import industries.angelic.uraltezauber.common.magic.MagicChanneling;
@@ -34,8 +35,10 @@ final class ChannelPreview {
     final double flux, conductivity;
     /** Whether each tick of the cast fits within the player's outflux for its element. */
     final boolean fits;
-    /** Whether the reserve can cover the cast. */
+    /** Whether the reserve or a Demonic Seal can cover the cast. */
     final boolean affordable;
+    /** A Demonic Seal pays the whole cost, leaving the reserve untouched. */
+    final boolean hunger;
     /** Whether the wand's conductivity lets a cast at this notch through. */
     final boolean conducted;
     /** Stamina the cast would cost. */
@@ -77,11 +80,13 @@ final class ChannelPreview {
         refused = rejected;
         draw = cast;
         targetBeyond = beyond;
-        limit = Math.min(stats.getReserve(), stats.outflux(element) * ticks);
+        int food = HungerCasting.budget(player, profile);
+        limit = Math.min(Math.max(stats.getReserve(), food), stats.outflux(element) * ticks);
         flux = Math.max(profile.requiredFlux(notch), draw.need() / ticks);
         conductivity = MagicChanneling.wandConductivity(wand);
         fits = stats.canChannel(profile, notch, element);
-        affordable = profile.continuous() ? draw.need() / ticks <= stats.getReserve() + 1e-9 : draw.covers();
+        hunger = !draw.covers() && draw.need() <= food;
+        affordable = profile.continuous() ? draw.need() / ticks <= stats.getReserve() + 1e-9 : draw.covers() || hunger;
         conducted = ChanneledCasting.conducts(wand, stats, profile, notch, element);
         stamina = draw.staminaDrain();
     }

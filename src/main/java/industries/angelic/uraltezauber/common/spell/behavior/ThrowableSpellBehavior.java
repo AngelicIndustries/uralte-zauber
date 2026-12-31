@@ -7,6 +7,7 @@ import net.minecraft.util.Vec3;
 import industries.angelic.uraltezauber.api.spell.casting.SpellBehavior;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
+import industries.angelic.uraltezauber.common.entity.ProjectileFlight;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 
 /**
@@ -15,9 +16,8 @@ import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
  */
 abstract class ThrowableSpellBehavior<T extends EntityThrowable> implements SpellBehavior {
 
-    private static final double LAUNCH_Y_OFFSET = 0.1;
-    private static final double DISPENSER_LAUNCH_HEIGHT = 0.375;
-    private static final double GRAVITY = 0.03;
+    private static final double LAUNCH_Y_OFFSET = ProjectileFlight.LAUNCH_Y_OFFSET;
+    private static final double DISPENSER_LAUNCH_HEIGHT = ProjectileFlight.DISPENSER_LAUNCH_HEIGHT;
     private static final double MAX_RANGE = 1024;
 
     private final String castSound;
@@ -82,6 +82,6 @@ abstract class ThrowableSpellBehavior<T extends EntityThrowable> implements Spel
         if (range <= 0 || !Double.isFinite(range) || launchHeight <= 0 || !Double.isFinite(launchHeight)) {
             throw new IllegalArgumentException("range and launchHeight must be positive finite numbers");
         }
-        return (float) (range / Math.sqrt(2 * launchHeight / GRAVITY));
+        return ProjectileFlight.THROWN.launchSpeed(range, launchHeight);
     }
 }

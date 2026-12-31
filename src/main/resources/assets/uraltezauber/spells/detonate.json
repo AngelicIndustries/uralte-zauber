@@ -26,13 +26,12 @@
     "blast_radius": 3
   },
   "channel": {
+    "impact_area": "blast_radius",
     "weakest_mana": 72.0,
     "grows": {
       "range": {},
       "max_damage": {},
-      "blast_radius": {
-        "cap": 6
-      }
+      "blast_radius": {}
     },
     "backfire": {
       "kind": "hurt"

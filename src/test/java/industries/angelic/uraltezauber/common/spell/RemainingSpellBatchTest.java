@@ -73,7 +73,7 @@ public class RemainingSpellBatchTest {
                 { "silverfish_swarm", 80, 20, 300, "master", "earth" },
                 { "earthquake", 75, 25, 250, "master", "earth" }, { "black_hole", 150, 25, 400, "master", "sorcery" },
                 { "shockwave", 65, 20, 150, "master", "sorcery" },
-                { "summon_iron_golem", 175, 20, 400, "master", "sorcery" },
+                { "summon_iron_golem", 175, 20, 400, "master", "magic" },
                 { "arrow_rain", 75, 20, 300, "master", "sorcery" },
                 { "diamondflesh", 100, 25, 300, "master", "healing" },
                 { "font_of_vitality", 75, 20, 300, "master", "healing" },

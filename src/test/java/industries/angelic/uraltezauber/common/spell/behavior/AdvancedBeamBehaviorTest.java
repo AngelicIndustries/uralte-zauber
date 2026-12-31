@@ -24,6 +24,50 @@ import industries.angelic.uraltezauber.testutil.SpellTestWorld;
 public class AdvancedBeamBehaviorTest {
 
     @Test
+    public void guardianDrainLeavesTheNextDrowningTickIntact() {
+        var world = new SpellTestWorld();
+        var target = new EntityPig(world) {
+
+            @Override
+            public boolean isEntityInsideOpaqueBlock() {
+                return false;
+            }
+
+            @Override
+            public boolean isWet() {
+                return true;
+            }
+
+            @Override
+            public boolean handleWaterMovement() {
+                return true;
+            }
+
+            @Override
+            public boolean handleLavaMovement() {
+                return false;
+            }
+
+            @Override
+            public boolean isInsideOfMaterial(net.minecraft.block.material.Material material) {
+                return material == net.minecraft.block.material.Material.water;
+            }
+
+            @Override
+            public boolean attackEntityFrom(net.minecraft.util.DamageSource source, float amount) {
+                if (source == net.minecraft.util.DamageSource.drown) setHealth(getHealth() - amount);
+                return true;
+            }
+        };
+        target.setAir(30);
+        float health = target.getHealth();
+        new AdvancedBeamBehavior(true).apply(context(world, true, 1), target);
+        target.onEntityUpdate();
+        assertEquals(0, target.getAir());
+        assertEquals(health - 2, target.getHealth(), .001);
+    }
+
+    @Test
     public void guardianHitsImmediatelyButRecastingCannotResetDamageOrAirInterval() {
         var world = new SpellTestWorld();
         var target = new EntityPig(world) {

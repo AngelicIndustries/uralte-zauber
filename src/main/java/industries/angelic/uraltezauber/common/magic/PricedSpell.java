@@ -16,7 +16,7 @@ import industries.angelic.uraltezauber.common.spell.SpellDataManager;
  * A spell whose cast can cost more than its dial, by what it acts on: the creature it takes over, the curses it lifts,
  * the way it carries its caster. Its price is known before the cast, on either side where the spell can see what it
  * acts on: the HUD shows it, and a cast that can't meet it, or that finds nothing to act on, is refused before any
- * mana is drawn.
+ * mana is drawn. The spell still pays the rest within the cast, through {@link CastPayment}.
  */
 public interface PricedSpell {
 

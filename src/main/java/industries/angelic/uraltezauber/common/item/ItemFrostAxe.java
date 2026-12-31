@@ -76,14 +76,10 @@ public final class ItemFrostAxe extends ItemAxe implements ConjuredItem {
     @Override
     public boolean hitEntity(ItemStack stack, EntityLivingBase target, EntityLivingBase attacker) {
         if (!attacker.worldObj.isRemote) {
-            int duration = SpellDataManager.current()
-                .require(SpellIds.FROST_AXE)
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.EFFECT_DURATION);
-            int strength = SpellDataManager.current()
-                .require(SpellIds.FROST_AXE)
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.EFFECT_STRENGTH);
+            int duration = (int) industries.angelic.uraltezauber.common.spell.CastValues
+                .of(stack, SpellIds.FROST_AXE, BuiltInSpellProperties.EFFECT_DURATION);
+            int strength = (int) industries.angelic.uraltezauber.common.spell.CastValues
+                .of(stack, SpellIds.FROST_AXE, BuiltInSpellProperties.EFFECT_STRENGTH);
             applyFrost(target, duration, strength);
             spawnHitSnow(target);
         }

@@ -18,7 +18,8 @@ import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 
 /** Toggles Overworld rain for the official randomized five-to-fifteen-minute interval. */
-public final class InvokeWeatherBehavior implements SpellBehavior {
+public final class InvokeWeatherBehavior
+    implements SpellBehavior, industries.angelic.uraltezauber.common.magic.PricedSpell {
 
     static final int MIN_WEATHER_TICKS = 300 * 20;
     static final int VARIABLE_WEATHER_SECONDS = 600;
@@ -77,5 +78,14 @@ public final class InvokeWeatherBehavior implements SpellBehavior {
 
     static int randomWeatherDuration(Random random) {
         return MIN_WEATHER_TICKS + random.nextInt(VARIABLE_WEATHER_SECONDS) * 20;
+    }
+
+    /** Only the Overworld has weather to call, known before anything is drawn. */
+    @Override
+    public Price price(net.minecraft.entity.player.EntityPlayer caster,
+        industries.angelic.uraltezauber.api.spell.SpellDefinition definition,
+        industries.angelic.uraltezauber.common.magic.ChannelProfile profile, int notch) {
+        return caster.worldObj.provider.dimensionId == 0 ? Price.DIAL
+            : Price.refused("message.uraltezauber.cast.overworld_only");
     }
 }

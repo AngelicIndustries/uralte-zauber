@@ -452,6 +452,7 @@ public class ClientProxy extends CommonProxy {
         industries.angelic.uraltezauber.client.render.ChannelWorldOverlay.init();
         industries.angelic.uraltezauber.client.render.DispelPreview.init();
         industries.angelic.uraltezauber.client.render.GreyTextures.init();
+        industries.angelic.uraltezauber.client.render.FontOfManaRings.init();
         if (Loader.isModLoaded("pastfootsteps"))
             industries.angelic.uraltezauber.compat.pastfootsteps.PastFootstepsMuffle.init();
         WandHud.init();
@@ -1089,8 +1090,10 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
-    public void spawnSpectralGolemParticles(net.minecraft.entity.EntityLivingBase golem) {
-        industries.angelic.uraltezauber.client.particle.MasterSpellEffects.burst(golem, 1, 0.65F, 0.9F, 1);
+    public void spawnSpectralGolemParticles(net.minecraft.entity.EntityLivingBase golem, boolean transition) {
+        // The Light Golem's sparkles, in the gold of Lys; a burst of them as it comes and goes
+        industries.angelic.uraltezauber.client.particle.MasterSpellEffects
+            .burst(golem, transition ? 20 : 1, 1, 0.9F, 0.45F);
     }
 
     @Override
@@ -1523,7 +1526,7 @@ public class ClientProxy extends CommonProxy {
                 } else if (SpellIds.LIGHTNING_SIGIL.equals(effectId)) {
                     LightningSigilEffects.spawnChain(x, y, z, secondaryTargetIds);
                 } else if (SpellIds.FORCE_ORB.equals(effectId)) {
-                    ForceOrbEffects.spawn(x, y, z);
+                    ForceOrbEffects.spawn(x, y, z, blastMultiplier);
                 }
             });
     }

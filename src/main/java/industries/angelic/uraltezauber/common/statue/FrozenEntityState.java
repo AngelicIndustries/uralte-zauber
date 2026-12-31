@@ -319,6 +319,14 @@ public final class FrozenEntityState {
         }
     }
 
+    /** Puts off the earliest a petrified creature may crumble free to {@code ticks} from now, if that is later. */
+    public static void holdPetrified(EntityLivingBase entity, int ticks) {
+        NBTTagCompound state = validState(entity);
+        if (state == null || !isPetrified(entity) || entity.worldObj == null) return;
+        long until = saturatedAdd(entity.worldObj.getTotalWorldTime(), ticks);
+        if (state.getLong("minimumReleaseAt") < until) state.setLong("minimumReleaseAt", until);
+    }
+
     public static boolean releasePetrified(EntityLivingBase entity) {
         if (!isPetrified(entity)) {
             return false;

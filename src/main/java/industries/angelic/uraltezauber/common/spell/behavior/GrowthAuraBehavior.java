@@ -17,18 +17,23 @@ import com.mojang.authlib.GameProfile;
 import industries.angelic.uraltezauber.UralteZauber;
 import industries.angelic.uraltezauber.api.artefact.ArtefactAccess;
 import industries.angelic.uraltezauber.api.ownership.OwnerIdentity;
+import industries.angelic.uraltezauber.api.spell.ResolvedSpellProfile;
+import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.casting.SpellBehavior;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastOrigin;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastSource;
 import industries.angelic.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import industries.angelic.uraltezauber.common.item.ModItems;
+import industries.angelic.uraltezauber.common.magic.ChannelProfile;
+import industries.angelic.uraltezauber.common.magic.PricedSpell;
+import industries.angelic.uraltezauber.common.ownership.SpellOwnership;
 import industries.angelic.uraltezauber.common.protection.SpellBlockDamage;
 import industries.angelic.uraltezauber.common.protection.SpellProtections;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 
 /** Official Growth Aura, extended to honour its advertised dispenser availability. */
-public final class GrowthAuraBehavior implements SpellBehavior {
+public final class GrowthAuraBehavior implements SpellBehavior, PricedSpell {
 
     static final double MAX_EFFECT_RADIUS = 16;
 
@@ -161,9 +166,7 @@ public final class GrowthAuraBehavior implements SpellBehavior {
         if (y < 0 || y >= world.getHeight() || !world.blockExists(x, y, z)) {
             return false;
         }
-        Block block = world.getBlock(x, y, z);
-        if (!(block instanceof IGrowable growable) || !growable.func_149851_a(world, x, y, z, false)
-            || !SpellProtections.canEditBlock(owner, world, x, y, z)
+        if (!canGrow(world, x, y, z) || !SpellProtections.canEditBlock(owner, world, x, y, z)
             || !world.canMineBlock(actor, x, y, z)
             || !actor.canPlayerEdit(x, y, z, 1, actor.getHeldItem())) {
             return false;
@@ -176,6 +179,43 @@ public final class GrowthAuraBehavior implements SpellBehavior {
         world.playAuxSFX(BONEMEAL_PARTICLE_EFFECT, x, y, z, 0);
         if (world.rand.nextDouble() < fullGrowthChance) growFully(world, x, y, z);
         return true;
+    }
+
+    /** Whether bone meal would take on the block: a plant that can still grow. */
+    private static boolean canGrow(World world, int x, int y, int z) {
+        Block block = world.getBlock(x, y, z);
+        return block instanceof IGrowable growable && growable.func_149851_a(world, x, y, z, world.isRemote);
+    }
+
+    /**
+     * Not with nothing in reach to grow, nor where the caster's spells may not change blocks; nothing is drawn for
+     * it. Claims on each plant are known to the server alone, and left to the cast.
+     */
+    @Override
+    public Price price(EntityPlayer caster, SpellDefinition definition, ChannelProfile profile, int notch) {
+        double radius = ResolvedSpellProfile.resolve(definition, profile.modifiers(notch))
+            .scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS);
+        if (!Double.isFinite(radius) || radius < 0 || radius > MAX_EFFECT_RADIUS) return Price.DIAL;
+        World world = caster.worldObj;
+        // The scan is too large to run every frame for the HUD: only the server, once, before the cast
+        if (world.isRemote) return Price.DIAL;
+        if (!SpellBlockDamage.isAllowed(SpellOwnership.resolve(caster), world))
+            return Price.refused("message.uraltezauber.cast.no_block_changes");
+        // Centred as the cast is, at the caster's feet: a client's own player stands its yOffset below its posY
+        int centerX = MathHelper.floor_double(caster.posX),
+            centerY = MathHelper.floor_double(caster.posY - caster.yOffset),
+            centerZ = MathHelper.floor_double(caster.posZ);
+        int bound = (int) radius;
+        double radiusSquared = radius * radius;
+        for (int dx = -bound; dx <= bound; dx++)
+            for (int dy = -bound; dy <= bound; dy++) for (int dz = -bound; dz <= bound; dz++) {
+                int x = centerX + dx, y = centerY + dy, z = centerZ + dz;
+                if (dx * dx + dy * dy + dz * dz <= radiusSquared && y >= 0
+                    && y < world.getHeight()
+                    && world.blockExists(x, y, z)
+                    && canGrow(world, x, y, z)) return Price.DIAL;
+            }
+        return Price.refused("message.uraltezauber.cast.nothing_in_reach");
     }
 
     /**

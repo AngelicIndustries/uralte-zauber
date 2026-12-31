@@ -35,8 +35,7 @@ public final class IntimidateBehavior implements SpellBehavior {
 
     @Override
     public boolean supportsCast(SpellCastOrigin origin, SpellCastSource source) {
-        // The official JSON says dispensers are enabled, but the spell class
-        // explicitly rejects them; executable behavior takes precedence.
+        // A growl needs a creature to give it
         return source != SpellCastSource.DISPENSER;
     }
 

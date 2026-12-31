@@ -29,9 +29,7 @@
   "channel": {
     "weakest_mana": 48.0,
     "grows": {
-      "effect_radius": {
-        "cap": 5
-      },
+      "effect_radius": {},
       "damage": {},
       "burn_duration": {}
     },

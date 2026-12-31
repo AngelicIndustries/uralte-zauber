@@ -42,7 +42,13 @@ public final class EntitySpectralGolem extends EntityArcaneMinion {
         super.onLivingUpdate();
         if (attackAnimation > 0) attackAnimation--;
         if (worldObj.isRemote && ticksExisted % 3 == 0)
-            industries.angelic.uraltezauber.UralteZauber.proxy.spawnSpectralGolemParticles(this);
+            industries.angelic.uraltezauber.UralteZauber.proxy.spawnSpectralGolemParticles(this, false);
+    }
+
+    /** It comes and goes in a burst of gold, not the violet of the other arcane creatures. */
+    @Override
+    protected void transitionEffect() {
+        industries.angelic.uraltezauber.UralteZauber.proxy.spawnSpectralGolemParticles(this, true);
     }
 
     @Override

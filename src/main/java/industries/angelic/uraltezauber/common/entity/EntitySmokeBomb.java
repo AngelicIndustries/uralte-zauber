@@ -48,7 +48,13 @@ public final class EntitySmokeBomb extends EntityBomb {
     @Override
     protected void onImpact(MovingObjectPosition impact) {
         if (!worldObj.isRemote) {
-            UralteZauberNetwork.sendBombEffect(SpellIds.SMOKE_BOMB, this, getBlastMultiplier());
+            UralteZauberNetwork.sendBombEffect(
+                SpellIds.SMOKE_BOMB,
+                this,
+                visualScale(
+                    SpellIds.SMOKE_BOMB,
+                    industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties.BLAST_RADIUS,
+                    blastRadius));
             playSound(SMASH_SOUND, 1.5F, rand.nextFloat() * 0.4F + 0.6F);
             playSound(SMOKE_SOUND, 1.2F, 1);
             applyBlindness();

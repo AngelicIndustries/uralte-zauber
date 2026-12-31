@@ -47,7 +47,7 @@ public final class Possession {
 
         final EntityPlayerMP player;
         final EntityLiving body;
-        final long expires;
+        long expires;
         final float critical;
         final double x, y, z;
         final float yaw, pitch;
@@ -173,6 +173,13 @@ public final class Possession {
             1,
             1);
         return true;
+    }
+
+    /** Puts off the end of {@code player}'s possession of {@code body} to {@code ticks} from now, if it is later. */
+    public static void extend(EntityPlayerMP player, EntityLiving body, int ticks) {
+        var session = SERVER.get(player);
+        if (session != null && session.body == body)
+            session.expires = Math.max(session.expires, player.worldObj.getTotalWorldTime() + Math.min(72000, ticks));
     }
 
     public static void end(EntityPlayerMP player) {

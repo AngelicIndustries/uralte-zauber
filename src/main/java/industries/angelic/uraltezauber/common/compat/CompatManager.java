@@ -27,6 +27,8 @@ public final class CompatManager {
     private static final String DIMDOORS_CONTENT = "industries.angelic.uraltezauber.compat.dimdoors.DimDoorsContent";
     private static final String OPENBLOCKS_MODID = "OpenBlocks";
     private static final String OPENBLOCKS_COMPAT = "industries.angelic.uraltezauber.compat.openblocks.OpenBlocksGraveCompat";
+    private static final String PROJECT_ZULU_MODID = "ProjectZulu|Core";
+    private static final String PROJECT_ZULU_COMPAT = "industries.angelic.uraltezauber.compat.projectzulu.ProjectZuluPossessionCompat";
 
     /** Content that must exist before blocks and spell behaviors are frozen, which is too late for {@link #init}. */
     public static void preInit() {
@@ -67,6 +69,23 @@ public final class CompatManager {
         }
         if (Loader.isModLoaded(OPENBLOCKS_MODID)) {
             registerOpenBlocks();
+        }
+        if (Loader.isModLoaded(PROJECT_ZULU_MODID)) {
+            registerProjectZulu();
+        }
+    }
+
+    private static void registerProjectZulu() {
+        try {
+            MinecraftForge.EVENT_BUS.register(
+                Class.forName(PROJECT_ZULU_COMPAT)
+                    .getDeclaredConstructor()
+                    .newInstance());
+            UralteZauber.LOG.info("Enabled Project Zulu compatibility for possessed creatures");
+        } catch (ReflectiveOperationException | LinkageError exception) {
+            UralteZauber.LOG.warn(
+                "Project Zulu is present but its animals differ; they won't fight back against possessed creatures",
+                exception);
         }
     }
 

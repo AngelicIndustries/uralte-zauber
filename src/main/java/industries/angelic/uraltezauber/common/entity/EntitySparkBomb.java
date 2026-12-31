@@ -74,7 +74,14 @@ public final class EntitySparkBomb extends EntityBomb {
                 playSound(DIRECT_HIT_SOUND, 1, 1.2F / (rand.nextFloat() * 0.2F + 0.9F));
             }
             List<Integer> secondaryTargetIds = applySecondaryHits(directTarget);
-            UralteZauberNetwork.sendBombEffect(SpellIds.SPARK_BOMB, this, getBlastMultiplier(), secondaryTargetIds);
+            UralteZauberNetwork.sendBombEffect(
+                SpellIds.SPARK_BOMB,
+                this,
+                visualScale(
+                    SpellIds.SPARK_BOMB,
+                    industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties.EFFECT_RADIUS,
+                    effectRadius),
+                secondaryTargetIds);
             playSound(IMPACT_SOUND, 0.5F, 0.5F);
         }
         setDead();

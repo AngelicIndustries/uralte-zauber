@@ -33,6 +33,7 @@ import industries.angelic.uraltezauber.common.magic.TelekinesisChannel;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 import industries.angelic.uraltezauber.common.spell.behavior.AimedSpell;
 import industries.angelic.uraltezauber.common.spell.behavior.FangsBehavior;
+import industries.angelic.uraltezauber.common.spell.behavior.FontOfManaBehavior;
 import industries.angelic.uraltezauber.common.spell.behavior.FrostBarrierBehavior;
 import industries.angelic.uraltezauber.common.spell.behavior.LaunchedSpell;
 import industries.angelic.uraltezauber.common.spell.behavior.MeteorBehavior;
@@ -42,8 +43,8 @@ import industries.angelic.uraltezauber.common.spell.behavior.MeteorBehavior;
  * the spell's own ray or the projectile's own flight would take it, with a faint line along the arc of one that falls;
  * that point dropped to the ground and marked there, with a thread between the two; and a creature it would hit,
  * outlined in a magical rim.
- * For a spell covering an area around its caster: that circle on the ground. None while a sneaking click would let a
- * sustained spell go instead.
+ * For a spell covering an area around its caster: that circle on the ground. For a Font of Mana: the totem it would be
+ * laid on, and the ring it would open there. None while a sneaking click would let a sustained spell go instead.
  */
 public final class ChannelWorldOverlay {
 
@@ -93,6 +94,13 @@ public final class ChannelWorldOverlay {
         int wall = industries.angelic.uraltezauber.common.spell.SpellIds.FROST_BARRIER.equals(ChannelControls.spell())
             ? barrierHalfCount(profile, notch)
             : 0;
+        // A Font of Mana marks the totem it would be laid on, and nothing where it would not take
+        boolean font = industries.angelic.uraltezauber.common.spell.SpellIds.FONT_OF_MANA
+            .equals(ChannelControls.spell());
+        industries.angelic.uraltezauber.common.entity.EntitySpellTotem totem = font
+            ? FontOfManaBehavior.aimedTotem(player, reach)
+            : null;
+        if (font && totem == null) return;
         boolean fangs = SpellIds.FANGS.equals(ChannelControls.spell());
         if (!fangs && reach <= 0 && area <= 0 && pathway <= 0 && wall <= 0) return;
         float partial = event.partialTicks;
@@ -109,7 +117,7 @@ public final class ChannelWorldOverlay {
         Strike strike = null;
         ProjectileFlight.Launch launch = null;
         List<Vec3> arc = null;
-        if (reach > 0 && !fangs) {
+        if (reach > 0 && !font && !fangs) {
             SpellRayTrace ray = behavior instanceof AimedSpell aimed
                 ? aimed.aim(player, definition, profile, notch, partial)
                 : null;
@@ -206,6 +214,7 @@ public final class ChannelWorldOverlay {
             }
             if (pathway > 0) drawPathway(player, pathway);
             if (wall > 0) drawBarrier(minecraft.theWorld, player, wall, partial, time);
+            if (totem != null) drawFont(minecraft.theWorld, totem, fontRadius(profile, notch), time);
         } finally {
             GL11.glPopMatrix();
             GL11.glPopAttrib();
@@ -379,6 +388,39 @@ public final class ChannelWorldOverlay {
             if (point.yCoord - markY > 0.3) thread(markX, markY, markZ, point.yCoord, time);
         }
         strikeMark(point, strike.hit, time);
+    }
+
+    /**
+     * The totem a Font of Mana would be laid on, marked as a projectile marks a creature it would hit, and the ring the
+     * Font would open around it.
+     */
+    private static void drawFont(World world, industries.angelic.uraltezauber.common.entity.EntitySpellTotem totem,
+        double radius, float time) {
+        // Where the totem's cube floats
+        Vec3 centre = Vec3.createVectorHelper(totem.posX, totem.posY + 0.5, totem.posZ);
+        double ground = ground(world, totem.posX, centre.yCoord, totem.posZ);
+        if (!Double.isNaN(ground)) {
+            double markY = ground + LIFT;
+            groundRing(totem.posX, markY, totem.posZ, 0.45, 0.07, time, 0.85F);
+            groundRing(totem.posX, markY, totem.posZ, 0.12, 0.12, time, 0.7F);
+            if (centre.yCoord - markY > 0.3) thread(totem.posX, markY, totem.posZ, centre.yCoord, time);
+            if (radius > 0) groundRing(totem.posX, markY, totem.posZ, radius, 0.08, time, 0.55F);
+        }
+        strikeMark(centre, true, time);
+    }
+
+    /** The radius a Font of Mana opens at this notch. */
+    private static double fontRadius(ChannelProfile profile, int notch) {
+        for (int i = 0; i < profile.propertyCount(); i++) if ("effect_radius".equals(
+            profile.property(i)
+                .key()))
+            return profile.value(i, notch);
+        industries.angelic.uraltezauber.api.spell.SpellDefinition definition = industries.angelic.uraltezauber.common.spell.SpellDataManager
+            .current()
+            .get(industries.angelic.uraltezauber.common.spell.SpellIds.FONT_OF_MANA);
+        return definition == null ? 0
+            : definition.getBaseProperties()
+                .require(industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties.EFFECT_RADIUS);
     }
 
     /** The ground mark's two rings laid on a block's face, turned from the ground to fit it. */

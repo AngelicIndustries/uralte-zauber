@@ -21,7 +21,6 @@ public final class ModPotions {
     public static PotionSynchronizedMagic transience;
     public static PotionSynchronizedMagic arcaneJammer;
     public static PotionDiamondflesh diamondflesh;
-    public static PotionSynchronizedMagic fontOfMana;
     public static PotionSynchronizedMagic muffle;
     public static PotionSynchronizedMagic ward;
     public static PotionSynchronizedMagic empowerment;
@@ -140,11 +139,6 @@ public final class ModPotions {
             "arcane_jammer");
         diamondflesh = new PotionDiamondflesh(
             requireAvailable("Diamondflesh", "diamondfleshPotionId", GameplayConfig.diamondfleshPotionId));
-        fontOfMana = new PotionSynchronizedMagic(
-            requireAvailable("Font of Mana", "fontOfManaPotionId", GameplayConfig.fontOfManaPotionId),
-            false,
-            0xffe5bb,
-            "font_of_mana");
     }
 
     private static int requireAvailable(String effectName, String configField, int id) {

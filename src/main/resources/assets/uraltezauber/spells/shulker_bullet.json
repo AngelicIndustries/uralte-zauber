@@ -27,9 +27,13 @@
   "behavior": "uraltezauber:shulker_bullet",
   "action": "point_down",
   "channel": {
+    "reach": 0,
+    "area": "range",
     "weakest_mana": 40.0,
     "grows": {
-      "range": {},
+      "range": {
+        "cap": 128
+      },
       "damage": {},
       "effect_duration": {
         "status": "bullet_levitation"

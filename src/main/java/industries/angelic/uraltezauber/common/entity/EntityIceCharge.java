@@ -94,7 +94,13 @@ public final class EntityIceCharge extends EntityBomb {
             applySplash(directTarget);
             freezeNearbyTerrain();
             releaseIceShards();
-            UralteZauberNetwork.sendBombEffect(SpellIds.ICE_CHARGE, this, getBlastMultiplier());
+            UralteZauberNetwork.sendBombEffect(
+                SpellIds.ICE_CHARGE,
+                this,
+                visualScale(
+                    SpellIds.ICE_CHARGE,
+                    industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties.EFFECT_RADIUS,
+                    effectRadius));
             playSound(SMASH_SOUND, 1.5F, rand.nextFloat() * 0.4F + 0.6F);
             playSound(ICE_SOUND, 1.2F, rand.nextFloat() * 0.4F + 1.2F);
         }

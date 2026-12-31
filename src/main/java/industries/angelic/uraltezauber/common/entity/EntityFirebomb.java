@@ -68,7 +68,13 @@ public final class EntityFirebomb extends EntityBomb {
             Entity entityHit = impact.entityHit;
             applyDirectHit(entityHit);
             applySplash(entityHit);
-            UralteZauberNetwork.sendBombEffect(SpellIds.FIREBOMB, this, getBlastMultiplier());
+            UralteZauberNetwork.sendBombEffect(
+                SpellIds.FIREBOMB,
+                this,
+                visualScale(
+                    SpellIds.FIREBOMB,
+                    industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties.BLAST_RADIUS,
+                    blastRadius));
             playSound(SMASH_SOUND, 1.5F, rand.nextFloat() * 0.4F + 0.6F);
             playSound(FIRE_SOUND, 1, 1);
         }

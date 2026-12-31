@@ -15,7 +15,8 @@ import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 
 /** Exact player-side hunger restoration from Wizardry 1.12. */
-public final class ReplenishHungerBehavior implements SpellBehavior {
+public final class ReplenishHungerBehavior
+    implements SpellBehavior, industries.angelic.uraltezauber.common.magic.PricedSpell {
 
     private static final String CAST_SOUND = UralteZauber.MODID + ":spell.replenish_hunger";
 
@@ -53,5 +54,14 @@ public final class ReplenishHungerBehavior implements SpellBehavior {
         }
         foodStats.addStats(hungerPoints, saturationModifier);
         return true;
+    }
+
+    /** Nothing to restore when full, and nothing drawn for it. */
+    @Override
+    public Price price(net.minecraft.entity.player.EntityPlayer caster,
+        industries.angelic.uraltezauber.api.spell.SpellDefinition definition,
+        industries.angelic.uraltezauber.common.magic.ChannelProfile profile, int notch) {
+        return caster.getFoodStats()
+            .needFood() ? Price.DIAL : Price.refused("message.uraltezauber.cast.not_hungry");
     }
 }

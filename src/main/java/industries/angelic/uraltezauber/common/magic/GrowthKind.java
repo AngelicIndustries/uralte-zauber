@@ -97,6 +97,7 @@ enum GrowthKind {
         if (name.equals("minion_count")) return "zombies";
         if (name.equals("max_targets")) return "targets";
         if (name.equals("barrier_width")) return "width";
+        if (name.equals("mana_leech")) return "cost";
         if (name.endsWith("lifetime")) return "lifetime";
         return switch (kind) {
             case LEVEL -> "level";

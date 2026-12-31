@@ -43,6 +43,9 @@ public final class StaticAuraBehavior implements SpellBehavior {
                 .getModifiers()
                 .get(BuiltInSpellModifiers.POTENCY));
 
+        // What it deals back follows this cast
+        industries.angelic.uraltezauber.common.spell.CastValues
+            .keep(target, context.getProfile(), BuiltInSpellProperties.DAMAGE);
         applyEffect(target, duration, amplifier);
         UralteZauberNetwork.sendSpellEntityEffect(SpellIds.STATIC_AURA, target);
         float pitch = 1.6F + 0.4F * (context.getWorld().rand.nextFloat() - 0.5F);

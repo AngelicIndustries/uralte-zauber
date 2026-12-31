@@ -28,7 +28,9 @@
   "channel": {
     "weakest_mana": 72.0,
     "grows": {
-      "damage": {},
+      "damage": {
+        "eased": true
+      },
       "burn_duration": {}
     },
     "sustained": {},

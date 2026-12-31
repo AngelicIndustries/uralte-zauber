@@ -7,8 +7,8 @@
     "book": true,
     "scroll": true,
     "wands": true,
-    "npcs": true,
-    "dispensers": true,
+    "npcs": false,
+    "dispensers": false,
     "commands": true,
     "treasure": true,
     "trades": true,
@@ -27,7 +27,9 @@
   "channel": {
     "weakest_mana": 64.0,
     "grows": {
-      "hunger_points": {},
+      "hunger_points": {
+        "cap": 20
+      },
       "saturation_modifier": {}
     },
     "backfire": {

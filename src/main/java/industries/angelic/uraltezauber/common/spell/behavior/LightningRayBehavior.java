@@ -2,8 +2,6 @@ package industries.angelic.uraltezauber.common.spell.behavior;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
@@ -49,13 +47,11 @@ public class LightningRayBehavior extends ContinuousRaySpellBehavior {
             return true;
         }
         if (SpellDamage.isImmune(SpellDamageType.SHOCK, living)) {
-            if (context.getCastingTick() == 1 && context.getCaster() instanceof EntityPlayer player) {
-                player.addChatMessage(
-                    new ChatComponentTranslation(
-                        "message.uraltezauber.spell.resist",
-                        living.getCommandSenderName(),
-                        new ChatComponentTranslation("spell.uraltezauber." + spellId.getResourcePath())));
-            }
+            // Shown on the caster's arc, not told: it resists
+            if (context.getCastingTick() == 1
+                && context.getCaster() instanceof net.minecraft.entity.player.EntityPlayerMP player)
+                industries.angelic.uraltezauber.common.network.UralteZauberNetwork
+                    .sendCastCue(player, industries.angelic.uraltezauber.common.network.PacketCastCue.Cue.RESISTED);
         } else if (isDamageTick(context.getCastingTick())) {
             float damage = (float) context.getProfile()
                 .scale(damageProperty, BuiltInSpellModifiers.POTENCY);

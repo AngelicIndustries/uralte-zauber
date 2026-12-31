@@ -5,16 +5,20 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.Vec3;
 
 import industries.angelic.uraltezauber.UralteZauber;
+import industries.angelic.uraltezauber.api.spell.ResolvedSpellProfile;
+import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.casting.SpellBehavior;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastOrigin;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastSource;
 import industries.angelic.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import industries.angelic.uraltezauber.common.entity.EntitySpellWitherSkull;
+import industries.angelic.uraltezauber.common.entity.ProjectileFlight;
+import industries.angelic.uraltezauber.common.magic.ChannelProfile;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 
 /** Official 1.12 Wither Skull launch behavior using the vanilla projectile. */
-public final class WitherSkullBehavior implements SpellBehavior {
+public final class WitherSkullBehavior implements SpellBehavior, LaunchedSpell {
 
     private static final String CAST_SOUND = UralteZauber.MODID + ":spell.wither_skull";
     private static final float CAST_SOUND_VOLUME = 1;
@@ -22,6 +26,23 @@ public final class WitherSkullBehavior implements SpellBehavior {
     private static final float CAST_SOUND_PITCH_VARIATION = 0.2F;
     private static final double PLAYER_FORWARD_OFFSET = 1;
     private static final double PLAYER_Y_OFFSET = 1.3;
+
+    /** A skull from above the player's feet, speeding up along their aim, followed as far as the spell's reach. */
+    @Override
+    public ProjectileFlight.Launch launch(EntityPlayer caster, Vec3 eye, Vec3 look, SpellDefinition definition,
+        ChannelProfile profile, int notch) {
+        double acceleration = ResolvedSpellProfile.resolve(definition, profile.modifiers(notch))
+            .scale(BuiltInSpellProperties.ACCELERATION, BuiltInSpellModifiers.RANGE);
+        if (!Double.isFinite(acceleration) || acceleration <= 0) return null;
+        Vec3 direction = look.normalize();
+        Vec3 from = playerLaunchPosition(
+            eye.xCoord,
+            eye.yCoord - ProjectileFlight.eyeHeight(caster),
+            eye.zCoord,
+            direction);
+        return ProjectileFlight.FIREBALL
+            .accelerating(from, direction, acceleration, ProjectileFlight.FOLLOWED_TICKS, profile.reach(notch));
+    }
 
     @Override
     public boolean supportsOrigin(SpellCastOrigin origin) {

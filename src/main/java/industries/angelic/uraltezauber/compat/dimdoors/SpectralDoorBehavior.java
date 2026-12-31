@@ -31,15 +31,33 @@ import industries.angelic.uraltezauber.common.spell.behavior.RaySpellBehavior;
  */
 abstract class SpectralDoorBehavior extends RaySpellBehavior implements SneakCastUndoes {
 
-    /** Where a door's lower half goes, and whether its upper half takes the place of a rift whose link it borrows. */
+    /** Within a personal pocket, where no door of the spell's may go. */
+    protected static final String PERSONAL_POCKET = "message.uraltezauber.cast.personal_pocket";
+
+    /**
+     * Where a door's lower half goes, and whether its upper half takes the place of a rift whose link it borrows; or,
+     * where this kind of door can't be conjured, why, as a message key.
+     */
     @Desugar
-    protected record Placement(int lower, boolean onRift) {}
+    protected record Placement(int lower, boolean onRift, String refusal) {
+
+        static Placement at(int lower, boolean onRift) {
+            return new Placement(lower, onRift, null);
+        }
+
+        static Placement refused(String refusal) {
+            return new Placement(0, false, refusal);
+        }
+    }
 
     protected abstract Block door();
 
     protected abstract String sound();
 
-    /** Where the door goes for a block the ray hit, or null where this kind of door can't be conjured. */
+    /**
+     * Where the door goes for a block the ray hit, or why this kind of door can't be conjured there. Only the server
+     * knows rifts' links and which pocket a world is: on a client, what hangs on them is allowed.
+     */
     protected abstract Placement placement(World world, MovingObjectPosition hit);
 
     /**
@@ -49,9 +67,9 @@ abstract class SpectralDoorBehavior extends RaySpellBehavior implements SneakCas
         int x = hit.blockX, y = hit.blockY, z = hit.blockZ;
         Block target = world.getBlock(x, y, z);
         if (target.getMaterial()
-            .isLiquid()) return null;
-        if (target.isReplaceable(world, x, y, z)) return new Placement(y, false);
-        return hit.sideHit == 1 ? new Placement(y + 1, false) : null;
+            .isLiquid()) return Placement.refused("message.uraltezauber.cast.no_room");
+        if (target.isReplaceable(world, x, y, z)) return Placement.at(y, false);
+        return hit.sideHit == 1 ? Placement.at(y + 1, false) : Placement.refused("message.uraltezauber.cast.top_face");
     }
 
     @Override
@@ -85,14 +103,11 @@ abstract class SpectralDoorBehavior extends RaySpellBehavior implements SneakCas
         if (player.isSneaking() && world.getBlock(x, hit.blockY, z) == door)
             return dispel(context, player, world, x, hit.blockY, z, hit);
         Placement placement = placement(world, hit);
-        if (placement == null) return false;
+        if (placement.refusal() != null) return false;
         int lower = placement.lower(), upper = lower + 1;
         int duration = context.getProfile()
             .scale(BuiltInSpellProperties.DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
-        if (duration <= 0 || !free(world, x, lower, z)
-            || !placement.onRift() && !free(world, x, upper, z)
-            || !world.checkNoEntityCollision(AxisAlignedBB.getBoundingBox(x, lower, z, x + 1, upper + 1, z + 1)))
-            return false;
+        if (duration <= 0 || refuseRoom(world, x, z, placement) != null) return false;
         int orientation = MathHelper.floor_double((player.rotationYaw + 180F) * 4F / 360F - 0.5D) & 3;
         int hinge = hinge(world, x, lower, z, orientation, door);
         if (!SpellBlockPlacement.place(context.getOrigin(), x, lower, z, 1, door, orientation)) return false;
@@ -123,6 +138,28 @@ abstract class SpectralDoorBehavior extends RaySpellBehavior implements SneakCas
     private static int solid(World world, int x, int y, int z) {
         return world.getBlock(x, y, z)
             .isNormalCube() ? 1 : 0;
+    }
+
+    /**
+     * Where this kind of door can go, with room for it and no one in the way; a sneaking cast at one of the spell's
+     * doors dispels it.
+     */
+    @Override
+    protected String refuseBlock(SpellCastContext context, SpellRayTrace trace, MovingObjectPosition hit) {
+        World world = context.getWorld();
+        if (context.getCaster() instanceof EntityPlayer player && player.isSneaking()
+            && world.getBlock(hit.blockX, hit.blockY, hit.blockZ) == door()) return null;
+        Placement placement = placement(world, hit);
+        return placement.refusal() != null ? placement.refusal() : refuseRoom(world, hit.blockX, hit.blockZ, placement);
+    }
+
+    /** Why a door can't stand at its placement, as a message key; null with room for both halves and no one there. */
+    private static String refuseRoom(World world, int x, int z, Placement placement) {
+        int lower = placement.lower(), upper = lower + 1;
+        if (!free(world, x, lower, z) || !placement.onRift() && !free(world, x, upper, z))
+            return "message.uraltezauber.cast.no_room";
+        return world.checkNoEntityCollision(AxisAlignedBB.getBoundingBox(x, lower, z, x + 1, upper + 1, z + 1)) ? null
+            : "message.uraltezauber.cast.occupied";
     }
 
     private static boolean free(World world, int x, int y, int z) {

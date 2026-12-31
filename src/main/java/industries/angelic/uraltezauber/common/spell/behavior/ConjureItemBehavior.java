@@ -92,6 +92,13 @@ abstract class ConjureItemBehavior implements SpellBehavior, PricedSpell, SneakC
                 .getTotalWorldTime(),
             lifetime,
             potency);
+        // What it lays on a blow follows this cast
+        industries.angelic.uraltezauber.common.spell.CastValues.keep(
+            conjured,
+            context.getProfile(),
+            BuiltInSpellProperties.BURN_DURATION,
+            BuiltInSpellProperties.EFFECT_DURATION,
+            BuiltInSpellProperties.EFFECT_STRENGTH);
         if (!initializeExtras(context, conjured)) return false;
         SustainedParts.claimItem(caster, conjured);
 

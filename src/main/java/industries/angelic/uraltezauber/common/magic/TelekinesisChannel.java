@@ -180,7 +180,9 @@ public final class TelekinesisChannel extends ChannelProfile {
             && needed <= MagicChanneling.wandConductivity(casting.caster.getHeldItem()) * (1 + 1.0E-9)
             && extra <= stats.getReserve() + 1.0E-9;
         if (!held) {
-            UralteZauberNetwork.sendStatusMessage(casting.caster, "message.uraltezauber.telekinesis.too_strong");
+            // Shown, not told: the arc goes grey for a moment, as the target showed grey before the cast
+            UralteZauberNetwork
+                .sendCastCue(casting.caster, industries.angelic.uraltezauber.common.network.PacketCastCue.Cue.RESISTED);
             return false;
         }
         MagicChanneling.cast(casting.caster, casting.element, extra, 1, "telekinesis disarm");

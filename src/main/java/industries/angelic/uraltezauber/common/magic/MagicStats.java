@@ -53,6 +53,8 @@ public final class MagicStats implements IExtendedEntityProperties {
     private double outflux, influx;
     /** The reserve's size and the mana in it, before the reserve knob. */
     private double capacity, reserve;
+    /** Mana leeched, as from a Font of Mana's ring, waiting to be taken in within the influx; never saved. */
+    private double leeching;
     private CrystalTap tap;
     private double stamina, composure;
     private double maxStamina, maxComposure;
@@ -373,7 +375,15 @@ public final class MagicStats implements IExtendedEntityProperties {
             reserve = Math.min(capacity, reserve + Math.min(pressing, influx) / MagicKnobsConfig.reserve);
             markDirty();
         }
+        // Leeched mana comes in through what the influx has left free this tick; what waits too long is lost
         double free = Math.max(0, influx - Math.min(pressing, influx));
+        if (leeching > 0 && free > 0 && reserve < capacity) {
+            double taken = Math.min(leeching, free);
+            reserve = Math.min(capacity, reserve + taken / MagicKnobsConfig.reserve);
+            free -= taken;
+            leeching -= taken;
+            markDirty();
+        }
         if (tap != null && !tap.tick(player, this, free)) {
             tap.end(player);
             tap = null;
@@ -674,9 +684,25 @@ public final class MagicStats implements IExtendedEntityProperties {
         markDirty();
     }
 
-    /** The land supplies mana first, so none of a finite crystal goes to waste. */
+    /** Ambient and already leeched mana arrive first, so none of a finite crystal goes to waste. */
     public void tapCrystal(int x, int y, int z) {
         if (tap == null && reserve < capacity) tap = CrystalTap.begin(player, x, y, z);
+    }
+
+    /** Seconds' worth of influx leeched mana may wait to come in before the rest is lost. */
+    private static final double LEECH_SECONDS = 2;
+
+    /**
+     * Leeches {@code mana}, as an ally in a Font of Mana's ring does from what its totem harms: it comes into the
+     * reserve over the next ticks, within the influx the land leaves free.
+     */
+    public void leech(double mana) {
+        if (mana > 0 && Double.isFinite(mana)) leeching = Math.min(leeching + mana, getInflux() * 20 * LEECH_SECONDS);
+    }
+
+    /** Leeched mana still waiting to come in. */
+    public double getLeeching() {
+        return leeching;
     }
 
     /** The most mana a tick this mage can take in. */

@@ -1,8 +1,11 @@
 package industries.angelic.uraltezauber.common.spell.behavior;
 
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.Vec3;
 
 import industries.angelic.uraltezauber.UralteZauber;
+import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.casting.SpellBehavior;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastOrigin;
@@ -10,17 +13,25 @@ import industries.angelic.uraltezauber.api.spell.casting.SpellCastSource;
 import industries.angelic.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import industries.angelic.uraltezauber.api.spell.modifier.SpellRounding;
 import industries.angelic.uraltezauber.common.entity.EntityIceLance;
+import industries.angelic.uraltezauber.common.entity.ProjectileFlight;
+import industries.angelic.uraltezauber.common.magic.ChannelProfile;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 
 /** Official player, NPC, dispenser, and command casting for Ice Lance. */
-public final class IceLanceBehavior implements SpellBehavior {
+public final class IceLanceBehavior implements SpellBehavior, LaunchedSpell {
 
     private static final String CAST_SOUND = UralteZauber.MODID + ":spell.ice_lance";
     private static final float CAST_SOUND_VOLUME = 1;
     private static final float CAST_SOUND_PITCH = 1;
     private static final float CAST_SOUND_PITCH_VARIATION = 0.4F;
-    private static final double DISPENSER_LAUNCH_HEIGHT = 0.375;
+    private static final double DISPENSER_LAUNCH_HEIGHT = ProjectileFlight.DISPENSER_LAUNCH_HEIGHT;
     private static final double MAX_RANGE = 1024;
+
+    @Override
+    public ProjectileFlight.Launch launch(EntityPlayer caster, Vec3 eye, Vec3 look, SpellDefinition definition,
+        ChannelProfile profile, int notch) {
+        return ProjectileFlight.arrow(caster, eye, look, AimedSpell.range(definition, profile, notch), true);
+    }
 
     @Override
     public boolean supportsOrigin(SpellCastOrigin origin) {

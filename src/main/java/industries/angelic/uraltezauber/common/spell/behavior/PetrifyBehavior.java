@@ -26,9 +26,15 @@ public final class PetrifyBehavior extends RaySpellBehavior {
     protected boolean onEntityHit(SpellCastContext context, SpellRayTrace trace, Entity target) {
         if (target instanceof EntityLiving living && SpellDamage.canAffect(context.getOwner(), living)) {
             int durationTicks = PetrifyStats.minimumDurationTicks(context.getProfile());
-            if (PetrifyStats.isSupported(durationTicks)) {
-                PetrifiedStatueCapture.capture(living, context.getOrigin(), durationTicks);
-            }
+            if (PetrifyStats.isSupported(durationTicks)
+                && PetrifiedStatueCapture.capture(living, context.getOrigin(), durationTicks)
+                && context.getCaster() != null
+                && industries.angelic.uraltezauber.common.magic.SustainedCasts.raisingPlayer() == context.getCaster())
+                // Raised as a sustained cast, the statue stands while it is paid for
+                industries.angelic.uraltezauber.common.magic.SustainedCasts.claim(
+                    context.getCaster()
+                        .getUniqueID(),
+                    new StatuePart(living));
         }
         // Upstream consumes the cast whenever any entity intercepts the ray,
         // even when that entity cannot be converted or there is no room.
@@ -40,6 +46,10 @@ public final class PetrifyBehavior extends RaySpellBehavior {
         return false;
     }
 
+    /**
+     * The cast goes off at any entity, but turns to stone only a living creature it may affect and that is not a
+     * statue yet.
+     */
     @Override
     protected String refuseEntity(SpellCastContext context, SpellRayTrace trace, Entity target) {
         if (!(target instanceof EntityLiving living) || living.isDead
@@ -66,5 +76,48 @@ public final class PetrifyBehavior extends RaySpellBehavior {
             context.getWorld().provider.dimensionId);
         float pitch = SOUND_PITCH + SOUND_PITCH_VARIATION * (context.getWorld().rand.nextFloat() - 0.5F);
         SpellBehaviorEffects.playSound(context, CAST_SOUND, SOUND_VOLUME, pitch);
+    }
+
+    /** A creature turned to stone, as a part of the sustained cast that did it; its caster looks at it to let it go. */
+    private static final class StatuePart implements industries.angelic.uraltezauber.common.magic.SustainedCasts.Part {
+
+        private final EntityLiving statue;
+
+        private StatuePart(EntityLiving statue) {
+            this.statue = statue;
+        }
+
+        @Override
+        public boolean stands() {
+            return statue.isEntityAlive()
+                && industries.angelic.uraltezauber.common.statue.FrozenEntityState.isPetrified(statue);
+        }
+
+        @Override
+        public void release() {
+            if (stands()) industries.angelic.uraltezauber.common.statue.FrozenEntityState.releasePetrified(statue);
+        }
+
+        /** It never crumbles free in the dark while it is paid for. */
+        @Override
+        public void refresh() {
+            industries.angelic.uraltezauber.common.statue.FrozenEntityState
+                .holdPetrified(statue, industries.angelic.uraltezauber.common.magic.SustainedCasts.SUSTAINED_TICKS);
+        }
+
+        @Override
+        public Object subject() {
+            return statue;
+        }
+
+        @Override
+        public boolean placed() {
+            return true;
+        }
+
+        @Override
+        public Object shown() {
+            return statue;
+        }
     }
 }

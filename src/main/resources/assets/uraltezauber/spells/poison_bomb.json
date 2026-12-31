@@ -31,14 +31,13 @@
     "splash_effect_strength": 0
   },
   "channel": {
+    "impact_area": "effect_radius",
     "weakest_mana": 24,
     "grows": {
       "range": {},
       "direct_damage": {},
       "splash_damage": {},
-      "effect_radius": {
-        "cap": 6
-      },
+      "effect_radius": {},
       "direct_effect_duration": {
         "status": "poison"
       },

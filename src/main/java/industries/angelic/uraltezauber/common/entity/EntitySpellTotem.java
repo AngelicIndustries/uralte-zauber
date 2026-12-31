@@ -28,6 +28,13 @@ import io.netty.buffer.ByteBuf;
 public final class EntitySpellTotem extends EntityTimedArea {
 
     private boolean radiant, finished;
+    /**
+     * A Font of Mana on the totem: the share of its harm its ring's allies take in, and whether its caster pays for it.
+     */
+    private double fontShare;
+    private boolean fontSustained;
+    /** Counts each Font laid on, so that the one a recast replaces doesn't lift the new one when it goes. */
+    private int fontGeneration;
     private int maxTargets = 1, effectDuration = 120, effectStrength;
     private float maxBurst = 10;
 
@@ -40,6 +47,8 @@ public final class EntitySpellTotem extends EntityTimedArea {
     protected void entityInit() {
         super.entityInit();
         dataWatcher.addObject(20, Float.valueOf(0));
+        // The ring of a Font of Mana on it, for watchers to draw; 0 for none
+        dataWatcher.addObject(21, Float.valueOf(0));
     }
 
     @Override
@@ -57,6 +66,53 @@ public final class EntitySpellTotem extends EntityTimedArea {
 
     public float getDrained() {
         return dataWatcher.getWatchableObjectFloat(20);
+    }
+
+    /** The radius of the ring of a Font of Mana on the totem, or 0 for none. */
+    public float getFontRadius() {
+        return dataWatcher.getWatchableObjectFloat(21);
+    }
+
+    public boolean hasFont() {
+        return getFontRadius() > 0;
+    }
+
+    /**
+     * Lays a Font of Mana on the totem: allies within {@code radius} take in {@code share} of the harm it deals as
+     * mana. Returns its generation, which {@link #liftFont(int)} takes to lift it and no later one.
+     */
+    public int layFont(double radius, double share, boolean sustained) {
+        dataWatcher.updateObject(21, Float.valueOf((float) Math.max(0.5, Math.min(32, radius))));
+        fontShare = Math.max(0, Math.min(1, share));
+        fontSustained = sustained;
+        return ++fontGeneration;
+    }
+
+    /** Whether the Font of Mana of this generation is still the one on the totem. */
+    public boolean holdsFont(int generation) {
+        return hasFont() && generation == fontGeneration;
+    }
+
+    /** Lifts the Font of Mana of this generation, if it is still the one on the totem. */
+    public void liftFont(int generation) {
+        if (generation != fontGeneration || !hasFont()) return;
+        dataWatcher.updateObject(21, Float.valueOf(0));
+        fontShare = 0;
+        fontSustained = false;
+    }
+
+    /** The totem harmed something by {@code damage}: allies in its Font's ring take their share in as mana. */
+    public void leechFrom(float damage) {
+        if (!hasFont() || damage <= 0 || fontShare <= 0) return;
+        float radius = getFontRadius();
+        for (Object object : worldObj.playerEntities) {
+            if (!(object instanceof net.minecraft.entity.player.EntityPlayer player) || !player.isEntityAlive()
+                || player.getDistanceSq(posX, player.posY, posZ) > radius * radius
+                || Math.abs(player.posY - posY) > radius
+                || !ally(player)) continue;
+            industries.angelic.uraltezauber.common.magic.MagicStats.getOrCreate(player)
+                .leech(damage * fontShare);
+        }
     }
 
     public void configure(boolean radiant, int targets, float maxBurst, int duration, int strength) {
@@ -81,6 +137,10 @@ public final class EntitySpellTotem extends EntityTimedArea {
             UralteZauber.proxy.updateTotem(this);
             return;
         }
+        // A Font of Mana its caster no longer pays for, as after a restart, is lifted
+        if (fontSustained && ticksExisted % industries.angelic.uraltezauber.common.magic.SustainedCasts.INTERVAL == 0
+            && !industries.angelic.uraltezauber.common.magic.SustainedCasts.holds(getSpellOwnerId(), this))
+            liftFont(fontGeneration);
         List<EntityLivingBase> targets = selectTargets(nearby());
         for (EntityLivingBase target : targets) {
             boolean friendly = radiant && ally(target);
@@ -93,8 +153,10 @@ public final class EntitySpellTotem extends EntityTimedArea {
                     getOwnerIdentity(),
                     target,
                     power,
-                    radiant ? SpellDamageType.RADIANT : SpellDamageType.WITHER) && !radiant)
-                    dataWatcher.updateObject(20, Float.valueOf(Math.min(100000, getDrained() + power)));
+                    radiant ? SpellDamageType.RADIANT : SpellDamageType.WITHER)) {
+                    leechFrom(power);
+                    if (!radiant) dataWatcher.updateObject(20, Float.valueOf(Math.min(100000, getDrained() + power)));
+                }
             }
             if (ticksExisted % 3 == 0) beam(target);
         }
@@ -155,7 +217,7 @@ public final class EntitySpellTotem extends EntityTimedArea {
                     getOwnerIdentity(),
                     target,
                     damage,
-                    SpellDamageType.MAGIC) && target.isEntityAlive() && effectDuration > 0) {
+                    SpellDamageType.MAGIC) && leechedFrom(damage) && target.isEntityAlive() && effectDuration > 0) {
                         target.addPotionEffect(new PotionEffect(Potion.wither.id, effectDuration, effectStrength));
                         PotionEffectNetworkSync.broadcastApplied(Potion.wither, target);
                     }
@@ -164,6 +226,11 @@ public final class EntitySpellTotem extends EntityTimedArea {
             playSound("uraltezauber:entity." + (radiant ? "radiant_totem.vanish" : "withering_totem.explode"), 1, 1);
         }
         super.despawn();
+    }
+
+    private boolean leechedFrom(float damage) {
+        leechFrom(damage);
+        return true;
     }
 
     public static float burstDamage(float drained, float cap) {
@@ -179,6 +246,11 @@ public final class EntitySpellTotem extends EntityTimedArea {
         nbt.setFloat("drained", getDrained());
         nbt.setInteger("effectDuration", effectDuration);
         nbt.setInteger("effectStrength", effectStrength);
+        if (hasFont()) {
+            nbt.setFloat("fontRadius", getFontRadius());
+            nbt.setDouble("fontShare", fontShare);
+            nbt.setBoolean("fontSustained", fontSustained);
+        }
     }
 
     @Override
@@ -193,6 +265,8 @@ public final class EntitySpellTotem extends EntityTimedArea {
         float drained = nbt.getFloat("drained");
         dataWatcher
             .updateObject(20, Float.valueOf(Float.isFinite(drained) ? Math.max(0, Math.min(100000, drained)) : 0));
+        if (nbt.hasKey("fontRadius"))
+            layFont(nbt.getFloat("fontRadius"), nbt.getDouble("fontShare"), nbt.getBoolean("fontSustained"));
     }
 
     @Override

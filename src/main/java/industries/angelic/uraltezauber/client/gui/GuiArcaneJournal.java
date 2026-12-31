@@ -71,6 +71,7 @@ public final class GuiArcaneJournal extends GuiScreen {
     private GuideEntry article, previousArticle;
     private final ItemStack wand = WandParts.starter(SpellElement.MAGIC)
         .fused();
+    private final ItemStack apprenticeWand = new ItemStack(ModItems.APPRENTICE_WAND);
     private final ItemStack bench = new ItemStack(ModBlocks.ARCANE_WORKBENCH);
     private final ItemStack casting = ModItems.SPELL_BOOK.createStack(SpellIds.MAGIC_MISSILE);
     private final ItemStack crystal = new ItemStack(ModItems.MAGIC_CRYSTAL);
@@ -503,6 +504,7 @@ public final class GuiArcaneJournal extends GuiScreen {
             GuideEntry entry = guide.get(index);
             ItemStack icon = switch (entry) {
                 case WAND -> wand;
+                case WAND_LIMIT -> apprenticeWand;
                 case FUSION -> bench;
                 case CASTING -> casting;
                 case CRYSTALS -> crystal;

@@ -140,6 +140,7 @@ public final class LecternGameTests {
         stats.reset();
         stats.setOutflux(100);
         double mana = stats.getReserve(), stamina = stats.getStamina();
+        PlayerSpellData data = PlayerSpellData.getOrCreate(mage.entity());
         // Blink would burn up this wand on a cast.
         use(t, mage, tile);
         t.sequence()
@@ -149,6 +150,7 @@ public final class LecternGameTests {
                     .stopUsingItem())
             .waitTicks(10)
             .then(() -> {
+                t.check(!data.hasGuideEntry(GuideEntry.WAND_LIMIT), "no note on an interrupted binding");
                 t.checkNear(mana, stats.getReserve(), "release before the hiss costs no mana");
                 t.checkNear(stamina, stats.getStamina(), "release before the hiss costs no stamina");
                 use(t, mage, tile);
@@ -173,10 +175,12 @@ public final class LecternGameTests {
                     "no combustion");
                 t.check(SpellIds.HEAL.equals(WandData.getSelectedSpell(wand, slots)), "previous spell retained");
                 t.check(ItemStack.areItemStacksEqual(tile.getStack(), book), "book unchanged");
-                t.check(
-                    !PlayerSpellData.getOrCreate(mage.entity())
-                        .isDiscovered(SpellIds.BLINK),
-                    "no discovery");
+                t.check(!data.isDiscovered(SpellIds.BLINK), "no discovery");
+                t.check(data.unread(GuideEntry.WAND_LIMIT), "first refusal leaves a starred observation");
+                PlayerSpellData synced = new PlayerSpellData();
+                synced.readSyncData(data.writeSyncData(), SpellDataManager.current());
+                t.check(synced.unread(GuideEntry.WAND_LIMIT), "the reader sees the star");
+                data.readGuideEntry(GuideEntry.WAND_LIMIT);
                 t.checkNear(mana - 2, stats.getReserve(), "one refusal charge");
                 t.checkNear(stamina - 2 * MagicKnobsConfig.staminaCost, stats.getStamina(), "one stamina charge");
                 stats.setReserve(1);
@@ -185,6 +189,9 @@ public final class LecternGameTests {
             })
             .waitTicks(23)
             .then(() -> {
+                t.check(
+                    data.hasGuideEntry(GuideEntry.WAND_LIMIT) && !data.unread(GuideEntry.WAND_LIMIT),
+                    "another refusal leaves the note read");
                 t.checkNear(0, stats.getReserve(), "only remaining mana taken");
                 t.checkNear(0, stats.getStamina(), "only remaining stamina taken");
                 t.checkNear(

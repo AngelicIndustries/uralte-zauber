@@ -28,8 +28,9 @@ public final class SpectralPocketDoorBehavior extends SpectralDoorBehavior {
      */
     @Override
     protected Placement placement(World world, MovingObjectPosition hit) {
-        if (DimDoorsLinks.isPersonalPocket(world) || DimDoorsLinks.isRift(world, hit.blockX, hit.blockY, hit.blockZ))
-            return null;
+        if (!world.isRemote && DimDoorsLinks.isPersonalPocket(world)) return Placement.refused(PERSONAL_POCKET);
+        if (DimDoorsLinks.isRift(world, hit.blockX, hit.blockY, hit.blockZ))
+            return Placement.refused("message.uraltezauber.cast.occupied");
         return standing(world, hit);
     }
 }

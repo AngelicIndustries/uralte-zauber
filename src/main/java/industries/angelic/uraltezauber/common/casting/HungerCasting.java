@@ -4,19 +4,25 @@ import net.minecraft.entity.player.EntityPlayer;
 
 import industries.angelic.uraltezauber.api.artefact.ArtefactAccess;
 import industries.angelic.uraltezauber.common.item.ModItems;
+import industries.angelic.uraltezauber.common.magic.ChannelProfile;
 import industries.angelic.uraltezauber.mixins.early.MixinFoodStatsAccessor;
 
-/**
- * Demonic Seal: a wand spell its wand can't pay for is paid with hunger instead, one food point for every 5 mana,
- * rounded
- * up. Continuous spells, which pay as they go, can't be paid this way.
- */
+/** A Demonic Seal can pay the entire cost of a single cast in food when the mana runs short. */
 public final class HungerCasting {
 
     static final int MANA_PER_FOOD_POINT = 5;
 
-    public static int foodCost(int manaCost) {
-        return Math.max(1, (manaCost + MANA_PER_FOOD_POINT - 1) / MANA_PER_FOOD_POINT);
+    public static int foodCost(double manaCost) {
+        return Math.max(1, (int) Math.ceil(manaCost / MANA_PER_FOOD_POINT));
+    }
+
+    /** Held spells and sustained magic always need mana. */
+    public static int budget(EntityPlayer player, ChannelProfile profile) {
+        if (profile.continuous() || profile.sustained()
+            || player.capabilities.isCreativeMode
+            || !ArtefactAccess.isActive(player, ModItems.CHARM_HUNGER_CASTING)) return 0;
+        return MANA_PER_FOOD_POINT * player.getFoodStats()
+            .getFoodLevel();
     }
 
     /** Whether the player may pay a spell of this cost with hunger, and has the food for it. */
@@ -28,7 +34,7 @@ public final class HungerCasting {
     }
 
     /** Takes the hunger for a spell of this cost. */
-    static void pay(EntityPlayer player, int manaCost) {
+    public static void pay(EntityPlayer player, double manaCost) {
         int food = player.getFoodStats()
             .getFoodLevel();
         ((MixinFoodStatsAccessor) player.getFoodStats())

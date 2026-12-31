@@ -32,6 +32,7 @@ import industries.angelic.uraltezauber.common.magic.ChannelProfile;
 import industries.angelic.uraltezauber.common.magic.ChanneledCasting;
 import industries.angelic.uraltezauber.common.magic.ChanneledSpells;
 import industries.angelic.uraltezauber.common.magic.MagicStats;
+import industries.angelic.uraltezauber.common.player.PlayerSpellData;
 import industries.angelic.uraltezauber.common.spell.SpellDataManager;
 import industries.angelic.uraltezauber.compat.roguelike.WizardTrial;
 import industries.angelic.uraltezauber.config.MagicKnobsConfig;
@@ -270,6 +271,8 @@ public final class TileEntityLectern extends TileEntityRitualItem {
         }
         if (++ticks < (refusing ? REFUSE_TICKS : BIND_TICKS)) return;
         if (refusing) {
+            PlayerSpellData.getOrCreate(reader)
+                .noteBindingRefusal();
             // The failed binding costs a little effort but never trains the mage or draws on health.
             if (!reader.capabilities.isCreativeMode) {
                 MagicStats stats = MagicStats.getOrCreate(reader);

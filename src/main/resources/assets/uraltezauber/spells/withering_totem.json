@@ -31,6 +31,7 @@
   "behavior": "uraltezauber:withering_totem",
   "action": "point",
   "channel": {
+    "impact_area": "effect_radius",
     "weakest_mana": 80.0,
     "grows": {
       "duration": {},

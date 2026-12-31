@@ -29,7 +29,9 @@
   "channel": {
     "weakest_mana": 30,
     "grows": {
-      "charge_speed": {},
+      "charge_speed": {
+        "cap": 3.9
+      },
       "duration": {},
       "damage": {},
       "knockback_strength": {}

@@ -1,6 +1,10 @@
 package industries.angelic.uraltezauber.common.spell.behavior;
 
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.Vec3;
+
 import industries.angelic.uraltezauber.UralteZauber;
+import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.casting.SpellBehavior;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastContext;
 import industries.angelic.uraltezauber.api.spell.casting.SpellCastOrigin;
@@ -8,14 +12,22 @@ import industries.angelic.uraltezauber.api.spell.casting.SpellCastSource;
 import industries.angelic.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import industries.angelic.uraltezauber.api.spell.modifier.SpellRounding;
 import industries.angelic.uraltezauber.common.entity.EntitySmokeBomb;
+import industries.angelic.uraltezauber.common.entity.ProjectileFlight;
+import industries.angelic.uraltezauber.common.magic.ChannelProfile;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
 
-public final class SmokeBombBehavior implements SpellBehavior {
+public final class SmokeBombBehavior implements SpellBehavior, LaunchedSpell {
 
     private static final String CAST_SOUND = UralteZauber.MODID + ":spell.smoke_bomb";
     private static final double MAX_RANGE = 1024;
     private static final double MAX_BLAST_RADIUS = 64;
     private static final float MAX_BLAST_MULTIPLIER = 16;
+
+    @Override
+    public ProjectileFlight.Launch launch(EntityPlayer caster, Vec3 eye, Vec3 look, SpellDefinition definition,
+        ChannelProfile profile, int notch) {
+        return ProjectileFlight.bomb(caster, eye, look, AimedSpell.range(definition, profile, notch));
+    }
 
     @Override
     public boolean supportsOrigin(SpellCastOrigin origin) {

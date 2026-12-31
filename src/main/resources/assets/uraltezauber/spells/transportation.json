@@ -7,8 +7,8 @@
     "book": true,
     "scroll": true,
     "wands": true,
-    "npcs": true,
-    "dispensers": true,
+    "npcs": false,
+    "dispensers": false,
     "commands": true,
     "treasure": true,
     "trades": true,
@@ -22,5 +22,13 @@
   "cooldown": 100,
   "base_properties": {
     "teleport_countdown": 75
+  },
+  "channel": {
+    "weakest_mana": 120,
+    "backfire": {
+      "kind": "status",
+      "potion": "confusion",
+      "seconds": 10
+    }
   }
 }

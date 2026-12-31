@@ -43,6 +43,12 @@ public final class IceShroudBehavior implements SpellBehavior {
                 .getModifiers()
                 .get(BuiltInSpellModifiers.POTENCY));
 
+        // What it deals back follows this cast
+        industries.angelic.uraltezauber.common.spell.CastValues.keep(
+            target,
+            context.getProfile(),
+            BuiltInSpellProperties.EFFECT_DURATION,
+            BuiltInSpellProperties.EFFECT_STRENGTH);
         applyEffect(target, duration, amplifier);
         UralteZauberNetwork.sendSpellEntityEffect(SpellIds.ICE_SHROUD, target);
         float pitch = 1.6F + 0.4F * (context.getWorld().rand.nextFloat() - 0.5F);

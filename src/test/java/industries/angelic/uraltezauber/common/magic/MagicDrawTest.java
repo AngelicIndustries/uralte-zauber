@@ -359,7 +359,8 @@ public class MagicDrawTest {
         // Nothing to turn the dial for
         assertEquals(false, snowball.tunable());
         assertEquals(0, snowball.topNotch());
-        assertEquals(0, snowball.reach(0), EPSILON);
+        // Its marker follows the arc it flies, out to its range
+        assertEquals(15, snowball.reach(0), EPSILON);
     }
 
     @Test

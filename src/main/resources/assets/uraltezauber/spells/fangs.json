@@ -25,6 +25,7 @@
   "behavior": "uraltezauber:fangs",
   "action": "summon",
   "channel": {
+    "reach": 0,
     "weakest_mana": 64.0,
     "grows": {
       "range": {},

@@ -31,13 +31,12 @@
     "ice_shards": 10
   },
   "channel": {
+    "impact_area": "effect_radius",
     "weakest_mana": 32.0,
     "grows": {
       "range": {},
       "damage": {},
-      "effect_radius": {
-        "cap": 6
-      },
+      "effect_radius": {},
       "direct_effect_duration": {
         "status": "frost"
       },

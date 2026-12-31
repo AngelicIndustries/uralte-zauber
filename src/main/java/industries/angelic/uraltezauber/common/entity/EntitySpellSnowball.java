@@ -62,6 +62,12 @@ public final class EntitySpellSnowball extends EntitySnowball
         this.damageMultiplier = requireNonNegativeFinite(damageMultiplier);
     }
 
+    /** Pulled down each tick as the flight its marker follows. */
+    @Override
+    protected float getGravityVelocity() {
+        return (float) ProjectileFlight.THROWN.gravity;
+    }
+
     @Override
     protected void onImpact(MovingObjectPosition impact) {
         if (!worldObj.isRemote && impact.entityHit != null && SpellDamage.canAffect(this, impact.entityHit)) {

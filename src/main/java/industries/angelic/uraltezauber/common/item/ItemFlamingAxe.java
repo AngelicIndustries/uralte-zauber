@@ -74,10 +74,8 @@ public final class ItemFlamingAxe extends ItemAxe implements ConjuredItem {
     @Override
     public boolean hitEntity(ItemStack stack, EntityLivingBase target, EntityLivingBase attacker) {
         if (!attacker.worldObj.isRemote) {
-            int burnDuration = SpellDataManager.current()
-                .require(SpellIds.FLAMING_AXE)
-                .getBaseProperties()
-                .require(BuiltInSpellProperties.BURN_DURATION);
+            int burnDuration = (int) industries.angelic.uraltezauber.common.spell.CastValues
+                .of(stack, SpellIds.FLAMING_AXE, BuiltInSpellProperties.BURN_DURATION);
             ignite(target, burnDuration);
             spawnHitFlames(target);
         }

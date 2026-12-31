@@ -26,12 +26,10 @@
     "effect_duration": 120
   },
   "channel": {
+    "impact_area": "blast_radius",
     "weakest_mana": 12,
     "grows": {
-      "blast_radius": {
-        "per_doubling": 2,
-        "cap": 6
-      },
+      "blast_radius": {},
       "effect_duration": {
         "cap": 280,
         "status": "blindness"

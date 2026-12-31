@@ -3,7 +3,6 @@ package industries.angelic.uraltezauber.common.spell.behavior;
 import java.util.List;
 
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.network.play.server.S12PacketEntityVelocity;
 import net.minecraft.potion.Potion;
@@ -18,7 +17,6 @@ import industries.angelic.uraltezauber.api.spell.casting.SpellCastSource;
 import industries.angelic.uraltezauber.api.spell.modifier.BuiltInSpellModifiers;
 import industries.angelic.uraltezauber.api.spell.modifier.SpellRounding;
 import industries.angelic.uraltezauber.common.damage.SpellDamage;
-import industries.angelic.uraltezauber.common.effect.ModPotions;
 import industries.angelic.uraltezauber.common.network.UralteZauberNetwork;
 import industries.angelic.uraltezauber.common.protection.SpellMovement;
 import industries.angelic.uraltezauber.common.spell.BuiltInSpellProperties;
@@ -30,8 +28,7 @@ public final class MasterAreaBehavior implements SpellBehavior {
     public enum Kind {
         PLAGUE,
         FORESTS_CURSE,
-        SHOCKWAVE,
-        FONT_OF_MANA
+        SHOCKWAVE
     }
 
     private final Kind kind;
@@ -58,7 +55,6 @@ public final class MasterAreaBehavior implements SpellBehavior {
             .getId();
         double radius = profile.scale(BuiltInSpellProperties.EFFECT_RADIUS, BuiltInSpellModifiers.BLAST_RADIUS);
         if (radius <= 0 || radius > 64 || !Double.isFinite(radius)) return false;
-        if (kind == Kind.FONT_OF_MANA && ModPotions.fontOfMana == null) return false;
         double x = context.hasCaster() ? context.requireCaster().posX : context.getX();
         double y = context.hasCaster() ? context.requireCaster().boundingBox.minY : context.getY();
         double z = context.hasCaster() ? context.requireCaster().posZ : context.getZ();
@@ -68,20 +64,6 @@ public final class MasterAreaBehavior implements SpellBehavior {
                 AxisAlignedBB.getBoundingBox(x - radius, y - radius, z - radius, x + radius, y + radius, z + radius));
         for (EntityLivingBase target : targets) {
             if (!target.isEntityAlive() || target.getDistanceSq(x, y, z) > radius * radius) continue;
-            if (kind == Kind.FONT_OF_MANA) {
-                if (!(target instanceof EntityPlayer)
-                    || !InvigoratingPresenceBehavior.canAffect(context.getCaster(), target)) continue;
-                int duration = profile
-                    .scale(BuiltInSpellProperties.EFFECT_DURATION, BuiltInSpellModifiers.DURATION, SpellRounding.FLOOR);
-                int amplifier = Math.max(
-                    0,
-                    Math.min(
-                        255,
-                        (int) (profile.base(BuiltInSpellProperties.EFFECT_STRENGTH) + (profile.getModifiers()
-                            .get(BuiltInSpellModifiers.POTENCY) - 1) * 2)));
-                target.addPotionEffect(new PotionEffect(ModPotions.fontOfMana.id, duration, amplifier));
-                continue;
-            }
             if (!SpellDamage.canAffect(context.getOwner(), target)) continue;
             SpellDamageType type = kind == Kind.PLAGUE ? SpellDamageType.WITHER
                 : kind == Kind.FORESTS_CURSE ? SpellDamageType.POISON : SpellDamageType.BLAST;

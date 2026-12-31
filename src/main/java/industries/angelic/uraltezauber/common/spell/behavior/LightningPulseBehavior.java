@@ -23,7 +23,8 @@ import industries.angelic.uraltezauber.common.spell.LightningPulseStats;
 import industries.angelic.uraltezauber.common.spell.SpellIds;
 
 /** Official grounded spherical shock pulse and horizontal repulsion. */
-public final class LightningPulseBehavior implements SpellBehavior {
+public final class LightningPulseBehavior
+    implements SpellBehavior, industries.angelic.uraltezauber.common.magic.PricedSpell {
 
     private static final String SPARK_SOUND = UralteZauber.MODID + ":spell.lightning_pulse.spark";
     private static final String EXPLOSION_SOUND = UralteZauber.MODID + ":spell.lightning_pulse.explosion";
@@ -129,5 +130,13 @@ public final class LightningPulseBehavior implements SpellBehavior {
         if (target instanceof EntityPlayerMP player) {
             player.playerNetServerHandler.sendPacket(new S12PacketEntityVelocity(player));
         }
+    }
+
+    /** It needs firm ground under its caster, known before anything is drawn. */
+    @Override
+    public Price price(net.minecraft.entity.player.EntityPlayer caster,
+        industries.angelic.uraltezauber.api.spell.SpellDefinition definition,
+        industries.angelic.uraltezauber.common.magic.ChannelProfile profile, int notch) {
+        return caster.onGround ? Price.DIAL : Price.refused("message.uraltezauber.cast.airborne");
     }
 }

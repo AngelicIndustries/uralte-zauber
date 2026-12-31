@@ -1,7 +1,5 @@
 package industries.angelic.uraltezauber.common.world;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
 
 import net.minecraft.inventory.IInventory;
@@ -9,12 +7,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.WeightedRandomChestContent;
 import net.minecraftforge.common.ChestGenHooks;
 
-import industries.angelic.uraltezauber.api.spell.SpellDefinition;
 import industries.angelic.uraltezauber.api.spell.SpellTier;
-import industries.angelic.uraltezauber.api.wand.WandData;
+import industries.angelic.uraltezauber.api.spell.SpellTreasure;
 import industries.angelic.uraltezauber.common.item.ModItems;
-import industries.angelic.uraltezauber.common.spell.SpellBookPool;
-import industries.angelic.uraltezauber.common.spell.SpellDataManager;
 import industries.angelic.uraltezauber.config.WorldgenConfig;
 
 /** One weighted entry per chest category, independent of the number of registered spells. */
@@ -55,14 +50,7 @@ public final class SpellBookLoot extends WeightedRandomChestContent {
     }
 
     static ItemStack draw(Random random, SpellTier lowest, SpellTier highest) {
-        List<SpellDefinition> candidates = new ArrayList<>();
-        for (SpellDefinition spell : SpellDataManager.current()
-            .values()) {
-            SpellTier tier = spell.getTier();
-            if (tier.compareTo(lowest) < 0 || tier.compareTo(highest) > 0) continue;
-            if (SpellBookPool.isTreasure(spell) && !WandData.DEFAULT_SPELL.equals(spell.getId())) candidates.add(spell);
-        }
-        return SpellBookPool.draw(candidates, random, null);
+        return SpellTreasure.draw(random, lowest, highest, false);
     }
 
     /** Forge's getOneItem copies the template directly. Resolve it before selection, as enchanted books do. */

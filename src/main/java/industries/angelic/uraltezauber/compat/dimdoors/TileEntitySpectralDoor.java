@@ -21,6 +21,13 @@ public final class TileEntitySpectralDoor extends TileEntityDimDoor {
     private java.util.UUID sustainedBy;
     private boolean borrowed;
     private boolean paired;
+    /**
+     * Whether this is the far end of a sustained door, which stands on a short lease the near door renews while it is
+     * paid for, and goes soon after it.
+     */
+    private boolean leased;
+    /** How long a lease runs before it must be renewed: a few upkeeps. */
+    static final int LEASE = 5 * SustainedCasts.INTERVAL;
     private int partnerDimension;
     private int partnerX;
     private int partnerY;
@@ -50,9 +57,14 @@ public final class TileEntitySpectralDoor extends TileEntityDimDoor {
         markDirty();
     }
 
-    /** Makes this, the far end of a safe exit, last exactly as long as the door it leads back to. */
+    /**
+     * Makes this, the far end of a safe exit, last exactly as long as the door it leads back to; for a sustained one,
+     * as long as that one renews its lease.
+     */
     void pairWith(TileEntitySpectralDoor near) {
-        initialize(near == null ? worldObj.getTotalWorldTime() : near.expiresAt, false);
+        long now = worldObj.getTotalWorldTime();
+        leased = near != null && near.sustained();
+        initialize(near == null ? now : leased ? now + LEASE : near.expiresAt, false);
         if (near == null) return;
         setPartner(near.worldObj.provider.dimensionId, near.xCoord, near.yCoord, near.zCoord);
         near.setPartner(worldObj.provider.dimensionId, xCoord, yCoord, zCoord);
@@ -60,6 +72,11 @@ public final class TileEntitySpectralDoor extends TileEntityDimDoor {
 
     boolean isBorrowed() {
         return borrowed;
+    }
+
+    /** Whether a sustained cast keeps this door open. */
+    boolean sustained() {
+        return sustainedBy != null;
     }
 
     long remainingTicks() {
@@ -101,6 +118,14 @@ public final class TileEntitySpectralDoor extends TileEntityDimDoor {
             dispel();
             return;
         }
+        if (worldObj.getTotalWorldTime() % SustainedCasts.INTERVAL == 0) {
+            // While paid for, the near door renews the far end's lease, and the far end its platform's
+            if (sustainedBy != null) {
+                TileEntitySpectralDoor far = loadedPartner();
+                if (far != null && far.leased) far.renew();
+            }
+            if (leased) renewPlatform();
+        }
         // A door nobody conjured, such as one set by a command, has no time at all
         if (expiresAt < 0 || worldObj.getTotalWorldTime() >= expiresAt) vanish();
     }
@@ -134,6 +159,29 @@ public final class TileEntitySpectralDoor extends TileEntityDimDoor {
         }
     }
 
+    private void renew() {
+        expiresAt = Math.max(expiresAt, worldObj.getTotalWorldTime() + LEASE);
+        markDirty();
+    }
+
+    /** The platform Dimensional Doors laid under this far end, the layer below its lower half, held as long. */
+    private void renewPlatform() {
+        int ticks = (int) Math.max(1, Math.min(Integer.MAX_VALUE, remainingTicks()));
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (worldObj.getTileEntity(
+            xCoord + dx,
+            yCoord - 2,
+            zCoord + dz) instanceof industries.angelic.uraltezauber.common.tile.TileEntityExpiringSpellBlock block)
+            block.renew(ticks);
+    }
+
+    /** The partner door if its chunk is loaded, without loading it. */
+    private TileEntitySpectralDoor loadedPartner() {
+        if (!paired) return null;
+        World world = DimensionManager.getWorld(partnerDimension);
+        return world != null && world.blockExists(partnerX, partnerY, partnerZ)
+            && world.getTileEntity(partnerX, partnerY, partnerZ) instanceof TileEntitySpectralDoor door ? door : null;
+    }
+
     private void vanish() {
         World world = worldObj;
         int x = xCoord, y = yCoord, z = zCoord;
@@ -154,6 +202,7 @@ public final class TileEntitySpectralDoor extends TileEntityDimDoor {
         expiresAt = nbt.hasKey("uzExpiresAt") ? nbt.getLong("uzExpiresAt") : -1;
         borrowed = nbt.getBoolean("uzBorrowed");
         sustainedBy = nbt.hasKey("uzSustainedBy", 8) ? java.util.UUID.fromString(nbt.getString("uzSustainedBy")) : null;
+        leased = nbt.getBoolean("uzLeased");
         paired = nbt.hasKey("uzPartner");
         if (paired) {
             int[] partner = nbt.getIntArray("uzPartner");
@@ -170,6 +219,7 @@ public final class TileEntitySpectralDoor extends TileEntityDimDoor {
         nbt.setLong("uzExpiresAt", expiresAt);
         nbt.setBoolean("uzBorrowed", borrowed);
         if (sustainedBy != null) nbt.setString("uzSustainedBy", sustainedBy.toString());
+        if (leased) nbt.setBoolean("uzLeased", true);
         if (paired) nbt.setIntArray("uzPartner", new int[] { partnerDimension, partnerX, partnerY, partnerZ });
     }
 }
